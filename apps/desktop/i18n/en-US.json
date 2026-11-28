@@ -172,7 +172,7 @@
   "canvas_label": "Drawing canvas. Drag to draw; Enter or Escape commits.",
   "clear_recent": "Clear this list",
   "cli_usage": "Hoshi Paint\nUsage: hoshi-desktop [IMAGE ...]\nOpens Hoshi projects and supported raster images in separate tabs.",
-  "colors_tooltip": "Colors · Primary, Secondary and Color Picker",
+  "colors_tooltip": "Colors · Primary, Secondary, wheel and palette",
   "crop_to_selection": "Crop to Selection",
   "primary_color": "Primary color",
   "reset_colors": "Reset colors",

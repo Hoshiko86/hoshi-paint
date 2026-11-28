@@ -19,8 +19,11 @@ export component DesktopCommandBars inherits Rectangle {
     in property <bool> can-undo;
     in property <bool> can-redo;
     in property <bool> modal-visible;
+    in property <bool> colors-open;
+    in property <bool> history-open;
     callback action(int);
-    callback show-history();
+    callback toggle-colors();
+    callback toggle-history();
     callback show-shape-properties();
     callback zoom(float);
     callback fit-canvas();
@@ -33,8 +36,6 @@ export component DesktopCommandBars inherits Rectangle {
                 Tooltip { Text { text: Translations.undo + " · " + Translations.shortcut-undo; color: Palette.foreground; } } clicked => { root.action(0); } }
             IconButton { icon: @image-url("../icons/redo-2.svg"); width: DesktopTheme.compact-button-size; accessible-label: Translations.redo; enabled: root.can-redo && !root.has-shape;
                 Tooltip { Text { text: Translations.redo + " · " + Translations.shortcut-redo; color: Palette.foreground; } } clicked => { root.action(1); } }
-            IconButton { icon: @image-url("../icons/clock-arrow-left.svg"); width: DesktopTheme.compact-button-size; accessible-label: Translations.history; enabled: root.has-document;
-                Tooltip { Text { text: Translations.history; color: Palette.foreground; } } clicked => { root.show-history(); } }
             IconButton { icon: @image-url("../icons/check.svg"); width: DesktopTheme.compact-button-size; accessible-label: Translations.commit-shape; enabled: root.has-shape;
                 Tooltip { Text { text: Translations.commit-shape + " · " + Translations.key-commit; color: Palette.foreground; } } clicked => { root.action(2); } }
             IconButton { icon: @image-url("../icons/x.svg"); width: DesktopTheme.compact-button-size; accessible-label: Translations.cancel-shape; enabled: root.has-shape;
@@ -50,6 +51,11 @@ export component DesktopCommandBars inherits Rectangle {
                 Tooltip { Text { text: Translations.reset-view; color: Palette.foreground; } } clicked => { root.action(4); } }
             IconButton { icon: @image-url("../icons/zoom-in.svg"); width: DesktopTheme.compact-button-size; accessible-label: Translations.zoom-in;
                 Tooltip { Text { text: Translations.zoom-in; color: Palette.foreground; } } clicked => { root.zoom(1); } }
+            Rectangle { width: 1px; background: DesktopTheme.border; }
+            IconButton { icon: @image-url("../icons/palette.svg"); width: DesktopTheme.compact-button-size; accessible-label: Translations.colors; checked: root.colors-open;
+                Tooltip { Text { text: Translations.colors-tooltip; color: Palette.foreground; } } clicked => { root.toggle-colors(); } }
+            IconButton { icon: @image-url("../icons/clock-arrow-left.svg"); width: DesktopTheme.compact-button-size; accessible-label: Translations.history; checked: root.history-open; enabled: root.has-document;
+                Tooltip { Text { text: Translations.history; color: Palette.foreground; } } clicked => { root.toggle-history(); } }
         }
     }
 }
