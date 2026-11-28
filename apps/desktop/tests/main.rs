@@ -26,6 +26,7 @@ mod large_codecs;
 mod navigation;
 mod palette_store;
 mod panel_lifecycle;
+mod panel_rail;
 mod rectangle_editing;
 mod resampling;
 mod save_failures;
