@@ -172,7 +172,7 @@
   "canvas_label": "Lienzo de dibujo. Arrastra para dibujar; Intro o Escape confirma.",
   "clear_recent": "Borrar esta lista",
   "cli_usage": "Hoshi Paint\nUso: hoshi-desktop [IMAGEN ...]\nAbre proyectos de Hoshi e imágenes rasterizadas compatibles en pestañas separadas.",
-  "colors_tooltip": "Colores · Principal, Secundario y Selector de color",
+  "colors_tooltip": "Colores · Principal, Secundario, rueda y paleta",
   "crop_to_selection": "Recortar a la selección",
   "primary_color": "Color principal",
   "reset_colors": "Restablecer colores",
