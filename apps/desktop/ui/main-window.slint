@@ -395,8 +395,10 @@ export component AppWindow inherits Window {
             has-document: root.has-document; has-shape: root.has-shape;
             can-undo: root.can-undo; can-redo: root.can-redo;
             modal-visible: root.modal-visible;
+            colors-open: root.colors-visible; history-open: root.history-visible;
             action(value) => { root.action(value); }
-            show-history => { root.show-history(); }
+            toggle-colors => { if root.colors-visible { root.close-colors(); } else { root.show-colors(); } }
+            toggle-history => { if root.history-visible { root.close-history(); } else { root.show-history(); } }
             show-shape-properties => { root.show-shape-properties(); }
             zoom(delta) => { root.zoom-at(root.canvas-width / 2, root.canvas-height / 2, delta); }
             fit-canvas => { root.fit-canvas(); }
@@ -443,8 +445,6 @@ export component AppWindow inherits Window {
                     enabled: root.has-document;
                     choose-tool(tool) => { root.choose-tool(tool); }
                 }
-                IconButton { icon: @image-url("../icons/palette.svg"); height: 40px; accessible-label: Translations.colors;
-                    Tooltip { text: Translations.styled(Translations.colors-tooltip); } clicked => { root.show-colors(); } }
                 Text { text: Translations.colors-heading; color: DesktopTheme.muted-text; font-size: 11px; font-weight: 700; }
                 ColorSwatch { value: root.workspace-primary; label: Translations.primary-color; description: root.workspace-primary-description; selected: root.color-slot == 0; clicked => { root.select-color-slot(0); } }
                 ColorSwatch { value: root.workspace-secondary; label: Translations.secondary-color; description: root.workspace-secondary-description; selected: root.color-slot == 1; clicked => { root.select-color-slot(1); } }
