@@ -164,3 +164,20 @@ jobs:
               body: `✅ Auto-merged: Claude marked it ready and CI is green on ${sha.slice(0, 7)}.` });
             // GITHUB_TOKEN merges start no workflows: run the full CI on main.
             await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: 'ci.yml', ref: 'main' });
+
+            // GitHub did not close the issues these merges name (#241, #268, …
+            // stayed open), so close each `Closes/Fixes/Resolves #N` issue here.
+            const linked = new Set();
+            const keyword = /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\b:?\s+#(\d+)\b/gi;
+            for (const m of (fresh.body || '').matchAll(keyword)) linked.add(Number(m[1]));
+            for (const issue_number of linked) {
+              try {
+                const { data: issue } = await github.rest.issues.get({ owner, repo, issue_number });
+                if (issue.pull_request || issue.state !== 'open') continue;
+                await github.rest.issues.update({ owner, repo, issue_number, state: 'closed', state_reason: 'completed' });
+                await github.rest.issues.createComment({ owner, repo, issue_number,
+                  body: `Closed by #${number} (auto-merged).` });
+              } catch (e) {
+                core.warning(`Could not close #${issue_number}: ${e.message}`);
+              }
+            }
