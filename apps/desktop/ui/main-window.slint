@@ -16,6 +16,8 @@ import { SavePrompt, SaveConfiguration, FileErrorPrompt } from "file-prompts.sli
 import { ImageSettings, ImageDialog, ImageField } from "image-settings.slint";
 export { ImageDialog, ImageField } from "image-settings.slint";
 import { PanelPlacement, ColorPanel, NamedColorSuggestion, PaletteSwatch, WorkspaceColors, ColorSwatch } from "colors.slint";
+import { LayersPanel, LayerRow } from "layers.slint";
+export { LayersWindow, LayerRow } from "layers.slint";
 import { HistoryPanel, HistoryRow } from "history.slint";
 import { DesktopCommandBars, DocumentTabs, DesktopStatusBar, DocumentTabRow } from "app-chrome.slint";
 import { DesktopTheme } from "theme.slint";
@@ -278,6 +280,25 @@ export component AppWindow inherits Window {
     callback history-undo();
     callback history-redo();
     callback sync-history();
+    in property <PanelPlacement> layers-placement;
+    in property <bool> layers-visible;
+    in property <[LayerRow]> layers-rows;
+    in property <bool> layers-can-add;
+    in property <bool> layers-can-delete;
+    in property <bool> layers-can-up;
+    in property <bool> layers-can-down;
+    callback show-layers();
+    callback close-layers();
+    callback set-layers-placement(PanelPlacement);
+    callback sync-layers();
+    callback layer-select(int);
+    callback layer-visible(int, bool);
+    callback layer-add();
+    callback layer-delete();
+    callback layer-up();
+    callback layer-down();
+    callback layer-rename(string);
+    private property <bool> layers-host-visible: root.layers-visible && root.layers-placement != PanelPlacement.floating;
     private property <bool> color-host-visible: root.colors-visible && root.colors-docked && root.colors-placement != PanelPlacement.floating;
     private property <bool> history-host-visible: root.history-visible && root.history-placement != PanelPlacement.floating;
     in property <bool> shape-properties-visible;
@@ -296,6 +317,8 @@ export component AppWindow inherits Window {
     changed colors-visible => { root.layout-panels(); }
     changed colors-placement => { root.layout-panels(); }
     changed colors-docked => { root.layout-panels(); }
+    changed layers-visible => { root.layout-panels(); }
+    changed layers-placement => { root.layout-panels(); }
     changed history-visible => { root.layout-panels(); }
     changed history-placement => { root.layout-panels(); }
     changed shape-properties-visible => { root.layout-panels(); }
@@ -313,6 +336,10 @@ export component AppWindow inherits Window {
     in property <float> history-layout-y;
     in property <float> history-layout-width;
     in property <float> history-layout-height;
+    in property <float> layers-layout-x;
+    in property <float> layers-layout-y;
+    in property <float> layers-layout-width;
+    in property <float> layers-layout-height;
     in property <float> shapes-layout-x;
     in property <float> shapes-layout-y;
     in property <float> shapes-layout-width;
@@ -341,8 +368,12 @@ export component AppWindow inherits Window {
     out property <float> history-host-top: docked-history.absolute-position.y / 1px;
     out property <float> history-host-width: docked-history.width / 1px;
     out property <float> history-host-height: docked-history.height / 1px;
+    out property <float> layers-host-left: docked-layers.absolute-position.x / 1px;
+    out property <float> layers-host-top: docked-layers.absolute-position.y / 1px;
+    out property <float> layers-host-width: docked-layers.width / 1px;
+    out property <float> layers-host-height: docked-layers.height / 1px;
     callback show-about();
-    show-about => { if !root.modal-visible { root.close-shape-properties(); root.hide-colors(); root.close-history(); root.pointer-cancel(); root.about-open = true; about-focus.focus(); } }
+    show-about => { if !root.modal-visible { root.close-shape-properties(); root.hide-colors(); root.close-history(); root.close-layers(); root.pointer-cancel(); root.about-open = true; about-focus.focus(); } }
     function close-about() { root.about-open = false; canvas-focus.focus(); }
     MenuBar {
         Menu { title: Translations.menu-file;
@@ -395,9 +426,10 @@ export component AppWindow inherits Window {
             has-document: root.has-document; has-shape: root.has-shape;
             can-undo: root.can-undo; can-redo: root.can-redo;
             modal-visible: root.modal-visible;
-            colors-open: root.colors-visible; history-open: root.history-visible;
+            layers-open: root.layers-visible; colors-open: root.colors-visible; history-open: root.history-visible;
             action(value) => { root.action(value); }
             toggle-colors => { if root.colors-visible { root.close-colors(); } else { root.show-colors(); } }
+            toggle-layers => { if root.layers-visible { root.close-layers(); } else { root.show-layers(); } }
             toggle-history => { if root.history-visible { root.close-history(); } else { root.show-history(); } }
             show-shape-properties => { root.show-shape-properties(); }
             zoom(delta) => { root.zoom-at(root.canvas-width / 2, root.canvas-height / 2, delta); }
@@ -644,6 +676,23 @@ export component AppWindow inherits Window {
                 jump(value) => { root.history-jump(value); }
                 undo => { root.history-undo(); }
                 redo => { root.history-redo(); }
+            }
+            docked-layers := LayersPanel {
+                visible: root.layers-host-visible;
+                x: root.layers-layout-x * 1px; y: root.layers-layout-y * 1px;
+                width: root.layers-layout-width * 1px; height: root.layers-layout-height * 1px;
+                placement: root.layers-placement; rows: root.layers-rows; has-document: root.has-document;
+                can-add: root.layers-can-add; can-delete: root.layers-can-delete;
+                can-up: root.layers-can-up; can-down: root.layers-can-down;
+                placement-selected(value) => { root.set-layers-placement(value); }
+                close-panel => { root.close-layers(); }
+                select-layer(index) => { root.layer-select(index); }
+                set-layer-visible(index,value) => { root.layer-visible(index,value); }
+                add-layer => { root.layer-add(); }
+                delete-layer => { root.layer-delete(); }
+                move-up => { root.layer-up(); }
+                move-down => { root.layer-down(); }
+                rename-layer(value) => { root.layer-rename(value); }
             }
             docked-shapes := ShapePropertiesPanel {
                 visible: root.shapes-host-visible;

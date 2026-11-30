@@ -38,6 +38,7 @@ pub(crate) fn refresh(ui: &AppWindow, controller: &workspace::Workspace) {
     ui.set_can_redo(controller.has_document() && document.redo_len() > 0);
     ui.set_selected_tool(crate::tool_key(controller.tool()).into());
     crate::history::refresh(ui, controller);
+    crate::layers::refresh(ui, controller);
     ui.set_shape_mode(match controller.shape_mode() {
         ShapeMode::Fill => 0,
         ShapeMode::Outline => 1,
