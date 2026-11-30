@@ -129,13 +129,15 @@ export component ToolPanelFrame inherits Rectangle {
     in property <bool> expandable;
     in property <bool> expanded;
     callback set-expanded(bool);
-    private property <length> narrow-header-height: 2 * DesktopTheme.small-button-size + ColorLayout.gap;
+    private property <length> narrow-button-size: DesktopTheme.small-button-size;
+    private property <length> narrow-header-height: root.docked ? 2 * root.narrow-button-size + ColorLayout.gap : root.narrow-button-size;
     out property <length> chrome-height: 2 * ColorLayout.padding + (root.narrow ? root.narrow-header-height : 32px) + ColorLayout.gap;
     callback toggle-dock();
     callback close-panel();
     // A selection can replace the ComboBox's initial binding. Keep later
     // Float/Dock shortcut changes reflected in its displayed location too.
     private property <PanelPlacement> last-docked: PanelPlacement.right;
+    in property <PanelPlacement> dock-target: root.last-docked;
     pure function placement-index(placement: PanelPlacement) -> int {
         return placement == PanelPlacement.floating ? 0 : placement == PanelPlacement.left ? 1 : placement == PanelPlacement.right ? 2 : placement == PanelPlacement.top ? 3 : 4;
     }
@@ -175,18 +177,23 @@ export component ToolPanelFrame inherits Rectangle {
             }
             IconButton { width: 28px; icon: @image-url("../icons/x.svg"); accessible-label: Translations.close-panel; Tooltip { text: Translations.styled(Translations.close-panel); } clicked => { root.close-panel(); } }
         }
-        if root.narrow: VerticalLayout {
+        if root.narrow: Rectangle {
             height: root.narrow-header-height;
-            spacing: ColorLayout.gap;
+            private property <length> step: root.narrow-button-size + ColorLayout.gap;
+            private property <length> buttons-width: root.docked ? root.narrow-button-size : root.narrow-button-size + self.step;
+            private property <length> buttons-left: (self.width - self.buttons-width) / 2;
             IconButton {
-                height: DesktopTheme.small-button-size;
+                x: parent.buttons-left; y: 0px;
+                width: root.narrow-button-size; height: root.narrow-button-size;
                 icon: root.docked ? @image-url("../icons/panels-top-left.svg") : @image-url("../icons/pin.svg");
                 accessible-label: (root.docked ? Translations.float-panel : Translations.dock-panel) + " " + root.title;
                 Tooltip { text: Translations.styled(Translations.toggle-dock-tooltip); }
-                clicked => { root.placement-selected(root.placement == PanelPlacement.floating ? root.last-docked : PanelPlacement.floating); }
+                clicked => { root.placement-selected(root.docked ? PanelPlacement.floating : root.dock-target); }
             }
             IconButton {
-                height: DesktopTheme.small-button-size; icon: @image-url("../icons/x.svg");
+                x: parent.buttons-left + (root.docked ? 0px : parent.step); y: root.docked ? parent.step : 0px;
+                width: root.narrow-button-size; height: root.narrow-button-size;
+                icon: @image-url("../icons/x.svg");
                 accessible-label: Translations.close-panel + " " + root.title;
                 Tooltip { text: Translations.styled(parent.accessible-label); }
                 clicked => { root.close-panel(); }
