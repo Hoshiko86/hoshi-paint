@@ -382,5 +382,7 @@
   "layer_move_up": "Move layer up",
   "layer_move_down": "Move layer down",
   "layer_visible": "Visible",
-  "layer_numbered": "Layer {number}"
+  "layer_numbered": "Layer {number}",
+  "layer_properties": "Layer Properties",
+  "layer_opacity": "Opacity"
 }

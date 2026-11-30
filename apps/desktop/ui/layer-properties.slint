@@ -1,0 +1,51 @@
+import { Button, CheckBox, Slider, SpinBox } from "std-widgets.slint";
+import { DesktopTheme } from "theme.slint";
+import { Translations } from "localization.slint";
+
+export component LayerPropertiesDialog inherits Rectangle {
+    in property <string> layer-name;
+    in-out property <bool> layer-visible;
+    in-out property <int> opacity-value: 255;
+    changed opacity-value => { opacity-slider.value = root.opacity-value; opacity-spin.value = root.opacity-value; }
+    callback apply();
+    callback cancel();
+    background: DesktopTheme.panel-background;
+    border-width: 1px; border-color: DesktopTheme.panel-border; border-radius: 8px;
+    FocusScope {
+        width: parent.width; height: parent.height;
+        init => { self.focus(); }
+        key-pressed(event) => {
+            if event.text == Key.Escape { root.cancel(); return accept; }
+            if event.text == Key.Return { return accept; }
+            reject
+        }
+        // A SpinBox commits its text on press; apply the resulting draft on release.
+        key-released(event) => {
+            if event.text == Key.Return { root.apply(); return accept; }
+            reject
+        }
+        VerticalLayout {
+            padding: 20px; spacing: 12px;
+            Text { text: Translations.layer-properties; color: DesktopTheme.text; font-size: 22px; font-weight: 700; }
+            Text { text: root.layer-name; color: DesktopTheme.text; wrap: word-wrap; }
+            CheckBox { text: Translations.layer-visible; checked <=> root.layer-visible; accessible-label: Translations.layer-visible; }
+            // A future Blend Mode row belongs between visibility and opacity.
+            HorizontalLayout {
+                spacing: 8px;
+                Text { text: Translations.layer-opacity; color: DesktopTheme.text; vertical-alignment: center; }
+                opacity-slider := Slider { minimum: 0; maximum: 255; step: 1; value: root.opacity-value;
+                    accessible-label: Translations.layer-opacity;
+                    changed(value) => { root.opacity-value = round(value); self.value = root.opacity-value; }
+                }
+                opacity-spin := SpinBox { minimum: 0; maximum: 255; value: root.opacity-value;
+                    edited(value) => { root.opacity-value = value; } accessible-label: Translations.layer-opacity; }
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                Rectangle { horizontal-stretch: 1; }
+                Button { text: Translations.cancel; accessible-label: Translations.cancel; clicked => { root.cancel(); } }
+                Button { text: Translations.ok; accessible-label: Translations.ok; clicked => { root.apply(); } }
+            }
+        }
+    }
+}
