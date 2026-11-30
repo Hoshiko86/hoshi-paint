@@ -13,6 +13,7 @@ pub mod files;
 mod history;
 mod image_settings;
 mod input;
+mod layer_properties;
 mod layers;
 mod localization;
 pub mod palette_store;
@@ -342,6 +343,7 @@ fn create_panels(
     let history = history::bind_window(&ui, controller.clone(), &text)?;
     layers::bind(&ui, controller.clone(), &text);
     let layers = layers::bind_window(&ui, &text)?;
+    layer_properties::bind(&ui, controller.clone(), &layers);
     let shapes = shape_properties::create(&ui, controller.clone())?;
     localization::apply_shapes(&shapes, &text);
     if let Ok(theme) = theme::builtin(scheme) {

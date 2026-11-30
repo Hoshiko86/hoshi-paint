@@ -203,6 +203,8 @@ pub(crate) const REQUIRED_KEYS: &[&str] = &[
     "layer_move_up",
     "layer_name",
     "layer_numbered",
+    "layer_opacity",
+    "layer_properties",
     "layer_visible",
     "layers",
     "line_dash",
@@ -817,6 +819,8 @@ fn apply_translations(translations: Translations<'_>, localizer: &Localizer) {
     translations.set_layer_move_down(text("layer_move_down"));
     translations.set_layer_visible(text("layer_visible"));
     translations.set_layer_numbered(text("layer_numbered"));
+    translations.set_layer_properties(text("layer_properties"));
+    translations.set_layer_opacity(text("layer_opacity"));
     translations.set_layer(text("layer"));
     translations.set_layer_name(text("layer_name"));
     translations.set_unit_pixels(text("unit_pixels"));
