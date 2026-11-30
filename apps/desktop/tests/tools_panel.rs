@@ -183,7 +183,10 @@ fn placement_switches_column_to_grid_and_preserves_the_checked_tool() {
     assert_eq!(app.ui.get_tools_placement(), PanelPlacement::Floating);
     app.tools.window().take_snapshot().unwrap();
     let floating_text = app.tools.global::<Translations>();
-    assert_column(positions(app.tools.as_ref(), &floating_text));
+    let [shapes, brush, eraser, picker] = positions(app.tools.as_ref(), &floating_text);
+    assert!((shapes.y - brush.y).abs() < 1. && brush.x > shapes.x);
+    assert!((eraser.y - picker.y).abs() < 1. && eraser.y > shapes.y);
+    assert!((shapes.x - eraser.x).abs() < 1. && (brush.x - picker.x).abs() < 1.);
     assert_eq!(
         button(app.tools.as_ref(), &floating_text.get_brush()).accessible_checked(),
         Some(true)
