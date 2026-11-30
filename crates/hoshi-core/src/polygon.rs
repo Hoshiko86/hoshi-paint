@@ -117,10 +117,9 @@ impl PolygonSet {
 
     /// Maps each contour once, preserving winding and rejecting collapsed or unsafe geometry.
     pub(crate) fn transformed(&self, t: &Affine) -> Result<Self, Error> {
+        t.inverse()?;
         let det = t.determinant();
-        if !t.is_finite() || !det.is_finite() || det == 0.0 {
-            return Err(Error::InvalidShape);
-        }
+        let identity = *t == Affine::IDENTITY;
         let mut contours = Vec::new();
         contours
             .try_reserve_exact(self.contours.len())
@@ -131,10 +130,12 @@ impl PolygonSet {
                 .try_reserve_exact(contour.len())
                 .map_err(|_| Error::MemoryLimit)?;
             let map = |&(x, y): &(f64, f64)| {
-                let p = t.apply(Point::new(x, y));
+                let p = t.map(Point::new(x, y));
                 (p.x, p.y)
             };
-            if det < 0.0 {
+            if identity {
+                points.extend_from_slice(contour);
+            } else if det < 0.0 {
                 points.extend(contour.iter().rev().map(map));
             } else {
                 points.extend(contour.iter().map(map));
@@ -513,8 +514,10 @@ mod tests {
             Affine::scale(f64::NAN, 1.),
             Affine::translate(0., f64::INFINITY),
             Affine::scale(0., 1.),
+            Affine::scale(1e-320, 1.),
             Affine::scale(1e300, 1e300),
         ] {
+            assert!(transform.inverse().is_err());
             assert!(matches!(
                 rect.transformed(&transform),
                 Err(Error::InvalidShape)
@@ -535,5 +538,28 @@ mod tests {
             large.transformed(&Affine::scale(2_f64.powi(300), 1.)),
             Err(Error::InvalidShape)
         ));
+    }
+
+    #[test]
+    fn affine_identity_preserves_coordinate_bits_and_translation_matches_apply() {
+        let polygon = PolygonSet {
+            contours: vec![vec![(-0.0, 0.0), (2.0, -0.0), (2.0, 2.0)]],
+        };
+        let identity = polygon.transformed(&Affine::IDENTITY).unwrap();
+        let coordinate_bits = |p: &PolygonSet| {
+            p.contours()
+                .flatten()
+                .map(|&(x, y)| (x.to_bits(), y.to_bits()))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(coordinate_bits(&identity), coordinate_bits(&polygon));
+
+        let translation = Affine::translate(3., 0.);
+        let translated = polygon.transformed(&translation).unwrap();
+        let expected = polygon.contours().flatten().map(|&(x, y)| {
+            let p = translation.apply(Point::new(x, y));
+            (p.x, p.y)
+        });
+        assert!(translated.contours().flatten().copied().eq(expected));
     }
 }
