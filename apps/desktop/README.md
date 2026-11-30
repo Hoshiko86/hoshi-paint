@@ -53,9 +53,9 @@ Undo history spills to compressed disk storage with no fixed cap
 
 From top to bottom: the command bar (with the **panel rail** on its right), the
 document tabs, the **tool options bar** for the selected tool, the workspace, and
-the status bar. The left rail holds the tools and the Primary/Secondary swatches.
+the status bar. The **Tools** panel is docked left at startup.
 
-The panel rail toggles **Colors**, **Layers** and **History**. Each panel can
+The panel rail toggles **Colors**, **Tools**, **Layers** and **History**. Each panel can
 float or dock on the left, right, top or bottom, independently of the others.
 Placement is remembered for the current session.
 
@@ -97,7 +97,8 @@ and fills use Secondary. Right-drag starts a shape with the roles reversed.
 
 ## Colors
 
-Primary and Secondary start as black and white. Click a swatch to choose which
+Primary and Secondary start as black and white; their swatches are in the Colors
+panel. Click a swatch to choose which
 slot you're editing. **X** swaps them and **D** resets them, while the canvas
 has focus.
 
