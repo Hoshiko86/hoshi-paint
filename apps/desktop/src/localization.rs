@@ -62,7 +62,6 @@ pub(crate) const REQUIRED_KEYS: &[&str] = &[
     "color_name_tooltip",
     "color_palette",
     "colors",
-    "colors_heading",
     "colors_less",
     "colors_more",
     "colors_tooltip",
@@ -382,7 +381,7 @@ pub(crate) const REQUIRED_KEYS: &[&str] = &[
     "tab_unsaved",
     "toggle_dock_tooltip",
     "tool",
-    "tools_heading",
+    "tools",
     "undo",
     "unit_name_centimeters",
     "unit_name_inches",
@@ -602,6 +601,11 @@ pub fn apply(ui: &AppWindow, localizer: &Localizer) {
 
 /// Applies the selected catalog to the floating Layers host.
 pub fn apply_layers(ui: &LayersWindow, localizer: &Localizer) {
+    apply_translations(ui.global::<Translations>(), localizer);
+}
+
+/// Applies the selected catalog to the floating Tools host.
+pub(super) fn apply_tools(ui: &crate::ToolsWindow, localizer: &Localizer) {
     apply_translations(ui.global::<Translations>(), localizer);
 }
 
@@ -866,8 +870,7 @@ fn apply_translations(translations: Translations<'_>, localizer: &Localizer) {
     translations.set_menu_flatten(text("menu_flatten"));
     translations.set_menu_help(text("menu_help"));
     translations.set_menu_about(text("menu_about"));
-    translations.set_tools_heading(text("tools_heading"));
-    translations.set_colors_heading(text("colors_heading"));
+    translations.set_tools(text("tools"));
     translations.set_colors(text("colors"));
     translations.set_colors_less(text("colors_less"));
     translations.set_colors_more(text("colors_more"));

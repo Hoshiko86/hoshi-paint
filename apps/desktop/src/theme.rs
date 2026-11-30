@@ -1,7 +1,7 @@
 //! Complete semantic palettes, parsed before any window is updated.
 use crate::{
     AppWindow, ColorPickerWindow, DesktopTheme, HistoryWindow, LayersWindow, Palette,
-    ShapePropertiesWindow,
+    ShapePropertiesWindow, ToolsWindow,
 };
 use serde_json::{Map, Value};
 use slint::{Color, ComponentHandle, language::ColorScheme};
@@ -233,6 +233,7 @@ pub(crate) fn apply(
     colors: &ColorPickerWindow,
     shapes: &ShapePropertiesWindow,
     layers: &LayersWindow,
+    tools: &ToolsWindow,
 ) {
     for global in [
         ui.global::<DesktopTheme>(),
@@ -240,6 +241,7 @@ pub(crate) fn apply(
         colors.global::<DesktopTheme>(),
         shapes.global::<DesktopTheme>(),
         layers.global::<DesktopTheme>(),
+        tools.global::<DesktopTheme>(),
     ] {
         apply_colors(theme, &global);
     }
@@ -253,6 +255,7 @@ pub(crate) fn apply(
         colors.global::<Palette>(),
         shapes.global::<Palette>(),
         layers.global::<Palette>(),
+        tools.global::<Palette>(),
     ] {
         palette.set_color_scheme(scheme);
     }
@@ -509,13 +512,15 @@ mod tests {
             colors: std::array::from_fn(|i| Color::from_argb_u8(255, i as u8 + 1, 31, 91)),
         };
         let layers = LayersWindow::new().unwrap();
-        apply(&theme, &ui, &history, &colors, &shapes, &layers);
+        let tools = ToolsWindow::new().unwrap();
+        apply(&theme, &ui, &history, &colors, &shapes, &layers, &tools);
         for global in [
             ui.global::<DesktopTheme>(),
             history.global::<DesktopTheme>(),
             colors.global::<DesktopTheme>(),
             shapes.global::<DesktopTheme>(),
             layers.global::<DesktopTheme>(),
+            tools.global::<DesktopTheme>(),
         ] {
             assert_eq!(read_colors(&global), theme.colors);
         }
@@ -555,6 +560,7 @@ mod tests {
             &app.colors,
             &app.shapes,
             &app.layers,
+            &app.tools,
         );
         for global in [
             app.ui.global::<DesktopTheme>(),
