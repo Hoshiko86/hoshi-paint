@@ -131,7 +131,8 @@ Nits are fixed in the PR, not filed (owner, 2026-11-18):
   CI succeeded on the same commit with no failed checks; it also waits (up to
   40 min) for code scanning (`codeql.yml`; the slow Rust analysis runs on a PR
   only when Rust sources or manifests change). A new push has no
-  status, so it needs a new review. Never auto-merged: other branches, PRs touching
+  status, so it needs a new review. After merging it closes the issues the PR
+  body names (`Closes #N`; GitHub didn't). Never auto-merged: other branches, PRs touching
   `.github/` or `docs/adr/`, PRs labelled `hold`, or conflicts. Everything
   else still merges only on the owner's ask.
 - Owner inbox: the `needs-owner` label (issues and PRs). Bots add it, with an
