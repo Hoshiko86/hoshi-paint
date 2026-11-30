@@ -34,6 +34,7 @@ export component ToolsPanel inherits Rectangle {
         buttons := DrawingTools {
             x: 0px;
             width: max(0px, root.width - 2 * root.side-padding); height: self.content-height;
+            columns: root.side-docked ? 1 : root.placement == PanelPlacement.floating ? 2 : self.fitting-columns;
             placement: root.placement; selected-tool: root.selected-tool; enabled: root.has-document;
             choose-tool(value) => { root.choose-tool(value); }
             choose-shapes => { root.choose-shapes(); }
@@ -43,8 +44,8 @@ export component ToolsPanel inherits Rectangle {
 
 export component ToolsWindow inherits Window {
     title: Translations.tools;
-    preferred-width: 320px; preferred-height: 280px;
-    min-width: 260px; min-height: 160px;
+    preferred-width: 320px; preferred-height: 170px;
+    min-width: 260px; min-height: 148px;
     background: DesktopTheme.panel-background; default-font-size: 13px;
     in property <string> selected-tool <=> panel.selected-tool;
     in property <bool> has-document <=> panel.has-document;
