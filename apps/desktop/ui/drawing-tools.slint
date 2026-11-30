@@ -13,6 +13,7 @@ export component DrawingTools inherits Rectangle {
     callback choose-shapes();
     out property <length> content-height: ceil(4 / root.columns) * root.step - root.gap;
     out property <int> fitting-columns: clamp(floor((root.width + root.gap) / root.step), 1, 4);
+    out property <length> two-column-width: 2 * root.button-size + root.gap;
     out property <float> shapes-button-left: shapes.absolute-position.x / 1px;
     out property <float> shapes-button-top: shapes.absolute-position.y / 1px;
     out property <float> shapes-button-width: shapes.width / 1px;

@@ -147,6 +147,12 @@ fn assert_column(positions: [LogicalPosition; 4]) {
     }
 }
 
+fn assert_header_button_fits(button: &ElementHandle, left: f32, right: f32) {
+    let x = button.absolute_position().x;
+    let width = button.size().width;
+    assert!(width > 0. && x >= left && x + width <= right);
+}
+
 #[test]
 fn placement_switches_column_to_grid_and_preserves_the_checked_tool() {
     let app = app();
@@ -162,10 +168,7 @@ fn placement_switches_column_to_grid_and_preserves_the_checked_tool() {
             format!("{} {}", text.get_float_panel(), text.get_tools()),
             format!("{} {}", text.get_close_panel(), text.get_tools()),
         ] {
-            let header_button = button(&app.ui, &label);
-            let position = header_button.absolute_position();
-            let width = header_button.size().width;
-            assert!(width > 0. && position.x >= left && position.x + width <= right);
+            assert_header_button_fits(&button(&app.ui, &label), left, right);
         }
         assert_column(column);
     }
@@ -183,6 +186,34 @@ fn placement_switches_column_to_grid_and_preserves_the_checked_tool() {
     assert_eq!(app.ui.get_tools_placement(), PanelPlacement::Floating);
     app.tools.window().take_snapshot().unwrap();
     let floating_text = app.tools.global::<Translations>();
+    let dock_label = format!(
+        "{} {}",
+        floating_text.get_dock_panel(),
+        floating_text.get_tools()
+    );
+    let close_label = format!(
+        "{} {}",
+        floating_text.get_close_panel(),
+        floating_text.get_tools()
+    );
+    let dock = button(app.tools.as_ref(), &dock_label);
+    let close = button(app.tools.as_ref(), &close_label);
+    let width = app.tools.window().size().width as f32 / app.tools.window().scale_factor();
+    assert_header_button_fits(&dock, 0., width);
+    assert_header_button_fits(&close, 0., width);
+    let (dock_position, close_position) = (dock.absolute_position(), close.absolute_position());
+    assert!((dock_position.y - close_position.y).abs() < 1.);
+    assert!(close_position.x >= dock_position.x + dock.size().width);
+    let placement_label = format!(
+        "{} {}",
+        floating_text.get_tools(),
+        floating_text.get_dock_location()
+    );
+    assert!(
+        ElementHandle::find_by_accessible_label(app.tools.as_ref(), &placement_label)
+            .next()
+            .is_none()
+    );
     let [shapes, brush, eraser, picker] = positions(app.tools.as_ref(), &floating_text);
     assert!((shapes.y - brush.y).abs() < 1. && brush.x > shapes.x);
     assert!((eraser.y - picker.y).abs() < 1. && eraser.y > shapes.y);
@@ -194,13 +225,8 @@ fn placement_switches_column_to_grid_and_preserves_the_checked_tool() {
     button(app.tools.as_ref(), &floating_text.get_eraser())
         .mock_single_click(PointerEventButton::Left);
     assert_eq!(app.controller.borrow().tool(), Tool::Eraser);
-    let dock_label = format!(
-        "{} {}",
-        floating_text.get_dock_panel(),
-        floating_text.get_tools()
-    );
-    button(app.tools.as_ref(), &dock_label).mock_single_click(PointerEventButton::Left);
-    assert_eq!(app.ui.get_tools_placement(), PanelPlacement::Right);
+    dock.mock_single_click(PointerEventButton::Left);
+    assert_eq!(app.ui.get_tools_placement(), PanelPlacement::Left);
     app.ui.window().take_snapshot().unwrap();
     assert!(!app.tools.window().is_visible());
     assert_eq!(

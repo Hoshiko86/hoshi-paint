@@ -21,6 +21,7 @@ pub(super) fn bind_window(
 ) -> Result<Rc<ToolsWindow>, slint::PlatformError> {
     let window = Rc::new(ToolsWindow::new()?);
     localization::apply_tools(&window, text);
+    window.set_dock_target(ui.get_tools_placement());
     sync(ui, &window);
     let (main, tools) = (ui.as_weak(), window.as_weak());
     ui.on_sync_tools(move || {
@@ -46,6 +47,7 @@ pub(super) fn bind_window(
             if placement == PanelPlacement::Floating {
                 let _ = window_handle.show();
             } else {
+                window_handle.set_dock_target(placement);
                 let _ = window_handle.hide();
             }
         }
