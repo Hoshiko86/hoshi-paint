@@ -191,7 +191,8 @@ Docs: [LayersMenu](https://www.getpaint.net/doc/latest/LayersMenu.html),
 [RotateZoom](https://www.getpaint.net/doc/latest/RotateZoom.html).
 
 `hoshi-core` already implements add/delete/rename/reorder/visibility/opacity with
-undo (max 32 layers). The desktop only exposes renaming the active layer.
+undo (max 32 layers). The desktop exposes these through the Layers panel and
+Layer Properties dialog; renaming remains inline and in the status bar.
 
 | Feature | Paint.NET notes | Hoshi status | Issue/notes |
 | --- | --- | --- | --- |
@@ -206,8 +207,8 @@ undo (max 32 layers). The desktop only exposes renaming the active layer.
 | Rotate / Zoom | Ctrl+Shift+Z; roll/tilt, pan, zoom, quality, tiling (Transparent/Wrap/Mirror), sampling | ❌ | |
 | Go to Top/Above/Below/Bottom | Alt/Ctrl+Alt+PgUp/PgDn | ❌ | |
 | Move Layer Up/Down/Top/Bottom | Alt+Shift / Ctrl+Alt+Shift + PgUp/PgDn | 📋 | #7 (core `move_layer`) |
-| Layer Properties | F4 or double-click: name, visible, blend mode, opacity | 🟡 | Footer rename only; dialog: #7 |
-| Layer opacity | Slider in Properties | 📋 | #7 (core 0–255) |
+| Layer Properties | F4 or double-click: name, visible, blend mode, opacity | 🟡 | #190, PR #277: Properties button or row double-click; read-only name, visibility and opacity. Rename stays inline/status bar; blend modes and F4 pending |
+| Layer opacity | Slider in Properties | ✅ | #190, PR #277: synchronized 0–255 Slider/SpinBox; OK applies visibility + opacity as one undoable entry; no live preview |
 | Blend modes (14) | Normal, Multiply, Additive, Color Burn, Color Dodge, Reflect, Glow, Overlay, Difference, Negation, Lighten, Darken, Screen, Xor | ❌ | Source-over only; roadmap 0.7.0 |
 | Layer count | Limited by memory | 🟡 | Hard cap of 32 |
 | FP32 layer rendering (5.2) | Avoids multi-layer rounding artifacts | ❌ | RGBA8 compositing |
