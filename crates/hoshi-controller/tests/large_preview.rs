@@ -180,3 +180,61 @@ fn very_thin_images_remain_visible_in_thumbnails_and_fit_view() {
         assert!(preview.rgba.as_chunks::<4>().0.iter().any(|p| p[3] == 255));
     }
 }
+
+#[test]
+fn layer_thumbnail_samples_committed_pixels_even_when_hidden() {
+    use hoshi_controller::PreviewImage;
+
+    let mut c = Controller::new(24, 24).unwrap();
+    c.set_primary_color(Color::rgba(0, 0, 255, 255)).unwrap();
+    c.pointer_down(0., 0.).unwrap();
+    c.pointer_move(24., 24.).unwrap();
+    c.pointer_up().unwrap();
+    c.commit().unwrap();
+
+    let layer = c.add_layer("Red square").unwrap();
+    c.set_primary_color(Color::rgba(255, 0, 0, 255)).unwrap();
+    c.pointer_down(8., 8.).unwrap();
+    c.pointer_move(18., 18.).unwrap();
+    c.pointer_up().unwrap();
+    let pixel =
+        |image: &PreviewImage, x, y| image.rgba.as_chunks::<4>().0[y * image.width as usize + x];
+    let live = c
+        .layer_thumbnail_into::<PreviewImage>(layer, 24, 24)
+        .unwrap();
+    assert_eq!(pixel(&live, 12, 12), [224, 224, 224, 255]);
+    c.commit().unwrap();
+
+    let committed = c
+        .layer_thumbnail_into::<PreviewImage>(layer, 24, 24)
+        .unwrap();
+    assert_eq!(pixel(&committed, 12, 12), [255, 0, 0, 255]);
+    assert_eq!(pixel(&committed, 2, 2), [224, 224, 224, 255]);
+    c.set_layer_properties(layer, false, 0).unwrap();
+    let hidden = c
+        .layer_thumbnail_into::<PreviewImage>(layer, 24, 24)
+        .unwrap();
+    assert_eq!(hidden.rgba, committed.rgba);
+    assert!(
+        c.layer_thumbnail_into::<PreviewImage>(layer + 1, 24, 24)
+            .is_none()
+    );
+}
+
+#[test]
+fn very_wide_layer_thumbnail_has_bounded_storage() {
+    use hoshi_controller::PreviewImage;
+
+    let c = Controller::new(262_144, 1).unwrap();
+    let thumbnail = c.layer_thumbnail_into::<PreviewImage>(0, 48, 36).unwrap();
+    assert_eq!((thumbnail.width, thumbnail.height), (48, 36));
+    assert_eq!(thumbnail.rgba.len(), 48 * 36 * 4);
+    assert!(
+        thumbnail
+            .rgba
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .any(|pixel| pixel[3] == 255)
+    );
+}

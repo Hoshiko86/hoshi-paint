@@ -4,18 +4,12 @@ import { ListView, LineEdit, CheckBox, Palette } from "std-widgets.slint";
 import { ToolPanelFrame, PanelPlacement } from "colors.slint";
 import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
-// Rotate the existing arrow asset without changing the button or its tooltip.
-component LayerMoveButton inherits IconButton {
-    in property <angle> icon-rotation;
-    Image {
-        width: root.icon-size; height: root.icon-size;
-        x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
-        source: @image-url("../icons/undo-2.svg"); colorize: DesktopTheme.text;
-        transform-rotation: root.icon-rotation;
-    }
+export struct LayerRow {
+    name: string, index: int, visible: bool, selected: bool,
+    thumbnail: image, tab: int, generation: int,
 }
-export struct LayerRow { name: string, index: int, visible: bool, selected: bool }
 export component LayersPanel inherits Rectangle {
+    background: DesktopTheme.panel-background;
     in property <[LayerRow]> rows;
     in property <bool> has-document;
     in property <bool> can-add;
@@ -33,30 +27,19 @@ export component LayersPanel inherits Rectangle {
     callback move-down();
     callback rename-layer(string);
     callback show-properties();
-    ToolPanelFrame {
-        title: Translations.layers; placement: root.placement; docked: root.placement != PanelPlacement.floating; body-height: 400px;
+    frame := ToolPanelFrame {
+        width: root.width; height: max(0px, root.height - toolbar.height);
+        title: Translations.layers; placement: root.placement; docked: root.placement != PanelPlacement.floating; body-height: max(0px, self.height - self.chrome-height);
         placement-selected(value) => { root.placement-selected(value); }
         toggle-dock => { root.placement-selected(root.placement == PanelPlacement.floating ? PanelPlacement.right : PanelPlacement.floating); }
         close-panel => { root.close-panel(); }
         VerticalLayout {
+            height: frame.body-height;
             padding: 8px; spacing: 8px;
-            HorizontalLayout {
-                alignment: start; spacing: 8px;
-                IconButton { icon: @image-url("../icons/plus.svg"); enabled: root.has-document && root.can-add; accessible-label: Translations.layer-add;
-                    Tooltip { Text { text: Translations.layer-add; color: Palette.foreground; } } clicked => { root.add-layer(); } }
-                IconButton { icon: @image-url("../icons/x.svg"); enabled: root.has-document && root.can-delete; accessible-label: Translations.layer-delete;
-                    Tooltip { Text { text: Translations.layer-delete; color: Palette.foreground; } } clicked => { root.delete-layer(); } }
-                LayerMoveButton { icon-rotation: 90deg; enabled: root.has-document && root.can-up; accessible-label: Translations.layer-move-up;
-                    Tooltip { Text { text: Translations.layer-move-up; color: Palette.foreground; } } clicked => { root.move-up(); } }
-                LayerMoveButton { icon-rotation: -90deg; enabled: root.has-document && root.can-down; accessible-label: Translations.layer-move-down;
-                    Tooltip { Text { text: Translations.layer-move-down; color: Palette.foreground; } } clicked => { root.move-down(); } }
-                IconButton { icon: @image-url("../icons/sliders-horizontal.svg"); enabled: root.has-document; accessible-label: Translations.layer-properties;
-                    Tooltip { Text { text: Translations.layer-properties; color: Palette.foreground; } } clicked => { root.show-properties(); } }
-            }
-            ListView {
+            layer-list := ListView {
                 min-height: 40px; vertical-stretch: 1;
                 for row in root.rows: Rectangle {
-                    height: 36px;
+                    height: 44px;
                     private property <bool> name-ready: true;
                     name-delay := Timer { interval: 500ms; running: false; triggered => { name-ready = true; } }
                     border-width: row.selected ? 2px : 0px;
@@ -66,15 +49,20 @@ export component LayersPanel inherits Rectangle {
                         double-clicked => { root.select-layer(row.index); root.show-properties(); } }
                     HorizontalLayout {
                         padding: 4px; spacing: 4px;
-                        CheckBox { checked: row.visible; enabled: root.has-document;
-                            accessible-label: Translations.layer-visible + " " + row.name;
-                            toggled => { root.set-layer-visible(row.index, self.checked); }
+                        Rectangle {
+                            width: 48px; height: 36px;
+                            border-width: 1px; border-color: DesktopTheme.border;
+                            layer-thumbnail := Image {
+                                x: 1px; y: 1px;
+                                width: parent.width - 2px; height: parent.height - 2px;
+                                source: row.thumbnail; image-fit: contain;
+                            }
                         }
-                        if row.selected && name-ready: LineEdit { text: row.name; enabled: root.has-document;
+                        if row.selected && name-ready: LineEdit { min-width: 0px; horizontal-stretch: 1; text: row.name; enabled: root.has-document;
                             accessible-label: Translations.layer-name;
                             edited(value) => { root.rename-layer(value); self.text = row.name; }
                         }
-                        if !row.selected || !name-ready: Text { text: row.name; color: DesktopTheme.text; vertical-alignment: center;
+                        if !row.selected || !name-ready: Text { min-width: 0px; horizontal-stretch: 1; text: row.name; color: DesktopTheme.text; vertical-alignment: center; overflow: elide;
                             accessible-role: button; accessible-label: row.name;
                             accessible-action-default => { root.select-layer(row.index); }
                             // Keep this hit target alive until the double-click sequence ends.
@@ -83,10 +71,29 @@ export component LayersPanel inherits Rectangle {
                                 double-clicked => { root.select-layer(row.index); root.show-properties(); }
                             }
                         }
+                        CheckBox { checked: row.visible; enabled: root.has-document;
+                            accessible-label: Translations.layer-visible + " " + row.name;
+                            toggled => { root.set-layer-visible(row.index, self.checked); }
+                        }
                     }
                 }
             }
         }
+    }
+    toolbar := HorizontalLayout {
+        x: 0px; y: frame.height;
+        width: root.width; height: DesktopTheme.small-button-size + 16px;
+        padding: 8px; alignment: start; spacing: 8px;
+        IconButton { icon: @image-url("../icons/plus.svg"); enabled: root.has-document && root.can-add; accessible-label: Translations.layer-add;
+            Tooltip { Text { text: Translations.layer-add; color: Palette.foreground; } } clicked => { root.add-layer(); } }
+        IconButton { icon: @image-url("../icons/trash-2.svg"); enabled: root.has-document && root.can-delete; accessible-label: Translations.layer-delete;
+            Tooltip { Text { text: Translations.layer-delete; color: Palette.foreground; } } clicked => { root.delete-layer(); } }
+        IconButton { icon: @image-url("../icons/arrow-up.svg"); enabled: root.has-document && root.can-up; accessible-label: Translations.layer-move-up;
+            Tooltip { Text { text: Translations.layer-move-up; color: Palette.foreground; } } clicked => { root.move-up(); } }
+        IconButton { icon: @image-url("../icons/arrow-down.svg"); enabled: root.has-document && root.can-down; accessible-label: Translations.layer-move-down;
+            Tooltip { Text { text: Translations.layer-move-down; color: Palette.foreground; } } clicked => { root.move-down(); } }
+        IconButton { icon: @image-url("../icons/sliders-horizontal.svg"); enabled: root.has-document; accessible-label: Translations.layer-properties;
+            Tooltip { Text { text: Translations.layer-properties; color: Palette.foreground; } } clicked => { root.show-properties(); } }
     }
 }
 export component LayersWindow inherits Window {
