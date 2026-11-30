@@ -382,5 +382,7 @@
   "layer_move_up": "Subir capa",
   "layer_move_down": "Bajar capa",
   "layer_visible": "Visible",
-  "layer_numbered": "Capa {number}"
+  "layer_numbered": "Capa {number}",
+  "layer_properties": "Propiedades de capa",
+  "layer_opacity": "Opacidad"
 }

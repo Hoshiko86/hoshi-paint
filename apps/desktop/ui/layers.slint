@@ -32,6 +32,7 @@ export component LayersPanel inherits Rectangle {
     callback move-up();
     callback move-down();
     callback rename-layer(string);
+    callback show-properties();
     ToolPanelFrame {
         title: Translations.layers; placement: root.placement; docked: root.placement != PanelPlacement.floating; body-height: 400px;
         placement-selected(value) => { root.placement-selected(value); }
@@ -49,29 +50,38 @@ export component LayersPanel inherits Rectangle {
                     Tooltip { Text { text: Translations.layer-move-up; color: Palette.foreground; } } clicked => { root.move-up(); } }
                 LayerMoveButton { icon-rotation: -90deg; enabled: root.has-document && root.can-down; accessible-label: Translations.layer-move-down;
                     Tooltip { Text { text: Translations.layer-move-down; color: Palette.foreground; } } clicked => { root.move-down(); } }
+                IconButton { icon: @image-url("../icons/sliders-horizontal.svg"); enabled: root.has-document; accessible-label: Translations.layer-properties;
+                    Tooltip { Text { text: Translations.layer-properties; color: Palette.foreground; } } clicked => { root.show-properties(); } }
             }
             ListView {
                 min-height: 40px; vertical-stretch: 1;
                 for row in root.rows: Rectangle {
                     height: 36px;
+                    private property <bool> name-ready: true;
+                    name-delay := Timer { interval: 500ms; triggered => { name-ready = true; } }
                     border-width: row.selected ? 2px : 0px;
                     border-color: DesktopTheme.accent;
                     background: row.selected ? DesktopTheme.highlight-background : DesktopTheme.panel-background;
-                    TouchArea { clicked => { root.select-layer(row.index); } }
+                    TouchArea { clicked => { root.select-layer(row.index); }
+                        double-clicked => { root.select-layer(row.index); root.show-properties(); } }
                     HorizontalLayout {
                         padding: 4px; spacing: 4px;
                         CheckBox { checked: row.visible; enabled: root.has-document;
                             accessible-label: Translations.layer-visible + " " + row.name;
                             toggled => { root.set-layer-visible(row.index, self.checked); }
                         }
-                        if row.selected: LineEdit { text: row.name; enabled: root.has-document;
+                        if row.selected && name-ready: LineEdit { text: row.name; enabled: root.has-document;
                             accessible-label: Translations.layer-name;
                             edited(value) => { root.rename-layer(value); self.text = row.name; }
                         }
-                        if !row.selected: Text { text: row.name; color: DesktopTheme.text; vertical-alignment: center;
+                        if !row.selected || !name-ready: Text { text: row.name; color: DesktopTheme.text; vertical-alignment: center;
                             accessible-role: button; accessible-label: row.name;
                             accessible-action-default => { root.select-layer(row.index); }
-                            TouchArea { clicked => { root.select-layer(row.index); } }
+                            // Keep this hit target alive until the double-click sequence ends.
+                            TouchArea {
+                                clicked => { if !row.selected { name-ready = false; name-delay.restart(); } root.select-layer(row.index); }
+                                double-clicked => { root.select-layer(row.index); root.show-properties(); }
+                            }
                         }
                     }
                 }
@@ -102,6 +112,7 @@ export component LayersWindow inherits Window {
     callback move-up();
     callback move-down();
     callback rename-layer(string);
+    callback show-properties();
     FileShortcuts {
         width: parent.width; height: parent.height;
         file-action(value) => { root.file-action(value); }
@@ -116,6 +127,7 @@ export component LayersWindow inherits Window {
             move-up => { root.move-up(); }
             move-down => { root.move-down(); }
             rename-layer(value) => { root.rename-layer(value); }
+            show-properties => { root.show-properties(); }
         }
     }
 }
