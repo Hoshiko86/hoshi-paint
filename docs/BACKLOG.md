@@ -70,5 +70,5 @@ until the decision is recorded. A bounded evaluation spike is allowed.
 
 Validation runs in [CI](https://github.com/Hoshiko86/hoshi-paint/actions/workflows/ci.yml);
 spike evidence is in [SPIKE_RESULTS.md](SPIKE_RESULTS.md). Feature notes:
-[PALETTES.md](../PALETTES.md), [IMAGE_MENU.md](IMAGE_MENU.md),
+[PALETTES.md](PALETTES.md), [IMAGE_MENU.md](IMAGE_MENU.md),
 [RESAMPLING.md](RESAMPLING.md).
