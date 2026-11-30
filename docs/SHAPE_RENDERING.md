@@ -2,7 +2,7 @@
 
 Rendering settings apply immediately to the active shape preview and become defaults for the next shape. Changing a setting creates no history entry. Enter commits the final raster result as one undoable action. Saved documents contain those pixels; previews and tool defaults are not saved as vector objects.
 
-Open **Shape Properties** using the Shapes tool or sliders icon. It can float or dock on any edge; see [tool panels](TOOL_PANELS.md).
+Select the **Shapes** tool: its rendering settings (draw mode, outline width, line style, fill pattern, antialiasing) are in the tool options bar under the document tabs. The numeric bounds stay in **Shape Properties** (sliders icon) for now; see [window layout](TOOL_PANELS.md).
 
 ## Controls and color roles
 

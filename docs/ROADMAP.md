@@ -51,7 +51,7 @@ Implemented in the core or desktop app before their planned version:
   disk-backed compressed undo (0.6.0); see [LARGE_IMAGES.md](LARGE_IMAGES.md)
   and [DISK_HISTORY.md](DISK_HISTORY.md).
 - Multi-document tabs ([DOCUMENT_MANAGEMENT.md](DOCUMENT_MANAGEMENT.md)),
-  palettes ([PALETTES.md](../PALETTES.md)), and a localization foundation
+  palettes ([PALETTES.md](PALETTES.md)), and a localization foundation
   (en-US and es-ES catalogs).
 
 ## Current focus

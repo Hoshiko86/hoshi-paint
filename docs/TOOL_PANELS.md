@@ -1,22 +1,90 @@
-# Tool panels and the compact editor shell
+# Window layout and tool panels
 
-The main window keeps an icon tool rail, document tabs, canvas actions and the drawing viewport. The layer-name field is in the footer. Shape position, dimensions and rendering settings belong to **Shape Properties**, rather than being repeated beside and above the canvas.
+The desktop window follows ADR 0009. From top to bottom:
 
-Click **Shapes** in the rail to select the shape tool and open its properties. The sliders icon in the action bar also opens Shape Properties without changing the selected tool. The shape-kind selector currently offers Rectangle; future shape tools can reuse the same properties host.
+1. **Command bar:** Undo, Redo, Commit, Cancel, Shape Properties and the zoom
+   buttons (zoom out, fit, reset view, zoom in). The **panel rail** sits on the
+   right of this bar.
+2. **Document tabs.**
+3. **Tool options bar:** the options for the selected tool (below).
+4. **Workspace:** the tool rail on the left, the canvas, and any docked panels.
+5. **Status bar:** the selected layer's name (editable), the image size and the
+   zoom.
 
-Shape Properties opens as a floating window. Its header can place it on the left, right, top or bottom, independently of Colors and History. Short docks scroll their content. Closing a panel hides it; reopening restores current values. Docking, floating and closing preserve the editable preview, rendering defaults, numeric aspect lock and undo history. Pending numeric field edits apply before a host is hidden.
+Every row has a fixed height, so switching tools never moves the canvas.
 
-Line style and fill pattern use graphical selectors. The closed control previews the
-current choice and every dropdown row draws the pattern itself. Hover tooltips and
-accessibility values provide the option names without repeating them in the layout.
+![Main window: Shapes options in the tool options bar, an active ellipse, and the Layers and History panels docked right](images/workspace.png)
 
-History, commit/cancel, zoom, fit, reset-view, Colors and the Shapes tool use icons with hover tooltips and accessible names. Document names, field labels, dropdown choices and menu entries retain text because those convey values or choices. The UI uses Lucide 1.71.0 outline icons, including Undo/Redo; see THIRD_PARTY_NOTICES.md for the ISC and Feather MIT notices.
+## Tool rail
+
+The rail on the left holds the tools: **Shapes**, **Brush**, **Eraser** and
+**Color Picker**. Below them are the Primary and Secondary swatches with swap
+(X) and reset (D).
+
+> Planned (#272): the rail becomes a **Tools** panel, docked left by default.
+> It can float or dock elsewhere like the other panels. The swatches then
+> appear only in the Colors panel; X and D keep working.
+
+## Tool options bar
+
+The bar under the tabs shows only the options that work for the selected tool.
+Missing features aren't shown as disabled placeholders.
+
+- **Brush and Eraser:** brush size. Brush size is one value shared by every tool.
+- **Shapes:** shape type (Rectangle, Ellipse), draw mode, outline width, line
+  style, fill pattern, antialiasing and **Finish**. Changing the shape type
+  also changes the active shape.
+- **Color Picker:** sampling (layer, image or screen), sample size and what
+  happens after a click. With **Screen** selected, **Pick from screen** starts
+  the operating system's screen picker. Clicking the canvas still samples the
+  canvas.
+
+Line style and fill pattern use graphical selectors: the closed control
+previews the current choice, and every dropdown row draws its pattern.
+
+## Panel rail and panels
+
+The panel rail toggles each panel. A checked button means that panel is open,
+wherever it is placed. Clicking the button again closes it, exactly like the
+panel's own close button.
+
+| Panel | Contents | Default |
+|---|---|---|
+| **Colors** | Opens compact: Primary/Secondary swatches with swap and reset, plus the hue/saturation wheel. **More >>** adds the RGB, HSV and Alpha sliders, Hex, original/current with Restore, and the palette ([palette guide](PALETTES.md)). | Floating |
+| **Layers** | Layers listed top first, each with a visibility box. Click a row to select it; rename it inline. Add, Delete, Move Up and Move Down. Each action is one undo step. | Closed |
+| **History** | The undo history; click an entry to jump to it ([disk history](DISK_HISTORY.md)). | Closed |
+
+![Colors, compact view](images/colors-compact.png)
+
+Every panel header can place it on the left, right, top or bottom, or float it.
+Each panel moves independently of the others. Short docks scroll their content.
+Closing a panel hides it, and reopening restores current values. Docking,
+floating and closing keep the editable shape preview and the undo history.
+Pending numeric edits apply before a panel is hidden.
+
+**Shape Properties** (the sliders button in the command bar) still holds the
+numeric shape bounds (X, Y, Width, Height and the aspect lock). It goes away
+when those fields move into the tool options bar (ADR 0009 slice 3).
+
+Buttons use Lucide outline icons with hover tooltips and accessible names. Text
+is kept where it carries a value or choice: document names, field labels,
+dropdown choices and menu entries. See THIRD_PARTY_NOTICES.md for the ISC and
+Feather MIT notices.
 
 ## Implementation boundaries
 
-- `ui/shape-properties.slint` defines one properties body and its floating host, reusing the numeric bounds and rendering components.
-- `src/shape_properties.rs` synchronizes both hosts and forwards actions to existing controller bindings. It does not duplicate document-editing logic.
-- `src/panel_layout.rs` calculates dock rectangles without a UI or document dependency. Stable panel ordering, spacing, adaptive horizontal bands and minimum canvas dimensions work for all three panels.
-- `src/panel_hosts.rs` applies those rectangles to the main view. Dock location and window size determine layout; document edits do not.
+- Each panel has one body component and a floating host (`ui/colors.slint`,
+  `ui/layers.slint`, `ui/history.slint`, `ui/shape-properties.slint`). The
+  matching `src/*.rs` module keeps both hosts in sync and forwards actions to
+  the controller. It doesn't duplicate document-editing logic.
+- `ui/tool-options-bar.slint` and `src/tool_options.rs` read and write the tool
+  settings through one adapter.
+- `src/panel_layout.rs` calculates dock rectangles with no UI or document
+  dependency: stable panel order, spacing, adaptive horizontal bands and a
+  minimum canvas size.
+- `src/panel_hosts.rs` applies those rectangles to the main view. Dock location
+  and window size determine the layout; document edits don't.
 
-Adding another adjustment panel should extend the panel descriptions and host bindings, rather than copying pairwise positioning expressions or adding platform-specific windows. The core/controller remain shared across platforms.
+Adding a panel means adding a `PanelId`, a panel description and host bindings,
+not copying pairwise positioning code or adding platform-specific windows. The
+core and controller stay shared across platforms.

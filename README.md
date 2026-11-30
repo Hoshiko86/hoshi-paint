@@ -4,11 +4,13 @@ A Rust raster editor inspired by the everyday drawing workflow of Paint.NET.
 Targets: Windows, macOS, Ubuntu Linux, and eventually iOS/iPadOS.
 
 **Status:** the Slint desktop app ([ADR 0006](docs/adr/0006-desktop-ui-toolkit.md)) sits above the UI-independent
-document engine and input controller. It supports rectangle preview/adjust/commit,
-undo/redo, Shift-constrained scaling, canvas navigation and RGB/HSV/hex/alpha
-color selection and history in floating/docked panels, rich color swatches,
-Paint.NET-style canvas navigation and a native Color Picker with named-color search
-and editable, saved palettes ([palette guide](PALETTES.md)). This is not a completed v0.0.0 release.
+document engine and input controller. It supports rectangle and ellipse
+draw/adjust/commit, brush and eraser, a canvas Color Picker, undo/redo with
+unlimited disk-backed history, Paint.NET-style canvas navigation, and a tool
+options bar that follows the selected tool. Colors (hue/saturation wheel, RGB/HSV/hex/alpha,
+named-color search and editable, saved palettes; see the [palette guide](docs/PALETTES.md)),
+Layers and History are panels that float or dock, toggled from the panel rail
+([window layout](docs/TOOL_PANELS.md)). This is not a completed v0.0.0 release.
 
 Run `cargo run --package hoshi-desktop --locked`. See the
 [desktop app guide](apps/desktop/README.md) for platform prerequisites,
