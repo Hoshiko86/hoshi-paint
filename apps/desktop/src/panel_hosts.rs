@@ -31,6 +31,12 @@ fn arrange(ui: &AppWindow) {
             width: 300.,
         },
         PanelSpec {
+            id: PanelId::Layers,
+            visible: ui.get_layers_visible(),
+            placement: placement_code(ui.get_layers_placement()),
+            width: 300.,
+        },
+        PanelSpec {
             id: PanelId::ShapeProperties,
             visible: ui.get_shape_properties_visible(),
             placement: placement_code(ui.get_shape_properties_placement()),
@@ -54,7 +60,12 @@ fn arrange(ui: &AppWindow) {
     ui.set_canvas_layout_y(y as f32);
     ui.set_canvas_layout_width(width as f32);
     ui.set_canvas_layout_height(height as f32);
-    for id in [PanelId::Colors, PanelId::History, PanelId::ShapeProperties] {
+    for id in [
+        PanelId::Colors,
+        PanelId::History,
+        PanelId::Layers,
+        PanelId::ShapeProperties,
+    ] {
         let Rect {
             x,
             y,
@@ -73,6 +84,12 @@ fn arrange(ui: &AppWindow) {
                 ui.set_history_layout_y(y as f32);
                 ui.set_history_layout_width(width as f32);
                 ui.set_history_layout_height(height as f32);
+            }
+            PanelId::Layers => {
+                ui.set_layers_layout_x(x as f32);
+                ui.set_layers_layout_y(y as f32);
+                ui.set_layers_layout_width(width as f32);
+                ui.set_layers_layout_height(height as f32);
             }
             PanelId::ShapeProperties => {
                 ui.set_shapes_layout_x(x as f32);
@@ -104,4 +121,5 @@ pub(super) fn close_adjustment_panels(ui: &AppWindow) {
     ui.invoke_close_shape_properties();
     ui.invoke_hide_colors();
     ui.invoke_close_history();
+    ui.invoke_close_layers();
 }

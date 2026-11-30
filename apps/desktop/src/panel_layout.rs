@@ -15,6 +15,7 @@ const MAX_ROW_HEIGHT: f64 = 264.0;
 pub(crate) enum PanelId {
     Colors,
     History,
+    Layers,
     ShapeProperties,
 }
 

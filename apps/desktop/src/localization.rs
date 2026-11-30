@@ -1,6 +1,8 @@
 //! Locale selection and catalog fallback for the desktop adapter.
 
-use crate::{AppWindow, ColorPickerWindow, HistoryWindow, ShapePropertiesWindow, Translations};
+use crate::{
+    AppWindow, ColorPickerWindow, HistoryWindow, LayersWindow, ShapePropertiesWindow, Translations,
+};
 use slint::ComponentHandle;
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
@@ -194,8 +196,15 @@ pub(crate) const REQUIRED_KEYS: &[&str] = &[
     "key_cancel",
     "key_commit",
     "layer",
+    "layer_add",
     "layer_background",
+    "layer_delete",
+    "layer_move_down",
+    "layer_move_up",
     "layer_name",
+    "layer_numbered",
+    "layer_visible",
+    "layers",
     "line_dash",
     "line_dash_dot",
     "line_dash_dot_dot",
@@ -589,6 +598,11 @@ pub fn apply(ui: &AppWindow, localizer: &Localizer) {
     apply_translations(ui.global::<Translations>(), localizer);
 }
 
+/// Applies the selected catalog to the floating Layers host.
+pub fn apply_layers(ui: &LayersWindow, localizer: &Localizer) {
+    apply_translations(ui.global::<Translations>(), localizer);
+}
+
 pub fn apply_history(ui: &HistoryWindow, localizer: &Localizer) {
     apply_translations(ui.global::<Translations>(), localizer);
 }
@@ -796,6 +810,13 @@ fn apply_translations(translations: Translations<'_>, localizer: &Localizer) {
     translations.set_zoom_in(text("zoom_in"));
     translations.set_activate_document(text("activate_document"));
     translations.set_close_document(text("close_document"));
+    translations.set_layers(text("layers"));
+    translations.set_layer_add(text("layer_add"));
+    translations.set_layer_delete(text("layer_delete"));
+    translations.set_layer_move_up(text("layer_move_up"));
+    translations.set_layer_move_down(text("layer_move_down"));
+    translations.set_layer_visible(text("layer_visible"));
+    translations.set_layer_numbered(text("layer_numbered"));
     translations.set_layer(text("layer"));
     translations.set_layer_name(text("layer_name"));
     translations.set_unit_pixels(text("unit_pixels"));

@@ -1,0 +1,319 @@
+use hoshi_desktop::{AppPanels, PanelPlacement, Translations, refresh_workspace};
+use i_slint_backend_testing::{AccessibleRole, ElementHandle};
+use slint::{
+    ComponentHandle, LogicalSize, Model,
+    platform::{Key, PointerEventButton, WindowEvent},
+};
+
+fn app() -> AppPanels {
+    slint::platform::set_platform(Box::new(i_slint_backend_testing::TestingBackend::new(
+        i_slint_backend_testing::TestingBackendOptions {
+            mock_time: true,
+            threading: false,
+            renderer_name: Some("software".into()),
+        },
+    )))
+    .unwrap();
+    let app = hoshi_desktop::create_app_with_all_panels().unwrap();
+    app.ui.window().set_size(LogicalSize::new(1400., 950.));
+    app.ui.show().unwrap();
+    app.ui.window().take_snapshot().unwrap();
+    app
+}
+fn button(ui: &impl ComponentHandle, label: &str) -> ElementHandle {
+    ElementHandle::find_by_accessible_label(ui, label)
+        .find(|e| e.accessible_role() == Some(AccessibleRole::Button))
+        .unwrap()
+}
+fn click(ui: &impl ComponentHandle, label: &str) {
+    ui.window().take_snapshot().unwrap();
+    button(ui, label).mock_single_click(PointerEventButton::Left);
+    ui.window().take_snapshot().unwrap();
+}
+fn key(ui: &impl ComponentHandle, key: impl Into<slint::SharedString>) {
+    let text = key.into();
+    ui.window()
+        .dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+    ui.window()
+        .dispatch_event(WindowEvent::KeyReleased { text });
+}
+fn names(app: &AppPanels) -> Vec<String> {
+    app.ui
+        .get_layers_rows()
+        .iter()
+        .map(|r| r.name.to_string())
+        .collect()
+}
+fn undo(app: &AppPanels, before: usize) {
+    assert_eq!(app.controller.borrow().document().undo_len(), before + 1);
+    app.ui.invoke_action(0);
+    assert_eq!(app.controller.borrow().document().undo_len(), before);
+}
+#[test]
+fn add_selects_numbered_top_rows_and_each_ui_undo_removes_one() {
+    let app = app();
+    app.ui.invoke_show_layers();
+    let labels = app.ui.global::<Translations>();
+    click(&app.ui, &labels.get_layer_add());
+    click(&app.ui, &labels.get_layer_add());
+    let rows = app.ui.get_layers_rows();
+    assert_eq!(rows.row_count(), 3);
+    assert_eq!(rows.row_data(0).unwrap().index, 2);
+    assert!(rows.row_data(0).unwrap().selected);
+    assert_eq!(
+        rows.row_data(0).unwrap().name,
+        labels.get_layer_numbered().replace("{number}", "3")
+    );
+    assert_eq!(
+        rows.row_data(1).unwrap().name,
+        labels.get_layer_numbered().replace("{number}", "2")
+    );
+    for expected in [2, 1] {
+        app.ui.invoke_action(0);
+        assert_eq!(app.ui.get_layers_rows().row_count(), expected);
+        assert_eq!(app.controller.borrow().document().layers().len(), expected);
+    }
+}
+#[test]
+fn delete_reorder_visibility_and_inline_rename_each_undo_in_one_step() {
+    let app = app();
+    app.ui.invoke_show_layers();
+    app.ui.invoke_layer_add();
+    let original = names(&app);
+    let before = app.controller.borrow().document().undo_len();
+    app.ui.invoke_layer_delete();
+    assert_eq!(app.ui.get_layers_rows().row_count(), 1);
+    undo(&app, before);
+    assert_eq!(names(&app), original);
+    app.ui.invoke_layer_down();
+    assert_eq!(
+        names(&app),
+        original.iter().rev().cloned().collect::<Vec<_>>()
+    );
+    undo(&app, before);
+    assert_eq!(names(&app), original);
+    app.ui.invoke_layer_select(0);
+    app.ui.invoke_layer_up();
+    assert_eq!(
+        names(&app),
+        original.iter().rev().cloned().collect::<Vec<_>>()
+    );
+    undo(&app, before);
+    assert_eq!(names(&app), original);
+    app.ui.invoke_layer_visible(1, false);
+    assert!(!app.controller.borrow().document().layers()[1].visible());
+    undo(&app, before);
+    assert!(app.controller.borrow().document().layers()[1].visible());
+    let label = app.ui.global::<Translations>().get_layer_name();
+    app.ui.window().take_snapshot().unwrap();
+    let panel = ElementHandle::find_by_element_id(&app.ui, "AppWindow::docked-layers")
+        .next()
+        .unwrap();
+    let field = panel
+        .query_descendants()
+        .find_all()
+        .into_iter()
+        .find(|e| e.accessible_label().as_deref() == Some(label.as_str()))
+        .unwrap();
+    field.mock_single_click(PointerEventButton::Left);
+    app.ui.window().dispatch_event(WindowEvent::KeyPressed {
+        text: Key::Control.into(),
+    });
+    key(&app.ui, "a");
+    app.ui.window().dispatch_event(WindowEvent::KeyReleased {
+        text: Key::Control.into(),
+    });
+    assert_eq!(app.controller.borrow().document().undo_len(), before);
+    key(&app.ui, "Renamed");
+    assert_eq!(
+        app.controller.borrow().document().layers()[0].name(),
+        "Renamed"
+    );
+    key(&app.ui, Key::Return);
+    assert_eq!(
+        app.controller.borrow().document().layers()[0].name(),
+        "Renamed"
+    );
+    undo(&app, before);
+    assert_eq!(names(&app), original);
+}
+#[test]
+fn selecting_another_row_commits_the_rectangle_on_its_original_layer() {
+    let app = app();
+    app.ui.invoke_show_layers();
+    app.ui.invoke_layer_add();
+    let (start, end) = {
+        let state = app.controller.borrow();
+        (
+            state.viewport().to_logical(10., 10.),
+            state.viewport().to_logical(40., 40.),
+        )
+    };
+    app.ui.invoke_pointer_down(start.0 as f32, start.1 as f32);
+    app.ui.invoke_pointer_move(end.0 as f32, end.1 as f32);
+    app.ui.invoke_pointer_up(end.0 as f32, end.1 as f32);
+    assert!(app.controller.borrow().document().active_shape().is_some());
+    let bottom = app.controller.borrow().document().layers()[0]
+        .name()
+        .to_owned();
+    click(&app.ui, &bottom);
+    let state = app.controller.borrow();
+    assert_eq!(state.document().selected_layer(), 0);
+    assert!(state.document().active_shape().is_none());
+    assert_ne!(state.document().layers()[1].pixels().get(15, 15).a, 0);
+    assert_eq!(state.document().layers()[0].pixels().get(15, 15).a, 0);
+}
+#[test]
+fn nonselected_visibility_changes_composite_without_changing_selection() {
+    let app = app();
+    app.controller.borrow_mut().rename_layer("Paint").unwrap();
+    refresh_workspace(&app.ui, &app.controller);
+    app.ui.invoke_pointer_down(10., 10.);
+    app.ui.invoke_pointer_move(80., 80.);
+    app.ui.invoke_pointer_up(80., 80.);
+    app.ui.invoke_action(2);
+    let painted = app.controller.borrow().composite();
+    app.ui.invoke_layer_add();
+    app.ui.invoke_show_layers();
+    app.ui.window().take_snapshot().unwrap();
+    let visible = app.ui.global::<Translations>().get_layer_visible();
+    let checkbox = ElementHandle::find_by_accessible_label(&app.ui, &format!("{visible} Paint"))
+        .next()
+        .unwrap();
+    checkbox.mock_single_click(PointerEventButton::Left);
+    assert_eq!(app.controller.borrow().document().selected_layer(), 1);
+    assert_ne!(app.controller.borrow().composite(), painted);
+    app.ui.invoke_action(0);
+    assert_eq!(app.controller.borrow().composite(), painted);
+}
+#[test]
+fn button_limits_match_document_layer_count_and_selected_position() {
+    let app = app();
+    app.ui.invoke_show_layers();
+    let labels = app.ui.global::<Translations>();
+    assert_eq!(
+        button(&app.ui, &labels.get_layer_delete()).accessible_enabled(),
+        Some(false)
+    );
+    assert_eq!(
+        button(&app.ui, &labels.get_layer_move_up()).accessible_enabled(),
+        Some(false)
+    );
+    assert_eq!(
+        button(&app.ui, &labels.get_layer_move_down()).accessible_enabled(),
+        Some(false)
+    );
+    for _ in 1..hoshi_core::MAX_LAYERS {
+        app.ui.invoke_layer_add();
+    }
+    assert!(!app.ui.get_layers_can_add());
+    assert_eq!(
+        button(&app.ui, &labels.get_layer_add()).accessible_enabled(),
+        Some(false)
+    );
+    assert!(!app.ui.get_layers_can_up());
+    assert!(app.ui.get_layers_can_down());
+    app.ui.invoke_layer_select(0);
+    assert!(app.ui.get_layers_can_up());
+    assert!(!app.ui.get_layers_can_down());
+    let before = app.controller.borrow().document().snapshot();
+    app.ui.invoke_layer_add();
+    assert_eq!(app.controller.borrow().document().snapshot(), before);
+    assert!(!app.ui.get_status().is_empty());
+}
+#[test]
+fn closed_workspace_ignores_every_layer_command_and_keeps_rows_empty() {
+    let app = app();
+    let id = app.controller.borrow().active_id().unwrap();
+    app.controller.borrow_mut().close_discard(id).unwrap();
+    refresh_workspace(&app.ui, &app.controller);
+    let before = app.controller.borrow().document().snapshot();
+    let status = app.ui.get_status();
+    app.ui.invoke_show_layers();
+    assert!(!app.ui.get_layers_visible());
+    app.ui.invoke_layer_add();
+    app.ui.invoke_layer_delete();
+    app.ui.invoke_layer_up();
+    app.ui.invoke_layer_down();
+    app.ui.invoke_layer_select(0);
+    app.ui.invoke_layer_visible(0, false);
+    app.ui.invoke_layer_rename("ignored".into());
+    app.layers.invoke_add_layer();
+    app.layers.invoke_delete_layer();
+    app.layers.invoke_move_up();
+    app.layers.invoke_move_down();
+    app.layers.invoke_select_layer(0);
+    app.layers.invoke_set_layer_visible(0, false);
+    app.layers.invoke_rename_layer("ignored".into());
+    assert_eq!(app.ui.get_layers_rows().row_count(), 0);
+    assert_eq!(app.layers.get_rows().row_count(), 0);
+    assert_eq!(app.controller.borrow().document().snapshot(), before);
+    assert_eq!(app.ui.get_status(), status);
+    assert!(app.ui.get_file_error().is_empty());
+}
+#[test]
+fn placement_round_trip_shares_rows_and_floating_commands() {
+    let app = app();
+    app.ui.invoke_layer_add();
+    for placement in [
+        PanelPlacement::Floating,
+        PanelPlacement::Left,
+        PanelPlacement::Top,
+        PanelPlacement::Right,
+        PanelPlacement::Bottom,
+    ] {
+        app.layers.invoke_placement_selected(placement);
+        assert_eq!(app.ui.get_layers_placement(), placement);
+        assert_eq!(
+            app.layers.window().is_visible(),
+            placement == PanelPlacement::Floating
+        );
+        assert_eq!(
+            app.layers.get_rows().iter().collect::<Vec<_>>(),
+            app.ui.get_layers_rows().iter().collect::<Vec<_>>()
+        );
+    }
+    app.layers.invoke_add_layer();
+    assert_eq!(app.ui.get_layers_rows().row_count(), 3);
+    app.layers.invoke_rename_layer("Floating".into());
+    assert_eq!(names(&app)[0], "Floating");
+    app.layers.invoke_select_layer(0);
+    assert_eq!(app.controller.borrow().document().selected_layer(), 0);
+    app.layers.invoke_select_layer(2);
+    app.layers.invoke_move_down();
+    app.layers.invoke_move_up();
+    app.layers.invoke_set_layer_visible(2, false);
+    assert!(!app.ui.get_layers_rows().row_data(0).unwrap().visible);
+    app.layers.invoke_delete_layer();
+    assert_eq!(app.ui.get_layers_rows().row_count(), 2);
+    app.layers.invoke_close_panel();
+    assert!(!app.ui.get_layers_visible());
+    app.ui.invoke_set_layers_placement(PanelPlacement::Floating);
+    app.layers
+        .window()
+        .dispatch_event(WindowEvent::CloseRequested);
+    assert!(!app.ui.get_layers_visible());
+    assert!(!app.layers.window().is_visible());
+}
+#[test]
+fn rail_starts_closed_toggles_checked_and_model_is_reused_for_pointer_motion() {
+    let app = app();
+    let label = app.ui.global::<Translations>().get_layers();
+    assert!(!app.ui.get_layers_visible());
+    assert_eq!(button(&app.ui, &label).accessible_checked(), Some(false));
+    click(&app.ui, &label);
+    assert!(app.ui.get_layers_visible());
+    assert_eq!(app.ui.get_layers_placement(), PanelPlacement::Right);
+    assert_eq!(button(&app.ui, &label).accessible_checked(), Some(true));
+    let old = app.ui.get_layers_rows();
+    app.ui.invoke_pointer_move(30., 40.);
+    assert_eq!(app.ui.get_layers_rows(), old);
+    click(&app.ui, &label);
+    assert!(!app.ui.get_layers_visible());
+    app.ui.set_file_prompt_visible(true);
+    click(&app.ui, &label);
+    assert!(!app.ui.get_layers_visible());
+    app.ui.invoke_set_layers_placement(PanelPlacement::Left);
+    assert_eq!(app.ui.get_layers_placement(), PanelPlacement::Right);
+    assert!(!app.ui.get_layers_visible());
+}
