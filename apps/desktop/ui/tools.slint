@@ -5,6 +5,8 @@ import { Translations } from "localization.slint";
 import { DesktopTheme } from "theme.slint";
 
 export component ToolsPanel inherits Rectangle {
+    accessible-role: groupbox;
+    accessible-label: Translations.tools;
     in property <PanelPlacement> placement;
     in property <string> selected-tool;
     in property <bool> has-document;
@@ -23,14 +25,15 @@ export component ToolsPanel inherits Rectangle {
     out property <float> shapes-button-height: buttons.shapes-button-height;
 
     ToolPanelFrame {
-        compact-side: root.side-docked;
+        narrow: root.side-docked;
         width: root.width; height: root.height;
         title: Translations.tools; placement: root.placement; docked: root.placement != PanelPlacement.floating;
         body-height: buttons.content-height;
         placement-selected(value) => { root.placement-selected(value); }
         close-panel => { root.close-panel(); }
         buttons := DrawingTools {
-            width: parent.width; height: self.content-height;
+            x: root.side-padding;
+            width: max(0px, root.width - 2 * root.side-padding); height: self.content-height;
             side-docked: root.side-docked; selected-tool: root.selected-tool; enabled: root.has-document;
             choose-tool(value) => { root.choose-tool(value); }
             choose-shapes => { root.choose-shapes(); }

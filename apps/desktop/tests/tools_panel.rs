@@ -140,33 +140,26 @@ fn positions(ui: &impl ComponentHandle, text: &Translations<'_>) -> [LogicalPosi
     labels(text).map(|label| button(ui, &label).absolute_position())
 }
 
-fn assert_side_header_fits(app: &AppPanels, float_label: &str, close_label: &str) {
-    let ui = &app.ui;
-    let left = ui.get_canvas_left() - ui.get_canvas_layout_x() + ui.get_tools_layout_x();
-    let right = left + ui.get_tools_layout_width();
-    let close = ElementHandle::find_by_accessible_label(ui, close_label)
-        .find(|element| {
-            let x = element.absolute_position().x;
-            element.accessible_role() == Some(AccessibleRole::Button) && x >= left && x < right
-        })
-        .expect("missing Close button in the Tools dock");
-    for header_button in [button(ui, float_label), close] {
-        let x = header_button.absolute_position().x;
-        let width = header_button.size().width;
-        assert!(width > 0. && x >= left && x + width <= right);
-    }
-}
-
 #[test]
 fn placement_switches_column_to_grid_and_preserves_the_checked_tool() {
     let app = app();
     let text = app.ui.global::<Translations>();
-    let float_label = format!("{} {}", text.get_float_panel(), text.get_tools());
     for placement in [PanelPlacement::Left, PanelPlacement::Right] {
         app.ui.invoke_set_tools_placement(placement);
         app.ui.window().take_snapshot().unwrap();
-        assert_side_header_fits(&app, &float_label, &text.get_close_panel());
         let column = positions(&app.ui, &text);
+        let left =
+            app.ui.get_canvas_left() - app.ui.get_canvas_layout_x() + app.ui.get_tools_layout_x();
+        let right = left + app.ui.get_tools_layout_width();
+        for label in [
+            format!("{} {}", text.get_float_panel(), text.get_tools()),
+            format!("{} {}", text.get_close_panel(), text.get_tools()),
+        ] {
+            let header_button = button(&app.ui, &label);
+            let position = header_button.absolute_position();
+            let width = header_button.size().width;
+            assert!(width > 0. && position.x >= left && position.x + width <= right);
+        }
         for pair in column.windows(2) {
             assert!((pair[1].x - pair[0].x).abs() < 1.);
             assert!(pair[1].y > pair[0].y);
@@ -181,6 +174,7 @@ fn placement_switches_column_to_grid_and_preserves_the_checked_tool() {
     }
     app.ui.invoke_set_tools_placement(PanelPlacement::Left);
     app.ui.window().take_snapshot().unwrap();
+    let float_label = format!("{} {}", text.get_float_panel(), text.get_tools());
     button(&app.ui, &float_label).mock_single_click(PointerEventButton::Left);
     assert_eq!(app.ui.get_tools_placement(), PanelPlacement::Floating);
     app.tools.window().take_snapshot().unwrap();
@@ -194,7 +188,13 @@ fn placement_switches_column_to_grid_and_preserves_the_checked_tool() {
     button(app.tools.as_ref(), &floating_text.get_eraser())
         .mock_single_click(PointerEventButton::Left);
     assert_eq!(app.controller.borrow().tool(), Tool::Eraser);
-    app.ui.invoke_set_tools_placement(PanelPlacement::Left);
+    let dock_label = format!(
+        "{} {}",
+        floating_text.get_dock_panel(),
+        floating_text.get_tools()
+    );
+    button(app.tools.as_ref(), &dock_label).mock_single_click(PointerEventButton::Left);
+    assert_eq!(app.ui.get_tools_placement(), PanelPlacement::Right);
     app.ui.window().take_snapshot().unwrap();
     assert!(!app.tools.window().is_visible());
     assert_eq!(
