@@ -43,33 +43,32 @@ impl Controller {
 
     /// Samples an aspect-preserving thumbnail into a caller-selected buffer.
     pub fn thumbnail_into<B: PreviewBuffer>(&self, width: u32, height: u32) -> B {
-        let (width, height) = bounded_preview_size(width, height, 1.);
-        let mut buffer = B::with_size(width, height);
-        let fit = (f64::from(width) / f64::from(self.document.width()))
-            .min(f64::from(height) / f64::from(self.document.height()));
-        let fitted_width = (f64::from(self.document.width()) * fit).max(1.);
-        let fitted_height = (f64::from(self.document.height()) * fit).max(1.);
-        let left = (f64::from(width) - fitted_width) / 2.;
-        let top = (f64::from(height) - fitted_height) / 2.;
         let sampler = self.document.sampler(true);
-        let xs = preview_axis(
-            width,
-            f64::from(width),
-            left,
+        thumbnail_with(
             self.document.width(),
-            fitted_width / f64::from(self.document.width()),
-        );
-        let ys = preview_axis(
-            height,
-            f64::from(height),
-            top,
             self.document.height(),
-            fitted_height / f64::from(self.document.height()),
-        );
-        sample_preview(buffer.rgba_mut(), width, &xs, &ys, |x, y| {
-            sampler.pixel(x, y)
-        });
-        buffer
+            width,
+            height,
+            |x, y| sampler.pixel(x, y),
+        )
+    }
+
+    /// Samples committed layer pixels, regardless of visibility or layer opacity.
+    /// Returns `None` if the layer index is invalid.
+    pub fn layer_thumbnail_into<B: PreviewBuffer>(
+        &self,
+        layer: usize,
+        width: u32,
+        height: u32,
+    ) -> Option<B> {
+        let pixels = self.document.layers().get(layer)?.pixels();
+        Some(thumbnail_with(
+            pixels.width(),
+            pixels.height(),
+            width,
+            height,
+            |x, y| pixels.get(x, y),
+        ))
     }
 
     /// Rasterize only what is visible on screen, with a bounded HiDPI texture.
@@ -135,6 +134,39 @@ impl PreviewBuffer for PreviewImage {
         &mut self.rgba
     }
 }
+fn thumbnail_with<B: PreviewBuffer>(
+    source_width: u32,
+    source_height: u32,
+    width: u32,
+    height: u32,
+    pixel: impl FnMut(u32, u32) -> Color,
+) -> B {
+    let (width, height) = bounded_preview_size(width, height, 1.);
+    let mut buffer = B::with_size(width, height);
+    let fit = (f64::from(width) / f64::from(source_width))
+        .min(f64::from(height) / f64::from(source_height));
+    let fitted_width = (f64::from(source_width) * fit).max(1.);
+    let fitted_height = (f64::from(source_height) * fit).max(1.);
+    let left = (f64::from(width) - fitted_width) / 2.;
+    let top = (f64::from(height) - fitted_height) / 2.;
+    let xs = preview_axis(
+        width,
+        f64::from(width),
+        left,
+        source_width,
+        fitted_width / f64::from(source_width),
+    );
+    let ys = preview_axis(
+        height,
+        f64::from(height),
+        top,
+        source_height,
+        fitted_height / f64::from(source_height),
+    );
+    sample_preview(buffer.rgba_mut(), width, &xs, &ys, pixel);
+    buffer
+}
+
 fn bounded_preview_size(width: u32, height: u32, scale_factor: f64) -> (u32, u32) {
     let width = width.max(1);
     let height = height.max(1);

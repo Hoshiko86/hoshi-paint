@@ -317,3 +317,93 @@ fn rail_starts_closed_toggles_checked_and_model_is_reused_for_pointer_motion() {
     assert_eq!(app.ui.get_layers_placement(), PanelPlacement::Right);
     assert!(!app.ui.get_layers_visible());
 }
+
+#[test]
+fn layer_thumbnails_stay_cached_during_drag_and_update_only_the_committed_image() {
+    let app = app();
+    app.ui.invoke_layer_add();
+    app.ui.invoke_show_layers();
+    app.ui.window().take_snapshot().unwrap();
+
+    let images: Vec<_> =
+        ElementHandle::find_by_element_id(&app.ui, "LayersPanel::layer-thumbnail").collect();
+    assert_eq!(images.len(), 2);
+    let layer_list = ElementHandle::find_by_element_id(&app.ui, "LayersPanel::layer-list")
+        .next()
+        .unwrap();
+    let list_bottom = layer_list.absolute_position().y + layer_list.size().height;
+    for image in images {
+        let size = image.size();
+        assert!(size.width > 0. && size.height > 0.);
+        assert!(size.width < layer_list.size().width);
+        assert!(image.absolute_position().y + size.height <= list_bottom);
+    }
+    let labels = app.ui.global::<Translations>();
+    for label in [
+        labels.get_layer_add(),
+        labels.get_layer_delete(),
+        labels.get_layer_move_up(),
+        labels.get_layer_move_down(),
+        labels.get_layer_properties(),
+    ] {
+        assert!(button(&app.ui, &label).absolute_position().y >= list_bottom);
+    }
+
+    let model = app.ui.get_layers_rows();
+    let before: Vec<_> = model.iter().collect();
+    let view = app.controller.borrow().viewport();
+    let point = |n: f64| {
+        (
+            (view.offset_x + n * view.zoom) as f32,
+            (view.offset_y + n * view.zoom) as f32,
+        )
+    };
+    let (x, y) = point(32.);
+    app.ui.invoke_pointer_down(x, y);
+    let (x, y) = point(176.);
+    app.ui.invoke_pointer_move(x, y);
+    assert_eq!(app.ui.get_layers_rows(), model);
+    assert_eq!(app.ui.get_layers_rows().iter().collect::<Vec<_>>(), before);
+    app.ui.invoke_pointer_up(x, y);
+    app.ui.invoke_action(2);
+
+    let after: Vec<_> = app.ui.get_layers_rows().iter().collect();
+    assert_ne!(after[0].thumbnail, before[0].thumbnail);
+    assert_eq!(after[1].thumbnail, before[1].thumbnail);
+}
+
+#[test]
+fn switching_tabs_with_equal_history_generations_refreshes_thumbnails() {
+    use hoshi_controller::Color;
+
+    let app = app();
+    let (red, blue) = (Color::rgba(255, 0, 0, 255), Color::rgba(0, 0, 255, 255));
+    let red_id = {
+        let mut state = app.controller.borrow_mut();
+        state.new_image(32, 32, 96., red).unwrap();
+        state.active_id().unwrap()
+    };
+    refresh_workspace(&app.ui, &app.controller);
+    let red_row = app.ui.get_layers_rows().row_data(0).unwrap();
+    app.controller
+        .borrow_mut()
+        .new_image(32, 32, 96., blue)
+        .unwrap();
+    refresh_workspace(&app.ui, &app.controller);
+    let blue_row = app.ui.get_layers_rows().row_data(0).unwrap();
+    assert_eq!(red_row.generation, blue_row.generation);
+    assert_ne!(red_row.tab, blue_row.tab);
+    let rgba = |row: &hoshi_desktop::LayerRow| {
+        let image = row.thumbnail.to_rgba8().unwrap();
+        image.as_slice()[18 * image.width() as usize + 24]
+    };
+    assert_eq!((rgba(&red_row).r, rgba(&red_row).b), (255, 0));
+    assert_eq!((rgba(&blue_row).r, rgba(&blue_row).b), (0, 255));
+
+    app.controller.borrow_mut().activate(red_id).unwrap();
+    refresh_workspace(&app.ui, &app.controller);
+    assert_eq!(
+        rgba(&app.ui.get_layers_rows().row_data(0).unwrap()),
+        rgba(&red_row)
+    );
+}
