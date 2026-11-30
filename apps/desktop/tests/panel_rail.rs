@@ -133,16 +133,32 @@ fn colors_and_history_have_one_button_each_after_the_command_bar_zoom_group() {
     let app = app();
     let labels = app.ui.global::<Translations>();
     let zoom = button(&app.ui, &labels.get_zoom_in());
-    let mut previous_right = zoom.absolute_position().x + zoom.size().width;
+    let zoom_right = zoom.absolute_position().x + zoom.size().width;
     for label in [labels.get_colors(), labels.get_history()] {
         let buttons: Vec<_> = ElementHandle::find_by_accessible_label(&app.ui, &label)
             .filter(|element| element.accessible_role() == Some(AccessibleRole::Button))
             .collect();
         assert_eq!(buttons.len(), 1);
         let panel = &buttons[0];
-        assert!(panel.absolute_position().x >= previous_right);
+        assert!(panel.absolute_position().x >= zoom_right);
         assert!((panel.absolute_position().y - zoom.absolute_position().y).abs() <= 0.5);
         assert!((panel.size().height - zoom.size().height).abs() <= 0.5);
-        previous_right = panel.absolute_position().x + panel.size().width;
     }
+}
+
+#[test]
+fn panel_rail_orders_tools_history_layers_and_colors_left_to_right() {
+    let app = app();
+    let labels = app.ui.global::<Translations>();
+    let positions = [
+        labels.get_tools(),
+        labels.get_history(),
+        labels.get_layers(),
+        labels.get_colors(),
+    ]
+    .map(|label| button(&app.ui, &label).absolute_position().x);
+    assert!(
+        positions.windows(2).all(|pair| pair[0] < pair[1]),
+        "{positions:?}"
+    );
 }
