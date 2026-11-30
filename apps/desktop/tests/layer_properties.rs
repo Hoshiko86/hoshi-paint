@@ -267,6 +267,11 @@ fn invalid_opacity_stays_open_and_modal_or_empty_workspaces_cannot_open() {
         assert_eq!(app.controller.borrow().document().snapshot(), before);
         assert_eq!(app.controller.borrow().document().undo_len(), length);
     }
+    app.ui.set_layer_properties_opacity(-1);
+    click(&app.ui, &app.ui.global::<Translations>().get_ok());
+    assert!(app.ui.get_layer_properties_open());
+    key(&app.ui, Key::Escape);
+    assert!(!app.ui.get_layer_properties_open());
     app.ui.invoke_cancel_layer_properties();
     let id = app.controller.borrow().active_id().unwrap();
     app.controller.borrow_mut().close_discard(id).unwrap();
