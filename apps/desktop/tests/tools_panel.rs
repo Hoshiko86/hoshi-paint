@@ -1,7 +1,7 @@
 use hoshi_controller::{Color, Tool};
 use hoshi_desktop::{AppPanels, PanelPlacement, Translations, refresh_workspace};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
-use slint::platform::{Key, PointerEventButton, WindowEvent};
+use slint::platform::{PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, LogicalPosition, LogicalSize, SharedString};
 
 fn app() -> AppPanels {
@@ -140,13 +140,32 @@ fn positions(ui: &impl ComponentHandle, text: &Translations<'_>) -> [LogicalPosi
     labels(text).map(|label| button(ui, &label).absolute_position())
 }
 
+fn assert_side_header_fits(app: &AppPanels, float_label: &str, close_label: &str) {
+    let ui = &app.ui;
+    let left = ui.get_canvas_left() - ui.get_canvas_layout_x() + ui.get_tools_layout_x();
+    let right = left + ui.get_tools_layout_width();
+    let close = ElementHandle::find_by_accessible_label(ui, close_label)
+        .find(|element| {
+            let x = element.absolute_position().x;
+            element.accessible_role() == Some(AccessibleRole::Button) && x >= left && x < right
+        })
+        .expect("missing Close button in the Tools dock");
+    for header_button in [button(ui, float_label), close] {
+        let x = header_button.absolute_position().x;
+        let width = header_button.size().width;
+        assert!(width > 0. && x >= left && x + width <= right);
+    }
+}
+
 #[test]
 fn placement_switches_column_to_grid_and_preserves_the_checked_tool() {
     let app = app();
     let text = app.ui.global::<Translations>();
+    let float_label = format!("{} {}", text.get_float_panel(), text.get_tools());
     for placement in [PanelPlacement::Left, PanelPlacement::Right] {
         app.ui.invoke_set_tools_placement(placement);
         app.ui.window().take_snapshot().unwrap();
+        assert_side_header_fits(&app, &float_label, &text.get_close_panel());
         let column = positions(&app.ui, &text);
         for pair in column.windows(2) {
             assert!((pair[1].x - pair[0].x).abs() < 1.);
@@ -162,19 +181,7 @@ fn placement_switches_column_to_grid_and_preserves_the_checked_tool() {
     }
     app.ui.invoke_set_tools_placement(PanelPlacement::Left);
     app.ui.window().take_snapshot().unwrap();
-    let placement_label = format!("{} {}", text.get_tools(), text.get_dock_location());
-    ElementHandle::find_by_accessible_label(&app.ui, &placement_label)
-        .next()
-        .unwrap()
-        .mock_single_click(PointerEventButton::Left);
-    for key in [Key::UpArrow, Key::Return] {
-        app.ui
-            .window()
-            .dispatch_event(WindowEvent::KeyPressed { text: key.into() });
-        app.ui
-            .window()
-            .dispatch_event(WindowEvent::KeyReleased { text: key.into() });
-    }
+    button(&app.ui, &float_label).mock_single_click(PointerEventButton::Left);
     assert_eq!(app.ui.get_tools_placement(), PanelPlacement::Floating);
     app.tools.window().take_snapshot().unwrap();
     let floating_text = app.tools.global::<Translations>();

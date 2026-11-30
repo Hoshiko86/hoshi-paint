@@ -150,7 +150,7 @@ export component ToolPanelFrame inherits Rectangle {
     VerticalLayout {
         padding: ColorLayout.padding; spacing: ColorLayout.gap;
         header := Rectangle {
-            height: root.compact-side ? DesktopTheme.small-button-size + ColorLayout.gap + 32px : 32px;
+            height: root.compact-side ? 2 * DesktopTheme.small-button-size + ColorLayout.gap : 32px;
             if !root.compact-side: HorizontalLayout {
                 spacing: root.expandable && !root.expanded ? ColorLayout.control-gap : ColorLayout.gap;
                 Text { text: root.title; font-size: 20px; font-weight: 700; color: DesktopTheme.text; }
@@ -180,27 +180,19 @@ export component ToolPanelFrame inherits Rectangle {
             }
             if root.compact-side: VerticalLayout {
                 spacing: ColorLayout.gap;
-                HorizontalLayout {
+                IconButton {
                     height: DesktopTheme.small-button-size;
-                    Text {
-                        text: root.title; color: DesktopTheme.text; font-weight: 700;
-                        overflow: elide; vertical-alignment: center;
-                    }
-                    IconButton {
-                        width: 24px; icon: @image-url("../icons/x.svg");
-                        accessible-label: Translations.close-panel + " " + root.title;
-                        Tooltip { text: Translations.styled(parent.accessible-label); }
-                        clicked => { root.close-panel(); }
-                    }
+                    icon: root.docked ? @image-url("../icons/panels-top-left.svg") : @image-url("../icons/pin.svg");
+                    Tooltip { text: Translations.styled(Translations.toggle-dock-tooltip); }
+                    accessible-label: (root.docked ? Translations.float-panel : Translations.dock-panel) + " " + root.title;
+                    clicked => { root.placement-selected(root.placement == PanelPlacement.floating ? root.last-docked : PanelPlacement.floating); }
                 }
-                ComboBox {
-                    height: 32px; min-width: 0px;
-                    model: root.placement-labels;
-                    private property <PanelPlacement> synced-placement: root.placement;
-                    current-index: root.placement-index(root.placement);
-                    changed synced-placement => { self.current-index = root.placement-index(root.placement); }
-                    accessible-label: root.title + " " + Translations.dock-location;
-                    selected(value) => { root.placement-selected(root.placement-at(self.current-index)); }
+                IconButton {
+                    height: DesktopTheme.small-button-size;
+                    icon: @image-url("../icons/x.svg");
+                    accessible-label: Translations.close-panel;
+                    Tooltip { text: Translations.styled(Translations.close-panel); }
+                    clicked => { root.close-panel(); }
                 }
             }
         }
