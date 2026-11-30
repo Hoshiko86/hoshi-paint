@@ -16,6 +16,7 @@ import { SavePrompt, SaveConfiguration, FileErrorPrompt } from "file-prompts.sli
 import { ImageSettings, ImageDialog, ImageField } from "image-settings.slint";
 export { ImageDialog, ImageField } from "image-settings.slint";
 import { PanelPlacement, ColorPanel, NamedColorSuggestion, PaletteSwatch, WorkspaceColors, ColorSwatch } from "colors.slint";
+import { LayerPropertiesDialog } from "layer-properties.slint";
 import { LayersPanel, LayerRow } from "layers.slint";
 export { LayersWindow, LayerRow } from "layers.slint";
 import { HistoryPanel, HistoryRow } from "history.slint";
@@ -146,7 +147,14 @@ export component AppWindow inherits Window {
     callback close-image-settings();
     close-image-settings => { root.image-dialog-kind = ImageDialog.closed; canvas-focus.focus(); }
     callback image-command(int);
-    out property <bool> modal-visible: root.about-open || root.image-dialog-kind != ImageDialog.closed || root.file-prompt-visible || root.save-config-visible || root.file-error != "" || root.file-busy;
+    in-out property <bool> layer-properties-open;
+    in property <string> layer-properties-name;
+    in-out property <bool> layer-properties-visible;
+    in-out property <int> layer-properties-opacity: 255;
+    callback show-layer-properties();
+    callback apply-layer-properties();
+    callback cancel-layer-properties();
+    out property <bool> modal-visible: root.layer-properties-open || root.about-open || root.image-dialog-kind != ImageDialog.closed || root.file-prompt-visible || root.save-config-visible || root.file-error != "" || root.file-busy;
     out property <float> canvas-left: viewport.absolute-position.x / 1px;
     out property <float> canvas-top: viewport.absolute-position.y / 1px;
     out property <color> pasteboard-color: DesktopTheme.pasteboard-background;
@@ -693,6 +701,7 @@ export component AppWindow inherits Window {
                 move-up => { root.layer-up(); }
                 move-down => { root.layer-down(); }
                 rename-layer(value) => { root.layer-rename(value); }
+                show-properties => { root.show-layer-properties(); }
             }
             docked-shapes := ShapePropertiesPanel {
                 visible: root.shapes-host-visible;
@@ -756,6 +765,19 @@ export component AppWindow inherits Window {
             aspect-selected(value) => { root.select-image-aspect(value); }
             percentage-selected(value) => { root.select-image-percentage(value); }
             apply => { root.apply-image-settings(); } cancel => { root.close-image-settings(); }
+        }
+    }
+    if root.layer-properties-open: Rectangle {
+        background: DesktopTheme.scrim;
+        TouchArea { }
+        LayerPropertiesDialog {
+            x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
+            width: min(460px, parent.width - 24px); height: 280px;
+            layer-name: root.layer-properties-name;
+            layer-visible <=> root.layer-properties-visible;
+            opacity-value <=> root.layer-properties-opacity;
+            apply => { root.apply-layer-properties(); if !root.modal-visible { canvas-focus.focus(); } }
+            cancel => { root.cancel-layer-properties(); if !root.modal-visible { canvas-focus.focus(); } }
         }
     }
     Rectangle {
