@@ -32,7 +32,7 @@ export component ToolsPanel inherits Rectangle {
         placement-selected(value) => { root.placement-selected(value); }
         close-panel => { root.close-panel(); }
         buttons := DrawingTools {
-            x: root.side-padding;
+            x: 0px;
             width: max(0px, root.width - 2 * root.side-padding); height: self.content-height;
             side-docked: root.side-docked; selected-tool: root.selected-tool; enabled: root.has-document;
             choose-tool(value) => { root.choose-tool(value); }
