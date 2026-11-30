@@ -13,6 +13,7 @@ const MAX_ROW_HEIGHT: f64 = 264.0;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum PanelId {
+    Tools,
     Colors,
     History,
     Layers,

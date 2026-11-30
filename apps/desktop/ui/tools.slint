@@ -1,0 +1,67 @@
+import { FileShortcuts, FileAction } from "file-shortcuts.slint";
+import { PanelPlacement, ToolPanelFrame } from "colors.slint";
+import { DrawingTools } from "drawing-tools.slint";
+import { Translations } from "localization.slint";
+import { DesktopTheme } from "theme.slint";
+
+export component ToolsPanel inherits Rectangle {
+    in property <PanelPlacement> placement;
+    in property <string> selected-tool;
+    in property <bool> has-document;
+    callback choose-tool(string);
+    callback choose-shapes();
+    callback placement-selected(PanelPlacement);
+    callback close-panel();
+
+    private property <bool> side-docked: root.placement == PanelPlacement.left || root.placement == PanelPlacement.right;
+    private property <length> side-padding: 8px;
+    // A side dock fits the old tool column and the frame's inset on both sides.
+    out property <length> preferred-side-width: DesktopTheme.tool-rail-width + 2 * root.side-padding;
+    out property <float> shapes-button-left: buttons.shapes-button-left;
+    out property <float> shapes-button-top: buttons.shapes-button-top;
+    out property <float> shapes-button-width: buttons.shapes-button-width;
+    out property <float> shapes-button-height: buttons.shapes-button-height;
+
+    ToolPanelFrame {
+        compact-side: root.side-docked;
+        width: root.width; height: root.height;
+        title: Translations.tools; placement: root.placement; docked: root.placement != PanelPlacement.floating;
+        body-height: buttons.content-height;
+        placement-selected(value) => { root.placement-selected(value); }
+        close-panel => { root.close-panel(); }
+        buttons := DrawingTools {
+            width: parent.width; height: self.content-height;
+            side-docked: root.side-docked; selected-tool: root.selected-tool; enabled: root.has-document;
+            choose-tool(value) => { root.choose-tool(value); }
+            choose-shapes => { root.choose-shapes(); }
+        }
+    }
+}
+
+export component ToolsWindow inherits Window {
+    title: Translations.tools;
+    preferred-width: 320px; preferred-height: 160px;
+    min-width: 260px; min-height: 120px;
+    background: DesktopTheme.panel-background; default-font-size: 13px;
+    in property <string> selected-tool <=> panel.selected-tool;
+    in property <bool> has-document <=> panel.has-document;
+    callback choose-tool(string);
+    callback choose-shapes();
+    callback placement-selected(PanelPlacement);
+    callback close-panel();
+    callback file-action(FileAction);
+    callback cycle-document(bool);
+
+    FileShortcuts {
+        width: parent.width; height: parent.height;
+        file-action(value) => { root.file-action(value); }
+        cycle-document(backward) => { root.cycle-document(backward); }
+        panel := ToolsPanel {
+            placement: PanelPlacement.floating;
+            choose-tool(value) => { root.choose-tool(value); }
+            choose-shapes => { root.choose-shapes(); }
+            placement-selected(value) => { root.placement-selected(value); }
+            close-panel => { root.close-panel(); }
+        }
+    }
+}
