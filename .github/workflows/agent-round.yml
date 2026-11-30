@@ -85,7 +85,8 @@ jobs:
             counts as still open; if CI is still running, say so. Do not start a new review
             of the whole PR: judge only the requested fixes and anything the commit broke.
 
-            Post exactly ONE comment with `gh pr comment`. First line:
+            Don't post a comment yourself: write it in the `comment` field of the
+            structured output, and this workflow posts it. First line:
             - **Re-check (round ${{ inputs.round }}/3):** Ready to merge once CI is green, or
             - **Re-check (round ${{ inputs.round }}/3):** Still open, sending to Codex, or
             - **Re-check (round ${{ inputs.round }}/3):** Needs the owner.
@@ -99,29 +100,43 @@ jobs:
               ${{ inputs.final && 'This is the last round: never return "fixes". Return "needs_owner" instead and say in the comment that three rounds were used.' || '' }}
             - verdict "needs_owner": anything else (scope, design, or a fix that cannot work).
               `fixes` is empty.
-            Never edit files, push, approve or merge.
+            Never edit files, push, approve, merge or comment.
           claude_args: |
             --max-turns 25
-            --allowedTools "Read,Glob,Grep,Bash(gh api repos/${{ github.repository }}/:*),Bash(gh pr view:*),Bash(gh pr comment:*),Bash(gh pr checks:*),Bash(gh run view:*)"
-            --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["ready","fixes","needs_owner"]},"fixes":{"type":"string"}},"required":["verdict","fixes"]}'
+            --allowedTools "Read,Glob,Grep,Bash(gh api repos/${{ github.repository }}/:*),Bash(gh pr view:*),Bash(gh pr checks:*),Bash(gh run view:*)"
+            --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["ready","fixes","needs_owner"]},"fixes":{"type":"string"},"comment":{"type":"string"}},"required":["verdict","fixes","comment"]}'
 
-      - name: Flag for the owner
-        if: |
-          always() &&
-          (fromJSON(steps.recheck.outputs.structured_output || '{}').verdict == 'needs_owner' ||
-           fromJSON(steps.recheck.outputs.structured_output || '{}').verdict == null ||
-           (fromJSON(steps.recheck.outputs.structured_output || '{}').verdict == 'fixes' &&
-            fromJSON(steps.recheck.outputs.structured_output || '{}').fixes == ''))
+      # The re-check returns its comment instead of posting it: a `gh pr comment`
+      # call can be refused by the allowed-tools list (#283 got a "needs you"
+      # ping with no comment). This step always posts something, then flags
+      # the owner when the verdict needs them.
+      - name: Post the re-check and flag the owner
+        if: always()
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
         env:
           PR: ${{ inputs.pr }}
+          ROUND: ${{ inputs.round }}
+          RESULT: ${{ steps.recheck.outputs.structured_output }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         with:
           script: |
             const { owner, repo } = context.repo;
             const issue_number = Number(process.env.PR);
-            await github.rest.issues.addLabels({ owner, repo, issue_number, labels: ['needs-owner'] });
-            await github.rest.issues.createComment({ owner, repo, issue_number,
-              body: '@Hoshiko86 this PR needs you: see the re-check above, or the workflow run if none was posted.' });
+            let result = {};
+            try { result = JSON.parse(process.env.RESULT || '{}'); } catch {}
+            const verdict = result.verdict;
+            const comment = (result.comment || '').trim();
+            const body = comment ||
+              `**Re-check (round ${process.env.ROUND}/3):** no verdict was returned. See the [workflow run](${process.env.RUN_URL}).`;
+            await github.rest.issues.createComment({ owner, repo, issue_number, body: body.slice(0, 60000) });
+            const needsOwner = verdict === 'needs_owner' || !verdict ||
+              (verdict === 'fixes' && !(result.fixes || '').trim());
+            if (needsOwner) {
+              await github.rest.issues.addLabels({ owner, repo, issue_number, labels: ['needs-owner'] });
+              const why = verdict ? `re-check verdict: ${verdict}` : 'the re-check returned no verdict';
+              await github.rest.issues.createComment({ owner, repo, issue_number,
+                body: `@Hoshiko86 this PR needs you (${why}): see the re-check above.` });
+            }
 
   # Codex finished but pushed nothing (every fix skipped): stop and tell the owner.
   stalled:
