@@ -140,6 +140,13 @@ fn positions(ui: &impl ComponentHandle, text: &Translations<'_>) -> [LogicalPosi
     labels(text).map(|label| button(ui, &label).absolute_position())
 }
 
+fn assert_column(positions: [LogicalPosition; 4]) {
+    for pair in positions.windows(2) {
+        assert!((pair[1].x - pair[0].x).abs() < 1.);
+        assert!(pair[1].y > pair[0].y);
+    }
+}
+
 #[test]
 fn placement_switches_column_to_grid_and_preserves_the_checked_tool() {
     let app = app();
@@ -160,10 +167,7 @@ fn placement_switches_column_to_grid_and_preserves_the_checked_tool() {
             let width = header_button.size().width;
             assert!(width > 0. && position.x >= left && position.x + width <= right);
         }
-        for pair in column.windows(2) {
-            assert!((pair[1].x - pair[0].x).abs() < 1.);
-            assert!(pair[1].y > pair[0].y);
-        }
+        assert_column(column);
     }
     button(&app.ui, &text.get_brush()).mock_single_click(PointerEventButton::Left);
     for placement in [PanelPlacement::Top, PanelPlacement::Bottom] {
@@ -179,8 +183,7 @@ fn placement_switches_column_to_grid_and_preserves_the_checked_tool() {
     assert_eq!(app.ui.get_tools_placement(), PanelPlacement::Floating);
     app.tools.window().take_snapshot().unwrap();
     let floating_text = app.tools.global::<Translations>();
-    let grid = positions(app.tools.as_ref(), &floating_text);
-    assert!((grid[1].y - grid[0].y).abs() < 1. && grid[1].x > grid[0].x);
+    assert_column(positions(app.tools.as_ref(), &floating_text));
     assert_eq!(
         button(app.tools.as_ref(), &floating_text.get_brush()).accessible_checked(),
         Some(true)

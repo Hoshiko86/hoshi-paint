@@ -1,4 +1,5 @@
 import { IconButton } from "icon-button.slint";
+import { PanelPlacement } from "colors.slint";
 import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
 
@@ -6,7 +7,7 @@ import { Translations } from "localization.slint";
 export component DrawingTools inherits Rectangle {
     in property <string> selected-tool;
     in property <bool> enabled;
-    in property <bool> side-docked;
+    in property <PanelPlacement> placement;
     callback choose-tool(string);
     callback choose-shapes();
     out property <length> content-height: ceil(4 / root.columns) * root.step - root.gap;
@@ -17,11 +18,14 @@ export component DrawingTools inherits Rectangle {
     private property <length> button-size: DesktopTheme.tool-rail-width - 20px;
     private property <length> gap: 8px;
     private property <length> step: root.button-size + root.gap;
-    private property <int> columns: root.side-docked ? 1 : clamp(floor((root.width + root.gap) / root.step), 1, 4);
+    private property <bool> side-docked: root.placement == PanelPlacement.left || root.placement == PanelPlacement.right;
+    private property <bool> floating: root.placement == PanelPlacement.floating;
+    private property <int> columns: root.side-docked || root.floating ? 1 : clamp(floor((root.width + root.gap) / root.step), 1, 4);
     private property <length> button-width: min(root.width, root.side-docked ? DesktopTheme.tool-rail-width : root.button-size);
+    private property <length> column-offset: root.floating ? (root.width - root.button-width) / 2 : 0px;
 
     shapes := IconButton {
-        x: 0px; y: 0px; width: root.button-width; height: root.button-size;
+        x: root.column-offset; y: 0px; width: root.button-width; height: root.button-size;
         icon: @image-url("../icons/shapes.svg");
         accessible-label: Translations.shapes;
         checked: root.selected-tool == "shapes"; enabled: root.enabled;
@@ -33,7 +37,7 @@ export component DrawingTools inherits Rectangle {
         { id: "eraser", label: Translations.eraser, icon: @image-url("../icons/eraser.svg") },
         { id: "color-picker", label: Translations.eyedropper, icon: @image-url("../icons/pipette.svg") }
     ]: IconButton {
-        x: mod(index + 1, root.columns) * root.step;
+        x: root.column-offset + mod(index + 1, root.columns) * root.step;
         y: floor((index + 1) / root.columns) * root.step;
         width: root.button-width; height: root.button-size;
         checked: root.selected-tool == tool.id;
