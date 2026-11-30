@@ -120,8 +120,10 @@ unchanged.
 
 The **Layers** panel lists layers top first, each with a visibility box. Click a
 row to select it, and rename the selected layer inline or in the status bar.
-Add, Delete, Move Up and Move Down are each one undo step. Any of them commits an
-active shape first.
+Add, Delete, Move Up and Move Down are each one undo step. **Layer Properties**
+(the sliders button, or double-click a row) sets visibility and opacity (0–255)
+together as one undo step; Cancel or Escape changes nothing. Any of these commits
+an active shape first.
 
 The **History** panel lists committed actions, the current state and grayed redo
 entries; click a step to jump to it. Commit or cancel an active shape first. The
@@ -155,7 +157,7 @@ nine-point anchor and crops or pads without scaling. See
 [Image menu parity](../../docs/IMAGE_MENU.md).
 
 **Not yet available:** selections, text, gradients, rounded rectangles, lines
-and curves, layer opacity and blend modes. Core support for a feature doesn't
+and curves, and layer blend modes. Core support for a feature doesn't
 mean its UI has shipped; [PARITY.md](../../docs/PARITY.md) tracks the gaps.
 
 ## Screen sampling

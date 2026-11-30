@@ -51,7 +51,7 @@ panel's own close button.
 | Panel | Contents | Default |
 |---|---|---|
 | **Colors** | Opens compact: Primary/Secondary swatches with swap and reset, plus the hue/saturation wheel. **More >>** adds the RGB, HSV and Alpha sliders, Hex, original/current with Restore, and the palette ([palette guide](PALETTES.md)). | Floating |
-| **Layers** | Layers listed top first, each with a visibility box. Click a row to select it; rename it inline. Add, Delete, Move Up and Move Down. Each action is one undo step. | Closed |
+| **Layers** | Layers listed top first, each with a visibility box. Click a row to select it; rename it inline. Add, Delete, Move Up and Move Down. **Layer Properties** (sliders button, or double-click a row) sets visibility and opacity together. Each action is one undo step. | Closed |
 | **History** | The undo history; click an entry to jump to it ([disk history](DISK_HISTORY.md)). | Closed |
 
 ![Colors, compact view](images/colors-compact.png)
