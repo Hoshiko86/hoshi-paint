@@ -3,8 +3,8 @@ use crate::{
     AppWindow, LayerRow, LayersWindow, PanelPlacement, SharedController, localization, update,
     workspace::Workspace,
 };
-use hoshi_controller::{Controller, ControllerError};
-use slint::{ComponentHandle, Model, VecModel};
+use hoshi_controller::{Controller, ControllerError, PreviewBuffer};
+use slint::{ComponentHandle, Image, Model, Rgba8Pixel, SharedPixelBuffer, VecModel};
 use std::rc::Rc;
 
 /// Installs the cached model before the first refresh.
@@ -17,19 +17,38 @@ pub(super) fn install(ui: &AppWindow) {
 pub(super) fn refresh(ui: &AppWindow, workspace: &Workspace) {
     let mut rows = Vec::new();
     let mut selected = 0;
-    if workspace.has_document() {
+    if let Some(tab) = workspace.active_id() {
         let document = workspace.document();
         selected = document.selected_layer();
+        let generation = document.history_generation() as i32;
+        let tab = tab as i32;
+        let old = ui.get_layers_rows();
+        let scale = ui.window().scale_factor();
+        let size = (
+            (48. * scale).round().max(1.) as u32,
+            (36. * scale).round().max(1.) as u32,
+        );
         rows = document
             .layers()
             .iter()
             .enumerate()
             .rev()
-            .map(|(index, layer)| LayerRow {
+            .enumerate()
+            .map(|(row, (index, layer))| LayerRow {
                 name: layer.name().into(),
                 index: index as i32,
                 visible: layer.visible(),
                 selected: index == selected,
+                thumbnail: layer_thumbnail(
+                    workspace,
+                    index,
+                    size,
+                    generation,
+                    old.row_data(row)
+                        .filter(|old| old.tab == tab && old.index == index as i32),
+                ),
+                tab,
+                generation,
             })
             .collect();
     }
@@ -40,6 +59,51 @@ pub(super) fn refresh(ui: &AppWindow, workspace: &Workspace) {
     ui.set_layers_can_up(count > 0 && selected + 1 < count);
     ui.set_layers_can_down(count > 0 && selected > 0);
     ui.invoke_sync_layers();
+}
+
+struct ThumbnailPixels(SharedPixelBuffer<Rgba8Pixel>);
+
+impl PreviewBuffer for ThumbnailPixels {
+    fn with_size(width: u32, height: u32) -> Self {
+        Self(SharedPixelBuffer::new(width, height))
+    }
+
+    fn rgba_mut(&mut self) -> &mut [u8] {
+        self.0.make_mut_bytes()
+    }
+}
+
+fn layer_thumbnail(
+    controller: &Controller,
+    index: usize,
+    (width, height): (u32, u32),
+    generation: i32,
+    previous: Option<LayerRow>,
+) -> Image {
+    let previous = previous.filter(|row| {
+        let size = row.thumbnail.size();
+        size.width == width && size.height == height
+    });
+    let previous = match previous {
+        Some(row) if row.generation == generation => return row.thumbnail,
+        previous => previous,
+    };
+
+    let Some(ThumbnailPixels(pixels)) = controller.layer_thumbnail_into(index, width, height)
+    else {
+        return Image::default();
+    };
+    // A commit invalidates the generation for every row. Keep the original image
+    // for layers whose sampled pixels did not change.
+    if let Some(row) = previous
+        && row
+            .thumbnail
+            .to_rgba8()
+            .is_some_and(|old| old.as_bytes() == pixels.as_bytes())
+    {
+        return row.thumbnail;
+    }
+    Image::from_rgba8(pixels)
 }
 
 fn sync_rows(ui: &AppWindow, rows: Vec<LayerRow>) {
