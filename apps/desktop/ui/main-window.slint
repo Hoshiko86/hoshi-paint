@@ -776,8 +776,8 @@ export component AppWindow inherits Window {
             layer-name: root.layer-properties-name;
             layer-visible <=> root.layer-properties-visible;
             opacity-value <=> root.layer-properties-opacity;
-            apply => { root.apply-layer-properties(); canvas-focus.focus(); }
-            cancel => { root.cancel-layer-properties(); canvas-focus.focus(); }
+            apply => { root.apply-layer-properties(); if !root.modal-visible { canvas-focus.focus(); } }
+            cancel => { root.cancel-layer-properties(); if !root.modal-visible { canvas-focus.focus(); } }
         }
     }
     Rectangle {
