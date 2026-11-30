@@ -7,23 +7,27 @@ The desktop window follows ADR 0009. From top to bottom:
    right of this bar.
 2. **Document tabs.**
 3. **Tool options bar:** the options for the selected tool (below).
-4. **Workspace:** the tool rail on the left, the canvas, and any docked panels.
+4. **Workspace:** the canvas and any docked panels (Tools is docked left at
+   startup).
 5. **Status bar:** the selected layer's name (editable), the image size and the
    zoom.
 
 Every row has a fixed height, so switching tools never moves the canvas.
 
-![Main window: Shapes options in the tool options bar, an active ellipse, and the Layers and History panels docked right](images/workspace.png)
+![Main window: Tools docked left, Shapes options in the tool options bar, an active ellipse, and the Layers and History panels docked right](images/workspace.png)
 
-## Tool rail
+## Tools panel
 
-The rail on the left holds the tools: **Shapes**, **Brush**, **Eraser** and
-**Color Picker**. Below them are the Primary and Secondary swatches with swap
-(X) and reset (D).
+The **Tools** panel holds the tools: **Shapes**, **Brush**, **Eraser** and
+**Color Picker**.
+- **Docked left or right** (left at startup): one column, with a slim header
+  holding only the dock/float toggle and Close.
+- **Floating:** two columns, like Paint.NET's Tools window, with the same slim
+  header. The dock button returns it to its last docked edge.
+- **Docked top or bottom:** a wrapping row, with the normal header.
 
-> Planned (#272): the rail becomes a **Tools** panel, docked left by default.
-> It can float or dock elsewhere like the other panels. The swatches then
-> appear only in the Colors panel; X and D keep working.
+The Primary and Secondary swatches are in the Colors panel. X (swap) and D
+(reset) work while the canvas has focus.
 
 ## Tool options bar
 
@@ -50,11 +54,17 @@ panel's own close button.
 
 | Panel | Contents | Default |
 |---|---|---|
+| **Tools** | The four tools (above). | Docked left |
 | **Colors** | Opens compact: Primary/Secondary swatches with swap and reset, plus the hue/saturation wheel. **More >>** adds the RGB, HSV and Alpha sliders, Hex, original/current with Restore, and the palette ([palette guide](PALETTES.md)). | Floating |
 | **Layers** | Layers listed top first, each with a visibility box. Click a row to select it; rename it inline. Add, Delete, Move Up and Move Down. **Layer Properties** (sliders button, or double-click a row) sets visibility and opacity together. Each action is one undo step. | Closed |
 | **History** | The undo history; click an entry to jump to it ([disk history](DISK_HISTORY.md)). | Closed |
 
 ![Colors, compact view](images/colors-compact.png)
+
+The toggles run Colors, Tools, Layers, History; #285 changes this to Paint.NET's
+order (Tools, History, Layers, Colors). The defaults become Paint.NET's (all four
+panels floating at the canvas corners, remembered across restarts) after ADR 0008's
+floating panels ship (#287).
 
 Every panel header can place it on the left, right, top or bottom, or float it.
 Each panel moves independently of the others. Short docks scroll their content.

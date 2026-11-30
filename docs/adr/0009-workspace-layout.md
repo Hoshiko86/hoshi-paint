@@ -1,6 +1,7 @@
 # 0009. Workspace layout: context bar, panel rail, four panels
 
-- Status: Accepted (owner, 2026-11-19)
+- Status: Accepted (owner, 2026-11-19); amended (owner, 2026-11-30): Paint.NET
+  defaults, panel order, Tools columns, remembered layout (§4, §5, §7)
 - Date: 2026-11-19
 - Deciders: owner (approve), Claude (architect)
 - Related: ADR 0003 (tools), ADR 0007 (theme), ADR 0008 (floating panels),
@@ -80,18 +81,26 @@ Aliased }`.
      first.
    - After that, the panel, its `PanelId` and its window are removed.
 
-4. **Panel rail.** Four toggle `IconButton`s (#244): Colors, Tools, Layers,
-   History. Each shows its panel's open state and opens or closes it,
-   wherever it is placed.
+4. **Panel rail.** Four toggle `IconButton`s (#244) in Paint.NET's order:
+   **Tools, History, Layers, Colors** (amended 2026-11-30, #285). Each shows
+   its panel's open state and opens or closes it, wherever it is placed.
    - The panel set is `PanelId { Tools, Colors, Layers, History }`.
    - Every panel uses `ToolPanelFrame` and ADR 0008's floating modes.
-   - Defaults: **Tools** docked left; **Colors** floating; **History** and
-     **Layers** closed.
+   - Defaults (amended 2026-11-30, Paint.NET 5.2): **all four panels open and
+     floating over the canvas corners**: Tools top-left, Colors bottom-left,
+     History top-right, Layers bottom-right, inset by the dock gap. They
+     follow the main window, and the canvas keeps its full width. This needs
+     ADR 0008's owned and in-window floating panels and their translucency,
+     so it ships after ADR 0008's slices (#287). Until then: Tools docked
+     left, Colors floating, History and Layers closed.
 
 5. **Tools panel.** It holds the tool buttons only (Shapes, Brush, Eraser,
    Color Picker; more as ADR 0003 adds tools).
-   - Docked left or right, it is a single column, as narrow as today's rail.
-   - Floating, or docked top or bottom, it is a grid that wraps.
+   - Docked left or right, it is a single column, as narrow as today's rail,
+     with a slim header (dock/float toggle and Close only).
+   - Floating, it is **two columns** wide, like Paint.NET's Tools window,
+     with the slim header (amended 2026-11-30, #283).
+   - Docked top or bottom, it is a grid that wraps.
    - Tool selection is unchanged (`ToolId` keys).
 
 6. **Layers panel.** A new panel over the core's existing `Layer` API:
@@ -102,6 +111,12 @@ Aliased }`.
 
    Every edit is one history entry, through the controller. Blend mode joins it
    when ADR 0004's blend modes land.
+
+7. **Remembered layout** (amended 2026-11-30). Each panel's open state,
+   placement, floating position and size, and the Colors More/Less mode are
+   saved in the app's settings (next to the palette store) and restored at
+   startup, clamped to the visible screen. A **Reset layout** command restores
+   §4's defaults. Ships with the new defaults, after ADR 0008.
 
 ## Feature epics (shown in the bar when done)
 
@@ -134,7 +149,7 @@ Aliased }`.
      size, after click.
    - Remove the brush-size field from the rail, and both pickers from the rail
      and the Colors panel.
-2. **Panel rail + Tools panel:**
+2. **Panel rail + Tools panel** (done: #268/#271, #272/#283; order #285):
    - the panel rail in the command bar;
    - the rail becomes the docked-left Tools panel (`PanelId::Tools`);
    - the Colors button leaves the rail.
