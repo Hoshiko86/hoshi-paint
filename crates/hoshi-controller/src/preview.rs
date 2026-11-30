@@ -1,5 +1,15 @@
 //! Bounded preview sampling. This module does not mutate document or gesture state.
 use super::{Color, Controller};
+
+/// A caller-owned RGBA8 target sized by the controller.
+pub trait PreviewBuffer: Sized {
+    /// Allocates a tightly packed, initially transparent target.
+    fn with_size(width: u32, height: u32) -> Self;
+
+    /// Borrows the row-major bytes. An incomplete trailing pixel is left alone.
+    fn rgba_mut(&mut self) -> &mut [u8];
+}
+
 impl Controller {
     pub fn composite(&self) -> Vec<Color> {
         self.document.composite(true)
@@ -28,8 +38,13 @@ impl Controller {
     /// Checkerboard-composited, aspect-preserving thumbnail with transparent margins.
     /// Cost is proportional to the requested preview, never the document dimensions.
     pub fn thumbnail(&self, width: u32, height: u32) -> PreviewImage {
+        self.thumbnail_into(width, height)
+    }
+
+    /// Samples an aspect-preserving thumbnail into a caller-selected buffer.
+    pub fn thumbnail_into<B: PreviewBuffer>(&self, width: u32, height: u32) -> B {
         let (width, height) = bounded_preview_size(width, height, 1.);
-        let mut rgba = vec![0; width as usize * height as usize * 4];
+        let mut buffer = B::with_size(width, height);
         let fit = (f64::from(width) / f64::from(self.document.width()))
             .min(f64::from(height) / f64::from(self.document.height()));
         let fitted_width = (f64::from(self.document.width()) * fit).max(1.);
@@ -51,12 +66,10 @@ impl Controller {
             self.document.height(),
             fitted_height / f64::from(self.document.height()),
         );
-        sample_preview(&mut rgba, width, &xs, &ys, |x, y| sampler.pixel(x, y));
-        PreviewImage {
-            width,
-            height,
-            rgba,
-        }
+        sample_preview(buffer.rgba_mut(), width, &xs, &ys, |x, y| {
+            sampler.pixel(x, y)
+        });
+        buffer
     }
 
     /// Rasterize only what is visible on screen, with a bounded HiDPI texture.
@@ -67,8 +80,18 @@ impl Controller {
         logical_height: u32,
         scale_factor: f64,
     ) -> PreviewImage {
+        self.render_viewport_into(logical_width, logical_height, scale_factor)
+    }
+
+    /// Samples the visible viewport at the device scale into a caller-selected buffer.
+    pub fn render_viewport_into<B: PreviewBuffer>(
+        &self,
+        logical_width: u32,
+        logical_height: u32,
+        scale_factor: f64,
+    ) -> B {
         let (width, height) = bounded_preview_size(logical_width, logical_height, scale_factor);
-        let mut rgba = vec![0; width as usize * height as usize * 4];
+        let mut buffer = B::with_size(width, height);
         let sampler = self.document.sampler(true);
         let xs = preview_axis(
             width,
@@ -84,12 +107,10 @@ impl Controller {
             self.document.height(),
             self.viewport.zoom,
         );
-        sample_preview(&mut rgba, width, &xs, &ys, |x, y| sampler.pixel(x, y));
-        PreviewImage {
-            width,
-            height,
-            rgba,
-        }
+        sample_preview(buffer.rgba_mut(), width, &xs, &ys, |x, y| {
+            sampler.pixel(x, y)
+        });
+        buffer
     }
 }
 
@@ -99,6 +120,20 @@ pub struct PreviewImage {
     pub width: u32,
     pub height: u32,
     pub rgba: Vec<u8>,
+}
+
+impl PreviewBuffer for PreviewImage {
+    fn with_size(width: u32, height: u32) -> Self {
+        Self {
+            width,
+            height,
+            rgba: vec![0; width as usize * height as usize * 4],
+        }
+    }
+
+    fn rgba_mut(&mut self) -> &mut [u8] {
+        &mut self.rgba
+    }
 }
 fn bounded_preview_size(width: u32, height: u32, scale_factor: f64) -> (u32, u32) {
     let width = width.max(1);
@@ -150,12 +185,11 @@ fn sample_preview(
     ys: &[Option<u32>],
     mut pixel: impl FnMut(u32, u32) -> Color,
 ) {
-    for (y, sy) in ys.iter().enumerate() {
-        let Some(sy) = *sy else { continue };
-        for (x, sx) in xs.iter().enumerate() {
-            if let Some(sx) = *sx {
-                let index = (y * width as usize + x) * 4;
-                rgba[index..index + 4].copy_from_slice(&preview_pixel(pixel(sx, sy), sx, sy));
+    for (row, &sy) in rgba.chunks_mut(width as usize * 4).zip(ys) {
+        let Some(sy) = sy else { continue };
+        for (rgba, &sx) in row.chunks_exact_mut(4).zip(xs) {
+            if let Some(sx) = sx {
+                rgba.copy_from_slice(&preview_pixel(pixel(sx, sy), sx, sy));
             }
         }
     }

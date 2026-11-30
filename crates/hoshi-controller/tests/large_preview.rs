@@ -1,6 +1,64 @@
 use hoshi_controller::{Color, Controller, Tool};
 
 #[test]
+fn caller_owned_previews_match_legacy_previews() {
+    use hoshi_controller::PreviewImage;
+
+    let mut c = Controller::new(64, 48).unwrap();
+    c.set_primary_color(Color::rgba(240, 30, 20, 255)).unwrap();
+    c.pointer_down(10., 10.).unwrap();
+    c.pointer_move(24., 24.).unwrap();
+    c.pointer_up().unwrap();
+    c.pan(5., 7.).unwrap();
+    c.zoom_at(0., 0., 2.).unwrap();
+
+    for scale in [1., 2.] {
+        let expected = c.render_viewport(60, 60, scale);
+        let direct = c.render_viewport_into::<PreviewImage>(60, 60, scale);
+        assert_eq!(
+            (direct.width, direct.height),
+            (expected.width, expected.height)
+        );
+        assert_eq!(direct.rgba, expected.rgba);
+        assert!(direct.rgba.as_chunks::<4>().0.contains(&[240, 30, 20, 255]));
+    }
+    let expected = c.thumbnail(40, 40);
+    let direct = c.thumbnail_into::<PreviewImage>(40, 40);
+    assert_eq!(
+        (direct.width, direct.height),
+        (expected.width, expected.height)
+    );
+    assert_eq!(direct.rgba, expected.rgba);
+}
+
+#[test]
+fn short_preview_buffers_fill_only_complete_pixels() {
+    use hoshi_controller::PreviewBuffer;
+
+    struct ShortBuffer([u8; 22]);
+
+    impl PreviewBuffer for ShortBuffer {
+        fn with_size(width: u32, height: u32) -> Self {
+            assert_eq!((width, height), (4, 4));
+            Self([0; 22])
+        }
+
+        fn rgba_mut(&mut self) -> &mut [u8] {
+            &mut self.0
+        }
+    }
+
+    let c = Controller::new(4, 4).unwrap();
+    for buffer in [
+        c.render_viewport_into::<ShortBuffer>(4, 4, 1.),
+        c.thumbnail_into::<ShortBuffer>(4, 4),
+    ] {
+        assert_eq!(&buffer.0[..20], &[224, 224, 224, 255].repeat(5));
+        assert_eq!(&buffer.0[20..], &[0, 0]);
+    }
+}
+
+#[test]
 fn large_canvas_previews_are_bounded_and_respect_pan_zoom_and_transparency() {
     let mut c = Controller::new(262_144, 262_144).unwrap();
     let preview = c.render_viewport(160, 100, 2.);
