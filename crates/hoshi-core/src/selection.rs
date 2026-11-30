@@ -397,6 +397,53 @@ mod tests {
     }
 
     #[test]
+    fn nested_exclude_and_xor_cut_a_hole() {
+        let prev = select(rect(2.0, 2.0, 10.0, 10.0));
+        let inner = rect(5.5, 5.5, 3.0, 3.0);
+        let [exclude, xor] = [CombineMode::Exclude, CombineMode::Xor].map(|mode| {
+            let result = Selection::combine(Some(&prev), inner, mode, CANVAS)
+                .unwrap()
+                .unwrap();
+            assert_eq!(result.contours().count(), 2, "{mode:?}");
+            assert_eq!(result.bounds(), (2, 2, 12, 12), "{mode:?}");
+            assert!(result.contains(3.0, 3.0), "{mode:?}");
+            assert!(!result.contains(7.0, 7.0), "{mode:?}");
+            check_mask(&result);
+            let mask = result.mask(ClipQuality::Aliased).unwrap();
+            assert_eq!(mask.get(3, 3), 255, "{mode:?}");
+            assert_eq!(mask.get(7, 7), 0, "{mode:?}");
+            result
+        });
+        for quality in [ClipQuality::Aliased, ClipQuality::Antialiased] {
+            let exclude_mask = exclude.mask(quality).unwrap();
+            let xor_mask = xor.mask(quality).unwrap();
+            for y in 0..CANVAS.1 {
+                for x in 0..CANVAS.0 {
+                    assert_eq!(
+                        exclude_mask.get(x, y),
+                        xor_mask.get(x, y),
+                        "{quality:?} at {x},{y}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn xor_of_identical_rects_is_none() {
+        for shape in [rect(2.0, 2.0, 4.0, 4.0), rect(1.3, 2.7, 5.1, 4.9)] {
+            let prev = select(shape);
+            assert!(
+                matches!(
+                    Selection::combine(Some(&prev), shape, CombineMode::Xor, CANVAS),
+                    Ok(None)
+                ),
+                "{shape:?}"
+            );
+        }
+    }
+
+    #[test]
     fn clipping_empty_results_and_no_previous_selection() {
         let clipped = select(rect(-3.5, -2.0, 7.0, 20.0));
         assert_eq!(clipped.bounds(), (0, 0, 4, 16));
@@ -544,6 +591,19 @@ mod tests {
                 assert!(l >= bounds.0 && t >= bounds.1 && r <= bounds.2 && b <= bounds.3);
             }
         }
+    }
+
+    #[test]
+    fn self_intersecting_lassos_mask_like_their_membership() {
+        let points = [0, 1, 2, 3, 4].map(|k| {
+            let angle = (-90.0 + 144.0 * f64::from(k)).to_radians();
+            let (sin, cos) = angle.sin_cos();
+            (8.0 + 6.0 * cos, 8.0 + 6.0 * sin)
+        });
+        let star = select(SelectionShape::Lasso(&points));
+        check_mask(&star);
+        assert!(star.contains(8.0, 8.0));
+        assert_eq!(star.mask(ClipQuality::Aliased).unwrap().get(8, 8), 255);
     }
 
     #[test]
@@ -815,6 +875,56 @@ mod tests {
                             reference.get(x, y),
                             "{quality:?} at {x},{y}"
                         );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn masks_clip_at_every_canvas_edge() {
+        let corner = Frame {
+            center: Point::new(15.0, 15.0),
+            width: 8.0,
+            height: 6.0,
+            angle_degrees: 20.0,
+            ..ellipse()
+        };
+        let canvas_bounds = (0, 0, CANVAS.0, CANVAS.1);
+        for (fixture, shape, expected_bounds) in [
+            ("left", rect(-2.5, 3.0, 5.0, 4.0), Some((0, 3, 3, 7))),
+            ("top", rect(3.0, -1.75, 4.0, 4.0), Some((3, 0, 7, 3))),
+            ("right", rect(12.5, 3.0, 10.0, 4.0), Some((12, 3, 16, 7))),
+            ("bottom", rect(3.0, 13.25, 4.0, 10.0), Some((3, 13, 7, 16))),
+            ("corner", SelectionShape::Ellipse(corner), None),
+            (
+                "whole canvas",
+                rect(-5.0, -5.0, 30.0, 30.0),
+                Some(canvas_bounds),
+            ),
+        ] {
+            let selection = select(shape);
+            if let Some(expected) = expected_bounds {
+                assert_eq!(selection.bounds(), expected, "{fixture}");
+            }
+            check_mask(&selection);
+            for quality in [ClipQuality::Aliased, ClipQuality::Antialiased] {
+                let mask = selection.mask(quality).unwrap();
+                let reference = reference_mask(&selection, quality);
+                if expected_bounds == Some(canvas_bounds) {
+                    assert_eq!(mask.covered_bounds(), Some(canvas_bounds), "{quality:?}");
+                }
+                for y in 0..CANVAS.1 {
+                    for x in 0..CANVAS.0 {
+                        let coverage = mask.get(x, y);
+                        assert_eq!(
+                            coverage,
+                            reference.get(x, y),
+                            "{fixture}, {quality:?} at {x},{y}"
+                        );
+                        if expected_bounds == Some(canvas_bounds) {
+                            assert_eq!(coverage, 255, "{fixture}, {quality:?} at {x},{y}");
+                        }
                     }
                 }
             }
