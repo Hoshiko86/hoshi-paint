@@ -61,6 +61,18 @@ pub fn refresh_workspace(ui: &AppWindow, state: &SharedController) {
     refresh(ui, &state.borrow());
 }
 
+struct CanvasPixels(slint::SharedPixelBuffer<slint::Rgba8Pixel>);
+
+impl hoshi_controller::PreviewBuffer for CanvasPixels {
+    fn with_size(width: u32, height: u32) -> Self {
+        Self(slint::SharedPixelBuffer::new(width, height))
+    }
+
+    fn rgba_mut(&mut self) -> &mut [u8] {
+        self.0.make_mut_bytes()
+    }
+}
+
 fn render_canvas(ui: &AppWindow, controller: &Controller) {
     if !ui.get_has_document() {
         ui.set_canvas_image(slint::Image::default());
@@ -69,19 +81,16 @@ fn render_canvas(ui: &AppWindow, controller: &Controller) {
     let document = controller.document();
     let large = u64::from(document.width()) * u64::from(document.height()) > 1_048_576;
     ui.set_viewport_preview(large);
-    let preview = if large {
-        controller.render_viewport(
+    let pixels = if large {
+        controller.render_viewport_into::<CanvasPixels>(
             ui.get_canvas_width().ceil().max(1.) as u32,
             ui.get_canvas_height().ceil().max(1.) as u32,
             f64::from(ui.window().scale_factor()),
         )
     } else {
-        controller.thumbnail(document.width(), document.height())
+        controller.thumbnail_into::<CanvasPixels>(document.width(), document.height())
     };
-    let mut pixels =
-        slint::SharedPixelBuffer::<slint::Rgba8Pixel>::new(preview.width, preview.height);
-    pixels.make_mut_bytes().copy_from_slice(&preview.rgba);
-    ui.set_canvas_image(slint::Image::from_rgba8(pixels));
+    ui.set_canvas_image(slint::Image::from_rgba8(pixels.0));
 }
 fn bind_rendering(ui: &AppWindow, state: SharedController) {
     let weak = ui.as_weak();
