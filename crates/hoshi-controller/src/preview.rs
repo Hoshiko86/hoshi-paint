@@ -187,9 +187,9 @@ fn sample_preview(
 ) {
     for (row, &sy) in rgba.chunks_mut(width as usize * 4).zip(ys) {
         let Some(sy) = sy else { continue };
-        for (rgba, &sx) in row.chunks_exact_mut(4).zip(xs) {
+        for (rgba, &sx) in row.as_chunks_mut::<4>().0.iter_mut().zip(xs) {
             if let Some(sx) = sx {
-                rgba.copy_from_slice(&preview_pixel(pixel(sx, sy), sx, sy));
+                *rgba = preview_pixel(pixel(sx, sy), sx, sy);
             }
         }
     }
