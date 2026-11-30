@@ -294,7 +294,6 @@ fn floating_properties_button_opens_the_same_modal() {
     app.ui.invoke_apply_layer_properties();
     assert_eq!(app.controller.borrow().document().layers()[0].opacity(), 50);
 }
-
 #[test]
 fn slider_spinbox_and_checkbox_edit_only_drafts_and_enter_applies_their_values() {
     let app = app();

@@ -58,7 +58,7 @@ export component LayersPanel inherits Rectangle {
                 for row in root.rows: Rectangle {
                     height: 36px;
                     private property <bool> name-ready: true;
-                    name-delay := Timer { interval: 500ms; triggered => { name-ready = true; } }
+                    name-delay := Timer { interval: 500ms; running: false; triggered => { name-ready = true; } }
                     border-width: row.selected ? 2px : 0px;
                     border-color: DesktopTheme.accent;
                     background: row.selected ? DesktopTheme.highlight-background : DesktopTheme.panel-background;
