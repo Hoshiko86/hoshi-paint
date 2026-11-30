@@ -38,4 +38,5 @@ mod shape_rendering;
 mod shape_styles;
 mod support;
 mod tool_options_bar;
+mod tools_panel;
 mod tooltips;

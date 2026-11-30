@@ -1,0 +1,76 @@
+import { FileShortcuts, FileAction } from "file-shortcuts.slint";
+import { PanelPlacement, ToolPanelFrame } from "colors.slint";
+import { DrawingTools } from "drawing-tools.slint";
+import { Translations } from "localization.slint";
+import { DesktopTheme } from "theme.slint";
+
+export component ToolsPanel inherits Rectangle {
+    accessible-role: groupbox;
+    accessible-label: Translations.tools;
+    in property <PanelPlacement> placement;
+    in property <PanelPlacement> dock-target: PanelPlacement.left;
+    in property <string> selected-tool;
+    in property <bool> has-document;
+    callback choose-tool(string);
+    callback choose-shapes();
+    callback placement-selected(PanelPlacement);
+    callback close-panel();
+
+    private property <bool> side-docked: root.placement == PanelPlacement.left || root.placement == PanelPlacement.right;
+    private property <bool> floating: root.placement == PanelPlacement.floating;
+    private property <length> frame-padding: 8px;
+    // A side dock fits the old tool column and the frame's inset on both sides.
+    out property <length> preferred-side-width: DesktopTheme.tool-rail-width + 2 * root.frame-padding;
+    out property <length> preferred-floating-width: buttons.two-column-width + 2 * root.frame-padding;
+    out property <length> preferred-floating-height: frame.chrome-height + buttons.content-height;
+    out property <float> shapes-button-left: buttons.shapes-button-left;
+    out property <float> shapes-button-top: buttons.shapes-button-top;
+    out property <float> shapes-button-width: buttons.shapes-button-width;
+    out property <float> shapes-button-height: buttons.shapes-button-height;
+
+    frame := ToolPanelFrame {
+        narrow: root.side-docked || root.floating; dock-target: root.dock-target;
+        width: root.width; height: root.height;
+        title: Translations.tools; placement: root.placement; docked: root.placement != PanelPlacement.floating;
+        body-height: buttons.content-height;
+        placement-selected(value) => { root.placement-selected(value); }
+        close-panel => { root.close-panel(); }
+        buttons := DrawingTools {
+            x: 0px;
+            width: max(0px, root.width - 2 * root.frame-padding); height: self.content-height;
+            columns: root.side-docked ? 1 : root.floating ? 2 : self.fitting-columns;
+            placement: root.placement; selected-tool: root.selected-tool; enabled: root.has-document;
+            choose-tool(value) => { root.choose-tool(value); }
+            choose-shapes => { root.choose-shapes(); }
+        }
+    }
+}
+
+export component ToolsWindow inherits Window {
+    title: Translations.tools;
+    preferred-width: panel.preferred-floating-width; preferred-height: panel.preferred-floating-height;
+    min-width: panel.preferred-floating-width; min-height: panel.preferred-floating-height;
+    background: DesktopTheme.panel-background; default-font-size: 13px;
+    in property <string> selected-tool <=> panel.selected-tool;
+    in property <bool> has-document <=> panel.has-document;
+    in property <PanelPlacement> dock-target <=> panel.dock-target;
+    callback choose-tool(string);
+    callback choose-shapes();
+    callback placement-selected(PanelPlacement);
+    callback close-panel();
+    callback file-action(FileAction);
+    callback cycle-document(bool);
+
+    FileShortcuts {
+        width: parent.width; height: parent.height;
+        file-action(value) => { root.file-action(value); }
+        cycle-document(backward) => { root.cycle-document(backward); }
+        panel := ToolsPanel {
+            placement: PanelPlacement.floating;
+            choose-tool(value) => { root.choose-tool(value); }
+            choose-shapes => { root.choose-shapes(); }
+            placement-selected(value) => { root.placement-selected(value); }
+            close-panel => { root.close-panel(); }
+        }
+    }
+}

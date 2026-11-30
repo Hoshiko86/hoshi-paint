@@ -19,6 +19,12 @@ fn placement_code(placement: PanelPlacement) -> i32 {
 fn arrange(ui: &AppWindow) {
     let panels = [
         PanelSpec {
+            id: PanelId::Tools,
+            visible: ui.get_tools_visible(),
+            placement: placement_code(ui.get_tools_placement()),
+            width: f64::from(ui.get_tools_preferred_width()),
+        },
+        PanelSpec {
             id: PanelId::Colors,
             visible: ui.get_colors_visible() && ui.get_colors_docked(),
             placement: placement_code(ui.get_colors_placement()),
@@ -46,7 +52,7 @@ fn arrange(ui: &AppWindow) {
     let layout = DockLayout::calculate(
         f64::from(ui.get_workspace_width()),
         f64::from(ui.get_workspace_height()),
-        78.,
+        0.,
         &panels,
     );
     ui.set_layout_min_width(layout.min_window_width as f32);
@@ -61,6 +67,7 @@ fn arrange(ui: &AppWindow) {
     ui.set_canvas_layout_width(width as f32);
     ui.set_canvas_layout_height(height as f32);
     for id in [
+        PanelId::Tools,
         PanelId::Colors,
         PanelId::History,
         PanelId::Layers,
@@ -73,6 +80,12 @@ fn arrange(ui: &AppWindow) {
             height,
         } = layout.panel(id).unwrap_or_default();
         match id {
+            PanelId::Tools => {
+                ui.set_tools_layout_x(x as f32);
+                ui.set_tools_layout_y(y as f32);
+                ui.set_tools_layout_width(width as f32);
+                ui.set_tools_layout_height(height as f32);
+            }
             PanelId::Colors => {
                 ui.set_colors_layout_x(x as f32);
                 ui.set_colors_layout_y(y as f32);
@@ -122,4 +135,7 @@ pub(super) fn close_adjustment_panels(ui: &AppWindow) {
     ui.invoke_hide_colors();
     ui.invoke_close_history();
     ui.invoke_close_layers();
+    if ui.get_tools_placement() == PanelPlacement::Floating {
+        ui.invoke_close_tools();
+    }
 }
