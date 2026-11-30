@@ -20,11 +20,13 @@ export component DesktopCommandBars inherits Rectangle {
     in property <bool> can-redo;
     in property <bool> modal-visible;
     in property <bool> colors-open;
+    in property <bool> tools-open;
     in property <bool> history-open;
     in property <bool> layers-open;
     callback toggle-layers();
     callback action(int);
     callback toggle-colors();
+    callback toggle-tools();
     callback toggle-history();
     callback show-shape-properties();
     callback zoom(float);
@@ -56,6 +58,8 @@ export component DesktopCommandBars inherits Rectangle {
             Rectangle { width: 1px; background: DesktopTheme.border; }
             IconButton { icon: @image-url("../icons/palette.svg"); width: DesktopTheme.compact-button-size; accessible-label: Translations.colors; checked: root.colors-open;
                 Tooltip { Text { text: Translations.colors-tooltip; color: Palette.foreground; } } clicked => { root.toggle-colors(); } }
+            IconButton { icon: @image-url("../icons/wrench.svg"); width: DesktopTheme.compact-button-size; accessible-label: Translations.tools; checked: root.tools-open;
+                Tooltip { text: Translations.styled(Translations.tools); } clicked => { root.toggle-tools(); } }
             IconButton { icon: @image-url("../icons/layers.svg"); width: DesktopTheme.compact-button-size; accessible-label: Translations.layers; checked: root.layers-open; enabled: root.has-document;
                 Tooltip { Text { text: Translations.layers; color: Palette.foreground; } } clicked => { root.toggle-layers(); } }
             IconButton { icon: @image-url("../icons/clock-arrow-left.svg"); width: DesktopTheme.compact-button-size; accessible-label: Translations.history; checked: root.history-open; enabled: root.has-document;

@@ -125,6 +125,8 @@ export component ToolPanelFrame inherits Rectangle {
     callback placement-selected(PanelPlacement);
     in property <length> body-height: 624px;
     in property <bool> docked;
+    // Side Tools docks fit one tool column. Other hosts keep the full header.
+    in property <bool> compact-side;
     in property <bool> expandable;
     in property <bool> expanded;
     callback set-expanded(bool);
@@ -133,6 +135,7 @@ export component ToolPanelFrame inherits Rectangle {
     callback close-panel();
     // A selection can replace the ComboBox's initial binding. Keep later
     // Float/Dock shortcut changes reflected in its displayed location too.
+    private property <[string]> placement-labels: [Translations.placement-float, Translations.placement-left, Translations.placement-right, Translations.placement-top, Translations.placement-bottom];
     private property <PanelPlacement> last-docked: PanelPlacement.right;
     pure function placement-index(placement: PanelPlacement) -> int {
         return placement == PanelPlacement.floating ? 0 : placement == PanelPlacement.left ? 1 : placement == PanelPlacement.right ? 2 : placement == PanelPlacement.top ? 3 : 4;
@@ -146,32 +149,60 @@ export component ToolPanelFrame inherits Rectangle {
     background: DesktopTheme.panel-background;
     VerticalLayout {
         padding: ColorLayout.padding; spacing: ColorLayout.gap;
-        header := HorizontalLayout {
-            height: 32px; spacing: root.expandable && !root.expanded ? ColorLayout.control-gap : ColorLayout.gap;
-            Text { text: root.title; font-size: 20px; font-weight: 700; color: DesktopTheme.text; }
-            if root.expandable: Button {
-                text: root.expanded ? Translations.colors-less : Translations.colors-more;
-                accessible-label: self.text;
-                clicked => { root.set-expanded(!root.expanded); }
+        header := Rectangle {
+            height: root.compact-side ? DesktopTheme.small-button-size + ColorLayout.gap + 32px : 32px;
+            if !root.compact-side: HorizontalLayout {
+                spacing: root.expandable && !root.expanded ? ColorLayout.control-gap : ColorLayout.gap;
+                Text { text: root.title; font-size: 20px; font-weight: 700; color: DesktopTheme.text; }
+                if root.expandable: Button {
+                    text: root.expanded ? Translations.colors-less : Translations.colors-more;
+                    accessible-label: self.text;
+                    clicked => { root.set-expanded(!root.expanded); }
+                }
+                Rectangle { horizontal-stretch: 1; }
+                if !root.expandable || root.expanded: ComboBox {
+                    width: 92px;
+                    model: root.placement-labels;
+                    private property <PanelPlacement> synced-placement: root.placement;
+                    current-index: root.placement-index(root.placement);
+                    changed synced-placement => { self.current-index = root.placement-index(root.placement); }
+                    accessible-label: root.title + " " + Translations.dock-location;
+                    selected(value) => { root.placement-selected(root.placement-at(self.current-index)); }
+                }
+                IconButton {
+                    width: root.expandable && !root.expanded ? DesktopTheme.small-button-size : 32px;
+                    icon: root.docked ? @image-url("../icons/panels-top-left.svg") : @image-url("../icons/pin.svg");
+                    Tooltip { text: Translations.styled(Translations.toggle-dock-tooltip); }
+                    accessible-label: (root.docked ? Translations.float-panel : Translations.dock-panel) + " " + root.title;
+                    clicked => { root.placement-selected(root.placement == PanelPlacement.floating ? root.last-docked : PanelPlacement.floating); }
+                }
+                IconButton { width: 28px; icon: @image-url("../icons/x.svg"); accessible-label: Translations.close-panel; Tooltip { text: Translations.styled(Translations.close-panel); } clicked => { root.close-panel(); } }
             }
-            Rectangle { horizontal-stretch: 1; }
-            if !root.expandable || root.expanded: ComboBox {
-                width: 92px;
-                model: [Translations.placement-float, Translations.placement-left, Translations.placement-right, Translations.placement-top, Translations.placement-bottom];
-                private property <PanelPlacement> synced-placement: root.placement;
-                current-index: root.placement-index(root.placement);
-                changed synced-placement => { self.current-index = root.placement-index(root.placement); }
-                accessible-label: root.title + " " + Translations.dock-location;
-                selected(value) => { root.placement-selected(root.placement-at(self.current-index)); }
+            if root.compact-side: VerticalLayout {
+                spacing: ColorLayout.gap;
+                HorizontalLayout {
+                    height: DesktopTheme.small-button-size;
+                    Text {
+                        text: root.title; color: DesktopTheme.text; font-weight: 700;
+                        overflow: elide; vertical-alignment: center;
+                    }
+                    IconButton {
+                        width: 24px; icon: @image-url("../icons/x.svg");
+                        accessible-label: Translations.close-panel + " " + root.title;
+                        Tooltip { text: Translations.styled(parent.accessible-label); }
+                        clicked => { root.close-panel(); }
+                    }
+                }
+                ComboBox {
+                    height: 32px; min-width: 0px;
+                    model: root.placement-labels;
+                    private property <PanelPlacement> synced-placement: root.placement;
+                    current-index: root.placement-index(root.placement);
+                    changed synced-placement => { self.current-index = root.placement-index(root.placement); }
+                    accessible-label: root.title + " " + Translations.dock-location;
+                    selected(value) => { root.placement-selected(root.placement-at(self.current-index)); }
+                }
             }
-            IconButton {
-                width: root.expandable && !root.expanded ? DesktopTheme.small-button-size : 32px;
-                icon: root.docked ? @image-url("../icons/panels-top-left.svg") : @image-url("../icons/pin.svg");
-                Tooltip { text: Translations.styled(Translations.toggle-dock-tooltip); }
-                accessible-label: (root.docked ? Translations.float-panel : Translations.dock-panel) + " " + root.title;
-                clicked => { root.placement-selected(root.placement == PanelPlacement.floating ? root.last-docked : PanelPlacement.floating); }
-            }
-            IconButton { width: 28px; icon: @image-url("../icons/x.svg"); accessible-label: Translations.close-panel; Tooltip { text: Translations.styled(Translations.close-panel); } clicked => { root.close-panel(); } }
         }
         ScrollView {
             content-width: self.width;

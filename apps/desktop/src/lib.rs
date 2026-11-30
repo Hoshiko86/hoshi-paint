@@ -28,6 +28,7 @@ mod shape_rendering;
 mod theme;
 mod tool_keys;
 mod tool_options;
+mod tools_panel;
 mod view_model;
 pub(crate) use view_model::refresh;
 pub mod workspace;
@@ -194,6 +195,8 @@ pub struct AppPanels {
     pub history: Rc<HistoryWindow>,
     /// Shared floating Layers host.
     pub layers: Rc<LayersWindow>,
+    /// The floating host for the shared Tools panel.
+    pub tools: Rc<ToolsWindow>,
     pub shapes: Rc<ShapePropertiesWindow>,
 }
 pub fn create_app_with_dialogs(
@@ -248,6 +251,7 @@ fn create_panels(
     localization::apply(&ui, &text);
     history::install(&ui, &text);
     layers::install(&ui);
+    tools_panel::install(&ui);
     let recent_store = if dialogs.is_some() {
         None
     } else {
@@ -352,11 +356,12 @@ fn create_panels(
     let history = history::bind_window(&ui, controller.clone(), &text)?;
     layers::bind(&ui, controller.clone(), &text);
     let layers = layers::bind_window(&ui, &text)?;
+    let tools = tools_panel::bind_window(&ui, &text)?;
     layer_properties::bind(&ui, controller.clone(), &layers);
     let shapes = shape_properties::create(&ui, controller.clone())?;
     localization::apply_shapes(&shapes, &text);
     if let Ok(theme) = theme::builtin(scheme) {
-        theme::apply(&theme, &ui, &history, &picker, &shapes, &layers);
+        theme::apply(&theme, &ui, &history, &picker, &shapes, &layers, &tools);
     }
     documents::bind(&ui, controller.clone(), dialogs, text);
     let main = ui.as_weak();
@@ -402,6 +407,7 @@ fn create_panels(
         colors: picker,
         history,
         layers,
+        tools,
         shapes,
     })
 }

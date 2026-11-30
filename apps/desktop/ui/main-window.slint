@@ -1,11 +1,11 @@
-import { IconButton } from "icon-button.slint";
 export { DesktopTheme } from "theme.slint";
 export { Palette } from "std-widgets.slint";
 import { ToolOptionsBar, ShapeKindChoice, PickerSamplingChoice, PickerSizeChoice, PickerAfterClickChoice } from "tool-options-bar.slint";
 export { ShapeKindChoice, PickerSamplingChoice, PickerSizeChoice, PickerAfterClickChoice } from "tool-options-bar.slint";
 // Main window. Rust binds its callbacks and properties (`lib.rs`,
 // `refresh` and the per-panel modules); `build.rs` compiles this file.
-import { DrawingTools } from "drawing-tools.slint";
+import { ToolsPanel } from "tools.slint";
+export { ToolsWindow } from "tools.slint";
 import { ShapePropertiesPanel } from "shape-properties.slint";
 export { ShapePropertiesWindow } from "shape-properties.slint";
 import { ShapeControls, ControlPoint } from "shape-controls.slint";
@@ -15,7 +15,7 @@ export { FileAction } from "file-shortcuts.slint";
 import { SavePrompt, SaveConfiguration, FileErrorPrompt } from "file-prompts.slint";
 import { ImageSettings, ImageDialog, ImageField } from "image-settings.slint";
 export { ImageDialog, ImageField } from "image-settings.slint";
-import { PanelPlacement, ColorPanel, NamedColorSuggestion, PaletteSwatch, WorkspaceColors, ColorSwatch } from "colors.slint";
+import { PanelPlacement, ColorPanel, NamedColorSuggestion, PaletteSwatch, WorkspaceColors } from "colors.slint";
 import { LayerPropertiesDialog } from "layer-properties.slint";
 import { LayersPanel, LayerRow } from "layers.slint";
 export { LayersWindow, LayerRow } from "layers.slint";
@@ -161,10 +161,10 @@ export component AppWindow inherits Window {
     out property <float> layer-input-left: status-bar.input-left;
     out property <float> layer-input-top: status-bar.input-top;
     out property <string> layer-edit-text: status-bar.edit-text;
-    out property <float> rectangle-tool-left: rectangle-tool.absolute-position.x / 1px;
-    out property <float> rectangle-tool-top: rectangle-tool.absolute-position.y / 1px;
-    out property <float> rectangle-tool-width: rectangle-tool.width / 1px;
-    out property <float> rectangle-tool-height: rectangle-tool.height / 1px;
+    out property <float> rectangle-tool-left: docked-tools.shapes-button-left;
+    out property <float> rectangle-tool-top: docked-tools.shapes-button-top;
+    out property <float> rectangle-tool-width: docked-tools.shapes-button-width;
+    out property <float> rectangle-tool-height: docked-tools.shapes-button-height;
     // Button/modifier events are normalized once in the Rust input adapter.
     callback pointer-down(float, float);
     // Logical x/y, secondary button, then Shift/Alt/Control (or Command).
@@ -197,6 +197,8 @@ export component AppWindow inherits Window {
     }
     callback action(int);
     callback choose-tool(string);
+    callback choose-shapes();
+    choose-shapes => { root.choose-tool("shapes"); root.show-shape-properties(); }
     callback shift-modifier(bool);
     out property <float> docked-red-left: docked-colors.red-slider-left;
     out property <float> docked-red-top: docked-colors.red-slider-top;
@@ -275,6 +277,19 @@ export component AppWindow inherits Window {
     callback zoom-at(float, float, float);
     // Independent placement for each adjustment panel. Same-edge panels
     // share a row/column without covering the drawing viewport.
+    in property <PanelPlacement> tools-placement;
+    in property <bool> tools-visible;
+    out property <float> tools-preferred-width: docked-tools.preferred-side-width / 1px;
+    callback show-tools();
+    callback close-tools();
+    callback set-tools-placement(PanelPlacement);
+    callback sync-tools();
+    changed selected-tool => { root.sync-tools(); }
+    changed has-document => { root.sync-tools(); }
+    in property <float> tools-layout-x;
+    in property <float> tools-layout-y;
+    in property <float> tools-layout-width;
+    in property <float> tools-layout-height;
     in property <PanelPlacement> history-placement;
     in property <bool> history-visible;
     in property <int> history-position;
@@ -327,11 +342,13 @@ export component AppWindow inherits Window {
     changed colors-docked => { root.layout-panels(); }
     changed layers-visible => { root.layout-panels(); }
     changed layers-placement => { root.layout-panels(); }
+    changed tools-visible => { root.layout-panels(); }
+    changed tools-placement => { root.layout-panels(); }
     changed history-visible => { root.layout-panels(); }
     changed history-placement => { root.layout-panels(); }
     changed shape-properties-visible => { root.layout-panels(); }
     changed shape-properties-placement => { root.layout-panels(); }
-    in property <float> layout-min-width: 318;
+    in property <float> layout-min-width: 240;
     in property <float> canvas-layout-x;
     in property <float> canvas-layout-y;
     in property <float> canvas-layout-width;
@@ -381,7 +398,7 @@ export component AppWindow inherits Window {
     out property <float> layers-host-width: docked-layers.width / 1px;
     out property <float> layers-host-height: docked-layers.height / 1px;
     callback show-about();
-    show-about => { if !root.modal-visible { root.close-shape-properties(); root.hide-colors(); root.close-history(); root.close-layers(); root.pointer-cancel(); root.about-open = true; about-focus.focus(); } }
+    show-about => { if !root.modal-visible { root.close-shape-properties(); root.hide-colors(); root.close-history(); root.close-layers(); if root.tools-placement == PanelPlacement.floating { root.close-tools(); } root.pointer-cancel(); root.about-open = true; about-focus.focus(); } }
     function close-about() { root.about-open = false; canvas-focus.focus(); }
     MenuBar {
         Menu { title: Translations.menu-file;
@@ -434,9 +451,10 @@ export component AppWindow inherits Window {
             has-document: root.has-document; has-shape: root.has-shape;
             can-undo: root.can-undo; can-redo: root.can-redo;
             modal-visible: root.modal-visible;
-            layers-open: root.layers-visible; colors-open: root.colors-visible; history-open: root.history-visible;
+            tools-open: root.tools-visible; layers-open: root.layers-visible; colors-open: root.colors-visible; history-open: root.history-visible;
             action(value) => { root.action(value); }
             toggle-colors => { if root.colors-visible { root.close-colors(); } else { root.show-colors(); } }
+            toggle-tools => { if root.tools-visible { root.close-tools(); } else { root.show-tools(); } }
             toggle-layers => { if root.layers-visible { root.close-layers(); } else { root.show-layers(); } }
             toggle-history => { if root.history-visible { root.close-history(); } else { root.show-history(); } }
             show-shape-properties => { root.show-shape-properties(); }
@@ -470,30 +488,6 @@ export component AppWindow inherits Window {
         workspace := Rectangle {
             vertical-stretch: 1;
             background: DesktopTheme.workspace-background;
-            VerticalLayout {
-                x: 0px; y: 0px; width: DesktopTheme.tool-rail-width; height: parent.height;
-                spacing: 8px; alignment: start;
-                Text { text: Translations.tools-heading; color: DesktopTheme.muted-text; font-size: 11px; font-weight: 700; overflow: elide; }
-                rectangle-tool := IconButton { height: 44px; width: parent.width;
-                    checked: root.selected-tool == "shapes";
-                    icon: @image-url("../icons/shapes.svg"); accessible-label: Translations.shapes; enabled: root.has-document;
-                    Tooltip { text: Translations.styled(Translations.shapes + " · " + Translations.rectangle); }
-                    clicked => { root.choose-tool("shapes"); root.show-shape-properties(); }
-                }
-                DrawingTools {
-                    selected-tool: root.selected-tool;
-                    enabled: root.has-document;
-                    choose-tool(tool) => { root.choose-tool(tool); }
-                }
-                Text { text: Translations.colors-heading; color: DesktopTheme.muted-text; font-size: 11px; font-weight: 700; }
-                ColorSwatch { value: root.workspace-primary; label: Translations.primary-color; description: root.workspace-primary-description; selected: root.color-slot == 0; clicked => { root.select-color-slot(0); } }
-                ColorSwatch { value: root.workspace-secondary; label: Translations.secondary-color; description: root.workspace-secondary-description; selected: root.color-slot == 1; clicked => { root.select-color-slot(1); } }
-                HorizontalLayout { spacing: 4px;
-                    IconButton { icon: @image-url("../icons/swap-colors.svg"); width: 28px; accessible-label: Translations.swap-colors; Tooltip { text: Translations.styled(Translations.swap-colors + " · X"); } clicked => { root.swap-colors(); } }
-                    IconButton { icon: @image-url("../icons/reset-colors.svg"); width: 28px; accessible-label: Translations.reset-colors; Tooltip { text: Translations.styled(Translations.reset-colors + " · D"); } clicked => { root.reset-colors(); } }
-                }
-                Rectangle { vertical-stretch: 1; }
-            }
             viewport := Rectangle {
                 x: root.canvas-layout-x * 1px; y: root.canvas-layout-y * 1px;
                 width: root.canvas-layout-width * 1px; height: root.canvas-layout-height * 1px;
@@ -616,6 +610,17 @@ export component AppWindow inherits Window {
                         }
                     }
                 }
+            }
+            docked-tools := ToolsPanel {
+                visible: root.tools-visible && root.tools-placement != PanelPlacement.floating;
+                x: root.tools-layout-x * 1px; y: root.tools-layout-y * 1px;
+                width: root.tools-layout-width * 1px; height: root.tools-layout-height * 1px;
+                placement: root.tools-placement;
+                selected-tool: root.selected-tool; has-document: root.has-document;
+                choose-tool(value) => { root.choose-tool(value); }
+                choose-shapes => { root.choose-shapes(); }
+                placement-selected(value) => { root.set-tools-placement(value); }
+                close-panel => { root.close-tools(); }
             }
             docked-colors := ColorPanel {
                 expanded: root.colors-expanded;
