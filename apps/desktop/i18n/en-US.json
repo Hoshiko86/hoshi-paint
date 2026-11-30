@@ -375,5 +375,12 @@
   "image_edit_note": "Changes apply to every layer. This edit can be undone.",
   "create": "Create",
   "apply_image_settings": "Apply image settings",
-  "layer_background": "Background"
+  "layer_background": "Background",
+  "layers": "Layers",
+  "layer_add": "Add new layer",
+  "layer_delete": "Delete layer",
+  "layer_move_up": "Move layer up",
+  "layer_move_down": "Move layer down",
+  "layer_visible": "Visible",
+  "layer_numbered": "Layer {number}"
 }

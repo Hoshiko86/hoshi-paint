@@ -1,6 +1,7 @@
 //! Complete semantic palettes, parsed before any window is updated.
 use crate::{
-    AppWindow, ColorPickerWindow, DesktopTheme, HistoryWindow, Palette, ShapePropertiesWindow,
+    AppWindow, ColorPickerWindow, DesktopTheme, HistoryWindow, LayersWindow, Palette,
+    ShapePropertiesWindow,
 };
 use serde_json::{Map, Value};
 use slint::{Color, ComponentHandle, language::ColorScheme};
@@ -231,12 +232,14 @@ pub(crate) fn apply(
     history: &HistoryWindow,
     colors: &ColorPickerWindow,
     shapes: &ShapePropertiesWindow,
+    layers: &LayersWindow,
 ) {
     for global in [
         ui.global::<DesktopTheme>(),
         history.global::<DesktopTheme>(),
         colors.global::<DesktopTheme>(),
         shapes.global::<DesktopTheme>(),
+        layers.global::<DesktopTheme>(),
     ] {
         apply_colors(theme, &global);
     }
@@ -249,6 +252,7 @@ pub(crate) fn apply(
         history.global::<Palette>(),
         colors.global::<Palette>(),
         shapes.global::<Palette>(),
+        layers.global::<Palette>(),
     ] {
         palette.set_color_scheme(scheme);
     }
@@ -504,12 +508,14 @@ mod tests {
             scheme: Scheme::Light,
             colors: std::array::from_fn(|i| Color::from_argb_u8(255, i as u8 + 1, 31, 91)),
         };
-        apply(&theme, &ui, &history, &colors, &shapes);
+        let layers = LayersWindow::new().unwrap();
+        apply(&theme, &ui, &history, &colors, &shapes, &layers);
         for global in [
             ui.global::<DesktopTheme>(),
             history.global::<DesktopTheme>(),
             colors.global::<DesktopTheme>(),
             shapes.global::<DesktopTheme>(),
+            layers.global::<DesktopTheme>(),
         ] {
             assert_eq!(read_colors(&global), theme.colors);
         }
@@ -542,7 +548,14 @@ mod tests {
             assert_eq!(global.get_text(), dark[Token::Text]);
         }
         let light = builtin(Scheme::Light).unwrap();
-        apply(&light, &app.ui, &app.history, &app.colors, &app.shapes);
+        apply(
+            &light,
+            &app.ui,
+            &app.history,
+            &app.colors,
+            &app.shapes,
+            &app.layers,
+        );
         for global in [
             app.ui.global::<DesktopTheme>(),
             app.history.global::<DesktopTheme>(),
