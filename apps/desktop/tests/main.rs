@@ -23,6 +23,7 @@ mod image_settings;
 mod interaction;
 mod large_canvas;
 mod large_codecs;
+mod layers_panel;
 mod navigation;
 mod palette_store;
 mod panel_lifecycle;

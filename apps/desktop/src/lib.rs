@@ -13,6 +13,7 @@ pub mod files;
 mod history;
 mod image_settings;
 mod input;
+mod layers;
 mod localization;
 pub mod palette_store;
 mod panel_hosts;
@@ -181,6 +182,8 @@ pub struct AppPanels {
     pub controller: SharedController,
     pub colors: Rc<ColorPickerWindow>,
     pub history: Rc<HistoryWindow>,
+    /// Shared floating Layers host.
+    pub layers: Rc<LayersWindow>,
     pub shapes: Rc<ShapePropertiesWindow>,
 }
 pub fn create_app_with_dialogs(
@@ -193,6 +196,12 @@ pub fn create_app_with_shape_properties()
 -> Result<(AppWindow, SharedController, Rc<ShapePropertiesWindow>), slint::PlatformError> {
     let app = create_panels(None, default_palette_root())?;
     Ok((app.ui, app.controller, app.shapes))
+}
+/// Creates the desktop and the shared Layers host for interaction tests.
+pub fn create_app_with_layers()
+-> Result<(AppWindow, SharedController, Rc<LayersWindow>), slint::PlatformError> {
+    let app = create_panels(None, default_palette_root())?;
+    Ok((app.ui, app.controller, app.layers))
 }
 pub fn create_app_with_all_panels() -> Result<AppPanels, slint::PlatformError> {
     create_panels(None, default_palette_root())
@@ -228,6 +237,7 @@ fn create_panels(
     let text = localization::Localizer::new(&locale);
     localization::apply(&ui, &text);
     history::install(&ui, &text);
+    layers::install(&ui);
     let recent_store = if dialogs.is_some() {
         None
     } else {
@@ -330,10 +340,12 @@ fn create_panels(
     let picker = colors::bind_picker(&ui, controller.clone(), palette_root, &text)?;
     localization::apply_colors(&picker, &text);
     let history = history::bind_window(&ui, controller.clone(), &text)?;
+    layers::bind(&ui, controller.clone(), &text);
+    let layers = layers::bind_window(&ui, &text)?;
     let shapes = shape_properties::create(&ui, controller.clone())?;
     localization::apply_shapes(&shapes, &text);
     if let Ok(theme) = theme::builtin(scheme) {
-        theme::apply(&theme, &ui, &history, &picker, &shapes);
+        theme::apply(&theme, &ui, &history, &picker, &shapes, &layers);
     }
     documents::bind(&ui, controller.clone(), dialogs, text);
     let main = ui.as_weak();
@@ -361,11 +373,24 @@ fn create_panels(
         }
     });
 
+    let main = ui.as_weak();
+    layers.on_file_action(move |action| {
+        if let Some(ui) = main.upgrade() {
+            ui.invoke_file_action(action);
+        }
+    });
+    let main = ui.as_weak();
+    layers.on_cycle_document(move |backward| {
+        if let Some(ui) = main.upgrade() {
+            ui.invoke_cycle_document(backward);
+        }
+    });
     Ok(AppPanels {
         ui,
         controller,
         colors: picker,
         history,
+        layers,
         shapes,
     })
 }
