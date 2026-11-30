@@ -334,6 +334,7 @@ impl Affine {
         self.coefficients().into_iter().all(f64::is_finite)
     }
     /// Rejects non-finite or singular maps and non-finite inverse coefficients.
+    /// Success is the validity rule for consumers of affine maps.
     pub fn inverse(&self) -> Result<Self, crate::Error> {
         let det = self.determinant();
         if !self.is_finite() || !det.is_finite() || det == 0. {
@@ -355,8 +356,14 @@ impl Affine {
     /// Maps a point without coordinate validation; identity preserves every input bit.
     pub fn apply(&self, p: Point) -> Point {
         if *self == Self::IDENTITY {
-            return p;
+            p
+        } else {
+            self.map(p)
         }
+    }
+
+    /// Applies the coefficient formula after the caller handles the identity case.
+    pub(crate) fn map(&self, p: Point) -> Point {
         Point::new(
             self.a * p.x + self.c * p.y + self.e,
             self.b * p.x + self.d * p.y + self.f,

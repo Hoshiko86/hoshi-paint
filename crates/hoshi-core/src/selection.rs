@@ -121,10 +121,9 @@ impl Selection {
         let (w, h) = (f64::from(self.canvas.0), f64::from(self.canvas.1));
         // ADR 0001 open question: Move Selection may retain off-canvas geometry in
         // Paint.NET. Floating always derives from its origin, so clipping is safe here.
-        if geometry
-            .bounds()
-            .is_some_and(|(l, t, r, b)| l < 0.0 || t < 0.0 || r > w || b > h)
-        {
+        if geometry.bounds().is_some_and(|(left, top, right, bottom)| {
+            left < 0.0 || top < 0.0 || right > w || bottom > h
+        }) {
             geometry = geometry.boolean(&PolygonSet::rect(0.0, 0.0, w, h)?, BoolOp::Intersect);
         }
         Self::from_geometry(geometry, self.canvas)
@@ -702,7 +701,11 @@ mod tests {
                 .unwrap()
                 .is_none()
         );
-        for invalid in [Affine::scale(0., 1.), Affine::translate(f64::NAN, 0.)] {
+        for invalid in [
+            Affine::scale(0., 1.),
+            Affine::translate(f64::NAN, 0.),
+            Affine::scale(1e-320, 1.),
+        ] {
             assert!(matches!(
                 original.transformed(&invalid),
                 Err(Error::InvalidShape)
