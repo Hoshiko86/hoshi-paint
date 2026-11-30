@@ -72,7 +72,7 @@ Dependencies point inward only: `apps/desktop` → `hoshi-controller` → `hoshi
 - Don't add new `Rc<RefCell<…>>`. The existing `SharedController`
   (`Rc<RefCell<Workspace>>`) is legacy: keep `borrow_mut()` scopes short, never
   hold a borrow across a call that may re-enter a Slint callback.
-- No `unsafe` outside `screen_pick.rs`. Every `unsafe` block gets a `// SAFETY:` comment.
+- No `unsafe` outside `screen_pick.rs` and `panel_windows.rs` (native window ownership, ADR 0008). Every `unsafe` block gets a `// SAFETY:` comment.
 
 **Types**
 - Make invalid states unrepresentable: enums over `i32`/`bool` mode flags,
