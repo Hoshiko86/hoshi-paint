@@ -91,7 +91,7 @@ jobs:
           bin="$RUNNER_TEMP/tools"
           if command -v cygpath >/dev/null; then bin="$(cygpath -u "$bin")"; fi
           mkdir -p "$bin"
-          curl -fsSL "https://github.com/nextest-rs/nextest/releases/download/cargo-nextest-$NEXTEST/cargo-nextest-$NEXTEST-$target.tar.gz" \
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 "https://github.com/nextest-rs/nextest/releases/download/cargo-nextest-$NEXTEST/cargo-nextest-$NEXTEST-$target.tar.gz" \
             | tar xzf - -C "$bin"
           if command -v cygpath >/dev/null; then cygpath -w "$bin"; else echo "$bin"; fi >> "$GITHUB_PATH"
           PATH="$bin:$PATH" cargo nextest --version
@@ -189,7 +189,7 @@ jobs:
         run: |
           bin="$RUNNER_TEMP/tools"
           mkdir -p "$bin"
-          curl -fsSL "https://github.com/taiki-e/cargo-llvm-cov/releases/download/v$LLVM_COV/cargo-llvm-cov-x86_64-unknown-linux-gnu.tar.gz" \
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 "https://github.com/taiki-e/cargo-llvm-cov/releases/download/v$LLVM_COV/cargo-llvm-cov-x86_64-unknown-linux-gnu.tar.gz" \
             | tar xzf - -C "$bin"
           echo "$bin" >> "$GITHUB_PATH"
           PATH="$bin:$PATH" cargo llvm-cov --version
