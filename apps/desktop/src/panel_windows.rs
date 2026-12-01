@@ -262,6 +262,31 @@ pub(crate) fn attach(panel: &Window, main: &Window) {
     }
 }
 
+/// Sets and reads back the constant alpha for the Windows panel smoke.
+#[cfg(target_os = "windows")]
+#[allow(dead_code)]
+pub(crate) fn probe_panel_alpha(panel: &Window, main: &Window) -> Option<u8> {
+    with_pair(panel, main, |pair| pair.probe_alpha()).flatten()
+}
+
+/// Sends a Windows mouse click to the panel only if its HWND owns the point.
+#[cfg(target_os = "windows")]
+#[allow(dead_code)]
+pub(crate) fn probe_panel_click(
+    panel: &Window,
+    main: &Window,
+    position: slint::LogicalPosition,
+) -> bool {
+    let scale = panel.scale_factor();
+    with_pair(panel, main, |pair| {
+        pair.probe_click(
+            (position.x * scale).round() as i32,
+            (position.y * scale).round() as i32,
+        )
+    })
+    .unwrap_or_default()
+}
+
 /// Reads native ownership and, on Windows, the taskbar-related styles.
 pub(crate) fn is_attached(panel: &Window, main: &Window) -> bool {
     #[cfg(any(target_os = "windows", target_os = "macos"))]
@@ -295,12 +320,15 @@ mod native {
     use raw_window_handle::RawWindowHandle;
     use std::ptr::null_mut;
     use windows_sys::Win32::{
-        Foundation::HWND,
+        Foundation::{HWND, POINT},
+        Graphics::Gdi::ClientToScreen,
         UI::WindowsAndMessaging::{
-            GW_OWNER, GWL_EXSTYLE, GWLP_HWNDPARENT, GetWindow, GetWindowLongPtrW, IsWindowVisible,
-            SW_HIDE, SW_SHOWNA, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE,
-            SWP_NOZORDER, SetWindowLongPtrW, SetWindowPos, ShowWindow, WS_EX_APPWINDOW,
-            WS_EX_TOOLWINDOW,
+            GW_OWNER, GWL_EXSTYLE, GWLP_HWNDPARENT, GetLayeredWindowAttributes, GetWindow,
+            GetWindowLongPtrW, IsWindowVisible, LWA_ALPHA, SW_HIDE, SW_SHOWNA, SWP_FRAMECHANGED,
+            SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SendMessageW,
+            SetLayeredWindowAttributes, SetWindowLongPtrW, SetWindowPos, ShowWindow, WM_LBUTTONDOWN,
+            WM_LBUTTONUP, WM_MOUSEMOVE, WS_EX_APPWINDOW, WS_EX_LAYERED, WS_EX_TOOLWINDOW,
+            WindowFromPoint,
         },
     };
 
@@ -319,6 +347,43 @@ mod native {
                 panel: panel.hwnd.get() as HWND,
                 main: main.hwnd.get() as HWND,
             })
+        }
+
+        pub(super) fn probe_alpha(&self) -> Option<u8> {
+            let style = self.extended_style() | WS_EX_LAYERED as isize;
+            let mut alpha = 0;
+            let mut flags = 0;
+            // SAFETY: The HWND is a live panel on this thread. The pointer arguments are
+            // either valid outputs or null for fields the probe does not need.
+            unsafe {
+                SetWindowLongPtrW(self.panel, GWL_EXSTYLE, style);
+                if SetLayeredWindowAttributes(self.panel, 0, 153, LWA_ALPHA) == 0
+                    || GetLayeredWindowAttributes(self.panel, null_mut(), &mut alpha, &mut flags)
+                        == 0
+                {
+                    return None;
+                }
+            }
+            (flags == LWA_ALPHA).then_some(alpha)
+        }
+
+        pub(super) fn probe_click(&self, x: i32, y: i32) -> bool {
+            let mut point = POINT { x, y };
+            let coordinates = (u32::from(x as u16) | (u32::from(y as u16) << 16)) as isize;
+            // SAFETY: The HWND is a live panel on this thread, point is writable, and
+            // the mouse messages take integer coordinates and button flags only.
+            unsafe {
+                if ClientToScreen(self.panel, &mut point) == 0
+                    || WindowFromPoint(point) != self.panel
+                {
+                    return false;
+                }
+                const MK_LBUTTON: usize = 1;
+                SendMessageW(self.panel, WM_MOUSEMOVE, 0, coordinates);
+                SendMessageW(self.panel, WM_LBUTTONDOWN, MK_LBUTTON, coordinates);
+                SendMessageW(self.panel, WM_LBUTTONUP, 0, coordinates);
+            }
+            true
         }
 
         fn owner_is_main(&self) -> bool {
