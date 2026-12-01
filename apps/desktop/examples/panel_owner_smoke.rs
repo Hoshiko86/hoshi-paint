@@ -11,7 +11,7 @@ use hoshi_desktop::{AppWindow, HistoryWindow};
 #[path = "../src/panel_windows.rs"]
 mod panel_windows;
 
-pub fn main() -> Result<(), slint::PlatformError> {
+pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (ui, _state, _colors, history) = create_app_with_panels()?;
     ui.show()?;
     slint::Timer::single_shot(Duration::from_millis(150), move || {
@@ -36,5 +36,6 @@ pub fn main() -> Result<(), slint::PlatformError> {
         assert!(panel.is_visible());
         slint::quit_event_loop().unwrap();
     });
-    slint::run_event_loop()
+    slint::run_event_loop()?;
+    Ok(())
 }
