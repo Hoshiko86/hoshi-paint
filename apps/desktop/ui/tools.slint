@@ -7,6 +7,7 @@ import { DesktopTheme } from "theme.slint";
 export component ToolsPanel inherits Rectangle {
     in property <bool> window-chrome;
     callback begin-move();
+    callback move-moved(length, length);
     callback begin-resize(ResizeEdge);
     callback resize-moved(length, length);
     accessible-role: groupbox;
@@ -35,6 +36,7 @@ export component ToolsPanel inherits Rectangle {
     frame := ToolPanelFrame {
         window-chrome: root.window-chrome;
         begin-move => { root.begin-move(); }
+        move-moved(x, y) => { root.move-moved(x, y); }
         begin-resize(edge) => { root.begin-resize(edge); }
         resize-moved(x, y) => { root.resize-moved(x, y); }
         narrow: root.side-docked || root.floating; dock-target: root.dock-target;
@@ -57,6 +59,7 @@ export component ToolsPanel inherits Rectangle {
 export component ToolsWindow inherits Window {
     in property <bool> window-chrome;
     callback begin-move();
+    callback move-moved(length, length);
     callback begin-resize(ResizeEdge);
     callback resize-moved(length, length);
     no-frame: root.window-chrome;
@@ -83,6 +86,7 @@ export component ToolsWindow inherits Window {
         panel := ToolsPanel {
             window-chrome: root.window-chrome;
             begin-move => { root.begin-move(); }
+            move-moved(x, y) => { root.move-moved(x, y); }
             begin-resize(edge) => { root.begin-resize(edge); }
             resize-moved(x, y) => { root.resize-moved(x, y); }
             placement: PanelPlacement.floating;

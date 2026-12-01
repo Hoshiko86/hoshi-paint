@@ -134,7 +134,16 @@ fn bind_expansion(ui: &AppWindow, picker: &ColorPickerWindow) {
             picker.set_expanded(expanded);
             ui.set_colors_expanded(expanded);
             ui.invoke_layout_panels();
-            resize_picker(&picker);
+            if ui.get_in_window_panels() {
+                let mut rect = ui.get_colors_float();
+                if rect.width > 0.0 {
+                    rect.width = picker.get_preferred_panel_width();
+                    rect.height = picker.get_preferred_panel_height();
+                    ui.set_colors_float(rect);
+                }
+            } else {
+                resize_picker(&picker);
+            }
         }
     });
     let colors = picker.as_weak();
@@ -326,8 +335,10 @@ pub(super) fn bind_picker(
             p.set_placement(placement);
             p.set_docked(placement != PanelPlacement::Floating);
             if placement == PanelPlacement::Floating {
-                let _ = p.show();
-                crate::panel_windows::attach(p.window(), ui.window());
+                if !ui.get_in_window_panels() {
+                    let _ = p.show();
+                    crate::panel_windows::attach(p.window(), ui.window());
+                }
             } else {
                 let _ = p.hide();
             }
@@ -430,7 +441,7 @@ pub(super) fn bind_picker(
             }
             refresh(&ui, &state.borrow());
             ui.set_colors_visible(true);
-            if !ui.get_colors_docked() {
+            if !ui.get_colors_docked() && !ui.get_in_window_panels() {
                 match colors.show() {
                     Ok(()) => crate::panel_windows::attach(colors.window(), ui.window()),
                     Err(error) => {

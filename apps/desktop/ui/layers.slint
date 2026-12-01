@@ -11,6 +11,7 @@ export struct LayerRow {
 export component LayersPanel inherits Rectangle {
     in property <bool> window-chrome;
     callback begin-move();
+    callback move-moved(length, length);
     callback begin-resize(ResizeEdge);
     callback resize-moved(length, length);
     background: DesktopTheme.panel-background;
@@ -36,6 +37,7 @@ export component LayersPanel inherits Rectangle {
         // The toolbar is outside the frame. Chrome still covers the whole window.
         resize-border-y: -self.y; resize-border-height: root.height;
         begin-move => { root.begin-move(); }
+        move-moved(x, y) => { root.move-moved(x, y); }
         begin-resize(edge) => { root.begin-resize(edge); }
         resize-moved(x, y) => { root.resize-moved(x, y); }
         width: root.width; height: max(0px, root.height - toolbar.height);
@@ -109,6 +111,7 @@ export component LayersPanel inherits Rectangle {
 export component LayersWindow inherits Window {
     in property <bool> window-chrome;
     callback begin-move();
+    callback move-moved(length, length);
     callback begin-resize(ResizeEdge);
     callback resize-moved(length, length);
     no-frame: root.window-chrome;
@@ -144,6 +147,7 @@ export component LayersWindow inherits Window {
         panel := LayersPanel {
             window-chrome: root.window-chrome;
             begin-move => { root.begin-move(); }
+            move-moved(x, y) => { root.move-moved(x, y); }
             begin-resize(edge) => { root.begin-resize(edge); }
             resize-moved(x, y) => { root.resize-moved(x, y); }
             placement-selected(value) => { root.placement-selected(value); }

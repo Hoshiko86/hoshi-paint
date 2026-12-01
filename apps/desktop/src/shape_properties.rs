@@ -60,7 +60,9 @@ pub(super) fn create(
             main.invoke_clear_navigation_state();
             main.set_shape_properties_visible(true);
             sync(&main, &properties);
-            if main.get_shape_properties_placement() == PanelPlacement::Floating {
+            if main.get_shape_properties_placement() == PanelPlacement::Floating
+                && !main.get_in_window_panels()
+            {
                 let _ = properties.show();
                 crate::panel_windows::attach(properties.window(), main.window());
             }
@@ -89,8 +91,10 @@ pub(super) fn create(
             main.set_shape_properties_visible(true);
             sync(&main, &window);
             if placement == PanelPlacement::Floating {
-                let _ = window.show();
-                crate::panel_windows::attach(window.window(), main.window());
+                if !main.get_in_window_panels() {
+                    let _ = window.show();
+                    crate::panel_windows::attach(window.window(), main.window());
+                }
             } else {
                 let _ = window.hide();
             }

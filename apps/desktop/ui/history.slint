@@ -8,6 +8,7 @@ export struct HistoryRow { label: string, index: int, current: bool, redo: bool 
 export component HistoryPanel inherits Rectangle {
     in property <bool> window-chrome;
     callback begin-move();
+    callback move-moved(length, length);
     callback begin-resize(ResizeEdge);
     callback resize-moved(length, length);
     in property <[HistoryRow]> rows;
@@ -29,6 +30,7 @@ export component HistoryPanel inherits Rectangle {
     ToolPanelFrame {
         window-chrome: root.window-chrome;
         begin-move => { root.begin-move(); }
+        move-moved(x, y) => { root.move-moved(x, y); }
         begin-resize(edge) => { root.begin-resize(edge); }
         resize-moved(x, y) => { root.resize-moved(x, y); }
         title: Translations.history; placement: root.placement; docked: root.placement != PanelPlacement.floating; body-height: 400px;
@@ -69,6 +71,7 @@ export component HistoryPanel inherits Rectangle {
 export component HistoryWindow inherits Window {
     in property <bool> window-chrome;
     callback begin-move();
+    callback move-moved(length, length);
     callback begin-resize(ResizeEdge);
     callback resize-moved(length, length);
     no-frame: root.window-chrome;
@@ -101,6 +104,7 @@ export component HistoryWindow inherits Window {
     panel := HistoryPanel {
         window-chrome: root.window-chrome;
         begin-move => { root.begin-move(); }
+        move-moved(x, y) => { root.move-moved(x, y); }
         begin-resize(edge) => { root.begin-resize(edge); }
         resize-moved(x, y) => { root.resize-moved(x, y); }
         placement-selected(value) => { root.placement-selected(value); }

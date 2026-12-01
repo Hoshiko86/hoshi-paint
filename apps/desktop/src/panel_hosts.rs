@@ -6,7 +6,8 @@ use crate::{
 use slint::ComponentHandle;
 use std::{cell::Cell, rc::Rc};
 
-fn arrange(ui: &AppWindow) {
+fn arrange(ui: &AppWindow, floating_area: &Cell<Option<(f32, f32)>>) {
+    super::floating_hosts::arrange(ui, floating_area);
     let panels = [
         PanelSpec {
             id: PanelId::Tools,
@@ -106,12 +107,13 @@ fn arrange(ui: &AppWindow) {
 pub(super) fn bind(ui: &AppWindow) {
     let weak = ui.as_weak();
     let arranging = Rc::new(Cell::new(false));
+    let floating_area = Cell::new(None);
     ui.on_layout_panels(move || {
         if arranging.replace(true) {
             return;
         }
         if let Some(ui) = weak.upgrade() {
-            arrange(&ui);
+            arrange(&ui, &floating_area);
         }
         arranging.set(false);
     });
