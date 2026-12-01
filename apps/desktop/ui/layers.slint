@@ -14,6 +14,7 @@ export component LayersPanel inherits Rectangle {
     callback move-moved(length, length);
     callback begin-resize(ResizeEdge);
     callback resize-moved(length, length);
+    callback drag-ended();
     background: DesktopTheme.panel-background;
     in property <[LayerRow]> rows;
     in property <bool> has-document;
@@ -40,6 +41,7 @@ export component LayersPanel inherits Rectangle {
         move-moved(x, y) => { root.move-moved(x, y); }
         begin-resize(edge) => { root.begin-resize(edge); }
         resize-moved(x, y) => { root.resize-moved(x, y); }
+        drag-ended => { root.drag-ended(); }
         width: root.width; height: max(0px, root.height - toolbar.height);
         title: Translations.layers; placement: root.placement; docked: root.placement != PanelPlacement.floating; body-height: max(0px, self.height - self.chrome-height);
         placement-selected(value) => { root.placement-selected(value); }

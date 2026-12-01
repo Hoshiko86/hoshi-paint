@@ -257,6 +257,13 @@ pub(super) fn bind(ui: &AppWindow) {
             update(&ui, &state, panel, (x, y));
         }
     });
+    let state = drag.clone();
+    ui.on_end_float_drag(move |panel| {
+        let current = state.take();
+        if current.as_ref().is_some_and(|drag| drag.panel != panel) {
+            state.set(current);
+        }
+    });
     let weak = ui.as_weak();
     ui.on_float_resize_moved(move |panel, x, y| {
         if let Some(ui) = weak.upgrade() {
