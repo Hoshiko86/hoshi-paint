@@ -1,4 +1,7 @@
-use hoshi_controller::{Color, Controller, EditCursor, HistoryLabel, PointerButton, Tool};
+use hoshi_controller::{
+    Color, Controller, EditCursor, FillPattern, HistoryLabel, PointerButton, Tool,
+};
+use hoshi_core::{BrushTip, StrokeBlend, StrokeStyle, TipShape, geometry::Point};
 
 fn painter(tool: Tool) -> Controller {
     let mut c = Controller::new(32, 32).unwrap();
@@ -202,4 +205,212 @@ fn isolation_helper_rejects_a_name_that_matches_no_test() {
     crate::support::run_isolated("no_such_test_in_this_binary", || {
         unreachable!("the parent never runs the body");
     });
+}
+
+#[test]
+fn brush_settings_default_and_validation() {
+    let mut c = Controller::new(32, 32).unwrap();
+    let defaults = c.brush_settings();
+    assert_eq!(defaults.width.get(), 2.);
+    assert_eq!(defaults.shape, TipShape::Round);
+    assert_eq!(defaults.hardness.get(), 75);
+    assert_eq!(defaults.spacing.get(), 15);
+    assert_eq!(defaults.fill, FillPattern::Solid);
+    assert!(!defaults.smoothing);
+
+    c.set_brush_hardness(50).unwrap();
+    c.set_brush_spacing(300).unwrap();
+    c.set_brush_fill(FillPattern::Horizontal);
+    c.set_path_smoothing(true);
+    let settings = c.brush_settings();
+    assert_eq!(settings.hardness.get(), 50);
+    assert_eq!(settings.spacing.get(), 300);
+    assert_eq!(settings.fill, FillPattern::Horizontal);
+    assert!(settings.smoothing);
+    assert_eq!(c.settings().fill, FillPattern::Solid);
+    assert!(c.set_brush_hardness(101).is_err());
+    assert!(c.set_brush_spacing(0).is_err());
+    assert!(c.set_brush_spacing(1001).is_err());
+    assert_eq!(c.brush_settings(), settings);
+    c.set_brush_width(8.).unwrap();
+    assert_eq!(c.brush_settings().width.get(), 8.);
+    assert_eq!(
+        c.brush_settings(),
+        hoshi_controller::BrushSettings {
+            width: c.brush_settings().width,
+            ..settings
+        }
+    );
+    assert_eq!(c.document().undo_len(), 0);
+}
+
+#[test]
+fn brush_hardness_changes_edge_coverage() {
+    let edge_alpha = |hardness| {
+        let mut c = painter(Tool::Brush);
+        c.set_antialiasing(true).unwrap();
+        c.set_brush_width(8.).unwrap();
+        c.set_brush_hardness(hardness).unwrap();
+        drag(&mut c);
+        c.pointer_up().unwrap();
+        c.document().composite(false)[11 * 32 + 12].a
+    };
+    assert!((1..edge_alpha(100)).contains(&edge_alpha(50)));
+}
+
+#[test]
+fn brush_spacing_leaves_gaps() {
+    let mut c = painter(Tool::Brush);
+    c.set_brush_spacing(300).unwrap();
+    drag(&mut c);
+    c.pointer_up().unwrap();
+    let pixels = c.document().composite(false);
+    for x in [4, 13] {
+        assert_eq!(pixels[8 * 32 + x], c.primary_color());
+    }
+    for x in [8, 18] {
+        assert_eq!(pixels[8 * 32 + x], Color::TRANSPARENT);
+    }
+}
+
+#[test]
+fn brush_and_eraser_apply_fill_only_on_pattern_rows() {
+    let mut c = painter(Tool::Brush);
+    c.set_brush_width(7.).unwrap();
+    c.set_brush_fill(FillPattern::Horizontal);
+    drag(&mut c);
+    c.pointer_up().unwrap();
+    let pixels = c.document().composite(false);
+    assert_eq!(pixels[8 * 32 + 12], c.primary_color());
+    for y in [6, 7, 9, 10] {
+        assert_eq!(pixels[y * 32 + 12], Color::TRANSPARENT);
+    }
+
+    c.set_brush_fill(FillPattern::Solid);
+    drag(&mut c);
+    c.pointer_up().unwrap();
+    c.set_brush_fill(FillPattern::Horizontal);
+    let settings = c.brush_settings();
+    c.set_tool(Tool::Eraser).unwrap();
+    assert_eq!(c.brush_settings(), settings);
+    drag(&mut c);
+    c.pointer_up().unwrap();
+    let pixels = c.document().composite(false);
+    assert_eq!(pixels[8 * 32 + 12], Color::TRANSPARENT);
+    for y in [6, 7, 9, 10] {
+        assert_eq!(pixels[y * 32 + 12], c.primary_color());
+    }
+}
+
+#[test]
+fn settings_changes_apply_only_to_the_next_stroke() {
+    let paint = |change| {
+        let mut c = painter(Tool::Brush);
+        c.set_antialiasing(true).unwrap();
+        c.pointer_down(4.5, 8.5).unwrap();
+        c.pointer_move(8.5, 8.5).unwrap();
+        if change {
+            c.set_brush_hardness(0).unwrap();
+            c.set_brush_spacing(300).unwrap();
+            c.set_brush_fill(FillPattern::Horizontal);
+            c.set_path_smoothing(true);
+        }
+        c.pointer_move(12.5, 11.5).unwrap();
+        c.pointer_move(20.5, 8.5).unwrap();
+        c.pointer_up().unwrap();
+        assert_eq!(c.document().undo_len(), 1);
+        let first = c.document().composite(false);
+        c.undo().unwrap();
+        drag(&mut c);
+        c.pointer_up().unwrap();
+        (first, c.document().composite(false))
+    };
+    let (original, next_original) = paint(false);
+    let (changed, next_changed) = paint(true);
+    assert_eq!(changed, original);
+    assert_ne!(next_changed, next_original);
+}
+
+#[test]
+fn smoothing_off_matches_direct_core_stroke() {
+    let mut c = painter(Tool::Brush);
+    c.set_antialiasing(true).unwrap();
+    // Baseline from before controller brush settings, with the original hard tip.
+    c.set_brush_hardness(100).unwrap();
+    let mut reference = hoshi_core::Document::new(32, 32).unwrap();
+    let style = StrokeStyle {
+        tip: BrushTip::new(3., true).unwrap(),
+        blend: StrokeBlend::Paint(c.primary_color()),
+    };
+    let start = Point::new(4.5, 8.5);
+    c.pointer_down(start.x, start.y).unwrap();
+    reference.begin_stroke(style, start).unwrap();
+    for (x, y) in [(10.5, 14.5), (18.5, 8.5), (22.5, 14.5), (29.5, 8.5)] {
+        c.pointer_move(x, y).unwrap();
+        reference.extend_stroke(Point::new(x, y)).unwrap();
+        assert_eq!(c.composite(), reference.composite(true));
+    }
+    c.pointer_up().unwrap();
+    reference.commit_stroke().unwrap();
+    assert_eq!(c.document().composite(false), reference.composite(false));
+}
+
+#[test]
+fn smoothing_rounds_sharp_turns_and_preserves_pointer_endpoints() {
+    let samples = [(8, 16), (26, 28), (44, 16), (62, 28), (80, 16)];
+    let paint = |smoothing| {
+        let mut c = Controller::new(96, 48).unwrap();
+        c.set_tool(Tool::Brush).unwrap();
+        c.set_antialiasing(false).unwrap();
+        c.set_brush_width(3.).unwrap();
+        c.set_path_smoothing(smoothing);
+        c.pointer_down(8.5, 16.5).unwrap();
+        for (x, y) in samples.into_iter().skip(1) {
+            c.pointer_move(f64::from(x) + 0.5, f64::from(y) + 0.5)
+                .unwrap();
+        }
+        c.pointer_up().unwrap();
+        let pixels = c.document().composite(false);
+        for (x, y) in samples {
+            assert_eq!(pixels[y as usize * 96 + x as usize], c.primary_color());
+        }
+        pixels
+    };
+    let sharp_turns = |pixels: Vec<Color>| {
+        // Use the average of each painted column as the rasterized centerline;
+        // a three-pixel baseline filters most one-pixel raster stair steps.
+        let centerline: Vec<_> = (8..=80)
+            .map(|x| {
+                let ys: Vec<_> = (0..48)
+                    .filter(|y| pixels[y * 96 + x].a != 0)
+                    .map(|y| y as f64)
+                    .collect();
+                assert!(!ys.is_empty());
+                ys.iter().sum::<f64>() / ys.len() as f64
+            })
+            .collect();
+        centerline
+            .windows(7)
+            .filter(|window| (window[0] - 2. * window[3] + window[6]).abs() > 3.)
+            .count()
+    };
+    assert!(sharp_turns(paint(true)) < sharp_turns(paint(false)));
+}
+
+#[test]
+fn smoothing_flushes_a_pending_endpoint_on_capture_loss() {
+    let mut c = painter(Tool::Brush);
+    c.set_path_smoothing(true);
+    c.pointer_down(4.5, 8.5).unwrap();
+    c.pointer_move(8.5, 8.5).unwrap();
+    c.pointer_move(12.5, 8.5).unwrap();
+    assert_eq!(c.composite()[8 * 32 + 8], c.primary_color());
+    assert_eq!(c.composite()[8 * 32 + 12], Color::TRANSPARENT);
+    c.cancel_pointer().unwrap();
+    assert_eq!(
+        c.document().composite(false)[8 * 32 + 12],
+        c.primary_color()
+    );
+    assert_eq!(c.document().undo_len(), 1);
+    assert!(!c.is_dragging());
 }

@@ -1,6 +1,6 @@
 //! Validated shared toolbar values and independent workspace colors.
 use super::color_picker::PickerSettings;
-use hoshi_core::{Color, Error, FillPattern, LineStyle};
+use hoshi_core::{Color, Error, FillPattern, Hardness, LineStyle, Spacing, TipShape};
 
 /// Drawing style retained for the next shape as well as the active preview.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -44,6 +44,29 @@ impl BrushWidth {
 pub struct BrushSettings {
     /// Validated brush and outline diameter.
     pub width: BrushWidth,
+    /// Footprint shape, currently round.
+    pub shape: TipShape,
+    /// Edge hardness when antialiasing is enabled.
+    pub hardness: Hardness,
+    /// Distance between stamps as a percentage of the tip diameter.
+    pub spacing: Spacing,
+    /// Brush coverage pattern anchored at the document origin.
+    pub fill: FillPattern,
+    /// Whether the pointer path is smoothed.
+    pub smoothing: bool,
+}
+
+impl Default for BrushSettings {
+    fn default() -> Self {
+        Self {
+            width: BrushWidth::DEFAULT,
+            shape: TipShape::Round,
+            hardness: Hardness::DEFAULT,
+            spacing: Spacing::DEFAULT,
+            fill: FillPattern::Solid,
+            smoothing: false,
+        }
+    }
 }
 /// Shared shape options.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -58,7 +81,7 @@ pub struct ShapeSettings {
 pub struct ToolSettings {
     /// Brush options.
     pub brush: BrushSettings,
-    /// Fill pattern.
+    /// Shape fill pattern.
     pub fill: FillPattern,
     /// Smooth raster edges when enabled.
     pub antialias: bool,
@@ -70,9 +93,7 @@ pub struct ToolSettings {
 impl Default for ToolSettings {
     fn default() -> Self {
         Self {
-            brush: BrushSettings {
-                width: BrushWidth::DEFAULT,
-            },
+            brush: BrushSettings::default(),
             fill: FillPattern::Solid,
             antialias: true,
             shape: ShapeSettings {
