@@ -5,6 +5,7 @@ use std::sync::Arc;
 pub const MAX_DIMENSION: u32 = 262_144;
 mod blend;
 pub use blend::{BlendMode, blend_pixel};
+mod clip;
 mod color;
 pub use color::Color;
 pub mod geometry;
@@ -456,6 +457,7 @@ impl Document {
         {
             let result = color.over(background, 255);
             let pixels = PixelStore::new(self.width(), self.height(), result);
+            let pixels = self.clip_to_selection(source, pixels)?;
             let changed = **source != pixels;
             if changed {
                 self.state.layers[self.state.selected].pixels = Arc::new(pixels);
@@ -553,7 +555,11 @@ impl Document {
             }
         }
         if changed {
-            self.state.layers[self.state.selected].pixels = Arc::new(pixels);
+            let pixels = self.clip_to_selection(source, pixels)?;
+            changed = **source != pixels;
+            if changed {
+                self.state.layers[self.state.selected].pixels = Arc::new(pixels);
+            }
         }
         self.checkpoint(before, label)?;
         self.active = None;
