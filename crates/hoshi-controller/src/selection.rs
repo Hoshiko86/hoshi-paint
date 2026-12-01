@@ -1,0 +1,86 @@
+use crate::{Controller, ControllerError};
+use hoshi_core::geometry::Point;
+use hoshi_core::{Error, SelectionArea, SelectionMode};
+
+fn validate_area(area: SelectionArea<'_>) -> Result<(), Error> {
+    let valid = match area {
+        SelectionArea::Rectangle {
+            x,
+            y,
+            width,
+            height,
+        } => {
+            width >= 0.0
+                && height >= 0.0
+                && [x, y, x + width, y + height]
+                    .into_iter()
+                    .all(f64::is_finite)
+        }
+        SelectionArea::Ellipse(frame) => {
+            frame.width >= 0.0
+                && frame.height >= 0.0
+                && [
+                    frame.center.x,
+                    frame.center.y,
+                    frame.width,
+                    frame.height,
+                    frame.angle_degrees,
+                ]
+                .into_iter()
+                .all(f64::is_finite)
+        }
+        SelectionArea::Lasso(points) => points
+            .iter()
+            .all(|point| point.x.is_finite() && point.y.is_finite()),
+    };
+    if !valid {
+        return Err(Error::InvalidShape);
+    }
+    Ok(())
+}
+
+impl Controller {
+    /// Validates the area and commits a live edit before applying the selection.
+    pub fn select(
+        &mut self,
+        area: SelectionArea<'_>,
+        mode: SelectionMode,
+    ) -> Result<(), ControllerError> {
+        validate_area(area)?;
+        self.commit()?;
+        Ok(self.document.select(area, mode)?)
+    }
+
+    /// Commits a live edit, then selects the whole canvas.
+    pub fn select_all(&mut self) -> Result<(), ControllerError> {
+        self.commit()?;
+        Ok(self.document.select_all()?)
+    }
+
+    /// Commits a live edit, then clears the selection.
+    pub fn deselect_all(&mut self) -> Result<(), ControllerError> {
+        self.commit()?;
+        Ok(self.document.deselect_all()?)
+    }
+
+    /// Commits a live edit, then selects the complement within the canvas.
+    pub fn invert_selection(&mut self) -> Result<(), ControllerError> {
+        self.commit()?;
+        Ok(self.document.invert_selection()?)
+    }
+
+    /// Returns whether the committed selection is nonempty.
+    pub fn has_selection(&self) -> bool {
+        self.document.has_selection()
+    }
+
+    /// Returns (left, top, right, bottom) bounds with exclusive right and bottom edges.
+    pub fn selection_bounds(&self) -> Option<(u32, u32, u32, u32)> {
+        self.document.selection_bounds()
+    }
+
+    /// Returns the committed outline, including oppositely wound holes.
+    pub fn selection_contours(&self) -> Vec<Vec<Point>> {
+        self.document.selection_contours()
+    }
+}
