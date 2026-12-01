@@ -82,6 +82,7 @@ fn duplicate_selects_a_copy_above_the_source_and_undo_removes_it() {
     let before = app.controller.borrow().document().undo_len();
     let original = app.ui.get_layers_rows().row_data(0).unwrap();
     let duplicate_label = labels.get_layer_duplicate();
+    app.ui.window().take_snapshot().unwrap();
 
     let delete = button(&app.ui, &labels.get_layer_delete())
         .absolute_position()
@@ -121,7 +122,7 @@ fn duplicate_does_nothing_without_a_document() {
     app.layers.window().take_snapshot().unwrap();
     let label = app.layers.global::<Translations>().get_layer_duplicate();
     assert_eq!(
-        button(&app.layers, &label).accessible_enabled(),
+        button(app.layers.as_ref(), &label).accessible_enabled(),
         Some(false)
     );
 
