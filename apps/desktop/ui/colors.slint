@@ -119,7 +119,15 @@ component ColorPreview inherits Rectangle {
 }
 export enum PanelPlacement { floating, left, right, top, bottom }
 
+export enum ResizeEdge { north, south, east, west, north-east, north-west, south-east, south-west }
+
 export component ToolPanelFrame inherits Rectangle {
+    in property <length> resize-border-y;
+    in property <length> resize-border-height: root.height;
+    in property <bool> window-chrome;
+    callback begin-move();
+    callback begin-resize(ResizeEdge);
+    callback resize-moved(length, length);
     in property <string> title;
     in property <PanelPlacement> placement;
     callback placement-selected(PanelPlacement);
@@ -148,6 +156,17 @@ export component ToolPanelFrame inherits Rectangle {
         if root.placement != PanelPlacement.floating { root.last-docked = root.placement; }
     }
     background: DesktopTheme.panel-background;
+    // Header controls are drawn in front of this drag surface and keep their input.
+    if root.window-chrome: TouchArea {
+        y: ColorLayout.padding;
+        width: root.width;
+        height: root.narrow ? root.narrow-header-height : 32px;
+        pointer-event(event) => {
+            if event.kind == PointerEventKind.down && event.button == PointerEventButton.left {
+                root.begin-move();
+            }
+        }
+    }
     VerticalLayout {
         padding: ColorLayout.padding; spacing: ColorLayout.gap;
         if !root.narrow: HorizontalLayout {
@@ -205,8 +224,42 @@ export component ToolPanelFrame inherits Rectangle {
             @children
         }
     }
+    if root.window-chrome: Rectangle {
+        y: root.resize-border-y;
+        width: root.width; height: root.resize-border-height;
+        private property <length> grip: 6px;
+        for edge in [ResizeEdge.north, ResizeEdge.south, ResizeEdge.east, ResizeEdge.west,
+                     ResizeEdge.north-east, ResizeEdge.north-west, ResizeEdge.south-east, ResizeEdge.south-west]: TouchArea {
+            private property <bool> west: edge == ResizeEdge.west || edge == ResizeEdge.north-west || edge == ResizeEdge.south-west;
+            private property <bool> east: edge == ResizeEdge.east || edge == ResizeEdge.north-east || edge == ResizeEdge.south-east;
+            private property <bool> north: edge == ResizeEdge.north || edge == ResizeEdge.north-east || edge == ResizeEdge.north-west;
+            private property <bool> south: edge == ResizeEdge.south || edge == ResizeEdge.south-east || edge == ResizeEdge.south-west;
+            x: self.west ? 0px : self.east ? parent.width - parent.grip : parent.grip;
+            y: self.north ? 0px : self.south ? parent.height - parent.grip : parent.grip;
+            width: self.west || self.east ? parent.grip : parent.width - 2 * parent.grip;
+            height: self.north || self.south ? parent.grip : parent.height - 2 * parent.grip;
+            mouse-cursor: self.north ? (self.west ? MouseCursor.nw-resize : self.east ? MouseCursor.ne-resize : MouseCursor.n-resize)
+                        : self.south ? (self.west ? MouseCursor.sw-resize : self.east ? MouseCursor.se-resize : MouseCursor.s-resize)
+                        : self.west ? MouseCursor.w-resize : MouseCursor.e-resize;
+            pointer-event(event) => {
+                if event.kind == PointerEventKind.down && event.button == PointerEventButton.left {
+                    root.begin-resize(edge);
+                    root.resize-moved(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+                }
+            }
+            moved => {
+                if self.pressed {
+                    root.resize-moved(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+                }
+            }
+        }
+    }
 }
 export component ColorPanel inherits Rectangle {
+    in property <bool> window-chrome;
+    callback begin-move();
+    callback begin-resize(ResizeEdge);
+    callback resize-moved(length, length);
     in property <color> workspace-primary;
     in property <color> workspace-secondary;
     in property <string> primary-description;
@@ -289,6 +342,10 @@ export component ColorPanel inherits Rectangle {
     preferred-width: root.expanded ? ColorLayout.expanded-width : ColorLayout.compact-width;
     preferred-height: frame.chrome-height + body.preferred-height;
     frame := ToolPanelFrame {
+        window-chrome: root.window-chrome;
+        begin-move => { root.begin-move(); }
+        begin-resize(edge) => { root.begin-resize(edge); }
+        resize-moved(x, y) => { root.resize-moved(x, y); }
         title: Translations.colors; docked: root.docked; placement: root.placement;
         expandable: true; expanded: root.expanded;
         set-expanded(value) => { root.set-expanded(value); }
@@ -440,6 +497,13 @@ export component ColorPanel inherits Rectangle {
 }
 
 export component ColorPickerWindow inherits Window {
+    in property <bool> window-chrome;
+    callback begin-move();
+    callback begin-resize(ResizeEdge);
+    callback resize-moved(length, length);
+    no-frame: root.window-chrome;
+    out property <length> chrome-min-width: root.min-width;
+    out property <length> chrome-min-height: root.min-height;
     callback file-action(FileAction);
     callback cycle-document(bool);
     in property <color> workspace-primary <=> panel.workspace-primary;
@@ -531,6 +595,10 @@ export component ColorPickerWindow inherits Window {
         file-action(value) => { root.file-action(value); }
         cycle-document(backward) => { root.cycle-document(backward); }
     panel := ColorPanel {
+        window-chrome: root.window-chrome;
+        begin-move => { root.begin-move(); }
+        begin-resize(edge) => { root.begin-resize(edge); }
+        resize-moved(x, y) => { root.resize-moved(x, y); }
         set-expanded(value) => { root.set-expanded(value); }
         search-color-name(value) => { root.search-color-name(value); }
         choose-named-color(value) => { root.choose-named-color(value); }

@@ -246,6 +246,7 @@ pub(super) fn bind_window(
     text: &localization::Localizer,
 ) -> Result<Rc<LayersWindow>, slint::PlatformError> {
     let window = Rc::new(LayersWindow::new()?);
+    crate::panel_windows::bind_chrome!(window);
     localization::apply_layers(&window, text);
     sync(ui, &window);
     bind_placement(ui, &window);

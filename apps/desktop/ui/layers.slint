@@ -1,7 +1,7 @@
 import { IconButton } from "icon-button.slint";
 import { FileShortcuts, FileAction } from "file-shortcuts.slint";
 import { ListView, LineEdit, CheckBox, Palette } from "std-widgets.slint";
-import { ToolPanelFrame, PanelPlacement } from "colors.slint";
+import { ToolPanelFrame, PanelPlacement, ResizeEdge } from "colors.slint";
 import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
 export struct LayerRow {
@@ -9,6 +9,10 @@ export struct LayerRow {
     thumbnail: image, tab: int, generation: int,
 }
 export component LayersPanel inherits Rectangle {
+    in property <bool> window-chrome;
+    callback begin-move();
+    callback begin-resize(ResizeEdge);
+    callback resize-moved(length, length);
     background: DesktopTheme.panel-background;
     in property <[LayerRow]> rows;
     in property <bool> has-document;
@@ -28,6 +32,12 @@ export component LayersPanel inherits Rectangle {
     callback rename-layer(string);
     callback show-properties();
     frame := ToolPanelFrame {
+        window-chrome: root.window-chrome;
+        // The toolbar is outside the frame. Chrome still covers the whole window.
+        resize-border-y: -self.y; resize-border-height: root.height;
+        begin-move => { root.begin-move(); }
+        begin-resize(edge) => { root.begin-resize(edge); }
+        resize-moved(x, y) => { root.resize-moved(x, y); }
         width: root.width; height: max(0px, root.height - toolbar.height);
         title: Translations.layers; placement: root.placement; docked: root.placement != PanelPlacement.floating; body-height: max(0px, self.height - self.chrome-height);
         placement-selected(value) => { root.placement-selected(value); }
@@ -97,6 +107,13 @@ export component LayersPanel inherits Rectangle {
     }
 }
 export component LayersWindow inherits Window {
+    in property <bool> window-chrome;
+    callback begin-move();
+    callback begin-resize(ResizeEdge);
+    callback resize-moved(length, length);
+    no-frame: root.window-chrome;
+    out property <length> chrome-min-width: root.min-width;
+    out property <length> chrome-min-height: root.min-height;
     callback file-action(FileAction);
     callback cycle-document(bool);
     title: Translations.layers;
@@ -125,6 +142,10 @@ export component LayersWindow inherits Window {
         file-action(value) => { root.file-action(value); }
         cycle-document(backward) => { root.cycle-document(backward); }
         panel := LayersPanel {
+            window-chrome: root.window-chrome;
+            begin-move => { root.begin-move(); }
+            begin-resize(edge) => { root.begin-resize(edge); }
+            resize-moved(x, y) => { root.resize-moved(x, y); }
             placement-selected(value) => { root.placement-selected(value); }
             close-panel => { root.close-panel(); }
             select-layer(index) => { root.select-layer(index); }

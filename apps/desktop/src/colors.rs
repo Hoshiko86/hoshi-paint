@@ -152,6 +152,7 @@ pub(super) fn bind_picker(
     text: &Localizer,
 ) -> Result<Rc<ColorPickerWindow>, slint::PlatformError> {
     let picker = Rc::new(ColorPickerWindow::new()?);
+    crate::panel_windows::bind_chrome!(picker);
     bind_wheel(ui, &picker);
     bind_expansion(ui, &picker);
     let original = Rc::new(Cell::new(controller.borrow().selected_color()));
