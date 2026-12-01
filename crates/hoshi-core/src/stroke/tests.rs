@@ -501,3 +501,74 @@ fn spaced_dabs_are_even_across_uneven_pointer_events() {
         assert_eq!(one.coverage(center + 15, 5), 0);
     }
 }
+
+fn patterned_stroke(
+    document: &mut crate::Document,
+    tip: BrushTip,
+    blend: StrokeBlend,
+    offset: Point,
+) {
+    document
+        .begin_stroke(
+            StrokeStyle { tip, blend },
+            Point::new(4.5 + offset.x, 8.5 + offset.y),
+        )
+        .unwrap();
+    document
+        .extend_stroke(Point::new(25.5 + offset.x, 8.5 + offset.y))
+        .unwrap();
+    assert!(document.commit_stroke().unwrap());
+}
+
+#[test]
+fn horizontal_paint_keeps_hidden_rgb_and_uses_document_rows() {
+    let background = Color::rgba(12, 34, 56, 0);
+    let paint = Color::rgba(200, 30, 10, 255);
+    let tip = BrushTip::new(16.0, false)
+        .unwrap()
+        .with_fill(FillPattern::Horizontal);
+
+    for offset in [Point::default(), Point::new(3.0, 5.0)] {
+        let mut document = crate::Document::new_with_background(32, 24, 96.0, background).unwrap();
+        patterned_stroke(&mut document, tip, StrokeBlend::Paint(paint), offset);
+        let pixels = document.layers()[0].pixels();
+        for y in 6..=16 {
+            for x in 8..24 {
+                let expected = if y % 8 == 0 { paint } else { background };
+                assert_eq!(pixels.get(x, y), expected, "({x}, {y}), {offset:?}");
+            }
+        }
+    }
+}
+
+#[test]
+fn checkerboard_eraser_masks_the_spaced_dabs() {
+    let background = Color::rgba(12, 34, 56, 255);
+    let tip = BrushTip::new(8.0, false)
+        .unwrap()
+        .with_spacing(Spacing::new(150).unwrap());
+    let mut solid = crate::Document::new_with_background(32, 24, 96.0, background).unwrap();
+    let mut masked = crate::Document::new_with_background(32, 24, 96.0, background).unwrap();
+    patterned_stroke(&mut solid, tip, StrokeBlend::Erase, Point::default());
+    patterned_stroke(
+        &mut masked,
+        tip.with_fill(FillPattern::Checkerboard),
+        StrokeBlend::Erase,
+        Point::default(),
+    );
+    let solid = solid.layers()[0].pixels();
+    let masked = masked.layers()[0].pixels();
+    assert_eq!(masked.get(16, 8), Color::TRANSPARENT);
+    assert_eq!(solid.get(16, 6), Color::TRANSPARENT);
+    assert_eq!(masked.get(16, 6), background);
+    for y in 0..24 {
+        for x in 0..32 {
+            let expected = if (x / 4 + y / 4) % 2 == 0 {
+                solid.get(x, y)
+            } else {
+                background
+            };
+            assert_eq!(masked.get(x, y), expected, "({x}, {y})");
+        }
+    }
+}
