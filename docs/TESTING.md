@@ -45,8 +45,14 @@ CI uses the same selection. Its `plan` job runs `cargo xtask ci-plan
 origin/<base>` and the other jobs run only what it lists: a docs-only pull
 request builds nothing, a desktop change runs coverage, and a core change runs
 everything downstream of core. Pushes to `main` and manual runs use `ci-plan
-all`, so `main` always gets the full suites on all three OSes. Skipped steps
-still leave each required check green.
+all`, so `main` always gets the full suites on all three OSes. When nothing
+needs building, the `core` job is skipped whole, so a docs-only pull request
+asks for no Windows or macOS runner.
+
+GitHub sometimes cancels a job it couldn't give a runner ("not acquired by
+Runner of type hosted", usually macOS arm64 under capacity constraints).
+`ci-requeue.yml` re-runs such jobs automatically, at most twice per CI run; a
+real failure is never re-run.
 
 ### Platforms
 
