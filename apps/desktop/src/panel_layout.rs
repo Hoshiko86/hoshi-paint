@@ -21,7 +21,6 @@ pub(crate) enum PanelId {
     Colors,
     History,
     Layers,
-    ShapeProperties,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -103,7 +102,7 @@ impl DockLayout {
         };
 
         // The first panel on the right is closest to the outer edge, matching
-        // the stable Colors/History/Shape Properties order on that side.
+        // the stable Colors/History/Layers order on that side.
         for edge in [Left, Right] {
             let mut cursor = match edge {
                 Left => rail_x,
@@ -214,7 +213,7 @@ mod tests {
                 width: 300.0,
             },
             PanelSpec {
-                id: PanelId::ShapeProperties,
+                id: PanelId::Layers,
                 visible: visible[2],
                 placement: placements[2],
                 width: 340.0,
@@ -234,10 +233,10 @@ mod tests {
         let placements = [Floating, Left, Right, Top, Bottom];
         for colors in placements {
             for history in placements {
-                for shapes in placements {
+                for layers in placements {
                     for mask in 0..8 {
                         let panels = specs(
-                            [colors, history, shapes],
+                            [colors, history, layers],
                             [mask & 1 != 0, mask & 2 != 0, mask & 4 != 0],
                         );
                         let layout = DockLayout::calculate(2000.0, 1000.0, 78.0, &panels);
@@ -272,7 +271,7 @@ mod tests {
         let left = DockLayout::calculate(1500.0, 760.0, 78.0, &panels);
         assert_eq!(left.panel(PanelId::Colors).unwrap().x, 78.0);
         assert_eq!(left.panel(PanelId::History).unwrap().x, 512.0);
-        assert_eq!(left.panel(PanelId::ShapeProperties).unwrap().x, 826.0);
+        assert_eq!(left.panel(PanelId::Layers).unwrap().x, 826.0);
         assert_eq!(left.min_window_width, 1420.0);
         let mut reversed = panels;
         reversed.reverse();
@@ -280,7 +279,7 @@ mod tests {
         let right = DockLayout::calculate(1500.0, 760.0, 78.0, &specs([Right; 3], [true; 3]));
         assert_eq!(right.panel(PanelId::Colors).unwrap().x, 1080.0);
         assert_eq!(right.panel(PanelId::History).unwrap().x, 766.0);
-        assert_eq!(right.panel(PanelId::ShapeProperties).unwrap().x, 412.0);
+        assert_eq!(right.panel(PanelId::Layers).unwrap().x, 412.0);
         assert_eq!(right.min_window_width, 1420.0);
     }
 
@@ -291,11 +290,11 @@ mod tests {
         assert_eq!(layout.canvas.y, 173.0);
         assert_eq!(layout.canvas.height, 200.0);
         let colors = layout.panel(PanelId::Colors).unwrap();
-        let shapes = layout.panel(PanelId::ShapeProperties).unwrap();
+        let layers = layout.panel(PanelId::Layers).unwrap();
         assert_eq!(colors.height, 159.0);
         assert_eq!(colors.width, 514.0);
-        assert_eq!(shapes.width, colors.width);
-        assert_eq!(shapes.x, colors.x + colors.width + GAP);
+        assert_eq!(layers.width, colors.width);
+        assert_eq!(layers.x, colors.x + colors.width + GAP);
         assert_eq!(layout.panel(PanelId::History).unwrap().y, 387.0);
     }
 

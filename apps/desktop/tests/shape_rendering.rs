@@ -1,7 +1,8 @@
 use hoshi_controller::{FillPattern, LineStyle};
-use hoshi_desktop::create_app_with_shape_properties;
-use slint::platform::{Key, PointerEventButton as Button, WindowEvent};
-use slint::{ComponentHandle, LogicalPosition, LogicalSize};
+use hoshi_desktop::create_app;
+use i_slint_backend_testing::ElementHandle;
+use slint::platform::{Key, WindowEvent};
+use slint::{ComponentHandle, LogicalSize};
 
 fn key(ui: &impl ComponentHandle, text: impl Into<slint::SharedString>, pressed: bool) {
     let text = text.into();
@@ -10,21 +11,6 @@ fn key(ui: &impl ComponentHandle, text: impl Into<slint::SharedString>, pressed:
     } else {
         WindowEvent::KeyReleased { text }
     });
-}
-fn click(ui: &impl ComponentHandle, x: f32, y: f32) {
-    for pressed in [true, false] {
-        ui.window().dispatch_event(if pressed {
-            WindowEvent::PointerPressed {
-                position: LogicalPosition::new(x, y),
-                button: Button::Left,
-            }
-        } else {
-            WindowEvent::PointerReleased {
-                position: LogicalPosition::new(x, y),
-                button: Button::Left,
-            }
-        });
-    }
 }
 #[test]
 fn rendering_controls_update_preview_defaults_and_preserve_text_focus() {
@@ -36,7 +22,7 @@ fn rendering_controls_update_preview_defaults_and_preserve_text_focus() {
         },
     )))
     .unwrap();
-    let (ui, state, properties) = create_app_with_shape_properties().unwrap();
+    let (ui, state) = create_app().unwrap();
     ui.window().set_size(LogicalSize::new(1120., 850.));
     ui.show().unwrap();
     ui.window().take_snapshot().unwrap();
@@ -62,32 +48,29 @@ fn rendering_controls_update_preview_defaults_and_preserve_text_focus() {
         "preview adjustments must not commit"
     );
     assert!(state.borrow().document().active_shape().is_some());
-    ui.invoke_show_shape_properties();
-    properties.window().take_snapshot().unwrap();
-    // An actual decimal edit must keep the trailing decimal point until typing finishes.
-    click(
-        properties.as_ref(),
-        properties.get_outline_input_left() + 12.,
-        properties.get_outline_input_top() + 12.,
-    );
-    key(properties.as_ref(), Key::Control, true);
-    key(properties.as_ref(), "a", true);
-    key(properties.as_ref(), "a", false);
-    key(properties.as_ref(), Key::Control, false);
+    ui.window().take_snapshot().unwrap();
+    // Actual decimal input keeps the trailing decimal point until typing finishes.
+    ElementHandle::find_by_accessible_label(&ui, "Outline width in canvas pixels")
+        .find(|element| element.accessible_value().is_some())
+        .unwrap()
+        .mock_single_click(slint::platform::PointerEventButton::Left);
+    key(&ui, Key::Control, true);
+    key(&ui, "a", true);
+    key(&ui, "a", false);
+    key(&ui, Key::Control, false);
     for character in ["3", ".", "2", "5"] {
-        key(properties.as_ref(), character, true);
-        key(properties.as_ref(), character, false);
+        key(&ui, character, true);
+        key(&ui, character, false);
     }
     assert_eq!(state.borrow().stroke_width_pixels(), 3.25);
-    key(properties.as_ref(), "]", true);
-    key(properties.as_ref(), "]", false);
+    key(&ui, "]", true);
+    key(&ui, "]", false);
     assert_eq!(
         state.borrow().stroke_width_pixels(),
         3.25,
         "brackets in a text field must not run canvas shortcuts"
     );
-    // Focus the canvas away from the control points.
-    click(&ui, ui.get_canvas_left() + 100., ui.get_canvas_top() + 100.);
+    ui.invoke_focus_canvas();
     key(&ui, "]", true);
     key(&ui, "]", false);
     assert_eq!(state.borrow().stroke_width_pixels(), 4.25);
@@ -98,9 +81,17 @@ fn rendering_controls_update_preview_defaults_and_preserve_text_focus() {
     assert_eq!(state.borrow().stroke_width_pixels(), 9.25);
     ui.invoke_action(2);
     assert_eq!(state.borrow().document().undo_len(), 1);
-    ui.invoke_pointer_down(230., 50.);
-    ui.invoke_pointer_move(350., 150.);
-    ui.invoke_pointer_up(350., 150.);
+    let point = |x, y| {
+        (
+            ui.get_offset_x() + x * ui.get_zoom(),
+            ui.get_offset_y() + y * ui.get_zoom(),
+        )
+    };
+    let start = point(230., 50.);
+    let end = point(350., 150.);
+    ui.invoke_pointer_down(start.0, start.1);
+    ui.invoke_pointer_move(end.0, end.1);
+    ui.invoke_pointer_up(end.0, end.1);
     assert_eq!(state.borrow().stroke_width_pixels(), 9.25);
     assert_eq!(state.borrow().line_style(), LineStyle::DashDot);
     assert_eq!(state.borrow().fill_pattern(), FillPattern::Checkerboard);

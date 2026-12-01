@@ -2,7 +2,7 @@
 
 The desktop window follows ADR 0009. From top to bottom:
 
-1. **Command bar:** Undo, Redo, Commit, Cancel, Shape Properties and the zoom
+1. **Command bar:** Undo, Redo, Commit, Cancel and the zoom
    buttons (zoom out, fit, reset view, zoom in). The **panel rail** sits on the
    right of this bar.
 2. **Document tabs.**
@@ -71,9 +71,8 @@ Closing a panel hides it, and reopening restores current values. Docking,
 floating and closing keep the editable shape preview and the undo history.
 Pending numeric edits apply before a panel is hidden.
 
-**Shape Properties** (the sliders button in the command bar) still holds the
-numeric shape bounds (X, Y, Width, Height and the aspect lock). It goes away
-when those fields move into the tool options bar (ADR 0009 slice 3).
+Open the **»** menu in the Shapes tool options bar for numeric bounds (X, Y,
+Width, Height and the aspect lock).
 
 Buttons use Lucide outline icons with hover tooltips and accessible names. Text
 is kept where it carries a value or choice: document names, field labels,
@@ -83,7 +82,7 @@ Feather MIT notices.
 ## Implementation boundaries
 
 - Each panel has one body component and a floating host (`ui/colors.slint`,
-  `ui/layers.slint`, `ui/history.slint`, `ui/shape-properties.slint`). The
+  `ui/layers.slint`, `ui/history.slint`). The
   matching `src/*.rs` module keeps both hosts in sync and forwards actions to
   the controller. It doesn't duplicate document-editing logic.
 - `ui/tool-options-bar.slint` and `src/tool_options.rs` read and write the tool

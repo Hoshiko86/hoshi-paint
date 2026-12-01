@@ -1,7 +1,6 @@
 //! Complete semantic palettes, parsed before any window is updated.
 use crate::{
-    AppWindow, ColorPickerWindow, DesktopTheme, HistoryWindow, LayersWindow, Palette,
-    ShapePropertiesWindow, ToolsWindow,
+    AppWindow, ColorPickerWindow, DesktopTheme, HistoryWindow, LayersWindow, Palette, ToolsWindow,
 };
 use serde_json::{Map, Value};
 use slint::{Color, ComponentHandle, language::ColorScheme};
@@ -231,7 +230,6 @@ pub(crate) fn apply(
     ui: &AppWindow,
     history: &HistoryWindow,
     colors: &ColorPickerWindow,
-    shapes: &ShapePropertiesWindow,
     layers: &LayersWindow,
     tools: &ToolsWindow,
 ) {
@@ -239,7 +237,6 @@ pub(crate) fn apply(
         ui.global::<DesktopTheme>(),
         history.global::<DesktopTheme>(),
         colors.global::<DesktopTheme>(),
-        shapes.global::<DesktopTheme>(),
         layers.global::<DesktopTheme>(),
         tools.global::<DesktopTheme>(),
     ] {
@@ -253,7 +250,6 @@ pub(crate) fn apply(
         ui.global::<Palette>(),
         history.global::<Palette>(),
         colors.global::<Palette>(),
-        shapes.global::<Palette>(),
         layers.global::<Palette>(),
         tools.global::<Palette>(),
     ] {
@@ -501,11 +497,10 @@ mod tests {
     #[test]
     fn applying_unique_tokens_reaches_every_global_on_every_window() {
         i_slint_backend_testing::init_no_event_loop();
-        let (ui, history, colors, shapes) = (
+        let (ui, history, colors) = (
             AppWindow::new().unwrap(),
             HistoryWindow::new().unwrap(),
             ColorPickerWindow::new().unwrap(),
-            ShapePropertiesWindow::new().unwrap(),
         );
         let theme = Theme {
             scheme: Scheme::Light,
@@ -513,12 +508,11 @@ mod tests {
         };
         let layers = LayersWindow::new().unwrap();
         let tools = ToolsWindow::new().unwrap();
-        apply(&theme, &ui, &history, &colors, &shapes, &layers, &tools);
+        apply(&theme, &ui, &history, &colors, &layers, &tools);
         for global in [
             ui.global::<DesktopTheme>(),
             history.global::<DesktopTheme>(),
             colors.global::<DesktopTheme>(),
-            shapes.global::<DesktopTheme>(),
             layers.global::<DesktopTheme>(),
             tools.global::<DesktopTheme>(),
         ] {
@@ -540,7 +534,7 @@ mod tests {
         assert_eq!(system_scheme(&ui), Scheme::Dark);
     }
     #[test]
-    fn desktop_startup_and_light_application_theme_all_four_window_roots() {
+    fn desktop_startup_and_light_application_theme_remaining_window_roots() {
         i_slint_backend_testing::init_no_event_loop();
         let app = crate::create_app_with_all_panels().unwrap();
         let dark = builtin(Scheme::Dark).unwrap();
@@ -548,7 +542,6 @@ mod tests {
             app.ui.global::<DesktopTheme>(),
             app.history.global::<DesktopTheme>(),
             app.colors.global::<DesktopTheme>(),
-            app.shapes.global::<DesktopTheme>(),
         ] {
             assert_eq!(global.get_text(), dark[Token::Text]);
         }
@@ -558,7 +551,6 @@ mod tests {
             &app.ui,
             &app.history,
             &app.colors,
-            &app.shapes,
             &app.layers,
             &app.tools,
         );
@@ -566,7 +558,6 @@ mod tests {
             app.ui.global::<DesktopTheme>(),
             app.history.global::<DesktopTheme>(),
             app.colors.global::<DesktopTheme>(),
-            app.shapes.global::<DesktopTheme>(),
         ] {
             assert_eq!(global.get_text(), light[Token::Text]);
         }
@@ -574,7 +565,6 @@ mod tests {
             app.ui.global::<Palette>(),
             app.history.global::<Palette>(),
             app.colors.global::<Palette>(),
-            app.shapes.global::<Palette>(),
         ] {
             assert_eq!(palette.get_color_scheme(), ColorScheme::Light);
         }

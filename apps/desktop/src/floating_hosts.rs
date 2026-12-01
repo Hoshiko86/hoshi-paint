@@ -4,12 +4,11 @@ use slint::ComponentHandle;
 use std::{cell::Cell, rc::Rc};
 
 const DOCK_GAP: f32 = 14.0;
-const PANELS: [FloatingPanel; 5] = [
+const PANELS: [FloatingPanel; 4] = [
     FloatingPanel::Tools,
     FloatingPanel::Colors,
     FloatingPanel::History,
     FloatingPanel::Layers,
-    FloatingPanel::ShapeProperties,
 ];
 
 type Point = (f32, f32);
@@ -103,7 +102,6 @@ impl FloatingPanel {
             Self::Colors => ui.get_colors_float_visible(),
             Self::History => ui.get_history_float_visible(),
             Self::Layers => ui.get_layers_float_visible(),
-            Self::ShapeProperties => ui.get_shapes_float_visible(),
         }
     }
 
@@ -113,7 +111,6 @@ impl FloatingPanel {
             Self::Colors => ui.get_colors_float_preferred(),
             Self::History => ui.get_history_float_preferred(),
             Self::Layers => ui.get_layers_float_preferred(),
-            Self::ShapeProperties => ui.get_shapes_float_preferred(),
         }
     }
 
@@ -123,7 +120,6 @@ impl FloatingPanel {
             Self::Colors => ui.get_colors_float_minimum(),
             Self::History => ui.get_history_float_minimum(),
             Self::Layers => ui.get_layers_float_minimum(),
-            Self::ShapeProperties => ui.get_shapes_float_minimum(),
         };
         (rect.width, rect.height)
     }
@@ -134,7 +130,6 @@ impl FloatingPanel {
             Self::Colors => ui.get_colors_float(),
             Self::History => ui.get_history_float(),
             Self::Layers => ui.get_layers_float(),
-            Self::ShapeProperties => ui.get_shapes_float(),
         }
     }
 
@@ -144,7 +139,6 @@ impl FloatingPanel {
             Self::Colors => ui.set_colors_float(rect),
             Self::History => ui.set_history_float(rect),
             Self::Layers => ui.set_layers_float(rect),
-            Self::ShapeProperties => ui.set_shapes_float(rect),
         }
     }
 }
@@ -234,7 +228,7 @@ fn update(ui: &AppWindow, drag: &Cell<Option<Drag>>, panel: FloatingPanel, to: P
     panel.set_rect(ui, rect);
 }
 
-/// Wires the shared move and resize state for the five floating hosts.
+/// Wires the shared move and resize state for the floating hosts.
 pub(super) fn bind(ui: &AppWindow) {
     ui.on_floating_overlaps(overlaps);
     ui.on_floating_faded(faded);
