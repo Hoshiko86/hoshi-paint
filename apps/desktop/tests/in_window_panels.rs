@@ -246,26 +246,48 @@ fn colors_fades_over_canvas_and_recovers_over_controls() {
         workspace_x + expanded.x + 20.,
         workspace_y + expanded.y + 24.,
     );
-    let over_canvas = LogicalPosition::new(
-        ui.get_canvas_left() + ui.get_canvas_layout_width() - 20.,
-        ui.get_canvas_top() + ui.get_canvas_layout_height() / 2.,
-    );
+    let outside = LogicalPosition::new(workspace_x - 40., position.y);
     let button = PointerEventButton::Left;
     ui.window()
         .dispatch_event(WindowEvent::PointerMoved { position });
     settle_opacity(ui);
     ui.window()
         .dispatch_event(WindowEvent::PointerPressed { position, button });
-    ui.window().dispatch_event(WindowEvent::PointerMoved {
-        position: over_canvas,
-    });
+    ui.window()
+        .dispatch_event(WindowEvent::PointerMoved { position: outside });
     settle_opacity(ui);
-    assert_ne!(ui.get_colors_float(), expanded);
+    let moved = ui.get_colors_float();
+    assert_ne!(moved, expanded);
+    assert!(outside.x < workspace_x + moved.x);
+    assert!(moved.x + moved.width > ui.get_canvas_layout_x());
     assert_eq!(ui.get_colors_float_opacity(), 1.);
     ui.window().dispatch_event(WindowEvent::PointerReleased {
-        position: over_canvas,
+        position: outside,
         button,
     });
+    settle_opacity(ui);
+    assert!((ui.get_colors_float_opacity() - 0.6).abs() < 0.001);
+
+    let corner = LogicalPosition::new(
+        workspace_x + moved.x + moved.width - 2.,
+        workspace_y + moved.y + moved.height - 2.,
+    );
+    ui.window()
+        .dispatch_event(WindowEvent::PointerMoved { position: corner });
+    ui.window().dispatch_event(WindowEvent::PointerPressed {
+        position: corner,
+        button,
+    });
+    ui.window().dispatch_event(WindowEvent::PointerMoved {
+        position: LogicalPosition::new(corner.x + 35., corner.y + 20.),
+    });
+    settle_opacity(ui);
+    assert!(ui.get_colors_float().width > moved.width);
+    assert_eq!(ui.get_colors_float_opacity(), 1.);
+
+    ui.window().dispatch_event(WindowEvent::PointerExited);
+    settle_opacity(ui);
+    assert!((ui.get_colors_float_opacity() - 0.6).abs() < 0.001);
 
     rect.x = ui.get_canvas_layout_x() + ui.get_canvas_layout_width();
     ui.set_colors_float(rect);

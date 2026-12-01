@@ -11,6 +11,7 @@ export component HistoryPanel inherits Rectangle {
     callback move-moved(length, length);
     callback begin-resize(ResizeEdge);
     callback resize-moved(length, length);
+    callback drag-ended();
     in property <[HistoryRow]> rows;
     in property <int> current-index;
     function reveal-current() { entries.content-y = -max(0px,(root.current-index + 1) * 34px - entries.visible-height); }
@@ -33,6 +34,7 @@ export component HistoryPanel inherits Rectangle {
         move-moved(x, y) => { root.move-moved(x, y); }
         begin-resize(edge) => { root.begin-resize(edge); }
         resize-moved(x, y) => { root.resize-moved(x, y); }
+        drag-ended => { root.drag-ended(); }
         title: Translations.history; placement: root.placement; docked: root.placement != PanelPlacement.floating; body-height: 400px;
         placement-selected(value) => { root.placement-selected(value); }
         toggle-dock => { root.placement-selected(root.placement == PanelPlacement.floating ? PanelPlacement.right : PanelPlacement.floating); }
