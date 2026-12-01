@@ -16,6 +16,7 @@ mod named_colors;
 mod painting;
 mod palette;
 mod rendering;
+mod selection;
 mod settings;
 mod shape_editing;
 mod styles;

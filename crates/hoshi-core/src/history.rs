@@ -33,11 +33,23 @@ pub enum HistoryLabel {
     Rotate180,
     Flatten,
     FlattenForSave,
+    /// Selected a rectangle.
+    RectangleSelect,
+    /// Selected an ellipse.
+    EllipseSelect,
+    /// Selected a freehand area.
+    LassoSelect,
+    /// Selected the entire canvas.
+    SelectAll,
+    /// Cleared the selection.
+    DeselectAll,
+    /// Selected the canvas complement.
+    InvertSelection,
 }
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 21] = [
+    pub const ALL: [Self; 27] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -59,6 +71,12 @@ impl HistoryLabel {
         Self::Rotate180,
         Self::Flatten,
         Self::FlattenForSave,
+        Self::RectangleSelect,
+        Self::EllipseSelect,
+        Self::LassoSelect,
+        Self::SelectAll,
+        Self::DeselectAll,
+        Self::InvertSelection,
     ];
 }
 

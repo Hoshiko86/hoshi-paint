@@ -14,6 +14,7 @@ mod painting;
 mod pixels;
 mod polygon;
 mod selection;
+mod selection_api;
 mod stroke;
 pub use memory::{MemoryReservation, configure_memory_budget, memory_budget, memory_usage};
 pub use pixels::{PixelStore, TILE_SIZE};
@@ -23,6 +24,7 @@ mod history_store;
 use history::History;
 pub use history::HistoryLabel;
 use selection::Selection;
+pub use selection_api::{SelectionArea, SelectionMode};
 /// Maximum number of layers in a document, bounding dense pixel-buffer allocation.
 pub const MAX_LAYERS: usize = 32;
 

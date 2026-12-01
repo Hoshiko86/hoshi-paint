@@ -11,4 +11,5 @@ mod failure_paths;
 mod geometry;
 mod history;
 mod rendering;
+mod selection;
 mod strokes;
