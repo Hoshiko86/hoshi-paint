@@ -66,10 +66,15 @@ export global Translations {
     in-out property <string> layer;
     in-out property <string> layer-name;
     in-out property <string> unit-pixels;
-    in-out property <string> key-commit;
-    in-out property <string> key-cancel;
-    in-out property <string> shortcut-undo;
-    in-out property <string> shortcut-redo;
+    in-out property <string> hint-undo;
+    in-out property <string> hint-redo;
+    in-out property <string> hint-commit;
+    in-out property <string> hint-swap-colors;
+    in-out property <string> hint-reset-colors;
+
+    public pure function hinted(text: string, shortcut: string) -> string {
+        return shortcut == "" ? text : text + " · " + shortcut;
+    }
     in-out property <string> save-changes-title;
     in-out property <string> save-changes-prefix;
     in-out property <string> save-changes-suffix;

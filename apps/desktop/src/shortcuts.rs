@@ -121,11 +121,58 @@ pub(crate) fn command(chord: Chord) -> Option<Command> {
 }
 
 /// Returns the first chord bound to a command, for tooltips and menus.
-#[cfg(test)]
 pub(crate) fn chord_for(command: Command) -> Option<Chord> {
     TABLE
         .iter()
         .find_map(|&(chord, bound)| (bound == command).then_some(chord))
+}
+
+/// Localized names for modifiers and non-printing keys.
+pub(crate) struct KeyNames<'a> {
+    pub(crate) ctrl: &'a str,
+    pub(crate) shift: &'a str,
+    pub(crate) alt: &'a str,
+    pub(crate) enter: &'a str,
+    pub(crate) escape: &'a str,
+    pub(crate) tab: &'a str,
+}
+
+/// Formats the first binding for a command, or returns None when it is unbound.
+pub(crate) fn label(command: Command, names: &KeyNames<'_>) -> Option<String> {
+    chord_for(command).map(|chord| format_label(chord, names, cfg!(target_os = "macos")))
+}
+
+fn format_label(chord: Chord, names: &KeyNames<'_>, macos: bool) -> String {
+    let key = match chord.key {
+        RETURN => names.enter.to_owned(),
+        ESCAPE => names.escape.to_owned(),
+        TAB => names.tab.to_owned(),
+        key => key.to_uppercase().to_string(),
+    };
+    let (modifiers, separator) = if macos {
+        (
+            [(chord.alt, "⌥"), (chord.shift, "⇧"), (chord.ctrl, "⌘")],
+            "",
+        )
+    } else {
+        (
+            [
+                (chord.ctrl, names.ctrl),
+                (chord.alt, names.alt),
+                (chord.shift, names.shift),
+            ],
+            "+",
+        )
+    };
+    let mut label = String::new();
+    for (present, modifier) in modifiers {
+        if present {
+            label.push_str(modifier);
+            label.push_str(separator);
+        }
+    }
+    label.push_str(&key);
+    label
 }
 
 /// Sends an unhandled main-window key through the shortcut table.
@@ -183,6 +230,111 @@ fn run(ui: &AppWindow, command: Command) -> bool {
 mod tests {
     use super::*;
     use slint::platform::Key;
+
+    const ENGLISH: KeyNames<'_> = KeyNames {
+        ctrl: "Ctrl",
+        shift: "Shift",
+        alt: "Alt",
+        enter: "Enter",
+        escape: "Esc",
+        tab: "Tab",
+    };
+
+    #[test]
+    fn labels_format_the_first_table_binding_on_each_platform() {
+        let bindings = [
+            (Command::Undo, "Ctrl+Z", "⌘Z"),
+            (Command::File(FileAction::SaveAs), "Ctrl+Shift+S", "⇧⌘S"),
+            (Command::File(FileAction::SaveAll), "Ctrl+Alt+S", "⌥⌘S"),
+            (
+                Command::CycleDocument { backward: false },
+                "Ctrl+Tab",
+                "⌘Tab",
+            ),
+            (Command::Commit, "Enter", "Enter"),
+            (Command::SwapColors, "X", "X"),
+        ];
+        for (command, other, macos) in bindings {
+            let chord = chord_for(command).unwrap();
+            assert_eq!(format_label(chord, &ENGLISH, false), other);
+            assert_eq!(format_label(chord, &ENGLISH, true), macos);
+            let expected = if cfg!(target_os = "macos") {
+                macos
+            } else {
+                other
+            };
+            assert_eq!(label(command, &ENGLISH).as_deref(), Some(expected));
+        }
+        assert_eq!(label(Command::File(FileAction::Exit), &ENGLISH), None);
+    }
+
+    #[test]
+    fn labels_use_localized_key_names() {
+        let spanish = KeyNames {
+            shift: "Mayús",
+            enter: "Intro",
+            ..ENGLISH
+        };
+        let save_as = chord_for(Command::File(FileAction::SaveAs)).unwrap();
+        let commit = chord_for(Command::Commit).unwrap();
+        assert_eq!(format_label(save_as, &spanish, false), "Ctrl+Mayús+S");
+        assert_eq!(format_label(commit, &spanish, false), "Intro");
+        assert_eq!(format_label(Chord::plain(ESCAPE), &spanish, false), "Esc");
+    }
+
+    #[test]
+    fn menu_shortcuts_match_the_command_table() {
+        let commands = [
+            ("menu-new", Command::File(FileAction::New)),
+            ("menu-open", Command::File(FileAction::Open)),
+            ("save", Command::File(FileAction::Save)),
+            ("menu-save-as", Command::File(FileAction::SaveAs)),
+            ("menu-save-all", Command::File(FileAction::SaveAll)),
+            ("menu-close", Command::File(FileAction::Close)),
+            ("menu-close-all", Command::File(FileAction::CloseAll)),
+            ("menu-resize", Command::Resize),
+            ("menu-canvas-size", Command::CanvasSize),
+            ("menu-flatten", Command::Flatten),
+        ];
+        let ui = include_str!("../ui/main-window.slint");
+        let menus: Vec<_> = ui
+            .split("MenuItem {")
+            .filter_map(|item| {
+                let (item, keys) = item.split_once("shortcut: @keys(")?;
+                let title = item
+                    .split_once("title: Translations.")
+                    .unwrap()
+                    .1
+                    .split_once(';')
+                    .unwrap()
+                    .0
+                    .trim();
+                let parts = keys.split_once(')').unwrap().0.split('+').map(str::trim);
+                let mut parts = parts.rev();
+                let key = parts.next()?;
+                let (mut ctrl, mut shift, mut alt) = (false, false, false);
+                for modifier in parts {
+                    match modifier {
+                        "Control" => ctrl = true,
+                        "Shift" => shift = true,
+                        "Alt" => alt = true,
+                        _ => panic!("unexpected menu modifier {modifier}"),
+                    }
+                }
+                Some((
+                    title,
+                    Chord::from_event(key, ctrl, shift, alt, false).unwrap(),
+                ))
+            })
+            .collect();
+        assert_eq!(menus.len(), commands.len());
+        for (title, command) in commands {
+            let actual = menus
+                .iter()
+                .find_map(|&(candidate, chord)| (candidate == title).then_some(chord));
+            assert_eq!(actual, Some(chord_for(command).unwrap()), "{title}");
+        }
+    }
 
     #[test]
     fn every_existing_shortcut_maps_to_its_command() {

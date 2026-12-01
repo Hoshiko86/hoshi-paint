@@ -447,27 +447,27 @@ export component AppWindow inherits Window {
     function close-about() { root.about-open = false; canvas-focus.focus(); }
     MenuBar {
         Menu { title: Translations.menu-file;
-            MenuItem { title: Translations.menu-new; enabled: !root.modal-visible; activated => { root.file-action(FileAction.new); } }
-            MenuItem { title: Translations.menu-open; enabled: !root.modal-visible; activated => { root.file-action(FileAction.open); } }
+            MenuItem { title: Translations.menu-new; shortcut: @keys(Control + N); enabled: !root.modal-visible; activated => { root.file-action(FileAction.new); } }
+            MenuItem { title: Translations.menu-open; shortcut: @keys(Control + O); enabled: !root.modal-visible; activated => { root.file-action(FileAction.open); } }
             Menu { title: Translations.menu-open-recent;
                 for path[index] in root.recent-files: MenuItem { title: path; enabled: !root.modal-visible; activated => { root.open-recent(index); } }
                 MenuSeparator { }
                 MenuItem { title: Translations.clear-recent; enabled: !root.modal-visible; activated => { root.clear-recent(); } }
             }
             MenuSeparator { }
-            MenuItem { title: Translations.save; enabled: root.has-document && !root.modal-visible; activated => { root.file-action(FileAction.save); } }
-            MenuItem { title: Translations.menu-save-as; enabled: root.has-document && !root.modal-visible; activated => { root.file-action(FileAction.save-as); } }
-            MenuItem { title: Translations.menu-save-all; enabled: root.any-dirty && !root.modal-visible; activated => { root.file-action(FileAction.save-all); } }
+            MenuItem { title: Translations.save; shortcut: @keys(Control + S); enabled: root.has-document && !root.modal-visible; activated => { root.file-action(FileAction.save); } }
+            MenuItem { title: Translations.menu-save-as; shortcut: @keys(Control + Shift + S); enabled: root.has-document && !root.modal-visible; activated => { root.file-action(FileAction.save-as); } }
+            MenuItem { title: Translations.menu-save-all; shortcut: @keys(Control + Alt + S); enabled: root.any-dirty && !root.modal-visible; activated => { root.file-action(FileAction.save-all); } }
             MenuSeparator { }
-            MenuItem { title: Translations.menu-close; enabled: root.has-document && !root.modal-visible; activated => { root.file-action(FileAction.close); } }
-            MenuItem { title: Translations.menu-close-all; enabled: root.has-document && !root.modal-visible; activated => { root.file-action(FileAction.close-all); } }
+            MenuItem { title: Translations.menu-close; shortcut: @keys(Control + W); enabled: root.has-document && !root.modal-visible; activated => { root.file-action(FileAction.close); } }
+            MenuItem { title: Translations.menu-close-all; shortcut: @keys(Control + Shift + W); enabled: root.has-document && !root.modal-visible; activated => { root.file-action(FileAction.close-all); } }
             MenuItem { title: Translations.menu-exit; enabled: !root.modal-visible; activated => { root.file-action(FileAction.exit); } }
         }
         Menu { title: Translations.menu-image;
             MenuItem { title: Translations.crop-to-selection; enabled: false; }
             MenuSeparator { }
-            MenuItem { title: Translations.menu-resize; enabled: root.has-document && !root.modal-visible; activated => { root.show-image-settings(ImageDialog.resize); } }
-            MenuItem { title: Translations.menu-canvas-size; enabled: root.has-document && !root.modal-visible; activated => { root.show-image-settings(ImageDialog.canvas-size); } }
+            MenuItem { title: Translations.menu-resize; shortcut: @keys(Control + R); enabled: root.has-document && !root.modal-visible; activated => { root.show-image-settings(ImageDialog.resize); } }
+            MenuItem { title: Translations.menu-canvas-size; shortcut: @keys(Control + Shift + R); enabled: root.has-document && !root.modal-visible; activated => { root.show-image-settings(ImageDialog.canvas-size); } }
             MenuSeparator { }
             MenuItem { title: Translations.menu-flip-horizontal; enabled: root.has-document && !root.modal-visible; activated => { root.image-command(0); } }
             MenuItem { title: Translations.menu-flip-vertical; enabled: root.has-document && !root.modal-visible; activated => { root.image-command(1); } }
@@ -475,7 +475,7 @@ export component AppWindow inherits Window {
             MenuItem { title: Translations.menu-rotate-counter-clockwise; enabled: root.has-document && !root.modal-visible; activated => { root.image-command(3); } }
             MenuItem { title: Translations.menu-rotate-180; enabled: root.has-document && !root.modal-visible; activated => { root.image-command(4); } }
             MenuSeparator { }
-            MenuItem { title: Translations.menu-flatten; enabled: root.has-document && !root.modal-visible && root.can-flatten; activated => { root.image-command(5); } }
+            MenuItem { title: Translations.menu-flatten; shortcut: @keys(Control + Shift + F); enabled: root.has-document && !root.modal-visible && root.can-flatten; activated => { root.image-command(5); } }
         }
         Menu {
             title: Translations.menu-help;
