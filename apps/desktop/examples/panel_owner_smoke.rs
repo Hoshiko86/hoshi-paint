@@ -70,6 +70,11 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 #[cfg(any(target_os = "windows", target_os = "macos"))]
 fn check_owned_fade(ui: AppWindow, history: Rc<HistoryWindow>) {
+    // Leave enough room to move the native panel off the canvas while it
+    // remains on-screen, including on a runner with a small display.
+    ui.invoke_set_colors_placement(PanelPlacement::Right);
+    ui.invoke_set_layers_placement(PanelPlacement::Right);
+    ui.invoke_layout_panels();
     ui.window().take_snapshot().unwrap();
     // Park the cursor above the viewport and give the owner keyboard focus.
     // Neither hover nor panel activity should keep the History window opaque.
@@ -86,6 +91,7 @@ fn check_owned_fade(ui: AppWindow, history: Rc<HistoryWindow>) {
     let left = origin.x + (ui.get_canvas_left() * scale).round() as i32;
     let top = origin.y + (ui.get_canvas_top() * scale).round() as i32;
     let width = (ui.get_canvas_width() * scale).round() as i32;
+    let right = left + width;
     assert!(width > 20 && ui.get_canvas_height() > 20.0);
     history
         .window()
@@ -104,8 +110,12 @@ fn check_owned_fade(ui: AppWindow, history: Rc<HistoryWindow>) {
         );
         history
             .window()
-            .set_position(PhysicalPosition::new(left + width + 16, top));
-        wait_for_alpha(ui, history, 1.0, 40, |_, _| {
+            .set_position(PhysicalPosition::new(right + 16, top));
+        wait_for_alpha(ui, history, 1.0, 40, move |_, history| {
+            assert!(
+                history.window().position().x >= right,
+                "the native window must actually be outside the canvas"
+            );
             println!(
                 "native owned panel alpha matches the theme over the canvas and is opaque off it"
             );
@@ -129,7 +139,12 @@ fn wait_for_alpha(
         } else {
             assert!(
                 attempts > 1,
-                "native panel alpha should be {expected}, got {actual:?}"
+                "native panel alpha should be {expected}, got {actual:?}; panel at {:?}, main at {:?}, canvas x={}, width={}, scale={}",
+                history.window().position(),
+                ui.window().position(),
+                ui.get_canvas_left(),
+                ui.get_canvas_width(),
+                ui.window().scale_factor(),
             );
             wait_for_alpha(ui, history, expected, attempts - 1, then);
         }
