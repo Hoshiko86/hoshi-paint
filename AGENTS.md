@@ -14,6 +14,14 @@ given, and stop.
   public APIs the task did not ask for.
 - Keep public signatures stable unless the task explicitly changes them.
 
+## Environment
+
+The Codex Cloud environment's setup script is `bash scripts/setup-codex.sh`.
+It installs the pinned toolchain and CI test tools and runs `cargo fetch
+--locked`, so builds and tests work without network access during a task. If a
+build reports a missing crate or toolchain, the cache is stale: say so in the
+report (the owner resets the environment cache) instead of working around it.
+
 ## 1. Workspace layout and ownership
 
 Dependencies point inward only: `apps/desktop` → `hoshi-controller` → `hoshi-core`.
