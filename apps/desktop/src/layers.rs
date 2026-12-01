@@ -188,11 +188,9 @@ fn bind_placement(ui: &AppWindow, window: &Rc<LayersWindow>) {
             && ui.get_has_document()
         {
             ui.set_layers_visible(true);
-            if ui.get_layers_placement() == PanelPlacement::Floating {
-                if !ui.get_in_window_panels() {
-                    let _ = host.show();
-                    crate::panel_windows::attach(host.window(), ui.window());
-                }
+            if ui.get_layers_placement() == PanelPlacement::Floating && !ui.get_in_window_panels() {
+                let _ = host.show();
+                crate::panel_windows::attach(host.window(), ui.window());
             }
         }
     });
