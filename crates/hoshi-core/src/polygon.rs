@@ -102,6 +102,17 @@ impl PolygonSet {
         Ok(Self::overlay(&[points], &[], OverlayRule::Subject))
     }
 
+    /// Restores canonical contours from history without changing point order or rounding.
+    pub(crate) fn from_canonical_contours(contours: Vec<Vec<(f64, f64)>>) -> Result<Self, Error> {
+        for contour in &contours {
+            if contour.len() < 3 {
+                return Err(Error::HistoryCorrupt);
+            }
+            validate_points(contour).map_err(|_| Error::HistoryCorrupt)?;
+        }
+        Ok(Self { contours })
+    }
+
     /// Combines filled geometry without cloning either input's point arrays.
     pub(crate) fn boolean(&self, other: &Self, op: BoolOp) -> Self {
         let rule = match op {
