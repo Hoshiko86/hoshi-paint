@@ -262,13 +262,18 @@ fn button_limits_match_document_layer_count_and_selected_position() {
         button(&app.ui, &labels.get_layer_move_down()).accessible_enabled(),
         Some(false)
     );
-    for _ in 1..hoshi_core::MAX_LAYERS {
+    for _ in 1..40 {
         app.ui.invoke_layer_add();
     }
-    assert!(!app.ui.get_layers_can_add());
+    assert_eq!(app.ui.get_layers_rows().row_count(), 40);
+    assert!(app.ui.get_layers_can_add());
     assert_eq!(
         button(&app.ui, &labels.get_layer_add()).accessible_enabled(),
-        Some(false)
+        Some(true)
+    );
+    assert_eq!(
+        button(&app.ui, &labels.get_layer_duplicate()).accessible_enabled(),
+        Some(true)
     );
     assert!(!app.ui.get_layers_can_up());
     assert!(app.ui.get_layers_can_down());
@@ -276,9 +281,10 @@ fn button_limits_match_document_layer_count_and_selected_position() {
     assert!(app.ui.get_layers_can_up());
     assert!(!app.ui.get_layers_can_down());
     let before = app.controller.borrow().document().snapshot();
-    app.ui.invoke_layer_add();
+    click(&app.ui, &labels.get_layer_add());
+    assert_eq!(app.ui.get_layers_rows().row_count(), 41);
+    app.ui.invoke_action(0);
     assert_eq!(app.controller.borrow().document().snapshot(), before);
-    assert!(!app.ui.get_status().is_empty());
 }
 #[test]
 fn closed_workspace_ignores_every_layer_command_and_keeps_rows_empty() {
