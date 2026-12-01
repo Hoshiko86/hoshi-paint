@@ -1,10 +1,14 @@
-//! Dock geometry in workspace-local logical pixels, independent of Slint.
+//! Dock geometry in workspace-local logical pixels. Uses the Slint-generated placement enum
+//! as a value type and makes no Slint calls.
 //!
 //! The tool rail is outside the available panel/canvas area. Horizontal docks
 //! occupy the top/bottom first; vertical docks use the remaining middle band.
 //! A window may briefly report zero size during creation, so rectangles never
 //! receive negative dimensions. `min_window_width` lets the host request enough
 //! width for fixed-width side panels plus a useful drawing viewport.
+
+use crate::PanelPlacement;
+use PanelPlacement::{Bottom, Floating, Left, Right, Top};
 
 const GAP: f64 = 14.0;
 const MIN_CANVAS_WIDTH: f64 = 240.0;
@@ -24,8 +28,8 @@ pub(crate) enum PanelId {
 pub(crate) struct PanelSpec {
     pub id: PanelId,
     pub visible: bool,
-    /// 0 floating, 1 left, 2 right, 3 top, 4 bottom.
-    pub placement: i32,
+    /// Edge to occupy, or floating outside the dock layout.
+    pub placement: PanelPlacement,
     /// Preferred width when placed on a vertical edge.
     pub width: f64,
 }
@@ -61,7 +65,7 @@ impl DockLayout {
         let mut active: Vec<_> = panels
             .iter()
             .copied()
-            .filter(|panel| panel.visible && (1..=4).contains(&panel.placement))
+            .filter(|panel| panel.visible && panel.placement != Floating)
             .collect();
         // Neither caller ordering nor reopening a panel changes edge ordering.
         active.sort_by_key(|panel| panel.id);
@@ -74,10 +78,10 @@ impl DockLayout {
                 .map(|panel| nonnegative(panel.width) + GAP)
                 .sum::<f64>()
         };
-        let left = reserve(1);
-        let right = reserve(2);
-        let has_top = active.iter().any(|panel| panel.placement == 3);
-        let has_bottom = active.iter().any(|panel| panel.placement == 4);
+        let left = reserve(Left);
+        let right = reserve(Right);
+        let has_top = active.iter().any(|panel| panel.placement == Top);
+        let has_bottom = active.iter().any(|panel| panel.placement == Bottom);
         let row_count = usize::from(has_top) + usize::from(has_bottom);
         let row_height = if row_count == 0 {
             0.0
@@ -100,19 +104,27 @@ impl DockLayout {
 
         // The first panel on the right is closest to the outer edge, matching
         // the stable Colors/History/Shape Properties order on that side.
-        for edge in [1, 2] {
-            let mut cursor = if edge == 1 { rail_x } else { width };
+        for edge in [Left, Right] {
+            let mut cursor = match edge {
+                Left => rail_x,
+                Right => width,
+                Floating | Top | Bottom => continue,
+            };
             for panel in active.iter().filter(|panel| panel.placement == edge) {
                 let panel_width = nonnegative(panel.width);
-                let x = if edge == 1 {
-                    let x = cursor;
-                    cursor += panel_width + GAP;
-                    x
-                } else {
-                    cursor -= panel_width;
-                    let x = cursor;
-                    cursor -= GAP;
-                    x
+                let x = match edge {
+                    Left => {
+                        let x = cursor;
+                        cursor += panel_width + GAP;
+                        x
+                    }
+                    Right => {
+                        cursor -= panel_width;
+                        let x = cursor;
+                        cursor -= GAP;
+                        x
+                    }
+                    Floating | Top | Bottom => continue,
                 };
                 result.panels.push(PanelBounds {
                     id: panel.id,
@@ -126,7 +138,7 @@ impl DockLayout {
             }
         }
 
-        for edge in [3, 4] {
+        for edge in [Top, Bottom] {
             let row: Vec<_> = active
                 .iter()
                 .filter(|panel| panel.placement == edge)
@@ -146,10 +158,10 @@ impl DockLayout {
             let panel_width =
                 (available_width - gap * gap_count as f64).max(0.0) / row.len() as f64;
             let panel_height = (row_height - GAP).max(0.0);
-            let y = if edge == 3 {
-                0.0
-            } else {
-                height - panel_height
+            let y = match edge {
+                Top => 0.0,
+                Bottom => height - panel_height,
+                Floating | Left | Right => continue,
             };
             for (index, panel) in row.into_iter().enumerate() {
                 result.panels.push(PanelBounds {
@@ -187,7 +199,7 @@ fn nonnegative(value: f64) -> f64 {
 mod tests {
     use super::*;
 
-    fn specs(placements: [i32; 3], visible: [bool; 3]) -> [PanelSpec; 3] {
+    fn specs(placements: [PanelPlacement; 3], visible: [bool; 3]) -> [PanelSpec; 3] {
         [
             PanelSpec {
                 id: PanelId::Colors,
@@ -219,9 +231,10 @@ mod tests {
 
     #[test]
     fn every_three_panel_placement_and_visibility_combination_keeps_hosts_separate() {
-        for colors in 0..=4 {
-            for history in 0..=4 {
-                for shapes in 0..=4 {
+        let placements = [Floating, Left, Right, Top, Bottom];
+        for colors in placements {
+            for history in placements {
+                for shapes in placements {
                     for mask in 0..8 {
                         let panels = specs(
                             [colors, history, shapes],
@@ -244,7 +257,7 @@ mod tests {
                         for panel in panels {
                             assert_eq!(
                                 layout.panel(panel.id).is_some(),
-                                panel.visible && panel.placement != 0
+                                panel.visible && panel.placement != Floating
                             );
                         }
                     }
@@ -255,7 +268,7 @@ mod tests {
 
     #[test]
     fn ordering_is_stable_and_minimum_width_accounts_for_every_side_panel_and_gap() {
-        let panels = specs([1, 1, 1], [true; 3]);
+        let panels = specs([Left; 3], [true; 3]);
         let left = DockLayout::calculate(1500.0, 760.0, 78.0, &panels);
         assert_eq!(left.panel(PanelId::Colors).unwrap().x, 78.0);
         assert_eq!(left.panel(PanelId::History).unwrap().x, 512.0);
@@ -264,7 +277,7 @@ mod tests {
         let mut reversed = panels;
         reversed.reverse();
         assert_eq!(left, DockLayout::calculate(1500.0, 760.0, 78.0, &reversed));
-        let right = DockLayout::calculate(1500.0, 760.0, 78.0, &specs([2, 2, 2], [true; 3]));
+        let right = DockLayout::calculate(1500.0, 760.0, 78.0, &specs([Right; 3], [true; 3]));
         assert_eq!(right.panel(PanelId::Colors).unwrap().x, 1080.0);
         assert_eq!(right.panel(PanelId::History).unwrap().x, 766.0);
         assert_eq!(right.panel(PanelId::ShapeProperties).unwrap().x, 412.0);
@@ -273,7 +286,8 @@ mod tests {
 
     #[test]
     fn opposite_bands_adapt_to_height_and_multiple_panels_share_equal_row_width() {
-        let layout = DockLayout::calculate(1120.0, 546.0, 78.0, &specs([3, 4, 3], [true; 3]));
+        let layout =
+            DockLayout::calculate(1120.0, 546.0, 78.0, &specs([Top, Bottom, Top], [true; 3]));
         assert_eq!(layout.canvas.y, 173.0);
         assert_eq!(layout.canvas.height, 200.0);
         let colors = layout.panel(PanelId::Colors).unwrap();
@@ -286,8 +300,8 @@ mod tests {
     }
 
     #[test]
-    fn hidden_floating_and_invalid_placements_do_not_reserve_canvas_space() {
-        let panels = specs([0, 2, 9], [true, false, true]);
+    fn hidden_and_floating_placements_do_not_reserve_canvas_space() {
+        let panels = specs([Floating, Right, Left], [true, false, false]);
         let layout = DockLayout::calculate(1120.0, 546.0, 78.0, &panels);
         assert_eq!(
             layout.canvas,
@@ -306,8 +320,12 @@ mod tests {
     fn undersized_initial_windows_keep_finite_nonnegative_dimensions() {
         for width in [0.0, 1.0, 20.0, 78.0, 300.0, f64::NAN] {
             for height in [0.0, 1.0, 55.0, 199.0, 200.0, 201.0, 546.0, f64::INFINITY] {
-                let layout =
-                    DockLayout::calculate(width, height, 78.0, &specs([3, 4, 1], [true; 3]));
+                let layout = DockLayout::calculate(
+                    width,
+                    height,
+                    78.0,
+                    &specs([Top, Bottom, Left], [true; 3]),
+                );
                 for rect in
                     std::iter::once(layout.canvas).chain(layout.panels.iter().map(|host| host.rect))
                 {
