@@ -15,7 +15,7 @@ export { FileAction } from "file-shortcuts.slint";
 import { SavePrompt, SaveConfiguration, FileErrorPrompt } from "file-prompts.slint";
 import { ImageSettings, ImageDialog, ImageField } from "image-settings.slint";
 export { ImageDialog, ImageField } from "image-settings.slint";
-import { PanelPlacement, ColorPanel, NamedColorSuggestion, PaletteSwatch, WorkspaceColors } from "colors.slint";
+import { PanelPlacement, ResizeEdge, ColorLayout, ColorPanel, NamedColorSuggestion, PaletteSwatch, WorkspaceColors } from "colors.slint";
 import { LayerPropertiesDialog } from "layer-properties.slint";
 import { LayersPanel, LayerRow } from "layers.slint";
 export { LayersWindow, LayerRow } from "layers.slint";
@@ -28,7 +28,38 @@ export { PanelPlacement, ColorPickerWindow, PaletteSwatch, NamedColorSuggestion 
 import { Button, AboutSlint, Palette, ComboBox, SpinBox } from "std-widgets.slint";
 export { DocumentTabRow } from "app-chrome.slint";
 export { Translations } from "localization.slint";
+export enum FloatingPanel { tools, colors, history, layers, shape-properties }
+export struct FloatRect { x: length, y: length, width: length, height: length }
+
+component FloatingPanelSurface inherits Rectangle {
+    in property <bool> opened;
+    visible: root.opened;
+    private property <int> order;
+    callback next-order() -> int;
+    z: root.order;
+    public function raise() { root.order = root.next-order(); }
+    changed opened => { if root.opened { root.raise(); } }
+    // Empty panel space must consume clicks and scrolls above the canvas.
+    TouchArea {
+        width: parent.width; height: parent.height;
+        scroll-event(_) => { accept }
+    }
+    @children
+}
+
 export component AppWindow inherits Window {
+    in property <bool> in-window-panels;
+    changed in-window-panels => { root.layout-panels(); }
+    private property <int> floating-order;
+    function next-floating-order() -> int {
+        root.floating-order += 1;
+        return root.floating-order;
+    }
+    callback begin-float-move(FloatingPanel);
+    callback float-move-moved(FloatingPanel, length, length);
+    callback begin-float-resize(FloatingPanel, ResizeEdge);
+    callback float-resize-moved(FloatingPanel, length, length);
+
     in property <string> document-title: "Hoshi Paint";
     title: root.document-title;
     preferred-width: 1120px;
@@ -256,7 +287,7 @@ export component AppWindow inherits Window {
     in property <float> color-wheel-marker-y;
     out property <float> color-wheel-left: docked-colors.wheel-left;
     out property <float> color-wheel-top: docked-colors.wheel-top;
-    out property <float> color-wheel-size: docked-colors.wheel-size;
+    out property <float> color-wheel-size: root.colors-float-visible ? floating-colors.wheel-size : docked-colors.wheel-size;
     callback pick-color-wheel(float, float, float);
     callback color-wheel-size-changed(float);
     // Screen picking is temporary; the selected drawing tool stays active.
@@ -331,7 +362,10 @@ export component AppWindow inherits Window {
     callback set-shape-properties-placement(PanelPlacement);
     callback sync-shape-properties();
     callback finish-shape-properties-inputs();
-    public function finish-shape-properties-edits() { docked-shapes.finish-edits(); }
+    public function finish-shape-properties-edits() {
+        if root.shapes-float-visible { floating-shapes.finish-edits(); }
+        else { docked-shapes.finish-edits(); }
+    }
     callback layout-panels();
     out property <float> workspace-width: workspace.width / 1px;
     out property <float> workspace-height: workspace.height / 1px;
@@ -343,11 +377,34 @@ export component AppWindow inherits Window {
     changed layers-visible => { root.layout-panels(); }
     changed layers-placement => { root.layout-panels(); }
     changed tools-visible => { root.layout-panels(); }
-    changed tools-placement => { root.layout-panels(); }
+    private property <PanelPlacement> tools-dock-target: PanelPlacement.left;
+    changed tools-placement => {
+        if root.tools-placement != PanelPlacement.floating { root.tools-dock-target = root.tools-placement; }
+        root.layout-panels();
+    }
     changed history-visible => { root.layout-panels(); }
     changed history-placement => { root.layout-panels(); }
     changed shape-properties-visible => { root.layout-panels(); }
     changed shape-properties-placement => { root.layout-panels(); }
+    in property <FloatRect> tools-float;
+    out property <bool> tools-float-visible: root.in-window-panels && root.tools-visible && root.tools-placement == PanelPlacement.floating;
+    out property <FloatRect> tools-float-preferred: { width: floating-tools.preferred-floating-width, height: floating-tools.preferred-floating-height };
+    in property <FloatRect> colors-float;
+    out property <bool> colors-float-visible: root.in-window-panels && root.colors-visible && root.colors-placement == PanelPlacement.floating;
+    out property <FloatRect> colors-float-preferred: { width: floating-colors.preferred-width, height: root.colors-expanded ? ColorLayout.expanded-window-height : ColorLayout.compact-window-height };
+    out property <FloatRect> colors-float-minimum: { width: floating-colors.preferred-width, height: root.colors-expanded ? ColorLayout.expanded-min-height : ColorLayout.compact-window-height };
+    in property <FloatRect> history-float;
+    out property <bool> history-float-visible: root.in-window-panels && root.history-visible && root.history-placement == PanelPlacement.floating;
+    out property <FloatRect> history-float-preferred: { width: 340px, height: 520px };
+    out property <FloatRect> history-float-minimum: { width: 300px, height: 250px };
+    in property <FloatRect> layers-float;
+    out property <bool> layers-float-visible: root.in-window-panels && root.layers-visible && root.layers-placement == PanelPlacement.floating;
+    out property <FloatRect> layers-float-preferred: { width: 300px, height: 440px };
+    out property <FloatRect> layers-float-minimum: { width: 260px, height: 200px };
+    in property <FloatRect> shapes-float;
+    out property <bool> shapes-float-visible: root.in-window-panels && root.shape-properties-visible && root.shape-properties-placement == PanelPlacement.floating;
+    out property <FloatRect> shapes-float-preferred: { width: 340px, height: 560px };
+    out property <FloatRect> shapes-float-minimum: { width: 300px, height: 240px };
     in property <float> layout-min-width: 240;
     in property <float> canvas-layout-x;
     in property <float> canvas-layout-y;
@@ -732,6 +789,183 @@ export component AppWindow inherits Window {
                 bounds-lock-changed(value) => { if root.shape-bounds-locked != value { root.shape-bounds-locked = value; } }
                 placement-selected(value) => { root.set-shape-properties-placement(value); }
                 close-panel => { root.close-shape-properties(); }
+            }
+            Rectangle {
+                width: parent.width; height: parent.height;
+                clip: true;
+                tools-surface := FloatingPanelSurface {
+                    opened: root.tools-float-visible;
+                    next-order => { return root.next-floating-order(); }
+                    x: root.tools-float.x; y: root.tools-float.y;
+                    width: root.tools-float.width; height: root.tools-float.height;
+                    floating-tools := ToolsPanel {
+                        width: parent.width; height: parent.height;
+                        dock-target: root.tools-dock-target;
+                        window-chrome: true;
+                        begin-move => { tools-surface.raise(); root.begin-float-move(FloatingPanel.tools); }
+                        move-moved(x, y) => {
+                            root.float-move-moved(FloatingPanel.tools, x + tools-surface.absolute-position.x, y + tools-surface.absolute-position.y);
+                        }
+                        begin-resize(edge) => { tools-surface.raise(); root.begin-float-resize(FloatingPanel.tools, edge); }
+                        resize-moved(x, y) => { root.float-resize-moved(FloatingPanel.tools, x, y); }
+                        placement: root.tools-placement;
+                        selected-tool: root.selected-tool; has-document: root.has-document;
+                        choose-tool(value) => { root.choose-tool(value); }
+                        choose-shapes => { root.choose-shapes(); }
+                        placement-selected(value) => { root.set-tools-placement(value); }
+                        close-panel => { root.close-tools(); }
+                    }
+                }
+                colors-surface := FloatingPanelSurface {
+                    opened: root.colors-float-visible;
+                    next-order => { return root.next-floating-order(); }
+                    x: root.colors-float.x; y: root.colors-float.y;
+                    width: root.colors-float.width; height: root.colors-float.height;
+                    floating-colors := ColorPanel {
+                        width: parent.width; height: parent.height;
+                        window-chrome: true;
+                        begin-move => { colors-surface.raise(); root.begin-float-move(FloatingPanel.colors); }
+                        move-moved(x, y) => {
+                            root.float-move-moved(FloatingPanel.colors, x + colors-surface.absolute-position.x, y + colors-surface.absolute-position.y);
+                        }
+                        begin-resize(edge) => { colors-surface.raise(); root.begin-float-resize(FloatingPanel.colors, edge); }
+                        resize-moved(x, y) => { root.float-resize-moved(FloatingPanel.colors, x, y); }
+                        expanded: root.colors-expanded;
+                        set-expanded(value) => { root.set-colors-expanded(value); }
+                        workspace-primary: root.workspace-primary; workspace-secondary: root.workspace-secondary;
+                        primary-description: root.workspace-primary-description; secondary-description: root.workspace-secondary-description;
+                        swap-colors => { root.swap-colors(); } reset-colors => { root.reset-colors(); }
+                        color-slot: root.color-slot;
+                        select-color-slot(value) => { root.select-color-slot(value); }
+                        docked: false;
+                        placement: root.colors-placement;
+                        placement-selected(value) => { root.set-colors-placement(value); }
+                        swatches: root.color-swatches;
+                        color-name-query <=> root.color-name-query;
+                        color-name-suggestions: root.color-name-suggestions;
+                        palette-names: root.palette-names; palette-selected: root.palette-selected;
+                        palette-title: root.palette-title; palette-inserting: root.palette-inserting;
+                        palette-expanded: root.palette-expanded; palette-dirty: root.palette-dirty;
+                        palette-error: root.palette-error;
+                        search-color-name(value) => { root.search-color-name(value); }
+                        choose-named-color(value) => { root.choose-named-color(value); }
+                        select-palette-color(index,inactive) => { root.select-palette-color(index,inactive); }
+                        toggle-palette-insert => { root.toggle-palette-insert(); }
+                        select-palette(index) => { root.select-palette(index); }
+                        save-palette-as => { root.save-palette-as(); }
+                        import-palette => { root.import-palette(); }
+                        export-palette => { root.export-palette(); }
+                        open-palettes-folder => { root.open-palettes-folder(); }
+                        reset-palette => { root.reset-palette(); }
+                        set-palette-expanded(value) => { root.set-palette-expanded(value); }
+
+                        red: root.color-r; green: root.color-g; blue: root.color-b; alpha: root.color-a;
+                        hue: root.color-h; saturation: root.color-s; brightness: root.color-v;
+                        hex-value: root.color-hex; error: root.color-error;
+                        wheel-image: root.color-wheel-image; wheel-marker-x: root.color-wheel-marker-x; wheel-marker-y: root.color-wheel-marker-y; current-color: root.selected-color;
+                        original-color: root.color-original;
+                        original-description: root.color-original-description;
+                        current-description: root.color-current-description;
+                        restore-original => { root.restore-original-color(); }
+                        has-active-shape: root.has-shape; screen-picking: root.screen-picking;
+                        set-rgba(r,g,b,a) => { root.edit-rgba(r,g,b,a); }
+                        set-hsv(h,s,v) => { root.edit-hsv(h,s,v); }
+                        pick-wheel(x,y,size) => { root.pick-color-wheel(x,y,size); }
+                        wheel-size-changed(size) => { root.color-wheel-size-changed(size); }
+                        set-hex(text) => { root.edit-hex(text); }
+                        toggle-dock => { root.toggle-color-dock(); }
+                        close-picker => { root.close-colors(); }
+                    }
+                }
+                history-surface := FloatingPanelSurface {
+                    opened: root.history-float-visible;
+                    next-order => { return root.next-floating-order(); }
+                    x: root.history-float.x; y: root.history-float.y;
+                    width: root.history-float.width; height: root.history-float.height;
+                    floating-history := HistoryPanel {
+                        width: parent.width; height: parent.height;
+                        window-chrome: true;
+                        begin-move => { history-surface.raise(); root.begin-float-move(FloatingPanel.history); }
+                        move-moved(x, y) => {
+                            root.float-move-moved(FloatingPanel.history, x + history-surface.absolute-position.x, y + history-surface.absolute-position.y);
+                        }
+                        begin-resize(edge) => { history-surface.raise(); root.begin-float-resize(FloatingPanel.history, edge); }
+                        resize-moved(x, y) => { root.float-resize-moved(FloatingPanel.history, x, y); }
+                        placement: root.history-placement;
+                        rows: root.history-rows;
+                        current-index: root.history-position;
+                        can-jump: root.history-can-jump;
+                        status-text: root.history-status;
+                        can-undo: root.can-undo || root.has-shape;
+                        can-redo: root.can-redo && !root.has-shape;
+                        has-shape: root.has-shape;
+                        placement-selected(value) => { root.set-history-placement(value); }
+                        close-panel => { root.close-history(); }
+                        jump(value) => { root.history-jump(value); }
+                        undo => { root.history-undo(); }
+                        redo => { root.history-redo(); }
+                    }
+                }
+                layers-surface := FloatingPanelSurface {
+                    opened: root.layers-float-visible;
+                    next-order => { return root.next-floating-order(); }
+                    x: root.layers-float.x; y: root.layers-float.y;
+                    width: root.layers-float.width; height: root.layers-float.height;
+                    floating-layers := LayersPanel {
+                        width: parent.width; height: parent.height;
+                        window-chrome: true;
+                        begin-move => { layers-surface.raise(); root.begin-float-move(FloatingPanel.layers); }
+                        move-moved(x, y) => {
+                            root.float-move-moved(FloatingPanel.layers, x + layers-surface.absolute-position.x, y + layers-surface.absolute-position.y);
+                        }
+                        begin-resize(edge) => { layers-surface.raise(); root.begin-float-resize(FloatingPanel.layers, edge); }
+                        resize-moved(x, y) => { root.float-resize-moved(FloatingPanel.layers, x, y); }
+                        placement: root.layers-placement; rows: root.layers-rows; has-document: root.has-document;
+                        can-add: root.layers-can-add; can-delete: root.layers-can-delete;
+                        can-up: root.layers-can-up; can-down: root.layers-can-down;
+                        placement-selected(value) => { root.set-layers-placement(value); }
+                        close-panel => { root.close-layers(); }
+                        select-layer(index) => { root.layer-select(index); }
+                        set-layer-visible(index,value) => { root.layer-visible(index,value); }
+                        add-layer => { root.layer-add(); }
+                        delete-layer => { root.layer-delete(); }
+                        move-up => { root.layer-up(); }
+                        move-down => { root.layer-down(); }
+                        rename-layer(value) => { root.layer-rename(value); }
+                        show-properties => { root.show-layer-properties(); }
+                    }
+                }
+                shapes-surface := FloatingPanelSurface {
+                    opened: root.shapes-float-visible;
+                    next-order => { return root.next-floating-order(); }
+                    x: root.shapes-float.x; y: root.shapes-float.y;
+                    width: root.shapes-float.width; height: root.shapes-float.height;
+                    floating-shapes := ShapePropertiesPanel {
+                        width: parent.width; height: parent.height;
+                        window-chrome: true;
+                        begin-move => { shapes-surface.raise(); root.begin-float-move(FloatingPanel.shape-properties); }
+                        move-moved(x, y) => {
+                            root.float-move-moved(FloatingPanel.shape-properties, x + shapes-surface.absolute-position.x, y + shapes-surface.absolute-position.y);
+                        }
+                        begin-resize(edge) => { shapes-surface.raise(); root.begin-float-resize(FloatingPanel.shape-properties, edge); }
+                        resize-moved(x, y) => { root.float-resize-moved(FloatingPanel.shape-properties, x, y); }
+                        has-document: root.has-document; has-shape: root.has-shape;
+                        shape-mode: root.shape-mode; stroke-width-pixels: root.stroke-width-pixels;
+                        shape-antialiasing: root.shape-antialiasing; line-style: root.line-style; fill-pattern: root.fill-pattern;
+                        shape-x-text: root.shape-x-text; shape-y-text: root.shape-y-text;
+                        shape-width-text: root.shape-width-text; shape-height-text: root.shape-height-text;
+                        shape-bounds-locked <=> root.shape-bounds-locked; placement: root.shape-properties-placement;
+                        select-shape-mode(value) => { root.select-shape-mode(value); }
+                        edit-stroke-width-pixels(value) => { root.edit-stroke-width-pixels(value); }
+                        select-line-style(value) => { root.select-line-style(value); }
+                        select-fill-pattern(value) => { root.select-fill-pattern(value); }
+                        toggle-shape-antialiasing(value) => { root.toggle-shape-antialiasing(value); }
+                        edit-shape-bound(field,value,locked) => { root.edit-shape-bound(field,value,locked); }
+                        bounds-lock-changed(value) => { if root.shape-bounds-locked != value { root.shape-bounds-locked = value; } }
+                        placement-selected(value) => { root.set-shape-properties-placement(value); }
+                        close-panel => { root.close-shape-properties(); }
+                    }
+                }
             }
         }
         status-bar := DesktopStatusBar {

@@ -252,7 +252,8 @@ pub(super) fn bind_window(
                 c.set_aspect_lock(false)
             });
             ui.set_history_visible(true);
-            if ui.get_history_placement() == PanelPlacement::Floating {
+            if ui.get_history_placement() == PanelPlacement::Floating && !ui.get_in_window_panels()
+            {
                 let _ = history.show();
                 crate::panel_windows::attach(history.window(), ui.window());
             }
@@ -277,8 +278,10 @@ pub(super) fn bind_window(
             ui.set_history_visible(true);
             window.set_placement(placement);
             if placement == PanelPlacement::Floating {
-                let _ = window.show();
-                crate::panel_windows::attach(window.window(), ui.window());
+                if !ui.get_in_window_panels() {
+                    let _ = window.show();
+                    crate::panel_windows::attach(window.window(), ui.window());
+                }
             } else {
                 let _ = window.hide();
             }

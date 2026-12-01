@@ -46,8 +46,10 @@ pub(super) fn bind_window(
             ui.set_tools_placement(placement);
             ui.set_tools_visible(true);
             if placement == PanelPlacement::Floating {
-                let _ = window_handle.show();
-                crate::panel_windows::attach(window_handle.window(), ui.window());
+                if !ui.get_in_window_panels() {
+                    let _ = window_handle.show();
+                    crate::panel_windows::attach(window_handle.window(), ui.window());
+                }
             } else {
                 window_handle.set_dock_target(placement);
                 let _ = window_handle.hide();
