@@ -1,11 +1,15 @@
 import { IconButton } from "icon-button.slint";
 import { FileShortcuts, FileAction } from "file-shortcuts.slint";
 import { Button, ListView, Palette } from "std-widgets.slint";
-import { ToolPanelFrame, PanelPlacement } from "colors.slint";
+import { ToolPanelFrame, PanelPlacement, ResizeEdge } from "colors.slint";
 import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
 export struct HistoryRow { label: string, index: int, current: bool, redo: bool }
 export component HistoryPanel inherits Rectangle {
+    in property <bool> window-chrome;
+    callback begin-move();
+    callback begin-resize(ResizeEdge);
+    callback resize-moved(length, length);
     in property <[HistoryRow]> rows;
     in property <int> current-index;
     function reveal-current() { entries.content-y = -max(0px,(root.current-index + 1) * 34px - entries.visible-height); }
@@ -23,6 +27,10 @@ export component HistoryPanel inherits Rectangle {
     callback undo();
     callback redo();
     ToolPanelFrame {
+        window-chrome: root.window-chrome;
+        begin-move => { root.begin-move(); }
+        begin-resize(edge) => { root.begin-resize(edge); }
+        resize-moved(x, y) => { root.resize-moved(x, y); }
         title: Translations.history; placement: root.placement; docked: root.placement != PanelPlacement.floating; body-height: 400px;
         placement-selected(value) => { root.placement-selected(value); }
         toggle-dock => { root.placement-selected(root.placement == PanelPlacement.floating ? PanelPlacement.right : PanelPlacement.floating); }
@@ -59,6 +67,13 @@ export component HistoryPanel inherits Rectangle {
     }
 }
 export component HistoryWindow inherits Window {
+    in property <bool> window-chrome;
+    callback begin-move();
+    callback begin-resize(ResizeEdge);
+    callback resize-moved(length, length);
+    no-frame: root.window-chrome;
+    out property <length> chrome-min-width: root.min-width;
+    out property <length> chrome-min-height: root.min-height;
     callback file-action(FileAction);
     callback cycle-document(bool);
     title: Translations.history + " · Hoshi Paint";
@@ -84,6 +99,10 @@ export component HistoryWindow inherits Window {
         file-action(value) => { root.file-action(value); }
         cycle-document(backward) => { root.cycle-document(backward); }
     panel := HistoryPanel {
+        window-chrome: root.window-chrome;
+        begin-move => { root.begin-move(); }
+        begin-resize(edge) => { root.begin-resize(edge); }
+        resize-moved(x, y) => { root.resize-moved(x, y); }
         placement-selected(value) => { root.placement-selected(value); }
         close-panel => { root.close-panel(); }
         jump(index) => { root.jump(index); }
