@@ -77,6 +77,17 @@ saved state per panel is `open`, `rect` and `anchor` (no placement), plus
 Colors More/Less. **Reset layout** goes in a new **View** menu (owner,
 2026-12-01) and restores §4's defaults.
 
+**6. Fading follows the image and the pointer** (owner, 2026-12-01; amends
+ADR 0008 §5):
+- **Over the image only:** the overlap test uses the document's on-screen
+  rectangle (canvas origin + view offset, image size × zoom, clipped to the
+  canvas viewport), not the whole workspace. A panel over the gray area
+  around the image stays opaque, and nothing fades with no document open.
+- **Opaque only while in use:** a panel is opaque while the pointer is over it
+  or while it's being moved or resized. Keyboard focus no longer keeps it
+  opaque. When the pointer leaves, or the drag ends, it fades at once (the
+  150 ms animation stays).
+
 ## Alternatives considered
 
 - **Keep docking alongside snapping:** two layout systems to maintain, and the
@@ -94,6 +105,7 @@ Colors More/Less. **Reset layout** goes in a new **View** menu (owner,
 - Docked-layout tests (`dock_positions.rs`, `docking.rs`, parts of
   `panel_lifecycle.rs`) are replaced by snapping and anchoring tests. These
   are deletions decided here, not lost coverage: the floors still apply.
+- The fade rule's change ships on its own, ahead of the slices (#361).
 - `#357` (layout model) is reworked for rects and anchors before Codex starts
   it.
 
