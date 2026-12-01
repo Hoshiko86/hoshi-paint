@@ -18,7 +18,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     let owned = panel_windows::FLOATING == panel_windows::FloatingMode::OwnedWindow;
     ui.set_in_window_panels(!owned);
     if !owned {
-        ui.window().set_size(LogicalSize::new(1120., 920.));
+        ui.window().set_size(LogicalSize::new(1120., 1000.));
     }
     ui.show()?;
     slint::Timer::single_shot(Duration::from_millis(150), move || {
