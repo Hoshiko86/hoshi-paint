@@ -36,64 +36,72 @@ apps/desktop (Slint 1.18.1 desktop app, production — ADR 0006)
 4. Tasks for Codex: **1–2 files each**, one concern, behavior-preserving unless
    stated, with explicit "do not touch" lists and a stop condition.
 
-## Known debt (audit 2026-11, refreshed 2026-11-16)
+## Known debt (refreshed 2026-12-01)
 
-Fixed: adapter errors typed (`FileError`, `WorkspaceError`, no
-`Result<_, String>` left in `apps/desktop/src`); core `Error` `Display` is
-developer text, adapters map variants to catalogs; `editing.rs` expects gone.
+Fixed since the 2026-11 audit: typed adapter errors, `ProjectError::Io` keeps
+its source, `HandleKind` (#153), `FileAction` (#148), rail `ToolId` keys
+(#147), canvas renders straight into Slint's buffer (#137).
 
-1. **`ProjectError::Io(String)`** (core `project.rs`) still drops the io source.
-2. **`Rc<RefCell<Workspace>>` + `Deref<Target = Controller>`** — every callback
-   reaches through the workspace to the active controller; with no tab open,
-   mutations silently hit a hidden `empty` controller. RefCell re-entrancy
-   risk. Plan: #146.
-3. **Primitives / big hubs** — `HandlePoint.kind: i32` with magic 8/9 (#153);
-   `apps/desktop/src/lib.rs` ~480 lines (markup now in `ui/main-window.slint`);
-   core `lib.rs` ~776 lines, ~42 `pub fn` (`Color`/`Layer`/`Document`).
+1. **`Rc<RefCell<Workspace>>` + `Deref<Target = Controller>`**
+   (`apps/desktop/src/workspace.rs`): with no tab open, mutations hit a hidden
+   `empty` controller (which carries drawing settings, so a plain no-op would
+   regress). RefCell re-entrancy risk. Plan: #146, then drop `Deref` caller by
+   caller.
+2. **Big hubs:** core `lib.rs` ~710 lines, controller `lib.rs` ~650, desktop
+   `lib.rs` ~450.
+3. **Panel placement as ints** in `panel_layout.rs` (#163, in progress).
+4. **Unreachable `Tool::MoveShape`** (#181, in progress; owner approved removal).
 
 ## Task queue
 
 Status lives in GitHub issues (`codex-task` label); this list is the plan.
 
-- Done: T1 #35, T2 #36 (#83), T3 #37 (#105), T4 `WorkspaceError` (#93), #39
-  (#107), #41, #50, #74 (#128), i18n epic #119 + #125, DRAW-1 chain #42–#48.
-- [ ] TOOL epic #51 (ADR 0003). Done: #53 ToolId, trait/ToolCx + Pan (#108),
-      Brush/Eraser (#117), Shapes slice 6 (#127 via #150).
-      Now: #147 rail ToolId string keys (Codex, PR #154) → #153 `HandleKind`
-      slice 7 (blocked on #147) → #146 retire `empty`/`Deref` (phase 1 =
-      slice 8, after #153) → settings → Color Picker options.
-      Desktop: #148 `FileAction` enum replaces `file-action(int)` (after #147).
-- [ ] SEL epic #52 (ADR 0001). Done: #54 polygon (#122), #55 MaskStore (#129).
-      Next: Selection type → State+history → clip → ActiveEdit → floating → …
-- [ ] #137 canvas render into Slint buffer (no per-frame Vec + copy). Later:
-      dirty-tile redraw (needs core change tracking) → GPU Slint renderer ADR
-      (femtovg/skia) → wgpu eval.
-- [ ] Core follow-ups: #131 ellipse radii once, #132 fingerprint regen doc,
-      #133 `MaskStore::len` rename.
-- [ ] Newer refactors (enums, `view_model.rs` split, core `lib.rs` split,
-      desktop coverage floor, test helpers, renames): see open `codex-task`
-      issues.
+- **Panels and layout (ADR 0008, ADR 0009 as amended 2026-11-30; Paint.NET 5.2
+  parity, #287):**
+  - Done: tool options bar (#249), panel rail (#271, order #291), Tools panel
+    (#283), Colors wheel and More/Less (#250, #265, #267), Layers panel (#275),
+    Layer Properties (#277), Layers thumbnails and bottom toolbar (#290),
+    owned floating windows on Windows/macOS (ADR 0008 slice 1, #294).
+  - Next: ADR 0008 slice 2 frameless chrome (#295) → slice 3 Linux in-window
+    panels → slice 4 translucency → Paint.NET corner defaults + remembered
+    layout + Reset layout (ADR 0009 §4, §7). ADR 0009 slice 3 (bounds into the
+    bar, retire Shape Properties) after #295.
+- **Layers follow-ups (#7):** duplicate layer (needs a controller command),
+  insert a new layer above the active one (`TODO(#7)` in `add_layer`), drag
+  reordering, Paint.NET shortcuts, blend modes (ADR 0004).
+- **Brush engine epic:** hardness, spacing, brush types (ADR 0009 feature
+  epics); needs a design note first. Also #59 (stamping computes coverage twice).
+- **SEL epic #52 (ADR 0001):** done: polygon ops, `MaskStore`, `Selection`
+  combine/mask, `Affine`, scanline masks (#54, #55, #168, #170, #200, #201,
+  #217). Next: selection state + history in `Document` → clip drawing →
+  ActiveEdit → floating selection → Move Pixels, crop, clipboard.
+- **TOOL epic #51 (ADR 0003):** remaining: #146 retire `empty`/`Deref`, tool
+  settings, then new tools (Line/Curve, Rounded Rectangle, Text, Gradient #24).
+- **Canvas performance:** dirty-tile redraw (needs core change tracking) → GPU
+  Slint renderer ADR (femtovg/skia) → wgpu evaluation.
 - Decisions (owner): **Paint.NET 5.2 parity** is the goal (`docs/PARITY.md`,
   ADRs in `docs/adr/`); iPad/iOS after desktop parity. Color Picker tool samples
   the canvas like Paint.NET: left click → Primary, right → Secondary; default
-  samples the current layer, Ctrl = Image (#166). Separate Screen Picker action
-  (Hoshi extra) still writes the selected slot. Lost
-  pointer capture / focus loss **commits** an active stroke; a failed stroke commit **discards** it (#77). Brush size is one
-  shared toolbar value. Ctrl+Shift+Z = Layer Rotate/Zoom (not Redo).
-  Esc commits live edits (Paint.NET). Fonts: all system fonts + a bundled
-  curated open-font pack (OFL/Apache/UFL). **Slint is the production
+  samples the current layer, Ctrl = Image (#166). Screen sampling is the Color
+  Picker's **Screen** source (ADR 0009). Lost pointer capture / focus loss
+  **commits** an active stroke; a failed stroke commit **discards** it (#77).
+  Brush size is one shared toolbar value. Ctrl+Shift+Z = Layer Rotate/Zoom (not
+  Redo). Esc commits live edits (Paint.NET). Fonts: all system fonts + a
+  bundled curated open-font pack (OFL/Apache/UFL). **Slint is the production
   desktop toolkit, GPL-3.0 (ADR 0006)**; iPad toolkit open until the Apple-host
-  checklist runs. Open: blend reference renders (owner).
+  checklist runs. Swatches live only in the Colors panel (2026-11-28). Floating
+  Tools is two columns like Paint.NET (2026-11-30). Open: blend reference
+  renders (owner).
 - File later slices only when their prerequisites merge (keeps file refs true).
   If one must be filed early, add the `blocked` label plus a "⛔ Blocked until
   #N merges" banner, and don't assign it to Codex. On every PR refresh: when
   #N has merged, re-check the issue's file refs, then drop the label and banner.
 - Workflow: Codex gets "Implement issue #N"; review and fixes run
-  automatically on the PR (below; `.github/workflows/agent-*.yml`).
+  automatically on the PR (below; `.github/workflows/agent-*.yml`). Scope
+  questions go to Claude as a comment on the issue; an approved extension is
+  recorded there before Codex continues.
 - Issues never quote coverage numbers: write "coverage floors pass
   (`cargo xtask test coverage`)"; floors live in `xtask/src/coverage.rs`.
-- Next (after #146): drop `Deref` caller file by file (`empty` carries
-  drawing settings while no tab is open, so a plain no-op is a regression).
 
 ## PR review checklist
 
