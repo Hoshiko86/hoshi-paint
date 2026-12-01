@@ -252,11 +252,10 @@ pub(super) fn bind_window(
                 c.set_aspect_lock(false)
             });
             ui.set_history_visible(true);
-            if ui.get_history_placement() == PanelPlacement::Floating {
-                if !ui.get_in_window_panels() {
-                    let _ = history.show();
-                    crate::panel_windows::attach(history.window(), ui.window());
-                }
+            if ui.get_history_placement() == PanelPlacement::Floating && !ui.get_in_window_panels()
+            {
+                let _ = history.show();
+                crate::panel_windows::attach(history.window(), ui.window());
             }
         }
     });
