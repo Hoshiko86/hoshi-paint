@@ -103,7 +103,7 @@ jobs:
             Never edit files, push, approve, merge or comment.
           claude_args: |
             --max-turns 25
-            --allowedTools "Read,Glob,Grep,Bash(gh api repos/${{ github.repository }}/:*),Bash(gh pr view:*),Bash(gh pr checks:*),Bash(gh run view:*)"
+            --allowedTools "Read,Glob,Grep,Bash(gh api:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr checks:*),Bash(gh run view:*)"
             --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["ready","fixes","needs_owner"]},"fixes":{"type":"string"},"comment":{"type":"string"}},"required":["verdict","fixes","comment"]}'
 
       # The re-check returns its comment instead of posting it: a `gh pr comment`
