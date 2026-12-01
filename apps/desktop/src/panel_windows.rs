@@ -17,11 +17,10 @@ pub(crate) const FLOATING: FloatingMode = if cfg!(any(target_os = "windows", tar
 
 /// Links two live native windows after the panel is shown.
 pub(crate) fn attach(panel: &Window, main: &Window) {
-    if FLOATING == FloatingMode::InWindow || is_attached(panel, main) {
-        return;
+    if FLOATING == FloatingMode::OwnedWindow && !is_attached(panel, main) {
+        #[cfg(any(target_os = "windows", target_os = "macos"))]
+        let _ = with_pair(panel, main, |pair| pair.attach());
     }
-    #[cfg(any(target_os = "windows", target_os = "macos"))]
-    let _ = with_pair(panel, main, |pair| pair.attach());
 }
 
 /// Reads native ownership and, on Windows, the taskbar-related styles.
