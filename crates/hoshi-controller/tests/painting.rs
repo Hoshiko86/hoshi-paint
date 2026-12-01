@@ -232,7 +232,7 @@ fn brush_settings_default_and_validation() {
     assert!(c.set_brush_spacing(0).is_err());
     assert!(c.set_brush_spacing(1001).is_err());
     assert_eq!(c.brush_settings(), settings);
-    c.set_brush_width(8.).unwrap();
+    c.set_stroke_width_pixels(8.).unwrap();
     assert_eq!(c.brush_settings().width.get(), 8.);
     assert_eq!(
         c.brush_settings(),
