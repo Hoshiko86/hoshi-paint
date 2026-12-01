@@ -136,7 +136,16 @@ fn colors_more_and_less_change_size_with_the_same_origin() {
     let text = ui.global::<Translations>();
     ui.invoke_show_colors();
     flush(ui);
+    let initial = ui.get_colors_float();
+    drag(
+        ui,
+        initial.x + 20.,
+        initial.y + 24.,
+        ui.get_workspace_width(),
+        0.,
+    );
     let compact = ui.get_colors_float();
+    assert_eq!(compact.x + compact.width, ui.get_workspace_width());
 
     button(ui, &text.get_colors_more()).mock_single_click(PointerEventButton::Left);
     flush(ui);

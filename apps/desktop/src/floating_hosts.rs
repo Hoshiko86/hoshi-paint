@@ -142,8 +142,8 @@ fn area(ui: &AppWindow) -> Point {
     (ui.get_workspace_width(), ui.get_workspace_height())
 }
 
-/// Places newly opened panels and keeps previously placed panels reachable.
-pub(super) fn arrange(ui: &AppWindow) {
+/// Initializes new panels and re-clamps remembered rectangles on workspace resize.
+pub(super) fn arrange(ui: &AppWindow, previous_area: &Cell<Option<Point>>) {
     if !ui.get_in_window_panels() {
         return;
     }
@@ -151,6 +151,7 @@ pub(super) fn arrange(ui: &AppWindow) {
     if area.0 <= 0.0 || area.1 <= 0.0 {
         return;
     }
+    let area_changed = previous_area.replace(Some(area)) != Some(area);
     for panel in PANELS {
         let mut rect = panel.rect(ui);
         if rect.width <= 0.0 {
@@ -160,6 +161,8 @@ pub(super) fn arrange(ui: &AppWindow) {
             rect = panel.preferred(ui);
             rect.x = DOCK_GAP;
             rect.y = DOCK_GAP;
+        } else if !area_changed {
+            continue;
         }
         panel.set_rect(ui, clamped(rect, area));
     }
