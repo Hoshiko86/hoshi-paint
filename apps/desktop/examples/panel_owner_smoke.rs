@@ -1,11 +1,18 @@
 //! Check the ownership link immediately after the production show callback.
-use hoshi_desktop::{AppWindow, PanelPlacement, ResizeEdge, create_app_with_panels};
+use hoshi_desktop::{
+    AppWindow, ColorPickerWindow, HistoryWindow, LayersWindow, PanelPlacement, ResizeEdge,
+    ToolsWindow, create_app_with_panels,
+};
 use raw_window_handle::HasWindowHandle;
 use slint::{ComponentHandle, LogicalSize};
 use std::time::Duration;
 
-#[cfg(any(test, target_os = "windows"))]
-use hoshi_desktop::HistoryWindow;
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+use hoshi_desktop::{DesktopTheme, FloatRect};
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+use slint::{PhysicalPosition, winit_030::WinitWindowAccessor};
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+use std::rc::Rc;
 
 // Keep the native checks in the same platform boundary as the ownership calls.
 // This example reuses the checks without registering the app's callbacks again.
@@ -39,26 +46,9 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
             panel_windows::attach(panel, main);
             assert!(panel_windows::is_attached(panel, main));
             assert!(panel.is_visible());
-            #[cfg(target_os = "windows")]
+            #[cfg(any(target_os = "windows", target_os = "macos"))]
             {
-                assert_eq!(panel_windows::probe_panel_alpha(panel, main), Some(153));
-                // Give the software renderer an event-loop turn after the style change.
-                slint::Timer::single_shot(Duration::from_millis(150), move || {
-                    check_layered_panel(&ui, &history);
-                    // Winit can defer native events while a timer callback runs.
-                    slint::Timer::single_shot(Duration::from_millis(150), move || {
-                        assert!(
-                            ui.window().is_visible()
-                                && !ui.get_history_visible()
-                                && !history.window().is_visible(),
-                            "the layered panel must respond to the click"
-                        );
-                        println!(
-                            "windows layered alpha 153: nonzero software snapshot and native click passed"
-                        );
-                        slint::quit_event_loop().unwrap();
-                    });
-                });
+                check_owned_fade(ui, history);
                 return;
             }
         } else {
@@ -75,34 +65,72 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-#[cfg(target_os = "windows")]
-fn check_layered_panel(ui: &AppWindow, history: &HistoryWindow) {
-    use hoshi_desktop::Translations;
-    use i_slint_backend_testing::{AccessibleRole, ElementHandle};
-
-    let panel = history.window();
-    let snapshot = panel.take_snapshot().unwrap();
-    assert!(snapshot.width() > 0 && snapshot.height() > 0);
-    assert!(
-        snapshot
-            .as_slice()
-            .iter()
-            .any(|pixel| pixel.r != 0 || pixel.g != 0 || pixel.b != 0),
-        "layered panel must still render nonzero color"
-    );
-
-    let label = ui.global::<Translations>().get_close_panel();
-    let button = ElementHandle::find_by_accessible_label(history, &label)
-        .find(|element| element.accessible_role() == Some(AccessibleRole::Button))
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+fn check_owned_fade(ui: AppWindow, history: Rc<HistoryWindow>) {
+    ui.window().take_snapshot().unwrap();
+    // Park the cursor above the viewport and give the owner keyboard focus.
+    // Neither hover nor panel activity should keep the History window opaque.
+    let origin = ui
+        .window()
+        .with_winit_window(|main| {
+            main.focus_window();
+            main.set_cursor_position(PhysicalPosition::new(4, 4))
+                .unwrap();
+            main.inner_position().unwrap()
+        })
         .unwrap();
-    let origin = button.absolute_position();
-    let size = button.size();
-    let center =
-        slint::LogicalPosition::new(origin.x + size.width / 2., origin.y + size.height / 2.);
-    assert!(
-        panel_windows::probe_panel_click(panel, ui.window(), center),
-        "the layered window must own the close button's native hit point"
-    );
+    let scale = ui.window().scale_factor();
+    let left = origin.x + (ui.get_canvas_left() * scale).round() as i32;
+    let top = origin.y + (ui.get_canvas_top() * scale).round() as i32;
+    let width = (ui.get_canvas_width() * scale).round() as i32;
+    assert!(width > 20 && ui.get_canvas_height() > 20.0);
+    history
+        .window()
+        .set_position(PhysicalPosition::new(left + 12, top + 12));
+
+    let faded = ui.global::<DesktopTheme>().get_floating_panel_opacity();
+    wait_for_alpha(ui, history, faded, 40, move |ui, history| {
+        let snapshot = history.window().take_snapshot().unwrap();
+        assert!(snapshot.width() > 0 && snapshot.height() > 0);
+        assert!(
+            snapshot
+                .as_slice()
+                .iter()
+                .any(|pixel| pixel.r != 0 || pixel.g != 0 || pixel.b != 0),
+            "the faded panel must still render"
+        );
+        history
+            .window()
+            .set_position(PhysicalPosition::new(left + width + 16, top));
+        wait_for_alpha(ui, history, 1.0, 40, |_, _| {
+            println!(
+                "native owned panel alpha matches the theme over the canvas and is opaque off it"
+            );
+            slint::quit_event_loop().unwrap();
+        });
+    });
+}
+
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+fn wait_for_alpha(
+    ui: AppWindow,
+    history: Rc<HistoryWindow>,
+    expected: f32,
+    attempts: u8,
+    then: impl FnOnce(AppWindow, Rc<HistoryWindow>) + 'static,
+) {
+    slint::Timer::single_shot(Duration::from_millis(50), move || {
+        let actual = panel_windows::panel_alpha(history.window());
+        if actual.is_some_and(|alpha| (alpha - expected).abs() <= 0.5 / 255.0) {
+            then(ui, history);
+        } else {
+            assert!(
+                attempts > 1,
+                "native panel alpha should be {expected}, got {actual:?}"
+            );
+            wait_for_alpha(ui, history, expected, attempts - 1, then);
+        }
+    });
 }
 
 fn capture_floating_panels(ui: &AppWindow) -> Result<(), Box<dyn std::error::Error>> {
