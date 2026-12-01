@@ -18,6 +18,7 @@ those documents disagree, the quality gate wins and the ADR must be amended.
 | [0009](0009-workspace-layout.md) | Workspace layout: context bar, panel rail, four panels | Accepted | Tool options bar, Tools and Layers panels |
 | [0010](0010-brush-engine.md) | Brush engine: hardness, spacing, fill styles, path smoothing | Accepted | Paintbrush/Eraser parity in the tool options bar |
 | [0011](0011-keyboard-shortcuts.md) | Keyboard shortcuts: one table, one dispatcher, app-wide routing | Accepted | Paint.NET shortcuts from every window (#11) |
+| [0012](0012-floating-panels-snapping.md) | Panels always float, with edge snapping instead of docking | Accepted | Paint.NET-style panels; amends 0008/0009 |
 
 Suggested order of work: 0003 (unblocks DRAW-1 cleanly) → 0001 → 0004 → 0002 →
 0005. 0001 and 0004 both touch `Layer`/`State`/history serialization; land
