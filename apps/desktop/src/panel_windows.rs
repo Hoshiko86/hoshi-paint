@@ -359,6 +359,8 @@ mod fade {
                 refresh: Rc::downgrade(&refresh),
             });
         });
+        // Slint keeps one event filter per window, so a later
+        // on_winit_window_event call on the same window replaces this one.
         ui.window().on_winit_window_event(move |_, event| {
             if matches!(
                 event,
@@ -461,6 +463,8 @@ mod fade {
             }
         });
         let update = refresh.clone();
+        // Slint keeps one event filter per window, so a later
+        // on_winit_window_event call on the same window replaces this one.
         panel.window().on_winit_window_event(move |_, event| {
             let mut state = interaction.get();
             match event {
