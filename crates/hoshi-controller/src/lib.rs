@@ -15,6 +15,7 @@ mod painting;
 pub mod palette;
 mod preview;
 mod rendering;
+mod selection;
 mod tool_id;
 mod tools;
 mod viewport;
