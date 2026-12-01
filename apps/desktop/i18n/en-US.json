@@ -18,6 +18,7 @@
   "history_brush": "Brush",
   "history_canvas_size": "Canvas Size",
   "history_delete_layer": "Delete layer",
+  "history_duplicate_layer": "Duplicate layer",
   "history_ellipse": "Ellipse",
   "history_eraser": "Eraser",
   "history_flatten": "Flatten",
