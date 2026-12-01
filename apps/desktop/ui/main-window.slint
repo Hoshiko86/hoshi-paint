@@ -469,6 +469,11 @@ export component AppWindow inherits Window {
         ToolOptionsBar {
             selected-tool: root.selected-tool; has-document: root.has-document; has-shape: root.has-shape;
             shape-kind: root.shape-kind; shape-mode: root.shape-mode;
+            shape-x-text: root.shape-x-text; shape-y-text: root.shape-y-text;
+            shape-width-text: root.shape-width-text; shape-height-text: root.shape-height-text;
+            bounds-locked: root.shape-bounds-locked;
+            edit-shape-bound(field, value, locked) => { root.edit-shape-bound(field, value, locked); }
+            bounds-lock-changed(value) => { root.shape-bounds-locked = value; }
             stroke-width-pixels: root.stroke-width-pixels; antialiasing: root.shape-antialiasing;
             line-style: root.line-style; fill-pattern: root.fill-pattern;
             picker-sampling: root.picker-sampling; picker-size: root.picker-size; picker-after-click: root.picker-after-click;
