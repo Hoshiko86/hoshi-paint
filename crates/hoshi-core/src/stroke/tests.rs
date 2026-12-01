@@ -561,10 +561,20 @@ fn checkerboard_eraser_masks_the_spaced_dabs() {
     assert_eq!(masked.get(16, 8), Color::TRANSPARENT);
     assert_eq!(solid.get(16, 6), Color::TRANSPARENT);
     assert_eq!(masked.get(16, 6), background);
-    for y in 0..24 {
-        for x in 0..32 {
+    for y in 0..24_u32 {
+        for x in 0..32_u32 {
+            let solid_oracle = if [4, 16].into_iter().any(|center| {
+                let dx = x.abs_diff(center);
+                let dy = y.abs_diff(8);
+                dx * dx + dy * dy <= 16
+            }) {
+                Color::TRANSPARENT
+            } else {
+                background
+            };
+            assert_eq!(solid.get(x, y), solid_oracle, "solid ({x}, {y})");
             let expected = if (x / 4 + y / 4) % 2 == 0 {
-                solid.get(x, y)
+                solid_oracle
             } else {
                 background
             };

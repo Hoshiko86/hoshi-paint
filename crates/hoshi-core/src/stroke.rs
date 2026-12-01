@@ -208,7 +208,9 @@ impl CoverageMask {
         tip: BrushTip,
     ) -> Result<(), Error> {
         let segment = Segment::new(from, to, tip)?;
-        self.stamp(tip.fill, |width, height, record| segment.visit(width, height, record))
+        self.stamp(tip.fill, |width, height, record| {
+            segment.visit(width, height, record)
+        })
     }
 
     /// Stamps one pointer segment, returning the distance to the next dab.
