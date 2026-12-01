@@ -101,7 +101,7 @@ Color Picker, plus the Screen Picker action. The controller `Tool` enum also has
 | Shape: line style | Dash styles in the toolbar | 🟡 | Solid, Dash, Dot, Dash-dot, Dash-dot-dot; no caps; dash gaps transparent in Fill & Outline, as in Paint.NET (#73) |
 | Shape: fill style | Hatch patterns with both colors | 🟡 | 8 procedural patterns; full catalog missing |
 | Shape: handles, move, rotate | Nubs; Shift aspect, Alt center; drag inside; right-drag rotates, Shift = 15°; arrows ±1, Ctrl ±10 | ✅ | All of these, plus a movable pivot and numeric X/Y/W/H |
-| Toolbar: Antialiasing | Split button per tool | ✅ | One shared toggle (Shape Properties); Paintbrush and Eraser tips use it too |
+| Toolbar: Antialiasing | Split button per tool | ✅ | One shared toggle in the tool options bar for Shapes, Paintbrush and Eraser |
 | Toolbar: tool blend mode | Layer modes plus Overwrite | ❌ | SHAPE_RENDERING.md remaining work |
 | Toolbar: Finish | Enter commits | ✅ | Enter, Esc (#50) or the commit icon |
 
@@ -495,7 +495,7 @@ Sources: [GitHub releases](https://github.com/paintdotnet/release/releases),
 | Disk-backed unlimited undo | Compressed, checksummed, shared tiles; distant History rows load directly |
 | Localization | Runtime locale files (en-US, es-ES); #32 |
 | Shape pivot and numeric bounds | Movable rotation pivot; X/Y/W/H fields with ratio lock. Paint.NET's documented shape editing has nub/drag/rotate but no numeric fields |
-| Dockable panels | Colors, History and Shape Properties float or dock on any edge without losing state |
+| Dockable panels | Colors and History float or dock on any edge without losing state |
 | Zoom down to 1/4096 | Fits maximum-size images in small viewports |
 | ICO open | Not in Paint.NET's built-in format list |
 

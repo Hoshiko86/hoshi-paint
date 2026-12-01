@@ -118,5 +118,4 @@ pub(crate) fn refresh(ui: &AppWindow, controller: &workspace::Workspace) {
         .into(),
     );
     crate::documents::refresh(ui, controller);
-    ui.invoke_sync_shape_properties();
 }

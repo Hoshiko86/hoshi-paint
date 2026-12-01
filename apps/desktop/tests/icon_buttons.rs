@@ -152,7 +152,6 @@ fn mocked_light_system_starts_all_roots_in_light_and_recolors_the_icon_pixels() 
         app.ui.global::<DesktopTheme>(),
         app.history.global::<DesktopTheme>(),
         app.colors.global::<DesktopTheme>(),
-        app.shapes.global::<DesktopTheme>(),
     ] {
         assert_eq!(global.get_text(), expected);
     }
@@ -160,7 +159,6 @@ fn mocked_light_system_starts_all_roots_in_light_and_recolors_the_icon_pixels() 
         app.ui.global::<Palette>(),
         app.history.global::<Palette>(),
         app.colors.global::<Palette>(),
-        app.shapes.global::<Palette>(),
     ] {
         assert_eq!(palette.get_color_scheme(), ColorScheme::Light);
     }

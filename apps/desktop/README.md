@@ -92,8 +92,8 @@ and fills use Secondary. Right-drag starts a shape with the roles reversed.
 - **Enter**, **Escape**, **Finish** or a click outside commits the shape as one
   undo step (Escape commits, as in Paint.NET). The command bar's **Cancel**
   discards it.
-- **Shape Properties** (the sliders icon) has numeric X, Y, Width and Height with
-  an aspect lock ([shape editing](../../docs/SHAPE_EDITING.md)).
+- The Shapes tool options bar’s **»** menu has numeric X, Y, Width and Height
+  with an aspect lock ([shape editing](../../docs/SHAPE_EDITING.md)).
 
 ## Colors
 
