@@ -1,6 +1,6 @@
 // One properties body is hosted in either the main window or a floating window.
 import { ComboBox, Palette } from "std-widgets.slint";
-import { ToolPanelFrame, PanelPlacement } from "colors.slint";
+import { ToolPanelFrame, PanelPlacement, ResizeEdge } from "colors.slint";
 import { ShapeBounds } from "shape-bounds.slint";
 import { ShapeRendering } from "shape-rendering.slint";
 import { FileShortcuts, FileAction } from "file-shortcuts.slint";
@@ -8,6 +8,10 @@ import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
 
 export component ShapePropertiesPanel inherits Rectangle {
+    in property <bool> window-chrome;
+    callback begin-move();
+    callback begin-resize(ResizeEdge);
+    callback resize-moved(length, length);
     in property <bool> has-document;
     in property <bool> has-shape;
     in property <int> shape-mode;
@@ -42,6 +46,10 @@ export component ShapePropertiesPanel inherits Rectangle {
     changed shape-mode => { mode.current-index = root.shape-mode; }
     changed shape-bounds-locked => { root.bounds-lock-changed(root.shape-bounds-locked); }
     ToolPanelFrame {
+        window-chrome: root.window-chrome;
+        begin-move => { root.begin-move(); }
+        begin-resize(edge) => { root.begin-resize(edge); }
+        resize-moved(x, y) => { root.resize-moved(x, y); }
         title: Translations.shapes; placement: root.placement; docked: root.placement != PanelPlacement.floating;
         // The shared frame scrolls this fixed body even in a short top/bottom dock.
         body-height: 500px;
@@ -87,6 +95,13 @@ export component ShapePropertiesPanel inherits Rectangle {
 }
 
 export component ShapePropertiesWindow inherits Window {
+    in property <bool> window-chrome;
+    callback begin-move();
+    callback begin-resize(ResizeEdge);
+    callback resize-moved(length, length);
+    no-frame: root.window-chrome;
+    out property <length> chrome-min-width: root.min-width;
+    out property <length> chrome-min-height: root.min-height;
     title: Translations.shape-properties + " · Hoshi Paint";
     preferred-width: 340px; preferred-height: 560px;
     min-width: 300px; min-height: 240px;
@@ -126,6 +141,10 @@ export component ShapePropertiesWindow inherits Window {
         file-action(value) => { root.file-action(value); }
         cycle-document(backward) => { root.cycle-document(backward); }
         panel := ShapePropertiesPanel {
+            window-chrome: root.window-chrome;
+            begin-move => { root.begin-move(); }
+            begin-resize(edge) => { root.begin-resize(edge); }
+            resize-moved(x, y) => { root.resize-moved(x, y); }
             select-shape-mode(value) => { root.select-shape-mode(value); }
             edit-stroke-width-pixels(value) => { root.edit-stroke-width-pixels(value); }
             select-line-style(value) => { root.select-line-style(value); }

@@ -231,6 +231,7 @@ pub(super) fn bind_window(
     text: &localization::Localizer,
 ) -> Result<Rc<HistoryWindow>, slint::PlatformError> {
     let window = Rc::new(HistoryWindow::new()?);
+    crate::panel_windows::bind_chrome!(window);
     localization::apply_history(window.as_ref(), text);
     sync(ui, &window);
     let (main, history) = (ui.as_weak(), window.as_weak());

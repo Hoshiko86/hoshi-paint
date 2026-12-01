@@ -63,6 +63,9 @@ when skipped:
 On Windows and macOS, launch the desktop app and float each panel. Confirm
 that it stays above the main window when the main window has focus, minimizes
 and restores with the main window, and has no separate taskbar or Dock entry.
+Drag each panel by the title or free area of its header. Resize from each edge
+and corner and verify the panel respects its minimum width and height.
+Confirm typing works in the Colors Hex field and when renaming a layer in Layers.
 With a second monitor connected, drag the floating panel onto it and confirm
 that it continues to behave as an owned window. The automated
 `panel_owner_smoke` checks the native ownership link.

@@ -20,6 +20,7 @@ pub(super) fn bind_window(
     text: &localization::Localizer,
 ) -> Result<Rc<ToolsWindow>, slint::PlatformError> {
     let window = Rc::new(ToolsWindow::new()?);
+    crate::panel_windows::bind_chrome!(window);
     localization::apply_tools(&window, text);
     window.set_dock_target(ui.get_tools_placement());
     sync(ui, &window);
