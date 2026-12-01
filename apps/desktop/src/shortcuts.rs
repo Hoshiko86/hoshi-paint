@@ -1,7 +1,7 @@
 //! The desktop shortcut table for ADR 0011. Canvas-only keys stay in the canvas scope.
 
 use crate::{AppWindow, FileAction, ImageDialog};
-use slint::ComponentHandle;
+use slint::{ComponentHandle, SharedString};
 
 /// A single key with its normalized modifiers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -139,6 +139,16 @@ pub(crate) fn bind(ui: &AppWindow) {
             .and_then(command)
             .is_some_and(|command| run(&ui, command))
     });
+}
+
+/// Forwards a secondary window's unhandled keys to the main window's dispatcher.
+pub(crate) fn forward(
+    main: slint::Weak<AppWindow>,
+) -> impl Fn(SharedString, bool, bool, bool, bool) -> bool + 'static {
+    move |text, control, shift, alt, meta| {
+        main.upgrade()
+            .is_some_and(|ui| ui.invoke_shortcut(text, control, shift, alt, meta))
+    }
 }
 
 fn run(ui: &AppWindow, command: Command) -> bool {
