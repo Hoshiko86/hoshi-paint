@@ -71,7 +71,7 @@ plus each tool page that is linked in the table.
 
 The desktop tool rail exposes Shapes (Rectangle), Paintbrush, Eraser and the canvas
 Color Picker, plus the Screen Picker action. The controller `Tool` enum also has
-`MoveShape` and `Pan`, which have no rail button.
+`Pan`, which has no rail button.
 
 | Feature | Paint.NET notes | Hoshi status | Issue/notes |
 | --- | --- | --- | --- |

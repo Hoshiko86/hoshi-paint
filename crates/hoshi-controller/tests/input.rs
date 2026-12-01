@@ -83,7 +83,6 @@ fn move_drag_uses_document_coordinates_after_zoom() {
     controller.pointer_move(80.0, 80.0).unwrap();
     controller.pointer_up().unwrap();
     controller.zoom_at(0.0, 0.0, 2.0).unwrap();
-    controller.set_tool(Tool::MoveShape).unwrap();
     // Grab the interior, away from the resize handles and central pivot.
     controller.pointer_down(80.0, 80.0).unwrap();
     controller.pointer_move(86.0, 84.0).unwrap();
