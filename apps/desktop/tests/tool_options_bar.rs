@@ -335,7 +335,20 @@ fn replace_bound(ui: &AppWindow, label: &str, value: &str) {
 #[test]
 fn shape_bounds_overflow_is_reachable_and_disables_fields_without_a_shape() {
     let (ui, state, _) = app();
-    ui.window().set_size(LogicalSize::new(960., 850.));
+    let min_width_rule = include_str!("../ui/main-window.slint")
+        .lines()
+        .find_map(|line| line.trim().strip_prefix("min-width: max("))
+        .unwrap();
+    let (floor, layout_padding) = min_width_rule
+        .strip_suffix("px);")
+        .unwrap()
+        .split_once("px, root.layout-min-width * 1px + ")
+        .unwrap();
+    let min_width = floor
+        .parse::<f32>()
+        .unwrap()
+        .max(ui.get_layout_min_width() + layout_padding.parse::<f32>().unwrap());
+    ui.window().set_size(LogicalSize::new(min_width, 850.));
     ui.invoke_choose_tool("shapes".into());
     ui.window().take_snapshot().unwrap();
 
