@@ -806,7 +806,8 @@ mod selection_history_tests {
             )
             .unwrap();
         let anchor = Anchor { column: 1, row: 1 };
-        let edits: [fn(&mut Document) -> Result<(), Error>; 7] = [
+        type GeometryEdit = fn(&mut Document) -> Result<(), Error>;
+        let edits: [GeometryEdit; 7] = [
             |doc: &mut Document| doc.resize_image(28, 16, 96., Resampling::Nearest),
             |doc| doc.resize_canvas(28, 16, Anchor { column: 1, row: 1 }, Color::TRANSPARENT),
             |doc| doc.transform_image(ImageTransform::FlipHorizontal),
