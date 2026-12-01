@@ -116,7 +116,7 @@ impl Document {
         }
         self.image_editable()?;
         if (width, height) == (self.width(), self.height()) {
-            return Ok(());
+            return self.set_selection(None, HistoryLabel::CanvasSize);
         }
         let before = self.state.clone();
         let dx = (i64::from(width) - i64::from(self.width())) * i64::from(anchor.column) / 2;
@@ -163,6 +163,7 @@ impl Document {
         self.state.layers = layers;
         self.state.width = width;
         self.state.height = height;
+        self.state.selection = None;
         self.checkpoint(before, HistoryLabel::CanvasSize)?;
         Ok(())
     }
@@ -194,6 +195,7 @@ impl Document {
         self.state.width = width;
         self.state.height = height;
         self.state.resolution = (resolution * 1000.0).round() as u32;
+        self.state.selection = None;
         self.checkpoint(before, HistoryLabel::Resize)?;
         Ok(())
     }
@@ -234,6 +236,7 @@ impl Document {
         self.state.layers = layers;
         self.state.width = width;
         self.state.height = height;
+        self.state.selection = None;
         self.checkpoint(
             before,
             match transform {

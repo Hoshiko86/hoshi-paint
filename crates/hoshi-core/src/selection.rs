@@ -69,6 +69,14 @@ pub(crate) struct Selection {
     _reservation: MemoryReservation,
 }
 
+impl PartialEq for Selection {
+    fn eq(&self, other: &Self) -> bool {
+        self.canvas == other.canvas && self.contours().eq(other.contours())
+    }
+}
+
+impl Eq for Selection {}
+
 /// An oriented non-horizontal contour edge and its active vertical interval.
 struct EdgeEntry {
     a: (f64, f64),
@@ -156,6 +164,20 @@ impl Selection {
             canvas,
             _reservation: reservation,
         }))
+    }
+
+    /// Restores validated history contours without clipping or re-quantizing their points.
+    pub(crate) fn from_history_contours(
+        contours: Vec<Vec<(f64, f64)>>,
+        canvas: (u32, u32),
+    ) -> Result<Self, Error> {
+        let geometry = PolygonSet::from_canonical_contours(contours)?;
+        Self::from_geometry(geometry, canvas)?.ok_or(Error::HistoryCorrupt)
+    }
+
+    /// Returns the size of the canvas this selection belongs to.
+    pub(crate) fn canvas(&self) -> (u32, u32) {
+        self.canvas
     }
 
     /// Returns canvas-clipped bounds with exclusive right and bottom edges.

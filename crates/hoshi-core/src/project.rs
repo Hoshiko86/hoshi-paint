@@ -305,6 +305,7 @@ impl Document {
                 resolution,
                 selected,
                 layers,
+                selection: None,
             },
             active: None,
             stroke: None,
