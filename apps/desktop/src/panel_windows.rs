@@ -359,6 +359,8 @@ mod fade {
                 refresh: Rc::downgrade(&refresh),
             });
         });
+        let image_changed = refresh.clone();
+        ui.on_image_rect_changed(move || image_changed());
         // Slint keeps one event filter per window, so a later
         // on_winit_window_event call on the same window replaces this one.
         ui.window().on_winit_window_event(move |_, event| {
@@ -500,34 +502,33 @@ mod fade {
     }
 
     fn target_alpha(ui: &AppWindow, panel: &Window, state: Interaction) -> Option<f32> {
-        let canvas = ui.window().with_winit_window(|main| {
+        let image = ui.window().with_winit_window(|main| {
             let origin = main.inner_position().ok()?;
             let screen_units = screen_units_per_pixel(main.scale_factor());
             let scale = main.scale_factor() as f32 * screen_units;
+            let image = ui.get_image_rect();
+            let workspace_x = ui.get_canvas_left() - ui.get_canvas_layout_x();
+            let workspace_y = ui.get_canvas_top() - ui.get_canvas_layout_y();
             Some(FloatRect {
-                x: origin.x as f32 * screen_units + ui.get_canvas_left() * scale,
-                y: origin.y as f32 * screen_units + ui.get_canvas_top() * scale,
-                width: ui.get_canvas_width() * scale,
-                height: ui.get_canvas_height() * scale,
+                x: origin.x as f32 * screen_units + (workspace_x + image.x) * scale,
+                y: origin.y as f32 * screen_units + (workspace_y + image.y) * scale,
+                width: image.width * scale,
+                height: image.height * scale,
             })
         });
         let bounds = panel.with_winit_window(|native| {
             let position = native.outer_position().ok()?;
             let size = native.outer_size();
             let screen_units = screen_units_per_pixel(native.scale_factor());
-            Some((
-                FloatRect {
-                    x: position.x as f32 * screen_units,
-                    y: position.y as f32 * screen_units,
-                    width: size.width as f32 * screen_units,
-                    height: size.height as f32 * screen_units,
-                },
-                native.has_focus(),
-            ))
+            Some(FloatRect {
+                x: position.x as f32 * screen_units,
+                y: position.y as f32 * screen_units,
+                width: size.width as f32 * screen_units,
+                height: size.height as f32 * screen_units,
+            })
         });
-        let (canvas, (bounds, focused)) = (canvas.flatten()?, bounds.flatten()?);
-        let overlap = ui.invoke_floating_overlaps(bounds, canvas);
-        let faded = ui.invoke_floating_faded(overlap, state.hovered, focused || state.pressed);
+        let overlap = ui.invoke_floating_overlaps(bounds.flatten()?, image.flatten()?);
+        let faded = ui.invoke_floating_faded(overlap, state.hovered, state.pressed);
         Some(if faded {
             ui.global::<DesktopTheme>().get_floating_panel_opacity()
         } else {

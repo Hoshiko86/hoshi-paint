@@ -1,4 +1,4 @@
-use hoshi_desktop::{AppPanels, AppWindow, FloatRect, PanelPlacement, Translations};
+use hoshi_desktop::{AppPanels, AppWindow, DesktopTheme, FloatRect, PanelPlacement, Translations};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use slint::platform::{PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, LogicalPosition, LogicalSize};
@@ -216,9 +216,10 @@ fn colors_fades_over_canvas_and_recovers_over_controls() {
     let ui = &app.ui;
     let text = ui.global::<Translations>();
     ui.invoke_show_colors();
-    flush(ui);
+    settle_opacity(ui);
     let mut rect = ui.get_colors_float();
     rect.x = ui.get_canvas_layout_x() + 20.;
+    ui.invoke_pan_by(-ui.get_offset_x(), -ui.get_offset_y());
     rect.y = ui.get_canvas_layout_y() + 20.;
     ui.set_colors_float(rect.clone());
     let elsewhere = LogicalPosition::new(0., 0.);
@@ -301,4 +302,99 @@ fn colors_fades_over_canvas_and_recovers_over_controls() {
     settle_opacity(ui);
     assert!(ui.get_colors_docked());
     assert_eq!(ui.get_colors_docked_opacity(), 1.);
+}
+
+fn show_colors_on_pasteboard(ui: &AppWindow) -> FloatRect {
+    ui.invoke_show_colors();
+    settle_opacity(ui);
+    let mut panel = ui.get_colors_float();
+    panel.x = ui.get_canvas_layout_x() + 20.;
+    panel.y = ui.get_canvas_layout_y() + 20.;
+    ui.set_colors_float(panel.clone());
+    ui.window().dispatch_event(WindowEvent::PointerMoved {
+        position: LogicalPosition::new(0., 0.),
+    });
+    panel
+}
+
+fn assert_faded(ui: &AppWindow) {
+    let expected = ui.global::<DesktopTheme>().get_floating_panel_opacity();
+    assert!((ui.get_colors_float_opacity() - expected).abs() < 0.001);
+}
+
+#[test]
+fn colors_fade_with_any_positive_image_overlap() {
+    let app = app(true);
+    let ui = &app.ui;
+    let mut panel = show_colors_on_pasteboard(ui);
+    ui.invoke_zoom_at(0., 0., -5.);
+    let left = panel.x + panel.width + 20.;
+    ui.invoke_pan_by(
+        left - ui.get_canvas_layout_x() - ui.get_offset_x(),
+        panel.y - ui.get_canvas_layout_y() - ui.get_offset_y(),
+    );
+    assert!(
+        left + ui.get_image_width() as f32 * ui.get_zoom()
+            <= ui.get_canvas_layout_x() + ui.get_canvas_layout_width()
+    );
+    settle_opacity(ui);
+    assert_eq!(ui.get_colors_float_opacity(), 1.);
+
+    panel.x = left - panel.width + 1.;
+    ui.set_colors_float(panel.clone());
+    settle_opacity(ui);
+    assert_faded(ui);
+
+    panel.x = left + 10.;
+    ui.set_colors_float(panel);
+    settle_opacity(ui);
+    assert_faded(ui);
+}
+
+#[test]
+fn colors_stay_opaque_without_a_document() {
+    let app = app(true);
+    let ui = &app.ui;
+    let panel = show_colors_on_pasteboard(ui);
+    ui.invoke_pan_by(
+        panel.x - ui.get_canvas_layout_x() - ui.get_offset_x(),
+        panel.y - ui.get_canvas_layout_y() - ui.get_offset_y(),
+    );
+    settle_opacity(ui);
+    assert_faded(ui);
+
+    let id = app.controller.borrow().active_id().unwrap();
+    app.controller.borrow_mut().close_discard(id).unwrap();
+    hoshi_desktop::refresh_workspace(ui, &app.controller);
+    settle_opacity(ui);
+    assert!(!ui.get_has_document());
+    assert!(ui.get_colors_float_visible());
+    assert_eq!(ui.get_colors_float_opacity(), 1.);
+}
+
+#[test]
+fn colors_fade_updates_when_the_image_pans_under_a_stationary_panel() {
+    let app = app(true);
+    let ui = &app.ui;
+    app.controller
+        .borrow_mut()
+        .new_image(1024, 1025, 96., hoshi_controller::Color::TRANSPARENT)
+        .unwrap();
+    hoshi_desktop::refresh_workspace(ui, &app.controller);
+    assert!(ui.get_viewport_preview());
+    let panel = show_colors_on_pasteboard(ui);
+    ui.invoke_pan_by(-ui.get_offset_x(), -ui.get_offset_y());
+    settle_opacity(ui);
+    assert_faded(ui);
+
+    // Pan the document completely outside the viewport.
+    let dy = -(ui.get_image_height() as f32 * ui.get_zoom());
+    ui.invoke_pan_by(0., dy);
+    settle_opacity(ui);
+    assert_eq!(ui.get_colors_float_opacity(), 1.);
+
+    ui.invoke_pan_by(0., -dy);
+    settle_opacity(ui);
+    assert_eq!(ui.get_colors_float(), panel);
+    assert_faded(ui);
 }
