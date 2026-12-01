@@ -1,4 +1,4 @@
-import { FileShortcuts, FileAction } from "file-shortcuts.slint";
+import { ShortcutScope } from "shortcut-scope.slint";
 import { PanelPlacement, ToolPanelFrame, ResizeEdge } from "colors.slint";
 import { DrawingTools } from "drawing-tools.slint";
 import { Translations } from "localization.slint";
@@ -78,13 +78,11 @@ export component ToolsWindow inherits Window {
     callback choose-shapes();
     callback placement-selected(PanelPlacement);
     callback close-panel();
-    callback file-action(FileAction);
-    callback cycle-document(bool);
+    callback shortcut(string, bool, bool, bool, bool) -> bool;
 
-    FileShortcuts {
+    ShortcutScope {
         width: parent.width; height: parent.height;
-        file-action(value) => { root.file-action(value); }
-        cycle-document(backward) => { root.cycle-document(backward); }
+        shortcut(t, c, s, a, m) => { return root.shortcut(t, c, s, a, m); }
         panel := ToolsPanel {
             window-chrome: root.window-chrome;
             begin-move => { root.begin-move(); }

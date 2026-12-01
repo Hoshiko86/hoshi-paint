@@ -2,7 +2,7 @@ import { IconButton } from "icon-button.slint";
 import { GradientSlider } from "gradient-slider.slint";
 import { ColorLibrary, PaletteSwatch, NamedColorSuggestion } from "color-library.slint";
 export { PaletteSwatch, NamedColorSuggestion } from "color-library.slint";
-import { FileShortcuts, FileAction } from "file-shortcuts.slint";
+import { ShortcutScope } from "shortcut-scope.slint";
 import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
 import { Button, SpinBox, LineEdit, Palette, ScrollView, ComboBox } from "std-widgets.slint";
@@ -521,8 +521,7 @@ export component ColorPickerWindow inherits Window {
     no-frame: root.window-chrome;
     out property <length> chrome-min-width: root.min-width;
     out property <length> chrome-min-height: root.min-height;
-    callback file-action(FileAction);
-    callback cycle-document(bool);
+    callback shortcut(string, bool, bool, bool, bool) -> bool;
     in property <color> workspace-primary <=> panel.workspace-primary;
     in property <color> workspace-secondary <=> panel.workspace-secondary;
     in property <string> primary-description <=> panel.primary-description;
@@ -607,10 +606,9 @@ export component ColorPickerWindow inherits Window {
     callback restore-original();
     callback close-picker();
     callback toggle-dock();
-    FileShortcuts {
+    ShortcutScope {
         width: parent.width; height: parent.height;
-        file-action(value) => { root.file-action(value); }
-        cycle-document(backward) => { root.cycle-document(backward); }
+        shortcut(t, c, s, a, m) => { return root.shortcut(t, c, s, a, m); }
     panel := ColorPanel {
         window-chrome: root.window-chrome;
         begin-move => { root.begin-move(); }
