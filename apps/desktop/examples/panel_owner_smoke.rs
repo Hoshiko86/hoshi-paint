@@ -4,7 +4,7 @@ use raw_window_handle::HasWindowHandle;
 use slint::{ComponentHandle, LogicalSize};
 use std::time::Duration;
 
-#[cfg(test)]
+#[cfg(any(test, target_os = "windows"))]
 use hoshi_desktop::HistoryWindow;
 
 // Keep the native checks in the same platform boundary as the ownership calls.
@@ -39,6 +39,28 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
             panel_windows::attach(panel, main);
             assert!(panel_windows::is_attached(panel, main));
             assert!(panel.is_visible());
+            #[cfg(target_os = "windows")]
+            {
+                assert_eq!(panel_windows::probe_panel_alpha(panel, main), Some(153));
+                // Give the software renderer an event-loop turn after the style change.
+                slint::Timer::single_shot(Duration::from_millis(150), move || {
+                    check_layered_panel(&ui, &history);
+                    // Winit can defer native events while a timer callback runs.
+                    slint::Timer::single_shot(Duration::from_millis(150), move || {
+                        assert!(
+                            ui.window().is_visible()
+                                && !ui.get_history_visible()
+                                && !history.window().is_visible(),
+                            "the layered panel must respond to the click"
+                        );
+                        println!(
+                            "windows layered alpha 153: nonzero software snapshot and native click passed"
+                        );
+                        slint::quit_event_loop().unwrap();
+                    });
+                });
+                return;
+            }
         } else {
             main.take_snapshot().unwrap();
             assert!(ui.get_history_float_visible());
@@ -51,6 +73,36 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     });
     slint::run_event_loop()?;
     Ok(())
+}
+
+#[cfg(target_os = "windows")]
+fn check_layered_panel(ui: &AppWindow, history: &HistoryWindow) {
+    use hoshi_desktop::Translations;
+    use i_slint_backend_testing::{AccessibleRole, ElementHandle};
+
+    let panel = history.window();
+    let snapshot = panel.take_snapshot().unwrap();
+    assert!(snapshot.width() > 0 && snapshot.height() > 0);
+    assert!(
+        snapshot
+            .as_bytes()
+            .chunks_exact(4)
+            .any(|pixel| pixel[..3].iter().any(|&channel| channel != 0)),
+        "layered panel must still render nonzero color"
+    );
+
+    let label = ui.global::<Translations>().get_close_panel();
+    let button = ElementHandle::find_by_accessible_label(history, &label)
+        .find(|element| element.accessible_role() == Some(AccessibleRole::Button))
+        .unwrap();
+    let origin = button.absolute_position();
+    let size = button.size();
+    let center =
+        slint::LogicalPosition::new(origin.x + size.width / 2., origin.y + size.height / 2.);
+    assert!(
+        panel_windows::probe_panel_click(panel, ui.window(), center),
+        "the layered window must own the close button's native hit point"
+    );
 }
 
 fn capture_floating_panels(ui: &AppWindow) -> Result<(), Box<dyn std::error::Error>> {
