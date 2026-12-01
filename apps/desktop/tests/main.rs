@@ -36,6 +36,7 @@ mod resampling;
 mod save_failures;
 mod shape_rendering;
 mod shape_styles;
+mod shortcuts;
 mod support;
 mod tool_options_bar;
 mod tools_panel;
