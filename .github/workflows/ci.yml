@@ -15,7 +15,8 @@ concurrency:
 jobs:
   # Decides what the change needs (xtask/src/changed.rs, docs/TESTING.md).
   # Pull requests run only that; pushes to main and manual runs run everything.
-  # Later jobs skip steps rather than whole jobs, so required checks report.
+  # No check is required by the branch rules, so a job with nothing to do is
+  # skipped whole (`core` on docs-only changes) instead of booting a runner.
   plan:
     runs-on: ubuntu-latest
     outputs:
@@ -45,6 +46,9 @@ jobs:
         run: python3 -m unittest discover -s scripts -v  # = cargo xtask test scripts, without a Rust toolchain
   core:
     needs: plan
+    # Nothing to build or smoke-test: skip the matrix so no macOS runner is
+    # requested (GitHub's macOS arm64 pool is capacity-constrained).
+    if: needs.plan.outputs.rust == 'true' || needs.plan.outputs.smoke == 'true'
     timeout-minutes: 45
     strategy:
       fail-fast: false

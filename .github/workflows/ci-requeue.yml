@@ -1,0 +1,53 @@
+name: Re-queue CI jobs GitHub never started
+# GitHub cancels a job it cannot give a hosted runner within about 15 minutes
+# ("The job was not acquired by Runner of type hosted even after multiple
+# attempts"), most often macOS arm64 under capacity constraints. That isn't a
+# test result, so re-run those jobs, at most twice per CI run. Any other
+# failure, or a run superseded by a newer commit, is left alone.
+on:
+  workflow_run:
+    workflows: ["Desktop canvas and core"]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  requeue:
+    if: github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      checks: read
+      pull-requests: read
+    steps:
+      - name: Re-run jobs that never got a runner
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        with:
+          script: |
+            const run = context.payload.workflow_run;
+            const { owner, repo } = context.repo;
+            if (run.run_attempt >= 3) return core.info(`attempt ${run.run_attempt}: limit reached`);
+
+            // A newer commit on the PR makes this run moot.
+            for (const pr of run.pull_requests ?? []) {
+              const { data } = await github.rest.pulls.get({ owner, repo, pull_number: pr.number });
+              if (data.head.sha !== run.head_sha) return core.info(`#${pr.number} moved on; skipping`);
+            }
+
+            const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
+              owner, repo, run_id: run.id, attempt_number: run.run_attempt, per_page: 100,
+            });
+            const failed = jobs.filter(j => ['failure', 'cancelled', 'timed_out'].includes(j.conclusion));
+            if (!failed.length) return core.info('no failed jobs');
+
+            const notAcquired = async job => {
+              const { data } = await github.rest.checks.listAnnotations({ owner, repo, check_run_id: job.id });
+              return data.some(a => a.message.includes('not acquired by Runner'));
+            };
+            for (const job of failed) {
+              if (!(await notAcquired(job))) return core.info(`${job.name} really failed; not re-running`);
+            }
+
+            core.info(`Re-queueing (attempt ${run.run_attempt + 1}): ${failed.map(j => j.name).join(', ')}`);
+            await github.rest.actions.reRunWorkflowFailedJobs({ owner, repo, run_id: run.id });
