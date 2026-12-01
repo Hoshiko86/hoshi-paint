@@ -6,46 +6,36 @@ use crate::{
 use slint::ComponentHandle;
 use std::{cell::Cell, rc::Rc};
 
-fn placement_code(placement: PanelPlacement) -> i32 {
-    match placement {
-        PanelPlacement::Floating => 0,
-        PanelPlacement::Left => 1,
-        PanelPlacement::Right => 2,
-        PanelPlacement::Top => 3,
-        PanelPlacement::Bottom => 4,
-    }
-}
-
 fn arrange(ui: &AppWindow) {
     let panels = [
         PanelSpec {
             id: PanelId::Tools,
             visible: ui.get_tools_visible(),
-            placement: placement_code(ui.get_tools_placement()),
+            placement: ui.get_tools_placement(),
             width: f64::from(ui.get_tools_preferred_width()),
         },
         PanelSpec {
             id: PanelId::Colors,
             visible: ui.get_colors_visible() && ui.get_colors_docked(),
-            placement: placement_code(ui.get_colors_placement()),
+            placement: ui.get_colors_placement(),
             width: f64::from(ui.get_colors_preferred_width()),
         },
         PanelSpec {
             id: PanelId::History,
             visible: ui.get_history_visible(),
-            placement: placement_code(ui.get_history_placement()),
+            placement: ui.get_history_placement(),
             width: 300.,
         },
         PanelSpec {
             id: PanelId::Layers,
             visible: ui.get_layers_visible(),
-            placement: placement_code(ui.get_layers_placement()),
+            placement: ui.get_layers_placement(),
             width: 300.,
         },
         PanelSpec {
             id: PanelId::ShapeProperties,
             visible: ui.get_shape_properties_visible(),
-            placement: placement_code(ui.get_shape_properties_placement()),
+            placement: ui.get_shape_properties_placement(),
             width: 340.,
         },
     ];
