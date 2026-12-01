@@ -95,11 +95,11 @@ export component WorkspaceColors inherits HorizontalLayout {
         selected: root.slot == 1; enabled: !root.picking; clicked => { root.select(1); } }
     IconButton { width: 32px; icon: @image-url("../icons/swap-colors.svg"); enabled: !root.picking;
         accessible-label: Translations.swap-colors-label;
-        Tooltip { text: Translations.styled(Translations.swap-colors-label + " · X"); }
+        Tooltip { Text { text: Translations.hinted(Translations.swap-colors-label, Translations.hint-swap-colors); color: Palette.foreground; } }
         clicked => { root.swap(); } }
     IconButton { width: 32px; icon: @image-url("../icons/reset-colors.svg"); enabled: !root.picking;
         accessible-label: Translations.reset-colors-label;
-        Tooltip { text: Translations.styled(Translations.reset-colors-label + " · D"); }
+        Tooltip { Text { text: Translations.hinted(Translations.reset-colors-label, Translations.hint-reset-colors); color: Palette.foreground; } }
         clicked => { root.reset(); } }
     Rectangle { horizontal-stretch: 1; }
 }
@@ -399,11 +399,11 @@ export component ColorPanel inherits Rectangle {
                             spacing: ColorLayout.gap;
                             IconButton { width: DesktopTheme.small-button-size; icon: @image-url("../icons/swap-colors.svg");
                                 enabled: !root.screen-picking; accessible-label: Translations.swap-colors-label;
-                                Tooltip { text: Translations.styled(Translations.swap-colors-label + " · X"); }
+                                Tooltip { Text { text: Translations.hinted(Translations.swap-colors-label, Translations.hint-swap-colors); color: Palette.foreground; } }
                                 clicked => { root.swap-colors(); } }
                             IconButton { width: DesktopTheme.small-button-size; icon: @image-url("../icons/reset-colors.svg");
                                 enabled: !root.screen-picking; accessible-label: Translations.reset-colors-label;
-                                Tooltip { text: Translations.styled(Translations.reset-colors-label + " · D"); }
+                                Tooltip { Text { text: Translations.hinted(Translations.reset-colors-label, Translations.hint-reset-colors); color: Palette.foreground; } }
                                 clicked => { root.reset-colors(); } }
                         }
                     }

@@ -302,3 +302,84 @@ fn about_blocks_shortcuts_from_floating_history() {
     app.history.hide().unwrap();
     app.ui.hide().unwrap();
 }
+
+#[test]
+fn save_menu_accelerator_consumes_the_key_and_runs_once() {
+    let app = app();
+    let ui = &app.ui;
+    let calls = Rc::new(Cell::new(0));
+    let observed = calls.clone();
+    ui.on_file_action(move |action| {
+        assert_eq!(action, hoshi_desktop::FileAction::Save);
+        observed.set(observed.get() + 1);
+    });
+    let scope_calls = Rc::new(Cell::new(0));
+    let observed = scope_calls.clone();
+    ui.on_shortcut(move |text, _, _, _, _| {
+        if text.as_str() == "s" {
+            observed.set(observed.get() + 1);
+        }
+        false
+    });
+    key(ui, Key::Control, true);
+    tap(ui, "s");
+    key(ui, Key::Control, false);
+    assert_eq!(calls.get(), 1);
+    assert_eq!(scope_calls.get(), 0);
+    ui.hide().unwrap();
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn file_menu_displays_the_save_accelerator() {
+    let app = app();
+    let ui = &app.ui;
+    let file = ui.global::<Translations>().get_menu_file();
+    ElementHandle::find_by_accessible_label(ui, &file)
+        .next()
+        .unwrap()
+        .mock_single_click(PointerEventButton::Left);
+    ui.window().take_snapshot().unwrap();
+    let hint = ElementHandle::find_by_accessible_label(ui, "Ctrl+S")
+        .next()
+        .unwrap();
+    assert!(hint.size().width > 0. && hint.size().height > 0.);
+    ui.hide().unwrap();
+}
+
+#[test]
+fn color_shortcuts_appear_in_the_hovered_tooltips() {
+    use i_slint_backend_testing::mock_elapsed_time;
+    use std::time::Duration;
+
+    let app = app();
+    let colors = app.colors.as_ref();
+    colors.set_expanded(true);
+    colors.window().set_size(LogicalSize::new(640., 1200.));
+    colors.show().unwrap();
+    colors.window().take_snapshot().unwrap();
+    let translations = colors.global::<Translations>();
+    for (label, hint) in [
+        (translations.get_swap_colors_label(), "X"),
+        (translations.get_reset_colors_label(), "D"),
+    ] {
+        let button = ElementHandle::find_by_accessible_label(colors, &label)
+            .find(|element| element.accessible_role() == Some(AccessibleRole::Button))
+            .unwrap();
+        let origin = button.absolute_position();
+        let size = button.size();
+        colors.window().dispatch_event(WindowEvent::PointerMoved {
+            position: LogicalPosition::new(origin.x + size.width / 2., origin.y + size.height / 2.),
+        });
+        mock_elapsed_time(Duration::ZERO);
+        mock_elapsed_time(Duration::from_millis(1000));
+        colors.window().take_snapshot().unwrap();
+        assert!(
+            ElementHandle::find_by_accessible_label(colors, &format!("{label} · {hint}"))
+                .next()
+                .is_some()
+        );
+    }
+    colors.hide().unwrap();
+    app.ui.hide().unwrap();
+}
