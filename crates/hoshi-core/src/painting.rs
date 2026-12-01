@@ -12,6 +12,7 @@ pub(crate) struct ActiveStroke {
     layer: usize,
     style: StrokeStyle,
     last: Point,
+    carry: f64,
     mask: CoverageMask,
 }
 
@@ -47,6 +48,7 @@ impl Document {
             layer: self.state.selected,
             style,
             last: at,
+            carry: 0.,
             mask,
         });
         Ok(())
@@ -56,9 +58,9 @@ impl Document {
     /// Points may lie outside the canvas; coverage is clipped.
     pub fn extend_stroke(&mut self, to: Point) -> Result<(), Error> {
         let stroke = self.stroke.as_mut().ok_or(Error::NoActiveStroke)?;
-        stroke
+        stroke.carry = stroke
             .mask
-            .stamp_segment(stroke.last, to, stroke.style.tip)?;
+            .extend(stroke.last, to, stroke.style.tip, stroke.carry)?;
         stroke.last = to;
         Ok(())
     }
