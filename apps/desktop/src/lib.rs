@@ -26,6 +26,7 @@ mod resources;
 pub mod screen_pick;
 mod shape_bounds;
 mod shape_rendering;
+mod shortcuts;
 mod theme;
 mod tool_keys;
 mod tool_options;

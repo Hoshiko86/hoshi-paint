@@ -78,6 +78,12 @@ with the panel straddling the edge, then change the canvas layout by docking a
 different panel. The native smoke reads the operating system's alpha while
 the History panel overlaps the canvas and again after moving it away.
 
+On Linux (X11 and Wayland), float each panel and confirm it stays inside the
+main window, moves by its header, resizes from each edge and corner, and comes
+to the front when moved. Move one over the canvas: with the pointer elsewhere
+it fades so the image shows through, and it turns opaque while hovered, moved
+or resized. `tests/in_window_panels.rs` covers the same rules headlessly.
+
 ## Test layers
 
 Put each test in the lowest layer that can observe the behavior.

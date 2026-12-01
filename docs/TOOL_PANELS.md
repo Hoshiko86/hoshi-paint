@@ -71,6 +71,30 @@ Closing a panel hides it, and reopening restores current values. Docking,
 floating and closing keep the editable shape preview and the undo history.
 Pending numeric edits apply before a panel is hidden.
 
+### Floating panels
+
+A floating panel draws its own header instead of an operating-system title
+bar: drag the header to move it, and drag any edge or corner to resize it (down
+to the panel's minimum size). The dock button returns it to its last docked edge.
+
+- **Windows and macOS:** each floating panel is its own window, owned by the
+  main window (ADR 0008). It stays above the main window, minimizes and
+  restores with it, has no taskbar or Dock entry, and can move to another
+  monitor.
+- **Linux:** floating panels live inside the main window, above the canvas.
+  They stay within the workspace, and a window resize pulls them back inside.
+  Moving or resizing a panel brings it to the front. A newly floated panel
+  starts at the workspace's top-left corner; after that it keeps its own
+  position and size, including after docking and floating again.
+
+**Fading (Linux today):** a floating panel over the canvas turns 60 % opaque so
+the image shows through, like Paint.NET's. It becomes fully opaque again while
+the pointer is over it or while you move or resize it, and stays opaque when
+it doesn't overlap the canvas. The change animates over 150 ms. Windows and
+macOS get the same rule through the window's own transparency (#321).
+
+![Linux: the floating Colors panel fades over the image; Layers and History are docked right](images/floating-faded.png)
+
 Open the **»** menu in the Shapes tool options bar for numeric bounds (X, Y,
 Width, Height and the aspect lock).
 
@@ -81,10 +105,15 @@ Feather MIT notices.
 
 ## Implementation boundaries
 
-- Each panel has one body component and a floating host (`ui/colors.slint`,
-  `ui/layers.slint`, `ui/history.slint`). The
+- Each panel has one body component and a floating host (`ui/tools.slint`,
+  `ui/colors.slint`, `ui/layers.slint`, `ui/history.slint`). The
   matching `src/*.rs` module keeps both hosts in sync and forwards actions to
   the controller. It doesn't duplicate document-editing logic.
+- `src/panel_windows.rs` owns the platform's floating mode (owned windows on
+  Windows and macOS, in-window on Linux), native ownership, the frameless
+  move and resize, and the only `unsafe` window calls.
+- `src/floating_hosts.rs` holds the in-window geometry (move, resize, clamping)
+  and the fade rule (`overlaps`, `faded`), with no platform code.
 - `ui/tool-options-bar.slint` and `src/tool_options.rs` read and write the tool
   settings through one adapter.
 - `src/panel_layout.rs` calculates dock rectangles with no UI or document
@@ -94,5 +123,5 @@ Feather MIT notices.
   and window size determine the layout; document edits don't.
 
 Adding a panel means adding a `PanelId`, a panel description and host bindings,
-not copying pairwise positioning code or adding platform-specific windows. The
-core and controller stay shared across platforms.
+not copying pairwise positioning code. Platform window code stays in
+`panel_windows.rs`; the core and controller stay shared across platforms.

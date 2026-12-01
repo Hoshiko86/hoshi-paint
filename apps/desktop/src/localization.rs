@@ -144,16 +144,21 @@ pub(crate) const REQUIRED_KEYS: &[&str] = &[
     "history_brush",
     "history_canvas_size",
     "history_delete_layer",
+    "history_deselect_all",
     "history_duplicate_layer",
     "history_ellipse",
+    "history_ellipse_select",
     "history_eraser",
     "history_flatten",
     "history_flatten_for_save",
     "history_flip_horizontal",
     "history_flip_vertical",
+    "history_invert_selection",
+    "history_lasso_select",
     "history_layer_properties",
     "history_oldest",
     "history_rectangle",
+    "history_rectangle_select",
     "history_rename_layer",
     "history_reorder_layer",
     "history_resize",
@@ -161,6 +166,7 @@ pub(crate) const REQUIRED_KEYS: &[&str] = &[
     "history_rotate_180",
     "history_rotate_clockwise",
     "history_rotate_counter_clockwise",
+    "history_select_all",
     "history_status",
     "history_status_cleanup",
     "history_status_commit_first",
@@ -194,7 +200,9 @@ pub(crate) const REQUIRED_KEYS: &[&str] = &[
     "layer",
     "layer_add",
     "layer_background",
+    "layer_copy",
     "layer_delete",
+    "layer_duplicate",
     "layer_move_down",
     "layer_move_up",
     "layer_name",
@@ -797,6 +805,8 @@ fn apply_translations(translations: Translations<'_>, localizer: &Localizer) {
     translations.set_close_document(text("close_document"));
     translations.set_layers(text("layers"));
     translations.set_layer_add(text("layer_add"));
+    translations.set_layer_duplicate(text("layer_duplicate"));
+    translations.set_layer_copy(text("layer_copy"));
     translations.set_layer_delete(text("layer_delete"));
     translations.set_layer_move_up(text("layer_move_up"));
     translations.set_layer_move_down(text("layer_move_down"));
@@ -969,6 +979,26 @@ mod tests {
         assert_eq!(translations.get_bounds_width(), "Ancho de la forma");
         assert_eq!(translations.get_line_dash(), "Guiones");
         assert_eq!(translations.get_antialiasing(), "Suavizado");
+    }
+
+    #[test]
+    fn duplicate_layer_uses_the_spanish_copy_name() {
+        use slint::Model;
+        i_slint_backend_testing::init_no_event_loop();
+        let app = crate::create_app_with_all_panels().unwrap();
+        app.ui.invoke_layer_rename("Background".into());
+        let text = Localizer::new(&select_preferred(["es-ES"]));
+        apply(&app.ui, &text);
+        crate::layers::bind(&app.ui, app.controller.clone(), &text);
+        app.ui.invoke_layer_duplicate();
+        assert_eq!(
+            app.ui.get_layers_rows().row_data(0).unwrap().name,
+            "Copia de Background"
+        );
+        assert_eq!(
+            app.ui.global::<Translations>().get_layer_duplicate(),
+            "Duplicar capa"
+        );
     }
 
     #[test]
