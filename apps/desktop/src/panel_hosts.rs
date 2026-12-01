@@ -17,6 +17,7 @@ fn placement_code(placement: PanelPlacement) -> i32 {
 }
 
 fn arrange(ui: &AppWindow) {
+    super::floating_hosts::arrange(ui);
     let panels = [
         PanelSpec {
             id: PanelId::Tools,

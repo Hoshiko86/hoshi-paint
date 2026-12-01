@@ -7,7 +7,7 @@ import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
 import { Button, SpinBox, LineEdit, Palette, ScrollView, ComboBox } from "std-widgets.slint";
 // Local layout lengths until theme lengths become configurable (ADR 0007 §1).
-global ColorLayout {
+export global ColorLayout {
     out property <length> padding: 8px;
     out property <length> gap: 8px;
     out property <length> control-gap: 4px;
@@ -126,6 +126,7 @@ export component ToolPanelFrame inherits Rectangle {
     in property <length> resize-border-height: root.height;
     in property <bool> window-chrome;
     callback begin-move();
+    callback move-moved(length, length);
     callback begin-resize(ResizeEdge);
     callback resize-moved(length, length);
     in property <string> title;
@@ -164,6 +165,12 @@ export component ToolPanelFrame inherits Rectangle {
         pointer-event(event) => {
             if event.kind == PointerEventKind.down && event.button == PointerEventButton.left {
                 root.begin-move();
+                root.move-moved(self.x + self.mouse-x, self.y + self.mouse-y);
+            }
+        }
+        moved => {
+            if self.pressed {
+                root.move-moved(self.x + self.mouse-x, self.y + self.mouse-y);
             }
         }
     }
@@ -258,6 +265,7 @@ export component ToolPanelFrame inherits Rectangle {
 export component ColorPanel inherits Rectangle {
     in property <bool> window-chrome;
     callback begin-move();
+    callback move-moved(length, length);
     callback begin-resize(ResizeEdge);
     callback resize-moved(length, length);
     in property <color> workspace-primary;
@@ -344,6 +352,7 @@ export component ColorPanel inherits Rectangle {
     frame := ToolPanelFrame {
         window-chrome: root.window-chrome;
         begin-move => { root.begin-move(); }
+        move-moved(x, y) => { root.move-moved(x, y); }
         begin-resize(edge) => { root.begin-resize(edge); }
         resize-moved(x, y) => { root.resize-moved(x, y); }
         title: Translations.colors; docked: root.docked; placement: root.placement;
@@ -499,6 +508,7 @@ export component ColorPanel inherits Rectangle {
 export component ColorPickerWindow inherits Window {
     in property <bool> window-chrome;
     callback begin-move();
+    callback move-moved(length, length);
     callback begin-resize(ResizeEdge);
     callback resize-moved(length, length);
     no-frame: root.window-chrome;
@@ -597,6 +607,7 @@ export component ColorPickerWindow inherits Window {
     panel := ColorPanel {
         window-chrome: root.window-chrome;
         begin-move => { root.begin-move(); }
+        move-moved(x, y) => { root.move-moved(x, y); }
         begin-resize(edge) => { root.begin-resize(edge); }
         resize-moved(x, y) => { root.resize-moved(x, y); }
         set-expanded(value) => { root.set-expanded(value); }

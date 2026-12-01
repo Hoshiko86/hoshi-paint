@@ -20,6 +20,7 @@ mod history_panel;
 mod hostile_png;
 mod icon_buttons;
 mod image_settings;
+mod in_window_panels;
 mod interaction;
 mod large_canvas;
 mod large_codecs;

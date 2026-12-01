@@ -189,8 +189,10 @@ fn bind_placement(ui: &AppWindow, window: &Rc<LayersWindow>) {
         {
             ui.set_layers_visible(true);
             if ui.get_layers_placement() == PanelPlacement::Floating {
-                let _ = host.show();
-                crate::panel_windows::attach(host.window(), ui.window());
+                if !ui.get_in_window_panels() {
+                    let _ = host.show();
+                    crate::panel_windows::attach(host.window(), ui.window());
+                }
             }
         }
     });
@@ -212,8 +214,10 @@ fn bind_placement(ui: &AppWindow, window: &Rc<LayersWindow>) {
             ui.set_layers_visible(true);
             host.set_placement(placement);
             if placement == PanelPlacement::Floating {
-                let _ = host.show();
-                crate::panel_windows::attach(host.window(), ui.window());
+                if !ui.get_in_window_panels() {
+                    let _ = host.show();
+                    crate::panel_windows::attach(host.window(), ui.window());
+                }
             } else {
                 let _ = host.hide();
             }

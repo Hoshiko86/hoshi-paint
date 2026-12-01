@@ -1,0 +1,187 @@
+use hoshi_desktop::{AppPanels, AppWindow, FloatRect, PanelPlacement, Translations};
+use i_slint_backend_testing::{AccessibleRole, ElementHandle};
+use slint::platform::{PointerEventButton, WindowEvent};
+use slint::{ComponentHandle, LogicalPosition, LogicalSize};
+
+fn app(in_window: bool) -> AppPanels {
+    slint::platform::set_platform(Box::new(i_slint_backend_testing::TestingBackend::new(
+        i_slint_backend_testing::TestingBackendOptions {
+            mock_time: true,
+            threading: false,
+            renderer_name: Some("software".into()),
+        },
+    )))
+    .unwrap();
+    let app = hoshi_desktop::create_app_with_all_panels().unwrap();
+    app.ui.set_in_window_panels(in_window);
+    app.ui.window().set_size(LogicalSize::new(1280., 1000.));
+    app.ui.show().unwrap();
+    flush(&app.ui);
+    app
+}
+
+fn flush(ui: &AppWindow) {
+    ui.window().take_snapshot().unwrap();
+}
+
+fn drag(ui: &AppWindow, x: f32, y: f32, dx: f32, dy: f32) {
+    let workspace_x = ui.get_canvas_left() - ui.get_canvas_layout_x();
+    let workspace_y = ui.get_canvas_top() - ui.get_canvas_layout_y();
+    let position = LogicalPosition::new(workspace_x + x, workspace_y + y);
+    let button = PointerEventButton::Left;
+    ui.window()
+        .dispatch_event(WindowEvent::PointerMoved { position });
+    ui.window()
+        .dispatch_event(WindowEvent::PointerPressed { position, button });
+    for step in [0.5, 1.0] {
+        let position = LogicalPosition::new(position.x + step * dx, position.y + step * dy);
+        ui.window()
+            .dispatch_event(WindowEvent::PointerMoved { position });
+    }
+    let position = LogicalPosition::new(position.x + dx, position.y + dy);
+    ui.window()
+        .dispatch_event(WindowEvent::PointerReleased { position, button });
+    flush(ui);
+}
+
+fn assert_inside(ui: &AppWindow, rect: &FloatRect) {
+    assert!(rect.x >= 0. && rect.y >= 0.);
+    assert!(rect.width > 0. && rect.height > 0.);
+    assert!(rect.x + rect.width <= ui.get_workspace_width());
+    assert!(rect.y + rect.height <= ui.get_workspace_height());
+}
+
+fn button(ui: &AppWindow, label: &str) -> ElementHandle {
+    ElementHandle::find_by_accessible_label(ui, label)
+        .find(|item| item.accessible_role() == Some(AccessibleRole::Button))
+        .unwrap()
+}
+
+#[test]
+fn floating_colors_uses_no_canvas_space_and_remembers_its_rect_after_docking() {
+    let app = app(true);
+    let ui = &app.ui;
+    let canvas_width = ui.get_canvas_width();
+    ui.invoke_show_colors();
+    flush(ui);
+    assert!(ui.get_colors_float_visible());
+    assert!(!app.colors.window().is_visible());
+    assert_eq!(ui.get_canvas_width(), canvas_width);
+    let rect = ui.get_colors_float();
+    assert_inside(ui, &rect);
+
+    drag(ui, rect.x + 20., rect.y + 24., 40., 30.);
+    let moved = ui.get_colors_float();
+    assert_eq!((moved.x, moved.y), (rect.x + 40., rect.y + 30.));
+    drag(
+        ui,
+        moved.x + 20.,
+        moved.y + 24.,
+        ui.get_workspace_width(),
+        0.,
+    );
+    let at_right = ui.get_colors_float();
+    assert_eq!(at_right.x + at_right.width, ui.get_workspace_width());
+
+    ui.invoke_set_colors_placement(PanelPlacement::Right);
+    flush(ui);
+    assert!(ui.get_colors_docked());
+    assert!(!ui.get_colors_float_visible());
+    assert!(ui.get_colors_host_width() > 0.);
+    assert!(ui.get_canvas_width() < canvas_width);
+    ui.invoke_set_colors_placement(PanelPlacement::Floating);
+    flush(ui);
+    assert!(ui.get_colors_float_visible());
+    assert_eq!(ui.get_colors_float(), at_right);
+    assert_eq!(ui.get_canvas_width(), canvas_width);
+
+    ui.window().set_size(LogicalSize::new(1000., 750.));
+    flush(ui);
+    let clamped = ui.get_colors_float();
+    assert!(clamped.x < at_right.x);
+    assert_inside(ui, &clamped);
+}
+
+#[test]
+fn colors_resize_by_both_corners_and_stop_at_minimum() {
+    let app = app(true);
+    let ui = &app.ui;
+    ui.invoke_show_colors();
+    flush(ui);
+    let start = ui.get_colors_float();
+    drag(
+        ui,
+        start.x + start.width - 2.,
+        start.y + start.height - 2.,
+        80.,
+        60.,
+    );
+    let larger = ui.get_colors_float();
+    assert_eq!((larger.x, larger.y), (start.x, start.y));
+    assert_eq!(
+        (larger.width, larger.height),
+        (start.width + 80., start.height + 60.)
+    );
+
+    drag(ui, larger.x + 2., larger.y + 2., 150., 120.);
+    let minimum = ui.get_colors_float();
+    assert_eq!((minimum.width, minimum.height), (start.width, start.height));
+    assert_eq!((minimum.x, minimum.y), (start.x + 80., start.y + 60.));
+}
+
+#[test]
+fn colors_more_and_less_change_size_with_the_same_origin() {
+    let app = app(true);
+    let ui = &app.ui;
+    let text = ui.global::<Translations>();
+    ui.invoke_show_colors();
+    flush(ui);
+    let compact = ui.get_colors_float();
+
+    button(ui, &text.get_colors_more()).mock_single_click(PointerEventButton::Left);
+    flush(ui);
+    let expanded = ui.get_colors_float();
+    assert!(ui.get_colors_expanded());
+    assert!(expanded.width > compact.width && expanded.height > compact.height);
+    assert_eq!((expanded.x, expanded.y), (compact.x, compact.y));
+
+    button(ui, &text.get_colors_less()).mock_single_click(PointerEventButton::Left);
+    flush(ui);
+    assert_eq!(ui.get_colors_float(), compact);
+}
+
+#[test]
+fn floating_tools_has_two_buttons_per_row() {
+    let app = app(true);
+    let ui = &app.ui;
+    let text = ui.global::<Translations>();
+    ui.invoke_show_colors();
+    flush(ui);
+    ui.invoke_set_tools_placement(PanelPlacement::Floating);
+    flush(ui);
+    assert!(ui.get_tools_float_visible());
+    assert!(!app.tools.window().is_visible());
+    let [shapes, brush, eraser, picker] = [
+        text.get_shapes(),
+        text.get_brush(),
+        text.get_eraser(),
+        text.get_eyedropper(),
+    ]
+    .map(|label| button(ui, &label).absolute_position());
+    assert_eq!(shapes.y, brush.y);
+    assert_eq!(eraser.y, picker.y);
+    assert!(brush.x > shapes.x && picker.x > eraser.x && eraser.y > shapes.y);
+    button(ui, &text.get_eraser()).mock_single_click(PointerEventButton::Left);
+    assert_eq!(
+        app.controller.borrow().tool(),
+        hoshi_controller::Tool::Eraser
+    );
+}
+
+#[test]
+fn disabling_in_window_mode_preserves_native_colors_window() {
+    let app = app(false);
+    app.ui.invoke_show_colors();
+    assert!(app.colors.window().is_visible());
+    assert!(!app.ui.get_colors_float_visible());
+}

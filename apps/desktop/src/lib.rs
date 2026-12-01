@@ -10,6 +10,7 @@ mod colors;
 pub mod documents;
 mod error_text;
 pub mod files;
+mod floating_hosts;
 mod history;
 mod image_settings;
 mod input;
@@ -179,6 +180,7 @@ fn update(
 
 pub fn create_app() -> Result<(AppWindow, SharedController), slint::PlatformError> {
     let (ui, controller, _) = create_app_with_colors()?;
+    ui.set_in_window_panels(panel_windows::FLOATING == panel_windows::FloatingMode::InWindow);
     Ok((ui, controller))
 }
 
@@ -264,6 +266,7 @@ fn create_panels(
     controller.borrow_mut().set_text(text.clone());
     image_settings::bind(&ui, controller.clone(), &text);
     bind_rendering(&ui, controller.clone());
+    floating_hosts::bind(&ui);
     panel_hosts::bind(&ui);
     refresh(&ui, &controller.borrow());
     input::bind(&ui, controller.clone());
