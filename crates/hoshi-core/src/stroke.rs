@@ -239,7 +239,7 @@ impl CoverageMask {
         }
 
         let unit = Point::new(dx / length, dy / length);
-        self.stamp(|width, height, record| {
+        self.stamp(tip.fill, |width, height, record| {
             let reach = tip.width / 2. + 0.5;
             let Some((start, end)) = dab_interval(from, unit, length, width, height, reach) else {
                 return Ok(());
