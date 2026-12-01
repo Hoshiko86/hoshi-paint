@@ -262,6 +262,7 @@ fn create_panels(
     bind_rendering(&ui, controller.clone());
     floating_hosts::bind(&ui);
     panel_hosts::bind(&ui);
+    shortcuts::bind(&ui);
     refresh(&ui, &controller.borrow());
     input::bind(&ui, controller.clone());
     shape_rendering::bind(&ui, controller.clone());
