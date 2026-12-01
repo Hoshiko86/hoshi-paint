@@ -5,7 +5,7 @@ export component ShortcutScope inherits FocusScope {
     callback shortcut(string, bool, bool, bool, bool) -> bool;
     key-pressed(event) => {
         // TextInput handles text and Enter itself, but lets Escape bubble.
-        if TextInputInterface.text-input-focused { return reject; }
+        if TextInputInterface.text-input-focused && event.text == Key.Escape { return reject; }
         root.shortcut(event.text, event.modifiers.control, event.modifiers.shift, event.modifiers.alt, event.modifiers.meta) ? accept : reject
     }
 }

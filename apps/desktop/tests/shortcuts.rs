@@ -126,6 +126,14 @@ fn layer_name_keeps_text_input_and_escape_does_not_commit() {
     assert!(ui.get_layer_edit_text().contains('x'));
     assert_eq!(app.controller.borrow().primary_color(), primary);
     assert_eq!(app.controller.borrow().secondary_color(), secondary);
+
+    let action = Rc::new(Cell::new(None));
+    let observed = action.clone();
+    ui.on_file_action(move |value| observed.set(Some(value)));
+    key(ui, Key::Control, true);
+    tap(ui, "s");
+    key(ui, Key::Control, false);
+    assert_eq!(action.get(), Some(hoshi_desktop::FileAction::Save));
     ui.hide().unwrap();
 }
 
