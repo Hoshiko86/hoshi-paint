@@ -16,6 +16,7 @@ those documents disagree, the quality gate wins and the ADR must be amended.
 | [0007](0007-ui-theme.md) | Desktop UI theme: tokens, Light/Dark, theme files | Accepted | Contrast fix (#236), Light theme, community themes |
 | [0008](0008-floating-panel-windows.md) | Floating panels: owned windows (Win/macOS), in-window (Linux/iPad) | Accepted | Panels stay with Hoshi, no taskbar entries, themed chrome |
 | [0009](0009-workspace-layout.md) | Workspace layout: context bar, panel rail, four panels | Accepted | Tool options bar, Tools and Layers panels |
+| [0010](0010-brush-engine.md) | Brush engine: hardness, spacing, fill styles, path smoothing | Accepted | Paintbrush/Eraser parity in the tool options bar |
 
 Suggested order of work: 0003 (unblocks DRAW-1 cleanly) → 0001 → 0004 → 0002 →
 0005. 0001 and 0004 both touch `Layer`/`State`/history serialization; land
@@ -25,8 +26,13 @@ their core slices one at a time.
 
 - **Numbering:** four digits, never reused. File name `NNNN-short-slug.md`.
 - **Status:** `Proposed` → `Accepted` (owner approves) → optionally
-  `Superseded by NNNN` or `Deprecated`. Accepted ADRs are edited only to fix
-  typos or add a "Superseded" link; a changed decision is a new ADR.
+  `Superseded by NNNN` or `Deprecated`.
+- **Amendments (owner, 2026-12-01):** an accepted ADR may be edited in place
+  when the owner approves the change and it is **dated**. Add
+  "amended (owner, YYYY-MM-DD): what" to the Status line, and mark each
+  changed part "(amended YYYY-MM-DD)" with a one-line reason (example: ADR 0008
+  §2). A decision that replaces most of an ADR is still a new ADR that
+  supersedes it. Typo fixes need no date.
 - **Scope:** one decision family per ADR, ≤ ~150 lines. Type sketches are
   illustrative; names may change in implementation, contracts may not.
 - **Evidence:** claims about Paint.NET behaviour or third-party crates cite a
