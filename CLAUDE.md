@@ -86,7 +86,8 @@ Status lives in GitHub issues (`codex-task` label); this list is the plan.
   Picker's **Screen** source (ADR 0009). Lost pointer capture / focus loss
   **commits** an active stroke; a failed stroke commit **discards** it (#77).
   Brush size is one shared toolbar value. Ctrl+Shift+Z = Layer Rotate/Zoom (not
-  Redo). Esc commits live edits (Paint.NET). Fonts: all system fonts + a
+  Redo). Esc commits live edits (Paint.NET). Invert Selection with nothing
+  selected selects all (Paint.NET does nothing; owner, 2026-12-01). Fonts: all system fonts + a
   bundled curated open-font pack (OFL/Apache/UFL). **Slint is the production
   desktop toolkit, GPL-3.0 (ADR 0006)**; iPad toolkit open until the Apple-host
   checklist runs. Swatches live only in the Colors panel (2026-11-28). Floating
