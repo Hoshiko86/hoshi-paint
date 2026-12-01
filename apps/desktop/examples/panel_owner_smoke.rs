@@ -85,9 +85,9 @@ fn check_layered_panel(ui: &AppWindow, history: &HistoryWindow) {
     assert!(snapshot.width() > 0 && snapshot.height() > 0);
     assert!(
         snapshot
-            .as_bytes()
-            .chunks_exact(4)
-            .any(|pixel| pixel[..3].iter().any(|&channel| channel != 0)),
+            .as_slice()
+            .iter()
+            .any(|pixel| pixel.r != 0 || pixel.g != 0 || pixel.b != 0),
         "layered panel must still render nonzero color"
     );
 
