@@ -6,8 +6,6 @@ export { ShapeKindChoice, PickerSamplingChoice, PickerSizeChoice, PickerAfterCli
 // `refresh` and the per-panel modules); `build.rs` compiles this file.
 import { ToolsPanel } from "tools.slint";
 export { ToolsWindow } from "tools.slint";
-import { ShapePropertiesPanel } from "shape-properties.slint";
-export { ShapePropertiesWindow } from "shape-properties.slint";
 import { ShapeControls, ControlPoint } from "shape-controls.slint";
 export { ControlPoint } from "shape-controls.slint";
 import { FileShortcuts, FileAction } from "file-shortcuts.slint";
@@ -28,7 +26,7 @@ export { PanelPlacement, ColorPickerWindow, PaletteSwatch, NamedColorSuggestion 
 import { Button, AboutSlint, Palette, ComboBox, SpinBox } from "std-widgets.slint";
 export { DocumentTabRow } from "app-chrome.slint";
 export { Translations } from "localization.slint";
-export enum FloatingPanel { tools, colors, history, layers, shape-properties }
+export enum FloatingPanel { tools, colors, history, layers }
 export struct FloatRect { x: length, y: length, width: length, height: length }
 
 component FloatingPanelSurface inherits Rectangle {
@@ -119,8 +117,6 @@ export component AppWindow inherits Window {
     callback select-fill-pattern(int);
     callback toggle-shape-antialiasing(bool);
     callback adjust-outline-width(int);
-    out property <float> outline-input-left: docked-shapes.outline-input-left;
-    out property <float> outline-input-top: docked-shapes.outline-input-top;
     in property <color> workspace-primary;
     in property <color> workspace-secondary;
     in property <string> workspace-primary-description;
@@ -236,7 +232,7 @@ export component AppWindow inherits Window {
     callback action(int);
     callback choose-tool(string);
     callback choose-shapes();
-    choose-shapes => { root.choose-tool("shapes"); root.show-shape-properties(); }
+    choose-shapes => { root.choose-tool("shapes"); }
     callback shift-modifier(bool);
     out property <float> docked-red-left: docked-colors.red-slider-left;
     out property <float> docked-red-top: docked-colors.red-slider-top;
@@ -362,17 +358,6 @@ export component AppWindow inherits Window {
     private property <bool> layers-host-visible: root.layers-visible && root.layers-placement != PanelPlacement.floating;
     private property <bool> color-host-visible: root.colors-visible && root.colors-docked && root.colors-placement != PanelPlacement.floating;
     private property <bool> history-host-visible: root.history-visible && root.history-placement != PanelPlacement.floating;
-    in property <bool> shape-properties-visible;
-    in property <PanelPlacement> shape-properties-placement;
-    callback show-shape-properties();
-    callback close-shape-properties();
-    callback set-shape-properties-placement(PanelPlacement);
-    callback sync-shape-properties();
-    callback finish-shape-properties-inputs();
-    public function finish-shape-properties-edits() {
-        if root.shapes-float-visible { floating-shapes.finish-edits(); }
-        else { docked-shapes.finish-edits(); }
-    }
     callback layout-panels();
     out property <float> workspace-width: workspace.width / 1px;
     out property <float> workspace-height: workspace.height / 1px;
@@ -391,8 +376,6 @@ export component AppWindow inherits Window {
     }
     changed history-visible => { root.layout-panels(); }
     changed history-placement => { root.layout-panels(); }
-    changed shape-properties-visible => { root.layout-panels(); }
-    changed shape-properties-placement => { root.layout-panels(); }
     in property <FloatRect> tools-float;
     out property <bool> tools-float-visible: root.in-window-panels && root.tools-visible && root.tools-placement == PanelPlacement.floating;
     out property <FloatRect> tools-float-preferred: { width: floating-tools.preferred-floating-width, height: floating-tools.preferred-floating-height };
@@ -408,10 +391,6 @@ export component AppWindow inherits Window {
     out property <bool> layers-float-visible: root.in-window-panels && root.layers-visible && root.layers-placement == PanelPlacement.floating;
     out property <FloatRect> layers-float-preferred: { width: 300px, height: 440px };
     out property <FloatRect> layers-float-minimum: { width: 260px, height: 200px };
-    in property <FloatRect> shapes-float;
-    out property <bool> shapes-float-visible: root.in-window-panels && root.shape-properties-visible && root.shape-properties-placement == PanelPlacement.floating;
-    out property <FloatRect> shapes-float-preferred: { width: 340px, height: 560px };
-    out property <FloatRect> shapes-float-minimum: { width: 300px, height: 240px };
     in property <float> layout-min-width: 240;
     in property <float> canvas-layout-x;
     in property <float> canvas-layout-y;
@@ -438,15 +417,6 @@ export component AppWindow inherits Window {
     in property <float> layers-layout-y;
     in property <float> layers-layout-width;
     in property <float> layers-layout-height;
-    in property <float> shapes-layout-x;
-    in property <float> shapes-layout-y;
-    in property <float> shapes-layout-width;
-    in property <float> shapes-layout-height;
-    private property <bool> shapes-host-visible: root.shape-properties-visible && root.shape-properties-placement != PanelPlacement.floating;
-    out property <float> shapes-host-left: docked-shapes.absolute-position.x / 1px;
-    out property <float> shapes-host-top: docked-shapes.absolute-position.y / 1px;
-    out property <float> shapes-host-width: docked-shapes.width / 1px;
-    out property <float> shapes-host-height: docked-shapes.height / 1px;
     out property <float> canvas-width: viewport.width / 1px;
     out property <float> canvas-height: viewport.height / 1px;
     private property <bool> canvas-view-initialized;
@@ -471,7 +441,7 @@ export component AppWindow inherits Window {
     out property <float> layers-host-width: docked-layers.width / 1px;
     out property <float> layers-host-height: docked-layers.height / 1px;
     callback show-about();
-    show-about => { if !root.modal-visible { root.close-shape-properties(); root.hide-colors(); root.close-history(); root.close-layers(); if root.tools-placement == PanelPlacement.floating { root.close-tools(); } root.pointer-cancel(); root.about-open = true; about-focus.focus(); } }
+    show-about => { if !root.modal-visible { root.hide-colors(); root.close-history(); root.close-layers(); if root.tools-placement == PanelPlacement.floating { root.close-tools(); } root.pointer-cancel(); root.about-open = true; about-focus.focus(); } }
     function close-about() { root.about-open = false; canvas-focus.focus(); }
     MenuBar {
         Menu { title: Translations.menu-file;
@@ -530,7 +500,6 @@ export component AppWindow inherits Window {
             toggle-tools => { if root.tools-visible { root.close-tools(); } else { root.show-tools(); } }
             toggle-layers => { if root.layers-visible { root.close-layers(); } else { root.show-layers(); } }
             toggle-history => { if root.history-visible { root.close-history(); } else { root.show-history(); } }
-            show-shape-properties => { root.show-shape-properties(); }
             zoom(delta) => { root.zoom-at(root.canvas-width / 2, root.canvas-height / 2, delta); }
             fit-canvas => { root.fit-canvas(); }
         }
@@ -786,26 +755,6 @@ export component AppWindow inherits Window {
                 rename-layer(value) => { root.layer-rename(value); }
                 show-properties => { root.show-layer-properties(); }
             }
-            docked-shapes := ShapePropertiesPanel {
-                visible: root.shapes-host-visible;
-                x: root.shapes-layout-x * 1px; y: root.shapes-layout-y * 1px;
-                width: root.shapes-layout-width * 1px; height: root.shapes-layout-height * 1px;
-                has-document: root.has-document; has-shape: root.has-shape;
-                shape-mode: root.shape-mode; stroke-width-pixels: root.stroke-width-pixels;
-                shape-antialiasing: root.shape-antialiasing; line-style: root.line-style; fill-pattern: root.fill-pattern;
-                shape-x-text: root.shape-x-text; shape-y-text: root.shape-y-text;
-                shape-width-text: root.shape-width-text; shape-height-text: root.shape-height-text;
-                shape-bounds-locked <=> root.shape-bounds-locked; placement: root.shape-properties-placement;
-                select-shape-mode(value) => { root.select-shape-mode(value); }
-                edit-stroke-width-pixels(value) => { root.edit-stroke-width-pixels(value); }
-                select-line-style(value) => { root.select-line-style(value); }
-                select-fill-pattern(value) => { root.select-fill-pattern(value); }
-                toggle-shape-antialiasing(value) => { root.toggle-shape-antialiasing(value); }
-                edit-shape-bound(field,value,locked) => { root.edit-shape-bound(field,value,locked); }
-                bounds-lock-changed(value) => { if root.shape-bounds-locked != value { root.shape-bounds-locked = value; } }
-                placement-selected(value) => { root.set-shape-properties-placement(value); }
-                close-panel => { root.close-shape-properties(); }
-            }
             Rectangle {
                 width: parent.width; height: parent.height;
                 clip: true;
@@ -961,40 +910,6 @@ export component AppWindow inherits Window {
                         move-down => { root.layer-down(); }
                         rename-layer(value) => { root.layer-rename(value); }
                         show-properties => { root.show-layer-properties(); }
-                    }
-                }
-                shapes-surface := FloatingPanelSurface {
-                    opened: root.shapes-float-visible;
-                    over-canvas: root.floating-overlaps(root.shapes-float, root.canvas-rect);
-                    faded(overlap, hover, active) => { return root.floating-faded(overlap, hover, active); }
-                    next-order => { return root.next-floating-order(); }
-                    x: root.shapes-float.x; y: root.shapes-float.y;
-                    width: root.shapes-float.width; height: root.shapes-float.height;
-                    floating-shapes := ShapePropertiesPanel {
-                        width: parent.width; height: parent.height;
-                        window-chrome: true;
-                        begin-move => { shapes-surface.active = true; shapes-surface.raise(); root.begin-float-move(FloatingPanel.shape-properties); }
-                        move-moved(x, y) => {
-                            root.float-move-moved(FloatingPanel.shape-properties, x + shapes-surface.absolute-position.x, y + shapes-surface.absolute-position.y);
-                        }
-                        begin-resize(edge) => { shapes-surface.active = true; shapes-surface.raise(); root.begin-float-resize(FloatingPanel.shape-properties, edge); }
-                        resize-moved(x, y) => { root.float-resize-moved(FloatingPanel.shape-properties, x, y); }
-                        drag-ended => { shapes-surface.active = false; root.end-float-drag(FloatingPanel.shape-properties); }
-                        has-document: root.has-document; has-shape: root.has-shape;
-                        shape-mode: root.shape-mode; stroke-width-pixels: root.stroke-width-pixels;
-                        shape-antialiasing: root.shape-antialiasing; line-style: root.line-style; fill-pattern: root.fill-pattern;
-                        shape-x-text: root.shape-x-text; shape-y-text: root.shape-y-text;
-                        shape-width-text: root.shape-width-text; shape-height-text: root.shape-height-text;
-                        shape-bounds-locked <=> root.shape-bounds-locked; placement: root.shape-properties-placement;
-                        select-shape-mode(value) => { root.select-shape-mode(value); }
-                        edit-stroke-width-pixels(value) => { root.edit-stroke-width-pixels(value); }
-                        select-line-style(value) => { root.select-line-style(value); }
-                        select-fill-pattern(value) => { root.select-fill-pattern(value); }
-                        toggle-shape-antialiasing(value) => { root.toggle-shape-antialiasing(value); }
-                        edit-shape-bound(field,value,locked) => { root.edit-shape-bound(field,value,locked); }
-                        bounds-lock-changed(value) => { if root.shape-bounds-locked != value { root.shape-bounds-locked = value; } }
-                        placement-selected(value) => { root.set-shape-properties-placement(value); }
-                        close-panel => { root.close-shape-properties(); }
                     }
                 }
             }

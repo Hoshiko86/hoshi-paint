@@ -42,7 +42,6 @@ const SLINT_ALLOWED: &[(&str, &str)] = &[
     // Window titles end with the product name, which is not translated.
     ("colors.slint", " · Hoshi Paint"),
     ("history.slint", " · Hoshi Paint"),
-    ("shape-properties.slint", " · Hoshi Paint"),
     // The hexadecimal channel symbol, like R/G/B and H/S/V.
     ("colors.slint", "Hex"),
     // Main window: product name (default title and About heading) and font.
