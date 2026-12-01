@@ -268,25 +268,54 @@ impl Document {
         Ok(())
     }
 
+    /// Inserts a transparent layer directly above the selected layer and selects it.
     pub fn add_layer(&mut self, name: impl Into<String>) -> Result<usize, Error> {
         self.editable(self.state.selected)?;
         if self.state.layers.len() >= MAX_LAYERS {
             return Err(Error::LayerLimit);
         }
         let before = self.state.clone();
-        let index = self.state.layers.len();
-        self.state.layers.push(Layer {
-            name: name.into(),
-            visible: true,
-            opacity: 255,
-            pixels: Arc::new(PixelStore::new(
-                self.width(),
-                self.height(),
-                Color::TRANSPARENT,
-            )),
-        });
+        let index = self.state.selected + 1;
+        self.state.layers.insert(
+            index,
+            Layer {
+                name: name.into(),
+                visible: true,
+                opacity: 255,
+                pixels: Arc::new(PixelStore::new(
+                    self.width(),
+                    self.height(),
+                    Color::TRANSPARENT,
+                )),
+            },
+        );
         self.state.selected = index;
         self.checkpoint(before, HistoryLabel::AddLayer)?;
+        Ok(index)
+    }
+
+    /// Duplicates a layer directly above the original and selects the copy.
+    pub fn duplicate_layer(
+        &mut self,
+        layer: usize,
+        name: impl Into<String>,
+    ) -> Result<usize, Error> {
+        self.editable(layer)?;
+        if self.state.layers.len() >= MAX_LAYERS {
+            return Err(Error::LayerLimit);
+        }
+        let source = self.state.layers.get(layer).ok_or(Error::InvalidLayer)?;
+        let duplicate = Layer {
+            name: name.into(),
+            visible: source.visible,
+            opacity: source.opacity,
+            pixels: Arc::clone(&source.pixels),
+        };
+        let before = self.state.clone();
+        let index = layer + 1;
+        self.state.layers.insert(index, duplicate);
+        self.state.selected = index;
+        self.checkpoint(before, HistoryLabel::DuplicateLayer)?;
         Ok(index)
     }
 
@@ -679,6 +708,40 @@ impl Document {
             return Ok(false);
         }
         self.go_to_history_step(self.history_position() + 1)
+    }
+}
+
+#[cfg(test)]
+mod duplicate_layer_tests {
+    use super::*;
+
+    #[test]
+    fn duplicate_shares_pixels_until_the_copy_is_edited() {
+        let mut document = Document::new(8, 8).unwrap();
+        let point = geometry::Point::new(2.5, 2.5);
+        let style = StrokeStyle {
+            tip: BrushTip::DEFAULT,
+            blend: StrokeBlend::Paint(Color::rgba(0, 0, 0, 255)),
+        };
+        document.begin_stroke(style, point).unwrap();
+        assert!(document.commit_stroke().unwrap());
+        assert_eq!(
+            document.duplicate_layer(7, "Invalid"),
+            Err(Error::InvalidLayer)
+        );
+        assert_eq!(document.duplicate_layer(0, "Copy").unwrap(), 1);
+        assert!(Arc::ptr_eq(
+            &document.state.layers[0].pixels,
+            &document.state.layers[1].pixels
+        ));
+        let erase = StrokeStyle {
+            blend: StrokeBlend::Erase,
+            ..style
+        };
+        document.begin_stroke(erase, point).unwrap();
+        assert!(document.commit_stroke().unwrap());
+        assert_eq!(document.layers()[0].pixels().get(2, 2).a, 255);
+        assert_eq!(document.layers()[1].pixels().get(2, 2).a, 0);
     }
 }
 
