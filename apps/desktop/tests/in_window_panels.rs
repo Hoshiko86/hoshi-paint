@@ -194,3 +194,77 @@ fn disabling_in_window_mode_preserves_native_colors_window() {
     assert!(app.colors.window().is_visible());
     assert!(!app.ui.get_colors_float_visible());
 }
+
+fn settle_opacity(ui: &AppWindow) {
+    flush(ui);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(160));
+    flush(ui);
+}
+
+fn hover(ui: &AppWindow, element: &ElementHandle) {
+    let position = element.absolute_position();
+    let size = element.size();
+    ui.window().dispatch_event(WindowEvent::PointerMoved {
+        position: LogicalPosition::new(position.x + size.width / 2., position.y + size.height / 2.),
+    });
+    settle_opacity(ui);
+}
+
+#[test]
+fn colors_fades_over_canvas_and_recovers_over_controls() {
+    let app = app(true);
+    let ui = &app.ui;
+    let text = ui.global::<Translations>();
+    ui.invoke_show_colors();
+    flush(ui);
+    let mut rect = ui.get_colors_float();
+    rect.x = ui.get_canvas_layout_x() + 20.;
+    rect.y = ui.get_canvas_layout_y() + 20.;
+    ui.set_colors_float(rect.clone());
+    let elsewhere = LogicalPosition::new(0., 0.);
+    ui.window().dispatch_event(WindowEvent::PointerMoved {
+        position: elsewhere,
+    });
+    settle_opacity(ui);
+    assert!((ui.get_colors_float_opacity() - 0.6).abs() < 0.001);
+
+    let more = button(ui, &text.get_colors_more());
+    hover(ui, &more);
+    assert_eq!(ui.get_colors_float_opacity(), 1.);
+    more.mock_single_click(PointerEventButton::Left);
+    flush(ui);
+    let slider = ElementHandle::find_by_accessible_label(ui, "R")
+        .find(|item| item.accessible_role() == Some(AccessibleRole::Slider))
+        .unwrap();
+    hover(ui, &slider);
+    assert_eq!(ui.get_colors_float_opacity(), 1.);
+
+    let position = LogicalPosition::new(ui.get_canvas_left() + 40., ui.get_canvas_top() + 44.);
+    let button = PointerEventButton::Left;
+    ui.window()
+        .dispatch_event(WindowEvent::PointerMoved { position });
+    ui.window()
+        .dispatch_event(WindowEvent::PointerPressed { position, button });
+    ui.window().dispatch_event(WindowEvent::PointerMoved {
+        position: elsewhere,
+    });
+    settle_opacity(ui);
+    assert_eq!(ui.get_colors_float_opacity(), 1.);
+    ui.window().dispatch_event(WindowEvent::PointerReleased {
+        position: elsewhere,
+        button,
+    });
+
+    rect.x = ui.get_canvas_layout_x() + ui.get_canvas_layout_width();
+    ui.set_colors_float(rect);
+    ui.window().dispatch_event(WindowEvent::PointerMoved {
+        position: elsewhere,
+    });
+    settle_opacity(ui);
+    assert_eq!(ui.get_colors_float_opacity(), 1.);
+
+    ui.invoke_set_colors_placement(PanelPlacement::Right);
+    settle_opacity(ui);
+    assert!(ui.get_colors_docked());
+    assert_eq!(ui.get_colors_docked_opacity(), 1.);
+}

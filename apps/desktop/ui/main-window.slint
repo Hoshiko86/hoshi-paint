@@ -33,18 +33,25 @@ export struct FloatRect { x: length, y: length, width: length, height: length }
 
 component FloatingPanelSurface inherits Rectangle {
     in property <bool> opened;
+    in property <bool> over-canvas;
+    in-out property <bool> active;
+    changed hovered => { if !root.hovered { root.active = false; } }
+    out property <bool> hovered: background-input.has-hover;
+    pure callback faded(bool, bool, bool) -> bool;
+    opacity: root.faded(root.over-canvas, root.hovered, root.active) ? DesktopTheme.floating-panel-opacity : 1;
+    animate opacity { duration: 150ms; }
     visible: root.opened;
     private property <int> order;
     callback next-order() -> int;
     z: root.order;
     public function raise() { root.order = root.next-order(); }
-    changed opened => { if root.opened { root.raise(); } }
+    changed opened => { if root.opened { root.raise(); } else { root.active = false; } }
     // Empty panel space must consume clicks and scrolls above the canvas.
-    TouchArea {
+    background-input := TouchArea {
         width: parent.width; height: parent.height;
         scroll-event(_) => { accept }
+        @children
     }
-    @children
 }
 
 export component AppWindow inherits Window {
@@ -410,6 +417,15 @@ export component AppWindow inherits Window {
     in property <float> canvas-layout-y;
     in property <float> canvas-layout-width;
     in property <float> canvas-layout-height;
+    pure callback floating-overlaps(FloatRect, FloatRect) -> bool;
+    pure callback floating-faded(bool, bool, bool) -> bool;
+    private property <FloatRect> canvas-rect: {
+        x: root.canvas-layout-x * 1px, y: root.canvas-layout-y * 1px,
+        width: root.canvas-layout-width * 1px, height: root.canvas-layout-height * 1px,
+    };
+    out property <float> colors-float-opacity: colors-surface.opacity;
+    out property <float> colors-docked-opacity: docked-colors.opacity;
+
     in property <float> colors-layout-x;
     in property <float> colors-layout-y;
     in property <float> colors-layout-width;
@@ -795,6 +811,8 @@ export component AppWindow inherits Window {
                 clip: true;
                 tools-surface := FloatingPanelSurface {
                     opened: root.tools-float-visible;
+                    over-canvas: root.floating-overlaps(root.tools-float, root.canvas-rect);
+                    faded(overlap, hover, active) => { return root.floating-faded(overlap, hover, active); }
                     next-order => { return root.next-floating-order(); }
                     x: root.tools-float.x; y: root.tools-float.y;
                     width: root.tools-float.width; height: root.tools-float.height;
@@ -802,11 +820,11 @@ export component AppWindow inherits Window {
                         width: parent.width; height: parent.height;
                         dock-target: root.tools-dock-target;
                         window-chrome: true;
-                        begin-move => { tools-surface.raise(); root.begin-float-move(FloatingPanel.tools); }
+                        begin-move => { tools-surface.active = true; tools-surface.raise(); root.begin-float-move(FloatingPanel.tools); }
                         move-moved(x, y) => {
                             root.float-move-moved(FloatingPanel.tools, x + tools-surface.absolute-position.x, y + tools-surface.absolute-position.y);
                         }
-                        begin-resize(edge) => { tools-surface.raise(); root.begin-float-resize(FloatingPanel.tools, edge); }
+                        begin-resize(edge) => { tools-surface.active = true; tools-surface.raise(); root.begin-float-resize(FloatingPanel.tools, edge); }
                         resize-moved(x, y) => { root.float-resize-moved(FloatingPanel.tools, x, y); }
                         placement: root.tools-placement;
                         selected-tool: root.selected-tool; has-document: root.has-document;
@@ -818,17 +836,19 @@ export component AppWindow inherits Window {
                 }
                 colors-surface := FloatingPanelSurface {
                     opened: root.colors-float-visible;
+                    over-canvas: root.floating-overlaps(root.colors-float, root.canvas-rect);
+                    faded(overlap, hover, active) => { return root.floating-faded(overlap, hover, active); }
                     next-order => { return root.next-floating-order(); }
                     x: root.colors-float.x; y: root.colors-float.y;
                     width: root.colors-float.width; height: root.colors-float.height;
                     floating-colors := ColorPanel {
                         width: parent.width; height: parent.height;
                         window-chrome: true;
-                        begin-move => { colors-surface.raise(); root.begin-float-move(FloatingPanel.colors); }
+                        begin-move => { colors-surface.active = true; colors-surface.raise(); root.begin-float-move(FloatingPanel.colors); }
                         move-moved(x, y) => {
                             root.float-move-moved(FloatingPanel.colors, x + colors-surface.absolute-position.x, y + colors-surface.absolute-position.y);
                         }
-                        begin-resize(edge) => { colors-surface.raise(); root.begin-float-resize(FloatingPanel.colors, edge); }
+                        begin-resize(edge) => { colors-surface.active = true; colors-surface.raise(); root.begin-float-resize(FloatingPanel.colors, edge); }
                         resize-moved(x, y) => { root.float-resize-moved(FloatingPanel.colors, x, y); }
                         expanded: root.colors-expanded;
                         set-expanded(value) => { root.set-colors-expanded(value); }
@@ -879,17 +899,19 @@ export component AppWindow inherits Window {
                 }
                 history-surface := FloatingPanelSurface {
                     opened: root.history-float-visible;
+                    over-canvas: root.floating-overlaps(root.history-float, root.canvas-rect);
+                    faded(overlap, hover, active) => { return root.floating-faded(overlap, hover, active); }
                     next-order => { return root.next-floating-order(); }
                     x: root.history-float.x; y: root.history-float.y;
                     width: root.history-float.width; height: root.history-float.height;
                     floating-history := HistoryPanel {
                         width: parent.width; height: parent.height;
                         window-chrome: true;
-                        begin-move => { history-surface.raise(); root.begin-float-move(FloatingPanel.history); }
+                        begin-move => { history-surface.active = true; history-surface.raise(); root.begin-float-move(FloatingPanel.history); }
                         move-moved(x, y) => {
                             root.float-move-moved(FloatingPanel.history, x + history-surface.absolute-position.x, y + history-surface.absolute-position.y);
                         }
-                        begin-resize(edge) => { history-surface.raise(); root.begin-float-resize(FloatingPanel.history, edge); }
+                        begin-resize(edge) => { history-surface.active = true; history-surface.raise(); root.begin-float-resize(FloatingPanel.history, edge); }
                         resize-moved(x, y) => { root.float-resize-moved(FloatingPanel.history, x, y); }
                         placement: root.history-placement;
                         rows: root.history-rows;
@@ -908,17 +930,19 @@ export component AppWindow inherits Window {
                 }
                 layers-surface := FloatingPanelSurface {
                     opened: root.layers-float-visible;
+                    over-canvas: root.floating-overlaps(root.layers-float, root.canvas-rect);
+                    faded(overlap, hover, active) => { return root.floating-faded(overlap, hover, active); }
                     next-order => { return root.next-floating-order(); }
                     x: root.layers-float.x; y: root.layers-float.y;
                     width: root.layers-float.width; height: root.layers-float.height;
                     floating-layers := LayersPanel {
                         width: parent.width; height: parent.height;
                         window-chrome: true;
-                        begin-move => { layers-surface.raise(); root.begin-float-move(FloatingPanel.layers); }
+                        begin-move => { layers-surface.active = true; layers-surface.raise(); root.begin-float-move(FloatingPanel.layers); }
                         move-moved(x, y) => {
                             root.float-move-moved(FloatingPanel.layers, x + layers-surface.absolute-position.x, y + layers-surface.absolute-position.y);
                         }
-                        begin-resize(edge) => { layers-surface.raise(); root.begin-float-resize(FloatingPanel.layers, edge); }
+                        begin-resize(edge) => { layers-surface.active = true; layers-surface.raise(); root.begin-float-resize(FloatingPanel.layers, edge); }
                         resize-moved(x, y) => { root.float-resize-moved(FloatingPanel.layers, x, y); }
                         placement: root.layers-placement; rows: root.layers-rows; has-document: root.has-document;
                         can-add: root.layers-can-add; can-delete: root.layers-can-delete;
@@ -937,17 +961,19 @@ export component AppWindow inherits Window {
                 }
                 shapes-surface := FloatingPanelSurface {
                     opened: root.shapes-float-visible;
+                    over-canvas: root.floating-overlaps(root.shapes-float, root.canvas-rect);
+                    faded(overlap, hover, active) => { return root.floating-faded(overlap, hover, active); }
                     next-order => { return root.next-floating-order(); }
                     x: root.shapes-float.x; y: root.shapes-float.y;
                     width: root.shapes-float.width; height: root.shapes-float.height;
                     floating-shapes := ShapePropertiesPanel {
                         width: parent.width; height: parent.height;
                         window-chrome: true;
-                        begin-move => { shapes-surface.raise(); root.begin-float-move(FloatingPanel.shape-properties); }
+                        begin-move => { shapes-surface.active = true; shapes-surface.raise(); root.begin-float-move(FloatingPanel.shape-properties); }
                         move-moved(x, y) => {
                             root.float-move-moved(FloatingPanel.shape-properties, x + shapes-surface.absolute-position.x, y + shapes-surface.absolute-position.y);
                         }
-                        begin-resize(edge) => { shapes-surface.raise(); root.begin-float-resize(FloatingPanel.shape-properties, edge); }
+                        begin-resize(edge) => { shapes-surface.active = true; shapes-surface.raise(); root.begin-float-resize(FloatingPanel.shape-properties, edge); }
                         resize-moved(x, y) => { root.float-resize-moved(FloatingPanel.shape-properties, x, y); }
                         has-document: root.has-document; has-shape: root.has-shape;
                         shape-mode: root.shape-mode; stroke-width-pixels: root.stroke-width-pixels;

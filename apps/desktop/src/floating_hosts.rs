@@ -14,6 +14,17 @@ const PANELS: [FloatingPanel; 5] = [
 
 type Point = (f32, f32);
 
+/// Reports whether the rectangles intersect with positive area.
+pub(crate) fn overlaps(panel: FloatRect, canvas: FloatRect) -> bool {
+    panel.x.max(canvas.x) < (panel.x + panel.width).min(canvas.x + canvas.width)
+        && panel.y.max(canvas.y) < (panel.y + panel.height).min(canvas.y + canvas.height)
+}
+
+/// Reports whether a floating panel should be translucent.
+pub(crate) fn faded(overlaps: bool, hovered: bool, active: bool) -> bool {
+    overlaps && !hovered && !active
+}
+
 fn clamped(mut rect: FloatRect, area: Point) -> FloatRect {
     rect.x = rect.x.clamp(0.0, (area.0 - rect.width).max(0.0));
     // If the panel is taller than the workspace, pin its header to the top.
@@ -225,6 +236,8 @@ fn update(ui: &AppWindow, drag: &Cell<Option<Drag>>, panel: FloatingPanel, to: P
 
 /// Wires the shared move and resize state for the five floating hosts.
 pub(super) fn bind(ui: &AppWindow) {
+    ui.on_floating_overlaps(overlaps);
+    ui.on_floating_faded(faded);
     let drag = Rc::new(Cell::new(None));
     let (weak, state) = (ui.as_weak(), drag.clone());
     ui.on_begin_float_move(move |panel| {
@@ -262,6 +275,32 @@ mod tests {
             y,
             width,
             height,
+        }
+    }
+
+    #[test]
+    fn overlap_requires_positive_intersection() {
+        let canvas = rect(10., 10., 100., 100.);
+        assert!(overlaps(rect(0., 0., 20., 20.), canvas.clone()));
+        assert!(overlaps(rect(20., 20., 30., 30.), canvas.clone()));
+        assert!(!overlaps(rect(0., 10., 10., 10.), canvas.clone()));
+        assert!(!overlaps(rect(0., 0., 5., 5.), canvas.clone()));
+        assert!(!overlaps(rect(20., 20., 0., 10.), canvas));
+    }
+
+    #[test]
+    fn only_idle_unhovered_panels_over_canvas_fade() {
+        for (overlap, hover, active, expected) in [
+            (false, false, false, false),
+            (false, false, true, false),
+            (false, true, false, false),
+            (false, true, true, false),
+            (true, false, false, true),
+            (true, false, true, false),
+            (true, true, false, false),
+            (true, true, true, false),
+        ] {
+            assert_eq!(faded(overlap, hover, active), expected);
         }
     }
 
