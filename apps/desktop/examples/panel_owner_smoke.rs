@@ -70,29 +70,27 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 #[cfg(any(target_os = "windows", target_os = "macos"))]
 fn check_owned_fade(ui: AppWindow, history: Rc<HistoryWindow>) {
-    // Leave enough room to move the native panel off the canvas while it
-    // remains on-screen, including on a runner with a small display.
-    ui.invoke_set_colors_placement(PanelPlacement::Right);
-    ui.invoke_set_layers_placement(PanelPlacement::Right);
-    ui.invoke_layout_panels();
+    // Leave room on the pasteboard for the native panel to move off the image.
+    ui.invoke_zoom_at(0., 0., -5.);
+    ui.invoke_pan_by(24. - ui.get_offset_x(), 24. - ui.get_offset_y());
     ui.window().take_snapshot().unwrap();
-    // Park the cursor above the viewport and give the owner keyboard focus.
-    // Neither hover nor panel activity should keep the History window opaque.
+    // Park the cursor above the viewport.
     let origin = ui
         .window()
         .with_winit_window(|main| {
-            main.focus_window();
             main.set_cursor_position(dpi::PhysicalPosition::new(4, 4))
                 .unwrap();
             main.inner_position().unwrap()
         })
         .unwrap();
     let scale = ui.window().scale_factor();
-    let left = origin.x + (ui.get_canvas_left() * scale).round() as i32;
-    let top = origin.y + (ui.get_canvas_top() * scale).round() as i32;
-    let width = (ui.get_canvas_width() * scale).round() as i32;
-    let right = left + width;
-    assert!(width > 20 && ui.get_canvas_height() > 20.0);
+    let image = ui.get_image_rect();
+    let left = ui.get_canvas_left() - ui.get_canvas_layout_x() + image.x;
+    let top = ui.get_canvas_top() - ui.get_canvas_layout_y() + image.y;
+    let right = origin.x + ((left + image.width) * scale).ceil() as i32;
+    let left = origin.x + (left * scale).round() as i32;
+    let top = origin.y + (top * scale).round() as i32;
+    assert!(right - left > 20 && image.height * scale > 20.0);
     history
         .window()
         .set_position(PhysicalPosition::new(left + 12, top + 12));
@@ -114,10 +112,10 @@ fn check_owned_fade(ui: AppWindow, history: Rc<HistoryWindow>) {
         wait_for_alpha(ui, history, 1.0, 40, move |_, history| {
             assert!(
                 history.window().position().x >= right,
-                "the native window must actually be outside the canvas"
+                "the native window must actually be outside the image"
             );
             println!(
-                "native owned panel alpha matches the theme over the canvas and is opaque off it"
+                "native owned panel alpha matches the theme over the image and is opaque off it"
             );
             slint::quit_event_loop().unwrap();
         });

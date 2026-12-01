@@ -87,12 +87,11 @@ to the panel's minimum size). The dock button returns it to its last docked edge
   starts at the workspace's top-left corner; after that it keeps its own
   position and size, including after docking and floating again.
 
-**Fading:** a floating panel over the canvas turns 60 % opaque so the image
-shows through, like Paint.NET's. It becomes fully opaque again while the
-pointer is over it or while you move or resize it, and stays opaque when it
-doesn't overlap the canvas. The change animates over 150 ms. On Windows and
-macOS the panel window's own transparency does this, and a panel window that
-has keyboard focus also stays opaque (#321).
+**Fading:** a floating panel turns 60 % opaque when it overlaps any visible
+part of the image and the pointer is elsewhere. Hovering, moving or resizing
+the panel makes it fully opaque. Panels stay opaque over the gray workspace
+and when no document is open. Panning and zooming update the fade as the image
+moves. The change animates over 150 ms, even if the panel keeps keyboard focus.
 
 ![Linux: the floating Colors panel fades over the image; Layers and History are docked right](images/floating-faded.png)
 

@@ -400,10 +400,22 @@ export component AppWindow inherits Window {
     in property <float> canvas-layout-height;
     pure callback floating-overlaps(FloatRect, FloatRect) -> bool;
     pure callback floating-faded(bool, bool, bool) -> bool;
-    private property <FloatRect> canvas-rect: {
-        x: root.canvas-layout-x * 1px, y: root.canvas-layout-y * 1px,
-        width: root.canvas-layout-width * 1px, height: root.canvas-layout-height * 1px,
+    // The viewport preview texture spans the viewport, but its sampler uses
+    // the same document offset and zoom and leaves the pasteboard transparent.
+    out property <FloatRect> image-rect: {
+        let left = max(0, root.offset-x);
+        let top = max(0, root.offset-y);
+        let right = min(root.canvas-layout-width, root.offset-x + root.image-width * root.zoom);
+        let bottom = min(root.canvas-layout-height, root.offset-y + root.image-height * root.zoom);
+        return {
+            x: (root.canvas-layout-x + left) * 1px,
+            y: (root.canvas-layout-y + top) * 1px,
+            width: root.has-document ? max(0, right - left) * 1px : 0px,
+            height: root.has-document ? max(0, bottom - top) * 1px : 0px,
+        };
     };
+    callback image-rect-changed();
+    changed image-rect => { root.image-rect-changed(); }
     out property <float> colors-float-opacity: colors-surface.opacity;
     out property <float> colors-docked-opacity: docked-colors.opacity;
 
@@ -749,7 +761,7 @@ export component AppWindow inherits Window {
                 clip: true;
                 tools-surface := FloatingPanelSurface {
                     opened: root.tools-float-visible;
-                    over-canvas: root.floating-overlaps(root.tools-float, root.canvas-rect);
+                    over-canvas: root.floating-overlaps(root.tools-float, root.image-rect);
                     faded(overlap, hover, active) => { return root.floating-faded(overlap, hover, active); }
                     next-order => { return root.next-floating-order(); }
                     x: root.tools-float.x; y: root.tools-float.y;
@@ -775,7 +787,7 @@ export component AppWindow inherits Window {
                 }
                 colors-surface := FloatingPanelSurface {
                     opened: root.colors-float-visible;
-                    over-canvas: root.floating-overlaps(root.colors-float, root.canvas-rect);
+                    over-canvas: root.floating-overlaps(root.colors-float, root.image-rect);
                     faded(overlap, hover, active) => { return root.floating-faded(overlap, hover, active); }
                     next-order => { return root.next-floating-order(); }
                     x: root.colors-float.x; y: root.colors-float.y;
@@ -839,7 +851,7 @@ export component AppWindow inherits Window {
                 }
                 history-surface := FloatingPanelSurface {
                     opened: root.history-float-visible;
-                    over-canvas: root.floating-overlaps(root.history-float, root.canvas-rect);
+                    over-canvas: root.floating-overlaps(root.history-float, root.image-rect);
                     faded(overlap, hover, active) => { return root.floating-faded(overlap, hover, active); }
                     next-order => { return root.next-floating-order(); }
                     x: root.history-float.x; y: root.history-float.y;
@@ -871,7 +883,7 @@ export component AppWindow inherits Window {
                 }
                 layers-surface := FloatingPanelSurface {
                     opened: root.layers-float-visible;
-                    over-canvas: root.floating-overlaps(root.layers-float, root.canvas-rect);
+                    over-canvas: root.floating-overlaps(root.layers-float, root.image-rect);
                     faded(overlap, hover, active) => { return root.floating-faded(overlap, hover, active); }
                     next-order => { return root.next-floating-order(); }
                     x: root.layers-float.x; y: root.layers-float.y;
