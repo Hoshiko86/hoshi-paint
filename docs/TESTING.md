@@ -58,6 +58,15 @@ when skipped:
 - `portal_smoke`: the xdg-desktop-portal screen picker exists only on Linux.
 - `cursor_smoke`: reads the cursor image through X11.
 
+### Manual check for floating panel ownership
+
+On Windows and macOS, launch the desktop app and float each panel. Confirm
+that it stays above the main window when the main window has focus, minimizes
+and restores with the main window, and has no separate taskbar or Dock entry.
+With a second monitor connected, drag the floating panel onto it and confirm
+that it continues to behave as an owned window. The automated
+`panel_owner_smoke` checks the native ownership link.
+
 ## Test layers
 
 Put each test in the lowest layer that can observe the behavior.

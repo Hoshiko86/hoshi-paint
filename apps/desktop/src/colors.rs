@@ -326,6 +326,7 @@ pub(super) fn bind_picker(
             p.set_docked(placement != PanelPlacement::Floating);
             if placement == PanelPlacement::Floating {
                 let _ = p.show();
+                crate::panel_windows::attach(p.window(), ui.window());
             } else {
                 let _ = p.hide();
             }
@@ -428,11 +429,14 @@ pub(super) fn bind_picker(
             }
             refresh(&ui, &state.borrow());
             ui.set_colors_visible(true);
-            if !ui.get_colors_docked()
-                && let Err(error) = colors.show()
-            {
-                ui.set_colors_visible(false);
-                eprintln!("show color picker: {error}");
+            if !ui.get_colors_docked() {
+                match colors.show() {
+                    Ok(()) => crate::panel_windows::attach(colors.window(), ui.window()),
+                    Err(error) => {
+                        ui.set_colors_visible(false);
+                        eprintln!("show color picker: {error}");
+                    }
+                }
             }
         }
     });
