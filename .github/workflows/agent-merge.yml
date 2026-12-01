@@ -114,7 +114,12 @@ jobs:
 
             // CI must have succeeded on this exact commit.
             const { data: runs } = await github.rest.actions.listWorkflowRunsForRepo({ owner, repo, head_sha: sha, per_page: 100 });
-            const ci = runs.workflow_runs.filter(r => r.name === CI).sort((a, b) => b.run_number - a.run_number);
+            // A commit pushed by the fix workflow (GITHUB_TOKEN) gets a pull_request
+            // run that waits for approval ('action_required') and never runs; the
+            // fix workflow dispatches the real CI run instead. Ignore the stub.
+            const ci = runs.workflow_runs
+              .filter(r => r.name === CI && r.conclusion !== 'action_required')
+              .sort((a, b) => b.run_number - a.run_number);
             if (!ci.length || ci[0].status !== 'completed') return skip('CI not finished on the head commit');
             if (ci[0].conclusion !== 'success') return skip(`CI ${ci[0].conclusion}`);
 
