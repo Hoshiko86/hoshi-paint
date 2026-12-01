@@ -327,3 +327,91 @@ fn reversed_segments_have_identical_coverage() {
         }
     }
 }
+
+#[test]
+fn hardness_is_validated_and_tips_start_hard_and_round() {
+    assert_eq!(Hardness::new(101), Err(Error::InvalidStroke));
+    for percent in [0, 75, 100] {
+        assert_eq!(Hardness::new(percent).unwrap().get(), percent);
+    }
+    assert_eq!(Hardness::DEFAULT.get(), 75);
+    assert_eq!(Hardness::HARD.get(), 100);
+    for tip in [BrushTip::DEFAULT, BrushTip::new(7.0, false).unwrap()] {
+        assert_eq!(tip.hardness(), Hardness::HARD);
+        assert_eq!(tip.shape(), TipShape::Round);
+        let soft = tip.with_hardness(Hardness::DEFAULT);
+        assert_eq!(soft.hardness(), Hardness::DEFAULT);
+        assert_eq!(soft.shape(), tip.shape());
+        assert_eq!(soft.width(), tip.width());
+        assert_eq!(soft.antialias(), tip.antialias());
+    }
+}
+
+#[test]
+fn hard_antialiased_coverage_matches_the_original_formula() {
+    for radius in [0.5, 0.625, 1.0, 3.75, 12.0, 1000.0] {
+        for step in 0..=512 {
+            let distance = (radius + 1.0) * f64::from(step) / 512.0;
+            let expected = ((radius + 0.5 - distance).clamp(0.0, 1.0) * 255.0).round() as u8;
+            assert_eq!(
+                edge_coverage(distance, radius, true, Hardness::HARD),
+                expected
+            );
+        }
+    }
+}
+
+#[test]
+fn soft_coverage_falls_with_distance_and_increases_with_soft_tip_hardness() {
+    for radius in [0.5, 0.625, 1.0, 3.75, 12.0, 1000.0] {
+        let outer = radius + 0.5;
+        let mut lower_hardness = [0; 129];
+        for percent in [0, 50, 75, 99] {
+            let hardness = Hardness::new(percent).unwrap();
+            let mut previous = 255;
+            for (step, lower) in (0..=128).zip(&mut lower_hardness) {
+                let coverage =
+                    edge_coverage(outer * f64::from(step) / 128.0, radius, true, hardness);
+                assert!(coverage <= previous);
+                assert!(coverage >= *lower);
+                previous = coverage;
+                *lower = coverage;
+            }
+            assert_eq!(edge_coverage(0.0, radius, true, hardness), 255);
+            assert_eq!(edge_coverage(outer, radius, true, hardness), 0);
+            assert_eq!(edge_coverage(outer + 0.25, radius, true, hardness), 0);
+        }
+    }
+}
+
+#[test]
+fn coverage_without_antialiasing_is_binary_at_every_hardness() {
+    for percent in 0..=100 {
+        let hardness = Hardness::new(percent).unwrap();
+        for radius in [0.5, 3.75, 1000.0] {
+            assert_eq!(edge_coverage(radius - 0.25, radius, false, hardness), 255);
+            assert_eq!(edge_coverage(radius, radius, false, hardness), 255);
+            assert_eq!(edge_coverage(radius + 0.25, radius, false, hardness), 0);
+        }
+    }
+}
+
+#[test]
+fn stamping_a_soft_segment_reduces_edge_coverage_and_preserves_its_center() {
+    let from = Point::new(2.5, 5.5);
+    let to = Point::new(8.5, 5.5);
+    let tip = BrushTip::new(8.0, true).unwrap();
+    let mut hard = CoverageMask::new(12, 12);
+    hard.stamp_segment(from, to, tip).unwrap();
+    let mut soft = CoverageMask::new(12, 12);
+    soft.stamp_segment(from, to, tip.with_hardness(Hardness::new(50).unwrap()))
+        .unwrap();
+    for x in 2..=8 {
+        assert_eq!(hard.coverage(x, 5), 255);
+        assert_eq!(soft.coverage(x, 5), 255);
+        assert_eq!(hard.coverage(x, 2), 255);
+        assert_eq!(soft.coverage(x, 2), 165);
+        assert_eq!(hard.coverage(x, 1), 128);
+        assert_eq!(soft.coverage(x, 1), 27);
+    }
+}
