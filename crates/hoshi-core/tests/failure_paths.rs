@@ -1,5 +1,6 @@
 use hoshi_core::{
-    Color, Document, DocumentSnapshot, Error, MAX_LAYERS, Shape, ShapeKind, ShapeStyle,
+    Color, Document, DocumentSnapshot, Error, MAX_LAYERS, ProjectError, Shape, ShapeKind,
+    ShapeStyle,
 };
 
 #[derive(Debug, PartialEq)]
@@ -120,14 +121,30 @@ fn shape_and_history_validation_fail_without_side_effects() {
 }
 
 #[test]
-fn layer_limit_failure_preserves_document_and_history() {
+fn invalid_layer_at_forty_layers_preserves_document_and_history() {
     let mut document = Document::new(1, 1).unwrap();
-    for index in 1..MAX_LAYERS {
+    for index in 1..39 {
         document.add_layer(format!("Layer {index}")).unwrap();
     }
+    assert_eq!(document.add_layer("fortieth"), Ok(39));
     let before = DocumentState::capture(&document);
-    let result = document.add_layer("one too many");
-    assert_unchanged(&document, before, result, Error::LayerLimit);
+    let result = document.rename_layer(40, "invalid");
+    assert_unchanged(&document, before, result, Error::InvalidLayer);
+}
+
+#[test]
+fn project_reader_rejects_layer_counts_above_the_sanity_bound() {
+    let document = Document::new(1, 1).unwrap();
+    let mut bytes = document.encode_project().unwrap();
+    let layer_count = u32::try_from(MAX_LAYERS + 1).unwrap();
+    bytes[32..36].copy_from_slice(&layer_count.to_le_bytes());
+    let checksum_start = bytes.len() - 4;
+    let checksum = crc32fast::hash(&bytes[..checksum_start]);
+    bytes[checksum_start..].copy_from_slice(&checksum.to_le_bytes());
+    assert!(matches!(
+        Document::decode_project(&bytes),
+        Err(ProjectError::InvalidDocument)
+    ));
 }
 
 #[test]

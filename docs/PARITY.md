@@ -212,7 +212,7 @@ toolbar. Every action is one undo step. Rename is inline and in the status bar.
 | Layer Properties | F4 or double-click: name, visible, blend mode, opacity | 🟡 | #277: Properties button or row double-click; visibility and opacity as one step. Missing: blend mode, F4, name field |
 | Layer opacity | Slider in Properties | ✅ | #190, PR #277: synchronized 0–255 Slider/SpinBox; OK applies visibility + opacity as one undoable entry; no live preview |
 | Blend modes (14) | Normal, Multiply, Additive, Color Burn, Color Dodge, Reflect, Glow, Overlay, Difference, Negation, Lighten, Darken, Screen, Xor | ❌ | Source-over only; roadmap 0.7.0 |
-| Layer count | Limited by memory | 📋 | Cap of 32 today; #319 removes it (memory-limited, as Paint.NET) |
+| Layer count | Limited by memory | ✅ | Limited by memory, with a defensive reader bound |
 | FP32 layer rendering (5.2) | Avoids multi-layer rounding artifacts | ❌ | RGBA8 compositing |
 | Layer folders, new blend modes (6.0 plan) | Announced, not shipped | ❌ | Paint.NET hasn't shipped these either |
 
