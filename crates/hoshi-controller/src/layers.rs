@@ -24,15 +24,28 @@ impl Controller {
         Ok(())
     }
 
-    /// Adds and selects a transparent layer; invalid names and the layer limit fail before commit.
+    /// Adds and selects a transparent layer above the selected layer.
+    /// Invalid names and the layer limit fail before commit.
     pub fn add_layer(&mut self, name: &str) -> Result<usize, ControllerError> {
         validate_layer_name(name)?;
         if self.document.layers().len() >= MAX_LAYERS {
             return Err(Error::LayerLimit.into());
         }
         self.commit()?;
-        // TODO(#7): insert above the active layer once core supports insertion at an index.
         Ok(self.document.add_layer(name)?)
+    }
+
+    /// Duplicates the selected layer above the original and selects the copy.
+    /// Invalid names and the layer limit fail before commit.
+    pub fn duplicate_layer(&mut self, name: &str) -> Result<usize, ControllerError> {
+        validate_layer_name(name)?;
+        if self.document.layers().len() >= MAX_LAYERS {
+            return Err(Error::LayerLimit.into());
+        }
+        self.commit()?;
+        Ok(self
+            .document
+            .duplicate_layer(self.document.selected_layer(), name)?)
     }
 
     /// Deletes the selected layer after committing; the last layer cannot be deleted.

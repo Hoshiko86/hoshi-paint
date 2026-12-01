@@ -33,6 +33,7 @@ fn label_key(label: HistoryLabel) -> &'static str {
     match label {
         HistoryLabel::OldestAvailableState => "history_oldest",
         HistoryLabel::AddLayer => "history_add_layer",
+        HistoryLabel::DuplicateLayer => "history_duplicate_layer",
         HistoryLabel::DeleteLayer => "history_delete_layer",
         HistoryLabel::RenameLayer => "history_rename_layer",
         HistoryLabel::LayerProperties => "history_layer_properties",
