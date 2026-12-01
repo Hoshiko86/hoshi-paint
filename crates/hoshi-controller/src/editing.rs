@@ -127,7 +127,7 @@ impl Controller {
         !frame.contains(point) && padded.contains(point)
     }
     pub fn hover_cursor(&self, x: f64, y: f64) -> EditCursor {
-        if !matches!(self.tool, Tool::Rectangle | Tool::MoveShape) {
+        if self.tool != Tool::Rectangle {
             return EditCursor::Draw;
         }
         if matches!(
@@ -195,7 +195,7 @@ impl Controller {
         let p = self.document_point(x, y)?;
         let point = Point::new(p.0, p.1);
         self.last_pointer = Some((x, y));
-        if matches!(self.tool, Tool::Rectangle | Tool::MoveShape)
+        if self.tool == Tool::Rectangle
             && let Some(shape) = self.document.active_shape()
         {
             if let Some(hit) = self.hit_handle(x, y) {
@@ -221,7 +221,7 @@ impl Controller {
                 self.begin_rotation(shape, point);
                 return Ok(());
             }
-            if frame.contains(point) || self.tool == Tool::MoveShape {
+            if frame.contains(point) {
                 self.begin_shape(ShapeGesture::Move {
                     original: shape,
                     anchor: point,
@@ -247,7 +247,6 @@ impl Controller {
                     anchor: self.clip_point((point.x, point.y)),
                 });
             }
-            Tool::MoveShape => return Err(ControllerError::NoActiveShape),
             Tool::Pan => self.begin_pan(PointerInput { x, y }, false)?,
             Tool::Eyedropper => {
                 self.pick = Some(ColorPick::new(
