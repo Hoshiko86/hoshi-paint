@@ -87,11 +87,12 @@ to the panel's minimum size). The dock button returns it to its last docked edge
   starts at the workspace's top-left corner; after that it keeps its own
   position and size, including after docking and floating again.
 
-**Fading (Linux today):** a floating panel over the canvas turns 60 % opaque so
-the image shows through, like Paint.NET's. It becomes fully opaque again while
-the pointer is over it or while you move or resize it, and stays opaque when
-it doesn't overlap the canvas. The change animates over 150 ms. Windows and
-macOS get the same rule through the window's own transparency (#321).
+**Fading:** a floating panel over the canvas turns 60 % opaque so the image
+shows through, like Paint.NET's. It becomes fully opaque again while the
+pointer is over it or while you move or resize it, and stays opaque when it
+doesn't overlap the canvas. The change animates over 150 ms. On Windows and
+macOS the panel window's own transparency does this, and a panel window that
+has keyboard focus also stays opaque (#321).
 
 ![Linux: the floating Colors panel fades over the image; Layers and History are docked right](images/floating-faded.png)
 
@@ -111,7 +112,10 @@ Feather MIT notices.
   the controller. It doesn't duplicate document-editing logic.
 - `src/panel_windows.rs` owns the platform's floating mode (owned windows on
   Windows and macOS, in-window on Linux), native ownership, the frameless
-  move and resize, and the only `unsafe` window calls.
+  move and resize, native fading (layered-window alpha on Windows, `alphaValue`
+  on macOS) and the only `unsafe` window calls. It also owns each window's
+  single winit event filter, so other code must not call
+  `on_winit_window_event`.
 - `src/floating_hosts.rs` holds the in-window geometry (move, resize, clamping)
   and the fade rule (`overlaps`, `faded`), with no platform code.
 - `ui/tool-options-bar.slint` and `src/tool_options.rs` read and write the tool
