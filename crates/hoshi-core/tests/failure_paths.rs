@@ -137,7 +137,8 @@ fn project_reader_rejects_layer_counts_above_the_sanity_bound() {
     let document = Document::new(1, 1).unwrap();
     let mut bytes = document.encode_project().unwrap();
     let layer_count = u32::try_from(MAX_LAYERS + 1).unwrap();
-    bytes[32..36].copy_from_slice(&layer_count.to_le_bytes());
+    // The count follows the magic, version, dimensions, resolution, and selected index.
+    bytes[28..32].copy_from_slice(&layer_count.to_le_bytes());
     let checksum_start = bytes.len() - 4;
     let checksum = crc32fast::hash(&bytes[..checksum_start]);
     bytes[checksum_start..].copy_from_slice(&checksum.to_le_bytes());
