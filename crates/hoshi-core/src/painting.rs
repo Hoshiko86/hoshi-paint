@@ -81,6 +81,7 @@ impl Document {
             StrokeBlend::Erase => HistoryLabel::Eraser,
         };
         let Some(layer) = self.state.layers.get(stroke.layer) else {
+            self.stroke = Some(stroke);
             return Err(Error::InvalidLayer);
         };
         let mut pixels = (*layer.pixels).clone();
@@ -104,6 +105,16 @@ impl Document {
             }
         }
         if !changed {
+            return Ok(false);
+        }
+        let pixels = match self.clip_to_selection(&layer.pixels, pixels) {
+            Ok(pixels) => pixels,
+            Err(error) => {
+                self.stroke = Some(stroke);
+                return Err(error);
+            }
+        };
+        if *layer.pixels == pixels {
             return Ok(false);
         }
         let before = self.state.clone();
