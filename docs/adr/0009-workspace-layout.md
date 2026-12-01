@@ -81,7 +81,8 @@ Aliased }`.
      first.
    - After that, the panel, its `PanelId` and its window are removed.
 
-4. **Panel rail.** Four toggle `IconButton`s (#244) in Paint.NET's order:
+4. *(Docking and the defaults below are superseded by ADR 0012, 2026-12-01: panels always float and snap; corners are flush.)*
+   **Panel rail.** Four toggle `IconButton`s (#244) in Paint.NET's order:
    **Tools, History, Layers, Colors** (amended 2026-11-30, #285). Each shows
    its panel's open state and opens or closes it, wherever it is placed.
    - The panel set is `PanelId { Tools, Colors, Layers, History }`.
