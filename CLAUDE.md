@@ -36,49 +36,66 @@ apps/desktop (Slint 1.18.1 desktop app, production — ADR 0006)
 4. Tasks for Codex: **1–2 files each**, one concern, behavior-preserving unless
    stated, with explicit "do not touch" lists and a stop condition.
 
-## Known debt (refreshed 2026-12-01)
+## Known debt (refreshed 2026-12-01, evening)
 
 Fixed since the 2026-11 audit: typed adapter errors, `ProjectError::Io` keeps
 its source, `HandleKind` (#153), `FileAction` (#148), rail `ToolId` keys
-(#147), canvas renders straight into Slint's buffer (#137).
+(#147), canvas renders straight into Slint's buffer (#137), panel placement as
+`PanelPlacement` (#163), `Tool::MoveShape` removed (#181), single-pass brush
+coverage (#59).
 
 1. **`Rc<RefCell<Workspace>>` + `Deref<Target = Controller>`**
    (`apps/desktop/src/workspace.rs`): with no tab open, mutations hit a hidden
    `empty` controller (which carries drawing settings, so a plain no-op would
    regress). RefCell re-entrancy risk. Plan: #146, then drop `Deref` caller by
    caller.
-2. **Big hubs:** core `lib.rs` ~710 lines, controller `lib.rs` ~650, desktop
-   `lib.rs` ~450.
-3. **Panel placement as ints** in `panel_layout.rs` (#163, in progress).
-4. **Unreachable `Tool::MoveShape`** (#181, in progress; owner approved removal).
+2. **Big hubs:** core `lib.rs` ~1,000 lines (inline test modules included),
+   controller `lib.rs` ~650, desktop `lib.rs` ~440.
+3. **One winit event filter per window:** `panel_windows.rs` owns it for the
+   main and panel windows (#333). Anything else needing winit events must go
+   through it, or it silently replaces the fade hooks.
 
 ## Task queue
 
 Status lives in GitHub issues (`codex-task` label); this list is the plan.
 
-- **Panels and layout (ADR 0008, ADR 0009 as amended 2026-11-30; Paint.NET 5.2
-  parity, #287):**
+- **Panels and layout (ADR 0008, ADR 0009; Paint.NET 5.2 parity, #287):**
   - Done: tool options bar (#249), panel rail (#271, order #291), Tools panel
     (#283), Colors wheel and More/Less (#250, #265, #267), Layers panel (#275),
-    Layer Properties (#277), Layers thumbnails and bottom toolbar (#290),
-    owned floating windows on Windows/macOS (ADR 0008 slice 1, #294).
-  - Next: ADR 0008 slice 2 frameless chrome (#295) → slice 3 Linux in-window
-    panels → slice 4 translucency → Paint.NET corner defaults + remembered
-    layout + Reset layout (ADR 0009 §4, §7). ADR 0009 slice 3 (bounds into the
-    bar, retire Shape Properties) after #295.
-- **Layers follow-ups (#7):** duplicate layer (needs a controller command),
-  insert a new layer above the active one (`TODO(#7)` in `add_layer`), drag
-  reordering, Paint.NET shortcuts, blend modes (ADR 0004).
-- **Brush engine epic:** hardness, spacing, brush types (ADR 0009 feature
-  epics); needs a design note first. Also #59 (stamping computes coverage twice).
+    Layer Properties (#277), thumbnails and bottom toolbar (#290), owned
+    windows on Windows/macOS (#294), frameless chrome (#307), Linux in-window
+    panels (#315), in-window fading (#322), bounds in the bar and Shape
+    Properties retired (#306, #330).
+  - In progress: owned-window fading on Windows/macOS (#321, PR #333).
+  - Next: Paint.NET corner defaults + remembered layout + Reset layout
+    (ADR 0009 §4, §7), then Ctrl+Shift+F5–F8 panel reset (ADR 0011 slice 2).
+- **Keyboard (ADR 0011, #11):** done: table (#339), main-window routing (#347).
+  Next: panel windows + retire `FileShortcuts` (#350) → hints in tooltips and
+  menus (slice 1d) → F5–F8 → tool letters → layer keys → view/image keys →
+  selection keys → menu access keys (spike first).
+- **Layers (#7):** done: Duplicate and Add above the current layer (#324,
+  #334), no layer cap beyond memory (#342). Next: drag reordering, layer keys
+  (ADR 0011 slice 4), blend modes.
+- **Blend modes (ADR 0004):** the owner's Paint.NET 5.2 references are in
+  `crates/hoshi-core/tests/fixtures/blend/paintnet/`; FP32 straight colour,
+  round half-up (#348). Slice 1 (`BlendMode` + formulas, exact against the
+  references) #349 → composite span → sampler → tile cache → layer property →
+  `.hoshi` V3 → Layer Properties dropdown.
+- **Brush engine (ADR 0010):** done: hardness (#316), spacing and single-pass
+  coverage (#323), fill styles (#335). Next: controller settings + smoothing
+  (#328) → tool options bar controls (slice 5). Later: brush types and a brush
+  palette (Hoshi extra).
 - **SEL epic #52 (ADR 0001):** done: polygon ops, `MaskStore`, `Selection`
-  combine/mask, `Affine`, scanline masks (#54, #55, #168, #170, #200, #201,
-  #217). Next: selection state + history in `Document` → clip drawing →
-  ActiveEdit → floating selection → Move Pixels, crop, clipboard.
-- **TOOL epic #51 (ADR 0003):** remaining: #146 retire `empty`/`Deref`, tool
-  settings, then new tools (Line/Curve, Rounded Rectangle, Text, Gradient #24).
+  combine/mask, `Affine`, scanline masks, selection in committed state and
+  history (#325), public selection commands (#336). Next: clip drawing to the
+  selection (slice 5) → ActiveEdit → floating selection → Move Pixels, crop,
+  clipboard → selection tools and marching ants.
+- **TOOL epic #51 (ADR 0003):** remaining: #146 retire `empty`/`Deref`, then
+  new tools (Line/Curve, Rounded Rectangle, Text, Gradient #24).
 - **Canvas performance:** dirty-tile redraw (needs core change tracking) → GPU
-  Slint renderer ADR (femtovg/skia) → wgpu evaluation.
+  Slint renderer ADR (femtovg/skia) → wgpu evaluation. #12 needs the owner's
+  reference hardware.
+- **Backlog:** web version via Slint WebAssembly (#326), after desktop parity.
 - Decisions (owner): **Paint.NET 5.2 parity** is the goal (`docs/PARITY.md`,
   ADRs in `docs/adr/`); iPad/iOS after desktop parity. Color Picker tool samples
   the canvas like Paint.NET: left click → Primary, right → Secondary; default
@@ -91,8 +108,12 @@ Status lives in GitHub issues (`codex-task` label); this list is the plan.
   bundled curated open-font pack (OFL/Apache/UFL). **Slint is the production
   desktop toolkit, GPL-3.0 (ADR 0006)**; iPad toolkit open until the Apple-host
   checklist runs. Swatches live only in the Colors panel (2026-11-28). Floating
-  Tools is two columns like Paint.NET (2026-11-30). Open: blend reference
-  renders (owner).
+  Tools is two columns like Paint.NET (2026-11-30). No layer cap beyond memory
+  (2026-12-01). Image-wide geometry commands clear the selection (ADR 0001 §4).
+  Brush defaults: 75 % hardness, 15 % spacing (ADR 0010). Every shortcut hint
+  ships in ADR 0011 slice 1; menu access keys wanted (slice 7). Paint.NET
+  records every live shape adjustment in History; Hoshi keeps one entry per
+  commit.
 - File later slices only when their prerequisites merge (keeps file refs true).
   If one must be filed early, add the `blocked` label plus a "⛔ Blocked until
   #N merges" banner, and don't assign it to Codex. On every PR refresh: when
