@@ -300,6 +300,18 @@ fn failed_multi_tile_reservation_preserves_existing_pixels_and_releases_pending_
     assert_eq!(mask.coverage(0, 0), 255);
     assert_eq!(mask.coverage(1, 0), 0);
     assert_eq!(mask.coverage(TILE_SIZE, 0), 0);
+    let spaced = tip.with_spacing(Spacing::new(1000).unwrap());
+    assert_eq!(
+        mask.extend(
+            point,
+            Point::new(f64::from(TILE_SIZE * 5) - 0.5, 0.5),
+            spaced,
+            0.
+        ),
+        Err(Error::MemoryLimit)
+    );
+    assert_eq!(crate::memory_usage(), used);
+    assert_eq!(mask.coverage(10, 0), 0);
     drop(mask);
     assert_eq!(crate::memory_usage(), 0);
 }
@@ -413,5 +425,79 @@ fn stamping_a_soft_segment_reduces_edge_coverage_and_preserves_its_center() {
         assert_eq!(soft.coverage(x, 2), 165);
         assert_eq!(hard.coverage(x, 1), 128);
         assert_eq!(soft.coverage(x, 1), 27);
+    }
+}
+
+#[test]
+fn spacing_bounds_and_default_capsule_coverage() {
+    for invalid in [0, 1001] {
+        assert_eq!(Spacing::new(invalid), Err(Error::InvalidStroke));
+    }
+    for valid in [1, 15, 1000] {
+        assert_eq!(Spacing::new(valid).unwrap().get(), valid);
+    }
+    assert_eq!(Spacing::DEFAULT.get(), 15);
+    let points = [
+        Point::new(4.0, 3.0),
+        Point::new(21.5, 16.5),
+        Point::new(9.5, 23.5),
+    ];
+    for width in [1., 10.] {
+        let tip = BrushTip::new(width, true).unwrap();
+        let mut mask = CoverageMask::new(32, 32);
+        let mut carry = 0.;
+        for segment in points.windows(2) {
+            carry = mask.extend(segment[0], segment[1], tip, carry).unwrap();
+        }
+        for y in 0..32 {
+            for x in 0..32 {
+                let point = Point::new(f64::from(x) + 0.5, f64::from(y) + 0.5);
+                let expected = points
+                    .windows(2)
+                    .map(|segment| {
+                        let [from, to] = [segment[0], segment[1]];
+                        let dx = to.x - from.x;
+                        let dy = to.y - from.y;
+                        let t = (((point.x - from.x) * dx + (point.y - from.y) * dy)
+                            / (dx * dx + dy * dy))
+                            .clamp(0., 1.);
+                        let distance = point.distance(Point::new(from.x + t * dx, from.y + t * dy));
+                        ((width / 2. + 0.5 - distance).clamp(0., 1.) * 255.).round() as u8
+                    })
+                    .max()
+                    .unwrap();
+                assert_eq!(mask.coverage(x, y), expected);
+            }
+        }
+    }
+}
+
+#[test]
+fn spaced_dabs_are_even_across_uneven_pointer_events() {
+    let tip = BrushTip::new(10., true)
+        .unwrap()
+        .with_spacing(Spacing::new(300).unwrap());
+    let render = |ends: &[f64]| {
+        let mut mask = CoverageMask::new(110, 12);
+        let mut from = Point::new(0.5, 5.5);
+        mask.stamp_segment(from, from, tip).unwrap();
+        let mut carry = 0.;
+        for &x in ends {
+            let to = Point::new(x, from.y);
+            carry = mask.extend(from, to, tip, carry).unwrap();
+            from = to;
+        }
+        mask
+    };
+    let one = render(&[100.5]);
+    let split = render(&[3.5, 19.5, 22.5, 30.5, 69.5, 82.5, 100.5]);
+    for y in 0..12 {
+        for x in 0..110 {
+            assert_eq!(one.coverage(x, y), split.coverage(x, y));
+        }
+    }
+    for center in [0, 30, 60, 90] {
+        assert_eq!(one.coverage(center, 5), 255);
+        assert_eq!(one.coverage(center + 15, 5), 0);
     }
 }

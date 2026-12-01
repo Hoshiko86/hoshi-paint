@@ -1,6 +1,6 @@
 //! Validated brush styles and sparse, maximum-combined stroke coverage.
 
-use crate::{Color, Error, TILE_SIZE, geometry::Point, mask::MaskStore};
+use crate::{Color, Error, MemoryReservation, TILE_SIZE, geometry::Point, mask::MaskStore};
 
 /// A validated brush hardness percentage in the inclusive range 0–100.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -26,6 +26,28 @@ impl Hardness {
     }
 }
 
+/// A validated brush spacing percentage in the inclusive range 1–1000.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Spacing(u16);
+
+impl Spacing {
+    /// The default spacing as a percentage of the tip diameter.
+    pub const DEFAULT: Self = Self(15);
+
+    /// Rejects percentages outside the supported range.
+    pub const fn new(percent: u16) -> Result<Self, Error> {
+        if percent == 0 || percent > 1000 {
+            return Err(Error::InvalidStroke);
+        }
+        Ok(Self(percent))
+    }
+
+    /// Returns the validated percentage.
+    pub const fn get(self) -> u16 {
+        self.0
+    }
+}
+
 /// The footprint shape of a brush tip.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TipShape {
@@ -40,6 +62,7 @@ pub struct BrushTip {
     antialias: bool,
     shape: TipShape,
     hardness: Hardness,
+    spacing: Spacing,
 }
 
 impl BrushTip {
@@ -53,6 +76,7 @@ impl BrushTip {
         antialias: true,
         shape: TipShape::Round,
         hardness: Hardness::HARD,
+        spacing: Spacing::DEFAULT,
     };
 
     /// Creates a hard circular tip, rejecting nonfinite or out-of-range widths.
@@ -80,6 +104,11 @@ impl BrushTip {
     /// Returns this tip with the supplied hardness.
     pub const fn with_hardness(self, hardness: Hardness) -> Self {
         Self { hardness, ..self }
+    }
+
+    /// Returns this tip with the supplied spacing.
+    pub const fn with_spacing(self, spacing: Spacing) -> Self {
+        Self { spacing, ..self }
     }
 
     /// Returns the tip's hardness, which applies when antialiasing is enabled.
@@ -149,6 +178,8 @@ pub(crate) struct CoverageMask {
     tiles: MaskStore,
 }
 
+type RecordPixel<'a> = dyn FnMut(u32, u32, u8) -> Result<(), Error> + 'a;
+
 impl CoverageMask {
     /// Starts empty without allocating any pixel buffers, including for zero sizes.
     pub(crate) fn new(width: u32, height: u32) -> Self {
@@ -168,14 +199,86 @@ impl CoverageMask {
         tip: BrushTip,
     ) -> Result<(), Error> {
         let segment = Segment::new(from, to, tip)?;
+        self.stamp(|width, height, record| segment.visit(width, height, record))
+    }
+
+    /// Stamps one pointer segment, returning the distance to the next dab.
+    pub(crate) fn extend(
+        &mut self,
+        from: Point,
+        to: Point,
+        tip: BrushTip,
+        carry: f64,
+    ) -> Result<f64, Error> {
+        let step = (f64::from(tip.spacing.get()) * tip.width / 100.).max(0.5);
+        if step <= tip.width / 2. {
+            self.stamp_segment(from, to, tip)?;
+            return Ok(0.);
+        }
+
+        let dx = to.x - from.x;
+        let dy = to.y - from.y;
+        let length = dx.hypot(dy);
+        if !length.is_finite() {
+            return Err(Error::InvalidStroke);
+        }
+        let carry = if carry == 0. { step } else { carry };
+        if length < carry {
+            return Ok(carry - length);
+        }
+
+        let unit = Point::new(dx / length, dy / length);
+        self.stamp(|width, height, record| {
+            let reach = tip.width / 2. + 0.5;
+            let Some((start, end)) = dab_interval(from, unit, length, width, height, reach) else {
+                return Ok(());
+            };
+            let start = start.max(carry);
+            let phase = (start - carry).rem_euclid(step);
+            let mut offset = if phase == 0. { 0. } else { step - phase };
+            let origin = Point::new(unit.x.mul_add(start, from.x), unit.y.mul_add(start, from.y));
+            while offset <= end - start {
+                let center = Point::new(
+                    unit.x.mul_add(offset, origin.x),
+                    unit.y.mul_add(offset, origin.y),
+                );
+                Segment::new(center, center, tip)?.visit(width, height, &mut *record)?;
+                offset += step;
+            }
+            Ok(())
+        })?;
+        Ok(step - (length - carry).rem_euclid(step))
+    }
+
+    fn stamp(
+        &mut self,
+        visit: impl FnOnce(u32, u32, &mut RecordPixel<'_>) -> Result<(), Error>,
+    ) -> Result<(), Error> {
+        let mut pixels = Vec::new();
+        let mut scratch = Vec::new();
         let mut pending = self.tiles.reserve_tiles();
-        segment.visit(self.width, self.height, |x, y, _| {
-            pending.reserve_pixel(x, y)
+        visit(self.width, self.height, &mut |x, y, value| {
+            pending.reserve_pixel(x, y)?;
+            if pixels.len() == pixels.capacity() {
+                let additional = pixels.capacity().max(16);
+                let bytes = additional
+                    .checked_mul(std::mem::size_of::<(u32, u32, u8)>())
+                    .ok_or(Error::MemoryLimit)?;
+                let reservation = MemoryReservation::new(bytes as u64)?;
+                pixels
+                    .try_reserve_exact(additional)
+                    .map_err(|_| Error::MemoryLimit)?;
+                scratch.try_reserve(1).map_err(|_| Error::MemoryLimit)?;
+                scratch.push(reservation);
+            }
+            pixels.push((x, y, value));
+            Ok(())
         })?;
         pending.commit()?;
-        segment.visit(self.width, self.height, |x, y, coverage| {
-            self.tiles.set_max(x, y, coverage)
-        })
+        for (x, y, value) in pixels {
+            self.tiles.set_max(x, y, value)?;
+        }
+        Ok(())
     }
 
     /// Returns zero outside the document and in untouched tiles.
@@ -202,6 +305,34 @@ impl CoverageMask {
     pub(crate) fn is_empty(&self) -> bool {
         self.tiles.is_empty()
     }
+}
+
+// Restrict the dab walk to centers whose coverage can reach the canvas.
+fn dab_interval(
+    from: Point,
+    unit: Point,
+    length: f64,
+    width: u32,
+    height: u32,
+    reach: f64,
+) -> Option<(f64, f64)> {
+    let mut start: f64 = 0.;
+    let mut end = length;
+    for (origin, direction, size) in [(from.x, unit.x, width), (from.y, unit.y, height)] {
+        let low = -reach;
+        let high = f64::from(size) + reach;
+        if direction == 0. {
+            if origin < low || origin > high {
+                return None;
+            }
+        } else {
+            let a = (low - origin) / direction;
+            let b = (high - origin) / direction;
+            start = start.max(a.min(b));
+            end = end.min(a.max(b));
+        }
+    }
+    (start <= end).then_some((start, end))
 }
 
 fn edge_coverage(distance: f64, radius: f64, antialias: bool, hardness: Hardness) -> u8 {
