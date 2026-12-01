@@ -26,8 +26,13 @@ their core slices one at a time.
 
 - **Numbering:** four digits, never reused. File name `NNNN-short-slug.md`.
 - **Status:** `Proposed` → `Accepted` (owner approves) → optionally
-  `Superseded by NNNN` or `Deprecated`. Accepted ADRs are edited only to fix
-  typos or add a "Superseded" link; a changed decision is a new ADR.
+  `Superseded by NNNN` or `Deprecated`.
+- **Amendments (owner, 2026-12-01):** an accepted ADR may be edited in place
+  when the owner approves the change and it is **dated**. Add
+  "amended (owner, YYYY-MM-DD): what" to the Status line, and mark each
+  changed part "(amended YYYY-MM-DD)" with a one-line reason (example: ADR 0008
+  §2). A decision that replaces most of an ADR is still a new ADR that
+  supersedes it. Typo fixes need no date.
 - **Scope:** one decision family per ADR, ≤ ~150 lines. Type sketches are
   illustrative; names may change in implementation, contracts may not.
 - **Evidence:** claims about Paint.NET behaviour or third-party crates cite a
