@@ -1,6 +1,6 @@
 //! The desktop shortcut table for ADR 0011. Canvas-only keys stay in the canvas scope.
 
-#![expect(dead_code, reason = "wired by ADR 0011 slice 1b")]
+#![cfg_attr(not(test), expect(dead_code, reason = "wired by ADR 0011 slice 1b"))]
 
 use crate::FileAction;
 
