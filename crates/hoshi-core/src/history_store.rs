@@ -1,9 +1,9 @@
 //! Session-only, transactional undo pack. Tiles are compressed once and shared
 //! by manifests; only weak references to their optional RAM copies are retained.
-use crate::pixels::Tile;
 use crate::{
     Color, Document, Error, Layer, MAX_LAYERS, MemoryReservation, PixelStore, State, TILE_SIZE,
 };
+use crate::{pixels::Tile, selection::Selection};
 use std::{
     collections::{HashMap, HashSet},
     fs::File,
@@ -12,7 +12,7 @@ use std::{
     sync::{Arc, Weak},
 };
 const PACK_MAGIC: &[u8; 16] = b"HOSHIUNDO-PACK01";
-const STATE_MAGIC: &[u8; 8] = b"HSTATE01";
+const STATE_MAGIC: &[u8; 8] = b"HSTATE02";
 const TILE_MAGIC: &[u8; 8] = b"HTILE001";
 const HEADER: usize = 20;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -101,6 +101,9 @@ impl<'a> Cursor<'a> {
     fn color(&mut self) -> Result<Color, Error> {
         let c = self.take(4)?;
         Ok(Color::rgba(c[0], c[1], c[2], c[3]))
+    }
+    fn remaining(&self) -> usize {
+        self.bytes.len() - self.position
     }
     fn end(&self) -> Result<(), Error> {
         if self.position == self.bytes.len() {
@@ -417,13 +420,22 @@ impl HistoryStore {
     }
 }
 fn manifest(state: &State) -> Result<Bytes, Error> {
-    let mut size = 28usize;
+    let mut size = 29usize;
     for layer in &state.layers {
         size = size
             .checked_add(14)
             .and_then(|n| n.checked_add(layer.name.len()))
             .and_then(|n| n.checked_add(layer.pixels.tile_positions().count().checked_mul(16)?))
             .ok_or(Error::MemoryLimit)?;
+    }
+    if let Some(selection) = &state.selection {
+        size = size.checked_add(4).ok_or(Error::MemoryLimit)?;
+        for contour in selection.contours() {
+            size = size
+                .checked_add(4)
+                .and_then(|size| size.checked_add(contour.len().checked_mul(16)?))
+                .ok_or(Error::MemoryLimit)?;
+        }
     }
     let mut raw = Bytes::capacity(size)?;
     raw.data.extend_from_slice(STATE_MAGIC);
@@ -449,6 +461,17 @@ fn manifest(state: &State) -> Result<Bytes, Error> {
             raw.number(x);
             raw.number(y);
             raw.id(tile.id());
+        }
+    }
+    raw.data.push(u8::from(state.selection.is_some()));
+    if let Some(selection) = &state.selection {
+        raw.number(u32::try_from(selection.contours().count()).map_err(|_| Error::MemoryLimit)?);
+        for contour in selection.contours() {
+            raw.number(u32::try_from(contour.len()).map_err(|_| Error::MemoryLimit)?);
+            for &(x, y) in contour {
+                raw.id(x.to_bits());
+                raw.id(y.to_bits());
+            }
         }
     }
     Ok(raw)
@@ -499,6 +522,75 @@ fn layer_header(
     }
     Ok((name, visible, opacity, background, count))
 }
+fn selection_count(c: &mut Cursor<'_>) -> Result<usize, Error> {
+    match c.take(1)? {
+        [0] => Ok(0),
+        [1] => {
+            let count = c.number()? as usize;
+            if count == 0 || count > c.remaining() / (4 + 3 * 16) {
+                return Err(Error::HistoryCorrupt);
+            }
+            Ok(count)
+        }
+        _ => Err(Error::HistoryCorrupt),
+    }
+}
+
+fn scan_contour(
+    c: &mut Cursor<'_>,
+    mut visit: impl FnMut(usize, (f64, f64)) -> Result<(), Error>,
+) -> Result<(), Error> {
+    let points = c.number()? as usize;
+    if points < 3 || points > c.remaining() / 16 {
+        return Err(Error::HistoryCorrupt);
+    }
+    for _ in 0..points {
+        let x = f64::from_bits(c.id()?);
+        let y = f64::from_bits(c.id()?);
+        if !x.is_finite() || !y.is_finite() {
+            return Err(Error::HistoryCorrupt);
+        }
+        visit(points, (x, y))?;
+    }
+    Ok(())
+}
+
+fn read_selection(c: &mut Cursor<'_>, canvas: (u32, u32)) -> Result<Option<Arc<Selection>>, Error> {
+    let count = selection_count(c)?;
+    if count == 0 {
+        return Ok(None);
+    }
+    // Validate every byte before reserving or reconstructing the geometry.
+    let mut scan = Cursor {
+        bytes: c.bytes,
+        position: c.position,
+    };
+    for _ in 0..count {
+        scan_contour(&mut scan, |_, _| Ok(()))?;
+    }
+    scan.end()?;
+    let mut contours = Vec::new();
+    contours
+        .try_reserve_exact(count)
+        .map_err(|_| Error::MemoryLimit)?;
+    for _ in 0..count {
+        let mut contour = Vec::new();
+        scan_contour(c, |points, point| {
+            if contour.is_empty() {
+                contour
+                    .try_reserve_exact(points)
+                    .map_err(|_| Error::MemoryLimit)?;
+            }
+            contour.push(point);
+            Ok(())
+        })?;
+        contours.push(contour);
+    }
+    Ok(Some(Arc::new(Selection::from_history_contours(
+        contours, canvas,
+    )?)))
+}
+
 fn parse_manifest(
     raw: &[u8],
     mut tile: impl FnMut(u64) -> Result<Arc<Tile>, Error>,
@@ -522,6 +614,7 @@ fn parse_manifest(
             pixels: Arc::new(pixels),
         });
     }
+    let selection = read_selection(&mut c, (width, height))?;
     c.end()?;
     Ok(State {
         width,
@@ -529,6 +622,7 @@ fn parse_manifest(
         resolution,
         layers,
         selected,
+        selection,
     })
 }
 fn manifest_ids(raw: &[u8]) -> Result<Vec<u64>, Error> {
@@ -549,6 +643,9 @@ fn manifest_ids(raw: &[u8]) -> Result<Vec<u64>, Error> {
             ids.try_reserve(1).map_err(|_| Error::MemoryLimit)?;
             ids.push(id);
         }
+    }
+    for _ in 0..selection_count(&mut c)? {
+        scan_contour(&mut c, |_, _| Ok(()))?;
     }
     c.end()?;
     Ok(ids)
@@ -873,6 +970,44 @@ mod tests {
         assert_eq!(store.restore(record).err(), Some(Error::HistoryCorrupt));
         assert_eq!(store.bytes(), bytes);
     }
+    #[test]
+    fn corrupted_selection_records_leave_the_pack_and_references_unchanged() {
+        let mut store = HistoryStore::new(None).unwrap();
+        let state = fixture();
+        let first = store.archive_many(&[&state]).unwrap()[0];
+        let raw = manifest(&state).unwrap();
+        let prefix = &raw.data[..raw.data.len() - 1];
+        let selection_record = |contours: u32, points: u32, coordinate: f64| {
+            let mut bytes = vec![1];
+            bytes.extend_from_slice(&contours.to_le_bytes());
+            bytes.extend_from_slice(&points.to_le_bytes());
+            for value in [coordinate, 1., 4., 1., 1., 4.] {
+                bytes.extend_from_slice(&value.to_le_bytes());
+            }
+            bytes
+        };
+        let mut truncated = selection_record(1, 3, 1.);
+        truncated.pop();
+        for selection in [
+            vec![2],
+            selection_record(u32::MAX, 3, 1.),
+            selection_record(1, u32::MAX, 1.),
+            selection_record(1, 2, 1.),
+            selection_record(1, 3, f64::NAN),
+            selection_record(1, 3, f64::INFINITY),
+            truncated,
+        ] {
+            let record = store.append(&[prefix, &selection].concat()).unwrap();
+            let bytes = store.bytes();
+            assert_eq!(store.restore(record).err(), Some(Error::HistoryCorrupt));
+            let mut records = [first, record];
+            assert_eq!(store.compact(&mut records), Err(Error::HistoryCorrupt));
+            assert_eq!(records, [first, record]);
+            assert_eq!(store.bytes(), bytes);
+            assert_eq!(store.restore(first).unwrap(), state);
+        }
+    }
+
     #[test]
     fn compaction_reclaims_discarded_branches_and_commits_offsets_atomically() {
         let dir = tempfile::tempdir().unwrap();

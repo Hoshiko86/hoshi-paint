@@ -102,6 +102,17 @@ impl PolygonSet {
         Ok(Self::overlay(&[points], &[], OverlayRule::Subject))
     }
 
+    /// Restores canonical contours from history without changing point order or rounding.
+    pub(crate) fn from_canonical_contours(contours: Vec<Vec<(f64, f64)>>) -> Result<Self, Error> {
+        for contour in &contours {
+            if contour.len() < 3 {
+                return Err(Error::HistoryCorrupt);
+            }
+            validate_points(contour).map_err(|_| Error::HistoryCorrupt)?;
+        }
+        Ok(Self { contours })
+    }
+
     /// Combines filled geometry without cloning either input's point arrays.
     pub(crate) fn boolean(&self, other: &Self, op: BoolOp) -> Self {
         let rule = match op {
@@ -263,6 +274,59 @@ fn point_bounds<'a>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn canonical_contours_reject_fewer_than_three_points() {
+        let contours = vec![vec![(0.0, 0.0), (1.0, 0.0)]];
+        assert!(matches!(
+            PolygonSet::from_canonical_contours(contours),
+            Err(Error::HistoryCorrupt)
+        ));
+    }
+
+    #[test]
+    fn canonical_contours_reject_non_finite_coordinates() {
+        for point in [(f64::NAN, 1.0), (0.0, f64::INFINITY)] {
+            let contours = vec![vec![(0.0, 0.0), (1.0, 0.0), point]];
+            assert!(matches!(
+                PolygonSet::from_canonical_contours(contours),
+                Err(Error::HistoryCorrupt)
+            ));
+        }
+    }
+
+    #[test]
+    fn canonical_contours_reject_coordinates_beyond_the_limit() {
+        let contours = vec![vec![(0.0, 0.0), (1.0, 0.0), (0.0, MAX_COORDINATE * 2.0)]];
+        assert!(matches!(
+            PolygonSet::from_canonical_contours(contours),
+            Err(Error::HistoryCorrupt)
+        ));
+    }
+
+    #[test]
+    fn canonical_contours_round_trip_preserves_coordinate_bits() {
+        let rectangle = PolygonSet::rect(0.0, 0.0, 2.0, 3.0).unwrap();
+        let ellipse = PolygonSet::ellipse(10.13, 15.27, 4.37, 2.19, 31.0).unwrap();
+        let contours: Vec<_> = rectangle
+            .contours()
+            .chain(ellipse.contours())
+            .map(<[_]>::to_vec)
+            .collect();
+        let contour_bits = |contour: &[(f64, f64)]| {
+            contour
+                .iter()
+                .map(|&(x, y)| (x.to_bits(), y.to_bits()))
+                .collect::<Vec<_>>()
+        };
+        let expected: Vec<_> = contours
+            .iter()
+            .map(|contour| contour_bits(contour))
+            .collect();
+        let restored = PolygonSet::from_canonical_contours(contours).unwrap();
+        let actual: Vec<_> = restored.contours().map(contour_bits).collect();
+        assert_eq!(actual, expected);
+    }
 
     fn area(set: &PolygonSet) -> f64 {
         (set.contours()
