@@ -37,3 +37,19 @@ every machine). Each image has four 256×256 quadrants:
 
 Keep the defaults otherwise: 8-bit PNG, no metadata changes. The canvas has no
 background layer, so transparent areas stay transparent in the exports.
+
+## Results (2026-12-01)
+
+Checked against the 18 exports with ADR 0004 §3's formulas and compositing,
+computed in `f32` on straight colours and quantized with `floor(v·255 + 0.5)`:
+
+| Region | Result |
+| --- | --- |
+| Top-left (opaque gray ramps, 65,536 pairs) | **exact** in all 14 modes at full opacity; ±1 in places at opacity 128 |
+| Top-right, bottom-left (partial alpha, colour sweeps) | exact at full opacity; alpha ±1 at opacity 128 |
+| Bottom-right (edge colours, noise) | exact, except ±1 in a few pixels of Multiply, Negation and Xor |
+
+Rounding variants on the gray ramps: half-even misses 75 pairs in Color Dodge
+and 35 in Reflect and Glow; integer formulas (floor, ceil, rounded division)
+miss 2–23,000. So Paint.NET 5.2 rounds half-up, and ±1 is the tolerance
+outside the opaque quadrant.
