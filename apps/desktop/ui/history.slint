@@ -1,5 +1,5 @@
 import { IconButton } from "icon-button.slint";
-import { FileShortcuts, FileAction } from "file-shortcuts.slint";
+import { ShortcutScope } from "shortcut-scope.slint";
 import { Button, ListView, Palette } from "std-widgets.slint";
 import { ToolPanelFrame, PanelPlacement, ResizeEdge } from "colors.slint";
 import { DesktopTheme } from "theme.slint";
@@ -79,8 +79,7 @@ export component HistoryWindow inherits Window {
     no-frame: root.window-chrome;
     out property <length> chrome-min-width: root.min-width;
     out property <length> chrome-min-height: root.min-height;
-    callback file-action(FileAction);
-    callback cycle-document(bool);
+    callback shortcut(string, bool, bool, bool, bool) -> bool;
     title: Translations.history + " · Hoshi Paint";
     preferred-width: 340px; preferred-height: 520px;
     min-width: 300px; min-height: 250px;
@@ -99,10 +98,9 @@ export component HistoryWindow inherits Window {
     callback jump(int);
     callback undo();
     callback redo();
-    FileShortcuts {
+    ShortcutScope {
         width: parent.width; height: parent.height;
-        file-action(value) => { root.file-action(value); }
-        cycle-document(backward) => { root.cycle-document(backward); }
+        shortcut(t, c, s, a, m) => { return root.shortcut(t, c, s, a, m); }
     panel := HistoryPanel {
         window-chrome: root.window-chrome;
         begin-move => { root.begin-move(); }

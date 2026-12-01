@@ -24,7 +24,7 @@ fn app() -> AppPanels {
     app
 }
 
-fn key(ui: &AppWindow, text: impl Into<SharedString>, pressed: bool) {
+fn key(ui: &impl ComponentHandle, text: impl Into<SharedString>, pressed: bool) {
     let text = text.into();
     ui.window().dispatch_event(if pressed {
         WindowEvent::KeyPressed { text }
@@ -33,7 +33,7 @@ fn key(ui: &AppWindow, text: impl Into<SharedString>, pressed: bool) {
     });
 }
 
-fn tap(ui: &AppWindow, text: impl Into<SharedString>) {
+fn tap(ui: &impl ComponentHandle, text: impl Into<SharedString>) {
     let text = text.into();
     key(ui, text.clone(), true);
     key(ui, text, false);
@@ -194,4 +194,111 @@ fn escape_ends_a_space_pan_before_it_can_commit_the_active_shape() {
     assert!(app.controller.borrow().document().active_shape().is_none());
     assert_eq!(app.controller.borrow().document().undo_len(), 1);
     ui.hide().unwrap();
+}
+
+#[test]
+fn floating_history_undoes_and_redoes_a_shape() {
+    let app = app();
+    draw_rectangle(&app);
+    app.ui.invoke_action(2);
+    assert_eq!(app.controller.borrow().document().undo_len(), 1);
+    app.history.show().unwrap();
+
+    key(app.history.as_ref(), Key::Control, true);
+    tap(app.history.as_ref(), "z");
+    assert_eq!(app.controller.borrow().document().undo_len(), 0);
+    assert_eq!(app.controller.borrow().document().redo_len(), 1);
+    tap(app.history.as_ref(), "y");
+    key(app.history.as_ref(), Key::Control, false);
+    assert_eq!(app.controller.borrow().document().undo_len(), 1);
+    assert_eq!(app.controller.borrow().document().redo_len(), 0);
+    app.history.hide().unwrap();
+    app.ui.hide().unwrap();
+}
+
+#[test]
+fn floating_colors_swaps_colors_and_keeps_hex_text_input() {
+    let app = app();
+    let colors = app.colors.as_ref();
+    colors.set_expanded(true);
+    colors.window().set_size(LogicalSize::new(640., 1200.));
+    colors.show().unwrap();
+    colors.window().take_snapshot().unwrap();
+    let primary = app.controller.borrow().primary_color();
+    let secondary = app.controller.borrow().secondary_color();
+    assert_ne!(primary, secondary);
+
+    tap(colors, "x");
+    assert_eq!(app.controller.borrow().primary_color(), secondary);
+    assert_eq!(app.controller.borrow().secondary_color(), primary);
+
+    let label = colors.global::<Translations>().get_hex_color();
+    ElementHandle::find_by_accessible_label(colors, &label)
+        .next()
+        .unwrap()
+        .mock_single_click(PointerEventButton::Left);
+    assert!(!colors.get_hex_value().contains('x'));
+    tap(colors, "x");
+    assert!(colors.get_hex_value().contains('x'));
+    assert_eq!(app.controller.borrow().primary_color(), secondary);
+    assert_eq!(app.controller.borrow().secondary_color(), primary);
+    colors.hide().unwrap();
+    app.ui.hide().unwrap();
+}
+
+fn assert_floating_tab_shortcuts(panel: &impl ComponentHandle, app: &AppPanels) {
+    panel.show().unwrap();
+    let before = app.controller.borrow().active_id();
+    key(panel, Key::Control, true);
+    tap(panel, Key::Tab);
+    assert_ne!(app.controller.borrow().active_id(), before);
+    key(panel, Key::Shift, true);
+    tap(panel, "O");
+    key(panel, Key::Shift, false);
+    key(panel, Key::Control, false);
+    panel.hide().unwrap();
+}
+
+#[test]
+fn floating_tools_and_layers_cycle_tabs_and_reject_ctrl_shift_o() {
+    let app = app();
+    let first = app.controller.borrow().active_id();
+    app.controller
+        .borrow_mut()
+        .new_image(8, 8, 96., hoshi_controller::Color::TRANSPARENT)
+        .unwrap();
+    refresh_workspace(&app.ui, &app.controller);
+    let second = app.controller.borrow().active_id();
+    let opens = Rc::new(Cell::new(0));
+    let observed = opens.clone();
+    app.ui
+        .on_file_action(move |_| observed.set(observed.get() + 1));
+
+    assert_floating_tab_shortcuts(app.tools.as_ref(), &app);
+    assert_eq!(app.controller.borrow().active_id(), first);
+    assert_eq!(opens.get(), 0);
+    assert_floating_tab_shortcuts(app.layers.as_ref(), &app);
+    assert_eq!(app.controller.borrow().active_id(), second);
+    assert_eq!(opens.get(), 0);
+    app.ui.hide().unwrap();
+}
+
+#[test]
+fn about_blocks_shortcuts_from_floating_history() {
+    let app = app();
+    draw_rectangle(&app);
+    app.ui.invoke_action(2);
+    app.ui.invoke_show_about();
+    assert!(app.ui.get_modal_visible());
+    // About closes the panels, so show the host directly to test the dispatch guard.
+    app.history.show().unwrap();
+    assert_eq!(app.controller.borrow().document().undo_len(), 1);
+
+    key(app.history.as_ref(), Key::Control, true);
+    tap(app.history.as_ref(), "z");
+    key(app.history.as_ref(), Key::Control, false);
+    assert_eq!(app.controller.borrow().document().undo_len(), 1);
+    assert_eq!(app.controller.borrow().document().redo_len(), 0);
+    app.history.hide().unwrap();
+    app.ui.hide().unwrap();
 }
