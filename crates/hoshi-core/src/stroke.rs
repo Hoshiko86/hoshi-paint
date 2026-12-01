@@ -1,6 +1,8 @@
 //! Validated brush styles and sparse, maximum-combined stroke coverage.
 
-use crate::{Color, Error, MemoryReservation, TILE_SIZE, geometry::Point, mask::MaskStore};
+use crate::{
+    Color, Error, FillPattern, MemoryReservation, TILE_SIZE, geometry::Point, mask::MaskStore,
+};
 
 /// A validated brush hardness percentage in the inclusive range 0–100.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -55,7 +57,7 @@ pub enum TipShape {
     Round,
 }
 
-/// A finite brush width in document pixels and its shape and edge settings.
+/// A finite brush width in document pixels and its shape, edge, and fill settings.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BrushTip {
     width: f64,
@@ -63,6 +65,7 @@ pub struct BrushTip {
     shape: TipShape,
     hardness: Hardness,
     spacing: Spacing,
+    fill: FillPattern,
 }
 
 impl BrushTip {
@@ -77,6 +80,7 @@ impl BrushTip {
         shape: TipShape::Round,
         hardness: Hardness::HARD,
         spacing: Spacing::DEFAULT,
+        fill: FillPattern::Solid,
     };
 
     /// Creates a hard circular tip, rejecting nonfinite or out-of-range widths.
@@ -109,6 +113,11 @@ impl BrushTip {
     /// Returns this tip with the supplied spacing.
     pub const fn with_spacing(self, spacing: Spacing) -> Self {
         Self { spacing, ..self }
+    }
+
+    /// Returns this tip with a fill pattern anchored at the document origin.
+    pub const fn with_fill(self, fill: FillPattern) -> Self {
+        Self { fill, ..self }
     }
 
     /// Returns the tip's hardness, which applies when antialiasing is enabled.
@@ -199,7 +208,7 @@ impl CoverageMask {
         tip: BrushTip,
     ) -> Result<(), Error> {
         let segment = Segment::new(from, to, tip)?;
-        self.stamp(|width, height, record| segment.visit(width, height, record))
+        self.stamp(tip.fill, |width, height, record| segment.visit(width, height, record))
     }
 
     /// Stamps one pointer segment, returning the distance to the next dab.
@@ -252,12 +261,16 @@ impl CoverageMask {
 
     fn stamp(
         &mut self,
+        fill: FillPattern,
         visit: impl FnOnce(u32, u32, &mut RecordPixel<'_>) -> Result<(), Error>,
     ) -> Result<(), Error> {
         let mut pixels = Vec::new();
         let mut scratch = Vec::new();
         let mut pending = self.tiles.reserve_tiles();
         visit(self.width, self.height, &mut |x, y, value| {
+            if fill != FillPattern::Solid && !fill.foreground(f64::from(x), f64::from(y)) {
+                return Ok(());
+            }
             pending.reserve_pixel(x, y)?;
             if pixels.len() == pixels.capacity() {
                 let additional = pixels.capacity().max(16);
