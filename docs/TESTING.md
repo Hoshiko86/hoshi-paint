@@ -76,19 +76,20 @@ With a second monitor connected, drag the floating panel onto it and confirm
 that it continues to behave as an owned window. The automated
 `panel_owner_smoke` checks the native ownership link.
 
-With the main window focused, place a floating panel over the canvas and move
-the pointer off it. The image should show through the panel after a short fade.
-Hover the panel, focus it, or start moving or resizing it and verify it becomes
-opaque. Move it entirely off the canvas and verify it stays opaque. Repeat
-with the panel straddling the edge, then change the canvas layout by docking a
-different panel. The native smoke reads the operating system's alpha while
-the History panel overlaps the canvas and again after moving it away.
+Zoom out until the image is smaller than the viewport. Place a floating panel
+entirely over the gray pasteboard and move the pointer away. It should stay
+opaque. Move it over the image edge and verify that it fades after 150 ms.
+Hover, move or resize the panel to make it opaque again. On Windows and macOS,
+click the panel and move the pointer away while the panel keeps keyboard focus.
+It should fade again. Pan or zoom the image under and away from a stationary
+panel and verify that the opacity follows the overlap. With no document open,
+the panel should stay opaque. The native smoke reads the operating system's
+alpha while History overlaps the image and again after moving it off the image.
 
 On Linux (X11 and Wayland), float each panel and confirm it stays inside the
 main window, moves by its header, resizes from each edge and corner, and comes
-to the front when moved. Move one over the canvas: with the pointer elsewhere
-it fades so the image shows through, and it turns opaque while hovered, moved
-or resized. `tests/in_window_panels.rs` covers the same rules headlessly.
+to the front when moved. Repeat the fading checks. `tests/in_window_panels.rs`
+covers the in-window rules headlessly.
 
 ## Test layers
 
