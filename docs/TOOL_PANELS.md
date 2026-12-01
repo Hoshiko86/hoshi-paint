@@ -56,13 +56,12 @@ panel's own close button.
 |---|---|---|
 | **Tools** | The four tools (above). | Docked left |
 | **Colors** | Opens compact: Primary/Secondary swatches with swap and reset, plus the hue/saturation wheel. **More >>** adds the RGB, HSV and Alpha sliders, Hex, original/current with Restore, and the palette ([palette guide](PALETTES.md)). | Floating |
-| **Layers** | Layers listed top first, each with a visibility box. Click a row to select it; rename it inline. Add, Delete, Move Up and Move Down. **Layer Properties** (sliders button, or double-click a row) sets visibility and opacity together. Each action is one undo step. | Closed |
+| **Layers** | Layers listed top first: a thumbnail of the layer's committed pixels, the name, and a visibility box on the right. Click a row to select it; rename it inline. The bottom toolbar has Add, Delete, Move Up, Move Down and Properties. **Layer Properties** (sliders button, or double-click a row) sets visibility and opacity together. Each action is one undo step. | Closed |
 | **History** | The undo history; click an entry to jump to it ([disk history](DISK_HISTORY.md)). | Closed |
 
 ![Colors, compact view](images/colors-compact.png)
 
-The toggles run Colors, Tools, Layers, History; #285 changes this to Paint.NET's
-order (Tools, History, Layers, Colors). The defaults become Paint.NET's (all four
+The toggles run in Paint.NET's order: Tools, History, Layers, Colors. The defaults become Paint.NET's (all four
 panels floating at the canvas corners, remembered across restarts) after ADR 0008's
 floating panels ship (#287).
 
