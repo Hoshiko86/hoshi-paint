@@ -355,6 +355,7 @@ fn create_panels(
     layers::bind(&ui, controller.clone(), &text);
     let layers = layers::bind_window(&ui, &text)?;
     let tools = tools_panel::bind_window(&ui, &text)?;
+    panel_windows::bind_alpha(&ui, &picker, &history, &layers, &tools);
     layer_properties::bind(&ui, controller.clone(), &layers);
     if let Ok(theme) = theme::builtin(scheme) {
         theme::apply(&theme, &ui, &history, &picker, &layers, &tools);

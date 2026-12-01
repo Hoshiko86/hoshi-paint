@@ -101,6 +101,7 @@ pub(super) fn bind(ui: &AppWindow) {
         }
         if let Some(ui) = weak.upgrade() {
             arrange(&ui, &floating_area);
+            super::panel_windows::refresh_alpha(ui.window());
         }
         arranging.set(false);
     });
