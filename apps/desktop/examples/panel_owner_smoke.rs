@@ -10,7 +10,10 @@ use std::time::Duration;
 #[cfg(any(target_os = "windows", target_os = "macos"))]
 use hoshi_desktop::{DesktopTheme, FloatRect};
 #[cfg(any(target_os = "windows", target_os = "macos"))]
-use slint::{PhysicalPosition, winit_030::WinitWindowAccessor};
+use slint::{
+    PhysicalPosition,
+    winit_030::{WinitWindowAccessor, winit::dpi},
+};
 #[cfg(any(target_os = "windows", target_os = "macos"))]
 use std::rc::Rc;
 
@@ -74,7 +77,7 @@ fn check_owned_fade(ui: AppWindow, history: Rc<HistoryWindow>) {
         .window()
         .with_winit_window(|main| {
             main.focus_window();
-            main.set_cursor_position(PhysicalPosition::new(4, 4))
+            main.set_cursor_position(dpi::PhysicalPosition::new(4, 4))
                 .unwrap();
             main.inner_position().unwrap()
         })

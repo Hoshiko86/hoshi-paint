@@ -256,13 +256,11 @@ pub(crate) fn has_frame(panel: &Window, main: &Window) -> Option<bool> {
 
 /// Links two live native windows after the panel is shown.
 pub(crate) fn attach(panel: &Window, main: &Window) {
-    if FLOATING == FloatingMode::OwnedWindow {
+    if FLOATING == FloatingMode::OwnedWindow && !is_attached(panel, main) {
         #[cfg(any(target_os = "windows", target_os = "macos"))]
-        if !is_attached(panel, main) {
-            let _ = with_pair(panel, main, |pair| pair.attach());
-        }
-        refresh_alpha(main);
+        let _ = with_pair(panel, main, |pair| pair.attach());
     }
+    refresh_alpha(main);
 }
 
 /// Registers native fading for the four panels owned by the main window.
@@ -487,13 +485,24 @@ mod fade {
         move || refresh()
     }
 
+    // On macOS winit scales screen positions with the individual window's
+    // backing scale. Convert both windows back to shared AppKit screen points.
+    fn screen_units_per_pixel(scale: f64) -> f32 {
+        if cfg!(target_os = "macos") {
+            1.0 / scale as f32
+        } else {
+            1.0
+        }
+    }
+
     fn target_alpha(ui: &AppWindow, panel: &Window, state: Interaction) -> Option<f32> {
         let canvas = ui.window().with_winit_window(|main| {
             let origin = main.inner_position().ok()?;
-            let scale = main.scale_factor() as f32;
+            let screen_units = screen_units_per_pixel(main.scale_factor());
+            let scale = main.scale_factor() as f32 * screen_units;
             Some(FloatRect {
-                x: origin.x as f32 + ui.get_canvas_left() * scale,
-                y: origin.y as f32 + ui.get_canvas_top() * scale,
+                x: origin.x as f32 * screen_units + ui.get_canvas_left() * scale,
+                y: origin.y as f32 * screen_units + ui.get_canvas_top() * scale,
                 width: ui.get_canvas_width() * scale,
                 height: ui.get_canvas_height() * scale,
             })
@@ -501,12 +510,13 @@ mod fade {
         let bounds = panel.with_winit_window(|native| {
             let position = native.outer_position().ok()?;
             let size = native.outer_size();
+            let screen_units = screen_units_per_pixel(native.scale_factor());
             Some((
                 FloatRect {
-                    x: position.x as f32,
-                    y: position.y as f32,
-                    width: size.width as f32,
-                    height: size.height as f32,
+                    x: position.x as f32 * screen_units,
+                    y: position.y as f32 * screen_units,
+                    width: size.width as f32 * screen_units,
+                    height: size.height as f32 * screen_units,
                 },
                 native.has_focus(),
             ))
