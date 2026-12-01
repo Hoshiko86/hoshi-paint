@@ -42,6 +42,9 @@ impl Selection {
   contours into a `PolygonSet` and reserves `edges × 16 B` before tracing.
 - `None` = no selection = everything editable. Select All = canvas rect;
   Invert = `Xor` with the canvas rect; Deselect = `None`.
+  *Amended 2026-12-01 (owner):* Invert with nothing selected selects the whole
+  canvas (what `Xor` with the canvas gives). Paint.NET 5.2 does nothing there;
+  this is a deliberate difference.
 
 **2. One sparse mask type.** #42's `CoverageMask` becomes `pub(crate) MaskStore`
 (`mask.rs`): 128×128 `u8` tiles plus an implicit `background: u8`, like

@@ -119,7 +119,7 @@ Docs: [SelectionTools](https://www.getpaint.net/doc/latest/SelectionTools.html),
 | Selection modes | Replace, Add (union), Subtract, Intersect, Invert; Ctrl/Alt with left or right drag | 📋 | #52; `combine` modes: #168 |
 | Selection clipping | Pixelated / Antialiased | 📋 | #52; `mask` quality: #168 |
 | Select All / Deselect | Ctrl+A / Ctrl+D (or Enter) | 📋 | #327 (commands); keys: ADR 0011 |
-| Invert Selection | Ctrl+I | 📋 | #327 (command); key: ADR 0011 |
+| Invert Selection | Ctrl+I | 📋 | #327 (command); key: ADR 0011. Deliberate difference: with nothing selected, Hoshi selects all (Paint.NET does nothing; owner, 2026-12-01) |
 | Erase Selection / Fill Selection | Delete / Backspace | 📋 | #52 |
 | Copy Selection / Paste Selection | Ctrl+Alt+Shift+C / V; polygon JSON; Paste combine modes | 📋 | #52 |
 | Crop to Selection | Image menu, Ctrl+Shift+X | 📋 | #52; menu item present but disabled |
