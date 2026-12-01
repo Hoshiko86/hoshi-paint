@@ -736,6 +736,7 @@ mod duplicate_layer_tests {
         assert_eq!(document.duplicate_layer(0, "extra"), Err(Error::LayerLimit));
         assert_eq!(document.snapshot(), before);
         assert!(before.same_storage_as(&document));
+        assert_eq!(document.selected_layer(), 0);
         assert_eq!(document.undo_len(), 0);
         assert_eq!(document.redo_len(), 0);
 
