@@ -351,6 +351,7 @@ export component AppWindow inherits Window {
     callback layer-select(int);
     callback layer-visible(int, bool);
     callback layer-add();
+    callback layer-duplicate();
     callback layer-delete();
     callback layer-up();
     callback layer-down();
@@ -749,6 +750,7 @@ export component AppWindow inherits Window {
                 select-layer(index) => { root.layer-select(index); }
                 set-layer-visible(index,value) => { root.layer-visible(index,value); }
                 add-layer => { root.layer-add(); }
+                duplicate-layer => { root.layer-duplicate(); }
                 delete-layer => { root.layer-delete(); }
                 move-up => { root.layer-up(); }
                 move-down => { root.layer-down(); }
@@ -905,6 +907,7 @@ export component AppWindow inherits Window {
                         select-layer(index) => { root.layer-select(index); }
                         set-layer-visible(index,value) => { root.layer-visible(index,value); }
                         add-layer => { root.layer-add(); }
+                        duplicate-layer => { root.layer-duplicate(); }
                         delete-layer => { root.layer-delete(); }
                         move-up => { root.layer-up(); }
                         move-down => { root.layer-down(); }
