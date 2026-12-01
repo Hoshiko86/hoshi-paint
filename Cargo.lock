@@ -1619,6 +1619,7 @@ dependencies = [
  "crc32fast",
  "i_overlay",
  "lz4_flex",
+ "png",
  "tempfile",
  "thiserror 2.0.21",
 ]
