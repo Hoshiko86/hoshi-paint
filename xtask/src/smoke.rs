@@ -165,6 +165,15 @@ pub const SMOKES: &[Smoke] = &[
         linux_only: None,
     },
     Smoke {
+        name: "panel_owner_smoke",
+        purpose: "native floating panel ownership",
+        host: Host::Xvfb,
+        screen: None,
+        env: &[],
+        scales: &[],
+        linux_only: None,
+    },
+    Smoke {
         name: "panels_smoke",
         purpose: "docked panels and history",
         host: Host::Xvfb,
