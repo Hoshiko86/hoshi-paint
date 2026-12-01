@@ -10,6 +10,9 @@ comparable user-facing capability, not identical UI or bit-identical pixels.
 Paint.NET .NET plugins are **not** binary compatible; a future Wasm effect API is
 planned instead ([ROADMAP.md](ROADMAP.md)). iPad/iOS work starts after desktop parity.
 
+The full Paint.NET 5.2 menu tree, with shortcuts and where each command is in
+Hoshi, is in [MENUS.md](MENUS.md).
+
 ## Legend
 
 | Mark | Meaning |
