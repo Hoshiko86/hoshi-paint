@@ -11,7 +11,7 @@ impl Controller {
         self.set_settings(ToolSettings {
             brush: BrushSettings {
                 width,
-                ..BrushSettings::default()
+                ..self.settings.brush
             },
             ..self.settings
         })

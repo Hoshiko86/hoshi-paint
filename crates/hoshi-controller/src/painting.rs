@@ -1,9 +1,6 @@
 //! Brush gestures use the document's isolated, single-entry stroke preview.
 use super::tools::{PointerInput, ToolState, brush::BrushTool};
-use super::{
-    ActiveDrag, BrushSettings, BrushWidth, Controller, ControllerError, PointerButton, Tool,
-    ToolSettings,
-};
+use super::{ActiveDrag, BrushSettings, Controller, ControllerError, PointerButton, Tool};
 use hoshi_core::{BrushTip, FillPattern, Hardness, Spacing, StrokeBlend, StrokeStyle, TipShape};
 
 impl Controller {
@@ -15,13 +12,7 @@ impl Controller {
     /// Set the shared outline width after validating the circular brush limits.
     pub fn set_brush_width(&mut self, width: f64) -> Result<(), ControllerError> {
         BrushTip::new(width, self.settings.antialias)?;
-        self.set_settings(ToolSettings {
-            brush: BrushSettings {
-                width: BrushWidth::new(width)?,
-                ..self.settings.brush
-            },
-            ..self.settings
-        })
+        self.set_stroke_width_pixels(width)
     }
 
     /// Returns a snapshot of the settings shared by Brush and Eraser.
