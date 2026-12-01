@@ -38,7 +38,7 @@ to 512×512. The initial startup document remains 512×512 transparent.
 - Global menu shortcuts outside canvas focus and persisted dialog defaults.
 - Cold paging of current-image tiles: [large images](LARGE_IMAGES.md) support
   262,144 pixels per axis with a shared memory budget. [Disk-backed history](DISK_HISTORY.md)
-  removes the former 16-entry cap. The 32-layer limit remains. Resolution is
+  removes the former 16-entry cap. Layer count is limited by memory. Resolution is
   1–100,000 pixels/inch.
 - Verify detailed dialog defaults and canvas-padding semantics against a current Paint.NET installation.
 

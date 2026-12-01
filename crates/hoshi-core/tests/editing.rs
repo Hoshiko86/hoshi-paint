@@ -1,4 +1,4 @@
-use hoshi_core::{Color, Document, Error, MAX_LAYERS, Shape, ShapeKind, ShapeStyle};
+use hoshi_core::{Color, Document, Error, Shape, ShapeKind, ShapeStyle};
 
 const RED: Color = Color::rgba(255, 0, 0, 255);
 const BLUE: Color = Color::rgba(0, 0, 255, 255);
@@ -301,25 +301,26 @@ fn history_retains_all_actions_without_a_fixed_step_cap() {
 }
 
 #[test]
-fn layer_limit_rejects_allocation_without_changing_state_or_redo() {
+fn forty_layers_support_rename_undo_redo_and_replacement() {
     let mut doc = Document::new(1, 1).unwrap();
-    for index in 1..MAX_LAYERS {
+    for index in 1..39 {
         doc.add_layer(format!("Layer {index}")).unwrap();
     }
-    doc.rename_layer(MAX_LAYERS - 1, "renamed").unwrap();
+    assert_eq!(doc.add_layer("fortieth"), Ok(39));
+    doc.rename_layer(39, "renamed").unwrap();
     doc.undo().unwrap();
     let selected = doc.selected_layer();
     let undo = doc.undo_len();
-    assert_eq!(doc.add_layer("too many"), Err(Error::LayerLimit));
-    assert_eq!(doc.layers().len(), MAX_LAYERS);
+    assert_eq!(doc.rename_layer(40, "invalid"), Err(Error::InvalidLayer));
+    assert_eq!(doc.layers().len(), 40);
     assert_eq!(doc.selected_layer(), selected);
     assert_eq!(doc.undo_len(), undo);
     assert_eq!(doc.redo_len(), 1);
     doc.redo().unwrap();
-    assert_eq!(doc.layers()[MAX_LAYERS - 1].name(), "renamed");
+    assert_eq!(doc.layers()[39].name(), "renamed");
 
     doc.delete_layer(0).unwrap();
-    assert_eq!(doc.add_layer("replacement"), Ok(MAX_LAYERS - 1));
+    assert_eq!(doc.add_layer("replacement"), Ok(39));
 }
 
 #[test]
