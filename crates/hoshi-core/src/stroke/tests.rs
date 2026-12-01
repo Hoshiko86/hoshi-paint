@@ -532,9 +532,13 @@ fn horizontal_paint_keeps_hidden_rgb_and_uses_document_rows() {
         let mut document = crate::Document::new_with_background(32, 24, 96.0, background).unwrap();
         patterned_stroke(&mut document, tip, StrokeBlend::Paint(paint), offset);
         let pixels = document.layers()[0].pixels();
-        for y in 6..=16 {
+        for y in 6..=16_u32 {
             for x in 8..24 {
-                let expected = if y % 8 == 0 { paint } else { background };
+                let expected = if y.is_multiple_of(8) {
+                    paint
+                } else {
+                    background
+                };
                 assert_eq!(pixels.get(x, y), expected, "({x}, {y}), {offset:?}");
             }
         }
@@ -573,7 +577,7 @@ fn checkerboard_eraser_masks_the_spaced_dabs() {
                 background
             };
             assert_eq!(solid.get(x, y), solid_oracle, "solid ({x}, {y})");
-            let expected = if (x / 4 + y / 4) % 2 == 0 {
+            let expected = if (x / 4 + y / 4).is_multiple_of(2) {
                 solid_oracle
             } else {
                 background
