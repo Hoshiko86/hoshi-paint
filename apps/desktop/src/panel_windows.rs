@@ -326,9 +326,9 @@ mod native {
             GW_OWNER, GWL_EXSTYLE, GWLP_HWNDPARENT, GetLayeredWindowAttributes, GetWindow,
             GetWindowLongPtrW, IsWindowVisible, LWA_ALPHA, SW_HIDE, SW_SHOWNA, SWP_FRAMECHANGED,
             SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SendMessageW,
-            SetLayeredWindowAttributes, SetWindowLongPtrW, SetWindowPos, ShowWindow, WM_LBUTTONDOWN,
-            WM_LBUTTONUP, WM_MOUSEMOVE, WS_EX_APPWINDOW, WS_EX_LAYERED, WS_EX_TOOLWINDOW,
-            WindowFromPoint,
+            SetLayeredWindowAttributes, SetWindowLongPtrW, SetWindowPos, ShowWindow,
+            WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WS_EX_APPWINDOW, WS_EX_LAYERED,
+            WS_EX_TOOLWINDOW, WindowFromPoint,
         },
     };
 
