@@ -375,6 +375,8 @@
   "layer_move_down": "Move layer down",
   "layer_visible": "Visible",
   "layer_numbered": "Layer {number}",
+  "layer_copy": "{name} copy",
+  "layer_duplicate": "Duplicate layer",
   "layer_properties": "Layer Properties",
   "layer_opacity": "Opacity"
 }
