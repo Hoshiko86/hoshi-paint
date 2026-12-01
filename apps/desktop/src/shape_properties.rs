@@ -61,6 +61,7 @@ pub(super) fn create(
             sync(&main, &properties);
             if main.get_shape_properties_placement() == PanelPlacement::Floating {
                 let _ = properties.show();
+                crate::panel_windows::attach(properties.window(), main.window());
             }
         }
     });
@@ -88,6 +89,7 @@ pub(super) fn create(
             sync(&main, &window);
             if placement == PanelPlacement::Floating {
                 let _ = window.show();
+                crate::panel_windows::attach(window.window(), main.window());
             } else {
                 let _ = window.hide();
             }
