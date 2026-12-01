@@ -224,6 +224,7 @@
   "lock_ratio_tooltip": "Keep width and height in proportion when entering a dimension. Rounded to whole canvas pixels.",
   "shape_heading": "SHAPE",
   "bounds_heading": "BOUNDS",
+  "more_options": "More options",
   "style_heading": "STYLE",
   "shape_kind": "Shape kind",
   "shape_kind_tooltip": "Rectangle. Additional shapes will share these properties.",
