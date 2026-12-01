@@ -381,6 +381,8 @@
   "layer_move_down": "Bajar capa",
   "layer_visible": "Visible",
   "layer_numbered": "Capa {number}",
+  "layer_copy": "Copia de {name}",
+  "layer_duplicate": "Duplicar capa",
   "layer_properties": "Propiedades de capa",
   "layer_opacity": "Opacidad"
 }

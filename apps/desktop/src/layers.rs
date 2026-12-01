@@ -152,12 +152,25 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &localization:
     });
     let (main, controller) = (ui.as_weak(), state.clone());
     // The callback owns the selected catalog for its lifetime.
-    let text = text.clone();
+    let add_text = text.clone();
     ui.on_layer_add(move || {
         command(&main, &controller, |c| {
             let number = (c.document().layers().len() + 1).to_string();
-            let name = text.format("layer_numbered", &[("number", &number)]);
+            let name = add_text.format("layer_numbered", &[("number", &number)]);
             c.add_layer(&name).map(|_| ())
+        })
+    });
+    let (main, controller) = (ui.as_weak(), state.clone());
+    let text = text.clone();
+    ui.on_layer_duplicate(move || {
+        command(&main, &controller, |c| {
+            let document = c.document();
+            let layer = document
+                .layers()
+                .get(document.selected_layer())
+                .ok_or(hoshi_core::Error::InvalidLayer)?;
+            let copy_name = text.format("layer_copy", &[("name", layer.name())]);
+            c.duplicate_layer(&copy_name).map(|_| ())
         })
     });
     let (main, controller) = (ui.as_weak(), state.clone());
@@ -267,6 +280,7 @@ pub(super) fn bind_window(
     forward!(on_select_layer, invoke_layer_select, index);
     forward!(on_set_layer_visible, invoke_layer_visible, index, visible);
     forward!(on_add_layer, invoke_layer_add);
+    forward!(on_duplicate_layer, invoke_layer_duplicate);
     forward!(on_delete_layer, invoke_layer_delete);
     forward!(on_move_up, invoke_layer_up);
     forward!(on_move_down, invoke_layer_down);
