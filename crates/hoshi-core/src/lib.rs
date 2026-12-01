@@ -25,8 +25,8 @@ use history::History;
 pub use history::HistoryLabel;
 use selection::Selection;
 pub use selection_api::{SelectionArea, SelectionMode};
-/// Maximum number of layers in a document, bounding dense pixel-buffer allocation.
-pub const MAX_LAYERS: usize = 32;
+/// Defensive bound for project and history readers; the memory budget limits editing.
+pub const MAX_LAYERS: usize = 65_535;
 
 pub mod rendering;
 use rendering::RasterShape;
@@ -276,6 +276,10 @@ impl Document {
         if self.state.layers.len() >= MAX_LAYERS {
             return Err(Error::LayerLimit);
         }
+        self.state
+            .layers
+            .try_reserve(1)
+            .map_err(|_| Error::MemoryLimit)?;
         let before = self.state.clone();
         let index = self.state.selected + 1;
         self.state.layers.insert(
@@ -306,6 +310,10 @@ impl Document {
         if self.state.layers.len() >= MAX_LAYERS {
             return Err(Error::LayerLimit);
         }
+        self.state
+            .layers
+            .try_reserve(1)
+            .map_err(|_| Error::MemoryLimit)?;
         let source = self.state.layers.get(layer).ok_or(Error::InvalidLayer)?;
         let duplicate = Layer {
             name: name.into(),
@@ -716,6 +724,33 @@ impl Document {
 #[cfg(test)]
 mod duplicate_layer_tests {
     use super::*;
+
+    #[test]
+    fn layer_sanity_bound_rejects_edits_and_oversized_history_records() {
+        let mut document = Document::new(1, 1).unwrap();
+        let layer = document.state.layers[0].clone();
+        document.state.layers.resize(MAX_LAYERS, layer.clone());
+        let before = document.snapshot();
+
+        assert_eq!(document.add_layer("extra"), Err(Error::LayerLimit));
+        assert_eq!(document.duplicate_layer(0, "extra"), Err(Error::LayerLimit));
+        assert_eq!(document.snapshot(), before);
+        assert!(before.same_storage_as(&document));
+        assert_eq!(document.selected_layer(), 0);
+        assert_eq!(document.undo_len(), 0);
+        assert_eq!(document.redo_len(), 0);
+
+        let mut store = history_store::HistoryStore::new(None).unwrap();
+        let records = store.archive_many(&[&document.state]).unwrap();
+        assert_eq!(store.restore(records[0]).unwrap().layers.len(), MAX_LAYERS);
+
+        document.state.layers.push(layer);
+        let records = store.archive_many(&[&document.state]).unwrap();
+        assert!(matches!(
+            store.restore(records[0]),
+            Err(Error::HistoryCorrupt)
+        ));
+    }
 
     #[test]
     fn duplicate_shares_pixels_until_the_copy_is_edited() {

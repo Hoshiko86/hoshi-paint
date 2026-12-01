@@ -1,5 +1,5 @@
 use hoshi_controller::{Controller, ControllerError, HistoryLabel, Tool};
-use hoshi_core::{Error, MAX_LAYERS};
+use hoshi_core::Error;
 
 fn shape(c: &mut Controller) {
     c.pointer_down(2.0, 3.0).unwrap();
@@ -93,22 +93,26 @@ fn invalid_commands_preserve_live_shape_and_history() {
     assert_eq!(c.document().active_shape(), before);
     assert_eq!(c.document().undo_len(), 0);
     c.cancel();
-    for _ in 1..MAX_LAYERS {
+    for _ in 1..39 {
         c.add_layer("Ink").unwrap();
     }
     shape(&mut c);
     let before = c.document().active_shape();
     let undo = c.document().undo_len();
+    assert_eq!(c.add_layer(" "), Err(ControllerError::InvalidLayerName));
     assert_eq!(
-        c.add_layer("Ink"),
-        Err(ControllerError::Core(Error::LayerLimit))
-    );
-    assert_eq!(
-        c.duplicate_layer("Copy"),
-        Err(ControllerError::Core(Error::LayerLimit))
+        c.duplicate_layer(" "),
+        Err(ControllerError::InvalidLayerName)
     );
     assert_eq!(c.document().active_shape(), before);
     assert_eq!(c.document().undo_len(), undo);
+
+    assert_eq!(c.add_layer("fortieth"), Ok(39));
+    assert!(c.document().active_shape().is_none());
+    assert_eq!(c.document().undo_len(), undo + 2);
+    assert_eq!(c.duplicate_layer("Copy"), Ok(40));
+    assert_eq!(c.document().layers().len(), 41);
+    assert_eq!(c.document().undo_len(), undo + 3);
 }
 
 #[test]
