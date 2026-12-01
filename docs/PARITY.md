@@ -1,6 +1,6 @@
 # Paint.NET parity inventory
 
-As of **2026-11-16**. Compares Paint.NET **5.2** (released 2026-11-10) with Hoshi
+As of **2026-12-01**. Compares Paint.NET **5.2** (released 2026-11-10) with Hoshi
 Paint at current `main` (the Slint desktop app `apps/desktop`, ADR 0006, + `hoshi-core` + `hoshi-controller`).
 
 Hoshi Paint is *inspired by* Paint.NET's workflow. It is an original
@@ -69,14 +69,16 @@ Docs: [ToolsWindow](https://www.getpaint.net/doc/latest/ToolsWindow.html),
 [KeyboardMouseCommands](https://www.getpaint.net/doc/latest/KeyboardMouseCommands.html),
 plus each tool page that is linked in the table.
 
-The desktop tool rail exposes Shapes (Rectangle), Paintbrush, Eraser and the canvas
-Color Picker, plus the Screen Picker action. The controller `Tool` enum also has
-`Pan`, which has no rail button.
+The **Tools panel** (#283, docked left by default, two columns when floating)
+exposes Shapes (Rectangle, Ellipse), Paintbrush, Eraser and the canvas Color
+Picker. Each tool's options are in the **tool options bar** (#249, ADR 0009).
+Screen sampling is the Color Picker's **Screen** source. The controller `Tool`
+enum also has `Pan`, which has no button.
 
 | Feature | Paint.NET notes | Hoshi status | Issue/notes |
 | --- | --- | --- | --- |
-| Tools window | Icon grid, F5 toggle, Ctrl+Shift+F5 reset; tool drop-down Alt+T | 🟡 | Icon rail: Shapes, Paintbrush, Eraser, Color Picker, Screen Picker; no F5 toggle or reset |
-| Tool keys | S (cycles Rect/Lasso/Ellipse/Wand), M, Z, H, F, G, B, E, P, K, L, R, T, O (Line/Curve, then Shapes) | ❌ | Letters defined on the controller `ToolId` (#53); not bound in the desktop |
+| Tools window | Icon grid, F5 toggle, Ctrl+Shift+F5 reset; tool drop-down Alt+T | 🟡 | Tools panel (#283): floats (two columns) or docks; panel-rail toggle. No F5, reset or Alt+T |
+| Tool keys | S (cycles Rect/Lasso/Ellipse/Wand), M, Z, H, F, G, B, E, P, K, L, R, T, O (Line/Curve, then Shapes) | ❌ | Letters defined on the controller `ToolId` (#53); not bound in the desktop. Shortcut plan: ADR 0011 |
 | [Rectangle Select](https://www.getpaint.net/doc/latest/RectangleSelectionTool.html) | Normal / Fixed Ratio / Fixed Size; Shift = square | 📋 | #52 (roadmap 0.1.0; core polygon #54 and MaskStore #55 merged; `Selection` type #168) |
 | [Ellipse Select](https://www.getpaint.net/doc/latest/EllipseSelectionTool.html) | Shift = circle | 📋 | #52 (roadmap 0.1.0) |
 | [Lasso Select](https://www.getpaint.net/doc/latest/LassoSelectionTool.html) | Freeform outline | 📋 | #52 (roadmap 0.1.0) |
@@ -87,21 +89,21 @@ Color Picker, plus the Screen Picker action. The controller `Tool` enum also has
 | [Pan tool](https://www.getpaint.net/doc/latest/ViewTools.html) | H; Space+drag from any tool; middle drag | 🟡 | Middle-drag and Space+drag; no H tool |
 | [Paint Bucket](https://www.getpaint.net/doc/latest/PaintBucket.html) | Tolerance, flood mode, Layer/Image sampling, Ctrl = Image (5.2); fill style, AA, blend mode | ❌ | Roadmap 0.2.0 |
 | [Gradient](https://www.getpaint.net/doc/latest/GradientTool.html) | 7 types: Linear, Linear (Reflected), Diamond, Radial, Conical, Spiral (Clockwise), Spiral (Anticlockwise); Color/Transparency mode; repeat modes; editable nubs | 📋 | #24 (multi-stop gradient, enhancement) |
-| [Paintbrush](https://www.getpaint.net/doc/latest/Paintbrush.html) | Decimal size, pressure (5.0), hardness, spacing (5.0), smoothing (5.0), fill style, AA, blend mode | 🟡 | Rail button (#6, #47); decimal width 1–2,000 px shared with shapes (#89); antialiasing follows the shared toggle; left/right button = Primary/Secondary; one history entry per stroke. Missing: pressure, hardness, spacing, smoothing, fill style, blend mode, B key |
-| [Eraser](https://www.getpaint.net/doc/latest/EraserTool.html) | Size, pressure, hardness; fill pattern (5.2) | 🟡 | Rail button (#6, #47); erases alpha with the shared width. Missing: pressure, hardness, fill pattern (5.2), E key |
+| [Paintbrush](https://www.getpaint.net/doc/latest/Paintbrush.html) | Decimal size, pressure (5.0), hardness, spacing (5.0), smoothing (5.0), fill style, AA, blend mode | 🟡 | Size and antialiasing in the tool options bar; Primary/Secondary by button; one history entry per stroke. ADR 0010: hardness (#316) and spacing (#323) in core; fill styles #313, settings and smoothing #328, bar controls next. Missing: pressure (ADR 0005), blend mode, B key |
+| [Eraser](https://www.getpaint.net/doc/latest/EraserTool.html) | Size, pressure, hardness; fill pattern (5.2) | 🟡 | Shares the brush settings (ADR 0010): hardness and spacing in core, fill pattern #313. Missing: pressure, E key, bar controls |
 | [Pencil](https://www.getpaint.net/doc/latest/Pencil.html) | 1-px aliased; blend mode | ❌ | Not in an issue |
-| [Color Picker](https://www.getpaint.net/doc/latest/ColorPicker.html) | Layer/Image sampling (Ctrl = Image, 5.2); six sampling sizes; after click: stay / previous tool / Pencil | 🟡 | Rail button (#47, #48); samples one pixel of the visible canvas composite (incl. a live shape preview) into the active color slot, no history entry. Missing: Layer/Image sampling (Ctrl = Image), sampling sizes, after-click action, K key: #166 |
+| [Color Picker](https://www.getpaint.net/doc/latest/ColorPicker.html) | Layer/Image sampling (Ctrl = Image, 5.2); six sampling sizes; after click: stay / previous tool / Pencil | 🟡 | Left = Primary, right = Secondary; Layer/Image sampling with Ctrl = Image; region sizes; after click stay / previous tool (#166); Screen source (Hoshi extra). Missing: after-click → Pencil, K key |
 | [Clone Stamp](https://www.getpaint.net/doc/latest/CloneStamp.html) | Ctrl+click source; size, pressure, hardness, spacing, smoothing, AA, blend mode | ❌ | Not in an issue |
 | [Recolor](https://www.getpaint.net/doc/latest/RecolorTool.html) | Replaces Secondary with Primary; tolerance, sampling, brush options | ❌ | Not in an issue |
 | [Text](https://www.getpaint.net/doc/latest/TextTool.html) | Font, size (points or Fixed 96 DPI), Bold/Italic/Underline/Strikeout, rendering mode, justification, AA; movable until commit | ❌ | Roadmap 0.7.0 |
 | [Line/Curve](https://www.getpaint.net/doc/latest/LineCurveTool.html) | Straight (5.0) / Cubic Spline / Bézier; start/end caps; line and fill styles; AA; blend; right-drag rotate | 📋 | #8 (line) |
-| [Shapes](https://www.getpaint.net/doc/latest/ShapeTools.html) | Presets: rectangle, rounded rectangle, ellipse, diamond, trapezoid, parallelogram, triangles, polygons/stars, arrows, callouts, symbols (lightning, check, multiply, gear, heart); A / Shift+A cycle | 🟡 | Rectangle exposed. Ellipse exists in core (incl. dash patterns, #74) but has no UI. Ellipse, rounded rect and line UI: #8. Others: roadmap 0.2.0 |
+| [Shapes](https://www.getpaint.net/doc/latest/ShapeTools.html) | Presets: rectangle, rounded rectangle, ellipse, diamond, trapezoid, parallelogram, triangles, polygons/stars, arrows, callouts, symbols (lightning, check, multiply, gear, heart); A / Shift+A cycle | 🟡 | Rectangle and Ellipse in the tool options bar (#249). Rounded rect and line: #8. Others: roadmap 0.2.0 |
 | Shape: draw mode | Outline / Fill / Outline+Fill, Primary/Secondary roles | ✅ | Roles follow the mouse button |
 | Shape: brush width | Decimal; `[` `]`, Ctrl = ±5 | ✅ | 0.01–65,536 px; same keys |
 | Shape: line style | Dash styles in the toolbar | 🟡 | Solid, Dash, Dot, Dash-dot, Dash-dot-dot; no caps; dash gaps transparent in Fill & Outline, as in Paint.NET (#73) |
 | Shape: fill style | Hatch patterns with both colors | 🟡 | 8 procedural patterns; full catalog missing |
-| Shape: handles, move, rotate | Nubs; Shift aspect, Alt center; drag inside; right-drag rotates, Shift = 15°; arrows ±1, Ctrl ±10 | ✅ | All of these, plus a movable pivot and numeric X/Y/W/H |
-| Toolbar: Antialiasing | Split button per tool | ✅ | One shared toggle (Shape Properties); Paintbrush and Eraser tips use it too |
+| Shape: handles, move, rotate | Nubs; Shift aspect, Alt center; drag inside; right-drag rotates, Shift = 15°; arrows ±1, Ctrl ±10 | ✅ | All of these, plus a movable pivot and numeric X/Y/W/H (the bar's `»` menu, #306) |
+| Toolbar: Antialiasing | Split button per tool | ✅ | One shared toggle in the tool options bar; Paintbrush and Eraser tips use it too |
 | Toolbar: tool blend mode | Layer modes plus Overwrite | ❌ | SHAPE_RENDERING.md remaining work |
 | Toolbar: Finish | Enter commits | ✅ | Enter, Esc (#50) or the commit icon |
 
@@ -113,11 +115,11 @@ Docs: [SelectionTools](https://www.getpaint.net/doc/latest/SelectionTools.html),
 
 | Feature | Paint.NET notes | Hoshi status | Issue/notes |
 | --- | --- | --- | --- |
-| Rect / ellipse / lasso / wand selections | See Tools | 📋 | #52 (roadmap 0.1.0) |
+| Rect / ellipse / lasso / wand selections | See Tools | 📋 | #52. Core: `Selection` combine/mask/transform (#168, #170, #200); selection in undo history #314; public commands #327; tools: ADR 0001 slice 11 |
 | Selection modes | Replace, Add (union), Subtract, Intersect, Invert; Ctrl/Alt with left or right drag | 📋 | #52; `combine` modes: #168 |
 | Selection clipping | Pixelated / Antialiased | 📋 | #52; `mask` quality: #168 |
-| Select All / Deselect | Ctrl+A / Ctrl+D (or Enter) | 📋 | #52 (ADR 0001) |
-| Invert Selection | Ctrl+I | 📋 | #52 |
+| Select All / Deselect | Ctrl+A / Ctrl+D (or Enter) | 📋 | #327 (commands); keys: ADR 0011 |
+| Invert Selection | Ctrl+I | 📋 | #327 (command); key: ADR 0011 |
 | Erase Selection / Fill Selection | Delete / Backspace | 📋 | #52 |
 | Copy Selection / Paste Selection | Ctrl+Alt+Shift+C / V; polygon JSON; Paste combine modes | 📋 | #52 |
 | Crop to Selection | Image menu, Ctrl+Shift+X | 📋 | #52; menu item present but disabled |
@@ -190,27 +192,27 @@ Docs: [LayersMenu](https://www.getpaint.net/doc/latest/LayersMenu.html),
 [BlendModes](https://www.getpaint.net/doc/latest/BlendModes.html),
 [RotateZoom](https://www.getpaint.net/doc/latest/RotateZoom.html).
 
-`hoshi-core` already implements add/delete/rename/reorder/visibility/opacity with
-undo (max 32 layers). The desktop exposes these through the Layers panel and
-Layer Properties dialog; renaming remains inline and in the status bar.
+The **Layers panel** (#275, #290) lists layers top first with thumbnails and
+visibility, and has Add, Delete, Move Up/Down and Properties in its bottom
+toolbar. Every action is one undo step. Rename is inline and in the status bar.
 
 | Feature | Paint.NET notes | Hoshi status | Issue/notes |
 | --- | --- | --- | --- |
-| Layers window | F7; thumbnails, visibility checkboxes, drag reorder | 📋 | #7 |
-| Add New Layer | Ctrl+Shift+N; transparent, above the active layer | 📋 | #7 (core done) |
-| Delete Layer | Ctrl+Shift+Delete; the last layer can't be deleted | 📋 | #7 (core done) |
-| Duplicate Layer | Ctrl+Shift+D | ❌ | Not in core or #7 |
+| Layers window | F7; thumbnails, visibility checkboxes, drag reorder | 🟡 | #275, #290: thumbnails, visibility, panel-rail toggle, float/dock. Missing: F7, drag reorder |
+| Add New Layer | Ctrl+Shift+N; transparent, above the active layer | 🟡 | Toolbar button; inserts above the active layer (#317). Missing: Ctrl+Shift+N |
+| Delete Layer | Ctrl+Shift+Delete; the last layer can't be deleted | 🟡 | Toolbar button. Missing: Ctrl+Shift+Delete |
+| Duplicate Layer | Ctrl+Shift+D | 📋 | Core/controller #317; toolbar button #329. Ctrl+Shift+D: ADR 0011 |
 | Merge Layer Down | Ctrl+M | ❌ | |
-| Toggle Layer Visibility | Ctrl+, | 📋 | #7 (core done) |
+| Toggle Layer Visibility | Ctrl+, | 🟡 | Row check box. Missing: Ctrl+, |
 | Import From File | One or more files as layers; grows the canvas | ❌ | |
 | Layer Flip H/V, Rotate 180° | Active layer only | ❌ | Image-level only |
 | Rotate / Zoom | Ctrl+Shift+Z; roll/tilt, pan, zoom, quality, tiling (Transparent/Wrap/Mirror), sampling | ❌ | |
 | Go to Top/Above/Below/Bottom | Alt/Ctrl+Alt+PgUp/PgDn | ❌ | |
-| Move Layer Up/Down/Top/Bottom | Alt+Shift / Ctrl+Alt+Shift + PgUp/PgDn | 📋 | #7 (core `move_layer`) |
-| Layer Properties | F4 or double-click: name, visible, blend mode, opacity | 🟡 | #190, PR #277: Properties button or row double-click; read-only name, visibility and opacity. Rename stays inline/status bar; blend modes and F4 pending |
+| Move Layer Up/Down/Top/Bottom | Alt+Shift / Ctrl+Alt+Shift + PgUp/PgDn | 🟡 | Up/Down buttons. Missing: Top/Bottom and the keys |
+| Layer Properties | F4 or double-click: name, visible, blend mode, opacity | 🟡 | #277: Properties button or row double-click; visibility and opacity as one step. Missing: blend mode, F4, name field |
 | Layer opacity | Slider in Properties | ✅ | #190, PR #277: synchronized 0–255 Slider/SpinBox; OK applies visibility + opacity as one undoable entry; no live preview |
 | Blend modes (14) | Normal, Multiply, Additive, Color Burn, Color Dodge, Reflect, Glow, Overlay, Difference, Negation, Lighten, Darken, Screen, Xor | ❌ | Source-over only; roadmap 0.7.0 |
-| Layer count | Limited by memory | 🟡 | Hard cap of 32 |
+| Layer count | Limited by memory | 📋 | Cap of 32 today; #319 removes it (memory-limited, as Paint.NET) |
 | FP32 layer rendering (5.2) | Avoids multi-layer rounding artifacts | ❌ | RGBA8 compositing |
 | Layer folders, new blend modes (6.0 plan) | Announced, not shipped | ❌ | Paint.NET hasn't shipped these either |
 
@@ -370,18 +372,18 @@ Docs: [ColorsWindow](https://www.getpaint.net/doc/latest/ColorsWindow.html),
 
 | Feature | Paint.NET notes | Hoshi status | Issue/notes |
 | --- | --- | --- | --- |
-| Colors window | F8; minimized/expanded (More/Less) | ✅ | Float or dock on any edge |
+| Colors window | F8; minimized/expanded (More/Less) | ✅ | Compact/More (#267); float or dock; panel-rail toggle (F8: ADR 0011) |
 | Primary / Secondary | Active slot; left/right click roles | ✅ | |
 | Swap colors | X | ✅ | Canvas focus only |
 | Switch active slot | C | 🟡 | Selectable in the panel; no C key |
 | Reset to black/white | Not documented as a key | ✅ | Hoshi uses D (a Hoshi convention) |
-| Color wheel | Left = active slot, right = inactive; Ctrl/Alt/Shift modifiers | 🟡 | Saturation-value field and hue slider; no wheel |
+| Color wheel | Left = active slot, right = inactive; Ctrl/Alt/Shift modifiers | 🟡 | Hue/saturation wheel (#265). Missing: right-click inactive slot, modifiers |
 | RGB / HSV / Opacity sliders | | ✅ | |
 | Hex entry | Editable; pasted values accepted | ✅ | Hex RGB or RGBA |
 | 96-color palette | Default palette | ✅ | 96 entries; Hoshi's own default colors |
 | Palette files | Open palettes folder, reset to default, .txt palette files | ✅ | Paint.NET text format import/export, Save As, dirty state |
 | Add color to palette | Add icon, then click a slot | ✅ | "Add active color" works the same way |
-| Color Picker tool (canvas) | See Tools | 🟡 | Shipped (#48); options: #166 |
+| Color Picker tool (canvas) | See Tools | 🟡 | Options shipped (#166, tool options bar) |
 
 ## History
 
@@ -453,10 +455,10 @@ Docs: [SettingsDialog](https://www.getpaint.net/doc/latest/SettingsDialog.html),
 | File shortcuts | Ctrl+N/O/S/Shift+S/Alt+S/W/P | 🟡 | All except Print; adds Ctrl+Shift+W (Close All) |
 | Image shortcuts | Ctrl+R, Ctrl+Shift+R, Ctrl+Shift+F, Ctrl+H/G, Ctrl+Shift+X | 🟡 | Resize, Canvas Size and Flatten; canvas focus only |
 | Layer/Adjustment/Effect shortcuts | See those sections | ❌ | |
-| Window toggles | F5–F8; Ctrl+Shift+F5–F8 reset | ❌ | Toolbar buttons only |
+| Window toggles | F5–F8; Ctrl+Shift+F5–F8 reset | 🟡 | Panel-rail toggles in Paint.NET's order (#291). Keys: ADR 0011 |
 | Brush width `[` `]` | Ctrl = ±5 | ✅ | Shared brush and shape outline width |
 | Help | F1 opens the online docs | ❌ | About dialog only |
-| Global shortcut routing | Shortcuts work app-wide | 🟡 | Canvas focus required; floating panels get file keys only. #11 |
+| Global shortcut routing | Shortcuts work app-wide | 🟡 | Canvas focus required; floating panels get file keys only. Plan: ADR 0011 (#11) |
 | Effect plugins | .dll in Documents\Paint.NET App Files\Effects; GPU system (5.0); classic system deprecated (5.2) | ❌ | Not binary compatible. Wasm effect API: roadmap 0.4.0 |
 | FileType plugins | New versioned system (5.2); legacy system being deprecated | ❌ | No format plugin plan yet |
 | Shape plugins | App Files\Shapes folder | ❌ | |
@@ -495,7 +497,7 @@ Sources: [GitHub releases](https://github.com/paintdotnet/release/releases),
 | Disk-backed unlimited undo | Compressed, checksummed, shared tiles; distant History rows load directly |
 | Localization | Runtime locale files (en-US, es-ES); #32 |
 | Shape pivot and numeric bounds | Movable rotation pivot; X/Y/W/H fields with ratio lock. Paint.NET's documented shape editing has nub/drag/rotate but no numeric fields |
-| Dockable panels | Colors, History and Shape Properties float or dock on any edge without losing state |
+| Dockable panels | Tools, Colors, Layers and History float or dock on any edge without losing state; owned frameless windows on Windows/macOS, in-window on Linux (ADR 0008) |
 | Zoom down to 1/4096 | Fits maximum-size images in small viewports |
 | ICO open | Not in Paint.NET's built-in format list |
 
@@ -510,16 +512,22 @@ Counts are per table row in each area. Hoshi-only extras are not counted.
 | Edit & clipboard | 1 | 0 | 4 | 3 | 8 |
 | View | 1 | 7 | 1 | 5 | 14 |
 | Image menu | 3 | 4 | 1 | 1 | 9 |
-| Layers (incl. blend modes) | 0 | 2 | 6 | 9 | 17 |
+| Layers (incl. blend modes) | 1 | 6 | 2 | 8 | 17 |
 | Adjustments | 0 | 0 | 0 | 14 | 14 |
 | Effects | 0 | 0 | 0 | 50 | 50 |
 | Colors & palettes | 9 | 3 | 0 | 0 | 12 |
 | History | 8 | 0 | 0 | 0 | 8 |
 | File formats | 3 | 10 | 0 | 12 | 25 |
-| Settings, shortcuts, plugins | 1 | 4 | 1 | 11 | 17 |
+| Settings, shortcuts, plugins | 1 | 5 | 1 | 10 | 17 |
 | Platform | 4 | 3 | 1 | 4 | 12 |
-| **Total** | **35** | **42** | **31** | **117** | **225** |
+| **Total** | **36** | **47** | **27** | **115** | **225** |
 
-The largest gaps are selections and clipboard (#52), painting-tool options
-(pressure, hardness, Color Picker options #166), the layer UI (#7), and all adjustments and effects. File I/O, the Image
-menu, history and the Colors panel are the most complete areas.
+The largest gaps (2026-12-01), in the order planned:
+1. **Selections in the UI**: select tools, Move Pixels and Move Selection, clipboard, Crop to Selection (#52; core and history in progress, #314 and #327).
+2. **Keyboard shortcuts**: tool letters, layer, selection, view and window keys (ADR 0011).
+3. **Painting-tool options in the bar**: hardness, spacing, fill and smoothing (ADR 0010, #313, #328, then bar controls); pen pressure (ADR 0005).
+4. **Missing tools**: Paint Bucket and Magic Wand (shared flood fill), Line/Curve, Text, Gradient (#24), Pencil, Clone Stamp, Recolor.
+5. **Layer blend modes** (ADR 0004), Merge Layer Down, Rotate / Zoom.
+6. **Adjustments and effects** (ADR 0002): none yet.
+
+File I/O, the Image menu, history, the Colors window and the Layers panel are the most complete areas.
