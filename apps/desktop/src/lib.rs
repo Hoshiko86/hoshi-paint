@@ -440,11 +440,5 @@ mod tests {
             assert!(app.controller.borrow().is_dragging());
         }
         app.ui.invoke_pointer_up(40., 50.);
-        app.controller
-            .borrow_mut()
-            .set_tool(Tool::MoveShape)
-            .unwrap();
-        refresh_workspace(&app.ui, &app.controller);
-        assert_eq!(app.ui.get_selected_tool(), ToolId::Shapes.key());
     }
 }

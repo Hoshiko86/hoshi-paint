@@ -14,10 +14,10 @@ pub(crate) fn tool_for(id: ToolId) -> Option<Tool> {
     }
 }
 
-/// Returns the stable UI key, sharing Shapes with MoveShape.
+/// Returns the stable UI key.
 pub(crate) fn tool_key(tool: Tool) -> &'static str {
     match tool {
-        Tool::Rectangle | Tool::MoveShape => ToolId::Shapes,
+        Tool::Rectangle => ToolId::Shapes,
         Tool::Pan => ToolId::Pan,
         Tool::Eyedropper => ToolId::ColorPicker,
         Tool::Brush => ToolId::Paintbrush,
@@ -52,7 +52,7 @@ mod tests {
     }
 
     #[test]
-    fn supported_tools_round_trip_and_move_shape_uses_the_shapes_key() {
+    fn supported_tools_round_trip() {
         for tool in [
             Tool::Rectangle,
             Tool::Pan,
@@ -65,7 +65,6 @@ mod tests {
                 Some(tool)
             );
         }
-        assert_eq!(tool_key(Tool::MoveShape), ToolId::Shapes.key());
         for id in ToolId::ALL {
             if !matches!(
                 id,

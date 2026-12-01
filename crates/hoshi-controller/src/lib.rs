@@ -69,7 +69,6 @@ pub struct HandlePoint {
 pub enum Tool {
     #[default]
     Rectangle,
-    MoveShape,
     Pan,
     Eyedropper,
     /// Paint a circular brush stroke.
