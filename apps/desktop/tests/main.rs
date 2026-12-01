@@ -27,6 +27,7 @@ mod layer_properties;
 mod layers_panel;
 mod navigation;
 mod palette_store;
+mod panel_chrome;
 mod panel_lifecycle;
 mod panel_rail;
 mod rectangle_editing;

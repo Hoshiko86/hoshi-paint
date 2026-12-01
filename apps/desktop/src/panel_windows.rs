@@ -1,5 +1,216 @@
 //! Native ownership for floating panel windows (ADR 0008).
-use slint::Window;
+use slint::{
+    PhysicalPosition, PhysicalSize, Window,
+    winit_030::{WinitWindowAccessor, winit::window::ResizeDirection},
+};
+use std::cell::Cell;
+
+use super::ResizeEdge;
+
+/// Whether the platform replaces the native floating panel frame.
+pub(crate) fn frameless() -> bool {
+    FLOATING == FloatingMode::OwnedWindow
+}
+
+/// Starts the operating system's window drag from a header press.
+pub(crate) fn begin_move(window: &Window) {
+    if frameless() {
+        let _ = window.with_winit_window(|native| native.drag_window());
+    }
+}
+
+fn direction(edge: ResizeEdge) -> ResizeDirection {
+    match edge {
+        ResizeEdge::North => ResizeDirection::North,
+        ResizeEdge::South => ResizeDirection::South,
+        ResizeEdge::East => ResizeDirection::East,
+        ResizeEdge::West => ResizeDirection::West,
+        ResizeEdge::NorthEast => ResizeDirection::NorthEast,
+        ResizeEdge::NorthWest => ResizeDirection::NorthWest,
+        ResizeEdge::SouthEast => ResizeDirection::SouthEast,
+        ResizeEdge::SouthWest => ResizeDirection::SouthWest,
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Bounds {
+    position: PhysicalPosition,
+    size: PhysicalSize,
+}
+
+#[derive(Clone, Copy)]
+struct ResizeDrag {
+    edge: ResizeEdge,
+    bounds: Bounds,
+    pointer: Option<PhysicalPosition>,
+}
+
+/// State for a single floating panel's drag when native resizing is unavailable.
+#[derive(Default)]
+pub(crate) struct Chrome {
+    resize_drag: Cell<Option<ResizeDrag>>,
+}
+
+impl Chrome {
+    /// Starts native resizing or records the starting bounds for a manual drag.
+    pub(crate) fn begin_resize(&self, window: &Window, edge: ResizeEdge) {
+        let fallback = if frameless() {
+            window
+                .with_winit_window(|native| {
+                    native
+                        .drag_resize_window(direction(edge))
+                        .is_err()
+                        .then(|| ResizeDrag {
+                            edge,
+                            bounds: Bounds {
+                                position: window.position(),
+                                size: window.size(),
+                            },
+                            pointer: None,
+                        })
+                })
+                .flatten()
+        } else {
+            None
+        };
+        self.resize_drag.set(fallback);
+    }
+
+    /// Updates manual resizing using a point relative to the panel contents.
+    pub(crate) fn resize_moved(
+        &self,
+        window: &Window,
+        x: f32,
+        y: f32,
+        min_width: f32,
+        min_height: f32,
+    ) {
+        let Some(mut drag) = self.resize_drag.get() else {
+            return;
+        };
+        let Some(origin) = window
+            .with_winit_window(|native| native.inner_position().ok())
+            .flatten()
+        else {
+            return;
+        };
+        let scale = window.scale_factor();
+        // Offset each event by the current content origin, since the window may
+        // have moved since the previous event (especially along north/west).
+        let pointer = PhysicalPosition::new(
+            origin.x.saturating_add((x * scale).round() as i32),
+            origin.y.saturating_add((y * scale).round() as i32),
+        );
+        let Some(start) = drag.pointer else {
+            drag.pointer = Some(pointer);
+            self.resize_drag.set(Some(drag));
+            return;
+        };
+        let minimum = PhysicalSize::new(
+            (min_width * scale).ceil() as u32,
+            (min_height * scale).ceil() as u32,
+        );
+        let bounds = resize_bounds(drag.bounds, drag.edge, start, pointer, minimum);
+        if bounds.size != window.size() {
+            window.set_size(bounds.size);
+        }
+        if bounds.position != window.position() {
+            window.set_position(bounds.position);
+        }
+    }
+}
+
+fn resize_bounds(
+    bounds: Bounds,
+    edge: ResizeEdge,
+    start: PhysicalPosition,
+    pointer: PhysicalPosition,
+    minimum: PhysicalSize,
+) -> Bounds {
+    use ResizeEdge::{East, North, NorthEast, NorthWest, South, SouthEast, SouthWest, West};
+    let dx = i64::from(pointer.x) - i64::from(start.x);
+    let dy = i64::from(pointer.y) - i64::from(start.y);
+    let horizontal = match edge {
+        West | NorthWest | SouthWest => -1,
+        East | NorthEast | SouthEast => 1,
+        North | South => 0,
+    };
+    let vertical = match edge {
+        North | NorthWest | NorthEast => -1,
+        South | SouthWest | SouthEast => 1,
+        West | East => 0,
+    };
+    let (x, width) = resize_axis(
+        bounds.position.x,
+        bounds.size.width,
+        minimum.width,
+        dx,
+        horizontal,
+    );
+    let (y, height) = resize_axis(
+        bounds.position.y,
+        bounds.size.height,
+        minimum.height,
+        dy,
+        vertical,
+    );
+    Bounds {
+        position: PhysicalPosition::new(x, y),
+        size: PhysicalSize::new(width, height),
+    }
+}
+
+fn resize_axis(origin: i32, size: u32, minimum: u32, delta: i64, direction: i64) -> (i32, u32) {
+    if direction == 0 {
+        return (origin, size);
+    }
+    let start_size = i64::from(size);
+    let next_size = (start_size + direction * delta).clamp(i64::from(minimum), i64::from(u32::MAX));
+    // Keep the opposite edge in place, including when the minimum is reached.
+    let next_origin = if direction < 0 {
+        (i64::from(origin) + start_size - next_size).clamp(i64::from(i32::MIN), i64::from(i32::MAX))
+            as i32
+    } else {
+        origin
+    };
+    (next_origin, next_size as u32)
+}
+
+// The generated window types share callback names, but have no common trait for them.
+macro_rules! bind_chrome {
+    ($panel:expr) => {{
+        use $crate::panel_windows::{Chrome, begin_move, frameless};
+        let panel = &$panel;
+        panel.set_window_chrome(frameless());
+        let weak = panel.as_weak();
+        panel.on_begin_move(move || {
+            if let Some(panel) = weak.upgrade() {
+                begin_move(panel.window());
+            }
+        });
+        let chrome = std::rc::Rc::new(Chrome::default());
+        let resize = chrome.clone();
+        let weak = panel.as_weak();
+        panel.on_begin_resize(move |edge| {
+            if let Some(panel) = weak.upgrade() {
+                resize.begin_resize(panel.window(), edge);
+            }
+        });
+        let weak = panel.as_weak();
+        panel.on_resize_moved(move |x, y| {
+            if let Some(panel) = weak.upgrade() {
+                chrome.resize_moved(
+                    panel.window(),
+                    x,
+                    y,
+                    panel.get_chrome_min_width(),
+                    panel.get_chrome_min_height(),
+                );
+            }
+        });
+    }};
+}
+pub(crate) use bind_chrome;
 
 /// How the desktop hosts a floating panel.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -14,6 +225,20 @@ pub(crate) const FLOATING: FloatingMode = if cfg!(any(target_os = "windows", tar
 } else {
     FloatingMode::InWindow
 };
+
+/// Reads the platform's frame style for the panel ownership smoke.
+#[allow(dead_code)]
+pub(crate) fn has_frame(panel: &Window, main: &Window) -> Option<bool> {
+    #[cfg(any(target_os = "windows", target_os = "macos"))]
+    {
+        with_pair(panel, main, |pair| pair.has_frame())
+    }
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+    {
+        let _ = main;
+        panel.with_winit_window(|native| native.is_decorated())
+    }
+}
 
 /// Links two live native windows after the panel is shown.
 pub(crate) fn attach(panel: &Window, main: &Window) {
@@ -58,10 +283,10 @@ mod native {
     use windows_sys::Win32::{
         Foundation::HWND,
         UI::WindowsAndMessaging::{
-            GW_OWNER, GWL_EXSTYLE, GWLP_HWNDPARENT, GetWindow, GetWindowLongPtrW, IsWindowVisible,
-            SW_HIDE, SW_SHOWNA, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE,
-            SWP_NOZORDER, SetWindowLongPtrW, SetWindowPos, ShowWindow, WS_EX_APPWINDOW,
-            WS_EX_TOOLWINDOW,
+            GW_OWNER, GWL_EXSTYLE, GWL_STYLE, GWLP_HWNDPARENT, GetWindow, GetWindowLongPtrW,
+            IsWindowVisible, SW_HIDE, SW_SHOWNA, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE,
+            SWP_NOSIZE, SWP_NOZORDER, SetWindowLongPtrW, SetWindowPos, ShowWindow, WS_CAPTION,
+            WS_EX_APPWINDOW, WS_EX_TOOLWINDOW,
         },
     };
 
@@ -80,6 +305,12 @@ mod native {
                 panel: panel.hwnd.get() as HWND,
                 main: main.hwnd.get() as HWND,
             })
+        }
+
+        pub(super) fn has_frame(&self) -> bool {
+            // SAFETY: The panel HWND is borrowed from a live Slint window on the UI thread.
+            let style = unsafe { GetWindowLongPtrW(self.panel, GWL_STYLE) };
+            style & (WS_CAPTION as isize) == (WS_CAPTION as isize)
         }
 
         fn owner_is_main(&self) -> bool {
@@ -150,7 +381,7 @@ mod native {
 #[cfg(target_os = "macos")]
 mod native {
     use objc2::{MainThreadMarker, rc::Retained};
-    use objc2_app_kit::{NSView, NSWindow, NSWindowOrderingMode};
+    use objc2_app_kit::{NSView, NSWindow, NSWindowOrderingMode, NSWindowStyleMask};
     use raw_window_handle::RawWindowHandle;
 
     pub(super) struct Pair {
@@ -171,6 +402,10 @@ mod native {
             // SAFETY: The live Slint handle supplies an NSView on this AppKit main thread.
             let main = unsafe { main.ns_view.cast::<NSView>().as_ref() }.window()?;
             (Retained::as_ptr(&panel) != Retained::as_ptr(&main)).then_some(Self { panel, main })
+        }
+
+        pub(super) fn has_frame(&self) -> bool {
+            self.panel.styleMask().contains(NSWindowStyleMask::Titled)
         }
 
         pub(super) fn is_attached(&self) -> bool {
@@ -211,5 +446,96 @@ mod tests {
         let panel = HistoryWindow::new().unwrap();
         attach(panel.window(), main.window());
         assert!(!is_attached(panel.window(), main.window()));
+    }
+
+    #[test]
+    fn every_edge_maps_to_the_matching_native_direction() {
+        use ResizeDirection as Native;
+        for (edge, expected) in [
+            (ResizeEdge::North, Native::North),
+            (ResizeEdge::South, Native::South),
+            (ResizeEdge::East, Native::East),
+            (ResizeEdge::West, Native::West),
+            (ResizeEdge::NorthEast, Native::NorthEast),
+            (ResizeEdge::NorthWest, Native::NorthWest),
+            (ResizeEdge::SouthEast, Native::SouthEast),
+            (ResizeEdge::SouthWest, Native::SouthWest),
+        ] {
+            assert_eq!(direction(edge), expected);
+        }
+    }
+
+    #[test]
+    fn chrome_callbacks_without_a_native_window_do_nothing() {
+        i_slint_backend_testing::init_no_event_loop();
+        let panel = HistoryWindow::new().unwrap();
+        let window = panel.window();
+        let position = window.position();
+        let size = window.size();
+        let chrome = Chrome::default();
+        begin_move(window);
+        chrome.begin_resize(window, ResizeEdge::South);
+        chrome.resize_moved(window, 50., 50., 20., 20.);
+        assert_eq!(window.position(), position);
+        assert_eq!(window.size(), size);
+    }
+
+    #[test]
+    fn fallback_moves_only_the_grabbed_edges() {
+        let initial = Bounds {
+            position: PhysicalPosition::new(100, 200),
+            size: PhysicalSize::new(300, 400),
+        };
+        let start = PhysicalPosition::new(500, 600);
+        let pointer = PhysicalPosition::new(520, 630);
+        for (edge, (x, y, width, height)) in [
+            (ResizeEdge::North, (100, 230, 300, 370)),
+            (ResizeEdge::South, (100, 200, 300, 430)),
+            (ResizeEdge::East, (100, 200, 320, 400)),
+            (ResizeEdge::West, (120, 200, 280, 400)),
+            (ResizeEdge::NorthEast, (100, 230, 320, 370)),
+            (ResizeEdge::NorthWest, (120, 230, 280, 370)),
+            (ResizeEdge::SouthEast, (100, 200, 320, 430)),
+            (ResizeEdge::SouthWest, (120, 200, 280, 430)),
+        ] {
+            assert_eq!(
+                resize_bounds(initial, edge, start, pointer, PhysicalSize::new(100, 100)),
+                Bounds {
+                    position: PhysicalPosition::new(x, y),
+                    size: PhysicalSize::new(width, height),
+                },
+                "{edge:?}",
+            );
+        }
+    }
+
+    #[test]
+    fn fallback_clamps_to_the_minimum_and_anchors_the_opposite_corner() {
+        let initial = Bounds {
+            position: PhysicalPosition::new(100, 200),
+            size: PhysicalSize::new(300, 400),
+        };
+        let start = PhysicalPosition::new(500, 600);
+        let minimum = PhysicalSize::new(280, 350);
+        for (edge, pointer, position) in [
+            (
+                ResizeEdge::NorthWest,
+                PhysicalPosition::new(900, 900),
+                PhysicalPosition::new(120, 250),
+            ),
+            (
+                ResizeEdge::SouthEast,
+                PhysicalPosition::new(0, 0),
+                initial.position,
+            ),
+        ] {
+            assert_eq!(
+                resize_bounds(initial, edge, start, pointer, minimum),
+                Bounds {
+                    position,
+                    size: minimum
+                },
+            );
+        }
     }
 }

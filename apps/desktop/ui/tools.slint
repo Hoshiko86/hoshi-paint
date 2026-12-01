@@ -1,10 +1,14 @@
 import { FileShortcuts, FileAction } from "file-shortcuts.slint";
-import { PanelPlacement, ToolPanelFrame } from "colors.slint";
+import { PanelPlacement, ToolPanelFrame, ResizeEdge } from "colors.slint";
 import { DrawingTools } from "drawing-tools.slint";
 import { Translations } from "localization.slint";
 import { DesktopTheme } from "theme.slint";
 
 export component ToolsPanel inherits Rectangle {
+    in property <bool> window-chrome;
+    callback begin-move();
+    callback begin-resize(ResizeEdge);
+    callback resize-moved(length, length);
     accessible-role: groupbox;
     accessible-label: Translations.tools;
     in property <PanelPlacement> placement;
@@ -29,6 +33,10 @@ export component ToolsPanel inherits Rectangle {
     out property <float> shapes-button-height: buttons.shapes-button-height;
 
     frame := ToolPanelFrame {
+        window-chrome: root.window-chrome;
+        begin-move => { root.begin-move(); }
+        begin-resize(edge) => { root.begin-resize(edge); }
+        resize-moved(x, y) => { root.resize-moved(x, y); }
         narrow: root.side-docked || root.floating; dock-target: root.dock-target;
         width: root.width; height: root.height;
         title: Translations.tools; placement: root.placement; docked: root.placement != PanelPlacement.floating;
@@ -47,6 +55,13 @@ export component ToolsPanel inherits Rectangle {
 }
 
 export component ToolsWindow inherits Window {
+    in property <bool> window-chrome;
+    callback begin-move();
+    callback begin-resize(ResizeEdge);
+    callback resize-moved(length, length);
+    no-frame: root.window-chrome;
+    out property <length> chrome-min-width: root.min-width;
+    out property <length> chrome-min-height: root.min-height;
     title: Translations.tools;
     preferred-width: panel.preferred-floating-width; preferred-height: panel.preferred-floating-height;
     min-width: panel.preferred-floating-width; min-height: panel.preferred-floating-height;
@@ -66,6 +81,10 @@ export component ToolsWindow inherits Window {
         file-action(value) => { root.file-action(value); }
         cycle-document(backward) => { root.cycle-document(backward); }
         panel := ToolsPanel {
+            window-chrome: root.window-chrome;
+            begin-move => { root.begin-move(); }
+            begin-resize(edge) => { root.begin-resize(edge); }
+            resize-moved(x, y) => { root.resize-moved(x, y); }
             placement: PanelPlacement.floating;
             choose-tool(value) => { root.choose-tool(value); }
             choose-shapes => { root.choose-shapes(); }

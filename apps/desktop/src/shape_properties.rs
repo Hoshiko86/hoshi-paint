@@ -28,6 +28,7 @@ pub(super) fn create(
     state: SharedController,
 ) -> Result<Rc<ShapePropertiesWindow>, slint::PlatformError> {
     let window = Rc::new(ShapePropertiesWindow::new()?);
+    crate::panel_windows::bind_chrome!(window);
     sync(main, &window);
     let (weak_main, weak_window) = (main.as_weak(), window.as_weak());
     main.on_sync_shape_properties(move || {
