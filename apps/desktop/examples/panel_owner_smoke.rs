@@ -70,10 +70,10 @@ fn capture_floating_panels(ui: &AppWindow) -> Result<(), Box<dyn std::error::Err
     ui.invoke_layout_panels();
     let mut colors = ui.get_colors_float();
     colors.x = (ui.get_workspace_width() - 680.).max(0.);
-    ui.set_colors_float(colors);
     let mut tools = ui.get_tools_float();
     tools.x = (colors.x - tools.width - 24.).max(0.);
     tools.y = 112.;
+    ui.set_colors_float(colors);
     ui.set_tools_float(tools);
 
     for (expanded, name) in [
