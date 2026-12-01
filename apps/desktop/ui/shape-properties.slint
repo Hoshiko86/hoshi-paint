@@ -13,6 +13,7 @@ export component ShapePropertiesPanel inherits Rectangle {
     callback move-moved(length, length);
     callback begin-resize(ResizeEdge);
     callback resize-moved(length, length);
+    callback drag-ended();
     in property <bool> has-document;
     in property <bool> has-shape;
     in property <int> shape-mode;
@@ -52,6 +53,7 @@ export component ShapePropertiesPanel inherits Rectangle {
         move-moved(x, y) => { root.move-moved(x, y); }
         begin-resize(edge) => { root.begin-resize(edge); }
         resize-moved(x, y) => { root.resize-moved(x, y); }
+        drag-ended => { root.drag-ended(); }
         title: Translations.shapes; placement: root.placement; docked: root.placement != PanelPlacement.floating;
         // The shared frame scrolls this fixed body even in a short top/bottom dock.
         body-height: 500px;

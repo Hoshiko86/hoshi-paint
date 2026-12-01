@@ -10,6 +10,7 @@ export component ToolsPanel inherits Rectangle {
     callback move-moved(length, length);
     callback begin-resize(ResizeEdge);
     callback resize-moved(length, length);
+    callback drag-ended();
     accessible-role: groupbox;
     accessible-label: Translations.tools;
     in property <PanelPlacement> placement;
@@ -39,6 +40,7 @@ export component ToolsPanel inherits Rectangle {
         move-moved(x, y) => { root.move-moved(x, y); }
         begin-resize(edge) => { root.begin-resize(edge); }
         resize-moved(x, y) => { root.resize-moved(x, y); }
+        drag-ended => { root.drag-ended(); }
         narrow: root.side-docked || root.floating; dock-target: root.dock-target;
         width: root.width; height: root.height;
         title: Translations.tools; placement: root.placement; docked: root.placement != PanelPlacement.floating;
