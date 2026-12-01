@@ -148,6 +148,7 @@ pub(crate) const REQUIRED_KEYS: &[&str] = &[
     "history_brush",
     "history_canvas_size",
     "history_delete_layer",
+    "history_duplicate_layer",
     "history_ellipse",
     "history_eraser",
     "history_flatten",

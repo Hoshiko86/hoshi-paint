@@ -13,6 +13,8 @@ pub enum HistoryLabel {
     /// original document.
     OldestAvailableState,
     AddLayer,
+    /// Duplicated a layer above its original.
+    DuplicateLayer,
     DeleteLayer,
     RenameLayer,
     LayerProperties,
@@ -35,9 +37,10 @@ pub enum HistoryLabel {
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 20] = [
+    pub const ALL: [Self; 21] = [
         Self::OldestAvailableState,
         Self::AddLayer,
+        Self::DuplicateLayer,
         Self::DeleteLayer,
         Self::RenameLayer,
         Self::LayerProperties,

@@ -82,6 +82,10 @@ fn invalid_commands_preserve_live_shape_and_history() {
             c.add_layer(&"絵".repeat(129)).map(|_| ()),
             ControllerError::InvalidLayerName,
         ),
+        (
+            c.duplicate_layer("").map(|_| ()),
+            ControllerError::InvalidLayerName,
+        ),
     ];
     for (actual, expected) in errors {
         assert_eq!(actual, Err(expected));
@@ -97,6 +101,10 @@ fn invalid_commands_preserve_live_shape_and_history() {
     let undo = c.document().undo_len();
     assert_eq!(
         c.add_layer("Ink"),
+        Err(ControllerError::Core(Error::LayerLimit))
+    );
+    assert_eq!(
+        c.duplicate_layer("Copy"),
         Err(ControllerError::Core(Error::LayerLimit))
     );
     assert_eq!(c.document().active_shape(), before);
@@ -196,4 +204,58 @@ fn changing_layer_commands_commit_live_shape_before_their_own_history_entry() {
         assert_eq!(c.history_steps()[2].label, HistoryLabel::Rectangle);
         assert_eq!(c.history_steps()[3].label, label);
     }
+}
+
+#[test]
+fn add_inserts_directly_above_the_selected_layer() {
+    let mut c = Controller::new(16, 16).unwrap();
+    c.add_layer("Middle").unwrap();
+    c.add_layer("Top").unwrap();
+    c.select_layer(1).unwrap();
+    assert_eq!(c.add_layer("New").unwrap(), 2);
+    assert_eq!(c.document().selected_layer(), 2);
+    assert_eq!(c.document().layers()[2].name(), "New");
+    assert_eq!(c.document().layers()[3].name(), "Top");
+    c.undo().unwrap();
+    assert_eq!(c.document().selected_layer(), 1);
+    assert_eq!(c.document().layers().len(), 3);
+    assert_eq!(c.document().layers()[2].name(), "Top");
+}
+
+#[test]
+fn duplicate_inserts_a_named_copy_above_the_original_and_selects_it() {
+    let mut c = Controller::new(16, 16).unwrap();
+    c.add_layer("Middle").unwrap();
+    shape(&mut c);
+    c.set_layer_properties(1, false, 128).unwrap();
+    c.add_layer("Top").unwrap();
+    c.select_layer(1).unwrap();
+    let undo = c.document().undo_len();
+    assert_eq!(c.duplicate_layer("Copy").unwrap(), 2);
+    let layers = c.document().layers();
+    assert_eq!(c.document().selected_layer(), 2);
+    assert_eq!(layers[2].name(), "Copy");
+    assert_eq!(layers[2].pixels(), layers[1].pixels());
+    assert!(!layers[2].visible());
+    assert_eq!(layers[2].opacity(), 128);
+    assert_eq!(layers[3].name(), "Top");
+    assert_eq!(c.document().undo_len(), undo + 1);
+    assert_eq!(
+        c.history_steps().last().unwrap().label,
+        HistoryLabel::DuplicateLayer
+    );
+    c.undo().unwrap();
+    assert_eq!(c.document().selected_layer(), 1);
+    assert_eq!(c.document().layers().len(), 3);
+}
+
+#[test]
+fn duplicate_commits_the_live_shape_before_copying_the_top_layer() {
+    let mut c = Controller::new(16, 16).unwrap();
+    shape(&mut c);
+    let preview = c.composite();
+    assert_eq!(c.duplicate_layer("Copy").unwrap(), 1);
+    assert_eq!(c.document().undo_len(), 2);
+    assert_eq!(c.document().layers()[0].pixels(), preview);
+    assert_eq!(c.document().layers()[1].pixels(), preview);
 }
