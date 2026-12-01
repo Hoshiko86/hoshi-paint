@@ -3,6 +3,8 @@
 use std::sync::Arc;
 
 pub const MAX_DIMENSION: u32 = 262_144;
+mod blend;
+pub use blend::{BlendMode, blend_pixel};
 mod color;
 pub use color::Color;
 pub mod geometry;

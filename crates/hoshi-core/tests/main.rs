@@ -4,6 +4,7 @@
 //! against every dependency. One binary links once. Add a new test file here
 //! as a module; `cargo test -p xtask` fails if a file is left out.
 
+mod blend_reference;
 mod canvas;
 mod disk_history;
 mod editing;
