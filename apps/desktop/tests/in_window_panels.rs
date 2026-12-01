@@ -239,19 +239,31 @@ fn colors_fades_over_canvas_and_recovers_over_controls() {
     hover(ui, &slider);
     assert_eq!(ui.get_colors_float_opacity(), 1.);
 
-    let position = LogicalPosition::new(ui.get_canvas_left() + 40., ui.get_canvas_top() + 44.);
+    let expanded = ui.get_colors_float();
+    let workspace_x = ui.get_canvas_left() - ui.get_canvas_layout_x();
+    let workspace_y = ui.get_canvas_top() - ui.get_canvas_layout_y();
+    let position = LogicalPosition::new(
+        workspace_x + expanded.x + 20.,
+        workspace_y + expanded.y + 24.,
+    );
+    let over_canvas = LogicalPosition::new(
+        ui.get_canvas_left() + ui.get_canvas_layout_width() - 20.,
+        ui.get_canvas_top() + ui.get_canvas_layout_height() / 2.,
+    );
     let button = PointerEventButton::Left;
     ui.window()
         .dispatch_event(WindowEvent::PointerMoved { position });
+    settle_opacity(ui);
     ui.window()
         .dispatch_event(WindowEvent::PointerPressed { position, button });
     ui.window().dispatch_event(WindowEvent::PointerMoved {
-        position: elsewhere,
+        position: over_canvas,
     });
     settle_opacity(ui);
+    assert_ne!(ui.get_colors_float(), expanded);
     assert_eq!(ui.get_colors_float_opacity(), 1.);
     ui.window().dispatch_event(WindowEvent::PointerReleased {
-        position: elsewhere,
+        position: over_canvas,
         button,
     });
 
