@@ -28,6 +28,7 @@ export component LayersPanel inherits Rectangle {
     callback select-layer(int);
     callback set-layer-visible(int, bool);
     callback add-layer();
+    callback duplicate-layer();
     callback delete-layer();
     callback move-up();
     callback move-down();
@@ -102,6 +103,8 @@ export component LayersPanel inherits Rectangle {
             Tooltip { Text { text: Translations.layer-add; color: Palette.foreground; } } clicked => { root.add-layer(); } }
         IconButton { icon: @image-url("../icons/trash-2.svg"); enabled: root.has-document && root.can-delete; accessible-label: Translations.layer-delete;
             Tooltip { Text { text: Translations.layer-delete; color: Palette.foreground; } } clicked => { root.delete-layer(); } }
+        IconButton { icon: @image-url("../icons/copy.svg"); enabled: root.has-document && root.can-add; accessible-label: Translations.layer-duplicate;
+            Tooltip { Text { text: Translations.layer-duplicate; color: Palette.foreground; } } clicked => { root.duplicate-layer(); } }
         IconButton { icon: @image-url("../icons/arrow-up.svg"); enabled: root.has-document && root.can-up; accessible-label: Translations.layer-move-up;
             Tooltip { Text { text: Translations.layer-move-up; color: Palette.foreground; } } clicked => { root.move-up(); } }
         IconButton { icon: @image-url("../icons/arrow-down.svg"); enabled: root.has-document && root.can-down; accessible-label: Translations.layer-move-down;
@@ -137,6 +140,7 @@ export component LayersWindow inherits Window {
     callback select-layer(int);
     callback set-layer-visible(int, bool);
     callback add-layer();
+    callback duplicate-layer();
     callback delete-layer();
     callback move-up();
     callback move-down();
@@ -157,6 +161,7 @@ export component LayersWindow inherits Window {
             select-layer(index) => { root.select-layer(index); }
             set-layer-visible(index,value) => { root.set-layer-visible(index,value); }
             add-layer => { root.add-layer(); }
+            duplicate-layer => { root.duplicate-layer(); }
             delete-layer => { root.delete-layer(); }
             move-up => { root.move-up(); }
             move-down => { root.move-down(); }

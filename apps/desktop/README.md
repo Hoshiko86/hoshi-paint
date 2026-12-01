@@ -59,6 +59,13 @@ The panel rail toggles **Tools**, **History**, **Layers** and **Colors**, in Pai
 float or dock on the left, right, top or bottom, independently of the others.
 Placement is remembered for the current session.
 
+Floating panels draw their own header: drag it to move the panel, and drag an
+edge or corner to resize it. On Windows and macOS each one is a window owned by
+the main window (always above it, minimized with it, no taskbar or Dock entry).
+On Linux they float inside the main window, and one over the canvas fades to
+60 % until you point at it, so the image shows through
+([floating panels](../../docs/TOOL_PANELS.md#floating-panels)).
+
 ## Tools
 
 - **Shapes.** Choose Rectangle or Ellipse in the tool options bar, then drag on

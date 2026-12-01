@@ -75,6 +75,65 @@ fn add_selects_numbered_top_rows_and_each_ui_undo_removes_one() {
     }
 }
 #[test]
+fn duplicate_selects_a_copy_above_the_source_and_undo_removes_it() {
+    let app = app();
+    app.ui.invoke_show_layers();
+    let labels = app.ui.global::<Translations>();
+    let before = app.controller.borrow().document().undo_len();
+    let original = app.ui.get_layers_rows().row_data(0).unwrap();
+    let duplicate_label = labels.get_layer_duplicate();
+    app.ui.window().take_snapshot().unwrap();
+
+    let delete = button(&app.ui, &labels.get_layer_delete())
+        .absolute_position()
+        .x;
+    let duplicate = button(&app.ui, &duplicate_label).absolute_position().x;
+    let up = button(&app.ui, &labels.get_layer_move_up())
+        .absolute_position()
+        .x;
+    assert!(delete < duplicate && duplicate < up);
+
+    click(&app.ui, &duplicate_label);
+    let rows = app.ui.get_layers_rows();
+    assert_eq!(rows.row_count(), 2);
+    let copy = rows.row_data(0).unwrap();
+    assert_eq!(copy.index, original.index + 1);
+    assert!(copy.selected);
+    assert_eq!(
+        copy.name,
+        labels.get_layer_copy().replace("{name}", &original.name)
+    );
+    assert_eq!(
+        copy.thumbnail.to_rgba8().unwrap().as_slice(),
+        original.thumbnail.to_rgba8().unwrap().as_slice()
+    );
+    assert_eq!(rows.row_data(1).unwrap().name, original.name);
+    undo(&app, before);
+    assert_eq!(names(&app), [original.name.to_string()]);
+}
+
+#[test]
+fn duplicate_does_nothing_without_a_document() {
+    let app = app();
+    let id = app.controller.borrow().active_id().unwrap();
+    app.controller.borrow_mut().close_discard(id).unwrap();
+    refresh_workspace(&app.ui, &app.controller);
+    app.layers.show().unwrap();
+    app.layers.window().take_snapshot().unwrap();
+    let label = app.layers.global::<Translations>().get_layer_duplicate();
+    assert_eq!(
+        button(app.layers.as_ref(), &label).accessible_enabled(),
+        Some(false)
+    );
+
+    let before = app.controller.borrow().document().snapshot();
+    app.ui.invoke_layer_duplicate();
+    app.layers.invoke_duplicate_layer();
+    assert_eq!(app.controller.borrow().document().snapshot(), before);
+    assert!(names(&app).is_empty());
+}
+
+#[test]
 fn delete_reorder_visibility_and_inline_rename_each_undo_in_one_step() {
     let app = app();
     app.ui.invoke_show_layers();
@@ -203,13 +262,18 @@ fn button_limits_match_document_layer_count_and_selected_position() {
         button(&app.ui, &labels.get_layer_move_down()).accessible_enabled(),
         Some(false)
     );
-    for _ in 1..hoshi_core::MAX_LAYERS {
+    for _ in 1..40 {
         app.ui.invoke_layer_add();
     }
-    assert!(!app.ui.get_layers_can_add());
+    assert_eq!(app.ui.get_layers_rows().row_count(), 40);
+    assert!(app.ui.get_layers_can_add());
     assert_eq!(
         button(&app.ui, &labels.get_layer_add()).accessible_enabled(),
-        Some(false)
+        Some(true)
+    );
+    assert_eq!(
+        button(&app.ui, &labels.get_layer_duplicate()).accessible_enabled(),
+        Some(true)
     );
     assert!(!app.ui.get_layers_can_up());
     assert!(app.ui.get_layers_can_down());
@@ -217,9 +281,10 @@ fn button_limits_match_document_layer_count_and_selected_position() {
     assert!(app.ui.get_layers_can_up());
     assert!(!app.ui.get_layers_can_down());
     let before = app.controller.borrow().document().snapshot();
-    app.ui.invoke_layer_add();
+    click(&app.ui, &labels.get_layer_add());
+    assert_eq!(app.ui.get_layers_rows().row_count(), 41);
+    app.ui.invoke_action(0);
     assert_eq!(app.controller.borrow().document().snapshot(), before);
-    assert!(!app.ui.get_status().is_empty());
 }
 #[test]
 fn closed_workspace_ignores_every_layer_command_and_keeps_rows_empty() {

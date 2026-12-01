@@ -119,7 +119,7 @@ Docs: [SelectionTools](https://www.getpaint.net/doc/latest/SelectionTools.html),
 | Selection modes | Replace, Add (union), Subtract, Intersect, Invert; Ctrl/Alt with left or right drag | 📋 | #52; `combine` modes: #168 |
 | Selection clipping | Pixelated / Antialiased | 📋 | #52; `mask` quality: #168 |
 | Select All / Deselect | Ctrl+A / Ctrl+D (or Enter) | 📋 | #327 (commands); keys: ADR 0011 |
-| Invert Selection | Ctrl+I | 📋 | #327 (command); key: ADR 0011 |
+| Invert Selection | Ctrl+I | 📋 | #327 (command); key: ADR 0011. Deliberate difference: with nothing selected, Hoshi selects all (Paint.NET does nothing; owner, 2026-12-01) |
 | Erase Selection / Fill Selection | Delete / Backspace | 📋 | #52 |
 | Copy Selection / Paste Selection | Ctrl+Alt+Shift+C / V; polygon JSON; Paste combine modes | 📋 | #52 |
 | Crop to Selection | Image menu, Ctrl+Shift+X | 📋 | #52; menu item present but disabled |
@@ -212,7 +212,7 @@ toolbar. Every action is one undo step. Rename is inline and in the status bar.
 | Layer Properties | F4 or double-click: name, visible, blend mode, opacity | 🟡 | #277: Properties button or row double-click; visibility and opacity as one step. Missing: blend mode, F4, name field |
 | Layer opacity | Slider in Properties | ✅ | #190, PR #277: synchronized 0–255 Slider/SpinBox; OK applies visibility + opacity as one undoable entry; no live preview |
 | Blend modes (14) | Normal, Multiply, Additive, Color Burn, Color Dodge, Reflect, Glow, Overlay, Difference, Negation, Lighten, Darken, Screen, Xor | ❌ | Source-over only; roadmap 0.7.0 |
-| Layer count | Limited by memory | 📋 | Cap of 32 today; #319 removes it (memory-limited, as Paint.NET) |
+| Layer count | Limited by memory | ✅ | Limited by memory, with a defensive reader bound |
 | FP32 layer rendering (5.2) | Avoids multi-layer rounding artifacts | ❌ | RGBA8 compositing |
 | Layer folders, new blend modes (6.0 plan) | Announced, not shipped | ❌ | Paint.NET hasn't shipped these either |
 

@@ -52,6 +52,12 @@ fn label_key(label: HistoryLabel) -> &'static str {
         HistoryLabel::Rotate180 => "history_rotate_180",
         HistoryLabel::Flatten => "history_flatten",
         HistoryLabel::FlattenForSave => "history_flatten_for_save",
+        HistoryLabel::RectangleSelect => "history_rectangle_select",
+        HistoryLabel::EllipseSelect => "history_ellipse_select",
+        HistoryLabel::LassoSelect => "history_lasso_select",
+        HistoryLabel::SelectAll => "history_select_all",
+        HistoryLabel::DeselectAll => "history_deselect_all",
+        HistoryLabel::InvertSelection => "history_invert_selection",
     }
 }
 

@@ -50,7 +50,7 @@ pub enum FillPattern {
     Checkerboard,
 }
 impl FillPattern {
-    pub(super) fn foreground(self, x: f64, y: f64) -> bool {
+    pub(crate) fn foreground(self, x: f64, y: f64) -> bool {
         let x = x.floor() as i64;
         let y = y.floor() as i64;
         let horizontal = y.rem_euclid(8) == 0;

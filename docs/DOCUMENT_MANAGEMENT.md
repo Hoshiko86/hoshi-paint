@@ -25,7 +25,8 @@ Closing the last tab leaves an empty workspace with New and Open available.
 | Close all tabs | Ctrl/Cmd+Shift+W |
 | Next/previous tab | Ctrl/Cmd+Tab / Ctrl/Cmd+Shift+Tab |
 
-File shortcuts also work from floating Colors and History windows. The tab strip
+File shortcuts also work from every floating panel (Tools, History, Layers and
+Colors). The tab strip
 shows image thumbnails, filenames, modified markers, close buttons, and full-path
 tooltips. Opening an already open path focuses its tab and preserves unsaved edits.
 Recent files retain the last ten opened/saved paths across restarts, with a Clear
