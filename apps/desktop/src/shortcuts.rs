@@ -1,0 +1,236 @@
+//! The desktop shortcut table for ADR 0011. Canvas-only keys stay in the canvas scope.
+
+#![expect(dead_code, reason = "wired by ADR 0011 slice 1b")]
+
+use crate::FileAction;
+
+/// A single key with its normalized modifiers.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Chord {
+    pub(crate) key: char,
+    pub(crate) ctrl: bool,
+    pub(crate) shift: bool,
+    pub(crate) alt: bool,
+}
+
+impl Chord {
+    /// Converts a one-character Slint key event, folding shortcut letters and Control/Meta.
+    pub(crate) fn from_event(
+        text: &str,
+        control: bool,
+        shift: bool,
+        alt: bool,
+        meta: bool,
+    ) -> Option<Self> {
+        let mut chars = text.chars();
+        let key = chars.next()?;
+        if chars.next().is_some() {
+            return None;
+        }
+        Some(Self {
+            key: key.to_ascii_lowercase(),
+            ctrl: control || meta,
+            shift,
+            alt,
+        })
+    }
+
+    const fn plain(key: char) -> Self {
+        Self {
+            key,
+            ctrl: false,
+            shift: false,
+            alt: false,
+        }
+    }
+
+    const fn ctrl(key: char) -> Self {
+        Self {
+            ctrl: true,
+            ..Self::plain(key)
+        }
+    }
+
+    const fn ctrl_shift(key: char) -> Self {
+        Self {
+            shift: true,
+            ..Self::ctrl(key)
+        }
+    }
+}
+
+/// An application command that can be bound to a shortcut.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum Command {
+    File(FileAction),
+    CycleDocument { backward: bool },
+    Undo,
+    Redo,
+    Resize,
+    CanvasSize,
+    Flatten,
+    SwapColors,
+    ResetColors,
+    Commit,
+}
+
+// Slint derives PartialEq for FileAction. Its fieldless variants have total equality.
+impl Eq for Command {}
+
+// These are Slint's Key::Tab, Key::Return and Key::Escape chars. Slint's
+// From<Key> conversion is non-const, so the tests verify the literal values.
+const TAB: char = '\t';
+const RETURN: char = '\n';
+const ESCAPE: char = '\u{001b}';
+
+/// The whole table, with one row per exact chord.
+const TABLE: &[(Chord, Command)] = &[
+    (Chord::ctrl('n'), Command::File(FileAction::New)),
+    (Chord::ctrl('o'), Command::File(FileAction::Open)),
+    (Chord::ctrl('s'), Command::File(FileAction::Save)),
+    (Chord::ctrl_shift('s'), Command::File(FileAction::SaveAs)),
+    (
+        Chord {
+            alt: true,
+            ..Chord::ctrl('s')
+        },
+        Command::File(FileAction::SaveAll),
+    ),
+    (Chord::ctrl('w'), Command::File(FileAction::Close)),
+    (Chord::ctrl_shift('w'), Command::File(FileAction::CloseAll)),
+    (Chord::ctrl(TAB), Command::CycleDocument { backward: false }),
+    (
+        Chord::ctrl_shift(TAB),
+        Command::CycleDocument { backward: true },
+    ),
+    (Chord::ctrl('z'), Command::Undo),
+    (Chord::ctrl('y'), Command::Redo),
+    (Chord::ctrl('r'), Command::Resize),
+    (Chord::ctrl_shift('r'), Command::CanvasSize),
+    (Chord::ctrl_shift('f'), Command::Flatten),
+    (Chord::plain('x'), Command::SwapColors),
+    (Chord::plain('d'), Command::ResetColors),
+    (Chord::plain(RETURN), Command::Commit),
+    (Chord::plain(ESCAPE), Command::Commit),
+];
+
+/// Looks up an exact chord in the table.
+pub(crate) fn command(chord: Chord) -> Option<Command> {
+    TABLE
+        .iter()
+        .find_map(|&(key, command)| (key == chord).then_some(command))
+}
+
+/// Returns the first chord bound to a command, for tooltips and menus.
+pub(crate) fn chord_for(command: Command) -> Option<Chord> {
+    TABLE
+        .iter()
+        .find_map(|&(chord, bound)| (bound == command).then_some(chord))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use slint::platform::Key;
+
+    #[test]
+    fn every_existing_shortcut_maps_to_its_command() {
+        let tab = String::from(char::from(Key::Tab));
+        let enter = String::from(char::from(Key::Return));
+        let escape = String::from(char::from(Key::Escape));
+        let bindings = [
+            ("n", true, false, false, Command::File(FileAction::New)),
+            ("O", true, false, false, Command::File(FileAction::Open)),
+            ("s", true, false, false, Command::File(FileAction::Save)),
+            ("S", true, true, false, Command::File(FileAction::SaveAs)),
+            ("s", true, false, true, Command::File(FileAction::SaveAll)),
+            ("w", true, false, false, Command::File(FileAction::Close)),
+            ("W", true, true, false, Command::File(FileAction::CloseAll)),
+            (
+                &tab,
+                true,
+                false,
+                false,
+                Command::CycleDocument { backward: false },
+            ),
+            (
+                &tab,
+                true,
+                true,
+                false,
+                Command::CycleDocument { backward: true },
+            ),
+            ("z", true, false, false, Command::Undo),
+            ("Y", true, false, false, Command::Redo),
+            ("r", true, false, false, Command::Resize),
+            ("R", true, true, false, Command::CanvasSize),
+            ("F", true, true, false, Command::Flatten),
+            ("x", false, false, false, Command::SwapColors),
+            ("D", false, false, false, Command::ResetColors),
+            (&enter, false, false, false, Command::Commit),
+            (&escape, false, false, false, Command::Commit),
+        ];
+        assert_eq!(TABLE.len(), bindings.len());
+        for (text, ctrl, shift, alt, expected) in bindings {
+            let chord = Chord::from_event(text, ctrl, shift, alt, false).unwrap();
+            assert_eq!(command(chord), Some(expected), "{chord:?}");
+        }
+    }
+
+    #[test]
+    fn extra_modifiers_and_canvas_only_keys_are_unbound() {
+        for (key, ctrl, shift, alt) in [
+            ('z', true, true, false),
+            ('o', true, true, false),
+            ('y', true, true, false),
+            ('x', true, false, false),
+            ('x', false, true, false),
+            ('d', false, false, true),
+            ('s', true, true, true),
+            (' ', false, false, false),
+            ('[', false, false, false),
+            (']', false, false, false),
+            (Key::LeftArrow.into(), false, false, false),
+            (Key::RightArrow.into(), false, false, false),
+            (Key::UpArrow.into(), false, false, false),
+            (Key::DownArrow.into(), false, false, false),
+        ] {
+            let chord = Chord::from_event(&key.to_string(), ctrl, shift, alt, false).unwrap();
+            assert_eq!(command(chord), None, "{chord:?}");
+        }
+        for key in ('a'..='z').filter(|key| !matches!(key, 'x' | 'd')) {
+            assert_eq!(command(Chord::plain(key)), None, "{key}");
+        }
+    }
+
+    #[test]
+    fn event_normalization_requires_one_character_and_folds_meta() {
+        assert_eq!(Chord::from_event("", false, false, false, false), None);
+        assert_eq!(Chord::from_event("ab", false, false, false, false), None);
+        let control = Chord::from_event("s", true, true, false, false);
+        let meta = Chord::from_event("S", false, true, false, true);
+        assert_eq!(control, meta);
+        assert_eq!(
+            meta.and_then(command),
+            Some(Command::File(FileAction::SaveAs))
+        );
+    }
+
+    #[test]
+    fn each_chord_is_unique() {
+        let mut previous = Vec::new();
+        for &(chord, _) in TABLE {
+            assert!(!previous.contains(&chord), "{chord:?}");
+            previous.push(chord);
+        }
+    }
+
+    #[test]
+    fn reverse_lookup_returns_the_first_binding_and_round_trips() {
+        for &(_, bound) in TABLE {
+            assert_eq!(chord_for(bound).and_then(command), Some(bound));
+        }
+        assert_eq!(chord_for(Command::Commit), Some(Chord::plain(RETURN)));
+        assert_eq!(chord_for(Command::File(FileAction::Exit)), None);
+    }
+}
