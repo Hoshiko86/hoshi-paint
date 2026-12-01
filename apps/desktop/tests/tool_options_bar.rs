@@ -309,3 +309,138 @@ fn obsolete_controls_are_absent_and_the_colors_rail_button_still_opens_colors() 
     );
     ui.hide().unwrap();
 }
+
+fn button(ui: &AppWindow, label: &str) -> ElementHandle {
+    ElementHandle::find_by_accessible_label(ui, label)
+        .find(|element| element.accessible_role() == Some(AccessibleRole::Button))
+        .unwrap()
+}
+
+fn replace_bound(ui: &AppWindow, label: &str, value: &str) {
+    field(ui, label)
+        .unwrap()
+        .mock_single_click(PointerEventButton::Left);
+    ui.window().dispatch_event(WindowEvent::KeyPressed {
+        text: Key::Control.into(),
+    });
+    key(ui, "a".into());
+    ui.window().dispatch_event(WindowEvent::KeyReleased {
+        text: Key::Control.into(),
+    });
+    for character in value.chars() {
+        key(ui, character.to_string().into());
+    }
+}
+
+#[test]
+fn shape_bounds_overflow_is_reachable_and_disables_fields_without_a_shape() {
+    let (ui, state, _) = app();
+    let min_width_rule = include_str!("../ui/main-window.slint")
+        .lines()
+        .find_map(|line| line.trim().strip_prefix("min-width: max("))
+        .unwrap();
+    let (floor, layout_padding) = min_width_rule
+        .strip_suffix("px);")
+        .unwrap()
+        .split_once("px, root.layout-min-width * 1px + ")
+        .unwrap();
+    let min_width = floor
+        .parse::<f32>()
+        .unwrap()
+        .max(ui.get_layout_min_width() + layout_padding.parse::<f32>().unwrap());
+    ui.window().set_size(LogicalSize::new(min_width, 850.));
+    ui.invoke_choose_tool("shapes".into());
+    ui.window().take_snapshot().unwrap();
+
+    let labels = ui.global::<Translations>();
+    let more = button(&ui, &labels.get_more_options());
+    let finish = button(&ui, &labels.get_finish_shape());
+    assert!(more.absolute_position().x + more.size().width <= finish.absolute_position().x);
+    more.mock_single_click(PointerEventButton::Left);
+    ui.window().take_snapshot().unwrap();
+    for label in [
+        labels.get_bounds_x(),
+        labels.get_bounds_y(),
+        labels.get_bounds_width(),
+        labels.get_bounds_height(),
+    ] {
+        assert_eq!(
+            field(&ui, &label).unwrap().accessible_enabled(),
+            Some(false)
+        );
+    }
+    key(&ui, Key::Escape.into());
+    assert!(field(&ui, &labels.get_bounds_x()).is_none());
+    assert_eq!(state.borrow().document().undo_len(), 0);
+}
+
+#[test]
+fn shape_bounds_overflow_and_panel_edit_the_same_active_rectangle() {
+    let (ui, state, _) = app();
+    ui.invoke_choose_tool("shapes".into());
+    let start = point(&ui, 20., 20.);
+    let end = point(&ui, 100., 60.);
+    ui.invoke_pointer_down(start.0, start.1);
+    ui.invoke_pointer_move(end.0, end.1);
+    ui.invoke_pointer_up(end.0, end.1);
+
+    let labels = ui.global::<Translations>();
+    let x = labels.get_bounds_x();
+    let y = labels.get_bounds_y();
+    let width = labels.get_bounds_width();
+    let more = button(&ui, &labels.get_more_options());
+    more.mock_single_click(PointerEventButton::Left);
+    ui.window().take_snapshot().unwrap();
+    replace_bound(&ui, &x, "40");
+    key(&ui, Key::Return.into());
+    assert_eq!(state.borrow().document().active_shape().unwrap().x, 40);
+
+    ElementHandle::find_by_accessible_label(&ui, &labels.get_lock_ratio_label())
+        .find(|element| element.accessible_checked().is_some())
+        .unwrap()
+        .mock_single_click(PointerEventButton::Left);
+    assert!(ui.get_shape_bounds_locked());
+    replace_bound(&ui, &width, "160");
+    field(&ui, &y)
+        .unwrap()
+        .mock_single_click(PointerEventButton::Left);
+    let shape = state.borrow().document().active_shape().unwrap();
+    assert_eq!((shape.width, shape.height), (160, 80));
+
+    key(&ui, Key::Escape.into());
+    assert!(field(&ui, &x).is_none());
+    assert_eq!(state.borrow().document().active_shape(), Some(shape));
+    assert_eq!(state.borrow().document().undo_len(), 0);
+
+    ui.invoke_set_shape_properties_placement(hoshi_desktop::PanelPlacement::Right);
+    ui.invoke_show_shape_properties();
+    ui.window().take_snapshot().unwrap();
+    assert_eq!(
+        field(&ui, &x).unwrap().accessible_value().as_deref(),
+        Some("40")
+    );
+    replace_bound(&ui, &x, "52");
+    key(&ui, Key::Return.into());
+    ui.invoke_close_shape_properties();
+    more.mock_single_click(PointerEventButton::Left);
+    ui.window().take_snapshot().unwrap();
+    assert_eq!(
+        field(&ui, &x).unwrap().accessible_value().as_deref(),
+        Some("52")
+    );
+
+    replace_bound(&ui, &x, "64");
+    let position = LogicalPosition::new(0., 0.);
+    ui.window().dispatch_event(WindowEvent::PointerPressed {
+        position,
+        button: PointerEventButton::Left,
+    });
+    ui.window().dispatch_event(WindowEvent::PointerReleased {
+        position,
+        button: PointerEventButton::Left,
+    });
+    ui.window().take_snapshot().unwrap();
+    assert!(field(&ui, &x).is_none());
+    assert_eq!(state.borrow().document().active_shape().unwrap().x, 64);
+    assert_eq!(state.borrow().document().undo_len(), 0);
+}

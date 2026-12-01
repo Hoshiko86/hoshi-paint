@@ -224,6 +224,7 @@
   "lock_ratio_tooltip": "Mantiene el ancho y el alto en proporción al introducir una dimensión. Se redondea a píxeles enteros del lienzo.",
   "shape_heading": "FORMA",
   "bounds_heading": "LÍMITES",
+  "more_options": "Más opciones",
   "style_heading": "ESTILO",
   "shape_kind": "Tipo de forma",
   "shape_kind_tooltip": "Rectángulo. Las demás formas compartirán estas propiedades.",
