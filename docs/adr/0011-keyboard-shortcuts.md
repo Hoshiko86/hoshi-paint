@@ -1,0 +1,120 @@
+# 0011. Keyboard shortcuts: one table, one dispatcher, app-wide routing
+
+- Status: Accepted (owner, 2026-12-01)
+- Date: 2026-12-01
+- Deciders: owner (approve), Claude (architect)
+- Related: #11 (UX-1 keyboard routing), ADR 0003 (tool IDs), ADR 0008 (floating
+  panels), ADR 0009 (panel rail), `docs/PARITY.md` (Settings, shortcuts)
+
+## Context
+
+- **Paint.NET is keyboard-driven.** Its [keyboard and mouse commands][kmc] page
+  (checked 2026-12-01; revision 14 Oct 2026) lists shortcuts for File, Edit,
+  View, Image, Layers, tool letters, window toggles (F5–F8), brush width and
+  colors. Tools that share a letter cycle: "pressing the shortcut repeatedly
+  will cycle through each of the tools in turn", with presses "less than a
+  second apart" (S: Rectangle → Lasso → Ellipse → Magic Wand; O: Line/Curve →
+  Shapes; M: Move Pixels → Move Selection; Shift+letter goes the other way).
+- **Hoshi today** handles keys in Slint, in two places:
+  - the canvas `FocusScope` in `ui/main-window.slint` (`[` `]`, arrows, Space,
+    X/D, Enter/Esc, Ctrl+R/Shift+R/Shift+F/Z/Y);
+  - a `FileShortcuts` scope copied into every window (`ui/file-shortcuts.slint`:
+    Ctrl+N/O/S/W, Ctrl+Tab).
+- **So shortcuts need canvas focus,** floating panels get file keys only (#11,
+  PARITY "Global shortcut routing"), and each new feature has deferred its keys
+  ("shortcuts follow-up" in #189, #190, #317, #327).
+- `ToolId` already gives every tool a stable key (ADR 0003).
+
+## Decision
+
+1. **One table, in Rust.** `apps/desktop/src/shortcuts.rs` holds the whole
+   mapping as data, testable without a UI:
+   ```rust
+   pub(crate) struct Chord { key: Key /* normalized */, ctrl: bool, shift: bool, alt: bool }
+   pub(crate) enum Command { File(FileAction), Undo, Redo, Tool(ToolId), CycleTools { letter: char, reverse: bool },
+       TogglePanel(PanelId), ResetPanel(PanelId), Layer(LayerCommand), Selection(SelectionCommand),
+       Zoom(ZoomCommand), Image(ImageCommand), BrushWidth(i8), SwapColors, ResetColors, SwitchActiveColor, Commit, … }
+   pub(crate) fn command(chord: Chord) -> Option<Command>;
+   ```
+   - **Ctrl means Cmd on macOS** (`meta`), normalized once in `Chord`.
+   - Letters are case-folded, so Caps Lock doesn't matter (#41).
+   - Only features that exist are bound; a key for a missing feature stays
+     unbound, with no placeholder (ADR 0009 §2).
+2. **One dispatcher.** Every window (the main window, the owned panel windows
+   and the in-window hosts) wraps its content in one root `FocusScope`. That
+   scope forwards **unhandled** key events to a single Rust callback,
+   `shortcut(text, ctrl, shift, alt, meta) -> bool` (accept or reject), which
+   looks up `command()` and runs it against the active document.
+   - **Focused text fields win:** Slint delivers keys to the focused element
+     first, so a `LineEdit`/`SpinBox` keeps letters, Space, arrows and
+     Enter/Esc. Only keys it rejects reach the dispatcher.
+   - **Canvas-only keys** stay in the canvas scope, because they need the
+     pointer and canvas focus: arrows (move the active shape), Space (temporary
+     pan), `[` `]` while dragging.
+   - **The modal rule:** while a modal dialog is open, only the modal's own keys
+     work, as today.
+   - `FileShortcuts` is retired. Its keys move into the table.
+3. **Tool letters cycle** like Paint.NET's: a repeated letter within **1 s**
+   moves to the next tool sharing it, and Shift+letter steps backwards. The
+   cycle state is a small value in the dispatcher, with the time injected so
+   tests don't depend on a clock.
+4. **The mapping is Paint.NET's** ([kmc]), plus the existing Hoshi extras:
+   - **D** resets the colors (Paint.NET has no key for it; Ctrl+D stays
+     Deselect);
+   - **Ctrl+Shift+W** is Close All;
+   - **Ctrl+Shift+Z** stays reserved for Layers → Rotate / Zoom, never Redo
+     (CLAUDE.md).
+5. **Discoverability:** tooltips and menu items show the chord from the same
+   table (`shortcuts::label(Command)`), with key names from the catalogs, so a
+   change in the table updates every hint.
+
+## Alternatives considered
+
+- **Keep per-window Slint handlers:** the cause of the current gaps. Every
+  window repeats the logic, and nothing is testable as data.
+- **Put the mapping in the controller:** key chords are presentation policy, and
+  the controller stays UI-free (ADR 0003). The desktop owns the table; the
+  controller owns the commands.
+- **User-configurable shortcuts now:** Paint.NET doesn't offer them. The table
+  design allows them later.
+
+## Consequences
+
+- Shortcuts work from any Hoshi window, not just the focused canvas, as in
+  Paint.NET.
+- Each feature issue adds its key as one row in the table, plus a test.
+- The canvas `FocusScope` shrinks to canvas-only keys.
+
+## Implementation slices
+
+1. **Dispatcher + table, behavior-preserving:** `src/shortcuts.rs` (+ unit
+   tests), and the root scopes and the `shortcut` callback in `ui/main-window.slint`
+   and the panel windows. It moves today's keys into the table, unchanged, and
+   retires `FileShortcuts`. **It also adds every shortcut hint** to existing
+   tooltips and menu items from the table (owner, 2026-12-01), so later slices
+   only add table rows.
+2. **Window toggles:** F5–F8 toggle Tools, History, Layers and Colors;
+   Ctrl+Shift+F5–F8 reset a panel to its default placement.
+3. **Tool letters** with cycling: B, E, K, O (Shapes now), with S and M once the
+   selection tools exist.
+4. **Layer keys:** Ctrl+Shift+N/D/Delete, Ctrl+, (visibility), Alt(+Shift)+PgUp/PgDn,
+   F4 (Layer Properties).
+5. **View and Image keys:** Ctrl++/−/0/B; Ctrl+H/G (rotate); C (switch the
+   active color).
+6. **Selection keys** with #327: Ctrl+A, Ctrl+D (and Enter), Ctrl+I.
+7. **Menu access keys** (Alt+F, Alt+E, Alt+I, Alt+L, Alt+H, …; owner wants them,
+   2026-12-01): start with a spike on whether Slint 1.18's `MenuBar` supports
+   mnemonics. If it doesn't, the dispatcher opens the matching menu on Alt+letter,
+   and the labels show the underlined letter where Slint can draw it.
+
+## Parity notes
+
+This unblocks every "missing key" row in PARITY.md for features that exist.
+Deliberate differences: D resets the colors, and Ctrl+Shift+W is Close All
+(both Hoshi extras).
+
+## Open questions
+
+Answered by the owner on 2026-12-01: menu access keys are wanted (slice 7, starting with a spike); every shortcut hint goes into slice 1.
+
+[kmc]: https://paint.net/doc/latest/KeyboardMouseCommands.html
