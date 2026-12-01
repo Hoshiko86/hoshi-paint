@@ -5,7 +5,7 @@ use slint::{
 };
 use std::cell::Cell;
 
-use super::ResizeEdge;
+use super::{AppWindow, ColorPickerWindow, HistoryWindow, LayersWindow, ResizeEdge, ToolsWindow};
 
 /// Whether the platform replaces the native floating panel frame.
 pub(crate) fn frameless() -> bool {
@@ -256,35 +256,270 @@ pub(crate) fn has_frame(panel: &Window, main: &Window) -> Option<bool> {
 
 /// Links two live native windows after the panel is shown.
 pub(crate) fn attach(panel: &Window, main: &Window) {
-    if FLOATING == FloatingMode::OwnedWindow && !is_attached(panel, main) {
+    if FLOATING == FloatingMode::OwnedWindow {
         #[cfg(any(target_os = "windows", target_os = "macos"))]
-        let _ = with_pair(panel, main, |pair| pair.attach());
+        if !is_attached(panel, main) {
+            let _ = with_pair(panel, main, |pair| pair.attach());
+        }
+        refresh_alpha(main);
     }
 }
 
-/// Sets and reads back the constant alpha for the Windows panel smoke.
-#[cfg(target_os = "windows")]
-#[allow(dead_code)]
-pub(crate) fn probe_panel_alpha(panel: &Window, main: &Window) -> Option<u8> {
-    with_pair(panel, main, |pair| pair.probe_alpha()).flatten()
+/// Registers native fading for the four panels owned by the main window.
+pub(crate) fn bind_alpha(
+    ui: &AppWindow,
+    colors: &ColorPickerWindow,
+    history: &HistoryWindow,
+    layers: &LayersWindow,
+    tools: &ToolsWindow,
+) {
+    #[cfg(any(target_os = "windows", target_os = "macos"))]
+    fade::bind(ui, colors, history, layers, tools);
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+    let _ = (ui, colors, history, layers, tools);
 }
 
-/// Sends a Windows mouse click to the panel only if its HWND owns the point.
-#[cfg(target_os = "windows")]
-#[allow(dead_code)]
-pub(crate) fn probe_panel_click(
-    panel: &Window,
-    main: &Window,
-    position: slint::LogicalPosition,
-) -> bool {
-    let scale = panel.scale_factor();
-    with_pair(panel, main, |pair| {
-        pair.probe_click(
-            (position.x * scale).round() as i32,
-            (position.y * scale).round() as i32,
-        )
-    })
-    .unwrap_or_default()
+/// Updates the owned panels after the main window's canvas layout changes.
+pub(crate) fn refresh_alpha(main: &Window) {
+    #[cfg(any(target_os = "windows", target_os = "macos"))]
+    fade::refresh(main);
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+    let _ = main;
+}
+
+/// Sets the opacity of a native owned panel.
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+pub(crate) fn set_panel_alpha(panel: &Window, alpha: f32) {
+    let _ = with_panel(panel, |panel| panel.set_alpha(alpha.clamp(0.0, 1.0)));
+}
+
+/// Reads native alpha for the owned-panel smoke on Windows and macOS.
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+pub(crate) fn panel_alpha(panel: &Window) -> Option<f32> {
+    with_panel(panel, |panel| panel.alpha()).flatten()
+}
+
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+fn with_panel<T>(window: &Window, visit: impl FnOnce(native::Panel) -> T) -> Option<T> {
+    use raw_window_handle::HasWindowHandle;
+
+    let window = window.window_handle();
+    let handle = window.window_handle().ok()?;
+    native::Panel::new(handle.as_raw()).map(visit)
+}
+
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+mod fade {
+    use super::super::{DesktopTheme, FloatRect};
+    use super::{
+        AppWindow, ColorPickerWindow, HistoryWindow, LayersWindow, ToolsWindow, Window,
+        panel_alpha, set_panel_alpha,
+    };
+    use slint::{
+        ComponentHandle, Timer, TimerMode,
+        winit_030::{
+            EventResult, WinitWindowAccessor,
+            winit::event::{ElementState, MouseButton, WindowEvent},
+        },
+    };
+    use std::{
+        cell::{Cell, RefCell},
+        rc::{Rc, Weak},
+        time::{Duration, Instant},
+    };
+
+    struct Registration {
+        owner: slint::Weak<AppWindow>,
+        refresh: Weak<dyn Fn()>,
+    }
+
+    thread_local! {
+        static OWNERS: RefCell<Vec<Registration>> = const { RefCell::new(Vec::new()) };
+    }
+
+    pub(super) fn bind(
+        ui: &AppWindow,
+        colors: &ColorPickerWindow,
+        history: &HistoryWindow,
+        layers: &LayersWindow,
+        tools: &ToolsWindow,
+    ) {
+        let colors = track(ui, colors);
+        let history = track(ui, history);
+        let layers = track(ui, layers);
+        let tools = track(ui, tools);
+        let refresh: Rc<dyn Fn()> = Rc::new(move || {
+            colors();
+            history();
+            layers();
+            tools();
+        });
+        OWNERS.with_borrow_mut(|owners| {
+            owners.retain(|owner| owner.refresh.strong_count() != 0);
+            owners.push(Registration {
+                owner: ui.as_weak(),
+                refresh: Rc::downgrade(&refresh),
+            });
+        });
+        ui.window().on_winit_window_event(move |_, event| {
+            if matches!(
+                event,
+                WindowEvent::Moved(_)
+                    | WindowEvent::Resized(_)
+                    | WindowEvent::ScaleFactorChanged { .. }
+            ) {
+                refresh();
+            }
+            EventResult::Propagate
+        });
+    }
+
+    pub(super) fn refresh(main: &Window) {
+        let refresh = OWNERS.with_borrow(|owners| {
+            owners.iter().find_map(|entry| {
+                let owner = entry.owner.upgrade()?;
+                if std::ptr::eq(main, owner.window()) {
+                    entry.refresh.upgrade()
+                } else {
+                    None
+                }
+            })
+        });
+        if let Some(refresh) = refresh {
+            refresh();
+        }
+    }
+
+    #[derive(Clone, Copy, Default)]
+    struct Interaction {
+        hovered: bool,
+        pressed: bool,
+    }
+
+    const FADE_DURATION: Duration = Duration::from_millis(150);
+    const FADE_INTERVAL: Duration = Duration::from_millis(25);
+
+    #[derive(Default)]
+    struct Animation {
+        timer: Timer,
+        target: Cell<f32>,
+    }
+
+    impl Animation {
+        fn fade_to<C: ComponentHandle>(self: &Rc<Self>, panel: &C, target: f32)
+        where
+            slint::Weak<C>: 'static,
+        {
+            let previous_target = self.target.replace(target);
+            if previous_target == target && self.timer.running() {
+                return;
+            }
+            let current = panel_alpha(panel.window()).unwrap_or(1.0);
+            if (current - target).abs() <= 0.5 / 255.0 {
+                self.timer.stop();
+                return;
+            }
+            let start = Instant::now();
+            let animation = Rc::downgrade(self);
+            let panel = panel.as_weak();
+            self.timer
+                .start(TimerMode::Repeated, FADE_INTERVAL, move || {
+                    let (Some(animation), Some(panel)) = (animation.upgrade(), panel.upgrade())
+                    else {
+                        return;
+                    };
+                    if !panel.window().is_visible() {
+                        animation.timer.stop();
+                        return;
+                    }
+                    let fraction =
+                        (start.elapsed().as_secs_f32() / FADE_DURATION.as_secs_f32()).min(1.0);
+                    if fraction >= 1.0 {
+                        animation.timer.stop();
+                    }
+                    set_panel_alpha(panel.window(), current + (target - current) * fraction);
+                });
+        }
+    }
+
+    fn track<C: ComponentHandle>(ui: &AppWindow, panel: &C) -> impl Fn() + use<C>
+    where
+        slint::Weak<C>: 'static,
+    {
+        let interaction = Rc::new(Cell::new(Interaction::default()));
+        let (main, weak_panel) = (ui.as_weak(), panel.as_weak());
+        let state = interaction.clone();
+        let animation = Rc::new(Animation::default());
+        let refresh = Rc::new(move || {
+            if let (Some(ui), Some(panel)) = (main.upgrade(), weak_panel.upgrade()) {
+                if panel.window().is_visible() {
+                    if let Some(alpha) = target_alpha(&ui, panel.window(), state.get()) {
+                        animation.fade_to(&panel, alpha);
+                    }
+                } else {
+                    state.set(Interaction::default());
+                    animation.timer.stop();
+                }
+            }
+        });
+        let update = refresh.clone();
+        panel.window().on_winit_window_event(move |_, event| {
+            let mut state = interaction.get();
+            match event {
+                WindowEvent::CursorEntered { .. } => state.hovered = true,
+                WindowEvent::CursorLeft { .. } => state.hovered = false,
+                WindowEvent::Focused(false) => state.pressed = false,
+                WindowEvent::MouseInput {
+                    button: MouseButton::Left,
+                    state: button,
+                    ..
+                } => state.pressed = *button == ElementState::Pressed,
+                WindowEvent::Focused(true)
+                | WindowEvent::Moved(_)
+                | WindowEvent::Resized(_)
+                | WindowEvent::ScaleFactorChanged { .. } => {}
+                _ => return EventResult::Propagate,
+            }
+            interaction.set(state);
+            update();
+            EventResult::Propagate
+        });
+        move || refresh()
+    }
+
+    fn target_alpha(ui: &AppWindow, panel: &Window, state: Interaction) -> Option<f32> {
+        let canvas = ui.window().with_winit_window(|main| {
+            let origin = main.inner_position().ok()?;
+            let scale = main.scale_factor() as f32;
+            Some(FloatRect {
+                x: origin.x as f32 + ui.get_canvas_left() * scale,
+                y: origin.y as f32 + ui.get_canvas_top() * scale,
+                width: ui.get_canvas_width() * scale,
+                height: ui.get_canvas_height() * scale,
+            })
+        });
+        let bounds = panel.with_winit_window(|native| {
+            let position = native.outer_position().ok()?;
+            let size = native.outer_size();
+            Some((
+                FloatRect {
+                    x: position.x as f32,
+                    y: position.y as f32,
+                    width: size.width as f32,
+                    height: size.height as f32,
+                },
+                native.has_focus(),
+            ))
+        });
+        let (canvas, (bounds, focused)) = (canvas.flatten()?, bounds.flatten()?);
+        let overlap = ui.invoke_floating_overlaps(bounds, canvas);
+        let faded = ui.invoke_floating_faded(overlap, state.hovered, focused || state.pressed);
+        Some(if faded {
+            ui.global::<DesktopTheme>().get_floating_panel_opacity()
+        } else {
+            1.0
+        })
+    }
 }
 
 /// Reads native ownership and, on Windows, the taskbar-related styles.
@@ -320,17 +555,56 @@ mod native {
     use raw_window_handle::RawWindowHandle;
     use std::ptr::null_mut;
     use windows_sys::Win32::{
-        Foundation::{HWND, POINT},
-        Graphics::Gdi::ClientToScreen,
+        Foundation::HWND,
         UI::WindowsAndMessaging::{
             GW_OWNER, GWL_EXSTYLE, GWLP_HWNDPARENT, GetLayeredWindowAttributes, GetWindow,
             GetWindowLongPtrW, IsWindowVisible, LWA_ALPHA, SW_HIDE, SW_SHOWNA, SWP_FRAMECHANGED,
-            SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SendMessageW,
-            SetLayeredWindowAttributes, SetWindowLongPtrW, SetWindowPos, ShowWindow,
-            WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WS_EX_APPWINDOW, WS_EX_LAYERED,
-            WS_EX_TOOLWINDOW, WindowFromPoint,
+            SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SetLayeredWindowAttributes,
+            SetWindowLongPtrW, SetWindowPos, ShowWindow, WS_EX_APPWINDOW, WS_EX_LAYERED,
+            WS_EX_TOOLWINDOW,
         },
     };
+
+    pub(super) struct Panel(HWND);
+
+    impl Panel {
+        pub(super) fn new(handle: RawWindowHandle) -> Option<Self> {
+            let RawWindowHandle::Win32(handle) = handle else {
+                return None;
+            };
+            Some(Self(handle.hwnd.get() as HWND))
+        }
+
+        pub(super) fn alpha(&self) -> Option<f32> {
+            if self.extended_style() & WS_EX_LAYERED as isize == 0 {
+                return Some(1.0);
+            }
+            let mut alpha = 0;
+            let mut flags = 0;
+            // SAFETY: The panel HWND is live on this thread, and the non-null
+            // output pointers refer to writable alpha and flag values.
+            let read =
+                unsafe { GetLayeredWindowAttributes(self.0, null_mut(), &mut alpha, &mut flags) };
+            (read != 0 && flags & LWA_ALPHA != 0).then_some(f32::from(alpha) / 255.0)
+        }
+
+        pub(super) fn set_alpha(&self, alpha: f32) {
+            let style = self.extended_style();
+            // SAFETY: The HWND belongs to a live Slint window on this thread.
+            // Only the extended layered style and constant opacity are changed.
+            unsafe {
+                if style & WS_EX_LAYERED as isize == 0 {
+                    SetWindowLongPtrW(self.0, GWL_EXSTYLE, style | WS_EX_LAYERED as isize);
+                }
+                SetLayeredWindowAttributes(self.0, 0, (alpha * 255.0).round() as u8, LWA_ALPHA);
+            }
+        }
+
+        fn extended_style(&self) -> isize {
+            // SAFETY: The HWND belongs to a live Slint window on this thread.
+            unsafe { GetWindowLongPtrW(self.0, GWL_EXSTYLE) }
+        }
+    }
 
     pub(super) struct Pair {
         panel: HWND,
@@ -347,43 +621,6 @@ mod native {
                 panel: panel.hwnd.get() as HWND,
                 main: main.hwnd.get() as HWND,
             })
-        }
-
-        pub(super) fn probe_alpha(&self) -> Option<u8> {
-            let style = self.extended_style() | WS_EX_LAYERED as isize;
-            let mut alpha = 0;
-            let mut flags = 0;
-            // SAFETY: The HWND is a live panel on this thread. The pointer arguments are
-            // either valid outputs or null for fields the probe does not need.
-            unsafe {
-                SetWindowLongPtrW(self.panel, GWL_EXSTYLE, style);
-                if SetLayeredWindowAttributes(self.panel, 0, 153, LWA_ALPHA) == 0
-                    || GetLayeredWindowAttributes(self.panel, null_mut(), &mut alpha, &mut flags)
-                        == 0
-                {
-                    return None;
-                }
-            }
-            (flags == LWA_ALPHA).then_some(alpha)
-        }
-
-        pub(super) fn probe_click(&self, x: i32, y: i32) -> bool {
-            let mut point = POINT { x, y };
-            let coordinates = (u32::from(x as u16) | (u32::from(y as u16) << 16)) as isize;
-            // SAFETY: The HWND is a live panel on this thread, point is writable, and
-            // the mouse messages take integer coordinates and button flags only.
-            unsafe {
-                if ClientToScreen(self.panel, &mut point) == 0
-                    || WindowFromPoint(point) != self.panel
-                {
-                    return false;
-                }
-                const MK_LBUTTON: usize = 1;
-                SendMessageW(self.panel, WM_MOUSEMOVE, 0, coordinates);
-                SendMessageW(self.panel, WM_LBUTTONDOWN, MK_LBUTTON, coordinates);
-                SendMessageW(self.panel, WM_LBUTTONUP, 0, coordinates);
-            }
-            true
         }
 
         fn owner_is_main(&self) -> bool {
@@ -457,6 +694,29 @@ mod native {
     use objc2_app_kit::{NSView, NSWindow, NSWindowOrderingMode, NSWindowStyleMask};
     use raw_window_handle::RawWindowHandle;
 
+    pub(super) struct Panel(Retained<NSWindow>);
+
+    impl Panel {
+        pub(super) fn new(handle: RawWindowHandle) -> Option<Self> {
+            let RawWindowHandle::AppKit(handle) = handle else {
+                return None;
+            };
+            let _main_thread = MainThreadMarker::new()?;
+            // SAFETY: The non-null NSView is borrowed from a live Slint handle
+            // on the AppKit main thread. window() retains the containing NSWindow.
+            let window = unsafe { handle.ns_view.cast::<NSView>().as_ref() }.window()?;
+            Some(Self(window))
+        }
+
+        pub(super) fn alpha(&self) -> Option<f32> {
+            Some(self.0.alphaValue() as f32)
+        }
+
+        pub(super) fn set_alpha(&self, alpha: f32) {
+            self.0.setAlphaValue(f64::from(alpha));
+        }
+    }
+
     pub(super) struct Pair {
         panel: Retained<NSWindow>,
         main: Retained<NSWindow>,
@@ -464,16 +724,8 @@ mod native {
 
     impl Pair {
         pub(super) fn new(panel: RawWindowHandle, main: RawWindowHandle) -> Option<Self> {
-            let (RawWindowHandle::AppKit(panel), RawWindowHandle::AppKit(main)) = (panel, main)
-            else {
-                return None;
-            };
-            let _main_thread = MainThreadMarker::new()?;
-            // SAFETY: Both non-null NSView pointers come from live Slint window handles,
-            // borrowed on the AppKit main thread. window() retains the containing NSWindow.
-            let panel = unsafe { panel.ns_view.cast::<NSView>().as_ref() }.window()?;
-            // SAFETY: The live Slint handle supplies an NSView on this AppKit main thread.
-            let main = unsafe { main.ns_view.cast::<NSView>().as_ref() }.window()?;
+            let Panel(panel) = Panel::new(panel)?;
+            let Panel(main) = Panel::new(main)?;
             (Retained::as_ptr(&panel) != Retained::as_ptr(&main)).then_some(Self { panel, main })
         }
 

@@ -70,6 +70,14 @@ With a second monitor connected, drag the floating panel onto it and confirm
 that it continues to behave as an owned window. The automated
 `panel_owner_smoke` checks the native ownership link.
 
+With the main window focused, place a floating panel over the canvas and move
+the pointer off it. The image should show through the panel after a short fade.
+Hover the panel, focus it, or start moving or resizing it and verify it becomes
+opaque. Move it entirely off the canvas and verify it stays opaque. Repeat
+with the panel straddling the edge, then change the canvas layout by docking a
+different panel. The native smoke reads the operating system's alpha while
+the History panel overlaps the canvas and again after moving it away.
+
 ## Test layers
 
 Put each test in the lowest layer that can observe the behavior.
