@@ -17,7 +17,7 @@ mod selection;
 mod stroke;
 pub use memory::{MemoryReservation, configure_memory_budget, memory_budget, memory_usage};
 pub use pixels::{PixelStore, TILE_SIZE};
-pub use stroke::{BrushTip, Hardness, StrokeBlend, StrokeStyle, TipShape};
+pub use stroke::{BrushTip, Hardness, Spacing, StrokeBlend, StrokeStyle, TipShape};
 mod history;
 mod history_store;
 use history::History;
