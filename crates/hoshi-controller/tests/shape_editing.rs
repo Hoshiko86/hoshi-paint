@@ -1,6 +1,5 @@
 use hoshi_controller::{
-    Controller, ControllerError, EditCursor, HandleKind, InputModifiers, PointerButton,
-    ResizeHandle, Tool,
+    Controller, EditCursor, HandleKind, InputModifiers, PointerButton, ResizeHandle, Tool,
 };
 use hoshi_core::ShapeKind;
 
@@ -156,7 +155,7 @@ fn hover_cursor_is_draw_for_tools_that_cannot_edit_shapes() {
         c.set_tool(tool).unwrap();
         assert_eq!(c.hover_cursor(90., 80.), EditCursor::Draw, "{tool:?}");
     }
-    c.set_tool(Tool::MoveShape).unwrap();
+    c.set_tool(Tool::Rectangle).unwrap();
     assert_eq!(c.hover_cursor(90., 80.), EditCursor::Move);
 }
 
@@ -264,12 +263,8 @@ fn unchanged_modifiers_do_not_replay_the_pointer() {
 }
 
 #[test]
-fn move_tool_without_a_shape_reports_no_active_shape() {
+fn rectangle_press_without_a_shape_starts_a_shape() {
     let mut c = Controller::new(64, 64).unwrap();
-    c.set_tool(Tool::MoveShape).unwrap();
-    assert_eq!(
-        c.pointer_down(10., 10.),
-        Err(ControllerError::NoActiveShape)
-    );
-    assert!(!c.is_dragging());
+    assert_eq!(c.pointer_down(10., 10.), Ok(()));
+    assert!(c.is_dragging());
 }

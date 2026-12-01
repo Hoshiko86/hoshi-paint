@@ -391,13 +391,7 @@ fn single_keeps_hidden_rgb_while_transparent_averages_are_canonical() {
 
 #[test]
 fn previous_tool_returns_only_after_a_successful_released_pick_and_keeps_the_shape() {
-    for previous in [
-        Tool::Rectangle,
-        Tool::Pan,
-        Tool::Brush,
-        Tool::Eraser,
-        Tool::MoveShape,
-    ] {
+    for previous in [Tool::Rectangle, Tool::Pan, Tool::Brush, Tool::Eraser] {
         let mut document = layered_document();
         document
             .begin_shape(Shape::new(
