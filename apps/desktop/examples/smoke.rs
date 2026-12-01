@@ -17,6 +17,7 @@ mod disk_history_smoke;
 mod documents_smoke;
 mod image_settings_smoke;
 mod large_canvas_smoke;
+mod panel_owner_smoke;
 mod panels_smoke;
 mod portal_smoke;
 mod rectangle_editing_smoke;
@@ -63,6 +64,7 @@ fn main() -> ExitCode {
         "documents_smoke" => run(documents_smoke::main),
         "image_settings_smoke" => run(image_settings_smoke::main),
         "large_canvas_smoke" => run(large_canvas_smoke::main),
+        "panel_owner_smoke" => run(panel_owner_smoke::main),
         "panels_smoke" => run(panels_smoke::main),
         "portal_smoke" => run(portal_smoke::main),
         "rectangle_editing_smoke" => run(rectangle_editing_smoke::main),
