@@ -1,6 +1,7 @@
 # 0001. Selection model
 
-- Status: Accepted (owner, 2026-11-12, #49)
+- Status: Accepted (owner, 2026-11-12, #49); amended (owner, 2026-12-01):
+  image-wide geometry commands clear the selection (§4)
 - Date: 2026-11-12
 - Related: #42 (CoverageMask), #43 (stroke lifecycle), ADR 0002, 0003, 0005
 
@@ -57,6 +58,11 @@ or with zero coverage are skipped.
 **4. Selection is in committed `State`; entries follow Paint.NET's History.**
 `State.selection: Option<Arc<Selection>>`; `history_store` adds a checksummed
 contour record. `.hoshi` does not store selections.
+
+*(Amended 2026-12-01, owner.)* Image-wide geometry commands (**Resize**,
+**Canvas Size**, **Flip** and **Rotate**) **clear** the selection, in the same
+history step as the command. Undo restores the selection with the old size.
+The selection isn't transformed with the image (#314).
 
 | Action | History |
 | --- | --- |
