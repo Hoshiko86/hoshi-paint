@@ -36,6 +36,7 @@ pub(crate) const REQUIRED_KEYS: &[&str] = &[
     "bounds_error_position",
     "bounds_error_size",
     "bounds_heading",
+    "more_options",
     "bounds_height",
     "bounds_height_label",
     "bounds_tooltip",
@@ -762,6 +763,7 @@ fn apply_translations(translations: Translations<'_>, localizer: &Localizer) {
     translations.set_lock_ratio_tooltip(text("lock_ratio_tooltip"));
     translations.set_shape_heading(text("shape_heading"));
     translations.set_bounds_heading(text("bounds_heading"));
+    translations.set_more_options(text("more_options"));
     translations.set_style_heading(text("style_heading"));
     translations.set_shape_kind(text("shape_kind"));
     translations.set_shape_kind_tooltip(text("shape_kind_tooltip"));

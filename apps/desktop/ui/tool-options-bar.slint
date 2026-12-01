@@ -1,3 +1,4 @@
+import { ShapeBounds } from "shape-bounds.slint";
 import { IconButton } from "icon-button.slint";
 import { Button, CheckBox, ComboBox, LineEdit, Palette, ScrollView } from "std-widgets.slint";
 import { DesktopTheme } from "theme.slint";
@@ -78,6 +79,11 @@ export component ToolOptionsBar inherits Rectangle {
     in property <string> selected-tool;
     in property <bool> has-document;
     in property <bool> has-shape;
+    in property <string> shape-x-text;
+    in property <string> shape-y-text;
+    in property <string> shape-width-text;
+    in property <string> shape-height-text;
+    in property <bool> bounds-locked;
     in property <ShapeKindChoice> shape-kind;
     in property <int> shape-mode;
     in property <float> stroke-width-pixels;
@@ -94,6 +100,8 @@ export component ToolOptionsBar inherits Rectangle {
     callback select-line-style(int);
     callback select-fill-pattern(int);
     callback toggle-shape-antialiasing(bool);
+    callback edit-shape-bound(int, string, bool);
+    callback bounds-lock-changed(bool);
     callback action(int);
     callback select-picker-sampling(PickerSamplingChoice);
     callback select-picker-size(PickerSizeChoice);
@@ -115,7 +123,7 @@ export component ToolOptionsBar inherits Rectangle {
         Separator { }
         AntialiasingOption { enabled: root.has-document; value: root.antialiasing; changed-value(value) => { root.toggle-shape-antialiasing(value); } }
     }
-    // Keep Finish reachable while longer localized options scroll horizontally.
+    // Keep the overflow and Finish reachable while localized options scroll horizontally.
     if root.selected-tool == "shapes": IconButton {
         x: parent.width - self.width - 6px; y: 2px;
         width: DesktopTheme.compact-button-size; height: 32px;
@@ -124,9 +132,50 @@ export component ToolOptionsBar inherits Rectangle {
         Tooltip { Text { text: Translations.finish-shape + " · " + Translations.key-commit; color: Palette.foreground; } }
         clicked => { root.action(2); }
     }
+    if root.selected-tool == "shapes": IconButton {
+        x: parent.width - 2 * DesktopTheme.compact-button-size - 12px; y: 2px;
+        width: DesktopTheme.compact-button-size; height: 32px;
+        accessible-label: Translations.more-options;
+        checked: bounds-popup.is-open;
+        Text {
+            width: parent.width; height: parent.height;
+            text: "»"; color: DesktopTheme.text; font-size: 18px;
+            horizontal-alignment: center; vertical-alignment: center;
+        }
+        Tooltip { text: Translations.styled(Translations.more-options); }
+        clicked => { bounds-popup.show(); }
+    }
+    bounds-popup := PopupWindow {
+        width: 300px;
+        x: root.width - self.width - 6px; y: root.height;
+        close-policy: close-on-click-outside;
+        forward-focus: popup-focus;
+        popup-focus := FocusScope {
+            Rectangle {
+                background: DesktopTheme.panel-background;
+                border-width: 1px; border-color: DesktopTheme.border; border-radius: 4px;
+                VerticalLayout {
+                    padding: 8px; spacing: 6px;
+                    Text { text: Translations.bounds-heading; color: DesktopTheme.muted-text; font-size: 12px; font-weight: 700; }
+                    bounds := ShapeBounds {
+                        compact: true; active: root.has-shape;
+                        x-value: root.shape-x-text; y-value: root.shape-y-text;
+                        width-value: root.shape-width-text; height-value: root.shape-height-text;
+                        locked: root.bounds-locked;
+                        property <bool> shared-lock: root.bounds-locked;
+                        changed shared-lock => { self.locked = self.shared-lock; }
+                        changed locked => {
+                            if self.locked != root.bounds-locked { root.bounds-lock-changed(self.locked); }
+                        }
+                        edit(field, value, locked) => { root.edit-shape-bound(field, value, locked); }
+                    }
+                }
+            }
+        }
+    }
     if root.selected-tool == "shapes": shapes-scroll := ScrollView {
         x: 0px;
-        width: parent.width - DesktopTheme.compact-button-size - 12px; height: parent.height;
+        width: max(0px, parent.width - 2 * DesktopTheme.compact-button-size - 18px); height: parent.height;
         vertical-scrollbar-policy: always-off;
         content-width: max(self.visible-width, shapes-options.preferred-width + 12px);
         content-height: self.visible-height;
