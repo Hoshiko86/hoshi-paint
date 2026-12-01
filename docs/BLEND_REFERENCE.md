@@ -45,8 +45,8 @@ computed in `f32` on straight colours and quantized with `floor(v·255 + 0.5)`:
 
 | Region | Result |
 | --- | --- |
-| Top-left (opaque gray ramps, 65,536 pairs) | **exact** in all 14 modes |
-| Top-right, bottom-left (partial alpha, colour sweeps) | exact, except alpha ±1 at opacity 128 |
+| Top-left (opaque gray ramps, 65,536 pairs) | **exact** in all 14 modes at full opacity; ±1 in places at opacity 128 |
+| Top-right, bottom-left (partial alpha, colour sweeps) | exact at full opacity; alpha ±1 at opacity 128 |
 | Bottom-right (edge colours, noise) | exact, except ±1 in a few pixels of Multiply, Negation and Xor |
 
 Rounding variants on the gray ramps: half-even misses 75 pairs in Color Dodge
