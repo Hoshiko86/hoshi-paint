@@ -2,11 +2,44 @@
 
 use crate::{Color, Error, TILE_SIZE, geometry::Point, mask::MaskStore};
 
-/// A finite circular brush width in document pixels and its edge sampling mode.
+/// A validated brush hardness percentage in the inclusive range 0–100.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Hardness(u8);
+
+impl Hardness {
+    /// Full hardness preserves the linear antialiasing edge.
+    pub const HARD: Self = Self(100);
+    /// The default percentage for soft brush settings.
+    pub const DEFAULT: Self = Self(75);
+
+    /// Returns the hardness percentage or rejects values above 100.
+    pub const fn new(percent: u8) -> Result<Self, Error> {
+        if percent > 100 {
+            return Err(Error::InvalidStroke);
+        }
+        Ok(Self(percent))
+    }
+
+    /// Returns the validated percentage.
+    pub const fn get(self) -> u8 {
+        self.0
+    }
+}
+
+/// The footprint shape of a brush tip.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TipShape {
+    /// A circular footprint.
+    Round,
+}
+
+/// A finite brush width in document pixels and its shape and edge settings.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BrushTip {
     width: f64,
     antialias: bool,
+    shape: TipShape,
+    hardness: Hardness,
 }
 
 impl BrushTip {
@@ -14,18 +47,24 @@ impl BrushTip {
     pub const MIN_WIDTH: f64 = 1.0;
     /// Largest supported diameter in document pixels.
     pub const MAX_WIDTH: f64 = 2000.0;
-    /// A two-pixel circular tip with antialiasing enabled.
+    /// A two-pixel hard circular tip with antialiasing enabled.
     pub const DEFAULT: Self = Self {
         width: 2.0,
         antialias: true,
+        shape: TipShape::Round,
+        hardness: Hardness::HARD,
     };
 
-    /// Rejects nonfinite widths and widths outside the inclusive supported range.
+    /// Creates a hard circular tip, rejecting nonfinite or out-of-range widths.
     pub fn new(width: f64, antialias: bool) -> Result<Self, Error> {
         if !width.is_finite() || !(Self::MIN_WIDTH..=Self::MAX_WIDTH).contains(&width) {
             return Err(Error::InvalidStroke);
         }
-        Ok(Self { width, antialias })
+        Ok(Self {
+            width,
+            antialias,
+            ..Self::DEFAULT
+        })
     }
 
     /// Returns the validated diameter in document pixels.
@@ -36,6 +75,21 @@ impl BrushTip {
     /// Whether capsule edges use fractional pixel-center coverage.
     pub const fn antialias(self) -> bool {
         self.antialias
+    }
+
+    /// Returns this tip with the supplied hardness.
+    pub const fn with_hardness(self, hardness: Hardness) -> Self {
+        Self { hardness, ..self }
+    }
+
+    /// Returns the tip's hardness, which applies when antialiasing is enabled.
+    pub const fn hardness(self) -> Hardness {
+        self.hardness
+    }
+
+    /// Returns the tip's footprint shape.
+    pub const fn shape(self) -> TipShape {
+        self.shape
     }
 }
 
@@ -150,6 +204,22 @@ impl CoverageMask {
     }
 }
 
+fn edge_coverage(distance: f64, radius: f64, antialias: bool, hardness: Hardness) -> u8 {
+    if !antialias {
+        return u8::from(distance <= radius) * 255;
+    }
+    let outer = radius + 0.5;
+    if hardness == Hardness::HARD {
+        return ((outer - distance).clamp(0.0, 1.0) * 255.0).round() as u8;
+    }
+
+    let inner = (radius * f64::from(hardness.get()) / 100.0)
+        .min(radius - 0.5)
+        .max(0.0);
+    let t = ((outer - distance) / (outer - inner)).clamp(0.0, 1.0);
+    (t * t * (3.0 - 2.0 * t) * 255.0).round() as u8
+}
+
 struct Segment {
     from: Point,
     to: Point,
@@ -218,11 +288,7 @@ impl Segment {
     fn coverage(&self, x: u32, y: u32) -> u8 {
         let distance = self.distance(Point::new(f64::from(x) + 0.5, f64::from(y) + 0.5));
         let radius = self.tip.width / 2.0;
-        if self.tip.antialias {
-            ((radius + 0.5 - distance).clamp(0.0, 1.0) * 255.0).round() as u8
-        } else {
-            u8::from(distance <= radius) * 255
-        }
+        edge_coverage(distance, radius, self.tip.antialias, self.tip.hardness)
     }
 
     fn visit(
