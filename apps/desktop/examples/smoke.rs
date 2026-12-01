@@ -22,7 +22,6 @@ mod panels_smoke;
 mod portal_smoke;
 mod rectangle_editing_smoke;
 mod rendering_smoke;
-mod shape_properties_smoke;
 
 /// What a smoke's `main` returns: nothing (it panics on failure) or a result.
 trait Outcome {
@@ -69,7 +68,6 @@ fn main() -> ExitCode {
         "portal_smoke" => run(portal_smoke::main),
         "rectangle_editing_smoke" => run(rectangle_editing_smoke::main),
         "rendering_smoke" => run(rendering_smoke::main),
-        "shape_properties_smoke" => run(shape_properties_smoke::main),
         _ => {
             eprintln!("usage: smoke <name>; names are listed by `cargo xtask list`");
             ExitCode::from(2)

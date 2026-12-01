@@ -33,12 +33,6 @@ fn arrange(ui: &AppWindow, floating_area: &Cell<Option<(f32, f32)>>) {
             placement: ui.get_layers_placement(),
             width: 300.,
         },
-        PanelSpec {
-            id: PanelId::ShapeProperties,
-            visible: ui.get_shape_properties_visible(),
-            placement: ui.get_shape_properties_placement(),
-            width: 340.,
-        },
     ];
     let layout = DockLayout::calculate(
         f64::from(ui.get_workspace_width()),
@@ -62,7 +56,6 @@ fn arrange(ui: &AppWindow, floating_area: &Cell<Option<(f32, f32)>>) {
         PanelId::Colors,
         PanelId::History,
         PanelId::Layers,
-        PanelId::ShapeProperties,
     ] {
         let Rect {
             x,
@@ -95,12 +88,6 @@ fn arrange(ui: &AppWindow, floating_area: &Cell<Option<(f32, f32)>>) {
                 ui.set_layers_layout_width(width as f32);
                 ui.set_layers_layout_height(height as f32);
             }
-            PanelId::ShapeProperties => {
-                ui.set_shapes_layout_x(x as f32);
-                ui.set_shapes_layout_y(y as f32);
-                ui.set_shapes_layout_width(width as f32);
-                ui.set_shapes_layout_height(height as f32);
-            }
         }
     }
 }
@@ -120,10 +107,8 @@ pub(super) fn bind(ui: &AppWindow) {
     ui.invoke_layout_panels();
 }
 
-/// Finish pending property entries before document/modal transitions, then hide
-/// every auxiliary host so closing the main window leaves no orphan window.
+/// Hide every auxiliary host before document/modal transitions so closing the main window leaves no orphan window.
 pub(super) fn close_adjustment_panels(ui: &AppWindow) {
-    ui.invoke_close_shape_properties();
     ui.invoke_hide_colors();
     ui.invoke_close_history();
     ui.invoke_close_layers();

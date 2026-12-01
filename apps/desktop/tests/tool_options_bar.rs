@@ -132,13 +132,20 @@ fn brush_and_eraser_share_validated_size_and_antialiasing() {
 #[test]
 fn shape_options_draw_and_finish_an_ellipse_with_one_history_entry() {
     let (ui, state, _) = app();
+    ui.window().set_size(LogicalSize::new(1600., 850.));
+    ui.window().take_snapshot().unwrap();
     choose(&ui, &ui.global::<Translations>().get_shape_kind(), 1);
     assert_eq!(state.borrow().shape_kind(), ShapeKind::Ellipse);
-    ui.invoke_select_shape_mode(2);
-    ui.invoke_edit_stroke_width_pixels(6.5);
-    ui.invoke_select_line_style(3);
-    ui.invoke_select_fill_pattern(7);
-    ui.invoke_toggle_shape_antialiasing(false);
+    let text = ui.global::<Translations>();
+    choose(&ui, &text.get_draw_mode(), 2);
+    replace_bound(&ui, &text.get_outline_width(), "6.5");
+    key(&ui, Key::Return.into());
+    choose(&ui, &text.get_line_style(), 3);
+    choose(&ui, &text.get_fill_pattern(), 7);
+    ElementHandle::find_by_accessible_label(&ui, &text.get_antialiasing())
+        .find(|element| element.accessible_checked().is_some())
+        .unwrap()
+        .mock_single_click(PointerEventButton::Left);
     assert_eq!(state.borrow().shape_mode(), ShapeMode::Both);
     assert_eq!(state.borrow().stroke_width_pixels(), 6.5);
     assert_eq!(state.borrow().line_style(), LineStyle::DashDot);
@@ -375,7 +382,7 @@ fn shape_bounds_overflow_is_reachable_and_disables_fields_without_a_shape() {
 }
 
 #[test]
-fn shape_bounds_overflow_and_panel_edit_the_same_active_rectangle() {
+fn shape_bounds_overflow_preserves_edits_after_reopening() {
     let (ui, state, _) = app();
     ui.invoke_choose_tool("shapes".into());
     let start = point(&ui, 20., 20.);
@@ -412,21 +419,16 @@ fn shape_bounds_overflow_and_panel_edit_the_same_active_rectangle() {
     assert_eq!(state.borrow().document().active_shape(), Some(shape));
     assert_eq!(state.borrow().document().undo_len(), 0);
 
-    ui.invoke_set_shape_properties_placement(hoshi_desktop::PanelPlacement::Right);
-    ui.invoke_show_shape_properties();
+    more.mock_single_click(PointerEventButton::Left);
     ui.window().take_snapshot().unwrap();
     assert_eq!(
         field(&ui, &x).unwrap().accessible_value().as_deref(),
         Some("40")
     );
-    replace_bound(&ui, &x, "52");
-    key(&ui, Key::Return.into());
-    ui.invoke_close_shape_properties();
-    more.mock_single_click(PointerEventButton::Left);
-    ui.window().take_snapshot().unwrap();
+    assert!(ui.get_shape_bounds_locked());
     assert_eq!(
-        field(&ui, &x).unwrap().accessible_value().as_deref(),
-        Some("52")
+        field(&ui, &width).unwrap().accessible_value().as_deref(),
+        Some("160")
     );
 
     replace_bound(&ui, &x, "64");
@@ -443,4 +445,69 @@ fn shape_bounds_overflow_and_panel_edit_the_same_active_rectangle() {
     assert!(field(&ui, &x).is_none());
     assert_eq!(state.borrow().document().active_shape().unwrap().x, 64);
     assert_eq!(state.borrow().document().undo_len(), 0);
+}
+
+#[test]
+fn numeric_fields_apply_on_enter_preserve_edit_mode_and_track_mouse_edits() {
+    let (ui, state, _) = app();
+    let start = point(&ui, 30., 40.);
+    let end = point(&ui, 110., 80.);
+    ui.invoke_pointer_down(start.0, start.1);
+    ui.invoke_pointer_move(end.0, end.1);
+    ui.invoke_pointer_up(end.0, end.1);
+    button(&ui, &ui.global::<Translations>().get_more_options())
+        .mock_single_click(PointerEventButton::Left);
+    ui.window().take_snapshot().unwrap();
+    let type_value = |label, value| {
+        replace_bound(&ui, label, value);
+        key(&ui, Key::Return.into());
+    };
+    assert_eq!(ui.get_shape_width_text(), "80");
+    type_value("Shape X position", "-42");
+    assert_eq!(state.borrow().document().active_shape().unwrap().x, -42);
+    assert_eq!(
+        state.borrow().document().undo_len(),
+        0,
+        "Enter in a field must not commit the shape"
+    );
+    type_value("Shape Y position", "55");
+    assert_eq!(state.borrow().document().active_shape().unwrap().y, 55);
+    i_slint_backend_testing::ElementHandle::find_by_accessible_label(
+        &ui,
+        "Lock shape aspect ratio",
+    )
+    .next()
+    .unwrap()
+    .mock_single_click(PointerEventButton::Left);
+    type_value("Shape width", "83");
+    let rounded = state.borrow().document().active_shape();
+    i_slint_backend_testing::ElementHandle::find_by_accessible_label(&ui, "Shape height")
+        .next()
+        .unwrap()
+        .mock_single_click(PointerEventButton::Left);
+    key(&ui, Key::Tab.into());
+    assert_eq!(
+        state.borrow().document().active_shape(),
+        rounded,
+        "tabbing through an untouched field must not round its partner again"
+    );
+    type_value("Shape width", "200");
+    let shape = state.borrow().document().active_shape().unwrap();
+    assert_eq!((shape.width, shape.height), (200, 100));
+    type_value("Shape height", "0");
+    assert_eq!(state.borrow().document().active_shape(), Some(shape));
+    type_value("Shape height", "60");
+    assert_eq!(state.borrow().document().active_shape().unwrap().width, 120);
+    ui.invoke_edit_shape_bound(0, "16777217".into(), false);
+    assert_eq!(
+        state.borrow().document().active_shape().unwrap().x,
+        16777217,
+        "coordinates must not lose precision through f32"
+    );
+    ui.invoke_edit_shape_bound(0, "20".into(), false);
+    ui.invoke_action(3);
+    assert_eq!(ui.get_shape_width_text(), "");
+    ui.invoke_edit_shape_bound(2, "500".into(), false);
+    assert!(state.borrow().document().active_shape().is_none());
+    ui.hide().unwrap();
 }
