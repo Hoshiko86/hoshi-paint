@@ -168,11 +168,16 @@ layer folders and new 6.0 blend modes.
 
 ## Open questions
 
-1. **(Owner)** Paint.NET 5.2 reference exports for slice 6 need a Windows
-   machine. Inputs and steps: [BLEND_REFERENCE.md](../BLEND_REFERENCE.md).
-   Until the exports land, tests are tolerance-based.
-2. Paint.NET's exact FP32→8-bit rounding (half-up, half-even, dithering) is
-   undocumented. The reference renders will settle it.
+1. ~~Paint.NET 5.2 reference exports~~ *Resolved 2026-12-01:* the owner's 18
+   exports are in `crates/hoshi-core/tests/fixtures/blend/paintnet/` (#346,
+   #344).
+2. ~~FP32→8-bit rounding~~ *Resolved 2026-12-01:* **straight-colour FP32 with
+   round-half-up** (`floor(v·255 + 0.5)`), no dithering. Evidence in
+   [BLEND_REFERENCE.md](../BLEND_REFERENCE.md#results-2026-12-01): with the
+   §3 formulas and compositing, all 14 modes match every one of the 65,536
+   opaque gray pairs exactly, and the full images match within ±1. Half-even
+   misses 35–75 pairs in Color Dodge, Reflect and Glow; integer formulas miss
+   more. So slice 1 can test against the references directly, ahead of slice 6.
 
 [a52]: https://blog.paint.net/2026/05/09/paint-net-5-2-alpha-build-9625/
 [road]: https://paint.net/roadmap.html
