@@ -1,6 +1,6 @@
 # 0011. Keyboard shortcuts: one table, one dispatcher, app-wide routing
 
-- Status: Proposed
+- Status: Accepted (owner, 2026-12-01)
 - Date: 2026-12-01
 - Deciders: owner (approve), Claude (architect)
 - Related: #11 (UX-1 keyboard routing), ADR 0003 (tool IDs), ADR 0008 (floating
@@ -90,7 +90,9 @@
 1. **Dispatcher + table, behavior-preserving:** `src/shortcuts.rs` (+ unit
    tests), and the root scopes and the `shortcut` callback in `ui/main-window.slint`
    and the panel windows. It moves today's keys into the table, unchanged, and
-   retires `FileShortcuts`.
+   retires `FileShortcuts`. **It also adds every shortcut hint** to existing
+   tooltips and menu items from the table (owner, 2026-12-01), so later slices
+   only add table rows.
 2. **Window toggles:** F5–F8 toggle Tools, History, Layers and Colors;
    Ctrl+Shift+F5–F8 reset a panel to its default placement.
 3. **Tool letters** with cycling: B, E, K, O (Shapes now), with S and M once the
@@ -100,6 +102,10 @@
 5. **View and Image keys:** Ctrl++/−/0/B; Ctrl+H/G (rotate); C (switch the
    active color).
 6. **Selection keys** with #327: Ctrl+A, Ctrl+D (and Enter), Ctrl+I.
+7. **Menu access keys** (Alt+F, Alt+E, Alt+I, Alt+L, Alt+H, …; owner wants them,
+   2026-12-01): start with a spike on whether Slint 1.18's `MenuBar` supports
+   mnemonics. If it doesn't, the dispatcher opens the matching menu on Alt+letter,
+   and the labels show the underlined letter where Slint can draw it.
 
 ## Parity notes
 
@@ -109,9 +115,6 @@ Deliberate differences: D resets the colors, and Ctrl+Shift+W is Close All
 
 ## Open questions
 
-1. **Menu access keys** (Alt+F, Alt+E, …): Hoshi's menus are Slint
-   `MenuBar`s. Check whether Slint 1.18 supports mnemonic underlines before
-   promising them.
-2. **Shortcut hints in tooltips:** add them in slice 1, or one slice at a time?
+Answered by the owner on 2026-12-01: menu access keys are wanted (slice 7, starting with a spike); every shortcut hint goes into slice 1.
 
 [kmc]: https://paint.net/doc/latest/KeyboardMouseCommands.html
