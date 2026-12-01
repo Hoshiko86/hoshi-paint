@@ -267,7 +267,6 @@ impl Manager {
         self.save_path(ui, id, path);
     }
     fn save_path(&self, ui: &AppWindow, id: u32, path: PathBuf) {
-        ui.invoke_finish_shape_properties_inputs();
         let format = match FileFormat::for_path(&path) {
             Ok(f) => f,
             Err(e) => {

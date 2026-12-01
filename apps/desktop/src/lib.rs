@@ -25,7 +25,6 @@ mod resources;
 /// Native screen sampling (public so every platform build sees its full error type).
 pub mod screen_pick;
 mod shape_bounds;
-mod shape_properties;
 mod shape_rendering;
 mod theme;
 mod tool_keys;
@@ -200,18 +199,12 @@ pub struct AppPanels {
     pub layers: Rc<LayersWindow>,
     /// The floating host for the shared Tools panel.
     pub tools: Rc<ToolsWindow>,
-    pub shapes: Rc<ShapePropertiesWindow>,
 }
 pub fn create_app_with_dialogs(
     dialogs: Rc<dyn documents::FileDialogs>,
 ) -> Result<(AppWindow, SharedController), slint::PlatformError> {
     let app = create_panels(Some(dialogs), None)?;
     Ok((app.ui, app.controller))
-}
-pub fn create_app_with_shape_properties()
--> Result<(AppWindow, SharedController, Rc<ShapePropertiesWindow>), slint::PlatformError> {
-    let app = create_panels(None, default_palette_root())?;
-    Ok((app.ui, app.controller, app.shapes))
 }
 /// Creates the desktop and the shared Layers host for interaction tests.
 pub fn create_app_with_layers()
@@ -281,7 +274,6 @@ fn create_panels(
     });
     let (weak, state) = (ui.as_weak(), controller.clone());
     ui.on_edit_brush_width(move |width| {
-        // Preserve decimal input through Slint's f32 transport, as in Shape Properties.
         let width = width.to_string().parse::<f64>().unwrap_or(f64::NAN);
         update(&weak, &state, |c| c.set_brush_width(width));
     });
@@ -362,10 +354,8 @@ fn create_panels(
     let layers = layers::bind_window(&ui, &text)?;
     let tools = tools_panel::bind_window(&ui, &text)?;
     layer_properties::bind(&ui, controller.clone(), &layers);
-    let shapes = shape_properties::create(&ui, controller.clone())?;
-    localization::apply_shapes(&shapes, &text);
     if let Ok(theme) = theme::builtin(scheme) {
-        theme::apply(&theme, &ui, &history, &picker, &shapes, &layers, &tools);
+        theme::apply(&theme, &ui, &history, &picker, &layers, &tools);
     }
     documents::bind(&ui, controller.clone(), dialogs, text);
     let main = ui.as_weak();
@@ -412,7 +402,6 @@ fn create_panels(
         history,
         layers,
         tools,
-        shapes,
     })
 }
 

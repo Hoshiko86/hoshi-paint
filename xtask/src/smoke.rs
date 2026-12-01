@@ -120,15 +120,6 @@ pub const SMOKES: &[Smoke] = &[
         linux_only: None,
     },
     Smoke {
-        name: "shape_properties_smoke",
-        purpose: "floating and docked shape properties",
-        host: Host::Xvfb,
-        screen: Some("1600x1100"),
-        env: &[("HOSHI_SMOKE_SNAPSHOT_DIR", OutputDir)],
-        scales: &[],
-        linux_only: None,
-    },
-    Smoke {
         name: "documents_smoke",
         purpose: "document tabs and save prompts",
         host: Host::Xvfb,

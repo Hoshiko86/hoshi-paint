@@ -1,8 +1,6 @@
 //! Locale selection and catalog fallback for the desktop adapter.
 
-use crate::{
-    AppWindow, ColorPickerWindow, HistoryWindow, LayersWindow, ShapePropertiesWindow, Translations,
-};
+use crate::{AppWindow, ColorPickerWindow, HistoryWindow, LayersWindow, Translations};
 use slint::ComponentHandle;
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
@@ -27,7 +25,6 @@ pub(crate) const REQUIRED_KEYS: &[&str] = &[
     "anchor_top_left",
     "anchor_top_right",
     "antialiasing",
-    "antialiasing_tooltip",
     "apply_image_settings",
     "background",
     "background_secondary",
@@ -131,7 +128,6 @@ pub(crate) const REQUIRED_KEYS: &[&str] = &[
     "fill_and_outline",
     "fill_new_area",
     "fill_pattern",
-    "fill_pattern_selector",
     "finish_shape",
     "fit_canvas",
     "float_panel",
@@ -212,7 +208,6 @@ pub(crate) const REQUIRED_KEYS: &[&str] = &[
     "line_dot",
     "line_solid",
     "line_style",
-    "line_style_selector",
     "lock_ratio",
     "lock_ratio_label",
     "lock_ratio_tooltip",
@@ -249,7 +244,6 @@ pub(crate) const REQUIRED_KEYS: &[&str] = &[
     "outline",
     "outline_width",
     "outline_width_label",
-    "outline_width_tooltip",
     "palette_default",
     "palette_dialog_file_name",
     "palette_dialog_filter",
@@ -360,12 +354,8 @@ pub(crate) const REQUIRED_KEYS: &[&str] = &[
     "screen_pick_prompt",
     "screen_picker",
     "secondary_color",
-    "shape_heading",
     "shape_kind",
     "shape_kind_tooltip",
-    "shape_properties",
-    "shape_style",
-    "shape_style_tooltip",
     "shapes",
     "shortcut_redo",
     "shortcut_undo",
@@ -376,7 +366,6 @@ pub(crate) const REQUIRED_KEYS: &[&str] = &[
     "status_document",
     "status_no_image",
     "status_shape",
-    "style_heading",
     "swap_colors",
     "swap_colors_label",
     "tab_unsaved",
@@ -618,10 +607,6 @@ pub fn apply_colors(ui: &ColorPickerWindow, localizer: &Localizer) {
     apply_translations(ui.global::<Translations>(), localizer);
 }
 
-pub fn apply_shapes(ui: &ShapePropertiesWindow, localizer: &Localizer) {
-    apply_translations(ui.global::<Translations>(), localizer);
-}
-
 fn apply_translations(translations: Translations<'_>, localizer: &Localizer) {
     let text = |key: &str| -> slint::SharedString { localizer.text(key).into() };
     translations.set_locale(localizer.locale.tag().into());
@@ -761,21 +746,14 @@ fn apply_translations(translations: Translations<'_>, localizer: &Localizer) {
     translations.set_lock_ratio(text("lock_ratio"));
     translations.set_lock_ratio_label(text("lock_ratio_label"));
     translations.set_lock_ratio_tooltip(text("lock_ratio_tooltip"));
-    translations.set_shape_heading(text("shape_heading"));
     translations.set_bounds_heading(text("bounds_heading"));
     translations.set_more_options(text("more_options"));
-    translations.set_style_heading(text("style_heading"));
     translations.set_shape_kind(text("shape_kind"));
     translations.set_shape_kind_tooltip(text("shape_kind_tooltip"));
-    translations.set_shape_style(text("shape_style"));
-    translations.set_shape_style_tooltip(text("shape_style_tooltip"));
-    translations.set_fill_pattern_selector(text("fill_pattern_selector"));
-    translations.set_line_style_selector(text("line_style_selector"));
     translations.set_fill_pattern(text("fill_pattern"));
     translations.set_line_style(text("line_style"));
     translations.set_outline_width_label(text("outline_width_label"));
     translations.set_outline_width(text("outline_width"));
-    translations.set_outline_width_tooltip(text("outline_width_tooltip"));
     translations.set_line_solid(text("line_solid"));
     translations.set_line_dash(text("line_dash"));
     translations.set_line_dot(text("line_dot"));
@@ -790,7 +768,6 @@ fn apply_translations(translations: Translations<'_>, localizer: &Localizer) {
     translations.set_pattern_diagonal_cross(text("pattern_diagonal_cross"));
     translations.set_pattern_checkerboard(text("pattern_checkerboard"));
     translations.set_antialiasing(text("antialiasing"));
-    translations.set_antialiasing_tooltip(text("antialiasing_tooltip"));
     translations.set_brush(text("brush"));
     translations.set_brush_width(text("brush_width"));
     translations.set_eraser(text("eraser"));
@@ -811,7 +788,6 @@ fn apply_translations(translations: Translations<'_>, localizer: &Localizer) {
     translations.set_history(text("history"));
     translations.set_commit_shape(text("commit_shape"));
     translations.set_cancel_shape(text("cancel_shape"));
-    translations.set_shape_properties(text("shape_properties"));
     translations.set_zoom_out(text("zoom_out"));
     translations.set_fit_canvas(text("fit_canvas"));
     translations.set_reset_view(text("reset_view"));
@@ -984,11 +960,10 @@ mod tests {
     }
 
     #[test]
-    fn floating_shape_properties_window_follows_the_selected_locale() {
-        use slint::ComponentHandle;
+    fn shape_option_labels_follow_the_selected_locale() {
         i_slint_backend_testing::init_no_event_loop();
-        let window = ShapePropertiesWindow::new().unwrap();
-        apply_shapes(&window, &Localizer::new(&select_preferred(["es-ES"])));
+        let window = AppWindow::new().unwrap();
+        apply(&window, &Localizer::new(&select_preferred(["es-ES"])));
         let translations = window.global::<Translations>();
         assert_eq!(translations.get_bounds_width(), "Ancho de la forma");
         assert_eq!(translations.get_line_dash(), "Guiones");
