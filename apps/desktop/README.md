@@ -55,7 +55,7 @@ From top to bottom: the command bar (with the **panel rail** on its right), the
 document tabs, the **tool options bar** for the selected tool, the workspace, and
 the status bar. The **Tools** panel is docked left at startup.
 
-The panel rail toggles **Colors**, **Tools**, **Layers** and **History**. Each panel can
+The panel rail toggles **Tools**, **History**, **Layers** and **Colors**, in Paint.NET's order. Each panel can
 float or dock on the left, right, top or bottom, independently of the others.
 Placement is remembered for the current session.
 
@@ -119,9 +119,11 @@ unchanged.
 
 ## Layers and History
 
-The **Layers** panel lists layers top first, each with a visibility box. Click a
-row to select it, and rename the selected layer inline or in the status bar.
-Add, Delete, Move Up and Move Down are each one undo step. **Layer Properties**
+The **Layers** panel lists layers top first. Each row shows a thumbnail of the
+layer's committed pixels (updated when an edit is committed), the name, and a
+visibility box on the right. Click a row to select it, and rename the selected
+layer inline or in the status bar. The bottom toolbar's Add, Delete, Move Up and
+Move Down are each one undo step. **Layer Properties**
 (the sliders button, or double-click a row) sets visibility and opacity (0–255)
 together as one undo step; Cancel or Escape changes nothing. Any of these commits
 an active shape first.
