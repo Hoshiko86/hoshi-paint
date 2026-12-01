@@ -8,8 +8,8 @@ import { ToolsPanel } from "tools.slint";
 export { ToolsWindow } from "tools.slint";
 import { ShapeControls, ControlPoint } from "shape-controls.slint";
 export { ControlPoint } from "shape-controls.slint";
-import { FileShortcuts, FileAction } from "file-shortcuts.slint";
-export { FileAction } from "file-shortcuts.slint";
+import { ShortcutScope, FileAction } from "shortcut-scope.slint";
+export { FileAction } from "shortcut-scope.slint";
 import { SavePrompt, SaveConfiguration, FileErrorPrompt } from "file-prompts.slint";
 import { ImageSettings, ImageDialog, ImageField } from "image-settings.slint";
 export { ImageDialog, ImageField } from "image-settings.slint";
@@ -142,6 +142,7 @@ export component AppWindow inherits Window {
     in-out property <string> file-error;
     in property <bool> file-busy;
     callback file-action(FileAction);
+    callback shortcut(string, bool, bool, bool, bool) -> bool;
     callback activate-document(int);
     callback close-document(int);
     callback cycle-document(bool);
@@ -484,10 +485,9 @@ export component AppWindow inherits Window {
             }
         }
     }
-    FileShortcuts {
+    ShortcutScope {
         width: parent.width; height: parent.height;
-        file-action(value) => { root.file-action(value); }
-        cycle-document(backward) => { root.cycle-document(backward); }
+        shortcut(text, control, shift, alt, meta) => { return root.shortcut(text, control, shift, alt, meta); }
     VerticalLayout {
         padding: 6px;
         spacing: 4px;
@@ -578,24 +578,11 @@ export component AppWindow inherits Window {
                         if event.text == Key.Space && !event.modifiers.control && !event.modifiers.meta && !event.modifiers.alt {
                             root.navigation-space = true; return accept;
                         }
-                        if !event.modifiers.control && !event.modifiers.meta && !event.modifiers.alt {
-                            if event.text == "x" || event.text == "X" { root.swap-colors(); return accept; }
-                            if event.text == "d" || event.text == "D" { root.reset-colors(); return accept; }
-                        }
                         if event.text == Key.Shift || event.text == Key.Alt || event.text == Key.Control || event.text == Key.Meta { return accept; }
-                        if event.text == Key.Return { root.action(2); return accept; }
-                        if event.text == Key.Escape {
-                            if root.navigation-panning {
-                                root.end-pan(touch.mouse-x / 1px, touch.mouse-y / 1px);
-                                root.clear-navigation-state();
-                            } else { root.action(2); }
+                        if event.text == Key.Escape && root.navigation-panning {
+                            root.end-pan(touch.mouse-x / 1px, touch.mouse-y / 1px);
+                            root.clear-navigation-state();
                             return accept;
-                        }
-                        if event.modifiers.control || event.modifiers.meta {
-                            if root.has-document && (event.text == "r" || event.text == "R") { root.show-image-settings(event.modifiers.shift ? ImageDialog.canvas-size : ImageDialog.resize); return accept; }
-                            if (event.text == "f" || event.text == "F") && event.modifiers.shift { root.image-command(5); return accept; }
-                            if (event.text == "z" || event.text == "Z") && !event.modifiers.shift { root.action(0); return accept; }
-                            if event.text == "y" || event.text == "Y" { root.action(1); return accept; }
                         }
                         reject
                     }

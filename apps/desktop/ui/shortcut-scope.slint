@@ -1,0 +1,11 @@
+export enum FileAction { open, save, save-as, save-all, close, close-all, exit, new }
+
+export component ShortcutScope inherits FocusScope {
+    init => { self.focus(); }
+    callback shortcut(string, bool, bool, bool, bool) -> bool;
+    key-pressed(event) => {
+        // TextInput handles text and Enter itself, but lets Escape bubble.
+        if TextInputInterface.text-input-focused { return reject; }
+        root.shortcut(event.text, event.modifiers.control, event.modifiers.shift, event.modifiers.alt, event.modifiers.meta) ? accept : reject
+    }
+}

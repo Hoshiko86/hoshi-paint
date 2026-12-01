@@ -1,8 +1,7 @@
 //! The desktop shortcut table for ADR 0011. Canvas-only keys stay in the canvas scope.
 
-#![cfg_attr(not(test), expect(dead_code, reason = "wired by ADR 0011 slice 1b"))]
-
-use crate::FileAction;
+use crate::{AppWindow, FileAction, ImageDialog};
+use slint::ComponentHandle;
 
 /// A single key with its normalized modifiers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -122,10 +121,52 @@ pub(crate) fn command(chord: Chord) -> Option<Command> {
 }
 
 /// Returns the first chord bound to a command, for tooltips and menus.
+#[cfg(test)]
 pub(crate) fn chord_for(command: Command) -> Option<Chord> {
     TABLE
         .iter()
         .find_map(|&(chord, bound)| (bound == command).then_some(chord))
+}
+
+/// Sends an unhandled main-window key through the shortcut table.
+pub(crate) fn bind(ui: &AppWindow) {
+    let weak = ui.as_weak();
+    ui.on_shortcut(move |text, control, shift, alt, meta| {
+        let Some(ui) = weak.upgrade() else {
+            return false;
+        };
+        Chord::from_event(text.as_str(), control, shift, alt, meta)
+            .and_then(command)
+            .is_some_and(|command| run(&ui, command))
+    });
+}
+
+fn run(ui: &AppWindow, command: Command) -> bool {
+    if ui.get_modal_visible() {
+        return false;
+    }
+    match command {
+        Command::File(action) => ui.invoke_file_action(action),
+        Command::CycleDocument { backward } => ui.invoke_cycle_document(backward),
+        Command::Undo => ui.invoke_action(0),
+        Command::Redo => ui.invoke_action(1),
+        Command::Commit => ui.invoke_action(2),
+        Command::Resize | Command::CanvasSize => {
+            if !ui.get_has_document() {
+                return false;
+            }
+            let dialog = if command == Command::Resize {
+                ImageDialog::Resize
+            } else {
+                ImageDialog::CanvasSize
+            };
+            ui.invoke_show_image_settings(dialog);
+        }
+        Command::Flatten => ui.invoke_image_command(5),
+        Command::SwapColors => ui.invoke_swap_colors(),
+        Command::ResetColors => ui.invoke_reset_colors(),
+    }
+    true
 }
 
 #[cfg(test)]
