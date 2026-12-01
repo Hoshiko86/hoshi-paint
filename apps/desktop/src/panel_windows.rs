@@ -229,9 +229,23 @@ pub(crate) const FLOATING: FloatingMode = if cfg!(any(target_os = "windows", tar
 /// Reads the platform's frame style for the panel ownership smoke.
 #[allow(dead_code)]
 pub(crate) fn has_frame(panel: &Window, main: &Window) -> Option<bool> {
-    #[cfg(any(target_os = "windows", target_os = "macos"))]
+    #[cfg(target_os = "macos")]
     {
         with_pair(panel, main, |pair| pair.has_frame())
+    }
+    #[cfg(target_os = "windows")]
+    {
+        let _ = main;
+        panel.with_winit_window(|native| {
+            // Winit retains WS_CAPTION for Windows shell behavior, but replaces
+            // WM_NCCALCSIZE so the client fills the window (apart from a possible
+            // one-pixel shadow inset). Compare the actual native dimensions.
+            let outer = native.outer_size();
+            let client = native.inner_size();
+            native.is_decorated()
+                || outer.width.abs_diff(client.width) > 1
+                || outer.height.abs_diff(client.height) > 1
+        })
     }
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]
     {
@@ -283,10 +297,10 @@ mod native {
     use windows_sys::Win32::{
         Foundation::HWND,
         UI::WindowsAndMessaging::{
-            GW_OWNER, GWL_EXSTYLE, GWL_STYLE, GWLP_HWNDPARENT, GetWindow, GetWindowLongPtrW,
-            IsWindowVisible, SW_HIDE, SW_SHOWNA, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE,
-            SWP_NOSIZE, SWP_NOZORDER, SetWindowLongPtrW, SetWindowPos, ShowWindow, WS_CAPTION,
-            WS_EX_APPWINDOW, WS_EX_TOOLWINDOW,
+            GW_OWNER, GWL_EXSTYLE, GWLP_HWNDPARENT, GetWindow, GetWindowLongPtrW, IsWindowVisible,
+            SW_HIDE, SW_SHOWNA, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE,
+            SWP_NOZORDER, SetWindowLongPtrW, SetWindowPos, ShowWindow, WS_EX_APPWINDOW,
+            WS_EX_TOOLWINDOW,
         },
     };
 
@@ -305,12 +319,6 @@ mod native {
                 panel: panel.hwnd.get() as HWND,
                 main: main.hwnd.get() as HWND,
             })
-        }
-
-        pub(super) fn has_frame(&self) -> bool {
-            // SAFETY: The panel HWND is borrowed from a live Slint window on the UI thread.
-            let style = unsafe { GetWindowLongPtrW(self.panel, GWL_STYLE) };
-            style & (WS_CAPTION as isize) == (WS_CAPTION as isize)
         }
 
         fn owner_is_main(&self) -> bool {
