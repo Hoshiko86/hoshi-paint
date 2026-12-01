@@ -9,6 +9,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Who and where, so a failed or skipped setup is easy to diagnose from the log.
+printf 'setup-codex: user=%s home=%s RUSTUP_HOME=%s CARGO_HOME=%s\n' \
+  "$(id -un)" "$HOME" "${RUSTUP_HOME:-$HOME/.rustup}" "${CARGO_HOME:-$HOME/.cargo}"
+
 toolchain=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)
 nextest=$(sed -n 's/^ *NEXTEST: "\(.*\)"/\1/p' .github/workflows/ci.yml)
 llvm_cov=$(sed -n 's/^ *LLVM_COV: "\(.*\)"/\1/p' .github/workflows/ci.yml)
@@ -21,10 +25,18 @@ done
 
 # System libraries for Slint, plus Xvfb and D-Bus for the native smoke suite.
 packages=(build-essential pkg-config libfontconfig-dev libxkbcommon-x11-0 libxfixes3 xvfb dbus)
-if command -v apt-get >/dev/null; then
-  if [ "$(id -u)" -eq 0 ]; then sudo=(); else sudo=(sudo); fi
-  "${sudo[@]}" apt-get update
-  "${sudo[@]}" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${packages[@]}"
+# Optional: many images already have them, and some setup users can't install.
+install_packages() {
+  local sudo=()
+  if [ "$(id -u)" -ne 0 ]; then
+    command -v sudo >/dev/null || return 1
+    sudo=(sudo -n)
+  fi
+  "${sudo[@]}" apt-get update &&
+    "${sudo[@]}" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${packages[@]}"
+}
+if command -v apt-get >/dev/null && ! install_packages; then
+  printf 'setup-codex: warning: could not install system packages; continuing\n' >&2
 fi
 
 # The pinned toolchain, with the components lint and coverage need.
@@ -43,4 +55,9 @@ fetch "https://github.com/taiki-e/cargo-llvm-cov/releases/download/v$llvm_cov/ca
 # A warm build, so the first task doesn't start from scratch.
 cargo build --workspace --all-targets --locked
 
+# Prove the tools that tasks will use are the pinned ones.
+rustc --version
+cargo nextest --version
+cargo llvm-cov --version
+cargo fetch --locked --offline
 printf 'setup-codex: Rust %s, cargo-nextest %s, cargo-llvm-cov %s ready\n' "$toolchain" "$nextest" "$llvm_cov"
