@@ -30,10 +30,10 @@ every machine). Each image has four 256×256 quadrants:
    Glow, Overlay, Difference, Negation, Lighten, Darken, Screen, Xor.
 5. Also export Normal, Multiply, Screen and Overlay with the top layer's
    **Opacity at 128** in Layer Properties: `pdn-<mode>-o128.png`.
-6. Upload all files (about 18) to
-   `crates/hoshi-core/tests/fixtures/blend/paintnet/` with GitHub's web
-   **Add file → Upload files**, and mention the Paint.NET version in the commit
-   message.
+6. Upload all 18 files into
+   `crates/hoshi-core/tests/fixtures/blend/paintnet/`: open that folder on
+   GitHub (it holds a README listing the expected names), then **Add file →
+   Upload files**. Mention the Paint.NET version in the commit message.
 
 Keep the defaults otherwise: 8-bit PNG, no metadata changes. The canvas has no
 background layer, so transparent areas stay transparent in the exports.
