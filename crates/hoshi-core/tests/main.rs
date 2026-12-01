@@ -13,4 +13,5 @@ mod geometry;
 mod history;
 mod rendering;
 mod selection;
+mod selection_clip;
 mod strokes;
