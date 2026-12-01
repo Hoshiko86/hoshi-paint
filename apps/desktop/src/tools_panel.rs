@@ -1,5 +1,5 @@
 //! Keep the docked and floating Tools hosts on the main window's tool state.
-use crate::{AppWindow, PanelPlacement, ToolsWindow, localization};
+use crate::{AppWindow, PanelPlacement, ToolsWindow, localization, shortcuts};
 use slint::ComponentHandle;
 use std::rc::Rc;
 
@@ -101,16 +101,5 @@ fn bind_forwarders(ui: &AppWindow, window: &ToolsWindow) {
         }
         slint::CloseRequestResponse::HideWindow
     });
-    let main = ui.as_weak();
-    window.on_file_action(move |action| {
-        if let Some(ui) = main.upgrade() {
-            ui.invoke_file_action(action);
-        }
-    });
-    let main = ui.as_weak();
-    window.on_cycle_document(move |backward| {
-        if let Some(ui) = main.upgrade() {
-            ui.invoke_cycle_document(backward);
-        }
-    });
+    window.on_shortcut(shortcuts::forward(ui.as_weak()));
 }

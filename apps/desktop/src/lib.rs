@@ -360,43 +360,9 @@ fn create_panels(
         theme::apply(&theme, &ui, &history, &picker, &layers, &tools);
     }
     documents::bind(&ui, controller.clone(), dialogs, text);
-    let main = ui.as_weak();
-    picker.on_file_action(move |action| {
-        if let Some(ui) = main.upgrade() {
-            ui.invoke_file_action(action);
-        }
-    });
-    let main = ui.as_weak();
-    picker.on_cycle_document(move |backward| {
-        if let Some(ui) = main.upgrade() {
-            ui.invoke_cycle_document(backward);
-        }
-    });
-    let main = ui.as_weak();
-    history.on_file_action(move |action| {
-        if let Some(ui) = main.upgrade() {
-            ui.invoke_file_action(action);
-        }
-    });
-    let main = ui.as_weak();
-    history.on_cycle_document(move |backward| {
-        if let Some(ui) = main.upgrade() {
-            ui.invoke_cycle_document(backward);
-        }
-    });
-
-    let main = ui.as_weak();
-    layers.on_file_action(move |action| {
-        if let Some(ui) = main.upgrade() {
-            ui.invoke_file_action(action);
-        }
-    });
-    let main = ui.as_weak();
-    layers.on_cycle_document(move |backward| {
-        if let Some(ui) = main.upgrade() {
-            ui.invoke_cycle_document(backward);
-        }
-    });
+    picker.on_shortcut(shortcuts::forward(ui.as_weak()));
+    history.on_shortcut(shortcuts::forward(ui.as_weak()));
+    layers.on_shortcut(shortcuts::forward(ui.as_weak()));
     Ok(AppPanels {
         ui,
         controller,

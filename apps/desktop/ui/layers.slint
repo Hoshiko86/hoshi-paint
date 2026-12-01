@@ -1,5 +1,5 @@
 import { IconButton } from "icon-button.slint";
-import { FileShortcuts, FileAction } from "file-shortcuts.slint";
+import { ShortcutScope } from "shortcut-scope.slint";
 import { ListView, LineEdit, CheckBox, Palette } from "std-widgets.slint";
 import { ToolPanelFrame, PanelPlacement, ResizeEdge } from "colors.slint";
 import { DesktopTheme } from "theme.slint";
@@ -122,8 +122,7 @@ export component LayersWindow inherits Window {
     no-frame: root.window-chrome;
     out property <length> chrome-min-width: root.min-width;
     out property <length> chrome-min-height: root.min-height;
-    callback file-action(FileAction);
-    callback cycle-document(bool);
+    callback shortcut(string, bool, bool, bool, bool) -> bool;
     title: Translations.layers;
     preferred-width: 300px; preferred-height: 440px;
     min-width: 260px; min-height: 200px;
@@ -146,10 +145,9 @@ export component LayersWindow inherits Window {
     callback move-down();
     callback rename-layer(string);
     callback show-properties();
-    FileShortcuts {
+    ShortcutScope {
         width: parent.width; height: parent.height;
-        file-action(value) => { root.file-action(value); }
-        cycle-document(backward) => { root.cycle-document(backward); }
+        shortcut(t, c, s, a, m) => { return root.shortcut(t, c, s, a, m); }
         panel := LayersPanel {
             window-chrome: root.window-chrome;
             begin-move => { root.begin-move(); }
