@@ -22,23 +22,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
         ui.window().set_size(LogicalSize::new(1120., 1000.));
     }
     ui.show()?;
-    check_startup(ui, history, owned, 10);
-    slint::run_event_loop()?;
-    Ok(())
-}
-
-fn check_startup(
-    ui: AppWindow,
-    history: std::rc::Rc<hoshi_desktop::HistoryWindow>,
-    owned: bool,
-    attempts: u8,
-) {
-    slint::Timer::single_shot(Duration::from_millis(150), move || {
-        ui.window().take_snapshot().unwrap();
-        if owned && !history.window().is_visible() && attempts > 1 {
-            check_startup(ui, history, owned, attempts - 1);
-            return;
-        }
+    after_startup(&ui, move |ui| {
         let main = ui.window();
         let panel = history.window();
         if owned {
@@ -77,6 +61,30 @@ fn check_startup(
             capture_floating_panels(&ui).unwrap();
         }
         slint::quit_event_loop().unwrap();
+    });
+    slint::run_event_loop()?;
+    Ok(())
+}
+
+/// Runs a fixture after the native layout has applied its startup defaults.
+pub(super) fn after_startup(ui: &AppWindow, ready: impl FnOnce(AppWindow) + 'static) {
+    wait_for_startup(ui.as_weak(), 10, ready);
+}
+
+fn wait_for_startup(
+    ui: slint::Weak<AppWindow>,
+    attempts: u8,
+    ready: impl FnOnce(AppWindow) + 'static,
+) {
+    slint::Timer::single_shot(Duration::from_millis(150), move || {
+        let ui = ui.upgrade().unwrap();
+        ui.window().take_snapshot().expect("settle native layout");
+        if cfg!(any(target_os = "windows", target_os = "macos")) && !ui.get_history_visible() {
+            assert!(attempts > 1, "the initial layout must open History");
+            wait_for_startup(ui.as_weak(), attempts - 1, ready);
+        } else {
+            ready(ui);
+        }
     });
 }
 

@@ -18,10 +18,7 @@ fn save(window: &slint::Window, variable: &str) {
 }
 pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (ui, state, colors, history) = hoshi_desktop::create_app_with_panels()?;
-    let weak = ui.as_weak();
-    slint::Timer::single_shot(Duration::from_millis(150), move || {
-        let ui = weak.upgrade().unwrap();
-        ui.window().take_snapshot().expect("settle native layout");
+    super::panel_owner_smoke::after_startup(&ui, move |ui| {
         let point = |x, y| {
             (
                 ui.get_offset_x() + x * ui.get_zoom(),

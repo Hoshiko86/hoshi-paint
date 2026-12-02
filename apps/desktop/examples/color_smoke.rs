@@ -5,10 +5,7 @@ use std::time::Duration;
 
 pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (ui, state, picker) = hoshi_desktop::create_app_with_colors()?;
-    let main = ui.as_weak();
-    slint::Timer::single_shot(Duration::from_millis(150), move || {
-        let ui = main.upgrade().unwrap();
-        ui.window().take_snapshot().expect("settle native layout");
+    super::panel_owner_smoke::after_startup(&ui, move |ui| {
         picker.invoke_set_expanded(true);
         let document_point = |x, y| {
             (
