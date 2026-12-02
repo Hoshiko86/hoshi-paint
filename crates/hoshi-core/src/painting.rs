@@ -1,6 +1,7 @@
 //! Brush/eraser stroke lifecycle: an isolated preview that commits as one
 //! history entry, mirroring the shape draw → commit contract.
 
+use crate::active_edit::ActiveEdit;
 use crate::geometry::Point;
 use crate::mask::MaskStore;
 use crate::stroke::{CoverageMask, StrokeBlend, StrokeStyle};
@@ -45,27 +46,25 @@ impl Document {
         if !(at.x.is_finite() && at.y.is_finite()) {
             return Err(Error::InvalidStroke);
         }
-        if self.stroke.is_some() {
-            return Err(Error::ActiveStroke);
-        }
+        self.reject_active_stroke()?;
         let mut mask = CoverageMask::new(self.width(), self.height());
         mask.stamp_segment(at, at, style.tip)?;
         let preview_clip = self.prepare_preview()?;
-        self.stroke = Some(ActiveStroke {
+        self.active = Some(ActiveEdit::Stroke(ActiveStroke {
             layer: self.state.selected,
             style,
             last: at,
             carry: 0.,
             mask,
             preview_clip,
-        });
+        }));
         Ok(())
     }
 
     /// Extends the active stroke with a segment from its last point to `to`.
     /// Points may lie outside the canvas; coverage is clipped.
     pub fn extend_stroke(&mut self, to: Point) -> Result<(), Error> {
-        let stroke = self.stroke.as_mut().ok_or(Error::NoActiveStroke)?;
+        let stroke = self.active_stroke_mut().ok_or(Error::NoActiveStroke)?;
         stroke.carry = stroke
             .mask
             .extend(stroke.last, to, stroke.style.tip, stroke.carry)?;
@@ -78,7 +77,7 @@ impl Document {
     /// entry. On error the layer and history are unchanged and the stroke
     /// stays active so the caller can retry or cancel.
     pub fn commit_stroke(&mut self) -> Result<bool, Error> {
-        let Some(stroke) = self.stroke.take() else {
+        let Some(stroke) = self.take_active_stroke() else {
             return Ok(false);
         };
         if stroke.mask.is_empty() {
@@ -89,7 +88,7 @@ impl Document {
             StrokeBlend::Erase => HistoryLabel::Eraser,
         };
         let Some(layer) = self.state.layers.get(stroke.layer) else {
-            self.stroke = Some(stroke);
+            self.active = Some(ActiveEdit::Stroke(stroke));
             return Err(Error::InvalidLayer);
         };
         let mut pixels = (*layer.pixels).clone();
@@ -104,7 +103,7 @@ impl Document {
                     let next = stroke.apply(x, y, previous);
                     if next != previous {
                         if let Err(error) = pixels.set(x, y, next) {
-                            self.stroke = Some(stroke);
+                            self.active = Some(ActiveEdit::Stroke(stroke));
                             return Err(error);
                         }
                         changed = true;
@@ -118,7 +117,7 @@ impl Document {
         let pixels = match self.clip_to_selection(&layer.pixels, pixels, stroke.preview_clip()) {
             Ok(pixels) => pixels,
             Err(error) => {
-                self.stroke = Some(stroke);
+                self.active = Some(ActiveEdit::Stroke(stroke));
                 return Err(error);
             }
         };
@@ -128,7 +127,7 @@ impl Document {
         let before = self.state.clone();
         self.state.layers[stroke.layer].pixels = Arc::new(pixels);
         if let Err(error) = self.checkpoint(before, label) {
-            self.stroke = Some(stroke);
+            self.active = Some(ActiveEdit::Stroke(stroke));
             return Err(error);
         }
         Ok(true)
@@ -136,21 +135,13 @@ impl Document {
 
     /// Discards the active stroke without touching pixels or history.
     pub fn cancel_stroke(&mut self) {
-        self.stroke = None;
+        if self.has_active_stroke() {
+            self.active = None;
+        }
     }
 
     /// Whether a stroke preview is active.
     pub fn has_active_stroke(&self) -> bool {
-        self.stroke.is_some()
-    }
-
-    /// Edits other than the stroke itself wait until it is committed or
-    /// cancelled, so a preview can never be lost or applied to stale state.
-    pub(crate) fn reject_active_stroke(&self) -> Result<(), Error> {
-        if self.stroke.is_some() {
-            Err(Error::ActiveStroke)
-        } else {
-            Ok(())
-        }
+        self.active_stroke().is_some()
     }
 }

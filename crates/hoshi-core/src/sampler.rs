@@ -1,3 +1,4 @@
+use crate::active_edit::ActiveEdit;
 use crate::mask::MaskStore;
 use crate::rendering::RasterShape;
 use crate::{
@@ -7,30 +8,22 @@ use crate::{
 
 impl Document {
     pub fn sampler(&self, include_preview: bool) -> CompositeSampler<'_> {
-        let sampler = CompositeSampler::new(
-            &self.state,
-            if include_preview {
-                self.active_shape()
-            } else {
-                None
-            },
-        );
-        if include_preview {
-            CompositeSampler {
-                stroke: self.stroke.as_ref(),
-                clip: self
-                    .active
-                    .as_ref()
-                    .and_then(|active| active.preview_clip.as_ref())
-                    .or_else(|| {
-                        self.stroke
-                            .as_ref()
-                            .and_then(painting::ActiveStroke::preview_clip)
-                    }),
-                ..sampler
-            }
+        let preview = if include_preview {
+            self.active.as_ref()
         } else {
-            sampler
+            None
+        };
+        match preview {
+            Some(ActiveEdit::Shape(shape)) => CompositeSampler {
+                clip: shape.preview_clip.as_ref(),
+                ..CompositeSampler::new(&self.state, Some(shape.shape))
+            },
+            Some(ActiveEdit::Stroke(stroke)) => CompositeSampler {
+                stroke: Some(stroke),
+                clip: stroke.preview_clip(),
+                ..CompositeSampler::new(&self.state, None)
+            },
+            None => CompositeSampler::new(&self.state, None),
         }
     }
     pub fn composite_pixel(&self, x: u32, y: u32, include_preview: bool) -> Color {
@@ -72,7 +65,7 @@ impl Document {
         {
             return true;
         }
-        if let Some(active) = &self.active
+        if let Some(active) = self.active_shape_preview()
             && active.preview_clip.is_none()
         {
             let mut shape = active.shape;
@@ -128,7 +121,7 @@ impl Document {
         // Stop at the first transparent sample; empty huge canvases take O(1).
         for ty in 0..self.height().div_ceil(TILE_SIZE) {
             for tx in 0..self.width().div_ceil(TILE_SIZE) {
-                if !tiles.contains(&(tx, ty)) && self.active.is_none() {
+                if !tiles.contains(&(tx, ty)) && self.active_shape_preview().is_none() {
                     return true;
                 }
                 for y in ty * TILE_SIZE..((ty + 1) * TILE_SIZE).min(self.height()) {
