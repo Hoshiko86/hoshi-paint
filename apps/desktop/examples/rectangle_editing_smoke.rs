@@ -10,6 +10,9 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     slint::Timer::single_shot(Duration::from_millis(200), move || {
         let ui = weak.upgrade().unwrap();
         ui.window().take_snapshot().expect("settle native layout");
+        ui.invoke_close_colors();
+        ui.invoke_close_history();
+        ui.invoke_close_layers();
         let point = |x: f64, y: f64| {
             LogicalPosition::new(
                 ui.get_canvas_left() + x as f32,

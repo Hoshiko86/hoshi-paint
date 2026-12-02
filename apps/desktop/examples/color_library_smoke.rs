@@ -27,12 +27,14 @@ fn save(window: &slint::Window, name: &str) {
 
 pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     let app = create_app_with_palette_root(None)?;
-    app.colors.invoke_set_expanded(true);
     app.ui.window().set_size(LogicalSize::new(1120., 760.));
-    app.colors.window().set_size(LogicalSize::new(640., 950.));
     let weak = app.ui.as_weak();
     slint::Timer::single_shot(Duration::from_millis(200), move || {
         let ui = weak.upgrade().unwrap();
+        ui.invoke_close_history();
+        ui.invoke_close_layers();
+        app.colors.invoke_set_expanded(true);
+        app.colors.window().set_size(LogicalSize::new(640., 950.));
         ui.invoke_pointer_down(50., 60.);
         ui.invoke_pointer_move(270., 230.);
         ui.invoke_pointer_up(270., 230.);
