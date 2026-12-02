@@ -203,6 +203,39 @@ fn update(
     }
 }
 
+fn update_workspace(
+    ui: &slint::Weak<AppWindow>,
+    controller: &SharedController,
+    action: impl FnOnce(&mut workspace::Workspace) -> Result<(), workspace::WorkspaceError>,
+) {
+    if let Some(ui) = ui.upgrade() {
+        if ui.get_modal_visible() {
+            return;
+        }
+        let error = {
+            let mut state = controller.borrow_mut();
+            let result = action(&mut state);
+            refresh(&ui, &state);
+            result.err().map(|error| {
+                let message = error_text::workspace(state.text(), &error);
+                (error, message)
+            })
+        };
+        if let Some((error, message)) = error {
+            if matches!(
+                error,
+                workspace::WorkspaceError::Controller(ControllerError::Core(
+                    hoshi_core::Error::HistoryIo | hoshi_core::Error::HistoryCorrupt
+                ))
+            ) {
+                panel_hosts::close_adjustment_panels(&ui);
+                ui.set_file_error(message.as_str().into());
+            }
+            ui.set_status(message.into());
+        }
+    }
+}
+
 pub fn create_app() -> Result<(AppWindow, SharedController), slint::PlatformError> {
     let (ui, controller, _) = create_app_with_colors()?;
     ui.set_in_window_panels(panel_windows::FLOATING == panel_windows::FloatingMode::InWindow);
@@ -302,7 +335,7 @@ fn create_panels(
     let (weak, state) = (ui.as_weak(), controller.clone());
     ui.on_edit_brush_width(move |width| {
         let width = width.to_string().parse::<f64>().unwrap_or(f64::NAN);
-        update(&weak, &state, |c| c.set_brush_width(width));
+        update_workspace(&weak, &state, |w| w.edit_tool(|c| c.set_brush_width(width)));
     });
     let (weak, state) = (ui.as_weak(), controller.clone());
     ui.on_choose_color(move |color| {
@@ -318,13 +351,12 @@ fn create_panels(
     ui.on_rename(move |name| update(&weak, &state, |c| c.rename_layer(&name)));
     let (weak, state) = (ui.as_weak(), controller.clone());
     ui.on_select_shape_mode(move |mode| {
-        update(&weak, &state, |c| {
-            c.set_shape_mode(match mode {
-                1 => ShapeMode::Outline,
-                2 => ShapeMode::Both,
-                _ => ShapeMode::Fill,
-            })
-        });
+        let mode = match mode {
+            1 => ShapeMode::Outline,
+            2 => ShapeMode::Both,
+            _ => ShapeMode::Fill,
+        };
+        update_workspace(&weak, &state, |w| w.edit_tool(|c| c.set_shape_mode(mode)));
     });
 
     let (weak, state) = (ui.as_weak(), controller.clone());
@@ -403,6 +435,34 @@ fn create_panels(
 mod tests {
     use super::*;
     use hoshi_controller::Tool;
+
+    #[test]
+    fn toolbar_settings_without_tabs_are_inherited_by_new_documents() {
+        i_slint_backend_testing::init_no_event_loop();
+        let app = create_app_with_palette_root(None).unwrap();
+        let ui = &app.ui;
+        let state = &app.controller;
+        let id = state.borrow().active_id().unwrap();
+        ui.invoke_close_document(id as i32);
+        assert!(!ui.get_has_document());
+
+        ui.invoke_edit_brush_hardness(40);
+        ui.invoke_select_line_style(1);
+        ui.invoke_select_picker_size(PickerSizeChoice::Square5);
+        assert_eq!(ui.get_brush_hardness(), 40);
+        assert_eq!(ui.get_line_style(), 1);
+        assert_eq!(ui.get_picker_size(), PickerSizeChoice::Square5);
+
+        ui.invoke_file_action(FileAction::New);
+        ui.invoke_edit_image_setting(ImageField::Width, "4".into());
+        ui.invoke_edit_image_setting(ImageField::Height, "4".into());
+        ui.invoke_apply_image_settings();
+        let workspace = state.borrow();
+        let settings = workspace.active_tab().unwrap().controller.settings();
+        assert_eq!(settings.brush.hardness.get(), 40);
+        assert_eq!(settings.shape.line_style, hoshi_controller::LineStyle::Dash);
+        assert_eq!(settings.picker.size, hoshi_controller::SampleSize::Square5);
+    }
 
     #[test]
     fn unknown_and_unmapped_tool_keys_preserve_the_current_tool_and_drag() {
