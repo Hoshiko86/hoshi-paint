@@ -77,8 +77,9 @@ impl HistoryModel {
         {
             let mut timelines = self.timelines.borrow_mut();
             timelines.retain(|id, _| workspace.tabs().iter().any(|tab| tab.id == *id));
-            if let Some(id) = active {
-                let document = workspace.document();
+            if let Some(tab) = workspace.active_tab() {
+                let id = tab.id;
+                let document = tab.controller.document();
                 let length = document.history_len();
                 let rows = timelines.entry(id).or_default();
                 let generation = document.history_generation();
@@ -187,15 +188,22 @@ pub(super) fn refresh(ui: &AppWindow, workspace: &Workspace) {
         ui.invoke_sync_history();
         return;
     }
-    let document = workspace.document();
-    ui.set_history_can_jump(workspace.has_document() && document.active_shape().is_none());
+    let Some(active) = workspace.active() else {
+        ui.set_history_can_jump(false);
+        ui.set_history_position(0);
+        ui.set_history_status(text.text("history_status_no_image").into());
+        ui.invoke_sync_history();
+        return;
+    };
+    let document = active.document();
+    ui.set_history_can_jump(document.active_shape().is_none());
     ui.set_history_position(document.history_position() as i32);
     let hint = text.text(if document.active_shape().is_some() {
         "history_status_commit_first"
     } else {
         "history_status_select_step"
     });
-    ui.set_history_status(if workspace.has_document() {
+    ui.set_history_status({
         let (undo, redo) = (
             document.undo_len().to_string(),
             document.redo_len().to_string(),
@@ -215,8 +223,6 @@ pub(super) fn refresh(ui: &AppWindow, workspace: &Workspace) {
             ],
         )
         .into()
-    } else {
-        text.text("history_status_no_image").into()
     });
     ui.invoke_sync_history();
 }

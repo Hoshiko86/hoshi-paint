@@ -23,7 +23,11 @@ pub(super) fn bind(ui: &AppWindow, controller: SharedController) {
     });
     let (weak, state) = (ui.as_weak(), controller.clone());
     ui.on_shift_modifier(move |pressed| {
-        if state.borrow().aspect_lock() != pressed {
+        if state
+            .borrow()
+            .active()
+            .is_some_and(|active| active.aspect_lock() != pressed)
+        {
             update(&weak, &state, |c| c.set_aspect_lock(pressed));
         }
     });
@@ -83,7 +87,9 @@ pub(super) fn bind(ui: &AppWindow, controller: SharedController) {
         {
             // These values are only the Slint presentation wire format. The
             // controller's public API uses named semantic cursor variants.
-            let cursor = match state.hover_cursor(x.into(), y.into()) {
+            let cursor = match state.active().map_or(EditCursor::Draw, |active| {
+                active.hover_cursor(x.into(), y.into())
+            }) {
                 EditCursor::Draw => 0,
                 EditCursor::Move => 1,
                 EditCursor::ResizeHorizontal => 2,
@@ -93,6 +99,7 @@ pub(super) fn bind(ui: &AppWindow, controller: SharedController) {
                 EditCursor::Rotate => 6,
                 EditCursor::Pivot => 7,
             };
+            drop(state);
             ui.set_edit_cursor(cursor);
         }
     });

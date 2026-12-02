@@ -129,9 +129,10 @@ impl Manager {
         crate::panel_hosts::close_adjustment_panels(ui);
         ui.invoke_clear_navigation_state();
         ui.invoke_focus_canvas();
-        let mut c = self.state.borrow_mut();
-        let _ = c.pointer_up();
-        let _ = c.set_aspect_lock(false);
+        if let Some(active) = self.state.borrow_mut().active_mut() {
+            let _ = active.pointer_up();
+            let _ = active.set_aspect_lock(false);
+        }
     }
     fn open(&self, ui: &AppWindow, paths: Vec<PathBuf>) {
         self.prepare(ui);
