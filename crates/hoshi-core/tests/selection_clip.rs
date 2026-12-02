@@ -36,7 +36,7 @@ fn solid_shape(width: u32, height: u32) -> Shape {
     )
 }
 
-fn draw_line(document: &mut Document, blend: StrokeBlend, y: f64) -> bool {
+fn begin_line(document: &mut Document, blend: StrokeBlend, y: f64) {
     document
         .begin_stroke(
             StrokeStyle {
@@ -47,6 +47,10 @@ fn draw_line(document: &mut Document, blend: StrokeBlend, y: f64) -> bool {
         )
         .unwrap();
     document.extend_stroke(Point::new(40.5, y)).unwrap();
+}
+
+fn draw_line(document: &mut Document, blend: StrokeBlend, y: f64) -> bool {
+    begin_line(document, blend, y);
     document.commit_stroke().unwrap()
 }
 
@@ -73,7 +77,8 @@ fn solid_and_outlined_shapes_clip_and_undo_in_one_step() {
 
         document.begin_shape(shape).unwrap();
         let preview = document.composite(true);
-        assert_eq!(preview[15 * 64 + 5], RED);
+        assert_eq!(document.composite_pixel(5, 15, true), BLUE);
+        assert_eq!(document.composite_pixel(15, 15, true), RED);
         assert!(document.commit_shape().unwrap());
         assert_eq!(document.undo_len(), history + 1);
         let clipped = document.layers()[0].pixels();
@@ -101,7 +106,11 @@ fn brush_and_eraser_crossing_selection_only_change_selected_pixels() {
     ] {
         let mut document = Document::new_with_background(64, 64, 96., BLUE).unwrap();
         select_rectangle(&mut document);
-        assert!(draw_line(&mut document, blend, 20.5));
+        begin_line(&mut document, blend, 20.5);
+        assert_eq!(document.composite_pixel(9, 20, true), BLUE);
+        assert_eq!(document.composite_pixel(10, 20, true), color);
+        assert_eq!(document.composite_pixel(10, 20, false), BLUE);
+        assert!(document.commit_stroke().unwrap());
         assert_eq!(document.undo_len(), 2);
         let pixels = document.layers()[0].pixels();
         for y in 0..64 {
@@ -116,9 +125,7 @@ fn brush_and_eraser_crossing_selection_only_change_selected_pixels() {
     }
 }
 
-#[test]
-fn ellipse_selection_antialiases_the_committed_edge() {
-    let mut document = Document::new_with_background(64, 64, 96., BLUE).unwrap();
+fn select_ellipse(document: &mut Document) {
     document
         .select(
             SelectionArea::Ellipse(Frame {
@@ -132,9 +139,17 @@ fn ellipse_selection_antialiases_the_committed_edge() {
             SelectionMode::Replace,
         )
         .unwrap();
+}
+
+#[test]
+fn ellipse_selection_antialiases_the_committed_edge() {
+    let mut document = Document::new_with_background(64, 64, 96., BLUE).unwrap();
+    select_ellipse(&mut document);
     document.begin_shape(solid_shape(64, 64)).unwrap();
+    let preview = document.composite(true);
     assert!(document.commit_shape().unwrap());
     let pixels = document.layers()[0].pixels();
+    assert_eq!(preview, document.composite(false));
     assert_eq!(pixels.get(32, 32), RED);
     assert_eq!(pixels.get(16, 16), BLUE);
     assert!((16..32).any(|x| {
@@ -161,10 +176,18 @@ fn edits_outside_the_selection_clear_the_preview_without_adding_history() {
 fn select_all_and_deselect_all_match_an_edit_without_a_selection() {
     let draw = |document: &mut Document| {
         document.begin_shape(solid_shape(130, 129)).unwrap();
+        let shape_preview = document.composite(true);
         assert!(document.commit_shape().unwrap());
         let painted = document.layers()[0].pixels().to_vec();
-        assert!(draw_line(document, StrokeBlend::Erase, 20.5));
-        (painted, document.layers()[0].pixels().to_vec())
+        begin_line(document, StrokeBlend::Erase, 20.5);
+        let stroke_preview = document.composite(true);
+        assert!(document.commit_stroke().unwrap());
+        (
+            shape_preview,
+            painted,
+            stroke_preview,
+            document.layers()[0].pixels().to_vec(),
+        )
     };
 
     let mut document = Document::new(130, 129).unwrap();
@@ -197,9 +220,33 @@ fn full_canvas_bounds_with_a_hole_still_clip_the_edit() {
     select_rectangle(&mut document);
     document.invert_selection().unwrap();
     document.begin_shape(solid_shape(130, 129)).unwrap();
+    assert!(document.has_transparency_fast());
     assert!(document.commit_shape().unwrap());
     let pixels = document.layers()[0].pixels();
     assert_eq!(pixels.get(0, 0), RED);
     assert_eq!(pixels.get(129, 128), RED);
     assert_eq!(pixels.get(20, 20), Color::TRANSPARENT);
+}
+
+#[test]
+fn stroke_preview_matches_every_committed_pixel_at_an_antialiased_edge() {
+    let mut document = Document::new_with_background(64, 64, 96., BLUE).unwrap();
+    select_ellipse(&mut document);
+    begin_line(&mut document, StrokeBlend::Paint(RED), 20.5);
+    let preview = document.composite(true);
+    assert!(document.commit_stroke().unwrap());
+    assert_eq!(preview, document.composite(false));
+    assert!(preview.iter().any(|color| *color != RED && *color != BLUE));
+}
+
+#[test]
+fn cancelled_shape_does_not_clip_the_next_edit() {
+    let mut document = Document::new_with_background(64, 64, 96., BLUE).unwrap();
+    select_rectangle(&mut document);
+    document.begin_shape(solid_shape(64, 64)).unwrap();
+    assert_eq!(document.composite_pixel(0, 0, true), BLUE);
+    document.cancel_shape();
+    document.deselect_all().unwrap();
+    document.begin_shape(solid_shape(64, 64)).unwrap();
+    assert_eq!(document.composite_pixel(0, 0, true), RED);
 }
