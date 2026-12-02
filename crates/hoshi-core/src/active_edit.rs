@@ -1,0 +1,191 @@
+use crate::mask::MaskStore;
+use crate::painting::ActiveStroke;
+use crate::{Document, Error, Shape};
+
+/// The single live preview edit (ADR 0001 §5). Floating pixels, text and effects join later.
+pub(crate) enum ActiveEdit {
+    Shape(ActiveShape),
+    Stroke(ActiveStroke),
+}
+
+/// A shape preview and the selection coverage captured when it began.
+pub(crate) struct ActiveShape {
+    pub(crate) shape: Shape,
+    pub(crate) preview_clip: Option<MaskStore>,
+}
+
+impl Document {
+    /// Borrows the active shape and its cached clip.
+    pub(crate) fn active_shape_preview(&self) -> Option<&ActiveShape> {
+        match &self.active {
+            Some(ActiveEdit::Shape(shape)) => Some(shape),
+            _ => None,
+        }
+    }
+
+    /// Mutably borrows the shape preview when present.
+    pub(crate) fn active_shape_mut(&mut self) -> Option<&mut ActiveShape> {
+        match &mut self.active {
+            Some(ActiveEdit::Shape(shape)) => Some(shape),
+            _ => None,
+        }
+    }
+
+    /// Borrows the stroke preview when present.
+    pub(crate) fn active_stroke(&self) -> Option<&ActiveStroke> {
+        match &self.active {
+            Some(ActiveEdit::Stroke(stroke)) => Some(stroke),
+            _ => None,
+        }
+    }
+
+    /// Mutably borrows the stroke preview when present.
+    pub(crate) fn active_stroke_mut(&mut self) -> Option<&mut ActiveStroke> {
+        match &mut self.active {
+            Some(ActiveEdit::Stroke(stroke)) => Some(stroke),
+            _ => None,
+        }
+    }
+
+    /// Takes the stroke for commit, preserving any shape preview.
+    pub(crate) fn take_active_stroke(&mut self) -> Option<ActiveStroke> {
+        match self.active.take() {
+            Some(ActiveEdit::Stroke(stroke)) => Some(stroke),
+            other => {
+                self.active = other;
+                None
+            }
+        }
+    }
+
+    /// Reports the edit that must finish before this command can run.
+    pub(crate) fn reject_live_edit(&self) -> Result<(), Error> {
+        match &self.active {
+            Some(ActiveEdit::Shape(_)) => Err(Error::ActiveShape),
+            Some(ActiveEdit::Stroke(_)) => Err(Error::ActiveStroke),
+            None => Ok(()),
+        }
+    }
+
+    /// Allows commands that can proceed with or commit a shape preview.
+    pub(crate) fn reject_active_stroke(&self) -> Result<(), Error> {
+        if self.has_active_stroke() {
+            Err(Error::ActiveStroke)
+        } else {
+            Ok(())
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::geometry::Point;
+    use crate::{
+        BrushTip, Color, HistoryLabel, ProjectError, ShapeKind, ShapeStyle, StrokeBlend,
+        StrokeStyle,
+    };
+
+    const RED: Color = Color::rgba(255, 0, 0, 255);
+
+    fn shape() -> Shape {
+        Shape::new(ShapeKind::Rectangle, 0, 0, 2, 2, ShapeStyle::Fill(RED))
+    }
+
+    fn begin_stroke(doc: &mut Document) -> Result<(), Error> {
+        let style = StrokeStyle {
+            tip: BrushTip::new(3., false)?,
+            blend: StrokeBlend::Paint(RED),
+        };
+        doc.begin_stroke(style, Point::new(5.5, 5.5))
+    }
+
+    #[test]
+    fn beginning_a_stroke_commits_the_shape() {
+        let mut doc = Document::new(8, 8).unwrap();
+        let before = doc.composite_pixel(0, 0, false);
+        doc.begin_shape(shape()).unwrap();
+        let preview = doc.composite_pixel(0, 0, true);
+        assert_ne!(before, preview);
+
+        begin_stroke(&mut doc).unwrap();
+        assert!(matches!(doc.active, Some(ActiveEdit::Stroke(_))));
+        assert_eq!(doc.active_shape(), None);
+        assert_eq!(doc.composite_pixel(0, 0, false), preview);
+        assert_eq!(doc.undo_len(), 1);
+        assert_eq!(doc.history_step(1).unwrap().label, HistoryLabel::Rectangle);
+    }
+
+    #[test]
+    fn failed_shape_commit_preserves_the_shape_when_starting_a_stroke() {
+        let mut doc = Document::new(8, 8).unwrap();
+        let scratch = tempfile::tempdir().unwrap();
+        doc.set_history_directory(scratch.path().join("missing"))
+            .unwrap();
+        let before = doc.composite(false);
+        doc.begin_shape(shape()).unwrap();
+
+        assert_eq!(begin_stroke(&mut doc), Err(Error::HistoryIo));
+        assert_eq!(doc.active_shape(), Some(shape()));
+        assert!(!doc.has_active_stroke());
+        assert_eq!(doc.composite(false), before);
+        assert_eq!(doc.undo_len(), 0);
+    }
+
+    #[test]
+    fn beginning_a_shape_during_a_stroke_preserves_the_stroke() {
+        let mut doc = Document::new(8, 8).unwrap();
+        begin_stroke(&mut doc).unwrap();
+        let preview = doc.composite(true);
+
+        assert_eq!(doc.begin_shape(shape()), Err(Error::ActiveStroke));
+        assert!(!doc.commit_shape().unwrap());
+        doc.cancel_shape();
+        assert!(doc.has_active_stroke());
+        assert_eq!(doc.composite(true), preview);
+        assert_eq!(doc.undo_len(), 0);
+    }
+
+    #[test]
+    fn commands_report_the_specific_live_edit() {
+        type Command = fn(&mut Document) -> Result<(), Error>;
+        let commands: &[Command] = &[
+            |doc| doc.add_layer("layer").map(drop),
+            Document::select_all,
+            Document::deselect_all,
+            Document::invert_selection,
+            Document::flatten,
+            |doc| doc.flatten_for_save(None),
+            |doc| doc.set_resolution(96.),
+            |doc| doc.go_to_history_step(0).map(drop),
+            |doc| doc.redo().map(drop),
+        ];
+        let starts: &[(Command, Error)] = &[
+            (|doc| doc.begin_shape(shape()), Error::ActiveShape),
+            (begin_stroke, Error::ActiveStroke),
+        ];
+        for &(start, error) in starts {
+            let mut doc = Document::new(8, 8).unwrap();
+            start(&mut doc).unwrap();
+            for command in commands {
+                assert_eq!(command(&mut doc), Err(error));
+            }
+            assert!(matches!(
+                doc.write_project(Vec::new()),
+                Err(ProjectError::ActiveShape)
+            ));
+            assert_eq!(doc.reject_live_edit(), Err(error));
+            assert_eq!(doc.undo_len(), 0);
+        }
+    }
+
+    #[test]
+    fn stroke_commands_preserve_a_shape_preview() {
+        let mut doc = Document::new(8, 8).unwrap();
+        doc.begin_shape(shape()).unwrap();
+        assert!(!doc.commit_stroke().unwrap());
+        doc.cancel_stroke();
+        assert_eq!(doc.active_shape(), Some(shape()));
+        assert_eq!(doc.undo_len(), 0);
+    }
+}
