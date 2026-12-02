@@ -32,6 +32,8 @@
   "history_flip_horizontal": "Voltear horizontalmente",
   "history_flip_vertical": "Voltear verticalmente",
   "history_invert_selection": "Invertir selección",
+  "history_move_pixels": "Mover píxeles",
+  "history_finish_pixels": "Terminar píxeles",
   "history_lasso_select": "Selección de lazo",
   "history_layer_properties": "Propiedades de capa",
   "history_oldest": "Estado más antiguo disponible",

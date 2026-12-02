@@ -347,6 +347,8 @@ catalog_keys! {
         history_flip_horizontal,
         history_flip_vertical,
         history_invert_selection,
+        history_move_pixels,
+        history_finish_pixels,
         history_lasso_select,
         history_layer_properties,
         history_oldest,

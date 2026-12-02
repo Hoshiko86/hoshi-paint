@@ -1,4 +1,5 @@
 use crate::active_edit::ActiveEdit;
+use crate::floating::Floating;
 use crate::mask::MaskStore;
 use crate::rendering::RasterShape;
 use crate::{
@@ -21,6 +22,10 @@ impl Document {
             Some(ActiveEdit::Stroke(stroke)) => CompositeSampler {
                 stroke: Some(stroke),
                 clip: stroke.preview_clip(),
+                ..CompositeSampler::new(&self.state, None)
+            },
+            Some(ActiveEdit::MovePixels { preview, .. }) => CompositeSampler {
+                floating: Some(preview),
                 ..CompositeSampler::new(&self.state, None)
             },
             None => CompositeSampler::new(&self.state, None),
@@ -98,6 +103,17 @@ impl Document {
                 }
             }
         }
+        if let Some(floating) = sampler.floating {
+            for (left, top, right, bottom) in floating.affected_bounds() {
+                for y in top..bottom {
+                    for x in left..right {
+                        if sampler.pixel(x, y).a < 255 {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
         let mut background = Color::TRANSPARENT;
         let mut tiles = std::collections::HashSet::new();
         for layer in &self.state.layers {
@@ -121,7 +137,10 @@ impl Document {
         // Stop at the first transparent sample; empty huge canvases take O(1).
         for ty in 0..self.height().div_ceil(TILE_SIZE) {
             for tx in 0..self.width().div_ceil(TILE_SIZE) {
-                if !tiles.contains(&(tx, ty)) && self.active_shape_preview().is_none() {
+                if !tiles.contains(&(tx, ty))
+                    && self.active_shape_preview().is_none()
+                    && sampler.floating.is_none()
+                {
                     return true;
                 }
                 for y in ty * TILE_SIZE..((ty + 1) * TILE_SIZE).min(self.height()) {
@@ -138,10 +157,18 @@ impl Document {
     pub fn flattened_pixels(&self, matte: Option<Color>) -> Result<PixelStore, Error> {
         let mut background = Color::TRANSPARENT;
         let mut tiles = std::collections::HashSet::new();
-        for layer in &self.state.layers {
+        for (index, layer) in self.state.layers.iter().enumerate() {
             if layer.visible {
-                background = layer.pixels.background().over(background, layer.opacity);
-                tiles.extend(layer.pixels.tile_positions());
+                let finished = self
+                    .state
+                    .floating
+                    .as_deref()
+                    .filter(|floating| floating.layer == index)
+                    .map(|floating| floating.finished_layer(&layer.pixels))
+                    .transpose()?;
+                let pixels = finished.as_ref().unwrap_or(&layer.pixels);
+                background = pixels.background().over(background, layer.opacity);
+                tiles.extend(pixels.tile_positions());
             }
         }
         if let Some(matte) = matte {
@@ -169,6 +196,7 @@ impl Document {
 /// Prepared shape geometry and sparse layer sampling, independent of image area.
 pub struct CompositeSampler<'a> {
     state: &'a State,
+    floating: Option<&'a Floating>,
     active: Option<RasterShape>,
     stroke: Option<&'a painting::ActiveStroke>,
     clip: Option<&'a MaskStore>,
@@ -177,6 +205,7 @@ impl<'a> CompositeSampler<'a> {
     pub(crate) fn new(state: &'a State, preview: Option<Shape>) -> Self {
         Self {
             state,
+            floating: state.floating.as_deref(),
             active: preview.map(RasterShape::new),
             stroke: None,
             clip: None,
@@ -191,7 +220,11 @@ impl<'a> CompositeSampler<'a> {
             if !layer.visible {
                 continue;
             }
-            let original = layer.pixels.get(x, y);
+            let stored = layer.pixels.get(x, y);
+            let original = self
+                .floating
+                .filter(|floating| floating.layer == index)
+                .map_or(stored, |floating| floating.pixel(stored, x, y));
             let stroke = self.stroke.filter(|stroke| index == stroke.layer());
             let shape = self
                 .active

@@ -72,8 +72,8 @@ impl Document {
             Ok(())
         }
     }
-    fn image_editable(&self) -> Result<(), Error> {
-        self.reject_live_edit()
+    fn image_editable(&mut self) -> Result<(), Error> {
+        self.finish_pixels().map(drop)
     }
     pub fn set_resolution(&mut self, resolution: f64) -> Result<(), Error> {
         Self::validate_resolution(resolution)?;
