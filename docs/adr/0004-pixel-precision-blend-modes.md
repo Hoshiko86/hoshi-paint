@@ -140,6 +140,8 @@ frame — too slow on one core. Therefore:
 
 ## Implementation slices
 
+*(2026-12-02: slices 3 and 4 are carried out through ADR 0013's composite cache; slice 2's span becomes ADR 0013's `composite_tile`.)*
+
 1. **BlendMode enum + formulas** — `core/src/blend.rs` (+ tests) · — · pure
    per-mode functions with edge-case tests (s=0, s=1, alpha 0).
 2. **FP32 composite span** — `core/src/composite.rs` (+ tests) · 1 · Normal
