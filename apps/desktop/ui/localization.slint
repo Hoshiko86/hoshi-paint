@@ -71,6 +71,10 @@ export global Translations {
     in-out property <string> hint-commit;
     in-out property <string> hint-swap-colors;
     in-out property <string> hint-reset-colors;
+    in-out property <string> hint-tools;
+    in-out property <string> hint-history;
+    in-out property <string> hint-layers;
+    in-out property <string> hint-colors;
 
     public pure function hinted(text: string, shortcut: string) -> string {
         return shortcut == "" ? text : text + " · " + shortcut;

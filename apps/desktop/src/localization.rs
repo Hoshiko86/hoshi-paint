@@ -1,6 +1,6 @@
 //! Locale selection and catalog fallback for the desktop adapter.
 
-use crate::shortcuts::{self, Command, KeyNames};
+use crate::shortcuts::{self, Command, KeyNames, Panel};
 use crate::{AppWindow, ColorPickerWindow, HistoryWindow, LayersWindow, Translations};
 use slint::ComponentHandle;
 use std::collections::{BTreeMap, BTreeSet};
@@ -834,6 +834,10 @@ fn apply_translations(translations: Translations<'_>, localizer: &Localizer) {
     translations.set_hint_commit(hint(Command::Commit));
     translations.set_hint_swap_colors(hint(Command::SwapColors));
     translations.set_hint_reset_colors(hint(Command::ResetColors));
+    translations.set_hint_tools(hint(Command::TogglePanel(Panel::Tools)));
+    translations.set_hint_history(hint(Command::TogglePanel(Panel::History)));
+    translations.set_hint_layers(hint(Command::TogglePanel(Panel::Layers)));
+    translations.set_hint_colors(hint(Command::TogglePanel(Panel::Colors)));
     translations.set_save_changes_title(text("save_changes_title"));
     translations.set_save_changes_prefix(text("save_changes_prefix"));
     translations.set_save_changes_suffix(text("save_changes_suffix"));
