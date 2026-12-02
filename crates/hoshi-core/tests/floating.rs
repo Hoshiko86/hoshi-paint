@@ -86,6 +86,18 @@ fn moving_and_finishing_round_trip_through_disk_history() {
 }
 
 #[test]
+fn zero_offset_copy_preserves_semitransparent_pixels() {
+    let translucent = Color::rgba(200, 100, 50, 128);
+    let mut doc = Document::new_with_background(3, 3, 96., translucent).unwrap();
+    doc.begin_pixel_drag(true).unwrap();
+    assert_eq!(doc.composite_pixel(1, 1, true), translucent);
+    doc.end_pixel_drag().unwrap();
+    assert_eq!(doc.composite_pixel(1, 1, false), translucent);
+    assert!(doc.finish_pixels().unwrap());
+    assert_eq!(doc.layers()[0].pixels().get(1, 1), translucent);
+}
+
+#[test]
 fn whole_layer_copy_keeps_original_and_uses_fractional_sampling() {
     let mut doc = fixture(false);
     doc.move_pixels(5.5, 0., true).unwrap();

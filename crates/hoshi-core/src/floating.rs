@@ -227,7 +227,7 @@ impl Floating {
 
     /// Samples the layer with the hole and translated source applied.
     pub(crate) fn pixel(&self, original: Color, x: u32, y: u32) -> Color {
-        if !self.keep_original && self.transform == Affine::IDENTITY {
+        if self.transform == Affine::IDENTITY {
             return original;
         }
         let base = if self.keep_original {
@@ -255,7 +255,7 @@ impl Floating {
 
     /// Produces the same clipped layer for finishing and read-only serialization.
     pub(crate) fn finished_layer(&self, layer: &PixelStore) -> Result<PixelStore, Error> {
-        if !self.keep_original && self.transform == Affine::IDENTITY {
+        if self.transform == Affine::IDENTITY {
             return Ok(layer.clone());
         }
         let clear = self.whole_canvas && !self.keep_original;
