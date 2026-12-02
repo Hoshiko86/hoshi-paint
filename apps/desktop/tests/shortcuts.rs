@@ -729,3 +729,42 @@ fn layers_menu_activates_the_existing_add_command() {
     assert_eq!(app.controller.borrow().document().layers().len(), 2);
     ui.hide().unwrap();
 }
+
+#[test]
+fn reset_layers_from_history_reopens_only_layers_and_about_blocks_resets() {
+    let app = app();
+    let ui = &app.ui;
+    ui.set_in_window_panels(true);
+    ui.window().take_snapshot().unwrap();
+    let default = ui.get_layers_float();
+    let mut moved = default.clone();
+    moved.x -= 100.;
+    moved.width += 25.;
+    ui.set_layers_float(moved.clone());
+    ui.invoke_close_layers();
+    let mut colors = ui.get_colors_float();
+    colors.x += 40.;
+    ui.set_colors_float(colors.clone());
+    ui.invoke_close_tools();
+    let history = ui.get_history_float();
+
+    app.history.show().unwrap();
+    layer_chord(app.history.as_ref(), Key::F7, &[Key::Control, Key::Shift]);
+    assert!(ui.get_layers_visible());
+    assert_eq!(ui.get_layers_float(), default);
+    assert_eq!(ui.get_history_float(), history);
+    assert_eq!(ui.get_colors_float(), colors);
+    assert!(!ui.get_tools_visible());
+
+    ui.invoke_show_about();
+    assert!(ui.get_modal_visible());
+    ui.set_layers_float(moved.clone());
+    app.history.show().unwrap();
+    layer_chord(app.history.as_ref(), Key::F7, &[Key::Control, Key::Shift]);
+    ui.invoke_reset_layout();
+    assert_eq!(ui.get_layers_float(), moved);
+    assert_eq!(ui.get_colors_float(), colors);
+    assert!(!ui.get_tools_visible());
+    app.history.hide().unwrap();
+    ui.hide().unwrap();
+}

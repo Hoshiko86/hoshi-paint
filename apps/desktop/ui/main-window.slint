@@ -386,6 +386,7 @@ export component AppWindow inherits Window {
     out property <FloatRect> tools-float-preferred: { width: floating-tools.preferred-floating-width, height: floating-tools.preferred-floating-height };
     in property <FloatRect> colors-float;
     out property <bool> colors-float-visible: root.in-window-panels && root.colors-visible && root.colors-placement == PanelPlacement.floating;
+    out property <FloatRect> colors-float-compact: { width: ColorLayout.compact-width, height: ColorLayout.compact-window-height };
     out property <FloatRect> colors-float-preferred: { width: floating-colors.preferred-width, height: root.colors-expanded ? ColorLayout.expanded-window-height : ColorLayout.compact-window-height };
     out property <FloatRect> colors-float-minimum: { width: floating-colors.preferred-width, height: root.colors-expanded ? ColorLayout.expanded-min-height : ColorLayout.compact-window-height };
     in property <FloatRect> history-float;
@@ -457,6 +458,7 @@ export component AppWindow inherits Window {
     out property <float> layers-host-top: docked-layers.absolute-position.y / 1px;
     out property <float> layers-host-width: docked-layers.width / 1px;
     out property <float> layers-host-height: docked-layers.height / 1px;
+    callback reset-layout();
     callback show-about();
     show-about => { if !root.modal-visible { root.hide-colors(); root.close-history(); root.close-layers(); if root.tools-placement == PanelPlacement.floating { root.close-tools(); } root.pointer-cancel(); root.about-open = true; about-focus.focus(); } }
     function close-about() { root.about-open = false; canvas-focus.focus(); }
@@ -488,6 +490,8 @@ export component AppWindow inherits Window {
             MenuItem { title: Translations.menu-zoom-out; shortcut: @keys(Control + HyphenMinus); enabled: root.has-document && !root.modal-visible; activated => { root.zoom-at(root.canvas-width / 2, root.canvas-height / 2, -1); } }
             MenuItem { title: Translations.menu-zoom-window; shortcut: @keys(Control + B); enabled: root.has-document && !root.modal-visible; activated => { root.fit-canvas(); } }
             MenuItem { title: Translations.menu-actual-size; shortcut: @keys(Control + "0"); enabled: root.has-document && !root.modal-visible; activated => { root.action(4); } }
+            MenuSeparator { }
+            MenuItem { title: Translations.menu-reset-layout; enabled: !root.modal-visible; activated => { root.reset-layout(); } }
         }
         Menu { title: Translations.menu-image;
             MenuItem { title: Translations.crop-to-selection; enabled: false; }

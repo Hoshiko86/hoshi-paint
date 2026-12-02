@@ -28,10 +28,10 @@ fn drawing_tools_preserve_strokes_and_document_color_alpha() {
     )))
     .unwrap();
     let (ui, state) = create_app().unwrap();
-    ui.invoke_close_tools();
     ui.window().set_size(LogicalSize::new(1120.0, 760.0));
     ui.show().unwrap();
     ui.window().take_snapshot().unwrap();
+    ui.invoke_close_tools();
     ui.invoke_choose_tool("paintbrush".into());
     assert_eq!(state.borrow().tool(), Tool::Brush);
     ui.invoke_edit_brush_width(2.5);

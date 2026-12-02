@@ -40,6 +40,7 @@ fn huge_document_uses_a_viewport_texture_and_updates_when_window_resizes() {
     assert!(!ui.get_status().contains(" · 0%"));
     ui.window().take_snapshot().unwrap();
     state.borrow_mut().reset_view();
+    ui.invoke_close_tools();
     // Pan exposes ordinary workspace outside the image, with no stretched stale texture.
     state.borrow_mut().pan(60., 50.).unwrap();
     refresh_workspace(&ui, &state);
