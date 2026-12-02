@@ -56,11 +56,11 @@ export component DesktopCommandBars inherits Rectangle {
             IconButton { icon: @image-url("../icons/wrench.svg"); width: DesktopTheme.compact-button-size; accessible-label: Translations.tools; checked: root.tools-open;
                 Tooltip { text: Translations.styled(Translations.hinted(Translations.tools, Translations.hint-tools)); } clicked => { root.toggle-tools(); } }
             IconButton { icon: @image-url("../icons/clock-arrow-left.svg"); width: DesktopTheme.compact-button-size; accessible-label: Translations.history; checked: root.history-open; enabled: root.has-document;
-                Tooltip { text: Translations.styled(Translations.hinted(Translations.history, Translations.hint-history)); } clicked => { root.toggle-history(); } }
+                Tooltip { Text { text: Translations.hinted(Translations.history, Translations.hint-history); color: Palette.foreground; } } clicked => { root.toggle-history(); } }
             IconButton { icon: @image-url("../icons/layers.svg"); width: DesktopTheme.compact-button-size; accessible-label: Translations.layers; checked: root.layers-open; enabled: root.has-document;
-                Tooltip { text: Translations.styled(Translations.hinted(Translations.layers, Translations.hint-layers)); } clicked => { root.toggle-layers(); } }
+                Tooltip { Text { text: Translations.hinted(Translations.layers, Translations.hint-layers); color: Palette.foreground; } } clicked => { root.toggle-layers(); } }
             IconButton { icon: @image-url("../icons/palette.svg"); width: DesktopTheme.compact-button-size; accessible-label: Translations.colors; checked: root.colors-open;
-                Tooltip { text: Translations.styled(Translations.hinted(Translations.colors-tooltip, Translations.hint-colors)); } clicked => { root.toggle-colors(); } }
+                Tooltip { Text { text: Translations.hinted(Translations.colors-tooltip, Translations.hint-colors); color: Palette.foreground; } } clicked => { root.toggle-colors(); } }
         }
     }
 }
