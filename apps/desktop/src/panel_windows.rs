@@ -327,11 +327,12 @@ mod fade {
     impl OwnedPanels {
         fn workspace(&self) -> Option<Workspace> {
             let ui = self.main.upgrade()?;
-            let canvas = FloatRect {
-                x: ui.get_canvas_left(),
-                y: ui.get_canvas_top(),
-                width: ui.get_canvas_width(),
-                height: ui.get_canvas_height(),
+            let (x, y) = workspace_origin(&ui);
+            let workspace = FloatRect {
+                x,
+                y,
+                width: ui.get_workspace_width(),
+                height: ui.get_workspace_height(),
             };
             ui.window()
                 .with_winit_window(|main| {
@@ -345,7 +346,7 @@ mod fade {
                             frame.origin,
                             frame.scale,
                             cfg!(target_os = "macos"),
-                            canvas,
+                            workspace,
                         ),
                         frame,
                     })
@@ -572,6 +573,13 @@ mod fade {
         }};
     }
 
+    fn workspace_origin(ui: &AppWindow) -> Point {
+        (
+            ui.get_canvas_left() - ui.get_canvas_layout_x(),
+            ui.get_canvas_top() - ui.get_canvas_layout_y(),
+        )
+    }
+
     fn screen_rect(window: &Window, logical: FloatRect) -> Option<FloatRect> {
         window
             .with_winit_window(|native| {
@@ -754,8 +762,9 @@ mod fade {
     }
 
     pub(super) fn place(main: &AppWindow, panel: LayoutPanel, mut rect: FloatRect, anchor: Anchor) {
-        rect.x += main.get_canvas_left() - main.get_canvas_layout_x();
-        rect.y += main.get_canvas_top() - main.get_canvas_layout_y();
+        let (x, y) = workspace_origin(main);
+        rect.x += x;
+        rect.y += y;
         if let Some(rect) = screen_rect(main.window(), rect)
             && let Some(geometry) =
                 with_owner(main.window(), |entry| entry.geometry.upgrade()).flatten()
