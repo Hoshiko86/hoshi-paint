@@ -465,6 +465,7 @@ export component AppWindow inherits Window {
     callback show-about();
     show-about => { if !root.modal-visible { root.hide-colors(); root.close-history(); root.close-layers(); if root.tools-placement == PanelPlacement.floating { root.close-tools(); } root.pointer-cancel(); root.about-open = true; about-focus.focus(); } }
     function close-about() { root.about-open = false; canvas-focus.focus(); }
+    private property <bool> layer-menu-enabled: root.has-document && !root.modal-visible;
     MenuBar {
         Menu { title: Translations.menu-file;
             MenuItem { title: Translations.menu-new; shortcut: @keys(Control + N); enabled: !root.modal-visible; activated => { root.file-action(FileAction.new); } }
@@ -506,6 +507,20 @@ export component AppWindow inherits Window {
             MenuItem { title: Translations.menu-rotate-180; enabled: root.has-document && !root.modal-visible; activated => { root.image-command(4); } }
             MenuSeparator { }
             MenuItem { title: Translations.menu-flatten; shortcut: @keys(Control + Shift + F); enabled: root.has-document && !root.modal-visible && root.can-flatten; activated => { root.image-command(5); } }
+        }
+        Menu { title: Translations.menu-layers;
+            MenuItem { title: Translations.menu-layer-add; shortcut: @keys(Control + Shift + N); enabled: root.layer-menu-enabled && root.layers-can-add; activated => { root.shortcut("n", true, true, false, false); } }
+            MenuItem { title: Translations.menu-layer-delete; shortcut: @keys(Control + Shift + Delete); enabled: root.layer-menu-enabled && root.layers-can-delete; activated => { root.shortcut(Key.Delete, true, true, false, false); } }
+            MenuItem { title: Translations.menu-layer-duplicate; shortcut: @keys(Control + Shift + D); enabled: root.layer-menu-enabled && root.layers-can-add; activated => { root.shortcut("d", true, true, false, false); } }
+            MenuItem { title: Translations.menu-layer-visibility; shortcut: @keys(Control + Comma); enabled: root.layer-menu-enabled; activated => { root.shortcut(",", true, false, false, false); } }
+            MenuSeparator { }
+            MenuItem { title: Translations.menu-layer-above; shortcut: @keys(Alt + PageUp); enabled: root.layer-menu-enabled && root.layers-can-up; activated => { root.shortcut(Key.PageUp, false, false, true, false); } }
+            MenuItem { title: Translations.menu-layer-below; shortcut: @keys(Alt + PageDown); enabled: root.layer-menu-enabled && root.layers-can-down; activated => { root.shortcut(Key.PageDown, false, false, true, false); } }
+            MenuSeparator { }
+            MenuItem { title: Translations.menu-layer-move-up; shortcut: @keys(Alt + Shift + PageUp); enabled: root.layer-menu-enabled && root.layers-can-up; activated => { root.shortcut(Key.PageUp, false, true, true, false); } }
+            MenuItem { title: Translations.menu-layer-move-down; shortcut: @keys(Alt + Shift + PageDown); enabled: root.layer-menu-enabled && root.layers-can-down; activated => { root.shortcut(Key.PageDown, false, true, true, false); } }
+            MenuSeparator { }
+            MenuItem { title: Translations.menu-layer-properties; shortcut: @keys(F4); enabled: root.layer-menu-enabled; activated => { root.shortcut(Key.F4, false, false, false, false); } }
         }
         Menu {
             title: Translations.menu-help;

@@ -1,6 +1,6 @@
 //! Locale selection and catalog fallback for the desktop adapter.
 
-use crate::shortcuts::{self, Command, KeyNames, Panel, Zoom};
+use crate::shortcuts::{self, Command, KeyNames, LayerCommand, Panel, Zoom};
 use crate::{AppWindow, ColorPickerWindow, HistoryWindow, LayersWindow, Translations};
 use slint::ComponentHandle;
 use std::collections::{BTreeMap, BTreeSet};
@@ -171,6 +171,16 @@ catalog_keys! {
         menu_flip_vertical => set_menu_flip_vertical,
         menu_help => set_menu_help,
         menu_image => set_menu_image,
+        menu_layer_above => set_menu_layer_above,
+        menu_layer_add => set_menu_layer_add,
+        menu_layer_below => set_menu_layer_below,
+        menu_layer_delete => set_menu_layer_delete,
+        menu_layer_duplicate => set_menu_layer_duplicate,
+        menu_layer_move_down => set_menu_layer_move_down,
+        menu_layer_move_up => set_menu_layer_move_up,
+        menu_layer_properties => set_menu_layer_properties,
+        menu_layer_visibility => set_menu_layer_visibility,
+        menu_layers => set_menu_layers,
         menu_new => set_menu_new,
         menu_open => set_menu_open,
         menu_open_recent => set_menu_open_recent,
@@ -378,8 +388,11 @@ catalog_keys! {
         jpeg_lossy_warning,
         key_alt,
         key_ctrl,
+        key_delete,
         key_enter,
         key_escape,
+        key_page_down,
+        key_page_up,
         key_shift,
         key_tab,
         layer_background,
@@ -700,12 +713,21 @@ fn apply_translations(translations: Translations<'_>, localizer: &Localizer) {
         enter: localizer.text("key_enter"),
         escape: localizer.text("key_escape"),
         tab: localizer.text("key_tab"),
+        delete: localizer.text("key_delete"),
+        page_up: localizer.text("key_page_up"),
+        page_down: localizer.text("key_page_down"),
     };
     let hint = |command| shortcuts::label(command, &names).unwrap_or_default().into();
     translations.set_hint_zoom_in(hint(Command::Zoom(Zoom::In)));
     translations.set_hint_zoom_out(hint(Command::Zoom(Zoom::Out)));
     translations.set_hint_zoom_window(hint(Command::Zoom(Zoom::Window)));
     translations.set_hint_actual_size(hint(Command::Zoom(Zoom::Actual)));
+    translations.set_hint_layer_add(hint(Command::Layer(LayerCommand::Add)));
+    translations.set_hint_layer_delete(hint(Command::Layer(LayerCommand::Delete)));
+    translations.set_hint_layer_duplicate(hint(Command::Layer(LayerCommand::Duplicate)));
+    translations.set_hint_layer_move_up(hint(Command::Layer(LayerCommand::MoveUp)));
+    translations.set_hint_layer_move_down(hint(Command::Layer(LayerCommand::MoveDown)));
+    translations.set_hint_layer_properties(hint(Command::Layer(LayerCommand::Properties)));
     translations.set_hint_undo(hint(Command::Undo));
     translations.set_hint_redo(hint(Command::Redo));
     translations.set_hint_commit(hint(Command::Commit));
@@ -728,6 +750,12 @@ mod tests {
             "hint-colors",
             "hint-commit",
             "hint-history",
+            "hint-layer-add",
+            "hint-layer-delete",
+            "hint-layer-duplicate",
+            "hint-layer-move-up",
+            "hint-layer-move-down",
+            "hint-layer-properties",
             "hint-layers",
             "hint-redo",
             "hint-reset-colors",
