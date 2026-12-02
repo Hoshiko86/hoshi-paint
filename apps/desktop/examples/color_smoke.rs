@@ -5,6 +5,8 @@ use std::time::Duration;
 
 pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (ui, state, picker) = hoshi_desktop::create_app_with_colors()?;
+    // Keep the expanded picker within the owner's workspace while testing docking.
+    ui.window().set_size(slint::LogicalSize::new(1120., 920.));
     let main = ui.as_weak();
     slint::Timer::single_shot(Duration::from_millis(150), move || {
         let ui = main.upgrade().unwrap();
