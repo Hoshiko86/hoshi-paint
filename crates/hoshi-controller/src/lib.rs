@@ -4,6 +4,16 @@
 //! This controller owns document mutations; views receive immutable state and
 //! an RGBA image. It has no windowing, rendering-framework, or filesystem dependency.
 
+#![cfg_attr(
+    not(test),
+    deny(
+        clippy::unwrap_used,
+        clippy::expect_used,
+        clippy::panic,
+        clippy::unreachable
+    )
+)]
+
 mod bounds;
 pub use bounds::BoundsField;
 pub mod color;
@@ -125,14 +135,18 @@ pub struct Controller {
 
 impl Default for Controller {
     fn default() -> Self {
-        Self::new(512, 512).expect("fixed spike dimensions are valid")
+        Self::from_document(Document::default())
     }
 }
 
 impl Controller {
     pub fn new(width: u32, height: u32) -> Result<Self, Error> {
-        Ok(Self {
-            document: Document::new(width, height)?,
+        Ok(Self::from_document(Document::new(width, height)?))
+    }
+
+    fn from_document(document: Document) -> Self {
+        Self {
+            document,
             viewport: Viewport::default(),
             tool: Tool::Rectangle,
             drag: None,
@@ -144,7 +158,7 @@ impl Controller {
             last_pointer: None,
             pick: None,
             previous_tool: Tool::Rectangle,
-        })
+        }
     }
 
     pub fn document(&self) -> &Document {

@@ -10,15 +10,9 @@ enum Kernel {
     Lanczos,
     Area,
 }
-struct Axis {
-    offsets: Vec<usize>,
-    taps: Vec<(usize, f64)>,
-    _memory: MemoryReservation,
-}
-impl Axis {
-    fn new(source: usize, target: usize, method: Resampling) -> Result<Self, Error> {
-        let ratio = source as f64 / target as f64;
-        let kernel = match method {
+impl Kernel {
+    fn select(method: Resampling, ratio: f64) -> Option<Self> {
+        Some(match method {
             Resampling::Bicubic => Kernel::Catrom,
             Resampling::BicubicSmooth => Kernel::Smooth,
             Resampling::Bilinear | Resampling::BilinearLowQuality => Kernel::Triangle,
@@ -29,7 +23,21 @@ impl Axis {
             // Our policy selects a sharp antialiased filter independently per axis.
             Resampling::AdaptiveSharp if ratio > 1.0 => Kernel::Lanczos,
             Resampling::AdaptiveSharp => Kernel::Catrom,
-            Resampling::Nearest => unreachable!("nearest bypasses color conversion"),
+            Resampling::Nearest => return None,
+        })
+    }
+}
+
+struct Axis {
+    offsets: Vec<usize>,
+    taps: Vec<(usize, f64)>,
+    _memory: MemoryReservation,
+}
+impl Axis {
+    fn new(source: usize, target: usize, method: Resampling) -> Result<Option<Self>, Error> {
+        let ratio = source as f64 / target as f64;
+        let Some(kernel) = Kernel::select(method, ratio) else {
+            return Ok(None);
         };
         let scale = if method == Resampling::BilinearLowQuality {
             1.0
@@ -110,7 +118,7 @@ impl Axis {
             }
         }
         axis.offsets.push(axis.taps.len());
-        Ok(axis)
+        Ok(Some(axis))
     }
     fn weights(&self, position: usize) -> &[(usize, f64)] {
         &self.taps[self.offsets[position]..self.offsets[position + 1]]
@@ -490,16 +498,13 @@ pub(crate) fn resize(
         events.push((bottom, false, id));
     }
     events.sort_unstable();
-    let (xweights, yweights) = if options.method == Resampling::Nearest {
-        (None, None)
-    } else {
-        (
-            Some(Axis::new(sw as usize, dw as usize, options.method)?),
-            Some(Axis::new(sh as usize, dh as usize, options.method)?),
-        )
-    };
+    let axes = Axis::new(sw as usize, dw as usize, options.method)?.zip(Axis::new(
+        sh as usize,
+        dh as usize,
+        options.method,
+    )?);
     let cache_metadata = (ROW_CACHE_ENTRIES * std::mem::size_of::<Row>()) as u64;
-    let scratch_bytes = if options.method == Resampling::Nearest {
+    let scratch_bytes = if axes.is_none() {
         cache_metadata
     } else {
         let row_bytes = u64::from(max_row.min(dw)) * 32;
@@ -565,7 +570,7 @@ pub(crate) fn resize(
         }
         for dy in y..next_y {
             for &(start, end) in &intervals[..merged] {
-                if options.method == Resampling::Nearest {
+                let Some((xweights, yweights)) = &axes else {
                     let sy = (((u64::from(dy) * 2 + 1) * u64::from(sh)) / (u64::from(dh) * 2))
                         .min(u64::from(sh - 1)) as u32;
                     for dx in start..end {
@@ -574,10 +579,9 @@ pub(crate) fn resize(
                         output.set(dx, dy, input.get(sx, sy))?;
                     }
                     continue;
-                }
+                };
                 let (mut row, _row_memory) = float_row((end - start) as usize)?;
-                let xweights = xweights.as_ref().unwrap();
-                let vertical_weights = yweights.as_ref().unwrap().weights(dy as usize);
+                let vertical_weights = yweights.weights(dy as usize);
                 let sparse_vertical = vertical_weights.len() > 1024;
                 let base = linear_color(input.background(), &decoded);
                 if sparse_vertical {
@@ -595,11 +599,13 @@ pub(crate) fn resize(
                         index
                     } else {
                         let bytes = row.len() * 32;
-                        while !cache.is_empty()
-                            && (cache_bytes + bytes > ROW_CACHE_BYTES
-                                || cache.len() >= ROW_CACHE_ENTRIES)
+                        while cache_bytes + bytes > ROW_CACHE_BYTES
+                            || cache.len() >= ROW_CACHE_ENTRIES
                         {
-                            cache_bytes -= cache.pop_front().unwrap().pixels.len() * 32;
+                            let Some(old) = cache.pop_front() else {
+                                break;
+                            };
+                            cache_bytes -= old.pixels.len() * 32;
                         }
                         let horizontal = horizontal_row(
                             input,
@@ -638,3 +644,28 @@ pub(crate) fn resize(
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+#[test]
+fn each_method_preserves_reference_downsample_bytes() {
+    let red = Color::rgba(255, 0, 0, 255);
+    let input = PixelStore::from_vec(2, 1, vec![red, Color::TRANSPARENT]).unwrap();
+    for method in [
+        Resampling::Nearest,
+        Resampling::Bicubic,
+        Resampling::BicubicSmooth,
+        Resampling::Bilinear,
+        Resampling::BilinearLowQuality,
+        Resampling::AdaptiveSharp,
+        Resampling::Lanczos,
+        Resampling::Fant,
+    ] {
+        let pixels = resize(&input, (2, 1), (1, 1), method.into()).unwrap();
+        let expected = if method == Resampling::Nearest {
+            Color::TRANSPARENT
+        } else {
+            Color::rgba(255, 0, 0, 128)
+        };
+        assert_eq!(pixels.get(0, 0), expected, "{method:?}");
+    }
+}

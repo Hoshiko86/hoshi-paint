@@ -1,5 +1,15 @@
 //! UI-independent raster operations with private temporary disk-backed history.
 
+#![cfg_attr(
+    not(test),
+    deny(
+        clippy::unwrap_used,
+        clippy::expect_used,
+        clippy::panic,
+        clippy::unreachable
+    )
+)]
+
 use std::sync::Arc;
 
 pub const MAX_DIMENSION: u32 = 262_144;
@@ -99,13 +109,23 @@ struct ActiveShape {
     preview_clip: Option<MaskStore>,
 }
 
+impl Default for Document {
+    fn default() -> Self {
+        Self::with_validated_size(512, 512)
+    }
+}
+
 impl Document {
     /// A transparent 96 PPI document with one layer. Its name is a developer
     /// default; applications name it with [`Document::with_layer_name`].
     pub fn new(width: u32, height: u32) -> Result<Self, Error> {
         Self::validate_image_size(width, height)?;
+        Ok(Self::with_validated_size(width, height))
+    }
+
+    fn with_validated_size(width: u32, height: u32) -> Self {
         let pixels = PixelStore::new(width, height, Color::TRANSPARENT);
-        Ok(Self {
+        Self {
             state: State {
                 width,
                 height,
@@ -122,7 +142,7 @@ impl Document {
             active: None,
             stroke: None,
             history: History::default(),
-        })
+        }
     }
 
     /// Names the bottom layer of a document that is still being created.
@@ -631,6 +651,8 @@ impl Document {
         Ok(output)
     }
     /// Small-buffer reference helper. Production large-image paths stream/sample.
+    #[cfg(any(test, feature = "test-support"))]
+    #[cfg_attr(not(test), expect(clippy::expect_used, reason = "test helper"))]
     pub fn composite(&self, include_preview: bool) -> Vec<Color> {
         self.try_composite(include_preview)
             .expect("dense composite exceeds memory budget; use sampler or try_composite")
@@ -766,6 +788,14 @@ impl Document {
         }
         self.go_to_history_step(self.history_position() + 1)
     }
+}
+
+#[cfg(test)]
+#[test]
+fn default_document_uses_valid_dimensions() {
+    let document = Document::default();
+    assert_eq!((document.width(), document.height()), (512, 512));
+    Document::validate_image_size(document.width(), document.height()).unwrap();
 }
 
 #[cfg(test)]
