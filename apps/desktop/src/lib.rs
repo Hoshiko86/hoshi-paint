@@ -101,11 +101,11 @@ impl hoshi_controller::PreviewBuffer for CanvasPixels {
     }
 }
 
-fn render_canvas(ui: &AppWindow, controller: &Controller) {
-    if !ui.get_has_document() {
+fn render_canvas(ui: &AppWindow, controller: Option<&Controller>) {
+    let Some(controller) = controller else {
         ui.set_canvas_image(slint::Image::default());
         return;
-    }
+    };
     let document = controller.document();
     let large = u64::from(document.width()) * u64::from(document.height()) > 1_048_576;
     ui.set_viewport_preview(large);
@@ -130,9 +130,9 @@ fn bind_rendering(ui: &AppWindow, state: SharedController) {
             if let Some(ui) = weak.upgrade()
                 && ui.window().is_visible()
                 && let Ok(mut state) = center_state.try_borrow_mut()
-                && state.has_document()
+                && let Some(controller) = state.active_mut()
             {
-                let _ = state.center_viewport(
+                let _ = controller.center_viewport(
                     f64::from(ui.get_canvas_width()),
                     f64::from(ui.get_canvas_height()),
                 );
@@ -146,9 +146,9 @@ fn bind_rendering(ui: &AppWindow, state: SharedController) {
         if let Some(ui) = weak.upgrade()
             && !ui.get_modal_visible()
             && let Ok(mut state) = fit_state.try_borrow_mut()
-            && state.has_document()
+            && let Some(controller) = state.active_mut()
         {
-            let result = state.fit_viewport(
+            let result = controller.fit_viewport(
                 f64::from(ui.get_canvas_width()),
                 f64::from(ui.get_canvas_height()),
             );
@@ -163,7 +163,7 @@ fn bind_rendering(ui: &AppWindow, state: SharedController) {
         if let Some(ui) = weak.upgrade()
             && let Ok(state) = state.try_borrow()
         {
-            render_canvas(&ui, &state);
+            render_canvas(&ui, state.active());
         }
     });
 }
@@ -179,7 +179,7 @@ fn update(
         }
         let (result, message) = {
             let mut controller = controller.borrow_mut();
-            let result = action(&mut controller);
+            let result = controller.active_mut().map_or(Ok(()), action);
             refresh(&ui, &controller);
             // Errors carry no user copy; the locale catalogs supply it (#86).
             let message = result
@@ -465,6 +465,57 @@ mod tests {
     }
 
     #[test]
+    fn document_actions_with_and_without_an_active_tab() {
+        i_slint_backend_testing::init_no_event_loop();
+        let app = create_app_with_palette_root(None).unwrap();
+        let ui = &app.ui;
+        let mut colors = app.controller.borrow().colors();
+        colors.primary = hoshi_controller::Color::rgba(12, 34, 56, 255);
+        app.controller.borrow_mut().set_colors(colors).unwrap();
+
+        ui.invoke_rename("renamed".into());
+        assert_eq!(ui.get_layer_name(), "renamed");
+        assert!(ui.get_can_undo());
+        ui.invoke_action(0);
+        assert!(ui.get_can_redo());
+        assert_ne!(ui.get_layer_name(), "renamed");
+
+        let id = app.controller.borrow().active_id().unwrap();
+        ui.invoke_close_document(id as i32);
+        let status = ui.get_status();
+        let title = ui.get_document_title();
+        let layer = ui.get_layer_name();
+        let file_error = ui.get_file_error();
+        assert_eq!(
+            status,
+            app.controller.borrow().text().text("status_no_image")
+        );
+        assert_eq!(title, "Hoshi Paint");
+        ui.invoke_action(0);
+        let mut called = false;
+        update(&ui.as_weak(), &app.controller, |_| {
+            called = true;
+            Err(ControllerError::InvalidInput)
+        });
+        assert!(!called);
+        ui.invoke_pointer_down(40., 50.);
+        assert!(app.controller.borrow().active().is_none());
+        assert!(!ui.get_has_document());
+        assert!(!ui.get_can_undo());
+        assert!(!ui.get_can_redo());
+        assert!(!ui.get_can_flatten());
+        assert!(!ui.get_has_shape());
+        assert_eq!(ui.get_status(), status);
+        assert_eq!(ui.get_document_title(), title);
+        assert_eq!(ui.get_layer_name(), layer);
+        assert_eq!(ui.get_file_error(), file_error);
+        assert_eq!(
+            ui.get_workspace_primary(),
+            slint::Color::from_rgb_u8(12, 34, 56)
+        );
+    }
+
+    #[test]
     fn unknown_and_unmapped_tool_keys_preserve_the_current_tool_and_drag() {
         slint::platform::set_platform(Box::new(i_slint_backend_testing::TestingBackend::new(
             i_slint_backend_testing::TestingBackendOptions {
@@ -476,14 +527,20 @@ mod tests {
         .unwrap();
         let app = create_app_with_palette_root(None).unwrap();
         app.ui.invoke_choose_tool(ToolId::Paintbrush.key().into());
-        assert_eq!(app.controller.borrow().tool(), Tool::Brush);
+        assert_eq!(
+            app.controller.borrow().active().unwrap().tool(),
+            Tool::Brush
+        );
         app.ui.invoke_pointer_down(40., 50.);
-        assert!(app.controller.borrow().is_dragging());
+        assert!(app.controller.borrow().active().unwrap().is_dragging());
         for key in ["unknown-tool", "", ToolId::Zoom.key(), "screen-picker"] {
             app.ui.invoke_choose_tool(key.into());
-            assert_eq!(app.controller.borrow().tool(), Tool::Brush);
+            assert_eq!(
+                app.controller.borrow().active().unwrap().tool(),
+                Tool::Brush
+            );
             assert_eq!(app.ui.get_selected_tool(), ToolId::Paintbrush.key());
-            assert!(app.controller.borrow().is_dragging());
+            assert!(app.controller.borrow().active().unwrap().is_dragging());
         }
         app.ui.invoke_pointer_up(40., 50.);
     }
