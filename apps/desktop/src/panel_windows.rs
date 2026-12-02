@@ -765,8 +765,13 @@ mod fade {
     }
 
     pub(super) fn refresh(main: &Window) {
-        if let Some(geometry) = with_owner(main, |entry| entry.geometry.upgrade()).flatten() {
-            geometry.initialize();
+        if let Some(geometry) = with_owner(main, |entry| entry.geometry.upgrade()).flatten()
+            && !geometry.initialize()
+            && geometry.initialized.get()
+        {
+            // Slint can finish its workspace layout after the native resize
+            // event. Follow before observing the new workspace and panel rects.
+            geometry.follow();
         }
         if let Some(refresh) = with_owner(main, |entry| entry.refresh.upgrade()).flatten() {
             refresh();
