@@ -51,10 +51,10 @@ panel's own close button.
 
 | Panel | Contents | Default |
 |---|---|---|
-| **Tools** | The four tools (above). | Open |
-| **Colors** | Opens compact: Primary/Secondary swatches with swap and reset, plus the hue/saturation wheel. **More >>** adds the RGB, HSV and Alpha sliders, Hex, original/current with Restore, and the palette ([palette guide](PALETTES.md)). | Closed |
-| **Layers** | Layers listed top first: a thumbnail of the layer's committed pixels, the name, and a visibility box on the right. Click a row to select it; rename it inline. The bottom toolbar has Add, Delete, Move Up, Move Down and Properties. **Layer Properties** (sliders button, or double-click a row) sets visibility and opacity together. Each action is one undo step. | Closed |
-| **History** | The undo history; click an entry to jump to it ([disk history](DISK_HISTORY.md)). | Closed |
+| **Tools** | The four tools (above). | Top-left |
+| **Colors** | Opens compact: Primary/Secondary swatches with swap and reset, plus the hue/saturation wheel. **More >>** adds the RGB, HSV and Alpha sliders, Hex, original/current with Restore, and the palette ([palette guide](PALETTES.md)). | Bottom-left |
+| **Layers** | Layers listed top first: a thumbnail of the layer's committed pixels, the name, and a visibility box on the right. Click a row to select it; rename it inline. The bottom toolbar has Add, Delete, Move Up, Move Down and Properties. **Layer Properties** (sliders button, or double-click a row) sets visibility and opacity together. Each action is one undo step. | Bottom-right |
+| **History** | The undo history; click an entry to jump to it ([disk history](DISK_HISTORY.md)). | Top-right |
 
 ![Colors, compact view](images/colors-compact.png)
 
@@ -63,6 +63,13 @@ panels float and move independently. Closing a panel hides it while keeping
 the editable shape preview and the undo history. Reopening it restores its
 current values.
 Pending numeric edits apply before a panel is hidden.
+
+All four panels start open, flush with their workspace corners and anchored
+there as the workspace resizes. **View → Reset Layout** reopens all four,
+puts them back in those corners at their default sizes, and makes Colors
+compact. Reset one panel with **Ctrl+Shift+F5** (Tools), **Ctrl+Shift+F6**
+(History), **Ctrl+Shift+F7** (Layers), or **Ctrl+Shift+F8** (Colors).
+On macOS, Command can be used in place of Ctrl.
 
 ### Floating panels
 

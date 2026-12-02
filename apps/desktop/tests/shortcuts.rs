@@ -729,3 +729,40 @@ fn layers_menu_activates_the_existing_add_command() {
     assert_eq!(app.controller.borrow().document().layers().len(), 2);
     ui.hide().unwrap();
 }
+
+#[test]
+fn panel_reset_is_forwarded_and_only_moves_the_requested_panel() {
+    let app = app();
+    let ui = &app.ui;
+    ui.set_in_window_panels(true);
+    ui.window().take_snapshot().unwrap();
+    let mut colors = ui.get_colors_float();
+    colors.x += 90.;
+    ui.set_colors_float(colors.clone());
+    let tools = ui.get_tools_float();
+    let history = ui.get_history_float();
+    let expected = ui.get_layers_float();
+    ui.invoke_close_layers();
+    let mut moved = expected.clone();
+    moved.x -= 30.;
+    ui.set_layers_float(moved);
+    app.history.show().unwrap();
+
+    layer_chord(app.history.as_ref(), Key::F7, &[Key::Control, Key::Shift]);
+    assert!(ui.get_layers_float_visible());
+    assert_eq!(ui.get_layers_float(), expected);
+    assert_eq!(ui.get_tools_float(), tools);
+    assert_eq!(ui.get_history_float(), history);
+    assert_eq!(ui.get_colors_float(), colors);
+
+    ui.invoke_show_about();
+    assert!(ui.get_modal_visible());
+    app.history.show().unwrap();
+    layer_chord(app.history.as_ref(), Key::F7, &[Key::Control, Key::Shift]);
+    assert!(!ui.get_layers_visible());
+    ui.invoke_reset_layout();
+    assert!(!ui.get_layers_visible());
+    assert_eq!(ui.get_colors_float(), colors);
+    app.history.hide().unwrap();
+    ui.hide().unwrap();
+}

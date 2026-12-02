@@ -208,6 +208,7 @@
   "menu_exit": "Salir",
   "menu_edit": "Editar",
   "menu_view": "Ver",
+  "menu_reset_layout": "Restablecer diseño",
   "menu_zoom_in": "Acercar",
   "menu_zoom_out": "Alejar",
   "menu_zoom_window": "Ajustar a la ventana",

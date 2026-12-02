@@ -1,12 +1,12 @@
 //! Logical workspace geometry for in-window floating panels.
 use crate::{
     AppWindow, FloatRect, FloatingPanel, ResizeEdge,
+    layout::{self, Panel},
     snap::{self, Anchor, Gesture},
 };
 use slint::ComponentHandle;
 use std::{cell::Cell, rc::Rc};
 
-const DOCK_GAP: f32 = 14.0;
 const PANELS: [FloatingPanel; 4] = [
     FloatingPanel::Tools,
     FloatingPanel::Colors,
@@ -153,15 +153,6 @@ impl FloatingPanel {
         }
     }
 
-    fn preferred(self, ui: &AppWindow) -> FloatRect {
-        match self {
-            Self::Tools => ui.get_tools_float_preferred(),
-            Self::Colors => ui.get_colors_float_preferred(),
-            Self::History => ui.get_history_float_preferred(),
-            Self::Layers => ui.get_layers_float_preferred(),
-        }
-    }
-
     fn minimum(self, ui: &AppWindow) -> Point {
         let rect = match self {
             Self::Tools => ui.get_tools_float_preferred(),
@@ -204,7 +195,14 @@ fn workspace(area: Point) -> FloatRect {
     }
 }
 
-/// Initializes new panels and follows their anchors on workspace resize.
+/// Places a panel inside the logical workspace with the requested anchor.
+pub(crate) fn place(ui: &AppWindow, panel: Panel, rect: FloatRect, anchor: Anchor) {
+    let panel = FloatingPanel::from(panel);
+    with_anchors(ui, |anchors| *anchors.for_panel(panel) = anchor);
+    panel.set_rect(ui, clamped(rect, area(ui)));
+}
+
+/// Applies the startup defaults and follows their anchors on workspace resize.
 pub(super) fn arrange(ui: &AppWindow, previous_area: &Cell<Option<Point>>) {
     if !ui.get_in_window_panels() {
         return;
@@ -213,27 +211,19 @@ pub(super) fn arrange(ui: &AppWindow, previous_area: &Cell<Option<Point>>) {
     if area.0 <= 0.0 || area.1 <= 0.0 {
         return;
     }
-    let previous = previous_area.replace(Some(area));
+    let Some(previous) = previous_area.replace(Some(area)) else {
+        layout::reset(ui, None);
+        return;
+    };
+    if previous == area {
+        return;
+    }
     for panel in PANELS {
-        let mut rect = panel.rect(ui);
-        if rect.width <= 0.0 {
-            if !panel.visible(ui) {
-                continue;
-            }
-            rect = panel.preferred(ui);
-            rect.x = DOCK_GAP;
-            rect.y = DOCK_GAP;
-            with_anchors(ui, |anchors| *anchors.for_panel(panel) = Anchor::default());
-            rect = clamped(rect, area);
-        } else if previous == Some(area) {
-            continue;
-        } else if let Some(old) = previous {
-            let anchor = with_anchors(ui, |anchors| *anchors.for_panel(panel));
-            rect = snap::follow(rect, anchor, workspace(old), workspace(area));
-        } else {
-            rect = clamped(rect, area);
-        }
-        panel.set_rect(ui, rect);
+        let anchor = with_anchors(ui, |anchors| *anchors.for_panel(panel));
+        panel.set_rect(
+            ui,
+            snap::follow(panel.rect(ui), anchor, workspace(previous), workspace(area)),
+        );
     }
 }
 
