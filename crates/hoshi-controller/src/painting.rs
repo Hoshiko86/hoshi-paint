@@ -1,7 +1,7 @@
 //! Brush gestures use the document's isolated, single-entry stroke preview.
 use super::tools::{PointerInput, ToolState, brush::BrushTool};
-use super::{ActiveDrag, Controller, ControllerError, PointerButton, Tool};
-use hoshi_core::{BrushTip, StrokeBlend, StrokeStyle};
+use super::{ActiveDrag, BrushSettings, Controller, ControllerError, PointerButton, Tool};
+use hoshi_core::{BrushTip, FillPattern, Hardness, Spacing, StrokeBlend, StrokeStyle, TipShape};
 
 impl Controller {
     /// Circular brush diameter, shared with shape outlines, in document pixels.
@@ -15,13 +15,48 @@ impl Controller {
         self.set_stroke_width_pixels(width)
     }
 
+    /// Returns a snapshot of the settings shared by Brush and Eraser.
+    pub fn brush_settings(&self) -> BrushSettings {
+        self.settings.brush
+    }
+
+    /// Sets edge hardness for future strokes without recording history.
+    /// Invalid percentages leave it unchanged.
+    pub fn set_brush_hardness(&mut self, percent: u8) -> Result<(), ControllerError> {
+        self.settings.brush.hardness = Hardness::new(percent)?;
+        Ok(())
+    }
+
+    /// Sets dab spacing for future strokes without recording history.
+    /// Invalid percentages leave it unchanged.
+    pub fn set_brush_spacing(&mut self, percent: u16) -> Result<(), ControllerError> {
+        self.settings.brush.spacing = Spacing::new(percent)?;
+        Ok(())
+    }
+
+    /// Sets the fill pattern for future Brush and Eraser strokes without recording history.
+    pub fn set_brush_fill(&mut self, fill: FillPattern) {
+        self.settings.brush.fill = fill;
+    }
+
+    /// Changes smoothing for future Brush and Eraser strokes without recording history.
+    pub fn set_path_smoothing(&mut self, enabled: bool) {
+        self.settings.brush.smoothing = enabled;
+    }
+
     pub(super) fn begin_paint(
         &mut self,
         p: PointerInput,
         button: PointerButton,
     ) -> Result<(), ControllerError> {
         self.commit()?;
-        let tip = BrushTip::new(self.brush_width(), self.settings.antialias)?;
+        let settings = self.brush_settings();
+        let tip = match settings.shape {
+            TipShape::Round => BrushTip::new(settings.width.get(), self.settings.antialias)?,
+        }
+        .with_hardness(settings.hardness)
+        .with_spacing(settings.spacing)
+        .with_fill(settings.fill);
         let blend = if self.tool == Tool::Eraser {
             StrokeBlend::Erase
         } else {
@@ -31,25 +66,30 @@ impl Controller {
             })
         };
         self.begin_tool(
-            ToolState::Brush(BrushTool::new(StrokeStyle { tip, blend })),
+            ToolState::Brush(BrushTool::new(
+                StrokeStyle { tip, blend },
+                settings.smoothing,
+            )),
             p,
             false,
         )
     }
 
     pub(super) fn finish_stroke(&mut self) -> Result<bool, ControllerError> {
-        if matches!(
-            self.drag,
-            Some(ActiveDrag::Tool {
-                state: ToolState::Brush(_),
-                ..
-            })
-        ) {
+        let tail = if let Some(ActiveDrag::Tool {
+            state: ToolState::Brush(tool),
+            ..
+        }) = &self.drag
+        {
+            let tail = tool.finish_path(&mut self.document);
             self.clear_gesture();
-        }
-        match self.document.commit_stroke() {
+            tail
+        } else {
+            Ok(())
+        };
+        match tail.and_then(|()| self.document.commit_stroke()) {
             Ok(changed) => Ok(changed),
-            // A failed commit discards the stroke, leaving the document as it
+            // A failed finish discards the stroke, leaving the document as it
             // was before the stroke (Paint.NET parity; owner decision, #77).
             // The core keeps a failed stroke active only so callers can choose.
             Err(error) => {

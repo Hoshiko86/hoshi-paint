@@ -7,6 +7,7 @@ fn custom_settings() -> ToolSettings {
     ToolSettings {
         brush: BrushSettings {
             width: BrushWidth::new(4.5).unwrap(),
+            ..BrushSettings::default()
         },
         fill: FillPattern::Cross,
         antialias: false,
