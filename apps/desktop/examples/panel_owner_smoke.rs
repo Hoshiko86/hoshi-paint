@@ -1,14 +1,11 @@
 //! Check the ownership link immediately after the production show callback.
-use hoshi_desktop::{
-    AppWindow, ColorPickerWindow, HistoryWindow, LayersWindow, PanelPlacement, ResizeEdge,
-    ToolsWindow, create_app_with_panels,
-};
+use hoshi_desktop::{AppWindow, PanelPlacement, create_app_with_panels};
 use raw_window_handle::HasWindowHandle;
 use slint::{ComponentHandle, LogicalSize};
 use std::time::Duration;
 
 #[cfg(any(target_os = "windows", target_os = "macos"))]
-use hoshi_desktop::{DesktopTheme, FloatRect};
+use hoshi_desktop::{DesktopTheme, FloatRect, HistoryWindow};
 #[cfg(any(target_os = "windows", target_os = "macos"))]
 use slint::{
     PhysicalPosition,
@@ -17,15 +14,9 @@ use slint::{
 #[cfg(any(target_os = "windows", target_os = "macos"))]
 use std::rc::Rc;
 
-// Keep the native checks in the same platform boundary as the ownership calls.
-// This example reuses the checks without registering the app's callbacks again.
-#[allow(dead_code, unused_imports, unused_macros)]
-#[path = "../src/panel_windows.rs"]
-mod panel_windows;
-
 pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (ui, _state, _colors, history) = create_app_with_panels()?;
-    let owned = panel_windows::FLOATING == panel_windows::FloatingMode::OwnedWindow;
+    let owned = cfg!(any(target_os = "windows", target_os = "macos"));
     ui.set_in_window_panels(!owned);
     if !owned {
         ui.window().set_size(LogicalSize::new(1120., 1000.));
@@ -34,7 +25,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     slint::Timer::single_shot(Duration::from_millis(150), move || {
         let main = ui.window();
         let panel = history.window();
-        assert!(!panel_windows::is_attached(panel, main));
+        assert!(!ui.native_panel_status(panel).0);
 
         ui.invoke_set_history_placement(PanelPlacement::Floating);
         if owned {
@@ -44,14 +35,20 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
                     && panel.window_handle().window_handle().is_ok(),
                 "native handles must be available immediately after showing history"
             );
-            assert!(panel_windows::is_attached(panel, main));
-            assert_eq!(panel_windows::has_frame(panel, main), Some(false));
-            panel_windows::attach(panel, main);
-            assert!(panel_windows::is_attached(panel, main));
+            let (attached, frame, _) = ui.native_panel_status(panel);
+            assert!(attached);
+            assert_eq!(frame, Some(false));
+            ui.invoke_show_history();
+            assert!(ui.native_panel_status(panel).0);
             assert!(panel.is_visible());
             #[cfg(any(target_os = "windows", target_os = "macos"))]
             {
-                check_owned_fade(ui, history);
+                // Fit the panel inside the canvas even on a short runner display,
+                // so the owner-move check measures translation without clamping.
+                panel.set_size(LogicalSize::new(340., 350.));
+                slint::Timer::single_shot(Duration::from_millis(100), move || {
+                    check_owned_snap(ui, history);
+                });
                 return;
             }
         } else {
@@ -59,13 +56,98 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
             assert!(ui.get_history_float_visible());
             assert!(ui.get_history_float().width > 0.);
             assert!(!panel.is_visible());
-            assert!(!panel_windows::is_attached(panel, main));
+            assert!(!ui.native_panel_status(panel).0);
             capture_floating_panels(&ui).unwrap();
         }
         slint::quit_event_loop().unwrap();
     });
     slint::run_event_loop()?;
     Ok(())
+}
+
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+fn outer_rect(window: &slint::Window) -> (FloatRect, f32) {
+    window
+        .with_winit_window(|native| {
+            let position = native.outer_position().unwrap();
+            let size = native.outer_size();
+            let scale = native.scale_factor() as f32;
+            let units = if cfg!(target_os = "macos") {
+                1.0 / scale
+            } else {
+                1.0
+            };
+            (
+                FloatRect {
+                    x: position.x as f32 * units,
+                    y: position.y as f32 * units,
+                    width: size.width as f32 * units,
+                    height: size.height as f32 * units,
+                },
+                scale * units,
+            )
+        })
+        .unwrap()
+}
+
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+fn check_owned_snap(ui: AppWindow, history: Rc<HistoryWindow>) {
+    ui.window().take_snapshot().unwrap();
+    let (main_right, main_top) = ui
+        .window()
+        .with_winit_window(|main| {
+            let scale = main.scale_factor() as f32;
+            let units = if cfg!(target_os = "macos") {
+                1.0 / scale
+            } else {
+                1.0
+            };
+            let origin = main.inner_position().unwrap();
+            (
+                (origin.x as f32 + (ui.get_canvas_left() + ui.get_canvas_width()) * scale) * units,
+                (origin.y as f32 + ui.get_canvas_top() * scale) * units,
+            )
+        })
+        .unwrap();
+    let (start, panel_scale) = outer_rect(history.window());
+    let dx = main_right - start.x - start.width - 5.;
+    history.invoke_begin_move();
+    history.invoke_move_moved(30., 12.);
+    let dy = main_top + 25. - start.y;
+    history.invoke_move_moved(30. + dx / panel_scale, 12. + dy / panel_scale);
+    history.invoke_drag_ended();
+    let (snapped, _) = outer_rect(history.window());
+    assert!(
+        (snapped.x + snapped.width - main_right).abs() <= 1.,
+        "history should snap to the right edge: {snapped:?}, expected edge {main_right}"
+    );
+
+    let (main_start, _) = outer_rect(ui.window());
+    ui.window().with_winit_window(|main| {
+        let start = main.outer_position().unwrap();
+        let scale = if cfg!(target_os = "macos") {
+            main.scale_factor()
+        } else {
+            1.0
+        };
+        main.set_outer_position(dpi::PhysicalPosition::new(
+            start.x + (80. * scale).round() as i32,
+            start.y + (40. * scale).round() as i32,
+        ));
+    });
+    slint::Timer::single_shot(Duration::from_millis(150), move || {
+        let (main_end, _) = outer_rect(ui.window());
+        let (actual, _) = outer_rect(history.window());
+        // The window server may constrain the requested move to the display.
+        let dx = main_end.x - main_start.x;
+        let dy = main_end.y - main_start.y;
+        assert!(dx.abs().max(dy.abs()) > 10., "the owner must move");
+        assert!(
+            (actual.x - snapped.x - dx).abs() <= 1. && (actual.y - snapped.y - dy).abs() <= 1.,
+            "history should follow the owner by ({dx}, {dy}): before {snapped:?}, after {actual:?}"
+        );
+        check_owned_fade(ui, history);
+    });
 }
 
 #[cfg(any(target_os = "windows", target_os = "macos"))]
@@ -131,7 +213,7 @@ fn wait_for_alpha(
     then: impl FnOnce(AppWindow, Rc<HistoryWindow>) + 'static,
 ) {
     slint::Timer::single_shot(Duration::from_millis(50), move || {
-        let actual = panel_windows::panel_alpha(history.window());
+        let actual = ui.native_panel_status(history.window()).2;
         if actual.is_some_and(|alpha| (alpha - expected).abs() <= 0.5 / 255.0) {
             then(ui, history);
         } else {
