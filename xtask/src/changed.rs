@@ -33,14 +33,12 @@ const SPIKE: &str = "hoshi-desktop";
 
 /// Paths that never affect a build or test result.
 fn is_inert(path: &str) -> bool {
-    let top_level_doc =
-        !path.contains('/') && (path.ends_with(".md") || path == "LICENSE" || path == ".gitignore");
-    top_level_doc
+    path.ends_with(".md")
+        || path == "LICENSE"
+        || path == ".gitignore"
         || path.starts_with("docs/")
         || path.starts_with("licenses/")
         || path.starts_with(".github/ISSUE_TEMPLATE/")
-        || path == ".github/pull_request_template.md"
-        || path == ".github/copilot-instructions.md"
         || is_agent_workflow(path)
 }
 
@@ -182,6 +180,151 @@ mod tests {
     fn docs_only_change_selects_nothing() {
         let selection = select(["docs/TESTING.md", "README.md", "CLAUDE.md"]);
         assert!(selection.is_empty(), "{selection:?}");
+    }
+
+    #[test]
+    fn nested_markdown_alone_skips_tests() {
+        for path in [
+            "apps/desktop/README.md",
+            "crates/hoshi-core/tests/fixtures/blend/paintnet/README.md",
+            "apps/desktop/icons/README.md",
+        ] {
+            assert!(select([path]).is_empty(), "{path}");
+        }
+    }
+
+    #[test]
+    fn markdown_does_not_hide_a_source_change() {
+        let selection = select(["apps/desktop/README.md", "apps/desktop/src/lib.rs"]);
+        assert_eq!(packages(&selection), ["hoshi-desktop"]);
+        assert!(selection.smoke);
+    }
+
+    // Scan tokens so calls in comments or string literals don't count.
+    fn rust_token<'a>(source: &mut &'a str) -> Option<(bool, &'a str)> {
+        loop {
+            *source = source.trim_start();
+            if let Some(comment) = source.strip_prefix("//") {
+                *source = comment.split_once('\n').map_or("", |(_, rest)| rest);
+            } else if let Some(comment) = source.strip_prefix("/*") {
+                *source = comment.split_once("*/").map_or("", |(_, rest)| rest);
+            } else {
+                break;
+            }
+        }
+        let text = *source;
+        if let Some(raw) = text.strip_prefix('r') {
+            let body = raw.trim_start_matches('#');
+            if let Some(body) = body.strip_prefix('"') {
+                let delimiter = &raw[..raw.len() - body.len() - 1];
+                let (value, rest) = body.split_once(&format!("\"{delimiter}"))?;
+                *source = rest;
+                return Some((true, value));
+            }
+        }
+        if let Some(body) = text.strip_prefix('"') {
+            let mut escaped = false;
+            let end = body.char_indices().find_map(|(index, ch)| {
+                if std::mem::take(&mut escaped) {
+                    return None;
+                }
+                escaped = ch == '\\';
+                (ch == '"').then_some(index)
+            })?;
+            *source = &body[end + 1..];
+            return Some((true, &body[..end]));
+        }
+        let first = text.chars().next()?;
+        if first == '\'' {
+            // Character literals can contain punctuation used by the scanner.
+            // An apostrophe without a nearby closing apostrophe is a lifetime.
+            let mut chars = text[1..].char_indices();
+            if let Some((_, character)) = chars.next() {
+                if character == '\\' {
+                    chars.next();
+                }
+                if let Some((index, '\'')) = chars.next() {
+                    *source = &text[index + 2..];
+                    return Some((false, &text[..index + 2]));
+                }
+            }
+        }
+        let word = text.trim_start_matches(|ch: char| ch.is_alphanumeric() || ch == '_');
+        let end = if word.len() == text.len() {
+            first.len_utf8()
+        } else {
+            text.len() - word.len()
+        };
+        *source = &text[end..];
+        Some((false, &text[..end]))
+    }
+
+    // An active read can contain a path expression such as root.join("README.md").
+    fn reads_markdown(mut source: &str) -> bool {
+        let mut recent = [""; 4];
+        let mut calls = Vec::new();
+        while let Some((literal, token)) = rust_token(&mut source) {
+            if literal {
+                if token.ends_with(".md") && calls.contains(&true) {
+                    return true;
+                }
+            } else if matches!(token, "(" | "[" | "{") {
+                let read = (token == "("
+                    && (recent[3] == "read_to_string" || recent == ["fs", ":", ":", "read"]))
+                    || matches!(&recent[2..], ["include_str" | "include_bytes", "!"]);
+                calls.push(read);
+            } else if matches!(token, ")" | "]" | "}") {
+                calls.pop();
+            }
+            recent.rotate_left(1);
+            recent[3] = if literal { "" } else { token };
+        }
+        false
+    }
+
+    #[test]
+    fn markdown_read_detection_covers_the_supported_calls() {
+        for source in [
+            r#"include_str! ("README.md")"#,
+            r##"include_bytes!(r#"README.md"#)"##,
+            "std::fs::read_to_string\n(\nroot.join(\"README.md\"))",
+            r#"std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/README.md"))"#,
+        ] {
+            assert!(reads_markdown(source), "{source}");
+        }
+        assert!(!reads_markdown(
+            r#"matches!(fs::read("data.bin"), _) && path == "README.md""#
+        ));
+        assert!(!reads_markdown(r#"// fs::read("README.md")"#));
+    }
+
+    fn rust_paths(dir: &Path, paths: &mut Vec<std::path::PathBuf>) {
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let entry = entry.unwrap();
+            let path = entry.path();
+            if entry.file_type().unwrap().is_dir() {
+                rust_paths(&path, paths);
+            } else if path.extension().is_some_and(|ext| ext == "rs") {
+                paths.push(path);
+            }
+        }
+    }
+
+    #[test]
+    fn rust_code_does_not_read_markdown() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        let mut paths = Vec::new();
+        for dir in PACKAGES.iter().map(|package| package.dir).chain(["xtask"]) {
+            rust_paths(&root.join(dir), &mut paths);
+        }
+        for path in paths {
+            let source = std::fs::read_to_string(&path).unwrap();
+            assert!(
+                !reads_markdown(&source),
+                "{} reads Markdown; remove the .md rule or exempt that file in is_inert",
+                path.display()
+            );
+        }
     }
 
     #[test]
