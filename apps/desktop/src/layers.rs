@@ -17,11 +17,12 @@ pub(super) fn install(ui: &AppWindow) {
 pub(super) fn refresh(ui: &AppWindow, workspace: &Workspace) {
     let mut rows = Vec::new();
     let mut selected = 0;
-    if let Some(tab) = workspace.active_id() {
-        let document = workspace.document();
+    if let Some(tab) = workspace.active_tab() {
+        let controller = &tab.controller;
+        let document = controller.document();
         selected = document.selected_layer();
         let generation = document.history_generation() as i32;
-        let tab = tab as i32;
+        let tab = tab.id as i32;
         let old = ui.get_layers_rows();
         let scale = ui.window().scale_factor();
         let size = (
@@ -40,7 +41,7 @@ pub(super) fn refresh(ui: &AppWindow, workspace: &Workspace) {
                 visible: layer.visible(),
                 selected: index == selected,
                 thumbnail: layer_thumbnail(
-                    workspace,
+                    controller,
                     index,
                     size,
                     generation,

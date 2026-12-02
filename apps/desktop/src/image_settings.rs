@@ -137,10 +137,12 @@ fn percent_size(draft: &Draft, text: &str) -> Result<(u32, u32), SettingsError> 
 }
 
 pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
+    const DEFAULT_SIZE: (u32, u32) = (512, 512);
+    const DEFAULT_RESOLUTION: f64 = 96.0;
     let draft = Rc::new(RefCell::new(Draft {
-        original: (512, 512),
-        size: (512, 512),
-        resolution: 96.0,
+        original: DEFAULT_SIZE,
+        size: DEFAULT_SIZE,
+        resolution: DEFAULT_RESOLUTION,
         units: 0,
         ratio: 1.0,
     }));
@@ -157,20 +159,26 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
             {
                 // A drag that cannot finish keeps the canvas as it is; the
                 // dialog simply does not open.
-                let mut c = controller.borrow_mut();
-                if c.pointer_up().is_err() || c.set_aspect_lock(false).is_err() {
+                if controller.borrow_mut().active_mut().is_some_and(|active| {
+                    active.pointer_up().is_err() || active.set_aspect_lock(false).is_err()
+                }) {
                     return;
                 }
             }
             ui.invoke_clear_navigation_state();
             crate::panel_hosts::close_adjustment_panels(&ui);
-            let c = controller.borrow();
-            let document = c.document();
-            let size = (document.width(), document.height());
+            let (size, resolution) =
+                controller
+                    .borrow()
+                    .active()
+                    .map_or((DEFAULT_SIZE, DEFAULT_RESOLUTION), |active| {
+                        let document = active.document();
+                        ((document.width(), document.height()), document.resolution())
+                    });
             *data.borrow_mut() = Draft {
                 original: size,
                 size,
-                resolution: document.resolution(),
+                resolution,
                 units: 0,
                 ratio: f64::from(size.0) / f64::from(size.1),
             };
@@ -182,7 +190,7 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
             ui.set_image_background(0);
             ui.set_image_resampling(0);
             ui.set_image_gamma_correction(true);
-            ui.set_image_resolution_text(document.resolution().to_string().into());
+            ui.set_image_resolution_text(resolution.to_string().into());
             ui.set_image_error("".into());
             data.borrow().sync(&ui, &words);
             ui.set_image_dialog_kind(kind);
@@ -292,6 +300,9 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
             ImageDialog::Resize => OpenDialog::Resize,
             ImageDialog::CanvasSize => OpenDialog::CanvasSize,
         };
+        if kind != OpenDialog::NewImage && controller.borrow().active().is_none() {
+            return;
+        }
         let result = (|| -> Result<(), SettingsError> {
             let d = data.borrow();
             let (width, height) = if ui.get_image_percentage() && kind == OpenDialog::Resize {
@@ -334,7 +345,10 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
                         7 => Resampling::Nearest,
                         _ => return Err(SettingsError::InvalidChoice),
                     };
-                    c.resize_image(
+                    let Some(active) = c.active_mut() else {
+                        return Ok(());
+                    };
+                    active.resize_image(
                         width,
                         height,
                         resolution,
@@ -354,7 +368,10 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
                         1 => secondary,
                         _ => return Err(SettingsError::InvalidChoice),
                     };
-                    c.resize_canvas(
+                    let Some(active) = c.active_mut() else {
+                        return Ok(());
+                    };
+                    active.resize_canvas(
                         width,
                         height,
                         Anchor {
@@ -366,8 +383,10 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
                 }
             };
             result.map_err(SettingsError::Apply)?;
+            drop(c);
+            drop(d);
             ui.invoke_close_image_settings();
-            refresh(&ui, &c);
+            refresh(&ui, &controller.borrow());
             Ok(())
         })();
         if let Err(error) = result {
