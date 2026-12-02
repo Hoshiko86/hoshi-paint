@@ -76,6 +76,16 @@ With a second monitor connected, drag the floating panel onto it and confirm
 that it continues to behave as an owned window. The automated
 `panel_owner_smoke` checks the native ownership link.
 
+On Windows and macOS, drag an owned panel to within 10 screen units of a
+canvas-area edge, then pull it away past the snap distance. Repeat with
+another visible floating panel as the target, and resize an edge into a
+snap while checking the opposite edge stays in place. Snap a panel to the
+bottom-right, then move and resize the main window. Its anchored edges
+should follow the canvas area. An unanchored panel should keep its offset
+from the canvas origin as space permits. Repeat across monitors with
+different scale factors. The native smoke snaps History to the right edge
+with a drag and checks its position after moving the main window.
+
 Zoom out until the image is smaller than the viewport. Place a floating panel
 entirely over the gray pasteboard and move the pointer away. It should stay
 opaque. Move it over the image edge and verify that it fades after 150 ms.
