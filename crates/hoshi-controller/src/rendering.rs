@@ -9,7 +9,10 @@ impl Controller {
     pub fn set_stroke_width_pixels(&mut self, width: f64) -> Result<(), ControllerError> {
         let width = BrushWidth::new(width)?;
         self.set_settings(ToolSettings {
-            brush: BrushSettings { width },
+            brush: BrushSettings {
+                width,
+                ..self.settings.brush
+            },
             ..self.settings
         })
     }
