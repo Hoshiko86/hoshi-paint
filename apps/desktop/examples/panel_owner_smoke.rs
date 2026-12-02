@@ -97,7 +97,15 @@ fn outer_rect(window: &slint::Window) -> (FloatRect, f32) {
 #[cfg(any(target_os = "windows", target_os = "macos"))]
 fn check_startup_corner(ui: &AppWindow, history: &slint::Window) {
     assert!(ui.get_tools_visible());
-    assert!(ui.get_history_visible());
+    assert!(
+        ui.get_history_visible(),
+        "startup history is closed with workspace {}×{}, canvas {}×{}, and modal state {}",
+        ui.get_workspace_width(),
+        ui.get_workspace_height(),
+        ui.get_canvas_width(),
+        ui.get_canvas_height(),
+        ui.get_modal_visible(),
+    );
     assert!(ui.get_layers_visible());
     assert!(ui.get_colors_visible());
     assert!(!ui.get_colors_expanded());

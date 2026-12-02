@@ -366,12 +366,15 @@ mod fade {
             {
                 return false;
             }
+            if !ui.window().has_winit_window() {
+                return false;
+            }
+            // The initial native size can be available before Slint has run
+            // the workspace's change callbacks and computed the canvas.
+            ui.invoke_layout_panels();
             let Some(workspace) = self.workspace() else {
                 return false;
             };
-            if workspace.rect.width <= 0. || workspace.rect.height <= 0. {
-                return false;
-            }
             self.initialized.set(true);
             self.workspace.replace(Some(workspace));
             if ui.get_tools_visible() {
@@ -709,7 +712,14 @@ mod fade {
         });
         let startup = geometry.clone();
         Timer::single_shot(Duration::ZERO, move || {
-            startup.initialize();
+            if !startup.initialize()
+                && let Some(ui) = startup.main.upgrade()
+                && ui.window().has_winit_window()
+            {
+                Timer::single_shot(Duration::from_millis(16), move || {
+                    startup.initialize();
+                });
+            }
         });
         let image_changed = refresh.clone();
         ui.on_image_rect_changed(move || image_changed());
