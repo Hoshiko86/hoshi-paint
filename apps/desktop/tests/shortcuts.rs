@@ -694,7 +694,11 @@ fn floating_layers_tooltip_shows_add_shortcut_and_rename_keeps_editing_keys() {
     let before = app.controller.borrow().document().layers()[1]
         .name()
         .to_owned();
-    tap(panel, Key::Home);
+    if cfg!(target_os = "macos") {
+        layer_chord(panel, Key::LeftArrow, &[Key::Control]);
+    } else {
+        tap(panel, Key::Home);
+    }
     tap(panel, Key::Delete);
     assert_eq!(
         app.controller.borrow().document().layers()[1].name(),
