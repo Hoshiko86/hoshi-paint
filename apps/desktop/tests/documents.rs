@@ -475,3 +475,30 @@ fn new_image_shortcut_preserves_brush_hardness() {
     assert_eq!(workspace.settings().brush.hardness, hardness);
     ui.hide().unwrap();
 }
+
+#[test]
+fn document_commands_leave_an_empty_workspace_untouched() {
+    i_slint_backend_testing::init_no_event_loop();
+    let (ui, workspace) = create_app_with_dialogs(Rc::new(Dialogs::default())).unwrap();
+    let id = workspace.borrow().active_id().unwrap();
+    ui.invoke_close_document(id as i32);
+    let status = ui.get_status();
+    let layer_name = ui.get_layer_name();
+
+    type Command = fn(&hoshi_desktop::AppWindow);
+    let commands: [(&str, Command); 4] = [
+        ("edit", |ui| ui.invoke_pointer_down(40., 50.)),
+        ("history", |ui| ui.invoke_action(0)),
+        ("image menu", |ui| ui.invoke_image_command(0)),
+        ("layer", |ui| ui.invoke_rename("renamed".into())),
+    ];
+    for (kind, command) in commands {
+        command(&ui);
+        assert!(workspace.borrow().active().is_none(), "{kind}");
+        assert!(!ui.get_has_document(), "{kind}");
+        assert!(!ui.get_can_undo(), "{kind}");
+        assert!(!ui.get_can_redo(), "{kind}");
+        assert_eq!(ui.get_layer_name(), layer_name, "{kind}");
+        assert_eq!(ui.get_status(), status, "{kind}");
+    }
+}
