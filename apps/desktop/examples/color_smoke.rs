@@ -107,31 +107,40 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
         assert!(!ui.get_colors_docked());
         assert!(picker.window().is_visible());
         ui.invoke_show_colors();
-        picker
-            .window()
-            .set_size(slint::LogicalSize::new(680., 720.));
+        // Let native owner-follow finish after the dock geometry changes.
+        // A pending follow can otherwise overwrite the explicit capture size.
         slint::Timer::single_shot(Duration::from_millis(200), move || {
-            let snapshot = picker.window().take_snapshot().unwrap();
-            assert!(snapshot.width() >= 640 && snapshot.height() >= 660);
-            if let Some(path) = std::env::var_os("HOSHI_COLOR_SNAPSHOT") {
-                image::save_buffer(
-                    path,
-                    snapshot.as_bytes(),
+            picker
+                .window()
+                .set_size(slint::LogicalSize::new(680., 720.));
+            slint::Timer::single_shot(Duration::from_millis(200), move || {
+                let snapshot = picker.window().take_snapshot().unwrap();
+                assert!(
+                    snapshot.width() >= 640 && snapshot.height() >= 660,
+                    "expanded Colors snapshot was {}×{}",
                     snapshot.width(),
-                    snapshot.height(),
-                    image::ColorType::Rgba8,
-                )
-                .unwrap();
-            }
-            ui.window()
-                .dispatch_event(slint::platform::WindowEvent::CloseRequested);
-            while ui.get_file_prompt_visible() {
-                ui.invoke_file_prompt_response(1);
-            }
-            assert!(!picker.window().is_visible());
-            println!(
-                "PASS: desktop color picker rendered, HSV/hex edits and floating/docked fill and outline editing succeeded."
-            );
+                    snapshot.height()
+                );
+                if let Some(path) = std::env::var_os("HOSHI_COLOR_SNAPSHOT") {
+                    image::save_buffer(
+                        path,
+                        snapshot.as_bytes(),
+                        snapshot.width(),
+                        snapshot.height(),
+                        image::ColorType::Rgba8,
+                    )
+                    .unwrap();
+                }
+                ui.window()
+                    .dispatch_event(slint::platform::WindowEvent::CloseRequested);
+                while ui.get_file_prompt_visible() {
+                    ui.invoke_file_prompt_response(1);
+                }
+                assert!(!picker.window().is_visible());
+                println!(
+                    "PASS: desktop color picker rendered, HSV/hex edits and floating/docked fill and outline editing succeeded."
+                );
+            });
         });
     });
     ui.run()?;
