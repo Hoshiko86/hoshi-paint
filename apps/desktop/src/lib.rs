@@ -16,6 +16,7 @@ mod image_settings;
 mod input;
 mod layer_properties;
 mod layers;
+mod layout;
 mod localization;
 pub mod palette_store;
 mod panel_hosts;
