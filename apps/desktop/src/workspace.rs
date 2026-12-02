@@ -493,7 +493,7 @@ impl Workspace {
             .position(|t| t.id == id)
             .ok_or(WorkspaceError::MissingDocument)?;
         if index == self.active {
-            self.shared = self.shared_settings();
+            let shared = self.shared_settings();
             let next = if index + 1 < self.tabs.len() {
                 self.tabs.get_mut(index + 1)
             } else {
@@ -502,8 +502,9 @@ impl Workspace {
                     .and_then(|previous| self.tabs.get_mut(previous))
             };
             if let Some(tab) = next {
-                self.shared.apply(&mut tab.controller)?;
+                shared.apply(&mut tab.controller)?;
             }
+            self.shared = shared;
             self.tabs.remove(index);
             self.active = index.min(self.tabs.len().saturating_sub(1));
         } else {
@@ -579,6 +580,8 @@ mod tests {
         assert_eq!(workspace.settings().brush.hardness.get(), 55);
         assert_eq!(workspace.shared.settings, settings);
         workspace.new_image(4, 4, 96., Color::TRANSPARENT).unwrap();
+        let tab = workspace.active_tab().unwrap();
+        assert_eq!(tab.controller.settings().brush.hardness.get(), 55);
         assert_eq!(workspace.settings().brush.hardness.get(), 55);
     }
 
