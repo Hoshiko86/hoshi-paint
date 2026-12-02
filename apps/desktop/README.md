@@ -74,8 +74,12 @@ canvas fades to 60 % until you point at it, so the image shows through
   inset inside the bounds), line style, fill pattern, antialiasing and
   **Finish**. Settings apply live to the active shape and to future shapes
   ([shape rendering](../../docs/SHAPE_RENDERING.md)).
-- **Brush** and **Eraser.** Brush size is one value shared by every tool, set in
-  the tool options bar.
+- **Brush** and **Eraser.** The tool options bar has size, **Hardness** (default
+  75 %), **Spacing** (default 15 %), **Fill**, **Path smoothing** and
+  antialiasing, in Paint.NET's order; narrow windows move the extra controls
+  into the **»** menu. Brush and Eraser share these values, brush size is shared
+  by every tool, and they carry across tabs. A change applies to the next
+  stroke ([brush engine](../../docs/adr/0010-brush-engine.md)).
 - **Color Picker.** Left click samples into Primary, right click into Secondary.
   Sampling reads the current **Layer** or the whole **Image**; holding Ctrl
   samples the image for that click. The bar also sets the sample size and
@@ -139,9 +143,28 @@ The **History** panel lists committed actions, the current state and grayed redo
 entries; click a step to jump to it. Commit or cancel an active shape first. The
 first row means **Oldest available state**, not necessarily the original image.
 
-Undo and redo are also in the command bar and on Ctrl/Cmd+Z and Ctrl/Cmd+Y.
-Ctrl/Cmd+Shift+Z is reserved for Layers → Rotate / Zoom, as in Paint.NET.
-Shortcuts apply when the canvas has keyboard focus.
+Undo and redo are also in the command bar, the **Edit** menu, and on
+Ctrl/Cmd+Z and Ctrl/Cmd+Y. Ctrl/Cmd+Shift+Z is reserved for Layers → Rotate /
+Zoom, as in Paint.NET.
+
+## Keyboard shortcuts
+
+Shortcuts work from any Hoshi window, including floating panels, except while
+typing in a text field or while a dialog is open. Tooltips and menus show each
+one, from the same table ([ADR 0011](../../docs/adr/0011-keyboard-shortcuts.md)).
+
+| Keys | Action |
+| --- | --- |
+| Ctrl/Cmd+N, O, S, Shift+S, Alt+S, W, Shift+W | New, Open, Save, Save As, Save All, Close, Close All |
+| Ctrl/Cmd+Tab, Ctrl/Cmd+Shift+Tab | Next and previous tab |
+| Ctrl/Cmd+Z, Ctrl/Cmd+Y | Undo, Redo |
+| Ctrl/Cmd++ (or =), Ctrl/Cmd+−, Ctrl/Cmd+B, Ctrl/Cmd+0 | Zoom in, zoom out, zoom to window, actual size |
+| Ctrl/Cmd+R, Ctrl/Cmd+Shift+R, Ctrl/Cmd+Shift+F | Resize, Canvas Size, Flatten |
+| F5, F6, F7, F8 | Show or hide Tools, History, Layers, Colors |
+| X, D | Swap colors, reset colors to black and white |
+| Enter, Esc | Commit the active shape (Esc also ends a Space pan) |
+| `[` `]` (with the canvas focused) | Outline width down / up (Ctrl: by 5) |
+| Arrow keys (with an active shape) | Nudge the shape |
 
 ## Navigation
 
@@ -149,8 +172,8 @@ Shortcuts apply when the canvas has keyboard focus.
 (trackpads also pan horizontally); **Shift + wheel** pans horizontally.
 **Space + left-drag** or **middle-drag** pans without changing the tool, shape or
 history. Release, Escape, capture loss or focus loss end temporary navigation;
-Space in a text field stays text. The command bar has zoom out, fit, reset view
-and zoom in.
+Space in a text field stays text. The command bar and the **View** menu have
+zoom in, zoom out, zoom to window (fit) and actual size (reset view).
 
 Losing window focus or pointer capture commits an unfinished brush stroke; a
 released active shape survives. Clicks and zero-area drags paint no stray pixels.
