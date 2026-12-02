@@ -283,6 +283,29 @@ impl Workspace {
             .map_or(self.shared.shape_kind, |tab| tab.controller.shape_kind())
     }
 
+    /// Returns the shared shape mode even when there is no active tab.
+    pub(crate) fn shape_mode(&self) -> hoshi_controller::ShapeMode {
+        self.settings().shape.mode
+    }
+
+    /// Applies one settings-only edit, using a scratch controller when no tab is open.
+    /// The edit must leave settings intact on error and must not edit the document.
+    pub fn edit_tool(
+        &mut self,
+        edit: impl FnOnce(&mut Controller) -> Result<(), ControllerError>,
+    ) -> Result<(), WorkspaceError> {
+        self.shared = if let Some(tab) = self.tabs.get_mut(self.active) {
+            edit(&mut tab.controller)?;
+            Shared::from_controller(&tab.controller)
+        } else {
+            let mut scratch = Controller::default();
+            self.shared.apply(&mut scratch)?;
+            edit(&mut scratch)?;
+            Shared::from_controller(&scratch)
+        };
+        Ok(())
+    }
+
     /// Stores validated tool settings after the active tab accepts them.
     pub fn set_settings(&mut self, settings: ToolSettings) -> Result<(), WorkspaceError> {
         if let Some(tab) = self.tabs.get_mut(self.active) {
@@ -561,6 +584,46 @@ mod tests {
     use super::Workspace;
     use hoshi_controller::{ColorSlot, ColorState, SampleSize};
     use hoshi_core::{Color, FillPattern, Hardness, ShapeKind, Spacing};
+
+    #[test]
+    fn tool_edits_update_the_active_tab_and_shared_settings() {
+        let mut workspace = Workspace::default();
+        workspace.edit_tool(|c| c.set_brush_hardness(40)).unwrap();
+        let settings = workspace.settings();
+        assert_eq!(settings.brush.hardness.get(), 40);
+        assert_eq!(
+            workspace.active_tab().unwrap().controller.settings(),
+            settings
+        );
+        assert_eq!(workspace.shared.settings, settings);
+
+        assert!(workspace.edit_tool(|c| c.set_brush_hardness(101)).is_err());
+        assert_eq!(
+            workspace.active_tab().unwrap().controller.settings(),
+            settings
+        );
+        assert_eq!(workspace.shared.settings, settings);
+    }
+
+    #[test]
+    fn tool_edits_without_tabs_are_inherited_without_touching_empty() {
+        let mut workspace = Workspace::default();
+        let id = workspace.active_id().unwrap();
+        workspace.close_discard(id).unwrap();
+        let defaults = workspace.empty_settings();
+        workspace.edit_tool(|c| c.set_brush_hardness(40)).unwrap();
+        let settings = workspace.settings();
+        assert_eq!(settings.brush.hardness.get(), 40);
+        assert!(workspace.edit_tool(|c| c.set_brush_hardness(101)).is_err());
+        assert_eq!(workspace.settings(), settings);
+        assert_eq!(workspace.empty_settings().settings, defaults.settings);
+
+        workspace.new_image(4, 4, 96., Color::TRANSPARENT).unwrap();
+        assert_eq!(
+            workspace.active_tab().unwrap().controller.settings(),
+            settings
+        );
+    }
 
     #[test]
     fn active_controller_writes_are_visible_and_pass_to_new_tabs() {
