@@ -291,6 +291,7 @@ fn obsolete_controls_are_absent_and_the_colors_rail_button_still_opens_colors() 
     ui.set_in_window_panels(true);
     ui.invoke_choose_tool("paintbrush".into());
     ui.window().take_snapshot().unwrap();
+    ui.invoke_hide_colors();
     let rails = ElementHandle::find_by_element_type_name(&ui, "DrawingTools").collect::<Vec<_>>();
     assert!(!rails.is_empty());
     for rail in rails {

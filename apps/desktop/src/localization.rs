@@ -1,6 +1,7 @@
 //! Locale selection and catalog fallback for the desktop adapter.
 
-use crate::shortcuts::{self, Command, KeyNames, LayerCommand, Panel, Zoom};
+use crate::layout::Panel;
+use crate::shortcuts::{self, Command, KeyNames, LayerCommand, Zoom};
 use crate::{AppWindow, ColorPickerWindow, HistoryWindow, LayersWindow, Translations};
 use slint::ComponentHandle;
 use std::collections::{BTreeMap, BTreeSet};
@@ -188,6 +189,7 @@ catalog_keys! {
         menu_save_all => set_menu_save_all,
         menu_save_as => set_menu_save_as,
         menu_view => set_menu_view,
+        menu_reset_layout => set_menu_reset_layout,
         menu_zoom_in => set_menu_zoom_in,
         menu_zoom_out => set_menu_zoom_out,
         menu_zoom_window => set_menu_zoom_window,

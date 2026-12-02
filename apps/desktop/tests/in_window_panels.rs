@@ -70,9 +70,9 @@ fn floating_colors_uses_no_canvas_space_and_remembers_its_rect_after_docking() {
     let rect = ui.get_colors_float();
     assert_inside(ui, &rect);
 
-    drag(ui, rect.x + 20., rect.y + 24., 40., 30.);
+    drag(ui, rect.x + 20., rect.y + 24., 40., -30.);
     let moved = ui.get_colors_float();
-    assert_eq!((moved.x, moved.y), (rect.x + 40., rect.y + 30.));
+    assert_eq!((moved.x, moved.y), (rect.x + 40., rect.y - 30.));
     drag(
         ui,
         moved.x + 20.,
@@ -108,6 +108,7 @@ fn colors_resize_by_both_corners_and_stop_at_minimum() {
     let ui = &app.ui;
     ui.invoke_show_colors();
     flush(ui);
+    move_colors_to(ui, 80., 160.);
     let start = ui.get_colors_float();
     drag(
         ui,
@@ -136,6 +137,7 @@ fn colors_more_and_less_change_size_with_the_same_origin() {
     let text = ui.global::<Translations>();
     ui.invoke_show_colors();
     flush(ui);
+    move_colors_to(ui, 80., 160.);
     let initial = ui.get_colors_float();
     drag(
         ui,
@@ -490,4 +492,92 @@ fn workspace_resize_follows_anchors_and_clamps_unanchored_panels() {
     let clamped = ui.get_colors_float();
     assert!(clamped.x < free.x && clamped.y < free.y);
     assert_inside(ui, &clamped);
+}
+
+fn assert_default_corners(ui: &AppWindow) {
+    for (visible, rect, preferred, right, bottom) in [
+        (
+            ui.get_tools_float_visible(),
+            ui.get_tools_float(),
+            ui.get_tools_float_preferred(),
+            false,
+            false,
+        ),
+        (
+            ui.get_history_float_visible(),
+            ui.get_history_float(),
+            ui.get_history_float_preferred(),
+            true,
+            false,
+        ),
+        (
+            ui.get_layers_float_visible(),
+            ui.get_layers_float(),
+            ui.get_layers_float_preferred(),
+            true,
+            true,
+        ),
+        (
+            ui.get_colors_float_visible(),
+            ui.get_colors_float(),
+            ui.get_colors_float_preferred(),
+            false,
+            true,
+        ),
+    ] {
+        assert!(visible);
+        assert_eq!(
+            (rect.width, rect.height),
+            (preferred.width, preferred.height)
+        );
+        assert_eq!(
+            rect.x,
+            if right {
+                ui.get_workspace_width() - rect.width
+            } else {
+                0.
+            }
+        );
+        assert_eq!(
+            rect.y,
+            if bottom {
+                ui.get_workspace_height() - rect.height
+            } else {
+                0.
+            }
+        );
+    }
+    assert!(!ui.get_colors_expanded());
+}
+
+#[test]
+fn startup_corners_follow_workspace_growth_and_view_reset_restores_them() {
+    let app = app(true);
+    let ui = &app.ui;
+    assert_default_corners(ui);
+
+    ui.window().set_size(LogicalSize::new(1600., 1150.));
+    flush(ui);
+    assert_default_corners(ui);
+    move_colors_to(ui, 150., 240.);
+    ui.invoke_set_colors_expanded(true);
+    ui.invoke_close_history();
+    let mut layers = ui.get_layers_float();
+    layers.x -= 100.;
+    layers.width += 20.;
+    ui.set_layers_float(layers);
+    flush(ui);
+
+    let text = ui.global::<Translations>();
+    ElementHandle::find_by_accessible_label(ui, &text.get_menu_view())
+        .next()
+        .unwrap()
+        .mock_single_click(PointerEventButton::Left);
+    flush(ui);
+    ElementHandle::find_by_accessible_label(ui, &text.get_menu_reset_layout())
+        .next()
+        .unwrap()
+        .mock_single_click(PointerEventButton::Left);
+    flush(ui);
+    assert_default_corners(ui);
 }
