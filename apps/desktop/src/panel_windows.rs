@@ -727,13 +727,16 @@ mod fade {
         // Slint keeps one event filter per window. Defer geometry until Slint
         // has propagated the event and recalculated the canvas layout.
         ui.window().on_winit_window_event(move |_, event| {
-            if matches!(
+            let geometry_changed = matches!(
                 event,
                 WindowEvent::Moved(_)
                     | WindowEvent::Resized(_)
                     | WindowEvent::ScaleFactorChanged { .. }
-            ) && !geometry.follow_pending.replace(true)
-            {
+            );
+            // The initial native size can arrive with the first frame on AppKit.
+            let first_frame =
+                !geometry.layout_initialized.get() && matches!(event, WindowEvent::RedrawRequested);
+            if (geometry_changed || first_frame) && !geometry.follow_pending.replace(true) {
                 let (geometry, refresh) = (geometry.clone(), refresh.clone());
                 Timer::single_shot(Duration::ZERO, move || {
                     geometry.follow_pending.set(false);

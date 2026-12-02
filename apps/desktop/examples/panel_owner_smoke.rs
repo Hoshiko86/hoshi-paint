@@ -22,7 +22,23 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
         ui.window().set_size(LogicalSize::new(1120., 1000.));
     }
     ui.show()?;
+    check_startup(ui, history, owned, 10);
+    slint::run_event_loop()?;
+    Ok(())
+}
+
+fn check_startup(
+    ui: AppWindow,
+    history: std::rc::Rc<hoshi_desktop::HistoryWindow>,
+    owned: bool,
+    attempts: u8,
+) {
     slint::Timer::single_shot(Duration::from_millis(150), move || {
+        ui.window().take_snapshot().unwrap();
+        if owned && !history.window().is_visible() && attempts > 1 {
+            check_startup(ui, history, owned, attempts - 1);
+            return;
+        }
         let main = ui.window();
         let panel = history.window();
         if owned {
@@ -62,8 +78,6 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         slint::quit_event_loop().unwrap();
     });
-    slint::run_event_loop()?;
-    Ok(())
 }
 
 #[cfg(any(target_os = "windows", target_os = "macos"))]

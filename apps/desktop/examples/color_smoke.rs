@@ -110,6 +110,8 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
         // Let native owner-follow finish after the dock geometry changes.
         // A pending follow can otherwise overwrite the explicit capture size.
         slint::Timer::single_shot(Duration::from_millis(200), move || {
+            // Give the expanded panel room below its top edge on a short display.
+            picker.window().set_position(ui.window().position());
             picker
                 .window()
                 .set_size(slint::LogicalSize::new(680., 720.));
