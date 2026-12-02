@@ -33,10 +33,10 @@ fn visible_handles_resize_rotate_and_commit_through_window_events() {
     )))
     .unwrap();
     let (ui, state) = create_app().unwrap();
-    ui.invoke_close_tools();
     ui.window().set_size(LogicalSize::new(1120.0, 760.0));
     ui.show().unwrap();
     ui.window().take_snapshot().unwrap();
+    ui.invoke_close_tools();
     drag(&ui, (80.0, 100.0), (240.0, 200.0));
     assert_eq!(ui.get_control_points().row_count(), 10);
     let corner = state.borrow().handle_positions()[4];

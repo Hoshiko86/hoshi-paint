@@ -16,6 +16,7 @@ fn huge_document_uses_a_viewport_texture_and_updates_when_window_resizes() {
     ui.window().set_size(LogicalSize::new(1120., 850.));
     ui.show().unwrap();
     ui.window().take_snapshot().unwrap();
+    ui.invoke_close_tools();
     state
         .borrow_mut()
         .new_image(262_144, 262_144, 96., Color::rgba(255, 255, 255, 255))

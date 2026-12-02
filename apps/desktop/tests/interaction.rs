@@ -13,11 +13,12 @@ fn software_rendered_canvas_accepts_real_input_events() {
     )))
     .unwrap();
     let (ui, state) = create_app().unwrap();
-    ui.invoke_set_tools_placement(hoshi_desktop::PanelPlacement::Left);
     ui.window().set_size(LogicalSize::new(1120.0, 760.0));
     ui.show().unwrap();
     ui.window()
         .dispatch_event(WindowEvent::WindowActiveChanged(true));
+    ui.window().take_snapshot().unwrap();
+    ui.invoke_set_tools_placement(hoshi_desktop::PanelPlacement::Left);
     let initial = ui.window().take_snapshot().unwrap();
     assert_eq!((initial.width(), initial.height()), (1120, 760));
     // Inspect actual enabled button text, excluding its border. This also runs
