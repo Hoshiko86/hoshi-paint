@@ -11,7 +11,8 @@ const LINES: [LineStyle; 5] = [
     LineStyle::DashDot,
     LineStyle::DashDotDot,
 ];
-const FILLS: [FillPattern; 8] = [
+/// Fill patterns in the shared dropdown order.
+pub(super) const FILLS: [FillPattern; 8] = [
     FillPattern::Solid,
     FillPattern::Horizontal,
     FillPattern::Vertical,

@@ -511,3 +511,138 @@ fn numeric_fields_apply_on_enter_preserve_edit_mode_and_track_mouse_edits() {
     assert!(state.borrow().document().active_shape().is_none());
     ui.hide().unwrap();
 }
+
+fn control(ui: &AppWindow, label: &str, role: AccessibleRole) -> ElementHandle {
+    ElementHandle::find_by_accessible_label(ui, label)
+        .find(|element| element.accessible_role() == Some(role))
+        .unwrap()
+}
+
+fn enter_percent(ui: &AppWindow, field: &ElementHandle, value: &str) {
+    field.mock_single_click(PointerEventButton::Left);
+    ui.window().dispatch_event(WindowEvent::KeyPressed {
+        text: Key::Control.into(),
+    });
+    key(ui, "a".into());
+    ui.window().dispatch_event(WindowEvent::KeyReleased {
+        text: Key::Control.into(),
+    });
+    key(ui, Key::Backspace.into());
+    for c in value.chars() {
+        key(ui, c.to_string().into());
+    }
+    key(ui, Key::Return.into());
+}
+
+#[test]
+fn brush_options_show_defaults_and_share_commits_with_eraser() {
+    let (ui, state, _) = app();
+    ui.window().set_size(LogicalSize::new(1600., 850.));
+    ui.invoke_choose_tool("paintbrush".into());
+    ui.window().take_snapshot().unwrap();
+    let text = ui.global::<Translations>();
+    let hardness = control(&ui, &text.get_brush_hardness(), AccessibleRole::TextInput);
+    let spacing = control(&ui, &text.get_brush_spacing(), AccessibleRole::TextInput);
+    let fill = field(&ui, &text.get_brush_fill()).unwrap();
+    let smoothing = control(&ui, &text.get_path_smoothing(), AccessibleRole::Checkbox);
+    let antialias = control(&ui, &text.get_antialiasing(), AccessibleRole::Checkbox);
+    let positions = [&hardness, &spacing, &fill, &smoothing, &antialias]
+        .map(|element| element.absolute_position().x);
+    assert!(positions.windows(2).all(|pair| pair[0] < pair[1]));
+    assert_eq!(hardness.accessible_value().as_deref(), Some("75 %"));
+    assert_eq!(spacing.accessible_value().as_deref(), Some("15 %"));
+    assert_eq!(
+        fill.accessible_value().as_deref(),
+        Some(text.get_pattern_solid().as_str())
+    );
+    assert_eq!(smoothing.accessible_checked(), Some(false));
+    assert_eq!(antialias.accessible_checked(), Some(true));
+
+    let undo_len = state.borrow().document().undo_len();
+    enter_percent(&ui, &hardness, "40");
+    assert_eq!(state.borrow().brush_settings().hardness.get(), 40);
+    for bad in ["0", "1001"] {
+        enter_percent(&ui, &spacing, bad);
+        assert_eq!(state.borrow().brush_settings().spacing.get(), 15);
+        assert_eq!(spacing.accessible_value().as_deref(), Some("15"));
+    }
+
+    let shape_fill = state.borrow().fill_pattern();
+    choose(&ui, &text.get_brush_fill(), 1);
+    assert_eq!(
+        state.borrow().brush_settings().fill,
+        FillPattern::Horizontal
+    );
+    assert_eq!(state.borrow().fill_pattern(), shape_fill);
+    smoothing.mock_single_click(PointerEventButton::Left);
+    assert!(state.borrow().brush_settings().smoothing);
+    assert_eq!(state.borrow().document().undo_len(), undo_len);
+
+    ui.invoke_choose_tool("eraser".into());
+    ui.window().take_snapshot().unwrap();
+    assert_eq!(
+        control(&ui, &text.get_brush_hardness(), AccessibleRole::TextInput)
+            .accessible_value()
+            .as_deref(),
+        Some("40 %")
+    );
+    assert_eq!(ui.get_brush_fill(), 1);
+    assert!(ui.get_brush_smoothing());
+    ui.hide().unwrap();
+}
+
+#[test]
+fn brush_slider_commits_on_release() {
+    let (ui, state, _) = app();
+    ui.window().set_size(LogicalSize::new(1600., 850.));
+    ui.invoke_choose_tool("paintbrush".into());
+    ui.window().take_snapshot().unwrap();
+    let label = ui.global::<Translations>().get_brush_hardness();
+    let slider = control(&ui, &label, AccessibleRole::Slider);
+    let origin = slider.absolute_position();
+    let size = slider.size();
+    let point = |fraction: f32| {
+        LogicalPosition::new(
+            origin.x + size.width * fraction,
+            origin.y + size.height / 2.,
+        )
+    };
+    let button = PointerEventButton::Left;
+    ui.window().dispatch_event(WindowEvent::PointerPressed {
+        position: point(0.75),
+        button,
+    });
+    for fraction in [0.55, 0.35, 0.25] {
+        ui.window().dispatch_event(WindowEvent::PointerMoved {
+            position: point(fraction),
+        });
+        assert_eq!(state.borrow().brush_settings().hardness.get(), 75);
+    }
+    ui.window().dispatch_event(WindowEvent::PointerReleased {
+        position: point(0.25),
+        button,
+    });
+    assert!(state.borrow().brush_settings().hardness.get() < 75);
+    ui.hide().unwrap();
+}
+
+#[test]
+fn narrow_brush_bar_moves_extra_controls_into_the_overflow() {
+    let (ui, _, _) = app();
+    ui.window().set_size(LogicalSize::new(650., 850.));
+    ui.invoke_choose_tool("paintbrush".into());
+    ui.window().take_snapshot().unwrap();
+    let text = ui.global::<Translations>();
+    control(&ui, &text.get_more_options(), AccessibleRole::Button)
+        .mock_single_click(PointerEventButton::Left);
+    ui.window().take_snapshot().unwrap();
+    let positions = [
+        (text.get_brush_hardness(), AccessibleRole::TextInput),
+        (text.get_brush_spacing(), AccessibleRole::TextInput),
+        (text.get_brush_fill(), AccessibleRole::Combobox),
+        (text.get_path_smoothing(), AccessibleRole::Checkbox),
+    ]
+    .map(|(label, role)| control(&ui, &label, role).absolute_position().y);
+    assert!(positions.windows(2).all(|pair| pair[0] < pair[1]));
+    ui.hide().unwrap();
+}
