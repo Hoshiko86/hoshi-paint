@@ -11,7 +11,7 @@ today:
 
 Keyboard routing and hints follow [ADR 0011](adr/0011-keyboard-shortcuts.md);
 feature status lives in [PARITY.md](PARITY.md). Hoshi's menu bar today has
-**File**, **Image** and **Help**.
+**File**, **Edit**, **View**, **Image** and **Help**.
 
 ## File
 
@@ -34,8 +34,8 @@ Hoshi extra: **Close All** (Ctrl+Shift+W).
 
 | Command | Shortcut | Hoshi |
 | --- | --- | --- |
-| Undo | Ctrl+Z | 🟡 command bar, key |
-| Redo | Ctrl+Y | 🟡 command bar, key |
+| Undo | Ctrl+Z | ✅ |
+| Redo | Ctrl+Y | ✅ |
 | Cut | Ctrl+X | ❌ |
 | Copy | Ctrl+C | ❌ |
 | Copy Flattened | Ctrl+Shift+C | ❌ |
@@ -54,11 +54,11 @@ Hoshi extra: **Close All** (Ctrl+Shift+W).
 
 | Command | Shortcut | Hoshi |
 | --- | --- | --- |
-| Zoom In | Ctrl++ | 🟡 command bar |
-| Zoom Out | Ctrl+− | 🟡 command bar |
-| Zoom to Window | Ctrl+B | 🟡 command bar (fit) |
+| Zoom In | Ctrl++ | ✅ |
+| Zoom Out | Ctrl+− | ✅ |
+| Zoom to Window | Ctrl+B | ✅ |
 | Zoom to Selection | Ctrl+Shift+B | ❌ |
-| Actual Size | Ctrl+0 | 🟡 command bar (reset view) |
+| Actual Size | Ctrl+0 | ✅ |
 | Pixel grid (toggle) | | ❌ |
 | Rulers (toggle) | | ❌ |
 | Pixels / Inches / Centimeters (ruler units, one checked) | | ❌ |
