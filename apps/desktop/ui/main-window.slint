@@ -483,6 +483,16 @@ export component AppWindow inherits Window {
             MenuItem { title: Translations.menu-close-all; shortcut: @keys(Control + Shift + W); enabled: root.has-document && !root.modal-visible; activated => { root.file-action(FileAction.close-all); } }
             MenuItem { title: Translations.menu-exit; enabled: !root.modal-visible; activated => { root.file-action(FileAction.exit); } }
         }
+        Menu { title: Translations.menu-edit;
+            MenuItem { title: Translations.undo; shortcut: @keys(Control + Z); enabled: !root.modal-visible && (root.can-undo || root.has-shape); activated => { root.action(0); } }
+            MenuItem { title: Translations.redo; shortcut: @keys(Control + Y); enabled: !root.modal-visible && root.can-redo && !root.has-shape; activated => { root.action(1); } }
+        }
+        Menu { title: Translations.menu-view;
+            MenuItem { title: Translations.menu-zoom-in; shortcut: @keys(Control + Plus); enabled: root.has-document && !root.modal-visible; activated => { root.zoom-at(root.canvas-width / 2, root.canvas-height / 2, 1); } }
+            MenuItem { title: Translations.menu-zoom-out; shortcut: @keys(Control + HyphenMinus); enabled: root.has-document && !root.modal-visible; activated => { root.zoom-at(root.canvas-width / 2, root.canvas-height / 2, -1); } }
+            MenuItem { title: Translations.menu-zoom-window; shortcut: @keys(Control + B); enabled: root.has-document && !root.modal-visible; activated => { root.fit-canvas(); } }
+            MenuItem { title: Translations.menu-actual-size; shortcut: @keys(Control + "0"); enabled: root.has-document && !root.modal-visible; activated => { root.action(4); } }
+        }
         Menu { title: Translations.menu-image;
             MenuItem { title: Translations.crop-to-selection; enabled: false; }
             MenuSeparator { }
