@@ -63,6 +63,7 @@ fn shared_canvas_input_supports_shape_modifiers_pivot_keyboard_and_secondary_dra
     )))
     .unwrap();
     let (ui, state) = create_app().unwrap();
+    ui.invoke_close_tools();
     ui.window().set_size(LogicalSize::new(1120., 850.));
     ui.show().unwrap();
     ui.window().take_snapshot().unwrap();

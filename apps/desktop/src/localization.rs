@@ -958,7 +958,7 @@ mod tests {
         for label in [
             "Restaurar el color original",
             "Importar paleta",
-            "Colores · ubicación del panel",
+            "Cerrar el panel de ajustes",
         ] {
             assert_eq!(
                 i_slint_backend_testing::ElementHandle::find_by_accessible_label(&window, label)

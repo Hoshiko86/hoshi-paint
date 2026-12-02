@@ -131,6 +131,7 @@ fn workspace_has_no_swatches_and_keeps_color_shortcuts() {
 fn tools_toggle_releases_and_restores_canvas_space() {
     let app = app();
     app.ui.invoke_set_tools_placement(PanelPlacement::Left);
+    app.ui.window().take_snapshot().unwrap();
     let label = app.ui.global::<Translations>().get_tools();
     let original = (app.ui.get_canvas_left(), app.ui.get_canvas_width());
     button(&app.ui, &label).mock_single_click(PointerEventButton::Left);

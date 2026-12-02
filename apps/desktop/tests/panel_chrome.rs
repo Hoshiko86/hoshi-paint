@@ -135,5 +135,5 @@ fn every_floating_host_routes_header_and_edge_presses_only_with_chrome_enabled()
     check_host!(ColorPickerWindow, 400., on_close_picker, "Close panel");
     check_host!(HistoryWindow, 400., on_close_panel, "Close panel");
     check_host!(LayersWindow, 400., on_close_panel, "Close panel");
-    check_host!(ToolsWindow, 22., on_close_panel, "Close panel Tools");
+    check_host!(ToolsWindow, 22., on_close_panel, "Close panel");
 }

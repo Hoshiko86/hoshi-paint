@@ -168,31 +168,26 @@ fn delete_reorder_visibility_and_inline_rename_each_undo_in_one_step() {
     undo(&app, before);
     assert!(app.controller.borrow().document().layers()[1].visible());
     let label = app.ui.global::<Translations>().get_layer_name();
-    app.ui.window().take_snapshot().unwrap();
-    let panel = ElementHandle::find_by_element_id(&app.ui, "AppWindow::docked-layers")
+    let panel = app.layers.as_ref();
+    panel.window().take_snapshot().unwrap();
+    let field = ElementHandle::find_by_accessible_label(panel, &label)
         .next()
         .unwrap();
-    let field = panel
-        .query_descendants()
-        .find_all()
-        .into_iter()
-        .find(|e| e.accessible_label().as_deref() == Some(label.as_str()))
-        .unwrap();
     field.mock_single_click(PointerEventButton::Left);
-    app.ui.window().dispatch_event(WindowEvent::KeyPressed {
+    panel.window().dispatch_event(WindowEvent::KeyPressed {
         text: Key::Control.into(),
     });
-    key(&app.ui, "a");
-    app.ui.window().dispatch_event(WindowEvent::KeyReleased {
+    key(panel, "a");
+    panel.window().dispatch_event(WindowEvent::KeyReleased {
         text: Key::Control.into(),
     });
     assert_eq!(app.controller.borrow().document().undo_len(), before);
-    key(&app.ui, "Renamed");
+    key(panel, "Renamed");
     assert_eq!(
         app.controller.borrow().document().layers()[0].name(),
         "Renamed"
     );
-    key(&app.ui, Key::Return);
+    key(panel, Key::Return);
     assert_eq!(
         app.controller.borrow().document().layers()[0].name(),
         "Renamed"

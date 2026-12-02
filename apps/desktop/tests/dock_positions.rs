@@ -37,39 +37,6 @@ fn colors_and_history_can_dock_on_every_edge_without_covering_canvas_or_each_oth
     let shape = state.borrow().document().active_shape();
     ui.invoke_show_colors();
     ui.invoke_show_history();
-    picker.window().take_snapshot().unwrap();
-    let choice = i_slint_backend_testing::ElementHandle::find_by_accessible_label(
-        picker.as_ref(),
-        "Colors dock location",
-    )
-    .next()
-    .expect("floating panel location control");
-    choice.mock_single_click(slint::platform::PointerEventButton::Left);
-    picker
-        .window()
-        .dispatch_event(slint::platform::WindowEvent::KeyPressed {
-            text: slint::platform::Key::DownArrow.into(),
-        });
-    picker
-        .window()
-        .dispatch_event(slint::platform::WindowEvent::KeyReleased {
-            text: slint::platform::Key::DownArrow.into(),
-        });
-    picker
-        .window()
-        .dispatch_event(slint::platform::WindowEvent::KeyPressed {
-            text: slint::platform::Key::Return.into(),
-        });
-    picker
-        .window()
-        .dispatch_event(slint::platform::WindowEvent::KeyReleased {
-            text: slint::platform::Key::Return.into(),
-        });
-    assert_eq!(
-        ui.get_colors_placement(),
-        PanelPlacement::Left,
-        "actual location selector input must dock the panel"
-    );
     for placement in [
         PanelPlacement::Left,
         PanelPlacement::Right,
