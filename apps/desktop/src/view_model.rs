@@ -1,42 +1,15 @@
 //! Projects workspace state into AppWindow properties without mutating documents.
 
 use crate::{AppWindow, ControlKind, ControlPoint, workspace};
-use hoshi_controller::{ColorSlot, HandleKind, ShapeMode};
+use hoshi_controller::{ColorSlot, Controller, HandleKind, ShapeMode, Tool, Viewport};
+use hoshi_core::Document;
 use std::rc::Rc;
 
 pub(crate) fn refresh(ui: &AppWindow, controller: &workspace::Workspace) {
-    ui.set_has_document(controller.has_document());
-    let document = controller.document();
-    ui.set_image_width(document.width() as i32);
-    ui.set_image_height(document.height() as i32);
-    ui.set_can_flatten(
-        document.layers().len() > 1
-            || !document.layers()[0].visible()
-            || document.layers()[0].opacity() != 255,
-    );
-    let viewport = controller.viewport();
-    ui.set_zoom(viewport.zoom as f32);
-    ui.set_offset_x(viewport.offset_x as f32);
-    ui.set_offset_y(viewport.offset_y as f32);
-    crate::render_canvas(ui, controller);
-    let points = controller
-        .handle_positions()
-        .into_iter()
-        .map(|p| ControlPoint {
-            x: p.x as f32,
-            y: p.y as f32,
-            kind: match p.kind {
-                HandleKind::Resize(_) => ControlKind::Resize,
-                HandleKind::Rotate => ControlKind::Rotate,
-                HandleKind::Pivot => ControlKind::Pivot,
-            },
-        })
-        .collect::<Vec<_>>();
-    ui.set_control_points(Rc::new(slint::VecModel::from(points)).into());
-    ui.set_has_shape(controller.has_document() && document.active_shape().is_some());
-    ui.set_can_undo(controller.has_document() && document.undo_len() > 0);
-    ui.set_can_redo(controller.has_document() && document.redo_len() > 0);
-    ui.set_selected_tool(crate::tool_key(controller.tool()).into());
+    let active = controller.active();
+    ui.set_has_document(active.is_some());
+    refresh_document(ui, active);
+    crate::render_canvas(ui, active);
     crate::history::refresh(ui, controller);
     crate::layers::refresh(ui, controller);
     ui.set_shape_mode(match controller.shape_mode() {
@@ -80,10 +53,70 @@ pub(crate) fn refresh(ui: &AppWindow, controller: &workspace::Workspace) {
         color.g.into(),
         color.b.into(),
         color.a.into(),
-        document.active_shape().is_some(),
+        active.is_some_and(|c| c.document().active_shape().is_some()),
     );
-    ui.set_layer_name(document.layers()[document.selected_layer()].name().into());
-    let text = controller.text();
+    if let Some(active) = active {
+        refresh_document_status(ui, active, controller.text());
+    }
+    crate::documents::refresh(ui, controller);
+}
+
+fn refresh_document(ui: &AppWindow, active: Option<&Controller>) {
+    // Keep the disabled layer field and the canvas geometry at their defaults with no tab.
+    let default_document;
+    let (document, viewport, tool) = if let Some(controller) = active {
+        (
+            controller.document(),
+            controller.viewport(),
+            controller.tool(),
+        )
+    } else {
+        default_document = Document::default();
+        (&default_document, Viewport::default(), Tool::Rectangle)
+    };
+    ui.set_image_width(document.width() as i32);
+    ui.set_image_height(document.height() as i32);
+    ui.set_zoom(viewport.zoom as f32);
+    ui.set_offset_x(viewport.offset_x as f32);
+    ui.set_offset_y(viewport.offset_y as f32);
+    ui.set_selected_tool(crate::tool_key(tool).into());
+    if let Some(layer) = document.layers().get(document.selected_layer()) {
+        ui.set_layer_name(layer.name().into());
+    }
+    ui.set_can_flatten(
+        active.is_some()
+            && (document.layers().len() > 1
+                || document
+                    .layers()
+                    .first()
+                    .is_some_and(|layer| !layer.visible() || layer.opacity() != 255)),
+    );
+    ui.set_has_shape(active.is_some() && document.active_shape().is_some());
+    ui.set_can_undo(active.is_some() && document.undo_len() > 0);
+    ui.set_can_redo(active.is_some() && document.redo_len() > 0);
+    let points = active
+        .map(Controller::handle_positions)
+        .unwrap_or_default()
+        .into_iter()
+        .map(|p| ControlPoint {
+            x: p.x as f32,
+            y: p.y as f32,
+            kind: match p.kind {
+                HandleKind::Resize(_) => ControlKind::Resize,
+                HandleKind::Rotate => ControlKind::Rotate,
+                HandleKind::Pivot => ControlKind::Pivot,
+            },
+        })
+        .collect::<Vec<_>>();
+    ui.set_control_points(Rc::new(slint::VecModel::from(points)).into());
+}
+
+fn refresh_document_status(
+    ui: &AppWindow,
+    controller: &Controller,
+    text: &crate::localization::Localizer,
+) {
+    let document = controller.document();
     let shape = document
         .active_shape()
         .map(|s| {
@@ -99,7 +132,7 @@ pub(crate) fn refresh(ui: &AppWindow, controller: &workspace::Workspace) {
             )
         })
         .unwrap_or_default();
-    let percent = viewport.zoom * 100.;
+    let percent = controller.viewport().zoom * 100.;
     let zoom_label = if percent < 1. {
         format!("{percent:.3}")
     } else {
@@ -118,5 +151,4 @@ pub(crate) fn refresh(ui: &AppWindow, controller: &workspace::Workspace) {
         )
         .into(),
     );
-    crate::documents::refresh(ui, controller);
 }
