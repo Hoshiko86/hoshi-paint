@@ -228,3 +228,45 @@ fn save_serializes_the_finished_pixels_without_modifying_the_document() {
     assert_eq!(doc.snapshot(), loaded.snapshot());
     assert_eq!(flattened.try_to_vec().unwrap(), composite);
 }
+
+#[test]
+fn an_interior_cut_reports_transparency_for_export_with_opaque_corners() {
+    let mut doc = Document::new_with_background(20, 16, 96., RED).unwrap();
+    doc.select(
+        SelectionArea::Rectangle {
+            x: 2.,
+            y: 3.,
+            width: 2.,
+            height: 1.,
+        },
+        SelectionMode::Replace,
+    )
+    .unwrap();
+    assert!(!doc.has_transparency());
+    doc.move_pixels(10., 5., false).unwrap();
+    assert!(doc.has_transparency());
+    assert_eq!(doc.composite_pixel(0, 0, false), RED);
+    let flattened = doc.flattened_pixels(None).unwrap();
+    assert_eq!(flattened.get(2, 3), CLEAR);
+    assert_eq!(flattened.get(12, 8), RED);
+    assert!(doc.finish_pixels().unwrap());
+    assert_eq!(doc.layers()[0].pixels(), &flattened);
+}
+
+#[test]
+fn cut_can_move_off_canvas_and_return_with_the_lifted_pixels_intact() {
+    let mut doc = fixture(false);
+    doc.move_pixels(-23., 0., false).unwrap();
+    assert_eq!(doc.floating_bounds(), Some((-23, 0, 20, 16)));
+    assert!(!doc.has_selection());
+    assert_eq!(doc.composite_pixel(2, 3, false), CLEAR);
+    doc.move_pixels(26., 1., false).unwrap();
+    assert_eq!(
+        doc.move_pixels(f64::NAN, 0., false),
+        Err(Error::InvalidShape)
+    );
+    assert_eq!(doc.composite_pixel(5, 4, false), RED);
+    assert!(doc.finish_pixels().unwrap());
+    assert_eq!(doc.layers()[0].pixels().get(5, 4), RED);
+    assert_eq!(doc.layers()[0].pixels().get(2, 3), CLEAR);
+}
