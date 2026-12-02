@@ -1,7 +1,9 @@
 """Generate the deterministic blend-mode reference inputs (ADR 0004).
 
-Writes `bottom.png` and `top.png` (512x512 straight RGBA8, no colour profile)
-into crates/hoshi-core/tests/fixtures/blend/. Standard library only, so the
+Writes `bottom.png`, `middle.png` and `top.png` (512x512 straight RGBA8, no
+colour profile) into crates/hoshi-core/tests/fixtures/blend/. `middle.png` is
+the third layer of the three-layer references; it is semi-transparent
+everywhere, so rounding between layers shows in the exports. Standard library only, so the
 output is byte-identical on every machine. See docs/BLEND_REFERENCE.md.
 """
 
@@ -33,8 +35,27 @@ def lcg(seed):
         yield seed >> 8
 
 
+def middle_pixel(x, y, noise):
+    """The middle layer: every quadrant semi-transparent, so the composite of
+    bottom + middle is fractional before the top layer blends onto it."""
+    if x < 256 and y < 256:  # Q1: diagonal gray ramp at alpha 128.
+        v = (x + y) // 2
+        return (v, v, v, 128)
+    if y < 256:  # Q2: a third colour on a diagonal alpha pattern.
+        i, j = (x - 256) // 16, y // 16
+        return (120, 200, 90, ALPHAS[(i + j) % 16])
+    if x < 256:  # Q3: hue sweep along the diagonal at alpha 192.
+        return hsv((x + y - 256) / 512, 0.7, 0.8) + (192,)
+    i, j = (x - 256) // 16, (y - 256) // 16
+    if j < 8:  # Q4 top: edge colours with mixed alphas.
+        return EDGE_COLORS[(i * 5 + j) % 16] + (ALPHAS[(i + j) % 16],)
+    return (next(noise) & 255, next(noise) & 255, next(noise) & 255, next(noise) & 255)
+
+
 def pixel(layer, x, y, noise):
-    """Return (r, g, b, a) for one layer; layer is 'bottom' or 'top'."""
+    """Return (r, g, b, a) for one layer: 'bottom', 'middle' or 'top'."""
+    if layer == "middle":
+        return middle_pixel(x, y, noise)
     bottom = layer == "bottom"
     if x < 256 and y < 256:  # Q1: separable channel table, opaque gray ramps.
         v = x if bottom else y
@@ -71,7 +92,7 @@ def png(width, height, rows):
 
 
 def render(layer):
-    noise = lcg(1 if layer == "bottom" else 2)
+    noise = lcg({"bottom": 1, "top": 2, "middle": 3}[layer])
     rows = []
     for y in range(SIZE):
         row = []
@@ -83,9 +104,9 @@ def render(layer):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for layer in ("bottom", "top"):
+    for layer in ("bottom", "middle", "top"):
         (OUT / f"{layer}.png").write_bytes(render(layer))
-    print(f"wrote {OUT}/bottom.png and top.png")
+    print(f"wrote {OUT}/bottom.png, middle.png and top.png")
     return 0
 
 
