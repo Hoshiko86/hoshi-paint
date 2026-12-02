@@ -1,7 +1,7 @@
 //! Sparse copy-on-write tiles. Uniform canvas regions allocate no pixel buffers.
 use crate::{Color, Error, MemoryReservation};
 use std::{
-    collections::HashMap,
+    collections::{HashMap, hash_map::Entry},
     ops::Index,
     sync::{
         Arc,
@@ -170,29 +170,51 @@ impl PixelStore {
         if x >= self.width || y >= self.height {
             return Err(Error::InvalidDimensions);
         }
-        if self.get(x, y) == color {
-            return Ok(());
-        }
         let key = (x / TILE_SIZE, y / TILE_SIZE);
-        if !self.tiles.contains_key(&key) {
+        let local = (x % TILE_SIZE, y % TILE_SIZE);
+        // Entry insertion can grow the map. Keep that allocation fallible
+        // without reserving space for writes to an existing tile.
+        if self.tiles.len() == self.tiles.capacity() {
+            if let Some(tile) = self.tiles.get_mut(&key) {
+                return Self::set_in_tile(tile, local, color);
+            }
+            if color == self.background {
+                return Ok(());
+            }
             self.tiles.try_reserve(1).map_err(|_| Error::MemoryLimit)?;
-            self.tiles.insert(
-                key,
-                Arc::new(Tile::filled(
+        }
+        match self.tiles.entry(key) {
+            Entry::Occupied(mut entry) => Self::set_in_tile(entry.get_mut(), local, color),
+            Entry::Vacant(entry) => {
+                if color == self.background {
+                    return Ok(());
+                }
+                let mut tile = Tile::filled(
                     self.background,
                     (self.width - key.0 * TILE_SIZE).min(TILE_SIZE),
                     (self.height - key.1 * TILE_SIZE).min(TILE_SIZE),
-                )?),
-            );
+                )?;
+                tile.pixels[(local.1 * tile.width + local.0) as usize] = color;
+                entry.insert(Arc::new(tile));
+                Ok(())
+            }
         }
-        let tile = self.tiles.get_mut(&key).expect("inserted tile");
-        if Arc::get_mut(tile).is_none() {
-            *tile = Arc::new(tile.copied()?);
+    }
+
+    fn set_in_tile(tile: &mut Arc<Tile>, (x, y): (u32, u32), color: Color) -> Result<(), Error> {
+        let index = (y * tile.width + x) as usize;
+        if tile.pixels[index] != color {
+            if let Some(unique) = Arc::get_mut(tile) {
+                unique.pixels[index] = color;
+            } else {
+                let mut copy = tile.copied()?;
+                copy.pixels[index] = color;
+                *tile = Arc::new(copy);
+            }
         }
-        let tile = Arc::get_mut(tile).expect("unique tile");
-        tile.pixels[((y % TILE_SIZE) * tile.width + x % TILE_SIZE) as usize] = color;
         Ok(())
     }
+
     pub fn from_vec(width: u32, height: u32, pixels: Vec<Color>) -> Result<Self, Error> {
         if pixels.len() != width as usize * height as usize || pixels.is_empty() {
             return Err(Error::InvalidDimensions);
@@ -237,6 +259,8 @@ impl PixelStore {
         output.extend(self.iter().copied());
         Ok(output)
     }
+    #[cfg(any(test, feature = "test-support"))]
+    #[cfg_attr(not(test), expect(clippy::expect_used, reason = "test helper"))]
     pub fn to_vec(&self) -> Vec<Color> {
         self.try_to_vec()
             .expect("dense pixels exceed memory budget; stream rows instead")
@@ -312,6 +336,18 @@ impl<'a> IntoIterator for &'a PixelStore {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn writing_a_shared_tile_keeps_the_other_owner_unchanged() {
+        let red = Color::rgba(255, 0, 0, 255);
+        let mut original = PixelStore::new(2, 2, Color::TRANSPARENT);
+        original.set(1, 1, red).unwrap();
+        let mut edited = original.clone();
+        edited.set(0, 1, red).unwrap();
+        assert_eq!(original.get(0, 1), Color::TRANSPARENT);
+        assert_eq!(edited.get(0, 1), red);
+        assert_eq!(edited.get(1, 1), red);
+    }
+
     #[test]
     fn edge_tiles_copy_on_write_and_background_equality_preserve_pixels() {
         let black = Color::rgba(0, 0, 0, 255);

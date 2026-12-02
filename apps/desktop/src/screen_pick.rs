@@ -337,6 +337,18 @@ mod windows {
         },
     };
 
+    // Win32 wants the hotspot followed by the image payload from the CUR directory.
+    fn cursor_resource(cur: &[u8]) -> Option<Vec<u8>> {
+        let hotspot = cur.get(10..14)?;
+        let size = u32::from_le_bytes(cur.get(14..18)?.try_into().ok()?) as usize;
+        let offset = u32::from_le_bytes(cur.get(18..22)?.try_into().ok()?) as usize;
+        let payload = cur.get(offset..offset.checked_add(size)?)?;
+        let mut resource = Vec::with_capacity(hotspot.len() + payload.len());
+        resource.extend_from_slice(hotspot);
+        resource.extend_from_slice(payload);
+        Some(resource)
+    }
+
     unsafe extern "system" fn window_proc(
         hwnd: HWND,
         message: u32,
@@ -384,15 +396,11 @@ mod windows {
             }
             let name: Vec<u16> = "HoshiScreenPicker\0".encode_utf16().collect();
             let instance = GetModuleHandleW(null());
-            // CUR directory stores hotspot separately. A Win32 cursor resource
-            // contains that hotspot followed by the image payload.
-            let cur = include_bytes!("../icons/eye-dropper.cur");
-            let size = u32::from_le_bytes(cur[14..18].try_into().expect("cursor length")) as usize;
-            let offset =
-                u32::from_le_bytes(cur[18..22].try_into().expect("cursor offset")) as usize;
-            let mut resource = Vec::with_capacity(size + 4);
-            resource.extend_from_slice(&cur[10..14]);
-            resource.extend_from_slice(&cur[offset..offset + size]);
+            let resource = cursor_resource(include_bytes!("../icons/eye-dropper.cur")).ok_or(
+                ScreenPickError::Native {
+                    step: "create cursor",
+                },
+            )?;
             let cursor = CreateIconFromResourceEx(
                 resource.as_ptr(),
                 resource.len() as u32,

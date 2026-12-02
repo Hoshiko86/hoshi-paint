@@ -1,5 +1,15 @@
 //! Slint desktop adapter around the UI-independent controller (ADR 0006).
 
+#![cfg_attr(
+    not(test),
+    deny(
+        clippy::unwrap_used,
+        clippy::expect_used,
+        clippy::panic,
+        clippy::unreachable
+    )
+)]
+
 use hoshi_controller::{Controller, ControllerError, ShapeMode, ToolId};
 use slint::ComponentHandle;
 use std::{cell::RefCell, rc::Rc};
@@ -37,7 +47,20 @@ mod view_model;
 pub(crate) use view_model::refresh;
 pub mod workspace;
 
-slint::include_modules!();
+// Slint emits its own assertions and invariant checks into OUT_DIR.
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::unwrap_used,
+        clippy::expect_used,
+        clippy::panic,
+        reason = "generated Slint code"
+    )
+)]
+mod generated_ui {
+    slint::include_modules!();
+}
+pub use generated_ui::*;
 
 pub type SharedController = Rc<RefCell<workspace::Workspace>>;
 
