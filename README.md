@@ -66,3 +66,9 @@ distributions retain their existing grants.
 
 Development binary artifacts include the license and a corresponding source
 archive with the locked Rust dependencies and build instructions.
+
+Hoshi Paint is free and open source. Nightly builds are free; official signed
+builds will support development ([release plan](docs/adr/0014-release-distribution.md)).
+The name and logo identify official builds: see [TRADEMARKS.md](TRADEMARKS.md).
+Contributions are welcome under the same license with a DCO sign-off: see
+[CONTRIBUTING.md](CONTRIBUTING.md).
