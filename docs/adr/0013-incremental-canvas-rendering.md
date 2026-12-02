@@ -1,6 +1,6 @@
 # 0013. Incremental canvas rendering: a composite tile cache keyed by tile identity
 
-- Status: Proposed
+- Status: Accepted (owner, 2026-12-02)
 - Date: 2026-12-02
 - Deciders: owner (approve), Claude (architect)
 - Related: ADR 0004 (FP32 compositing, its §4 tile cache and slices 3–4),
