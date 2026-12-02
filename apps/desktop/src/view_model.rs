@@ -47,13 +47,14 @@ pub(crate) fn refresh(ui: &AppWindow, controller: &workspace::Workspace) {
     crate::shape_rendering::refresh(ui, controller);
     crate::tool_options::refresh(ui, controller);
     crate::shape_bounds::refresh(ui, controller);
-    ui.set_color_slot(if controller.color_slot() == ColorSlot::Primary {
+    let colors = controller.colors();
+    ui.set_color_slot(if colors.slot == ColorSlot::Primary {
         0
     } else {
         1
     });
-    let primary = controller.primary_color();
-    let secondary = controller.secondary_color();
+    let primary = colors.primary;
+    let secondary = colors.secondary;
     let primary_ui = slint::Color::from_argb_u8(primary.a, primary.r, primary.g, primary.b);
     let secondary_ui =
         slint::Color::from_argb_u8(secondary.a, secondary.r, secondary.g, secondary.b);
@@ -69,7 +70,7 @@ pub(crate) fn refresh(ui: &AppWindow, controller: &workspace::Workspace) {
             crate::colors::describe_workspace_color(secondary).into(),
         );
     }
-    let color = controller.selected_color();
+    let color = colors.selected();
     ui.set_selected_color(slint::Color::from_argb_u8(
         color.a, color.r, color.g, color.b,
     ));

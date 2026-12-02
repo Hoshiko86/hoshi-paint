@@ -46,12 +46,21 @@ pub enum WorkspaceError {
     #[error("jpeg dimensions too large")]
     JpegDimensionsTooLarge,
 }
+#[derive(Clone, Copy)]
 struct Shared {
     settings: ToolSettings,
     colors: ColorState,
     shape_kind: ShapeKind,
 }
 impl Shared {
+    fn from_controller(controller: &Controller) -> Self {
+        Self {
+            settings: controller.settings(),
+            colors: controller.colors(),
+            shape_kind: controller.shape_kind(),
+        }
+    }
+
     fn apply(&self, target: &mut Controller) -> Result<(), ControllerError> {
         target.set_settings(self.settings)?;
         target.set_colors(self.colors)?;
@@ -117,6 +126,7 @@ pub struct Workspace {
     active: usize,
     next_id: u32,
     untitled: u32,
+    shared: Shared,
     empty: Controller,
     recent: VecDeque<PathBuf>,
     recent_store: Option<PathBuf>,
@@ -132,6 +142,7 @@ impl Default for Workspace {
             c.replace_document(document.with_layer_name(text.text(BACKGROUND_LAYER)));
         }
         Self {
+            shared: Shared::from_controller(&c),
             tabs: vec![DocumentTab::new(1, c, None, TabName::Untitled(1))],
             active: 0,
             next_id: 2,
@@ -249,16 +260,66 @@ impl Workspace {
     pub fn any_dirty(&self) -> bool {
         self.tabs.iter().any(DocumentTab::dirty)
     }
-    fn shared_settings(&self) -> Shared {
-        Shared {
-            settings: self.settings(),
-            colors: self.colors(),
-            shape_kind: self.shape_kind(),
+    /// Returns live tool settings when a tab is open, or the stored workspace settings.
+    pub fn settings(&self) -> ToolSettings {
+        self.active_tab()
+            .map_or(self.shared.settings, |tab| tab.controller.settings())
+    }
+
+    /// Returns live colors when a tab is open, or the stored workspace colors.
+    pub fn colors(&self) -> ColorState {
+        self.active_tab()
+            .map_or(self.shared.colors, |tab| tab.controller.colors())
+    }
+
+    /// Returns Secondary for the New dialog, including when all tabs are closed.
+    pub fn secondary_color(&self) -> Color {
+        self.colors().secondary
+    }
+
+    /// Returns the active tab's shape kind or the stored workspace choice.
+    pub fn shape_kind(&self) -> ShapeKind {
+        self.active_tab()
+            .map_or(self.shared.shape_kind, |tab| tab.controller.shape_kind())
+    }
+
+    /// Stores validated tool settings after the active tab accepts them.
+    pub fn set_settings(&mut self, settings: ToolSettings) -> Result<(), WorkspaceError> {
+        if let Some(tab) = self.tabs.get_mut(self.active) {
+            tab.controller.set_settings(settings)?;
         }
+        self.shared.settings = settings;
+        Ok(())
     }
-    fn settings_to(&self, target: &mut Controller) -> Result<(), ControllerError> {
-        self.shared_settings().apply(target)
+
+    /// Stores colors and selection after the active tab accepts them.
+    pub fn set_colors(&mut self, colors: ColorState) -> Result<(), WorkspaceError> {
+        if let Some(tab) = self.tabs.get_mut(self.active) {
+            tab.controller.set_colors(colors)?;
+        }
+        self.shared.colors = colors;
+        Ok(())
     }
+
+    /// Stores the shape kind after the active tab accepts it.
+    pub fn set_shape_kind(&mut self, kind: ShapeKind) -> Result<(), WorkspaceError> {
+        if let Some(tab) = self.tabs.get_mut(self.active) {
+            tab.controller.set_shape_kind(kind)?;
+        }
+        self.shared.shape_kind = kind;
+        Ok(())
+    }
+
+    fn shared_settings(&self) -> Shared {
+        self.active_tab()
+            .map_or(self.shared, |tab| Shared::from_controller(&tab.controller))
+    }
+
+    #[cfg(test)]
+    fn empty_settings(&self) -> Shared {
+        Shared::from_controller(&self.empty)
+    }
+
     fn finish(&mut self) -> Result<(), ControllerError> {
         if self.has_document() {
             self.pointer_up()?;
@@ -276,8 +337,8 @@ impl Workspace {
             return Ok(());
         }
         self.finish()?;
-        let settings = self.shared_settings();
-        settings.apply(&mut self.tabs[index].controller)?;
+        self.shared = self.shared_settings();
+        self.shared.apply(&mut self.tabs[index].controller)?;
         self.active = index;
         Ok(())
     }
@@ -314,8 +375,9 @@ impl Workspace {
             return Err(WorkspaceError::DocumentLimit);
         }
         self.finish()?;
+        self.shared = self.shared_settings();
         let mut c = Controller::default();
-        self.settings_to(&mut c)?;
+        self.shared.apply(&mut c)?;
         c.replace_document(document);
         let name = if let Some(path) = &path {
             TabName::File(
@@ -431,13 +493,19 @@ impl Workspace {
             .position(|t| t.id == id)
             .ok_or(WorkspaceError::MissingDocument)?;
         if index == self.active {
-            let settings = self.shared_settings();
-            settings.apply(&mut self.empty)?;
+            self.shared = self.shared_settings();
+            let next = if index + 1 < self.tabs.len() {
+                self.tabs.get_mut(index + 1)
+            } else {
+                index
+                    .checked_sub(1)
+                    .and_then(|previous| self.tabs.get_mut(previous))
+            };
+            if let Some(tab) = next {
+                self.shared.apply(&mut tab.controller)?;
+            }
             self.tabs.remove(index);
             self.active = index.min(self.tabs.len().saturating_sub(1));
-            if let Some(tab) = self.tabs.get_mut(self.active) {
-                settings.apply(&mut tab.controller)?;
-            }
         } else {
             self.tabs.remove(index);
             if index < self.active {
@@ -492,6 +560,59 @@ mod tests {
     use super::Workspace;
     use hoshi_controller::{ColorSlot, ColorState, SampleSize};
     use hoshi_core::{Color, FillPattern, Hardness, ShapeKind, Spacing};
+
+    #[test]
+    fn active_controller_writes_are_visible_and_pass_to_new_tabs() {
+        let mut workspace = Workspace::default();
+        let mut settings = workspace.settings();
+        settings.brush.hardness = Hardness::new(40).unwrap();
+        workspace.set_settings(settings).unwrap();
+        assert_eq!(
+            workspace.active_tab().unwrap().controller.settings(),
+            settings
+        );
+        assert_eq!(workspace.settings(), settings);
+
+        workspace.set_brush_hardness(55).unwrap();
+        assert_eq!(workspace.settings().brush.hardness.get(), 55);
+        assert!(workspace.set_brush_hardness(101).is_err());
+        assert_eq!(workspace.settings().brush.hardness.get(), 55);
+        assert_eq!(workspace.shared.settings, settings);
+        workspace.new_image(4, 4, 96., Color::TRANSPARENT).unwrap();
+        assert_eq!(workspace.settings().brush.hardness.get(), 55);
+    }
+
+    #[test]
+    fn no_tab_settings_are_stored_without_changing_the_empty_controller() {
+        let mut workspace = Workspace::default();
+        let id = workspace.active_id().unwrap();
+        let defaults = workspace.empty_settings();
+        let mut settings = defaults.settings;
+        settings.brush.hardness = Hardness::new(40).unwrap();
+        let colors = ColorState {
+            primary: Color::rgba(12, 34, 56, 255),
+            ..defaults.colors
+        };
+        workspace.set_colors(colors).unwrap();
+        workspace.set_shape_kind(ShapeKind::Ellipse).unwrap();
+        workspace.close_discard(id).unwrap();
+        workspace.set_settings(settings).unwrap();
+        assert_eq!(workspace.settings(), settings);
+        assert_eq!(workspace.colors(), colors);
+        assert_eq!(workspace.shape_kind(), ShapeKind::Ellipse);
+
+        let empty = workspace.empty_settings();
+        assert_eq!(empty.settings, defaults.settings);
+        assert_eq!(empty.colors, defaults.colors);
+        assert_eq!(empty.shape_kind, defaults.shape_kind);
+        workspace.new_image(4, 4, 96., Color::TRANSPARENT).unwrap();
+        assert_eq!(
+            workspace.active_tab().unwrap().controller.settings(),
+            settings
+        );
+        assert_eq!(workspace.active_tab().unwrap().controller.colors(), colors);
+        assert_eq!(workspace.shape_kind(), ShapeKind::Ellipse);
+    }
 
     #[test]
     fn complete_drawing_settings_follow_the_active_tab_and_survive_no_tabs() {
