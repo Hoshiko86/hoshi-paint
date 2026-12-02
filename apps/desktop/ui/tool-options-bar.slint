@@ -129,7 +129,7 @@ export component ToolOptionsBar inherits Rectangle {
         width: DesktopTheme.compact-button-size; height: 32px;
         icon: @image-url("../icons/check.svg"); accessible-label: Translations.finish-shape;
         enabled: root.has-shape;
-        Tooltip { Text { text: Translations.finish-shape + " · " + Translations.key-commit; color: Palette.foreground; } }
+        Tooltip { Text { text: Translations.hinted(Translations.finish-shape, Translations.hint-commit); color: Palette.foreground; } }
         clicked => { root.action(2); }
     }
     if root.selected-tool == "shapes": IconButton {

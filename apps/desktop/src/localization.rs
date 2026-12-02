@@ -1,5 +1,6 @@
 //! Locale selection and catalog fallback for the desktop adapter.
 
+use crate::shortcuts::{self, Command, KeyNames};
 use crate::{AppWindow, ColorPickerWindow, HistoryWindow, LayersWindow, Translations};
 use slint::ComponentHandle;
 use std::collections::{BTreeMap, BTreeSet};
@@ -195,8 +196,12 @@ pub(crate) const REQUIRED_KEYS: &[&str] = &[
     "jpeg_image",
     "jpeg_lossy_warning",
     "jpeg_quality",
-    "key_cancel",
-    "key_commit",
+    "key_alt",
+    "key_ctrl",
+    "key_enter",
+    "key_escape",
+    "key_shift",
+    "key_tab",
     "layer",
     "layer_add",
     "layer_background",
@@ -366,8 +371,6 @@ pub(crate) const REQUIRED_KEYS: &[&str] = &[
     "shape_kind",
     "shape_kind_tooltip",
     "shapes",
-    "shortcut_redo",
-    "shortcut_undo",
     "show_all_96",
     "show_first_32",
     "size_absolute",
@@ -817,10 +820,20 @@ fn apply_translations(translations: Translations<'_>, localizer: &Localizer) {
     translations.set_layer(text("layer"));
     translations.set_layer_name(text("layer_name"));
     translations.set_unit_pixels(text("unit_pixels"));
-    translations.set_key_commit(text("key_commit"));
-    translations.set_key_cancel(text("key_cancel"));
-    translations.set_shortcut_undo(text("shortcut_undo"));
-    translations.set_shortcut_redo(text("shortcut_redo"));
+    let names = KeyNames {
+        ctrl: localizer.text("key_ctrl"),
+        shift: localizer.text("key_shift"),
+        alt: localizer.text("key_alt"),
+        enter: localizer.text("key_enter"),
+        escape: localizer.text("key_escape"),
+        tab: localizer.text("key_tab"),
+    };
+    let hint = |command| shortcuts::label(command, &names).unwrap_or_default().into();
+    translations.set_hint_undo(hint(Command::Undo));
+    translations.set_hint_redo(hint(Command::Redo));
+    translations.set_hint_commit(hint(Command::Commit));
+    translations.set_hint_swap_colors(hint(Command::SwapColors));
+    translations.set_hint_reset_colors(hint(Command::ResetColors));
     translations.set_save_changes_title(text("save_changes_title"));
     translations.set_save_changes_prefix(text("save_changes_prefix"));
     translations.set_save_changes_suffix(text("save_changes_suffix"));
@@ -968,6 +981,57 @@ mod tests {
             "es-ES"
         );
         assert_eq!(select_preferred(["invalid"]).resolved.tag(), "en-US");
+    }
+
+    #[test]
+    fn undo_tooltip_shows_the_shortcut_in_both_catalogs() {
+        use i_slint_backend_testing::{AccessibleRole, ElementHandle, mock_elapsed_time};
+        use slint::{ComponentHandle, LogicalPosition, LogicalSize, platform::WindowEvent};
+        use std::time::Duration;
+
+        slint::platform::set_platform(Box::new(i_slint_backend_testing::TestingBackend::new(
+            i_slint_backend_testing::TestingBackendOptions {
+                mock_time: true,
+                threading: false,
+                renderer_name: Some("software".into()),
+            },
+        )))
+        .unwrap();
+        for locale in ["en-US", "es-ES"] {
+            let window = AppWindow::new().unwrap();
+            apply(&window, &Localizer::new(&select_preferred([locale])));
+            window.set_can_undo(true);
+            window.window().set_size(LogicalSize::new(1120., 850.));
+            window.show().unwrap();
+            window.window().take_snapshot().unwrap();
+            let translations = window.global::<Translations>();
+            let undo = translations.get_undo();
+            let button = ElementHandle::find_by_accessible_label(&window, &undo)
+                .find(|element| element.accessible_role() == Some(AccessibleRole::Button))
+                .unwrap();
+            let origin = button.absolute_position();
+            let size = button.size();
+            window.window().dispatch_event(WindowEvent::PointerMoved {
+                position: LogicalPosition::new(
+                    origin.x + size.width / 2.,
+                    origin.y + size.height / 2.,
+                ),
+            });
+            mock_elapsed_time(Duration::ZERO);
+            mock_elapsed_time(Duration::from_millis(1000));
+            window.window().take_snapshot().unwrap();
+            let label = if cfg!(target_os = "macos") {
+                "⌘Z"
+            } else {
+                "Ctrl+Z"
+            };
+            assert!(
+                ElementHandle::find_by_accessible_label(&window, &format!("{undo} · {label}"))
+                    .next()
+                    .is_some()
+            );
+            window.hide().unwrap();
+        }
     }
 
     #[test]
