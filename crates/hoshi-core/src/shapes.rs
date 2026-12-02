@@ -1,10 +1,11 @@
 use std::sync::Arc;
 
+use crate::active_edit::{ActiveEdit, ActiveShape};
 use crate::mask::MaskStore;
 use crate::rendering::RasterShape;
 use crate::{
-    ActiveShape, Document, Error, FillPattern, HistoryLabel, LineStyle, MemoryReservation,
-    PixelStore, Shape, ShapeKind, ShapeStyle, TILE_SIZE,
+    Document, Error, FillPattern, HistoryLabel, LineStyle, MemoryReservation, PixelStore, Shape,
+    ShapeKind, ShapeStyle, TILE_SIZE,
 };
 
 impl Document {
@@ -12,32 +13,38 @@ impl Document {
         shape.validate()?;
         self.reject_active_stroke()?;
         let preview_clip = self.prepare_preview()?;
-        self.active = Some(ActiveShape {
+        self.active = Some(ActiveEdit::Shape(ActiveShape {
             shape,
             preview_clip,
-        });
+        }));
         Ok(())
     }
 
     pub fn adjust_shape(&mut self, shape: Shape) -> Result<(), Error> {
         shape.validate()?;
-        let active = self.active.as_mut().ok_or(Error::NoActiveShape)?;
+        let active = self.active_shape_mut().ok_or(Error::NoActiveShape)?;
         active.shape = shape;
         Ok(())
     }
 
     pub fn cancel_shape(&mut self) {
-        self.active = None;
+        if self.active_shape_preview().is_some() {
+            self.active = None;
+        }
     }
 
     // Replacing an active shape can reuse its mask because the selection
     // stays fixed throughout a live edit.
     pub(crate) fn prepare_preview(&mut self) -> Result<Option<MaskStore>, Error> {
-        if self.active.is_none() {
+        if self.active_shape_preview().is_none() {
             return self.build_preview_clip();
         }
         self.commit_shape_pixels()?;
-        Ok(self.active.take().and_then(|active| active.preview_clip))
+        let preview_clip = self
+            .active_shape_mut()
+            .and_then(|active| active.preview_clip.take());
+        self.cancel_shape();
+        Ok(preview_clip)
     }
 
     /// Returns whether layer pixels changed. A no-op never adds history.
@@ -48,7 +55,7 @@ impl Document {
     }
 
     fn commit_shape_pixels(&mut self) -> Result<bool, Error> {
-        let Some(active) = &self.active else {
+        let Some(active) = self.active_shape_preview() else {
             return Ok(false);
         };
         let mut shape = active.shape;

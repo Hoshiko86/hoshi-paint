@@ -51,10 +51,7 @@ impl Document {
         if index >= self.history_len() {
             return Err(Error::InvalidHistoryStep);
         }
-        self.reject_active_stroke()?;
-        if self.active.is_some() {
-            return Err(Error::ActiveShape);
-        }
+        self.reject_live_edit()?;
         if let Some(state) = self.history.navigate(&self.state, index)? {
             self.state = state;
             Ok(true)
@@ -82,10 +79,7 @@ impl Document {
         self.go_to_history_step(target)
     }
     pub fn redo(&mut self) -> Result<bool, Error> {
-        self.reject_active_stroke()?;
-        if self.active.is_some() {
-            return Err(Error::ActiveShape);
-        }
+        self.reject_live_edit()?;
         if self.redo_len() == 0 {
             return Ok(false);
         }
