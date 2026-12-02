@@ -43,11 +43,13 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
             assert!(panel.is_visible());
             #[cfg(any(target_os = "windows", target_os = "macos"))]
             {
-                // Fit the panel inside the canvas even on a short runner display,
-                // so the owner-move check measures translation without clamping.
-                panel.set_size(LogicalSize::new(340., 350.));
-                slint::Timer::single_shot(Duration::from_millis(100), move || {
-                    check_owned_snap(ui, history);
+                // Let the owned window and workspace settle before requesting
+                // a size that fits the canvas on a short runner display.
+                slint::Timer::single_shot(Duration::from_millis(150), move || {
+                    history.window().set_size(LogicalSize::new(340., 350.));
+                    slint::Timer::single_shot(Duration::from_millis(150), move || {
+                        check_owned_snap(ui, history);
+                    });
                 });
                 return;
             }
@@ -93,7 +95,7 @@ fn outer_rect(window: &slint::Window) -> (FloatRect, f32) {
 #[cfg(any(target_os = "windows", target_os = "macos"))]
 fn check_owned_snap(ui: AppWindow, history: Rc<HistoryWindow>) {
     ui.window().take_snapshot().unwrap();
-    let (main_right, main_top) = ui
+    let (main_right, main_top, workspace_height) = ui
         .window()
         .with_winit_window(|main| {
             let scale = main.scale_factor() as f32;
@@ -106,6 +108,7 @@ fn check_owned_snap(ui: AppWindow, history: Rc<HistoryWindow>) {
             (
                 (origin.x as f32 + (ui.get_canvas_left() + ui.get_canvas_width()) * scale) * units,
                 (origin.y as f32 + ui.get_canvas_top() * scale) * units,
+                ui.get_canvas_height() * scale * units,
             )
         })
         .unwrap();
@@ -113,7 +116,8 @@ fn check_owned_snap(ui: AppWindow, history: Rc<HistoryWindow>) {
     let dx = main_right - start.x - start.width - 5.;
     history.invoke_begin_move();
     history.invoke_move_moved(30., 12.);
-    let dy = main_top + 25. - start.y;
+    let available_y = (workspace_height - start.height).max(0.);
+    let dy = main_top + 25_f32.min(available_y) - start.y;
     history.invoke_move_moved(30. + dx / panel_scale, 12. + dy / panel_scale);
     history.invoke_drag_ended();
     let (snapped, _) = outer_rect(history.window());
