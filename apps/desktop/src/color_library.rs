@@ -2,9 +2,9 @@
 //! independent of document history; choosing a color uses the existing editor commands.
 use crate::{
     AppWindow, ColorPickerWindow, NamedColorSuggestion, PaletteSwatch, SharedController,
+    colors::update_colors,
     localization::Localizer,
     palette_store::{PaletteLibrary, PaletteStoreError},
-    update,
 };
 use hoshi_controller::{ColorSlot, named_colors};
 use slint::{ComponentHandle, ModelRc, VecModel};
@@ -238,7 +238,7 @@ pub(super) fn bind(
             return;
         };
         if l.inserting.get() {
-            let color = l.controller.borrow().selected_color();
+            let color = l.controller.borrow().colors().selected();
             let result = l.palettes.borrow_mut().replace(index, color);
             if result.is_ok() {
                 l.inserting.set(false);
@@ -248,9 +248,9 @@ pub(super) fn bind(
             let color = l.palettes.borrow().current().colors().get(index).copied();
             if let Some(color) = color {
                 if inactive {
-                    update(&l.main, &l.controller, |c| match c.color_slot() {
-                        ColorSlot::Primary => c.set_secondary_color(color),
-                        ColorSlot::Secondary => c.set_primary_color(color),
+                    update_colors(&l.main, &l.controller, false, |colors| match colors.slot {
+                        ColorSlot::Primary => colors.secondary = color,
+                        ColorSlot::Secondary => colors.primary = color,
                     });
                 } else if let Some(p) = l.picker.upgrade() {
                     p.invoke_set_rgba(

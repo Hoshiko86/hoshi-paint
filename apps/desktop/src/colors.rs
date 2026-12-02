@@ -1,9 +1,9 @@
 use crate::{
     AppWindow, ColorPickerWindow, PanelPlacement, SharedController, localization::Localizer,
-    refresh, screen_pick::PickResult, update,
+    refresh, screen_pick::PickResult, update, workspace::WorkspaceError,
 };
 use hoshi_controller::{
-    Color,
+    Color, ColorState,
     color::{self, Hsv},
 };
 use slint::ComponentHandle;
@@ -13,6 +13,37 @@ use std::{
     sync::mpsc::TryRecvError,
     time::Duration,
 };
+
+/// Applies a color edit using the same refresh and error handling as controller edits.
+pub(super) fn update_colors(
+    main: &slint::Weak<AppWindow>,
+    state: &SharedController,
+    finish_gesture: bool,
+    edit: impl FnOnce(&mut ColorState),
+) {
+    let Some(ui) = main.upgrade() else { return };
+    if ui.get_modal_visible() {
+        return;
+    }
+    let result = (|| {
+        let mut workspace = state.borrow_mut();
+        if finish_gesture && workspace.has_document() {
+            workspace.pointer_up()?;
+        }
+        let mut colors = workspace.colors();
+        edit(&mut colors);
+        workspace.set_colors(colors)
+    })();
+    // Release the mutable borrow before refresh synchronizes the color controls.
+    match result {
+        Ok(()) => update(main, state, |_| Ok(())),
+        Err(WorkspaceError::Controller(error)) => update(main, state, |_| Err(error)),
+        Err(error) => {
+            let message = crate::error_text::workspace(state.borrow().text(), &error);
+            ui.set_status(message.into());
+        }
+    }
+}
 
 fn synchronize(picker: &ColorPickerWindow, value: Color, override_hsv: Option<Hsv>) {
     let mut hsv = override_hsv.unwrap_or_else(|| color::color_to_hsv(value));
@@ -164,11 +195,9 @@ pub(super) fn bind_picker(
     crate::panel_windows::bind_chrome!(picker);
     bind_wheel(ui, &picker);
     bind_expansion(ui, &picker);
-    let original = Rc::new(Cell::new(controller.borrow().selected_color()));
-    let originals = Rc::new(Cell::new([
-        controller.borrow().primary_color(),
-        controller.borrow().secondary_color(),
-    ]));
+    let initial = controller.borrow().colors();
+    let original = Rc::new(Cell::new(initial.selected()));
+    let originals = Rc::new(Cell::new([initial.primary, initial.secondary]));
     let (weak, reference) = (picker.as_weak(), original.clone());
     picker.on_restore_original(move || {
         if let Some(picker) = weak.upgrade() {
@@ -201,16 +230,20 @@ pub(super) fn bind_picker(
             } else {
                 hoshi_controller::ColorSlot::Primary
             };
-            if state.borrow().color_slot() == target || ui.get_screen_picking() {
+            let mut workspace_colors = state.borrow().colors();
+            if workspace_colors.slot == target || ui.get_screen_picking() {
                 return;
             }
-            state.borrow_mut().set_color_slot(target);
+            workspace_colors.slot = target;
+            if state.borrow_mut().set_colors(workspace_colors).is_err() {
+                return;
+            }
             picker.set_color_slot(if target == hoshi_controller::ColorSlot::Primary {
                 0
             } else {
                 1
             });
-            let current = state.borrow().selected_color();
+            let current = workspace_colors.selected();
             let baseline = baselines.get()[if target == hoshi_controller::ColorSlot::Primary {
                 0
             } else {
@@ -235,13 +268,15 @@ pub(super) fn bind_picker(
                 if ui.get_screen_picking() {
                     return;
                 }
-                update(&ui.as_weak(), &state, |c| {
-                    c.pointer_up()?;
-                    if swap {
-                        c.swap_colors()
+                update_colors(&ui.as_weak(), &state, true, |colors| {
+                    *colors = if swap {
+                        colors.swapped()
                     } else {
-                        c.reset_colors()
-                    }
+                        ColorState {
+                            slot: colors.slot,
+                            ..ColorState::default()
+                        }
+                    };
                 });
             }
         };
@@ -323,11 +358,9 @@ pub(super) fn bind_picker(
             }
             ui.invoke_refresh_palette_library();
             if !ui.get_colors_visible() {
-                baselines.set([
-                    state.borrow().primary_color(),
-                    state.borrow().secondary_color(),
-                ]);
-                begin_comparison(&ui, &p, &reference, state.borrow().selected_color());
+                let workspace_colors = state.borrow().colors();
+                baselines.set([workspace_colors.primary, workspace_colors.secondary]);
+                begin_comparison(&ui, &p, &reference, workspace_colors.selected());
             }
             ui.set_colors_placement(placement);
             ui.set_colors_docked(placement != PanelPlacement::Floating);
@@ -363,7 +396,7 @@ pub(super) fn bind_picker(
         }
         slint::CloseRequestResponse::HideWindow
     });
-    synchronize(&picker, controller.borrow().selected_color(), None);
+    synchronize(&picker, controller.borrow().colors().selected(), None);
     picker.set_has_active_shape(controller.borrow().document().active_shape().is_some());
     begin_comparison(ui, &picker, &original, original.get());
     let weak = picker.as_weak();
@@ -424,11 +457,9 @@ pub(super) fn bind_picker(
             }
             ui.invoke_refresh_palette_library();
             if !ui.get_colors_visible() {
-                baselines.set([
-                    state.borrow().primary_color(),
-                    state.borrow().secondary_color(),
-                ]);
-                begin_comparison(&ui, &colors, &reference, state.borrow().selected_color());
+                let workspace_colors = state.borrow().colors();
+                baselines.set([workspace_colors.primary, workspace_colors.secondary]);
+                begin_comparison(&ui, &colors, &reference, workspace_colors.selected());
             }
             // Switching to our color window must preserve the editable preview,
             // even if native pointer release/capture has not settled yet.
@@ -466,10 +497,7 @@ pub(super) fn bind_picker(
             b.clamp(0, 255) as u8,
             a.clamp(0, 255) as u8,
         );
-        update(&main, &state, |c| {
-            c.pointer_up()?;
-            c.set_selected_color(value)
-        });
+        update_colors(&main, &state, true, |colors| colors.set_selected(value));
         if let Some(picker) = colors.upgrade() {
             picker.set_error("".into());
             if let Some(ui) = main.upgrade() {
@@ -493,17 +521,14 @@ pub(super) fn bind_picker(
             saturation: f64::from(s.clamp(0.0, 100.0)),
             value: f64::from(v.clamp(0.0, 100.0)),
         };
-        let alpha = state.borrow().selected_color().a;
+        let alpha = state.borrow().colors().selected().a;
         if let Ok(value) = color::color_from_hsv(hsv.hue, hsv.saturation, hsv.value, alpha) {
             // Keep exact HSV through the RGB-based refresh: hue/saturation edits
             // must not redraw the wheel merely because RGB quantizes the value.
             if let Some(picker) = colors.upgrade() {
                 synchronize(&picker, value, Some(hsv));
             }
-            update(&main, &state, |c| {
-                c.pointer_up()?;
-                c.set_selected_color(value)
-            });
+            update_colors(&main, &state, true, |colors| colors.set_selected(value));
             if let Some(picker) = colors.upgrade() {
                 synchronize(&picker, value, Some(hsv));
                 picker.set_error("".into());
@@ -524,10 +549,7 @@ pub(super) fn bind_picker(
         }
         match color::parse_hex(&text) {
             Ok(value) => {
-                update(&main, &state, |c| {
-                    c.pointer_up()?;
-                    c.set_selected_color(value)
-                });
+                update_colors(&main, &state, true, |colors| colors.set_selected(value));
                 if let Some(p) = colors.upgrade() {
                     p.set_error("".into());
                     if let Some(ui) = main.upgrade() {
@@ -652,7 +674,7 @@ fn finish_screen_pick(
         };
         match result {
             Ok(Some(value)) => {
-                update(main, state, |c| c.set_selected_color(value));
+                update_colors(main, state, false, |colors| colors.set_selected(value));
                 picker.set_error("".into());
             }
             Ok(None) => picker.set_error("".into()),
@@ -743,6 +765,38 @@ pub(super) fn describe_workspace_color(value: Color) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn colors_edited_with_no_tab_are_used_by_the_next_document() {
+        i_slint_backend_testing::init_no_event_loop();
+        let (ui, state, picker) = crate::create_app_with_colors().unwrap();
+        let id = state.borrow().active_id().unwrap();
+        state.borrow_mut().close_discard(id).unwrap();
+        crate::refresh_workspace(&ui, &state);
+        assert!(!ui.get_has_document());
+
+        let edited = Color::rgba(12, 34, 56, 255);
+        let secondary = state.borrow().colors().secondary;
+        picker.invoke_set_rgba(12, 34, 56, 255);
+        assert_eq!(state.borrow().colors().primary, edited);
+        ui.invoke_swap_colors();
+        assert_eq!(state.borrow().colors().secondary, edited);
+        assert_eq!(
+            ui.get_workspace_secondary(),
+            slint::Color::from_rgb_u8(12, 34, 56)
+        );
+
+        ui.invoke_show_image_settings(crate::ImageDialog::NewImage);
+        ui.invoke_edit_image_setting(crate::ImageField::Width, "4".into());
+        ui.invoke_edit_image_setting(crate::ImageField::Height, "4".into());
+        ui.set_image_background(2);
+        ui.invoke_apply_image_settings();
+        let workspace = state.borrow();
+        let tab = workspace.active_tab().unwrap();
+        let colors = tab.controller.colors();
+        assert_eq!((colors.primary, colors.secondary), (secondary, edited));
+        assert_eq!(tab.controller.document().sampler(false).pixel(0, 0), edited);
+    }
 
     #[test]
     fn wheel_cache_changes_only_for_value_or_raster_size() {
