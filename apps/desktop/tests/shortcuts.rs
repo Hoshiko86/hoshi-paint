@@ -580,3 +580,152 @@ fn zoom_in_tooltip_displays_its_shortcut() {
     );
     ui.hide().unwrap();
 }
+
+fn layer_chord(ui: &impl ComponentHandle, text: impl Into<SharedString>, modifiers: &[Key]) {
+    for &modifier in modifiers {
+        key(ui, modifier, true);
+    }
+    tap(ui, text);
+    for &modifier in modifiers.iter().rev() {
+        key(ui, modifier, false);
+    }
+}
+
+#[test]
+fn layer_shortcuts_use_the_same_commands_from_main_and_floating_windows() {
+    let app = app();
+    let ui = &app.ui;
+    let count = || app.controller.borrow().document().layers().len();
+    let selected = || app.controller.borrow().document().selected_layer();
+    let ctrl_shift = [Key::Control, Key::Shift];
+
+    layer_chord(ui, Key::Delete, &ctrl_shift);
+    assert!(!ui.invoke_shortcut(Key::Delete.into(), true, true, false, false));
+    assert_eq!(count(), 1);
+
+    layer_chord(ui, "n", &ctrl_shift);
+    assert_eq!((count(), selected()), (2, 1));
+    ui.invoke_show_history();
+    layer_chord(app.history.as_ref(), "d", &ctrl_shift);
+    assert_eq!((count(), selected()), (3, 2));
+
+    let visible = || app.controller.borrow().document().layers()[selected()].visible();
+    layer_chord(ui, ",", &[Key::Control]);
+    assert!(!visible());
+    layer_chord(ui, ",", &[Key::Control]);
+    assert!(visible());
+
+    layer_chord(ui, Key::PageUp, &[Key::Alt]);
+    assert_eq!(selected(), 2);
+    for expected in [1, 0, 0] {
+        layer_chord(ui, Key::PageDown, &[Key::Alt]);
+        assert_eq!(selected(), expected);
+    }
+    layer_chord(ui, Key::PageUp, &[Key::Alt]);
+    assert_eq!(selected(), 1);
+    let moved = app.controller.borrow().document().layers()[1]
+        .name()
+        .to_owned();
+    layer_chord(ui, Key::PageUp, &[Key::Alt, Key::Shift]);
+    assert_eq!(selected(), 2);
+    assert_eq!(app.controller.borrow().document().layers()[2].name(), moved);
+    layer_chord(ui, Key::PageDown, &[Key::Alt, Key::Shift]);
+    assert_eq!(selected(), 1);
+    assert_eq!(app.controller.borrow().document().layers()[1].name(), moved);
+
+    tap(ui, Key::F4);
+    assert!(ui.get_layer_properties_open());
+    assert!(!ui.invoke_shortcut("n".into(), true, true, false, false));
+    assert_eq!(count(), 3);
+    tap(ui, Key::Escape);
+    assert!(!ui.get_layer_properties_open());
+    layer_chord(ui, Key::Delete, &ctrl_shift);
+    assert_eq!(count(), 2);
+
+    let id = app.controller.borrow().active_id().unwrap();
+    app.controller.borrow_mut().close_discard(id).unwrap();
+    refresh_workspace(ui, &app.controller);
+    assert!(!ui.invoke_shortcut("n".into(), true, true, false, false));
+    assert!(!ui.invoke_shortcut(Key::F4.into(), false, false, false, false));
+    ui.hide().unwrap();
+}
+
+#[test]
+fn floating_layers_tooltip_shows_add_shortcut_and_rename_keeps_editing_keys() {
+    let app = app();
+    let ui = &app.ui;
+    ui.invoke_layer_add();
+    let panel = app.layers.as_ref();
+    panel.window().set_size(LogicalSize::new(360., 520.));
+    ui.invoke_show_layers();
+    panel.window().take_snapshot().unwrap();
+    let translations = panel.global::<Translations>();
+    let add = translations.get_layer_add();
+    let hint = translations.get_hint_layer_add();
+    assert_eq!(
+        hint,
+        if cfg!(target_os = "macos") {
+            "⇧⌘N"
+        } else {
+            "Ctrl+Shift+N"
+        }
+    );
+    let button = ElementHandle::find_by_accessible_label(panel, &add)
+        .find(|element| element.accessible_role() == Some(AccessibleRole::Button))
+        .unwrap();
+    let origin = button.absolute_position();
+    let size = button.size();
+    panel.window().dispatch_event(WindowEvent::PointerMoved {
+        position: LogicalPosition::new(origin.x + size.width / 2., origin.y + size.height / 2.),
+    });
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::ZERO);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1000));
+    panel.window().take_snapshot().unwrap();
+    assert!(
+        ElementHandle::find_by_accessible_label(panel, &format!("{add} · {hint}"))
+            .next()
+            .is_some()
+    );
+
+    ElementHandle::find_by_accessible_label(panel, &translations.get_layer_name())
+        .next()
+        .unwrap()
+        .mock_single_click(PointerEventButton::Left);
+    let before = app.controller.borrow().document().layers()[1]
+        .name()
+        .to_owned();
+    if cfg!(target_os = "macos") {
+        layer_chord(panel, Key::LeftArrow, &[Key::Control]);
+    } else {
+        tap(panel, Key::Home);
+    }
+    tap(panel, Key::Delete);
+    assert_eq!(
+        app.controller.borrow().document().layers()[1].name(),
+        &before[1..]
+    );
+    tap(panel, Key::PageUp);
+    tap(panel, Key::PageDown);
+    let state = app.controller.borrow();
+    assert_eq!(state.document().layers().len(), 2);
+    assert_eq!(state.document().selected_layer(), 1);
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn layers_menu_activates_the_existing_add_command() {
+    let app = app();
+    let ui = &app.ui;
+    let translations = ui.global::<Translations>();
+    ElementHandle::find_by_accessible_label(ui, &translations.get_menu_layers())
+        .next()
+        .unwrap()
+        .mock_single_click(PointerEventButton::Left);
+    ui.window().take_snapshot().unwrap();
+    ElementHandle::find_by_accessible_label(ui, &translations.get_hint_layer_add())
+        .next()
+        .unwrap()
+        .mock_single_click(PointerEventButton::Left);
+    assert_eq!(app.controller.borrow().document().layers().len(), 2);
+    ui.hide().unwrap();
+}
