@@ -1,0 +1,44 @@
+# CPU rendering baseline
+
+This benchmark records the renderer before the composite tile cache described
+in [ADR 0013](adr/0013-incremental-canvas-rendering.md). Run it from the
+repository root.
+
+```sh
+cargo run -p hoshi-controller --example render_profile --release --locked
+```
+
+The optional argument after `--` sets the repetitions per workload (default
+30). Use `-- 1` without `--release` for a quick debug run. Each line reports
+the sample count, nearest-rank p50 and p95, and maximum, in milliseconds.
+There is no timing threshold.
+
+The benchmark constructs a 1024×1024 document with two layers and a 2048×2048
+document with eight layers. Each layer contains three large semi-transparent
+rectangles and two brush strokes at deterministic coordinates. Document
+construction is outside the timed intervals. Viewport renders use a 1600×1000
+logical viewport at device scale 1.0.
+
+| Workload | One timed sample |
+| --- | --- |
+| `full_refresh_1mp` | Produce a 1024×1024 whole-document preview via `thumbnail_into`. |
+| `viewport_2048x8` | Render the top-left viewport at 100% zoom via `render_viewport_into`. |
+| `pan_step_2048x8` | Shift the viewport 32 pixels left, then render at 100% zoom. Restore the starting view between samples. |
+| `zoomed_out_2048x8` | Render with the document already fitted to the window. |
+| `stroke_200_2048x8` | Run 200 brush moves and render after each one. The reported time is for all 200 updates. Pointer-down, stroke commit, and undo occur outside the timed interval. |
+| `undo_2048x8` | Undo a freshly committed 200-move brush stroke and render once. Stroke preparation occurs outside the timed interval. |
+
+The times cover CPU compositing, RGBA buffer generation, and the controller
+operations listed above. They exclude windowing, OS input, GPU upload, and
+display latency. The existing CI lint job compiles the controller example
+through Clippy's `--all-targets`. The smoke table dispatches only native
+desktop examples, so it has no entry for this benchmark.
+
+## Results
+
+Each cell reports p50 / p95 in milliseconds. Reference hardware measurements
+are tracked in [#12](https://github.com/Hoshiko86/hoshi-paint/issues/12).
+
+| Environment | Samples | Full refresh | Viewport | Pan | Fit | 200-move stroke | Undo |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| GitHub Actions Linux runner (not the reference hardware; see #12) | Pending | — | — | — | — | — | — |
