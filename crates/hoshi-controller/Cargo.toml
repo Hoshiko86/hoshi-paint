@@ -7,11 +7,18 @@ license.workspace = true
 # One integration-test binary (tests/main.rs) instead of one per file.
 autotests = false
 
+[features]
+test-support = ["hoshi-core/test-support"]
+
 [dependencies]
 hoshi-core = { path = "../hoshi-core" }
 
 [dev-dependencies]
 hoshi-core = { path = "../hoshi-core", features = ["test-support"] }
+
+[dev-dependencies.hoshi-controller]
+path = "."
+features = ["test-support"]
 
 [[test]]
 name = "integration"
