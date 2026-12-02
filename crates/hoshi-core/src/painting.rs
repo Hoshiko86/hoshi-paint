@@ -2,6 +2,7 @@
 //! history entry, mirroring the shape draw → commit contract.
 
 use crate::geometry::Point;
+use crate::mask::MaskStore;
 use crate::stroke::{CoverageMask, StrokeBlend, StrokeStyle};
 use crate::{Color, Document, Error, HistoryLabel};
 use std::sync::Arc;
@@ -14,12 +15,18 @@ pub(crate) struct ActiveStroke {
     last: Point,
     carry: f64,
     mask: CoverageMask,
+    preview_clip: Option<MaskStore>,
 }
 
 impl ActiveStroke {
     /// The layer the stroke paints on, fixed when the stroke begins.
     pub(crate) fn layer(&self) -> usize {
         self.layer
+    }
+
+    /// The selection coverage cached when the stroke began.
+    pub(crate) fn preview_clip(&self) -> Option<&MaskStore> {
+        self.preview_clip.as_ref()
     }
 
     /// The previewed color of `(x, y)` on the stroke's layer.
@@ -43,13 +50,14 @@ impl Document {
         }
         let mut mask = CoverageMask::new(self.width(), self.height());
         mask.stamp_segment(at, at, style.tip)?;
-        self.commit_shape()?;
+        let preview_clip = self.prepare_preview()?;
         self.stroke = Some(ActiveStroke {
             layer: self.state.selected,
             style,
             last: at,
             carry: 0.,
             mask,
+            preview_clip,
         });
         Ok(())
     }
@@ -107,7 +115,7 @@ impl Document {
         if !changed {
             return Ok(false);
         }
-        let pixels = match self.clip_to_selection(&layer.pixels, pixels) {
+        let pixels = match self.clip_to_selection(&layer.pixels, pixels, stroke.preview_clip()) {
             Ok(pixels) => pixels,
             Err(error) => {
                 self.stroke = Some(stroke);
