@@ -24,6 +24,13 @@ cargo xtask list           # the smoke table
 | `ci-plan [BASE\|all]` | prints that selection as GitHub step outputs | CI `plan` job |
 | `coverage` | instrumented tests of `hoshi-core`, `hoshi-controller` and `hoshi-desktop`; fails below a floor | PRs touching core, controller or desktop (Linux) |
 
+The lint suite runs `cargo xtask licenses --check` to verify every registry
+crate in `Cargo.lock` across all targets against the GPL-3.0-compatible
+allowlist and detect a stale `licenses/RUST_CRATES.md`. After updating locked
+dependencies, run `cargo xtask licenses` to regenerate the inventory from the
+locked registry manifests. The inventory preserves Cargo's original license
+strings, including legacy slash-separated alternatives.
+
 ### Selective runs (`changed`)
 
 [`xtask/src/changed.rs`](../xtask/src/changed.rs) maps each changed path
