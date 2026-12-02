@@ -170,7 +170,8 @@ pub(crate) fn reset(ui: &AppWindow, only: Option<Panel>) {
 }
 
 fn apply_panel(ui: &AppWindow, panel: Panel, state: PanelState) {
-    let (visible, show, close): (bool, fn(&AppWindow), fn(&AppWindow)) = match panel {
+    type PanelAction = fn(&AppWindow);
+    let (visible, show, close): (bool, PanelAction, PanelAction) = match panel {
         Panel::Tools => (
             ui.get_tools_visible(),
             AppWindow::invoke_show_tools,
