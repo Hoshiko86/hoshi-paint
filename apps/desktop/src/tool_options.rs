@@ -1,14 +1,26 @@
 //! Typed bindings for the context bar's new shape and picker choices.
 use crate::{
     AppWindow, PickerAfterClickChoice, PickerSamplingChoice, PickerSizeChoice, ShapeKindChoice,
-    SharedController, update, workspace::Workspace,
+    SharedController, shape_rendering::FILLS, update, workspace::Workspace,
 };
-use hoshi_controller::{AfterClick, PickerSampling, PickerSettings, SampleSize, ToolSettings};
+use hoshi_controller::{
+    AfterClick, ControllerError, PickerSampling, PickerSettings, SampleSize, ToolSettings,
+};
 use hoshi_core::ShapeKind;
 use slint::ComponentHandle;
 
 /// Project controller settings while retaining the session's screen source.
 pub(super) fn refresh(ui: &AppWindow, state: &Workspace) {
+    let brush = state.brush_settings();
+    ui.set_brush_hardness(i32::from(brush.hardness.get()));
+    ui.set_brush_spacing(i32::from(brush.spacing.get()));
+    ui.set_brush_fill(
+        FILLS
+            .iter()
+            .position(|&fill| fill == brush.fill)
+            .unwrap_or(0) as i32,
+    );
+    ui.set_brush_smoothing(brush.smoothing);
     ui.set_shape_kind(shape_choice(state.shape_kind()));
     let picker = state.settings().picker;
     ui.set_picker_sampling(if ui.get_picker_screen_sampling() {
@@ -55,6 +67,7 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController) {
             })
         });
     });
+    bind_brush(ui, state.clone());
     let weak = ui.as_weak();
     ui.on_select_picker_after_click(move |value| {
         update(&weak, &state, |c| {
@@ -69,6 +82,42 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController) {
         });
     });
 }
+fn bind_brush(ui: &AppWindow, state: SharedController) {
+    let (weak, controller) = (ui.as_weak(), state.clone());
+    ui.on_edit_brush_hardness(move |value| {
+        update(&weak, &controller, |c| {
+            let value = u8::try_from(value).map_err(|_| ControllerError::InvalidInput)?;
+            c.set_brush_hardness(value)
+        });
+    });
+    let (weak, controller) = (ui.as_weak(), state.clone());
+    ui.on_edit_brush_spacing(move |value| {
+        update(&weak, &controller, |c| {
+            let value = u16::try_from(value).map_err(|_| ControllerError::InvalidInput)?;
+            c.set_brush_spacing(value)
+        });
+    });
+    let (weak, controller) = (ui.as_weak(), state.clone());
+    ui.on_select_brush_fill(move |value| {
+        update(&weak, &controller, |c| {
+            let index = usize::try_from(value).map_err(|_| ControllerError::InvalidInput)?;
+            let fill = FILLS
+                .get(index)
+                .copied()
+                .ok_or(ControllerError::InvalidInput)?;
+            c.set_brush_fill(fill);
+            Ok(())
+        });
+    });
+    let weak = ui.as_weak();
+    ui.on_toggle_brush_smoothing(move |value| {
+        update(&weak, &state, |c| {
+            c.set_path_smoothing(value);
+            Ok(())
+        });
+    });
+}
+
 fn shape(value: ShapeKindChoice) -> ShapeKind {
     match value {
         ShapeKindChoice::Rectangle => ShapeKind::Rectangle,

@@ -1,5 +1,9 @@
 {
   "brush": "Brush",
+  "brush_hardness": "Hardness",
+  "brush_spacing": "Spacing",
+  "brush_fill": "Fill",
+  "path_smoothing": "Path smoothing",
   "brush_width": "Brush width",
   "eraser": "Eraser",
   "eyedropper": "Color Picker",
