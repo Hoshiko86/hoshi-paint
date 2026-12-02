@@ -103,6 +103,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
         assert!(state.borrow().document().active_shape().is_none());
         ui.invoke_action(0);
         assert_eq!(state.borrow().document().undo_len(), 0);
+        ui.invoke_close_tools();
         ui.hide().unwrap();
         println!(
             "PASS: native shared shape controls, custom pivot, snapped right-button rotation, keyboard movement, commit and undo"

@@ -70,6 +70,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
         save(ui.window(), "spike-color-library-docked.png");
         assert_eq!(app.controller.borrow().document().active_shape(), preview);
         assert_eq!(app.controller.borrow().document().undo_len(), 0);
+        ui.invoke_close_tools();
         ui.hide().unwrap();
         println!(
             "PASS: floating and docked palettes share state; name search preserves editable shape"
