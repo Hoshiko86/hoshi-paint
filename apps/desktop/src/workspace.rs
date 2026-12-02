@@ -244,6 +244,18 @@ impl Workspace {
     pub fn active_tab(&self) -> Option<&DocumentTab> {
         self.tabs.get(self.active)
     }
+    /// The explicit read access to the current document controller, or `None` with no tab.
+    pub fn active(&self) -> Option<&Controller> {
+        self.active_tab().map(|tab| &tab.controller)
+    }
+
+    /// The explicit write access to the current document controller, or `None` with no tab.
+    pub fn active_mut(&mut self) -> Option<&mut Controller> {
+        self.tabs
+            .get_mut(self.active)
+            .map(|tab| &mut tab.controller)
+    }
+
     pub fn active_id(&self) -> Option<u32> {
         self.active_tab().map(|t| t.id)
     }
@@ -344,9 +356,9 @@ impl Workspace {
     }
 
     fn finish(&mut self) -> Result<(), ControllerError> {
-        if self.has_document() {
-            self.pointer_up()?;
-            self.commit()?;
+        if let Some(controller) = self.active_mut() {
+            controller.pointer_up()?;
+            controller.commit()?;
         }
         Ok(())
     }
@@ -448,7 +460,10 @@ impl Workspace {
         if format == FileFormat::Project {
             return false;
         }
-        let d = self.document();
+        let Some(controller) = self.active() else {
+            return false;
+        };
+        let d = controller.document();
         d.layers().len() > 1
             || !d.layers()[0].visible()
             || d.layers()[0].opacity() != 255
@@ -460,9 +475,7 @@ impl Workspace {
         quality: u8,
         allow_flatten: bool,
     ) -> Result<(), WorkspaceError> {
-        if !self.has_document() {
-            return Err(WorkspaceError::NoDocument);
-        }
+        let document = self.active().ok_or(WorkspaceError::NoDocument)?.document();
         let path = files::absolute_path(path)?;
         let format = FileFormat::for_path(&path)?;
         if self
@@ -476,20 +489,24 @@ impl Workspace {
         if self.requires_flatten(format) && !allow_flatten {
             return Err(WorkspaceError::FlattenRequired);
         }
-        if format == FileFormat::Jpeg && self.document().resolution().round() > 65535. {
+        if format == FileFormat::Jpeg && document.resolution().round() > 65535. {
             return Err(WorkspaceError::JpegDensityTooHigh);
         }
-        if format == FileFormat::Jpeg
-            && (self.document().width() > 65535 || self.document().height() > 65535)
-        {
+        if format == FileFormat::Jpeg && (document.width() > 65535 || document.height() > 65535) {
             return Err(WorkspaceError::JpegDimensionsTooLarge);
         }
         self.finish()?;
-        if self.requires_flatten(format) {
-            self.document_for_save_flatten(format)?;
+        let flatten = self.requires_flatten(format);
+        let tab = self
+            .tabs
+            .get_mut(self.active)
+            .ok_or(WorkspaceError::NoDocument)?;
+        if flatten {
+            let background =
+                (format == FileFormat::Jpeg).then_some(Color::rgba(255, 255, 255, 255));
+            tab.controller.flatten_for_export(background)?;
         }
-        files::save_atomic(&path, self.document(), format, quality)?;
-        let tab = &mut self.tabs[self.active];
+        files::save_atomic(&path, tab.controller.document(), format, quality)?;
         tab.path = Some(path.clone());
         tab.name = TabName::File(
             path.file_name()
@@ -501,13 +518,6 @@ impl Workspace {
         tab.mark_saved();
         self.remember(path);
         Ok(())
-    }
-    fn document_for_save_flatten(&mut self, format: FileFormat) -> Result<(), ControllerError> {
-        self.flatten_for_export(if format == FileFormat::Jpeg {
-            Some(Color::rgba(255, 255, 255, 255))
-        } else {
-            None
-        })
     }
     pub fn close_discard(&mut self, id: u32) -> Result<(), WorkspaceError> {
         let index = self
@@ -563,18 +573,27 @@ mod locale_tests {
         workspace
             .new_image(4, 4, 96., hoshi_core::Color::TRANSPARENT)
             .unwrap();
-        assert_eq!(workspace.document().layers()[0].name(), "Fondo");
+        assert_eq!(
+            workspace.active().unwrap().document().layers()[0].name(),
+            "Fondo"
+        );
         let dir = std::env::temp_dir().join(format!("hoshi-layer-name-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let png = dir.join("flat.png");
         image::RgbaImage::new(2, 2).save(&png).unwrap();
         workspace.open_path(&png).unwrap();
-        assert_eq!(workspace.document().layers()[0].name(), "Fondo");
+        assert_eq!(
+            workspace.active().unwrap().document().layers()[0].name(),
+            "Fondo"
+        );
         workspace.set_text(Localizer::new(&select_preferred(["en-US"])));
         workspace
             .new_image(4, 4, 96., hoshi_core::Color::TRANSPARENT)
             .unwrap();
-        assert_eq!(workspace.document().layers()[0].name(), "Background");
+        assert_eq!(
+            workspace.active().unwrap().document().layers()[0].name(),
+            "Background"
+        );
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }
@@ -584,6 +603,31 @@ mod tests {
     use super::Workspace;
     use hoshi_controller::{ColorSlot, ColorState, SampleSize};
     use hoshi_core::{Color, FillPattern, Hardness, ShapeKind, Spacing};
+
+    #[test]
+    fn active_accessors_follow_tab_switches_and_last_close() {
+        let mut workspace = Workspace::default();
+        let first = workspace.active_id().unwrap();
+        workspace.new_image(4, 4, 96., Color::TRANSPARENT).unwrap();
+        let second = workspace.active_id().unwrap();
+        workspace
+            .active_mut()
+            .unwrap()
+            .rename_layer("second")
+            .unwrap();
+        assert_eq!(
+            workspace.active().unwrap().document().layers()[0].name(),
+            "second"
+        );
+
+        workspace.activate(first).unwrap();
+        assert_eq!(workspace.active().unwrap().document().width(), 512);
+        workspace.close_discard(first).unwrap();
+        assert_eq!(workspace.active().unwrap().document().width(), 4);
+        workspace.close_discard(second).unwrap();
+        assert!(workspace.active().is_none());
+        assert!(workspace.active_mut().is_none());
+    }
 
     #[test]
     fn tool_edits_update_the_active_tab_and_shared_settings() {
@@ -637,9 +681,19 @@ mod tests {
         );
         assert_eq!(workspace.settings(), settings);
 
-        workspace.set_brush_hardness(55).unwrap();
+        workspace
+            .active_mut()
+            .unwrap()
+            .set_brush_hardness(55)
+            .unwrap();
         assert_eq!(workspace.settings().brush.hardness.get(), 55);
-        assert!(workspace.set_brush_hardness(101).is_err());
+        assert!(
+            workspace
+                .active_mut()
+                .unwrap()
+                .set_brush_hardness(101)
+                .is_err()
+        );
         assert_eq!(workspace.settings().brush.hardness.get(), 55);
         assert_eq!(workspace.shared.settings, settings);
         workspace.new_image(4, 4, 96., Color::TRANSPARENT).unwrap();
