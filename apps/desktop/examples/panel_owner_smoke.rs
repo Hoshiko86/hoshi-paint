@@ -1,11 +1,11 @@
 //! Check the ownership link immediately after the production show callback.
-use hoshi_desktop::{AppWindow, HistoryWindow, PanelPlacement, create_app_with_panels};
+use hoshi_desktop::{AppWindow, PanelPlacement, create_app_with_panels};
 use raw_window_handle::HasWindowHandle;
 use slint::{ComponentHandle, LogicalSize};
 use std::time::Duration;
 
 #[cfg(any(target_os = "windows", target_os = "macos"))]
-use hoshi_desktop::{DesktopTheme, FloatRect};
+use hoshi_desktop::{DesktopTheme, FloatRect, HistoryWindow};
 #[cfg(any(target_os = "windows", target_os = "macos"))]
 use slint::{
     PhysicalPosition,
