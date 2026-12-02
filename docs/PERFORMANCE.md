@@ -42,5 +42,4 @@ are tracked in [#12](https://github.com/Hoshiko86/hoshi-paint/issues/12).
 
 | Environment | Samples | Full refresh | Viewport | Pan | Fit | 200-move stroke | Undo |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| GitHub Actions Linux runner (not the reference hardware; see #12) | Pending | — | — | — | — | — | — |
-| Codex Cloud Linux, release | 2 | 111.071 / 118.807 | 495.555 / 560.093 | 513.057 / 522.695 | 297.253 / 308.162 | 82899.451 / 120570.962 | 337.445 / 339.385 |
+| Codex Cloud Linux (not the reference hardware, see #12) | 2 | 111.071 / 118.807 | 495.555 / 560.093 | 513.057 / 522.695 | 297.253 / 308.162 | 82899.451 / 120570.962 | 337.445 / 339.385 |
