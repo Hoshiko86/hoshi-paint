@@ -208,6 +208,7 @@
   "menu_exit": "Exit",
   "menu_edit": "Edit",
   "menu_view": "View",
+  "menu_reset_layout": "Reset Layout",
   "menu_zoom_in": "Zoom In",
   "menu_zoom_out": "Zoom Out",
   "menu_zoom_window": "Zoom to Window",

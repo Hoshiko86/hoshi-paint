@@ -85,6 +85,19 @@ pub(crate) fn bind_alpha(
     let _ = (ui, colors, history, layers, tools);
 }
 
+/// Places an owned panel using a workspace-relative rectangle in logical pixels.
+pub(crate) fn place(
+    ui: &AppWindow,
+    panel: crate::layout::Panel,
+    rect: crate::FloatRect,
+    anchor: crate::snap::Anchor,
+) {
+    #[cfg(any(target_os = "windows", target_os = "macos"))]
+    fade::place(ui.window(), panel, rect, anchor);
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+    let _ = (ui, panel, rect, anchor);
+}
+
 /// Updates the owned panels after the main window's canvas layout changes.
 pub(crate) fn refresh_alpha(main: &Window) {
     #[cfg(any(target_os = "windows", target_os = "macos"))]
@@ -208,7 +221,11 @@ fn to_screen(
 
 #[cfg(any(target_os = "windows", target_os = "macos"))]
 mod fade {
-    use super::super::{DesktopTheme, FloatRect, snap::Anchor};
+    use super::super::{
+        DesktopTheme, FloatRect,
+        layout::{self, Panel as PanelId},
+        snap::Anchor,
+    };
     use super::{
         AppWindow, ColorPickerWindow, Drag, Gesture, HistoryWindow, LayersWindow, ToolsWindow,
         Window, frameless, panel_alpha, screen_units_per_pixel, set_panel_alpha, snap,
@@ -306,18 +323,14 @@ mod fade {
         main: slint::Weak<AppWindow>,
         workspace: RefCell<Option<Workspace>>,
         follow_pending: Cell<bool>,
+        layout_initialized: Cell<bool>,
         panels: [Rc<Panel>; 4],
     }
 
     impl OwnedPanels {
         fn workspace(&self) -> Option<Workspace> {
             let ui = self.main.upgrade()?;
-            let canvas = FloatRect {
-                x: ui.get_canvas_left(),
-                y: ui.get_canvas_top(),
-                width: ui.get_canvas_width(),
-                height: ui.get_canvas_height(),
-            };
+            let workspace = workspace_rect(&ui);
             ui.window()
                 .with_winit_window(|main| {
                     let frame = Frame {
@@ -330,12 +343,61 @@ mod fade {
                             frame.origin,
                             frame.scale,
                             cfg!(target_os = "macos"),
-                            canvas,
+                            workspace,
                         ),
                         frame,
                     })
                 })
                 .flatten()
+        }
+
+        fn initialize_layout(&self) {
+            let Some(ui) = self.main.upgrade() else {
+                return;
+            };
+            if !self.layout_initialized.get()
+                && !ui.get_in_window_panels()
+                && ui.window().is_visible()
+                && !ui.get_modal_visible()
+                && let Some(workspace) = self.workspace()
+                && workspace.rect.width > 0.
+                && workspace.rect.height > 0.
+            {
+                self.layout_initialized.set(true);
+                self.workspace.replace(Some(workspace));
+                layout::reset(&ui, None);
+            }
+        }
+
+        fn place(&self, panel: PanelId, rect: FloatRect, anchor: Anchor) {
+            let Some(ui) = self.main.upgrade() else {
+                return;
+            };
+            let workspace = workspace_rect(&ui);
+            let logical = FloatRect {
+                x: rect.x + workspace.x,
+                y: rect.y + workspace.y,
+                ..rect
+            };
+            let Some(rect) = screen_rect(ui.window(), logical) else {
+                return;
+            };
+            let [colors, history, layers, tools] = &self.panels;
+            let panel = match panel {
+                PanelId::Tools => tools,
+                PanelId::History => history,
+                PanelId::Layers => layers,
+                PanelId::Colors => colors,
+            };
+            panel.anchor.set(anchor);
+            panel.drag.borrow_mut().take();
+            panel.pending_gesture.set(None);
+            (panel.visit)(&mut |window| {
+                if window.is_visible() {
+                    apply_rect(window, &rect, true);
+                }
+            });
+            panel.rect.replace(Some(rect));
         }
 
         fn shown(&self, shown: &Window) {
@@ -345,10 +407,14 @@ mod fade {
             for panel in &self.panels {
                 (panel.visit)(&mut |window| {
                     if std::ptr::eq(window, shown) {
-                        panel.anchor.set(Anchor::default());
                         panel.drag.borrow_mut().take();
                         panel.pending_gesture.set(None);
-                        panel.rect.replace(outer_rect(window));
+                        let previous = panel.rect.borrow().clone();
+                        if let Some(rect) = previous {
+                            apply_rect(window, &rect, true);
+                        } else {
+                            panel.rect.replace(outer_rect(window));
+                        }
                     }
                 });
             }
@@ -356,7 +422,6 @@ mod fade {
 
         fn observe(&self, panel: &Panel, window: &Window) {
             if !window.is_visible() {
-                panel.rect.replace(None);
                 panel.drag.borrow_mut().take();
                 panel.pending_gesture.set(None);
             } else if !self.follow_pending.get()
@@ -393,20 +458,18 @@ mod fade {
             for panel in &self.panels {
                 (panel.visit)(&mut |window| {
                     let start = panel.rect.borrow().clone();
-                    if window.is_visible()
-                        && let Some(start) = start
-                    {
+                    if let Some(start) = start {
                         let next = snap::follow(
                             start,
                             panel.anchor.get(),
                             previous.rect.clone(),
                             rect.clone(),
                         );
-                        apply_rect(window, &next, true);
+                        if window.is_visible() {
+                            apply_rect(window, &next, true);
+                        }
+                        panel.rect.replace(Some(next));
                     }
-                    panel
-                        .rect
-                        .replace(window.is_visible().then(|| outer_rect(window)).flatten());
                 });
             }
         }
@@ -505,6 +568,15 @@ mod fade {
                 }
             });
         }};
+    }
+
+    fn workspace_rect(ui: &AppWindow) -> FloatRect {
+        FloatRect {
+            x: ui.get_canvas_left() - ui.get_canvas_layout_x(),
+            y: ui.get_canvas_top() - ui.get_canvas_layout_y(),
+            width: ui.get_workspace_width(),
+            height: ui.get_workspace_height(),
+        }
     }
 
     fn screen_rect(window: &Window, logical: FloatRect) -> Option<FloatRect> {
@@ -611,6 +683,7 @@ mod fade {
             main: ui.as_weak(),
             workspace: RefCell::new(None),
             follow_pending: Cell::new(false),
+            layout_initialized: Cell::new(false),
             panels: [
                 Panel::new(colors),
                 Panel::new(history),
@@ -641,6 +714,12 @@ mod fade {
                 geometry: Rc::downgrade(&geometry),
             });
         });
+        let startup = Rc::downgrade(&geometry);
+        Timer::single_shot(Duration::ZERO, move || {
+            if let Some(geometry) = startup.upgrade() {
+                geometry.initialize_layout();
+            }
+        });
         let image_changed = refresh.clone();
         ui.on_image_rect_changed(move || image_changed());
         // Slint keeps one event filter per window. Defer geometry until Slint
@@ -656,6 +735,7 @@ mod fade {
                 let (geometry, refresh) = (geometry.clone(), refresh.clone());
                 Timer::single_shot(Duration::ZERO, move || {
                     geometry.follow_pending.set(false);
+                    geometry.initialize_layout();
                     geometry.follow();
                     refresh();
                 });
@@ -676,6 +756,13 @@ mod fade {
                 })
                 .map(find)
         })
+    }
+
+    pub(super) fn place(main: &Window, panel: PanelId, rect: FloatRect, anchor: Anchor) {
+        if let Some(geometry) = with_owner(main, |entry| entry.geometry.upgrade()).flatten() {
+            geometry.follow();
+            geometry.place(panel, rect, anchor);
+        }
     }
 
     pub(super) fn refresh(main: &Window) {

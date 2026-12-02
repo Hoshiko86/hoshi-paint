@@ -25,9 +25,6 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     slint::Timer::single_shot(Duration::from_millis(150), move || {
         let main = ui.window();
         let panel = history.window();
-        assert!(!ui.native_panel_status(panel).0);
-
-        ui.invoke_set_history_placement(PanelPlacement::Floating);
         if owned {
             assert!(panel.is_visible(), "floating history must be visible");
             assert!(
@@ -35,6 +32,8 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
                     && panel.window_handle().window_handle().is_ok(),
                 "native handles must be available immediately after showing history"
             );
+            #[cfg(any(target_os = "windows", target_os = "macos"))]
+            check_history_corner(&ui, &history);
             let (attached, frame, _) = ui.native_panel_status(panel);
             assert!(attached);
             assert_eq!(frame, Some(false));
@@ -90,6 +89,33 @@ fn outer_rect(window: &slint::Window) -> (FloatRect, f32) {
             )
         })
         .unwrap()
+}
+
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+fn check_history_corner(ui: &AppWindow, history: &HistoryWindow) {
+    let (right, top) = ui
+        .window()
+        .with_winit_window(|main| {
+            let scale = main.scale_factor() as f32;
+            let units = if cfg!(target_os = "macos") {
+                1. / scale
+            } else {
+                1.
+            };
+            let origin = main.inner_position().unwrap();
+            let left = ui.get_canvas_left() - ui.get_canvas_layout_x();
+            let top = ui.get_canvas_top() - ui.get_canvas_layout_y();
+            (
+                (origin.x as f32 + (left + ui.get_workspace_width()) * scale) * units,
+                (origin.y as f32 + top * scale) * units,
+            )
+        })
+        .unwrap();
+    let (rect, _) = outer_rect(history.window());
+    assert!(
+        (rect.x + rect.width - right).abs() <= 1. && (rect.y - top).abs() <= 1.,
+        "history should start at the workspace's top-right ({right}, {top}): {rect:?}"
+    );
 }
 
 #[cfg(any(target_os = "windows", target_os = "macos"))]

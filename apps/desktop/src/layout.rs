@@ -1,8 +1,7 @@
 //! Floating panel layout and versioned settings storage.
-#![cfg_attr(not(test), expect(dead_code, reason = "wired by ADR 0012 slice 5"))]
 
-use crate::FloatRect;
 use crate::snap::{self, Anchor, Edge};
+use crate::{AppWindow, FloatRect, FloatingPanel, PanelPlacement, floating_hosts, panel_windows};
 use serde_json::{Value, json};
 use std::fs;
 use std::io::{self, Write};
@@ -99,6 +98,10 @@ impl Layout {
     }
 
     /// Preserves anchor offsets and clamps panels into the current workspace.
+    #[cfg_attr(
+        not(test),
+        expect(dead_code, reason = "used by layout persistence in slice 5b")
+    )]
     pub(crate) fn fitted(mut self, saved: FloatRect, current: FloatRect) -> Self {
         for panel in Panel::ALL {
             let mut state = self.get(panel);
@@ -119,6 +122,10 @@ impl Layout {
     }
 
     /// Replaces the requested panel's state.
+    #[cfg_attr(
+        not(test),
+        expect(dead_code, reason = "used by layout persistence in slice 5b")
+    )]
     pub(crate) fn set(&mut self, panel: Panel, state: PanelState) {
         match panel {
             Panel::Tools => self.tools = state,
@@ -129,7 +136,78 @@ impl Layout {
     }
 }
 
+impl From<Panel> for FloatingPanel {
+    fn from(panel: Panel) -> Self {
+        match panel {
+            Panel::Tools => Self::Tools,
+            Panel::History => Self::History,
+            Panel::Layers => Self::Layers,
+            Panel::Colors => Self::Colors,
+        }
+    }
+}
+
+/// Restores every panel, or just the selected one, to the workspace corners.
+pub(crate) fn reset(ui: &AppWindow, only: Option<Panel>) {
+    let workspace = FloatRect {
+        width: ui.get_workspace_width(),
+        height: ui.get_workspace_height(),
+        ..Default::default()
+    };
+    if workspace.width <= 0. || workspace.height <= 0. {
+        return;
+    }
+    let size = |rect: FloatRect| (rect.width, rect.height);
+    let sizes = PanelSizes {
+        tools: size(ui.get_tools_float_preferred()),
+        history: size(ui.get_history_float_preferred()),
+        layers: size(ui.get_layers_float_preferred()),
+        colors: size(ui.get_colors_float_compact_preferred()),
+    };
+    let layout = Layout::paintnet_default(workspace, sizes);
+    layout.apply(ui, only);
+}
+
+impl Layout {
+    /// Applies visibility, geometry and anchors to the current floating host.
+    pub(crate) fn apply(&self, ui: &AppWindow, only: Option<Panel>) {
+        if only.is_none_or(|panel| panel == Panel::Colors) {
+            ui.invoke_set_colors_expanded(self.colors_expanded);
+        }
+        for panel in Panel::ALL
+            .into_iter()
+            .filter(|&panel| only.is_none_or(|only| only == panel))
+        {
+            let state = self.get(panel);
+            set_open(ui, panel, state.open);
+            if ui.get_in_window_panels() {
+                floating_hosts::place(ui, panel, state.rect, state.anchor);
+            } else {
+                panel_windows::place(ui, panel, state.rect, state.anchor);
+            }
+        }
+    }
+}
+
+fn set_open(ui: &AppWindow, panel: Panel, open: bool) {
+    use PanelPlacement::Floating;
+    match (panel, open) {
+        (Panel::Tools, true) => ui.invoke_set_tools_placement(Floating),
+        (Panel::History, true) => ui.invoke_set_history_placement(Floating),
+        (Panel::Layers, true) => ui.invoke_set_layers_placement(Floating),
+        (Panel::Colors, true) => ui.invoke_set_colors_placement(Floating),
+        (Panel::Tools, false) => ui.invoke_close_tools(),
+        (Panel::History, false) => ui.invoke_close_history(),
+        (Panel::Layers, false) => ui.invoke_close_layers(),
+        (Panel::Colors, false) => ui.invoke_close_colors(),
+    }
+}
+
 /// Stores the layout as layout.json beneath the settings root, when configured.
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "used by layout persistence in slice 5b")
+)]
 pub(crate) struct LayoutStore {
     path: Option<PathBuf>,
 }
@@ -141,6 +219,10 @@ pub(crate) enum LayoutError {
     Write(#[source] io::Error),
 }
 
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "used by layout persistence in slice 5b")
+)]
 impl LayoutStore {
     /// Disables persistence if there is no settings root.
     pub(crate) fn new(root: Option<PathBuf>) -> Self {

@@ -61,6 +61,8 @@ fn button(ui: &AppWindow, label: &str) -> ElementHandle {
 fn floating_colors_uses_no_canvas_space_and_remembers_its_rect_after_docking() {
     let app = app(true);
     let ui = &app.ui;
+    ui.invoke_close_history();
+    ui.invoke_close_layers();
     let canvas_width = ui.get_canvas_width();
     ui.invoke_show_colors();
     flush(ui);
@@ -70,9 +72,9 @@ fn floating_colors_uses_no_canvas_space_and_remembers_its_rect_after_docking() {
     let rect = ui.get_colors_float();
     assert_inside(ui, &rect);
 
-    drag(ui, rect.x + 20., rect.y + 24., 40., 30.);
+    drag(ui, rect.x + 20., rect.y + 24., 40., -30.);
     let moved = ui.get_colors_float();
-    assert_eq!((moved.x, moved.y), (rect.x + 40., rect.y + 30.));
+    assert_eq!((moved.x, moved.y), (rect.x + 40., rect.y - 30.));
     drag(
         ui,
         moved.x + 20.,
@@ -108,6 +110,7 @@ fn colors_resize_by_both_corners_and_stop_at_minimum() {
     let ui = &app.ui;
     ui.invoke_show_colors();
     flush(ui);
+    move_colors_to(ui, 100., 100.);
     let start = ui.get_colors_float();
     drag(
         ui,
@@ -136,6 +139,9 @@ fn colors_more_and_less_change_size_with_the_same_origin() {
     let text = ui.global::<Translations>();
     ui.invoke_show_colors();
     flush(ui);
+    ui.invoke_close_history();
+    ui.invoke_close_layers();
+    move_colors_to(ui, 100., 80.);
     let initial = ui.get_colors_float();
     drag(
         ui,
@@ -211,6 +217,7 @@ fn colors_fades_over_canvas_and_recovers_over_controls() {
     let app = app(true);
     let ui = &app.ui;
     let text = ui.global::<Translations>();
+    ui.invoke_close_tools();
     ui.invoke_show_colors();
     settle_opacity(ui);
     let mut rect = ui.get_colors_float();
@@ -461,6 +468,8 @@ fn east_resize_snaps_without_moving_the_west_edge() {
 fn workspace_resize_follows_anchors_and_clamps_unanchored_panels() {
     let app = app(true);
     let ui = &app.ui;
+    ui.invoke_close_history();
+    ui.invoke_close_layers();
     ui.invoke_show_colors();
     flush(ui);
     let colors = ui.get_colors_float();
@@ -490,4 +499,81 @@ fn workspace_resize_follows_anchors_and_clamps_unanchored_panels() {
     let clamped = ui.get_colors_float();
     assert!(clamped.x < free.x && clamped.y < free.y);
     assert_inside(ui, &clamped);
+}
+
+fn assert_corner_layout(ui: &AppWindow) {
+    assert!(ui.get_tools_float_visible());
+    assert!(ui.get_history_float_visible());
+    assert!(ui.get_layers_float_visible());
+    assert!(ui.get_colors_float_visible());
+    assert!(!ui.get_colors_expanded());
+    let width = ui.get_workspace_width();
+    let height = ui.get_workspace_height();
+    for (rect, preferred, right, bottom) in [
+        (
+            ui.get_tools_float(),
+            ui.get_tools_float_preferred(),
+            false,
+            false,
+        ),
+        (
+            ui.get_history_float(),
+            ui.get_history_float_preferred(),
+            true,
+            false,
+        ),
+        (
+            ui.get_layers_float(),
+            ui.get_layers_float_preferred(),
+            true,
+            true,
+        ),
+        (
+            ui.get_colors_float(),
+            ui.get_colors_float_preferred(),
+            false,
+            true,
+        ),
+    ] {
+        assert_eq!(
+            (rect.width, rect.height),
+            (preferred.width, preferred.height)
+        );
+        assert_eq!(rect.x, if right { width - rect.width } else { 0. });
+        assert_eq!(rect.y, if bottom { height - rect.height } else { 0. });
+    }
+}
+
+#[test]
+fn startup_and_view_reset_place_all_panels_in_anchored_corners() {
+    let app = app(true);
+    let ui = &app.ui;
+    assert_corner_layout(ui);
+    ui.window().set_size(LogicalSize::new(1480., 1100.));
+    flush(ui);
+    assert_corner_layout(ui);
+
+    move_colors_to(ui, 100., 100.);
+    assert_ne!(ui.get_colors_float().x, 0.);
+    ui.invoke_set_colors_expanded(true);
+    ui.invoke_close_history();
+    ui.invoke_close_layers();
+    // The testing backend exposes Slint's popup menu on Linux.
+    #[cfg(target_os = "linux")]
+    {
+        let text = ui.global::<Translations>();
+        ElementHandle::find_by_accessible_label(ui, &text.get_menu_view())
+            .next()
+            .unwrap()
+            .mock_single_click(PointerEventButton::Left);
+        flush(ui);
+        ElementHandle::find_by_accessible_label(ui, &text.get_menu_reset_layout())
+            .next()
+            .unwrap()
+            .mock_single_click(PointerEventButton::Left);
+    }
+    #[cfg(not(target_os = "linux"))]
+    ui.invoke_reset_layout();
+    flush(ui);
+    assert_corner_layout(ui);
 }
