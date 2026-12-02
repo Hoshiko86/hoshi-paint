@@ -36,7 +36,7 @@ apps/desktop (Slint 1.18.1 desktop app, production — ADR 0006)
 4. Tasks for Codex: **1–2 files each**, one concern, behavior-preserving unless
    stated, with explicit "do not touch" lists and a stop condition.
 
-## Known debt (refreshed 2026-12-01, evening)
+## Known debt (refreshed 2026-12-02)
 
 Fixed since the 2026-11 audit: typed adapter errors, `ProjectError::Io` keeps
 its source, `HandleKind` (#153), `FileAction` (#148), rail `ToolId` keys
@@ -45,53 +45,56 @@ its source, `HandleKind` (#153), `FileAction` (#148), rail `ToolId` keys
 coverage (#59).
 
 1. **`Rc<RefCell<Workspace>>` + `Deref<Target = Controller>`**
-   (`apps/desktop/src/workspace.rs`): with no tab open, mutations hit a hidden
-   `empty` controller (which carries drawing settings, so a plain no-op would
-   regress). RefCell re-entrancy risk. Plan: #146, then drop `Deref` caller by
-   caller.
-2. **Big hubs:** core `lib.rs` ~1,000 lines (inline test modules included),
-   controller `lib.rs` ~650, desktop `lib.rs` ~440.
-3. **One winit event filter per window:** `panel_windows.rs` owns it for the
+   (`apps/desktop/src/workspace.rs`): the hidden `empty` controller. Plan #146:
+   #382 (tabs share all settings; fixes brush settings resetting) → #388
+   (Workspace owns the settings) → callers move to `Workspace` accessors →
+   remove `Deref`/`empty`.
+2. **Architecture review (2026-12-02):** layering, safety and errors are clean.
+   Open items: 11 `unwrap`/`expect` outside tests plus lints (#383);
+   hand-kept translation key lists (#385); core `lib.rs` ~1,000 lines (#386);
+   four near-identical panel hosts (after ADR 0012 slice 4); CI planner runs
+   everything for nested `.md` changes (#387).
+3. **Big hubs:** `localization.rs` ~1,170, `main-window.slint` ~1,000,
+   `selection.rs` and `history_store.rs` ~1,050, `panel_windows.rs` ~880.
+4. **One winit event filter per window:** `panel_windows.rs` owns it for the
    main and panel windows (#333). Anything else needing winit events must go
    through it, or it silently replaces the fade hooks.
+5. **Per-pixel CPU compositing** on every refresh: the main performance risk
+   for big multi-layer images. Fix: ADR 0004 spans + tile cache, then
+   dirty-tile redraw.
 
 ## Task queue
 
 Status lives in GitHub issues (`codex-task` label); this list is the plan.
 
-- **Panels and layout (ADR 0008, ADR 0009; Paint.NET 5.2 parity, #287):**
-  - Done: tool options bar (#249), panel rail (#271, order #291), Tools panel
-    (#283), Colors wheel and More/Less (#250, #265, #267), Layers panel (#275),
-    Layer Properties (#277), thumbnails and bottom toolbar (#290), owned
-    windows on Windows/macOS (#294), frameless chrome (#307), Linux in-window
-    panels (#315), in-window fading (#322), bounds in the bar and Shape
-    Properties retired (#306, #330).
-  - In progress: owned-window fading on Windows/macOS (#321, PR #333).
-  - Next: Paint.NET corner defaults + remembered layout + Reset layout
-    (ADR 0009 §4, §7), then Ctrl+Shift+F5–F8 panel reset (ADR 0011 slice 2).
-- **Keyboard (ADR 0011, #11):** done: table (#339), main-window routing (#347).
-  Next: panel windows + retire `FileShortcuts` (#350) → hints in tooltips and
-  menus (slice 1d) → F5–F8 → tool letters → layer keys → view/image keys →
-  selection keys → menu access keys (spike first).
-- **Layers (#7):** done: Duplicate and Add above the current layer (#324,
-  #334), no layer cap beyond memory (#342). Next: drag reordering, layer keys
-  (ADR 0011 slice 4), blend modes.
-- **Blend modes (ADR 0004):** the owner's Paint.NET 5.2 references are in
-  `crates/hoshi-core/tests/fixtures/blend/paintnet/`; FP32 straight colour,
-  round half-up (#348). Slice 1 (`BlendMode` + formulas, exact against the
-  references) #349 → composite span → sampler → tile cache → layer property →
-  `.hoshi` V3 → Layer Properties dropdown.
-- **Brush engine (ADR 0010):** done: hardness (#316), spacing and single-pass
-  coverage (#323), fill styles (#335). Next: controller settings + smoothing
-  (#328) → tool options bar controls (slice 5). Later: brush types and a brush
-  palette (Hoshi extra).
-- **SEL epic #52 (ADR 0001):** done: polygon ops, `MaskStore`, `Selection`
-  combine/mask, `Affine`, scanline masks, selection in committed state and
-  history (#325), public selection commands (#336). Next: clip drawing to the
-  selection (slice 5) → ActiveEdit → floating selection → Move Pixels, crop,
-  clipboard → selection tools and marching ants.
-- **TOOL epic #51 (ADR 0003):** remaining: #146 retire `empty`/`Deref`, then
-  new tools (Line/Curve, Rounded Rectangle, Text, Gradient #24).
+- **Panels (ADR 0012, #287): always float, snap, corner defaults.** Done:
+  owned windows, frameless chrome, Linux in-window panels, fading only over
+  the image while not hovered or dragged (#365), `snap.rs` (#363), Linux
+  snapping (#376), layout model + `layout.json` (#380). Next: Windows/macOS
+  snapping (#374) → remove docking (#381 = 4a, then one PR per panel, then
+  cleanup) → wire the layout (startup restore, View → Reset layout) → one
+  generic panel host.
+- **Keyboard and menus (ADR 0011, #11; `docs/MENUS.md`):** done: table,
+  routing from every window, hints in tooltips and menus, F5–F8 (#375). Next:
+  Edit + View menus with zoom keys (#372) → Layers menu with layer keys
+  (#373) → tool letters → selection keys → menu access keys (spike first).
+- **Layers (#7):** done: panel, properties, thumbnails, Duplicate, Add above,
+  no cap. Next: Layers menu (#373), drag reordering, Merge Down, blend modes.
+- **Blend modes (ADR 0004):** done: `BlendMode` + formulas, exact against the
+  owner's Paint.NET references (#351); FP32 half-up rounding (#348). Waiting
+  on the owner's 3-layer exports (`middle.png`, #378) → composite span →
+  sampler → tile cache → layer property → `.hoshi` V3 → Layer Properties
+  dropdown.
+- **Brush engine (ADR 0010):** done: hardness, spacing, fill styles,
+  controller settings + smoothing (#366), tool options bar controls (#377).
+  Later: pressure (ADR 0005), brush types and a brush palette (Hoshi extra).
+- **SEL epic #52 (ADR 0001):** done: geometry, masks, selection in state and
+  history, commands (#336), clipped commits (#364) and previews (#379). Next:
+  ActiveEdit → floating selection → Move Pixels, crop, clipboard → selection
+  tools and marching ants (then the Edit menu's selection items).
+- **TOOL epic #51 (ADR 0003):** #146 (above), then new tools (Line/Curve,
+  Rounded Rectangle, Text, Gradient #24).
+- **Cleanup (architecture review):** #383 → #386; #385; #387.
 - **Canvas performance:** dirty-tile redraw (needs core change tracking) → GPU
   Slint renderer ADR (femtovg/skia) → wgpu evaluation. #12 needs the owner's
   reference hardware.
@@ -113,7 +116,11 @@ Status lives in GitHub issues (`codex-task` label); this list is the plan.
   Brush defaults: 75 % hardness, 15 % spacing (ADR 0010). Every shortcut hint
   ships in ADR 0011 slice 1; menu access keys wanted (slice 7). Paint.NET
   records every live shape adjustment in History; Hoshi keeps one entry per
-  commit.
+  commit. Panels always float and snap to the workspace edges and other
+  panels, not the image (ADR 0012); Reset layout lives in a new View menu.
+  Panels fade only over the image, and only while not hovered or dragged.
+  The Colors wheel keeps showing the current brightness (owner likes the
+  dynamic look; Paint.NET shows full brightness).
 - File later slices only when their prerequisites merge (keeps file refs true).
   If one must be filed early, add the `blocked` label plus a "⛔ Blocked until
   #N merges" banner, and don't assign it to Codex. On every PR refresh: when
