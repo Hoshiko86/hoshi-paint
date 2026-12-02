@@ -542,6 +542,7 @@ pub fn save_atomic(
                     .map_err(|_| FileError::MemoryLimit)?;
                 row.resize(document.width() as usize * 4, 0);
                 let direct = document.layers().len() == 1
+                    && !document.has_floating()
                     && document.layers()[0].visible()
                     && document.layers()[0].opacity() == 255;
                 let sampler = document.sampler(false);

@@ -18,6 +18,7 @@ impl Document {
         self.reject_active_stroke()?;
         if layer != self.state.selected {
             self.commit_shape()?;
+            self.finish_pixels()?;
             self.state.selected = layer;
         }
         Ok(())
@@ -33,6 +34,7 @@ impl Document {
             .layers
             .try_reserve(1)
             .map_err(|_| Error::MemoryLimit)?;
+        self.finish_pixels()?;
         let before = self.state.clone();
         let index = self.state.selected + 1;
         self.state.layers.insert(
@@ -67,6 +69,7 @@ impl Document {
             .layers
             .try_reserve(1)
             .map_err(|_| Error::MemoryLimit)?;
+        self.finish_pixels()?;
         let source = self.state.layers.get(layer).ok_or(Error::InvalidLayer)?;
         let duplicate = Layer {
             name: name.into(),
@@ -87,6 +90,7 @@ impl Document {
         if self.state.layers.len() == 1 {
             return Err(Error::LastLayer);
         }
+        self.finish_pixels()?;
         let before = self.state.clone();
         self.state.layers.remove(layer);
         if self.state.selected > layer {
@@ -99,6 +103,7 @@ impl Document {
 
     pub fn rename_layer(&mut self, layer: usize, name: impl Into<String>) -> Result<(), Error> {
         self.editable(layer)?;
+        self.finish_pixels()?;
         let before = self.state.clone();
         self.state.layers[layer].name = name.into();
         self.checkpoint(before, HistoryLabel::RenameLayer)?;
@@ -112,6 +117,7 @@ impl Document {
         opacity: u8,
     ) -> Result<(), Error> {
         self.editable(layer)?;
+        self.finish_pixels()?;
         let before = self.state.clone();
         self.state.layers[layer].visible = visible;
         self.state.layers[layer].opacity = opacity;
@@ -125,6 +131,7 @@ impl Document {
         if from == to {
             return Ok(());
         }
+        self.finish_pixels()?;
         let before = self.state.clone();
         let layer = self.state.layers.remove(from);
         self.state.layers.insert(to, layer);
