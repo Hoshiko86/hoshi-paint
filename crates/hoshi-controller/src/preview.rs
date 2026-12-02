@@ -11,6 +11,8 @@ pub trait PreviewBuffer: Sized {
 }
 
 impl Controller {
+    /// Dense reference composite for tests and smoke examples.
+    #[cfg(any(test, feature = "test-support"))]
     pub fn composite(&self) -> Vec<Color> {
         self.document.composite(true)
     }
