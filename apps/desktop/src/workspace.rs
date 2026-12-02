@@ -6,7 +6,6 @@ use hoshi_core::{Document, DocumentSnapshot, ShapeKind};
 use std::{
     cell::{Cell, RefCell},
     collections::VecDeque,
-    ops::{Deref, DerefMut},
     path::{Path, PathBuf},
 };
 /// Catalog key for the default name of a new document's layer.
@@ -127,7 +126,6 @@ pub struct Workspace {
     next_id: u32,
     untitled: u32,
     shared: Shared,
-    empty: Controller,
     recent: VecDeque<PathBuf>,
     recent_store: Option<PathBuf>,
     /// The window's locale, so refreshes can word tab names and statuses.
@@ -147,28 +145,29 @@ impl Default for Workspace {
             active: 0,
             next_id: 2,
             untitled: 1,
-            empty: Controller::default(),
             recent: VecDeque::new(),
             recent_store: None,
             text,
         }
     }
 }
-impl Deref for Workspace {
+#[cfg(feature = "test-support")]
+impl std::ops::Deref for Workspace {
     type Target = Controller;
+
+    #[allow(clippy::expect_used, reason = "test-support only")]
     fn deref(&self) -> &Controller {
-        self.tabs
-            .get(self.active)
-            .map(|t| &t.controller)
-            .unwrap_or(&self.empty)
+        self.active()
+            .expect("test-support Deref requires an open tab")
     }
 }
-impl DerefMut for Workspace {
+
+#[cfg(feature = "test-support")]
+impl std::ops::DerefMut for Workspace {
+    #[allow(clippy::expect_used, reason = "test-support only")]
     fn deref_mut(&mut self) -> &mut Controller {
-        self.tabs
-            .get_mut(self.active)
-            .map(|t| &mut t.controller)
-            .unwrap_or(&mut self.empty)
+        self.active_mut()
+            .expect("test-support Deref requires an open tab")
     }
 }
 impl Workspace {
@@ -348,11 +347,6 @@ impl Workspace {
     fn shared_settings(&self) -> Shared {
         self.active_tab()
             .map_or(self.shared, |tab| Shared::from_controller(&tab.controller))
-    }
-
-    #[cfg(test)]
-    fn empty_settings(&self) -> Shared {
-        Shared::from_controller(&self.empty)
     }
 
     fn finish(&mut self) -> Result<(), ControllerError> {
@@ -650,17 +644,16 @@ mod tests {
     }
 
     #[test]
-    fn tool_edits_without_tabs_are_inherited_without_touching_empty() {
+    fn tool_edits_without_tabs_are_inherited() {
         let mut workspace = Workspace::default();
         let id = workspace.active_id().unwrap();
         workspace.close_discard(id).unwrap();
-        let defaults = workspace.empty_settings();
         workspace.edit_tool(|c| c.set_brush_hardness(40)).unwrap();
         let settings = workspace.settings();
         assert_eq!(settings.brush.hardness.get(), 40);
         assert!(workspace.edit_tool(|c| c.set_brush_hardness(101)).is_err());
         assert_eq!(workspace.settings(), settings);
-        assert_eq!(workspace.empty_settings().settings, defaults.settings);
+        assert!(workspace.active().is_none());
 
         workspace.new_image(4, 4, 96., Color::TRANSPARENT).unwrap();
         assert_eq!(
@@ -703,10 +696,10 @@ mod tests {
     }
 
     #[test]
-    fn no_tab_settings_are_stored_without_changing_the_empty_controller() {
+    fn no_tab_settings_are_stored() {
         let mut workspace = Workspace::default();
         let id = workspace.active_id().unwrap();
-        let defaults = workspace.empty_settings();
+        let defaults = workspace.shared_settings();
         let mut settings = defaults.settings;
         settings.brush.hardness = Hardness::new(40).unwrap();
         let colors = ColorState {
@@ -721,10 +714,7 @@ mod tests {
         assert_eq!(workspace.colors(), colors);
         assert_eq!(workspace.shape_kind(), ShapeKind::Ellipse);
 
-        let empty = workspace.empty_settings();
-        assert_eq!(empty.settings, defaults.settings);
-        assert_eq!(empty.colors, defaults.colors);
-        assert_eq!(empty.shape_kind, defaults.shape_kind);
+        assert!(workspace.active().is_none());
         workspace.new_image(4, 4, 96., Color::TRANSPARENT).unwrap();
         assert_eq!(
             workspace.active_tab().unwrap().controller.settings(),
