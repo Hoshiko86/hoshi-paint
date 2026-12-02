@@ -96,10 +96,7 @@ impl Document {
     }
     /// Explicit, undoable preparation for a flat format, after user consent.
     pub fn flatten_for_save(&mut self, matte: Option<Color>) -> Result<(), Error> {
-        self.reject_active_stroke()?;
-        if self.active.is_some() {
-            return Err(Error::ActiveShape);
-        }
+        self.reject_live_edit()?;
         let pixels = self.flattened_pixels(matte)?;
         if self.state.layers.len() == 1
             && self.state.layers[0].visible
@@ -123,7 +120,7 @@ impl Document {
     }
     /// Stream V2 tile records without allocating an encoded copy of the document.
     pub fn write_project(&self, output: impl Write) -> Result<(), ProjectError> {
-        if self.active.is_some() || self.has_active_stroke() {
+        if self.reject_live_edit().is_err() {
             return Err(ProjectError::ActiveShape);
         }
         let mut w = CheckedWriter {
@@ -308,7 +305,6 @@ impl Document {
                 selection: None,
             },
             active: None,
-            stroke: None,
             history: History::default(),
         })
     }

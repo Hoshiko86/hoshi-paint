@@ -73,12 +73,7 @@ impl Document {
         }
     }
     fn image_editable(&self) -> Result<(), Error> {
-        self.reject_active_stroke()?;
-        if self.active.is_some() {
-            Err(Error::ActiveShape)
-        } else {
-            Ok(())
-        }
+        self.reject_live_edit()
     }
     pub fn set_resolution(&mut self, resolution: f64) -> Result<(), Error> {
         Self::validate_resolution(resolution)?;

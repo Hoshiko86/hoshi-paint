@@ -7,11 +7,7 @@ impl Document {
         if layer >= self.state.layers.len() {
             return Err(Error::InvalidLayer);
         }
-        self.reject_active_stroke()?;
-        if self.active.is_some() {
-            return Err(Error::ActiveShape);
-        }
-        Ok(())
+        self.reject_live_edit()
     }
 
     /// Selecting a different layer first commits the active shape.

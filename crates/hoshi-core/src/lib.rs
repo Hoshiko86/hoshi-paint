@@ -13,6 +13,7 @@
 use std::sync::Arc;
 
 pub const MAX_DIMENSION: u32 = 262_144;
+mod active_edit;
 mod blend;
 pub use blend::{BlendMode, blend_pixel};
 mod clip;
@@ -39,9 +40,9 @@ pub use pixels::{PixelStore, TILE_SIZE};
 pub use stroke::{BrushTip, Hardness, Spacing, StrokeBlend, StrokeStyle, TipShape};
 mod history;
 mod history_store;
+use active_edit::ActiveEdit;
 use history::History;
 pub use history::HistoryLabel;
-use mask::MaskStore;
 use selection::Selection;
 pub use selection_api::{SelectionArea, SelectionMode};
 /// Defensive bound for project and history readers; the memory budget limits editing.
@@ -103,14 +104,8 @@ pub struct HistoryStep {
 
 pub struct Document {
     state: State,
-    active: Option<ActiveShape>,
-    stroke: Option<painting::ActiveStroke>,
+    active: Option<ActiveEdit>,
     history: History,
-}
-
-struct ActiveShape {
-    shape: Shape,
-    preview_clip: Option<MaskStore>,
 }
 
 impl Default for Document {
@@ -144,7 +139,6 @@ impl Document {
                 selection: None,
             },
             active: None,
-            stroke: None,
             history: History::default(),
         }
     }
@@ -179,7 +173,7 @@ impl Document {
         self.state.selected
     }
     pub fn active_shape(&self) -> Option<Shape> {
-        self.active.as_ref().map(|active| active.shape)
+        self.active_shape_preview().map(|active| active.shape)
     }
 }
 
