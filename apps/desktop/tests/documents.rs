@@ -439,3 +439,39 @@ fn picker_settings_are_shared_across_new_active_and_empty_tabs() {
     assert_eq!(w.settings().picker, changed);
     assert_eq!(w.document().undo_len(), 0);
 }
+
+#[test]
+fn new_image_shortcut_preserves_brush_hardness() {
+    use hoshi_core::Hardness;
+
+    slint::platform::set_platform(Box::new(i_slint_backend_testing::TestingBackend::new(
+        i_slint_backend_testing::TestingBackendOptions {
+            mock_time: true,
+            threading: false,
+            renderer_name: Some("software".into()),
+        },
+    )))
+    .unwrap();
+    let (ui, state) = create_app_with_dialogs(Rc::new(Dialogs::default())).unwrap();
+    ui.window().set_size(LogicalSize::new(1120., 850.));
+    ui.show().unwrap();
+
+    let first = state.borrow().active_id().unwrap();
+    let hardness = Hardness::new(40).unwrap();
+    let mut settings = state.borrow().settings();
+    settings.brush.hardness = hardness;
+    state.borrow_mut().set_settings(settings).unwrap();
+
+    shortcut(&ui, "n", false, false);
+    assert_eq!(
+        ui.get_image_dialog_kind(),
+        hoshi_desktop::ImageDialog::NewImage
+    );
+    ui.invoke_apply_image_settings();
+
+    let workspace = state.borrow();
+    assert_eq!(workspace.tabs().len(), 2);
+    assert_ne!(workspace.active_id(), Some(first));
+    assert_eq!(workspace.settings().brush.hardness, hardness);
+    ui.hide().unwrap();
+}
