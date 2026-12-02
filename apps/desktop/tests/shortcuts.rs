@@ -655,8 +655,9 @@ fn floating_layers_tooltip_shows_add_shortcut_and_rename_keeps_editing_keys() {
     let app = app();
     let ui = &app.ui;
     ui.invoke_layer_add();
-    ui.invoke_show_layers();
     let panel = app.layers.as_ref();
+    panel.window().set_size(LogicalSize::new(360., 520.));
+    ui.invoke_show_layers();
     panel.window().take_snapshot().unwrap();
     let translations = panel.global::<Translations>();
     let add = translations.get_layer_add();
@@ -677,6 +678,7 @@ fn floating_layers_tooltip_shows_add_shortcut_and_rename_keeps_editing_keys() {
     panel.window().dispatch_event(WindowEvent::PointerMoved {
         position: LogicalPosition::new(origin.x + size.width / 2., origin.y + size.height / 2.),
     });
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::ZERO);
     i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1000));
     panel.window().take_snapshot().unwrap();
     assert!(
