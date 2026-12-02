@@ -318,27 +318,9 @@ pub(super) fn bind_picker(
         }
     });
     let weak = picker.as_weak();
-    ui.on_toggle_color_dock(move || {
-        if let Some(p) = weak.upgrade() {
-            p.invoke_toggle_dock();
-        }
-    });
-    let weak = picker.as_weak();
     ui.on_close_colors(move || {
         if let Some(p) = weak.upgrade() {
             p.invoke_close_picker();
-        }
-    });
-    let main = ui.as_weak();
-    picker.on_toggle_dock(move || {
-        if let Some(ui) = main.upgrade() {
-            ui.invoke_set_colors_placement(
-                if ui.get_colors_placement() == PanelPlacement::Floating {
-                    PanelPlacement::Right
-                } else {
-                    PanelPlacement::Floating
-                },
-            );
         }
     });
     let (main, weak, state) = (ui.as_weak(), picker.as_weak(), controller.clone());
@@ -375,12 +357,6 @@ pub(super) fn bind_picker(
             } else {
                 let _ = p.hide();
             }
-        }
-    });
-    let main = ui.as_weak();
-    picker.on_placement_selected(move |value| {
-        if let Some(ui) = main.upgrade() {
-            ui.invoke_set_colors_placement(value);
         }
     });
     let request = Rc::new(RefCell::new(None::<crate::screen_pick::ScreenPick>));
@@ -895,7 +871,7 @@ mod tests {
             state.borrow().composite()[50 * 512 + 50],
             Color::rgba(100, 80, 60, 255)
         );
-        picker.invoke_toggle_dock();
+        ui.invoke_set_colors_placement(PanelPlacement::Right);
         finish_screen_pick(
             &ui.as_weak(),
             &state,

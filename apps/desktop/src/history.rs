@@ -295,12 +295,6 @@ pub(super) fn bind_window(
         }
     });
     let main = ui.as_weak();
-    window.on_placement_selected(move |value| {
-        if let Some(ui) = main.upgrade() {
-            ui.invoke_set_history_placement(value);
-        }
-    });
-    let main = ui.as_weak();
     window.on_close_panel(move || {
         if let Some(ui) = main.upgrade() {
             ui.invoke_close_history();

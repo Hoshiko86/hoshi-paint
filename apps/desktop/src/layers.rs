@@ -9,7 +9,7 @@ use std::rc::Rc;
 
 /// Installs the cached model before the first refresh.
 pub(super) fn install(ui: &AppWindow) {
-    ui.set_layers_placement(PanelPlacement::Right);
+    ui.set_layers_placement(PanelPlacement::Floating);
     ui.set_layers_rows(Rc::new(VecModel::<LayerRow>::default()).into());
 }
 
@@ -232,12 +232,6 @@ fn bind_placement(ui: &AppWindow, window: &Rc<LayersWindow>) {
             } else {
                 let _ = host.hide();
             }
-        }
-    });
-    let main = ui.as_weak();
-    window.on_placement_selected(move |placement| {
-        if let Some(ui) = main.upgrade() {
-            ui.invoke_set_layers_placement(placement);
         }
     });
     let main = ui.as_weak();

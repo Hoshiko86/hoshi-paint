@@ -53,10 +53,9 @@ Undo history spills to compressed disk storage with no fixed cap
 
 From top to bottom: the command bar (with the **panel rail** on its right), the
 document tabs, the **tool options bar** for the selected tool, the workspace, and
-the status bar. The **Tools** panel is docked left at startup.
+the status bar. The **Tools** panel opens at startup as a two-column floating panel.
 
-The panel rail toggles **Tools**, **History**, **Layers** and **Colors**, in Paint.NET's order. Each panel can
-float or dock on the left, right, top or bottom, independently of the others.
+The panel rail toggles **Tools**, **History**, **Layers** and **Colors**, in Paint.NET's order. Each panel floats independently.
 Placement is remembered for the current session.
 
 Floating panels draw their own header: drag it to move the panel, and drag an

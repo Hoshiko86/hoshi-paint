@@ -28,6 +28,7 @@ fn drawing_tools_preserve_strokes_and_document_color_alpha() {
     )))
     .unwrap();
     let (ui, state) = create_app().unwrap();
+    ui.invoke_close_tools();
     ui.window().set_size(LogicalSize::new(1120.0, 760.0));
     ui.show().unwrap();
     ui.window().take_snapshot().unwrap();
@@ -144,6 +145,7 @@ fn brush_width_rail_preserves_fractional_shared_width_and_rejects_invalid_edits(
     )))
     .unwrap();
     let (ui, state) = create_app().unwrap();
+    ui.set_in_window_panels(true);
     ui.window().set_size(LogicalSize::new(1120.0, 760.0));
     ui.show().unwrap();
     ui.invoke_choose_tool("paintbrush".into());
@@ -192,6 +194,7 @@ fn rail_offers_canvas_color_picker_without_screen_picker() {
     )))
     .unwrap();
     let (ui, state) = create_app().unwrap();
+    ui.set_in_window_panels(true);
     ui.window().set_size(LogicalSize::new(1120.0, 760.0));
     ui.show().unwrap();
     ui.window().take_snapshot().unwrap();

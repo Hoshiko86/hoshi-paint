@@ -72,6 +72,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
         assert_eq!(state.borrow().document().undo_len(), 3);
         ui.invoke_action(0);
         assert_eq!(state.borrow().document().undo_len(), 2);
+        ui.invoke_close_tools();
         ui.hide().unwrap();
         println!(
             "PASS: native decimal outlines, line styles, fill patterns, antialiasing controls and commit/undo"
