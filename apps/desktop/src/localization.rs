@@ -42,6 +42,9 @@ pub(crate) const REQUIRED_KEYS: &[&str] = &[
     "bounds_x",
     "bounds_y",
     "brush",
+    "brush_fill",
+    "brush_hardness",
+    "brush_spacing",
     "brush_width",
     "cancel",
     "cancel_closing_document",
@@ -286,6 +289,7 @@ pub(crate) const REQUIRED_KEYS: &[&str] = &[
     "palette_error_unknown_color_name",
     "palette_error_write",
     "palette_size_tooltip",
+    "path_smoothing",
     "pattern_backward_diagonal",
     "pattern_checkerboard",
     "pattern_cross",
@@ -781,6 +785,10 @@ fn apply_translations(translations: Translations<'_>, localizer: &Localizer) {
     translations.set_pattern_checkerboard(text("pattern_checkerboard"));
     translations.set_antialiasing(text("antialiasing"));
     translations.set_brush(text("brush"));
+    translations.set_brush_hardness(text("brush_hardness"));
+    translations.set_brush_spacing(text("brush_spacing"));
+    translations.set_brush_fill(text("brush_fill"));
+    translations.set_path_smoothing(text("path_smoothing"));
     translations.set_brush_width(text("brush_width"));
     translations.set_eraser(text("eraser"));
     translations.set_error_history_corrupt(text("error_history_corrupt"));
@@ -1047,6 +1055,18 @@ mod tests {
         assert_eq!(translations.get_bounds_width(), "Ancho de la forma");
         assert_eq!(translations.get_line_dash(), "Guiones");
         assert_eq!(translations.get_antialiasing(), "Suavizado");
+    }
+
+    #[test]
+    fn brush_option_labels_follow_the_selected_locale() {
+        i_slint_backend_testing::init_no_event_loop();
+        let window = AppWindow::new().unwrap();
+        apply(&window, &Localizer::new(&select_preferred(["es-ES"])));
+        let translations = window.global::<Translations>();
+        assert_eq!(translations.get_brush_hardness(), "Dureza");
+        assert_eq!(translations.get_brush_spacing(), "Espaciado");
+        assert_eq!(translations.get_brush_fill(), "Relleno");
+        assert_eq!(translations.get_path_smoothing(), "Suavizado del trazo");
     }
 
     #[test]

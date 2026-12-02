@@ -1,5 +1,9 @@
 {
   "brush": "Pincel",
+  "brush_hardness": "Dureza",
+  "brush_spacing": "Espaciado",
+  "brush_fill": "Relleno",
+  "path_smoothing": "Suavizado del trazo",
   "brush_width": "Ancho del pincel",
   "eraser": "Borrador",
   "eyedropper": "Selector de color",
