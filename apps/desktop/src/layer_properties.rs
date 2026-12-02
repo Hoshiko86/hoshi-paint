@@ -43,15 +43,16 @@ fn bind_open(ui: &AppWindow, state: SharedController, target: Rc<Cell<Option<(u3
         }
         let draft = {
             let c = controller.borrow();
-            let Some(id) = c.active_id() else {
+            let Some(tab) = c.active_tab() else {
                 return;
             };
-            let index = c.document().selected_layer();
-            let Some(layer) = c.document().layers().get(index) else {
+            let document = tab.controller.document();
+            let index = document.selected_layer();
+            let Some(layer) = document.layers().get(index) else {
                 return;
             };
             (
-                id,
+                tab.id,
                 index,
                 layer.name().to_owned(),
                 layer.visible(),
@@ -89,7 +90,9 @@ fn bind_apply(ui: &AppWindow, state: SharedController, target: Rc<Cell<Option<(u
         }
         let matches = {
             let c = controller.borrow();
-            c.active_id() == Some(id) && c.document().selected_layer() == index
+            c.active_tab().is_some_and(|tab| {
+                tab.id == id && tab.controller.document().selected_layer() == index
+            })
         };
         if matches {
             update(&main, &controller, |c| {

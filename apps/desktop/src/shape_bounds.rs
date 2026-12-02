@@ -4,7 +4,9 @@ use hoshi_controller::BoundsField;
 use slint::ComponentHandle;
 
 pub(super) fn refresh(ui: &AppWindow, state: &Workspace) {
-    let shape = state.document().active_shape();
+    let shape = state
+        .active()
+        .and_then(|active| active.document().active_shape());
     ui.set_shape_x_text(shape.map(|s| s.x.to_string()).unwrap_or_default().into());
     ui.set_shape_y_text(shape.map(|s| s.y.to_string()).unwrap_or_default().into());
     ui.set_shape_width_text(
@@ -30,7 +32,12 @@ pub(super) fn bind(ui: &AppWindow, controller: SharedController) {
     });
     let weak = ui.as_weak();
     ui.on_edit_shape_bound(move |field, value, locked| {
-        if controller.borrow().document().active_shape().is_none() {
+        if controller
+            .borrow()
+            .active()
+            .and_then(|active| active.document().active_shape())
+            .is_none()
+        {
             return;
         }
         let field = match field {

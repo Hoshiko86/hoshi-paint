@@ -568,6 +568,14 @@ mod tests {
         ] {
             assert_eq!(palette.get_color_scheme(), ColorScheme::Light);
         }
-        assert_eq!(app.controller.borrow().document().undo_len(), 0);
+        assert_eq!(
+            app.controller
+                .borrow()
+                .active()
+                .unwrap()
+                .document()
+                .undo_len(),
+            0
+        );
     }
 }
