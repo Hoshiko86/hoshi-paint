@@ -25,7 +25,8 @@ apps/desktop (Slint 1.18.1 desktop app, production — ADR 0006)
   memory budget (`memory.rs`, static atomics), disk-backed compressed undo.
 - Shapes: draw → adjust → commit; one history entry per commit.
 - Desktop state: `SharedController = Rc<RefCell<Workspace>>`; `Workspace` holds
-  tabs, each with its own `Controller`.
+  tabs, each with its own `Controller`. Use `Workspace::active()` or
+  `Workspace::active_mut()` to access the active tab’s controller.
 
 ## Decisions (keep consistent)
 
@@ -44,22 +45,17 @@ its source, `HandleKind` (#153), `FileAction` (#148), rail `ToolId` keys
 `PanelPlacement` (#163), `Tool::MoveShape` removed (#181), single-pass brush
 coverage (#59).
 
-1. **`Rc<RefCell<Workspace>>` + `Deref<Target = Controller>`**
-   (`apps/desktop/src/workspace.rs`): the hidden `empty` controller. Plan #146:
-   #382 (tabs share all settings; fixes brush settings resetting) → #388
-   (Workspace owns the settings) → callers move to `Workspace` accessors →
-   remove `Deref`/`empty`.
-2. **Architecture review (2026-12-02):** layering, safety and errors are clean.
+1. **Architecture review (2026-12-02):** layering, safety and errors are clean.
    Open items: 11 `unwrap`/`expect` outside tests plus lints (#383);
    hand-kept translation key lists (#385); core `lib.rs` ~1,000 lines (#386);
    four near-identical panel hosts (after ADR 0012 slice 4); CI planner runs
    everything for nested `.md` changes (#387).
-3. **Big hubs:** `localization.rs` ~1,170, `main-window.slint` ~1,000,
+2. **Big hubs:** `localization.rs` ~1,170, `main-window.slint` ~1,000,
    `selection.rs` and `history_store.rs` ~1,050, `panel_windows.rs` ~880.
-4. **One winit event filter per window:** `panel_windows.rs` owns it for the
+3. **One winit event filter per window:** `panel_windows.rs` owns it for the
    main and panel windows (#333). Anything else needing winit events must go
    through it, or it silently replaces the fade hooks.
-5. **Per-pixel CPU compositing** on every refresh: the main performance risk
+4. **Per-pixel CPU compositing** on every refresh: the main performance risk
    for big multi-layer images. Fix: ADR 0004 spans + tile cache, then
    dirty-tile redraw.
 
@@ -92,7 +88,7 @@ Status lives in GitHub issues (`codex-task` label); this list is the plan.
   history, commands (#336), clipped commits (#364) and previews (#379). Next:
   ActiveEdit → floating selection → Move Pixels, crop, clipboard → selection
   tools and marching ants (then the Edit menu's selection items).
-- **TOOL epic #51 (ADR 0003):** #146 (above), then new tools (Line/Curve,
+- **TOOL epic #51 (ADR 0003):** New tools (Line/Curve,
   Rounded Rectangle, Text, Gradient #24).
 - **Cleanup (architecture review):** #383 → #386; #385; #387.
 - **Canvas performance:** dirty-tile redraw (needs core change tracking) → GPU

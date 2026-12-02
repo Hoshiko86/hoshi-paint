@@ -9,6 +9,9 @@ autotests = false
 # One smoke binary (examples/smoke.rs) instead of one per smoke.
 autoexamples = false
 
+[features]
+test-support = []
+
 [dependencies]
 hoshi-controller = { path = "../../crates/hoshi-controller" }
 hoshi-core = { path = "../../crates/hoshi-core" }
@@ -31,6 +34,10 @@ hoshi-controller = { path = "../../crates/hoshi-controller", features = ["test-s
 hoshi-core = { path = "../../crates/hoshi-core", features = ["test-support"] }
 i-slint-backend-testing = { version = "=1.18.1", features = ["renderer-software"] }
 image = { version = "0.25", default-features = false, features = ["png"] }
+
+[dev-dependencies.hoshi-desktop]
+path = "."
+features = ["test-support"]
 
 [target.'cfg(target_os = "linux")'.dependencies]
 zbus = "=5.19.0"

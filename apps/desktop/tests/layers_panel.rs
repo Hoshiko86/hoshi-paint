@@ -130,10 +130,10 @@ fn duplicate_does_nothing_without_a_document() {
         Some(false)
     );
 
-    let before = app.controller.borrow().document().snapshot();
+    assert!(app.controller.borrow().active().is_none());
     app.ui.invoke_layer_duplicate();
     app.layers.invoke_duplicate_layer();
-    assert_eq!(app.controller.borrow().document().snapshot(), before);
+    assert!(app.controller.borrow().active().is_none());
     assert!(names(&app).is_empty());
 }
 
@@ -295,7 +295,7 @@ fn closed_workspace_ignores_every_layer_command_and_keeps_rows_empty() {
     let id = app.controller.borrow().active_id().unwrap();
     app.controller.borrow_mut().close_discard(id).unwrap();
     refresh_workspace(&app.ui, &app.controller);
-    let before = app.controller.borrow().document().snapshot();
+    assert!(app.controller.borrow().active().is_none());
     let status = app.ui.get_status();
     app.ui.invoke_show_layers();
     assert!(!app.ui.get_layers_visible());
@@ -315,7 +315,7 @@ fn closed_workspace_ignores_every_layer_command_and_keeps_rows_empty() {
     app.layers.invoke_rename_layer("ignored".into());
     assert_eq!(app.ui.get_layers_rows().row_count(), 0);
     assert_eq!(app.layers.get_rows().row_count(), 0);
-    assert_eq!(app.controller.borrow().document().snapshot(), before);
+    assert!(app.controller.borrow().active().is_none());
     assert_eq!(app.ui.get_status(), status);
     assert!(app.ui.get_file_error().is_empty());
 }

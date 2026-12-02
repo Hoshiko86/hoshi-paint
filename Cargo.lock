@@ -1635,6 +1635,7 @@ dependencies = [
  "futures-lite",
  "hoshi-controller",
  "hoshi-core",
+ "hoshi-desktop",
  "i-slint-backend-testing",
  "image",
  "objc2 0.6.5",
