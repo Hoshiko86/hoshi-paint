@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use crate::geometry::{Frame, Point};
 use crate::selection::{CombineMode, Selection, SelectionShape};
 use crate::{Document, Error, HistoryLabel};
@@ -50,6 +52,32 @@ pub enum SelectionArea<'a> {
 }
 
 impl Document {
+    /// Returns the committed selection, if any.
+    pub(crate) fn selection(&self) -> Option<&Selection> {
+        self.state.selection.as_deref()
+    }
+
+    /// Replaces the committed selection in one history step when it changes.
+    pub(crate) fn set_selection(
+        &mut self,
+        next: Option<Selection>,
+        label: HistoryLabel,
+    ) -> Result<(), Error> {
+        self.editable(self.state.selected)?;
+        if next
+            .as_ref()
+            .is_some_and(|selection| selection.canvas() != (self.width(), self.height()))
+        {
+            return Err(Error::InvalidShape);
+        }
+        if next.as_ref() == self.selection() {
+            return Ok(());
+        }
+        let before = self.state.clone();
+        self.state.selection = next.map(Arc::new);
+        self.checkpoint(before, label)
+    }
+
     /// Combines an area with the current selection in one history step if it changes.
     pub fn select(&mut self, area: SelectionArea<'_>, mode: SelectionMode) -> Result<(), Error> {
         self.editable(self.selected_layer())?;
@@ -148,5 +176,179 @@ impl Document {
         let next =
             Selection::combine(self.selection(), shape, mode, (self.width(), self.height()))?;
         self.set_selection(next, label)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{
+        Anchor, BrushTip, Color, ImageTransform, Resampling, Shape, ShapeKind, ShapeStyle,
+        StrokeBlend, StrokeStyle, configure_memory_budget, memory_usage,
+    };
+
+    fn rectangle() -> SelectionShape<'static> {
+        SelectionShape::Rect {
+            x: 2.,
+            y: 1.,
+            width: 8.,
+            height: 5.,
+        }
+    }
+
+    fn selection(document: &Document, shape: SelectionShape<'_>) -> Selection {
+        Selection::combine(
+            None,
+            shape,
+            CombineMode::Replace,
+            (document.width(), document.height()),
+        )
+        .unwrap()
+        .unwrap()
+    }
+
+    #[test]
+    fn undo_redo_and_history_jump_restore_exact_contours() {
+        let mut document = Document::new(24, 20).unwrap();
+        let ellipse = SelectionShape::Ellipse(Frame {
+            center: Point::new(10., 8.),
+            width: 13.,
+            height: 4.,
+            angle_degrees: 42.,
+            flip_horizontal: false,
+            flip_vertical: false,
+        });
+        for shape in [rectangle(), ellipse, ellipse] {
+            document
+                .set_selection(Some(selection(&document, shape)), HistoryLabel::Rectangle)
+                .unwrap();
+        }
+        assert_eq!(document.undo_len(), 2);
+        assert!(document.undo().unwrap());
+        assert_eq!(
+            document.selection(),
+            Some(&selection(&document, rectangle()))
+        );
+        assert!(document.undo().unwrap());
+        assert_eq!(document.selection(), None);
+        assert!(document.redo().unwrap());
+        assert!(document.redo().unwrap());
+        assert_eq!(document.selection(), Some(&selection(&document, ellipse)));
+        assert!(document.go_to_history_step(1).unwrap());
+        assert_eq!(
+            document.selection(),
+            Some(&selection(&document, rectangle()))
+        );
+    }
+
+    #[test]
+    fn geometry_edits_clear_selection_and_undo_brings_it_back() {
+        let mut document = Document::new(24, 20).unwrap();
+        document
+            .set_selection(
+                Some(selection(&document, rectangle())),
+                HistoryLabel::Rectangle,
+            )
+            .unwrap();
+        let anchor = Anchor { column: 1, row: 1 };
+        type GeometryEdit = fn(&mut Document) -> Result<(), Error>;
+        let edits: [GeometryEdit; 7] = [
+            |doc: &mut Document| doc.resize_image(28, 16, 96., Resampling::Nearest),
+            |doc| doc.resize_canvas(28, 16, Anchor { column: 1, row: 1 }, Color::TRANSPARENT),
+            |doc| doc.transform_image(ImageTransform::FlipHorizontal),
+            |doc| doc.transform_image(ImageTransform::FlipVertical),
+            |doc| doc.transform_image(ImageTransform::RotateClockwise),
+            |doc| doc.transform_image(ImageTransform::RotateCounterClockwise),
+            |doc| doc.transform_image(ImageTransform::Rotate180),
+        ];
+        for edit in edits {
+            edit(&mut document).unwrap();
+            assert_eq!(document.selection(), None);
+            assert!(document.undo().unwrap());
+            assert_eq!(
+                document.selection(),
+                Some(&selection(&document, rectangle()))
+            );
+            assert_eq!((document.width(), document.height()), (24, 20));
+        }
+        document
+            .resize_canvas(24, 20, anchor, Color::TRANSPARENT)
+            .unwrap();
+        assert_eq!(document.selection(), None);
+    }
+
+    #[test]
+    fn live_shape_and_stroke_reject_selection_changes() {
+        let mut document = Document::new(24, 20).unwrap();
+        document
+            .set_selection(
+                Some(selection(&document, rectangle())),
+                HistoryLabel::Rectangle,
+            )
+            .unwrap();
+        document
+            .begin_shape(Shape::new(
+                ShapeKind::Rectangle,
+                0,
+                0,
+                2,
+                2,
+                ShapeStyle::Fill(Color::rgba(0, 0, 0, 255)),
+            ))
+            .unwrap();
+        assert_eq!(
+            document.set_selection(None, HistoryLabel::Rectangle),
+            Err(Error::ActiveShape)
+        );
+        document.cancel_shape();
+        document
+            .begin_stroke(
+                StrokeStyle {
+                    tip: BrushTip::DEFAULT,
+                    blend: StrokeBlend::Erase,
+                },
+                Point::new(2., 2.),
+            )
+            .unwrap();
+        assert_eq!(
+            document.set_selection(None, HistoryLabel::Rectangle),
+            Err(Error::ActiveStroke)
+        );
+        assert_eq!(
+            document.selection(),
+            Some(&selection(&document, rectangle()))
+        );
+        assert_eq!(document.undo_len(), 1);
+    }
+
+    #[test]
+    fn selection_manifest_budget_failure_rolls_back_the_edit() {
+        const CHILD: &str = "HOSHI_SELECTION_MANIFEST_BUDGET_TEST";
+        if std::env::var_os(CHILD).is_none() {
+            let output = std::process::Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "selection_api::tests::selection_manifest_budget_failure_rolls_back_the_edit",
+                ])
+                .env(CHILD, "1")
+                .output()
+                .unwrap();
+            assert!(
+                output.status.success(),
+                "{}",
+                String::from_utf8_lossy(&output.stdout)
+            );
+            assert!(String::from_utf8_lossy(&output.stdout).contains("1 passed"));
+            return;
+        }
+        let mut document = Document::new(24, 20).unwrap();
+        let next = selection(&document, rectangle());
+        configure_memory_budget(memory_usage() + 16).unwrap();
+        assert_eq!(
+            document.set_selection(Some(next), HistoryLabel::Rectangle),
+            Err(Error::MemoryLimit)
+        );
+        assert_eq!(document.selection(), None);
+        assert_eq!(document.undo_len(), 0);
     }
 }
