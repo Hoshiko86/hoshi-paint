@@ -164,10 +164,6 @@ fn floating_tools_has_two_buttons_per_row() {
     let app = app(true);
     let ui = &app.ui;
     let text = ui.global::<Translations>();
-    ui.invoke_show_colors();
-    flush(ui);
-    ui.invoke_set_tools_placement(PanelPlacement::Floating);
-    flush(ui);
     assert!(ui.get_tools_float_visible());
     assert!(!app.tools.window().is_visible());
     let [shapes, brush, eraser, picker] = [
@@ -408,6 +404,7 @@ fn move_colors_to(ui: &AppWindow, x: f32, y: f32) {
 fn colors_snaps_at_six_pixels_and_can_be_pulled_free() {
     let app = app(true);
     let ui = &app.ui;
+    ui.invoke_close_tools();
     ui.invoke_show_colors();
     flush(ui);
     move_colors_to(ui, 6., 6.);
