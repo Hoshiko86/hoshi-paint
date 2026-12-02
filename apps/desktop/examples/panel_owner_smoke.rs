@@ -133,11 +133,13 @@ fn check_owned_snap(ui: AppWindow, history: Rc<HistoryWindow>) {
     slint::Timer::single_shot(Duration::from_millis(150), move || {
         let (main_end, _) = outer_rect(ui.window());
         let (actual, _) = outer_rect(history.window());
-        assert!((main_end.x - main_start.x - 80.).abs() <= 1.);
-        assert!((main_end.y - main_start.y - 40.).abs() <= 1.);
+        // The window server may constrain the requested move to the display.
+        let dx = main_end.x - main_start.x;
+        let dy = main_end.y - main_start.y;
+        assert!(dx.abs().max(dy.abs()) > 10., "the owner must move");
         assert!(
-            (actual.x - snapped.x - 80.).abs() <= 1. && (actual.y - snapped.y - 40.).abs() <= 1.,
-            "history should follow the owner: before {snapped:?}, after {actual:?}"
+            (actual.x - snapped.x - dx).abs() <= 1. && (actual.y - snapped.y - dy).abs() <= 1.,
+            "history should follow the owner by ({dx}, {dy}): before {snapped:?}, after {actual:?}"
         );
         check_owned_fade(ui, history);
     });
