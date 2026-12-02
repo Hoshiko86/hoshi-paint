@@ -1,5 +1,4 @@
 //! Logical workspace snapping and anchoring for floating panels.
-#![cfg_attr(not(test), expect(dead_code, reason = "wired by ADR 0012 slice 2"))]
 
 use crate::{FloatRect, ResizeEdge};
 
