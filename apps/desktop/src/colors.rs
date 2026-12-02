@@ -27,8 +27,8 @@ pub(super) fn update_colors(
     }
     let result = (|| {
         let mut workspace = state.borrow_mut();
-        if finish_gesture && workspace.has_document() {
-            workspace.pointer_up()?;
+        if finish_gesture && let Some(active) = workspace.active_mut() {
+            active.pointer_up()?;
         }
         let mut colors = workspace.colors();
         edit(&mut colors);
@@ -333,8 +333,9 @@ pub(super) fn bind_picker(
             }
             {
                 // A drag that cannot finish keeps the panel where it is.
-                let mut c = state.borrow_mut();
-                if c.pointer_up().is_err() || c.set_aspect_lock(false).is_err() {
+                if state.borrow_mut().active_mut().is_some_and(|active| {
+                    active.pointer_up().is_err() || active.set_aspect_lock(false).is_err()
+                }) {
                     return;
                 }
             }
@@ -373,7 +374,11 @@ pub(super) fn bind_picker(
         slint::CloseRequestResponse::HideWindow
     });
     synchronize(&picker, controller.borrow().colors().selected(), None);
-    picker.set_has_active_shape(controller.borrow().document().active_shape().is_some());
+    let has_active_shape = controller
+        .borrow()
+        .active()
+        .is_some_and(|active| active.document().active_shape().is_some());
+    picker.set_has_active_shape(has_active_shape);
     begin_comparison(ui, &picker, &original, original.get());
     let weak = picker.as_weak();
     ui.on_hide_colors(move || {
@@ -441,8 +446,9 @@ pub(super) fn bind_picker(
             // even if native pointer release/capture has not settled yet.
             {
                 // A drag that cannot finish keeps the color window closed.
-                let mut controller = state.borrow_mut();
-                if controller.pointer_up().is_err() || controller.set_aspect_lock(false).is_err() {
+                if state.borrow_mut().active_mut().is_some_and(|active| {
+                    active.pointer_up().is_err() || active.set_aspect_lock(false).is_err()
+                }) {
                     return;
                 }
             }
@@ -753,7 +759,15 @@ mod tests {
 
         let edited = Color::rgba(12, 34, 56, 255);
         let secondary = state.borrow().colors().secondary;
-        picker.invoke_set_rgba(12, 34, 56, 255);
+        ui.invoke_show_colors();
+        assert!(ui.get_colors_visible());
+        assert!(!picker.get_has_active_shape());
+        assert_eq!(
+            picker.get_hex_value().as_str(),
+            color::format_hex(state.borrow().colors().selected())
+        );
+        picker.invoke_set_hex("#0C2238".into());
+        assert!(state.borrow().tabs().is_empty());
         assert_eq!(state.borrow().colors().primary, edited);
         ui.invoke_swap_colors();
         assert_eq!(state.borrow().colors().secondary, edited);
@@ -828,7 +842,13 @@ mod tests {
         ui.invoke_pointer_down(40.0, 40.0);
         ui.invoke_pointer_move(100.0, 100.0);
         ui.invoke_pointer_up(100.0, 100.0);
-        let original = state.borrow().document().active_shape().unwrap();
+        let original = state
+            .borrow()
+            .active()
+            .unwrap()
+            .document()
+            .active_shape()
+            .unwrap();
         let selected = Color::rgba(11, 123, 234, 255);
         picker.set_screen_picking(true);
         finish_screen_pick(
@@ -838,14 +858,23 @@ mod tests {
             ScreenPickOutcome::Sampled(Ok(Some(selected))),
             &english,
         );
-        assert_eq!(state.borrow().selected_color(), selected);
-        assert_eq!(state.borrow().composite()[50 * 512 + 50], selected);
-        let shape = state.borrow().document().active_shape().unwrap();
+        assert_eq!(state.borrow().colors().selected(), selected);
+        assert_eq!(
+            state.borrow().active().unwrap().composite()[50 * 512 + 50],
+            selected
+        );
+        let shape = state
+            .borrow()
+            .active()
+            .unwrap()
+            .document()
+            .active_shape()
+            .unwrap();
         assert_eq!(
             (shape.x, shape.y, shape.width, shape.height),
             (original.x, original.y, original.width, original.height)
         );
-        assert_eq!(state.borrow().document().undo_len(), 0);
+        assert_eq!(state.borrow().active().unwrap().document().undo_len(), 0);
         assert!(!picker.get_screen_picking());
         finish_screen_pick(
             &ui.as_weak(),
@@ -854,7 +883,10 @@ mod tests {
             ScreenPickOutcome::Sampled(Ok(None)),
             &english,
         );
-        assert_eq!(state.borrow().document().active_shape(), Some(shape));
+        assert_eq!(
+            state.borrow().active().unwrap().document().active_shape(),
+            Some(shape)
+        );
         finish_screen_pick(
             &ui.as_weak(),
             &state,
@@ -862,13 +894,16 @@ mod tests {
             ScreenPickOutcome::Sampled(Err(crate::screen_pick::ScreenPickError::Denied)),
             &english,
         );
-        assert_eq!(state.borrow().document().active_shape(), Some(shape));
-        assert_eq!(state.borrow().selected_color(), selected);
+        assert_eq!(
+            state.borrow().active().unwrap().document().active_shape(),
+            Some(shape)
+        );
+        assert_eq!(state.borrow().colors().selected(), selected);
         assert_eq!(picker.get_error(), english.text("screen_pick_error_denied"));
-        assert_eq!(state.borrow().document().undo_len(), 0);
+        assert_eq!(state.borrow().active().unwrap().document().undo_len(), 0);
         picker.invoke_set_rgba(100, 80, 60, 255);
         assert_eq!(
-            state.borrow().composite()[50 * 512 + 50],
+            state.borrow().active().unwrap().composite()[50 * 512 + 50],
             Color::rgba(100, 80, 60, 255)
         );
         ui.invoke_set_colors_placement(PanelPlacement::Right);
@@ -881,12 +916,23 @@ mod tests {
         );
         ui.invoke_edit_rgba(20, 40, 60, 255);
         assert_eq!(
-            state.borrow().composite()[50 * 512 + 50],
+            state.borrow().active().unwrap().composite()[50 * 512 + 50],
             Color::rgba(20, 40, 60, 255)
         );
         assert_eq!(ui.get_color_r(), 20);
-        assert!(state.borrow().document().active_shape().is_some());
-        assert_eq!(state.borrow().tool(), hoshi_controller::Tool::Rectangle);
-        assert_eq!(state.borrow().document().undo_len(), 0);
+        assert!(
+            state
+                .borrow()
+                .active()
+                .unwrap()
+                .document()
+                .active_shape()
+                .is_some()
+        );
+        assert_eq!(
+            state.borrow().active().unwrap().tool(),
+            hoshi_controller::Tool::Rectangle
+        );
+        assert_eq!(state.borrow().active().unwrap().document().undo_len(), 0);
     }
 }
