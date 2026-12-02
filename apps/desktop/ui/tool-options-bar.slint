@@ -177,6 +177,7 @@ export component ToolOptionsBar inherits Rectangle {
         x: 6px; y: 2px; width: parent.width - 12px; height: 32px;
         property <bool> overflow: self.width < brush-size.preferred-width + brush-controls.preferred-width + brush-aa.preferred-width + 24px;
         brush-size := WidthField {
+            x: 0px;
             width: self.preferred-width; height: parent.height;
             enabled: root.has-document; input-label: Translations.brush-width; value: root.stroke-width-pixels;
             minimum: 1; maximum: 2000; edited(value) => { root.edit-brush-width(value); }
