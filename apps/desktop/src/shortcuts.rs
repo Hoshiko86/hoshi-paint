@@ -67,6 +67,15 @@ pub(crate) enum Panel {
     Colors,
 }
 
+/// A zoom operation around the canvas center or a preset scale.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Zoom {
+    In,
+    Out,
+    Window,
+    Actual,
+}
+
 /// An application command that can be bound to a shortcut.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Command {
@@ -81,6 +90,7 @@ pub(crate) enum Command {
     ResetColors,
     Commit,
     TogglePanel(Panel),
+    Zoom(Zoom),
 }
 
 // Slint derives PartialEq for FileAction. Its fieldless variants have total equality.
@@ -118,6 +128,12 @@ const TABLE: &[(Chord, Command)] = &[
     ),
     (Chord::ctrl('z'), Command::Undo),
     (Chord::ctrl('y'), Command::Redo),
+    (Chord::ctrl('+'), Command::Zoom(Zoom::In)),
+    (Chord::ctrl('='), Command::Zoom(Zoom::In)),
+    (Chord::ctrl_shift('+'), Command::Zoom(Zoom::In)),
+    (Chord::ctrl('-'), Command::Zoom(Zoom::Out)),
+    (Chord::ctrl('b'), Command::Zoom(Zoom::Window)),
+    (Chord::ctrl('0'), Command::Zoom(Zoom::Actual)),
     (Chord::ctrl('r'), Command::Resize),
     (Chord::ctrl_shift('r'), Command::CanvasSize),
     (Chord::ctrl_shift('f'), Command::Flatten),
@@ -245,6 +261,20 @@ fn run(ui: &AppWindow, command: Command) -> bool {
         Command::SwapColors => ui.invoke_swap_colors(),
         Command::ResetColors => ui.invoke_reset_colors(),
         Command::TogglePanel(panel) => toggle_panel(ui, panel),
+        Command::Zoom(zoom) => {
+            if !ui.get_has_document() {
+                return false;
+            }
+            match zoom {
+                Zoom::In | Zoom::Out => ui.invoke_zoom_at(
+                    ui.get_canvas_width() / 2.,
+                    ui.get_canvas_height() / 2.,
+                    if zoom == Zoom::In { 1. } else { -1. },
+                ),
+                Zoom::Window => ui.invoke_fit_canvas(),
+                Zoom::Actual => ui.invoke_action(4),
+            }
+        }
     }
     true
 }
@@ -300,6 +330,7 @@ mod tests {
     fn labels_format_the_first_table_binding_on_each_platform() {
         let bindings = [
             (Command::Undo, "Ctrl+Z", "⌘Z"),
+            (Command::Zoom(Zoom::In), "Ctrl++", "⌘+"),
             (Command::File(FileAction::SaveAs), "Ctrl+Shift+S", "⇧⌘S"),
             (Command::File(FileAction::SaveAll), "Ctrl+Alt+S", "⌥⌘S"),
             (
@@ -348,6 +379,12 @@ mod tests {
             ("menu-save-all", Command::File(FileAction::SaveAll)),
             ("menu-close", Command::File(FileAction::Close)),
             ("menu-close-all", Command::File(FileAction::CloseAll)),
+            ("undo", Command::Undo),
+            ("redo", Command::Redo),
+            ("menu-zoom-in", Command::Zoom(Zoom::In)),
+            ("menu-zoom-out", Command::Zoom(Zoom::Out)),
+            ("menu-zoom-window", Command::Zoom(Zoom::Window)),
+            ("menu-actual-size", Command::Zoom(Zoom::Actual)),
             ("menu-resize", Command::Resize),
             ("menu-canvas-size", Command::CanvasSize),
             ("menu-flatten", Command::Flatten),
@@ -367,7 +404,11 @@ mod tests {
                     .trim();
                 let parts = keys.split_once(')').unwrap().0.split('+').map(str::trim);
                 let mut parts = parts.rev();
-                let key = parts.next()?;
+                let key = match parts.next()? {
+                    "Plus" => "+",
+                    "HyphenMinus" => "-",
+                    key => key.trim_matches('"'),
+                };
                 let (mut ctrl, mut shift, mut alt) = (false, false, false);
                 for modifier in parts {
                     match modifier {
@@ -421,6 +462,12 @@ mod tests {
             ),
             ("z", true, false, false, Command::Undo),
             ("Y", true, false, false, Command::Redo),
+            ("+", true, false, false, Command::Zoom(Zoom::In)),
+            ("=", true, false, false, Command::Zoom(Zoom::In)),
+            ("+", true, true, false, Command::Zoom(Zoom::In)),
+            ("-", true, false, false, Command::Zoom(Zoom::Out)),
+            ("b", true, false, false, Command::Zoom(Zoom::Window)),
+            ("0", true, false, false, Command::Zoom(Zoom::Actual)),
             ("r", true, false, false, Command::Resize),
             ("R", true, true, false, Command::CanvasSize),
             ("F", true, true, false, Command::Flatten),

@@ -1,6 +1,6 @@
 //! Locale selection and catalog fallback for the desktop adapter.
 
-use crate::shortcuts::{self, Command, KeyNames, Panel};
+use crate::shortcuts::{self, Command, KeyNames, Panel, Zoom};
 use crate::{AppWindow, ColorPickerWindow, HistoryWindow, LayersWindow, Translations};
 use slint::ComponentHandle;
 use std::collections::{BTreeMap, BTreeSet};
@@ -230,9 +230,11 @@ pub(crate) const REQUIRED_KEYS: &[&str] = &[
     "lock_ratio_tooltip",
     "maintain_aspect",
     "menu_about",
+    "menu_actual_size",
     "menu_canvas_size",
     "menu_close",
     "menu_close_all",
+    "menu_edit",
     "menu_exit",
     "menu_file",
     "menu_flatten",
@@ -249,6 +251,10 @@ pub(crate) const REQUIRED_KEYS: &[&str] = &[
     "menu_rotate_counter_clockwise",
     "menu_save_all",
     "menu_save_as",
+    "menu_view",
+    "menu_zoom_in",
+    "menu_zoom_out",
+    "menu_zoom_window",
     "more_options",
     "new_image_note",
     "no_matching_colors",
@@ -837,6 +843,10 @@ fn apply_translations(translations: Translations<'_>, localizer: &Localizer) {
         tab: localizer.text("key_tab"),
     };
     let hint = |command| shortcuts::label(command, &names).unwrap_or_default().into();
+    translations.set_hint_zoom_in(hint(Command::Zoom(Zoom::In)));
+    translations.set_hint_zoom_out(hint(Command::Zoom(Zoom::Out)));
+    translations.set_hint_zoom_window(hint(Command::Zoom(Zoom::Window)));
+    translations.set_hint_actual_size(hint(Command::Zoom(Zoom::Actual)));
     translations.set_hint_undo(hint(Command::Undo));
     translations.set_hint_redo(hint(Command::Redo));
     translations.set_hint_commit(hint(Command::Commit));
@@ -865,6 +875,12 @@ fn apply_translations(translations: Translations<'_>, localizer: &Localizer) {
     translations.set_current_state(text("current_state"));
     translations.set_redo_available(text("redo_available"));
     translations.set_canvas_label(text("canvas_label"));
+    translations.set_menu_edit(text("menu_edit"));
+    translations.set_menu_view(text("menu_view"));
+    translations.set_menu_zoom_in(text("menu_zoom_in"));
+    translations.set_menu_zoom_out(text("menu_zoom_out"));
+    translations.set_menu_zoom_window(text("menu_zoom_window"));
+    translations.set_menu_actual_size(text("menu_actual_size"));
     translations.set_menu_file(text("menu_file"));
     translations.set_menu_new(text("menu_new"));
     translations.set_menu_open(text("menu_open"));
