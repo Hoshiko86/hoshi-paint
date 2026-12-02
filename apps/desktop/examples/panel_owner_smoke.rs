@@ -25,6 +25,8 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     ui.show()?;
     slint::Timer::single_shot(Duration::from_millis(150), move || {
         let main = ui.window();
+        main.take_snapshot().expect("settle native layout");
+        ui.invoke_layout_panels();
         let panel = history.window();
         if owned {
             #[cfg(any(target_os = "windows", target_os = "macos"))]

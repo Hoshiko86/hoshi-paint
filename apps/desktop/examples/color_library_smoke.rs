@@ -71,6 +71,9 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
         assert_eq!(app.controller.borrow().document().active_shape(), preview);
         assert_eq!(app.controller.borrow().document().undo_len(), 0);
         ui.invoke_close_tools();
+        ui.invoke_close_history();
+        ui.invoke_close_layers();
+        ui.invoke_hide_colors();
         ui.hide().unwrap();
         println!(
             "PASS: floating and docked palettes share state; name search preserves editable shape"
