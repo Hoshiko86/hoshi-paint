@@ -70,6 +70,8 @@ fn pointer_focus_and_keyboard_activate_once_and_disabled_tools_do_not_activate()
     backend();
     let app = app();
     app.ui.set_in_window_panels(true);
+    app.ui.window().take_snapshot().unwrap();
+    app.ui.invoke_hide_colors();
     let count = Rc::new(Cell::new(0));
     let observed = count.clone();
     app.ui

@@ -85,6 +85,19 @@ pub(crate) fn bind_alpha(
     let _ = (ui, colors, history, layers, tools);
 }
 
+/// Places an owned panel using workspace-relative logical coordinates.
+pub(crate) fn place(
+    main: &AppWindow,
+    panel: super::layout::Panel,
+    rect: super::FloatRect,
+    anchor: super::snap::Anchor,
+) {
+    #[cfg(any(target_os = "windows", target_os = "macos"))]
+    fade::place(main, panel, rect, anchor);
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+    let _ = (main, panel, rect, anchor);
+}
+
 /// Updates the owned panels after the main window's canvas layout changes.
 pub(crate) fn refresh_alpha(main: &Window) {
     #[cfg(any(target_os = "windows", target_os = "macos"))]
@@ -214,6 +227,7 @@ mod fade {
         Window, frameless, panel_alpha, screen_units_per_pixel, set_panel_alpha, snap,
         snapped_drag, to_screen,
     };
+    use crate::layout::{self, Panel as LayoutPanel};
     use slint::{
         ComponentHandle, Timer, TimerMode,
         winit_030::{
@@ -306,6 +320,7 @@ mod fade {
         main: slint::Weak<AppWindow>,
         workspace: RefCell<Option<Workspace>>,
         follow_pending: Cell<bool>,
+        initialized: Cell<bool>,
         panels: [Rc<Panel>; 4],
     }
 
@@ -338,13 +353,63 @@ mod fade {
                 .flatten()
         }
 
+        fn initialize(&self) -> bool {
+            let Some(ui) = self.main.upgrade() else {
+                return false;
+            };
+            if self.initialized.get()
+                || ui.get_in_window_panels()
+                || !ui.window().is_visible()
+                || ui.get_modal_visible()
+                || ui.get_workspace_width() <= 0.
+                || ui.get_workspace_height() <= 0.
+            {
+                return false;
+            }
+            let Some(workspace) = self.workspace() else {
+                return false;
+            };
+            if workspace.rect.width <= 0. || workspace.rect.height <= 0. {
+                return false;
+            }
+            self.initialized.set(true);
+            self.workspace.replace(Some(workspace));
+            if ui.get_tools_visible() {
+                let [_, _, _, tools] = &self.panels;
+                (tools.visit)(&mut |window| {
+                    if !window.is_visible() {
+                        ui.invoke_show_tools();
+                    }
+                });
+            }
+            layout::reset(&ui, None);
+            true
+        }
+
+        fn place(&self, kind: LayoutPanel, rect: FloatRect, anchor: Anchor) {
+            let [colors, history, layers, tools] = &self.panels;
+            let panel = match kind {
+                LayoutPanel::Tools => tools,
+                LayoutPanel::History => history,
+                LayoutPanel::Layers => layers,
+                LayoutPanel::Colors => colors,
+            };
+            (panel.visit)(&mut |window| {
+                apply_rect(window, &rect, true);
+                panel.anchor.set(anchor);
+                panel.drag.borrow_mut().take();
+                panel.pending_gesture.set(None);
+                panel.rect.replace(outer_rect(window));
+            });
+        }
+
         fn shown(&self, shown: &Window) {
             if self.workspace.borrow().is_none() {
                 self.workspace.replace(self.workspace());
             }
             for panel in &self.panels {
                 (panel.visit)(&mut |window| {
-                    if std::ptr::eq(window, shown) {
+                    if std::ptr::eq(window, shown) && panel.rect.borrow().is_none() {
                         panel.anchor.set(Anchor::default());
                         panel.drag.borrow_mut().take();
                         panel.pending_gesture.set(None);
@@ -611,6 +676,7 @@ mod fade {
             main: ui.as_weak(),
             workspace: RefCell::new(None),
             follow_pending: Cell::new(false),
+            initialized: Cell::new(false),
             panels: [
                 Panel::new(colors),
                 Panel::new(history),
@@ -641,6 +707,10 @@ mod fade {
                 geometry: Rc::downgrade(&geometry),
             });
         });
+        let startup = geometry.clone();
+        Timer::single_shot(Duration::ZERO, move || {
+            startup.initialize();
+        });
         let image_changed = refresh.clone();
         ui.on_image_rect_changed(move || image_changed());
         // Slint keeps one event filter per window. Defer geometry until Slint
@@ -656,7 +726,9 @@ mod fade {
                 let (geometry, refresh) = (geometry.clone(), refresh.clone());
                 Timer::single_shot(Duration::ZERO, move || {
                     geometry.follow_pending.set(false);
-                    geometry.follow();
+                    if !geometry.initialize() {
+                        geometry.follow();
+                    }
                     refresh();
                 });
             }
@@ -676,6 +748,17 @@ mod fade {
                 })
                 .map(find)
         })
+    }
+
+    pub(super) fn place(main: &AppWindow, panel: LayoutPanel, mut rect: FloatRect, anchor: Anchor) {
+        rect.x += main.get_canvas_left() - main.get_canvas_layout_x();
+        rect.y += main.get_canvas_top() - main.get_canvas_layout_y();
+        if let Some(rect) = screen_rect(main.window(), rect)
+            && let Some(geometry) =
+                with_owner(main.window(), |entry| entry.geometry.upgrade()).flatten()
+        {
+            geometry.place(panel, rect, anchor);
+        }
     }
 
     pub(super) fn refresh(main: &Window) {

@@ -21,14 +21,15 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     if !owned {
         ui.window().set_size(LogicalSize::new(1120., 1000.));
     }
+    assert!(!ui.native_panel_status(history.window()).0);
     ui.show()?;
     slint::Timer::single_shot(Duration::from_millis(150), move || {
         let main = ui.window();
         let panel = history.window();
-        assert!(!ui.native_panel_status(panel).0);
-
-        ui.invoke_set_history_placement(PanelPlacement::Floating);
         if owned {
+            #[cfg(any(target_os = "windows", target_os = "macos"))]
+            check_startup_corner(&ui, panel);
+            ui.invoke_set_history_placement(PanelPlacement::Floating);
             assert!(panel.is_visible(), "floating history must be visible");
             assert!(
                 main.window_handle().window_handle().is_ok()
@@ -54,6 +55,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
                 return;
             }
         } else {
+            ui.invoke_set_history_placement(PanelPlacement::Floating);
             main.take_snapshot().unwrap();
             assert!(ui.get_history_float_visible());
             assert!(ui.get_history_float().width > 0.);
@@ -90,6 +92,34 @@ fn outer_rect(window: &slint::Window) -> (FloatRect, f32) {
             )
         })
         .unwrap()
+}
+
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+fn check_startup_corner(ui: &AppWindow, history: &slint::Window) {
+    assert!(ui.get_tools_visible());
+    assert!(ui.get_history_visible());
+    assert!(ui.get_layers_visible());
+    assert!(ui.get_colors_visible());
+    assert!(!ui.get_colors_expanded());
+    let (right, top) = ui
+        .window()
+        .with_winit_window(|main| {
+            let scale = main.scale_factor() as f32;
+            let units = if cfg!(target_os = "macos") {
+                scale.recip()
+            } else {
+                1.
+            };
+            let origin = main.inner_position().unwrap();
+            (
+                (origin.x as f32 + (ui.get_canvas_left() + ui.get_canvas_width()) * scale) * units,
+                (origin.y as f32 + ui.get_canvas_top() * scale) * units,
+            )
+        })
+        .unwrap();
+    let (rect, _) = outer_rect(history);
+    assert!((rect.x + rect.width - right).abs() <= 1.);
+    assert!((rect.y - top).abs() <= 1.);
 }
 
 #[cfg(any(target_os = "windows", target_os = "macos"))]

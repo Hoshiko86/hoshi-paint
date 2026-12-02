@@ -1,5 +1,6 @@
 //! The desktop shortcut table for ADR 0011. Canvas-only keys stay in the canvas scope.
 
+use crate::layout::{self, Panel};
 use crate::{AppWindow, FileAction, ImageDialog};
 use slint::{ComponentHandle, Model, SharedString};
 
@@ -66,15 +67,6 @@ impl Chord {
     }
 }
 
-/// A panel controlled by the command bar rail.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Panel {
-    Tools,
-    History,
-    Layers,
-    Colors,
-}
-
 /// A zoom operation around the canvas center or a preset scale.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Zoom {
@@ -112,6 +104,8 @@ pub(crate) enum Command {
     ResetColors,
     Commit,
     TogglePanel(Panel),
+    ResetLayout,
+    ResetPanel(Panel),
     Zoom(Zoom),
     Layer(LayerCommand),
 }
@@ -199,9 +193,13 @@ const TABLE: &[(Chord, Command)] = &[
     ),
     (Chord::plain(F4), Command::Layer(LayerCommand::Properties)),
     (Chord::plain(F5), Command::TogglePanel(Panel::Tools)),
+    (Chord::ctrl_shift(F5), Command::ResetPanel(Panel::Tools)),
     (Chord::plain(F6), Command::TogglePanel(Panel::History)),
+    (Chord::ctrl_shift(F6), Command::ResetPanel(Panel::History)),
     (Chord::plain(F7), Command::TogglePanel(Panel::Layers)),
+    (Chord::ctrl_shift(F7), Command::ResetPanel(Panel::Layers)),
     (Chord::plain(F8), Command::TogglePanel(Panel::Colors)),
+    (Chord::ctrl_shift(F8), Command::ResetPanel(Panel::Colors)),
 ];
 
 /// Looks up an exact chord in the table.
@@ -280,6 +278,12 @@ fn format_label(chord: Chord, names: &KeyNames<'_>, macos: bool) -> String {
 /// Sends an unhandled main-window key through the shortcut table.
 pub(crate) fn bind(ui: &AppWindow) {
     let weak = ui.as_weak();
+    ui.on_reset_layout(move || {
+        if let Some(ui) = weak.upgrade() {
+            run(&ui, Command::ResetLayout);
+        }
+    });
+    let weak = ui.as_weak();
     ui.on_shortcut(move |text, control, shift, alt, meta| {
         let Some(ui) = weak.upgrade() else {
             return false;
@@ -325,6 +329,8 @@ fn run(ui: &AppWindow, command: Command) -> bool {
         Command::SwapColors => ui.invoke_swap_colors(),
         Command::ResetColors => ui.invoke_reset_colors(),
         Command::TogglePanel(panel) => toggle_panel(ui, panel),
+        Command::ResetLayout => layout::reset(ui, None),
+        Command::ResetPanel(panel) => layout::reset(ui, Some(panel)),
         Command::Layer(layer) => return run_layer(ui, layer),
         Command::Zoom(zoom) => {
             if !ui.get_has_document() {
@@ -531,6 +537,15 @@ mod tests {
             ),
         ];
         let ui = include_str!("../ui/main-window.slint");
+        let reset = ui
+            .split("MenuItem {")
+            .find(|item| item.contains("title: Translations.menu-reset-layout;"))
+            .unwrap()
+            .split('}')
+            .next()
+            .unwrap();
+        assert!(!reset.contains("shortcut:"));
+        assert_eq!(chord_for(Command::ResetLayout), None);
         let menus: Vec<_> = ui
             .split("MenuItem {")
             .filter_map(|item| {
@@ -638,6 +653,10 @@ mod tests {
             (Key::F8, Panel::Colors, "F8"),
         ] {
             let key = char::from(key);
+            assert_eq!(
+                command(Chord::ctrl_shift(key)),
+                Some(Command::ResetPanel(panel))
+            );
             let bound = Command::TogglePanel(panel);
             assert_eq!(command(Chord::plain(key)), Some(bound));
             assert_eq!(label(bound, &ENGLISH).as_deref(), Some(expected));
