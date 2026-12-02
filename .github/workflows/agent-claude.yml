@@ -236,7 +236,9 @@ jobs:
 
   merge-after-review:
     needs: review
-    if: needs.review.outputs.verdict == 'ready'
+    # always(): review depends on recheck-gate, which is usually skipped, and a
+    # skipped ancestor would otherwise skip this job (GitHub's default success()).
+    if: always() && needs.review.result == 'success' && needs.review.outputs.verdict == 'ready'
     permissions:
       contents: write
       pull-requests: write
@@ -255,7 +257,7 @@ jobs:
   # Claude re-checks and returns the next verdict. Round 3 never asks for more.
   round1:
     needs: review
-    if: needs.review.outputs.verdict == 'fixes' && needs.review.outputs.fixes != ''
+    if: always() && needs.review.result == 'success' && needs.review.outputs.verdict == 'fixes' && needs.review.outputs.fixes != ''
     permissions:
       contents: write
       pull-requests: write
@@ -274,7 +276,7 @@ jobs:
 
   round2:
     needs: [review, round1]
-    if: needs.round1.outputs.verdict == 'fixes' && needs.round1.outputs.fixes != ''
+    if: always() && needs.round1.result == 'success' && needs.round1.outputs.verdict == 'fixes' && needs.round1.outputs.fixes != ''
     permissions:
       contents: write
       pull-requests: write
@@ -293,7 +295,7 @@ jobs:
 
   round3:
     needs: [review, round2]
-    if: needs.round2.outputs.verdict == 'fixes' && needs.round2.outputs.fixes != ''
+    if: always() && needs.round2.result == 'success' && needs.round2.outputs.verdict == 'fixes' && needs.round2.outputs.fixes != ''
     permissions:
       contents: write
       pull-requests: write
