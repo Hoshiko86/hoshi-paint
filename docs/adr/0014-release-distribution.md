@@ -35,7 +35,7 @@ with a lawyer before selling builds.*
 
 ## Decision
 
-**1. Two channels.**
+**1. Three channels.**
 
 | Channel | What | Price |
 | --- | --- | --- |
