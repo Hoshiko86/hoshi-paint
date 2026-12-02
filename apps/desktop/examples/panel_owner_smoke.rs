@@ -43,7 +43,12 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
             assert!(panel.is_visible());
             #[cfg(any(target_os = "windows", target_os = "macos"))]
             {
-                check_owned_snap(ui, history);
+                // Fit the panel inside the canvas even on a short runner display,
+                // so the owner-move check measures translation without clamping.
+                panel.set_size(LogicalSize::new(340., 350.));
+                slint::Timer::single_shot(Duration::from_millis(100), move || {
+                    check_owned_snap(ui, history);
+                });
                 return;
             }
         } else {
