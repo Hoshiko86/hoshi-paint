@@ -451,3 +451,132 @@ fn layers_rail_tooltip_displays_f7() {
     );
     ui.hide().unwrap();
 }
+
+#[test]
+fn zoom_accelerators_match_the_view_actions_once_per_press() {
+    let app = app();
+    let ui = &app.ui;
+    let center = (ui.get_canvas_width() / 2., ui.get_canvas_height() / 2.);
+
+    key(ui, Key::Control, true);
+    for (text, shift, delta) in [
+        ("=", false, 1.),
+        ("+", false, 1.),
+        ("+", true, 1.),
+        ("-", false, -1.),
+    ] {
+        ui.invoke_action(4);
+        ui.invoke_zoom_at(center.0, center.1, delta);
+        let expected = ui.get_zoom();
+        assert_ne!(expected, 1.);
+        ui.invoke_action(4);
+        if shift {
+            key(ui, Key::Shift, true);
+        }
+        tap(ui, text);
+        if shift {
+            key(ui, Key::Shift, false);
+        }
+        assert_eq!(ui.get_zoom(), expected, "{text} with Shift={shift}");
+    }
+
+    ui.invoke_fit_canvas();
+    let fitted = ui.get_zoom();
+    assert_ne!(fitted, 1.);
+    ui.invoke_action(4);
+    tap(ui, "b");
+    assert_eq!(ui.get_zoom(), fitted);
+    tap(ui, "0");
+    assert_eq!(ui.get_zoom(), 1.);
+    key(ui, Key::Control, false);
+
+    app.history.show().unwrap();
+    key(app.history.as_ref(), Key::Control, true);
+    tap(app.history.as_ref(), "b");
+    key(app.history.as_ref(), Key::Control, false);
+    assert_eq!(ui.get_zoom(), fitted);
+    app.history.hide().unwrap();
+    ui.hide().unwrap();
+}
+
+#[test]
+fn zoom_shortcuts_are_disabled_in_about_and_without_a_document() {
+    let app = app();
+    let ui = &app.ui;
+    let assert_blocked = || {
+        let zoom = ui.get_zoom();
+        key(ui, Key::Control, true);
+        for text in ["=", "+", "-", "b", "0"] {
+            tap(ui, text);
+            assert!(!ui.invoke_shortcut(text.into(), true, false, false, false));
+            assert_eq!(ui.get_zoom(), zoom);
+        }
+        key(ui, Key::Control, false);
+    };
+    ui.invoke_show_about();
+    assert!(ui.get_modal_visible());
+    assert_blocked();
+    tap(ui, Key::Escape);
+    assert!(!ui.get_modal_visible());
+    let id = app.controller.borrow().active_id().unwrap();
+    app.controller.borrow_mut().close_discard(id).unwrap();
+    refresh_workspace(ui, &app.controller);
+    assert!(!ui.get_has_document());
+    assert_blocked();
+    ui.hide().unwrap();
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn edit_menu_undo_cancels_an_uncommitted_shape() {
+    let app = app();
+    let ui = &app.ui;
+    draw_rectangle(&app);
+    assert!(ui.get_has_shape());
+    let translations = ui.global::<Translations>();
+    ElementHandle::find_by_accessible_label(ui, &translations.get_menu_edit())
+        .next()
+        .unwrap()
+        .mock_single_click(PointerEventButton::Left);
+    ui.window().take_snapshot().unwrap();
+    ElementHandle::find_by_accessible_label(ui, "Ctrl+Z")
+        .next()
+        .unwrap()
+        .mock_single_click(PointerEventButton::Left);
+    assert!(!ui.get_has_shape());
+    ui.hide().unwrap();
+}
+
+#[test]
+fn zoom_in_tooltip_displays_its_shortcut() {
+    let app = app();
+    let ui = &app.ui;
+    let translations = ui.global::<Translations>();
+    let label = translations.get_zoom_in();
+    let hint = translations.get_hint_zoom_in();
+    assert_eq!(
+        hint,
+        if cfg!(target_os = "macos") {
+            "⌘+"
+        } else {
+            "Ctrl++"
+        }
+    );
+    let button = ElementHandle::find_by_accessible_label(ui, &label)
+        .find(|element| element.accessible_role() == Some(AccessibleRole::Button))
+        .unwrap();
+    let origin = button.absolute_position();
+    let size = button.size();
+    ui.window().dispatch_event(WindowEvent::PointerMoved {
+        position: LogicalPosition::new(origin.x + size.width / 2., origin.y + size.height / 2.),
+    });
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::ZERO);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1000));
+    ui.window().take_snapshot().unwrap();
+    assert!(
+        ElementHandle::find_by_accessible_label(ui, &format!("{label} · {hint}"))
+            .next()
+            .is_some()
+    );
+    ui.hide().unwrap();
+}

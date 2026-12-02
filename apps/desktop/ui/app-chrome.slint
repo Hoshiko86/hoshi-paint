@@ -45,13 +45,13 @@ export component DesktopCommandBars inherits Rectangle {
                 Tooltip { Text { text: Translations.cancel-shape; color: Palette.foreground; } } clicked => { root.action(3); } }
             Rectangle { horizontal-stretch: 1; }
             IconButton { icon: @image-url("../icons/zoom-out.svg"); width: DesktopTheme.compact-button-size; accessible-label: Translations.zoom-out;
-                Tooltip { Text { text: Translations.zoom-out; color: Palette.foreground; } } clicked => { root.zoom(-1); } }
+                Tooltip { Text { text: Translations.hinted(Translations.zoom-out, Translations.hint-zoom-out); color: Palette.foreground; } } clicked => { root.zoom(-1); } }
             IconButton { icon: @image-url("../icons/maximize.svg"); width: DesktopTheme.compact-button-size; enabled: root.has-document && !root.modal-visible; accessible-label: Translations.fit-canvas;
-                Tooltip { Text { text: Translations.fit-canvas; color: Palette.foreground; } } clicked => { root.fit-canvas(); } }
+                Tooltip { Text { text: Translations.hinted(Translations.fit-canvas, Translations.hint-zoom-window); color: Palette.foreground; } } clicked => { root.fit-canvas(); } }
             IconButton { icon: @image-url("../icons/crosshair.svg"); width: DesktopTheme.compact-button-size; accessible-label: Translations.reset-view;
-                Tooltip { Text { text: Translations.reset-view; color: Palette.foreground; } } clicked => { root.action(4); } }
+                Tooltip { Text { text: Translations.hinted(Translations.reset-view, Translations.hint-actual-size); color: Palette.foreground; } } clicked => { root.action(4); } }
             IconButton { icon: @image-url("../icons/zoom-in.svg"); width: DesktopTheme.compact-button-size; accessible-label: Translations.zoom-in;
-                Tooltip { Text { text: Translations.zoom-in; color: Palette.foreground; } } clicked => { root.zoom(1); } }
+                Tooltip { Text { text: Translations.hinted(Translations.zoom-in, Translations.hint-zoom-in); color: Palette.foreground; } } clicked => { root.zoom(1); } }
             Rectangle { width: 1px; background: DesktopTheme.border; }
             IconButton { icon: @image-url("../icons/wrench.svg"); width: DesktopTheme.compact-button-size; accessible-label: Translations.tools; checked: root.tools-open;
                 Tooltip { text: Translations.styled(Translations.hinted(Translations.tools, Translations.hint-tools)); } clicked => { root.toggle-tools(); } }
