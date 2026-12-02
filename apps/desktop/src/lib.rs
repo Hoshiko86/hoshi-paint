@@ -1,5 +1,15 @@
 //! Slint desktop adapter around the UI-independent controller (ADR 0006).
 
+#![cfg_attr(
+    not(test),
+    deny(
+        clippy::unwrap_used,
+        clippy::expect_used,
+        clippy::panic,
+        clippy::unreachable
+    )
+)]
+
 use hoshi_controller::{Controller, ControllerError, ShapeMode, ToolId};
 use slint::ComponentHandle;
 use std::{cell::RefCell, rc::Rc};

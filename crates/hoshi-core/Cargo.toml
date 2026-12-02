@@ -7,6 +7,9 @@ license.workspace = true
 # One integration-test binary (tests/main.rs) instead of one per file.
 autotests = false
 
+[features]
+test-support = []
+
 [dependencies]
 i_overlay = "9.2.0"
 crc32fast = "1.5"
@@ -16,6 +19,10 @@ thiserror = "2"
 
 [dev-dependencies]
 png = "0.18"
+
+[dev-dependencies.hoshi-core]
+path = "."
+features = ["test-support"]
 
 [[test]]
 name = "integration"
