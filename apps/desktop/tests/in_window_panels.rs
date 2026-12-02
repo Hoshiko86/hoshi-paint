@@ -398,3 +398,99 @@ fn colors_fade_updates_when_the_image_pans_under_a_stationary_panel() {
     assert_eq!(ui.get_colors_float(), panel);
     assert_faded(ui);
 }
+
+fn move_colors_to(ui: &AppWindow, x: f32, y: f32) {
+    let rect = ui.get_colors_float();
+    drag(ui, rect.x + 20., rect.y + 24., x - rect.x, y - rect.y);
+}
+
+#[test]
+fn colors_snaps_at_six_pixels_and_can_be_pulled_free() {
+    let app = app(true);
+    let ui = &app.ui;
+    ui.invoke_show_colors();
+    flush(ui);
+    move_colors_to(ui, 6., 6.);
+    let snapped = ui.get_colors_float();
+    assert_eq!((snapped.x, snapped.y), (0., 0.));
+
+    move_colors_to(ui, 15., 15.);
+    let free = ui.get_colors_float();
+    assert_eq!((free.x, free.y), (15., 15.));
+}
+
+#[test]
+fn colors_snaps_to_a_visible_floating_history_panel() {
+    let app = app(true);
+    let ui = &app.ui;
+    ui.invoke_set_history_placement(PanelPlacement::Floating);
+    ui.invoke_show_history();
+    ui.invoke_show_colors();
+    flush(ui);
+    assert!(ui.get_history_float_visible());
+    let mut history = ui.get_history_float();
+    history.x = ui.get_workspace_width() / 2.;
+    history.y = 90.;
+    ui.set_history_float(history.clone());
+    move_colors_to(
+        ui,
+        history.x - ui.get_colors_float().width - 7.,
+        history.y + 20.,
+    );
+    let colors = ui.get_colors_float();
+    assert_eq!(colors.x + colors.width, history.x);
+}
+
+#[test]
+fn east_resize_snaps_without_moving_the_west_edge() {
+    let app = app(true);
+    let ui = &app.ui;
+    ui.invoke_show_colors();
+    flush(ui);
+    let start = ui.get_colors_float();
+    drag(
+        ui,
+        start.x + start.width - 2.,
+        start.y + start.height / 2.,
+        ui.get_workspace_width() - start.x - start.width - 5.,
+        0.,
+    );
+    let resized = ui.get_colors_float();
+    assert_eq!(resized.x, start.x);
+    assert_eq!(resized.x + resized.width, ui.get_workspace_width());
+}
+
+#[test]
+fn workspace_resize_follows_anchors_and_clamps_unanchored_panels() {
+    let app = app(true);
+    let ui = &app.ui;
+    ui.invoke_show_colors();
+    flush(ui);
+    let colors = ui.get_colors_float();
+    move_colors_to(
+        ui,
+        ui.get_workspace_width() - colors.width - 6.,
+        ui.get_workspace_height() - colors.height - 6.,
+    );
+    let corner = ui.get_colors_float();
+    assert_eq!(corner.x + corner.width, ui.get_workspace_width());
+    assert_eq!(corner.y + corner.height, ui.get_workspace_height());
+
+    ui.window().set_size(LogicalSize::new(1600., 1100.));
+    flush(ui);
+    let grown = ui.get_colors_float();
+    assert_eq!(grown.x + grown.width, ui.get_workspace_width());
+    assert_eq!(grown.y + grown.height, ui.get_workspace_height());
+    assert_eq!((grown.width, grown.height), (corner.width, corner.height));
+
+    move_colors_to(ui, grown.x - 30., grown.y - 30.);
+    let free = ui.get_colors_float();
+    ui.window().set_size(LogicalSize::new(1680., 1150.));
+    flush(ui);
+    assert_eq!(ui.get_colors_float(), free);
+    ui.window().set_size(LogicalSize::new(1280., 1000.));
+    flush(ui);
+    let clamped = ui.get_colors_float();
+    assert!(clamped.x < free.x && clamped.y < free.y);
+    assert_inside(ui, &clamped);
+}
