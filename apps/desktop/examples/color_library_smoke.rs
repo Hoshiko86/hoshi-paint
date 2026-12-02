@@ -66,7 +66,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
                 text: "blue".into(),
             });
         save(app.colors.window(), "spike-color-library-suggestions.png");
-        app.colors.invoke_placement_selected(PanelPlacement::Right);
+        app.ui.invoke_set_colors_placement(PanelPlacement::Right);
         save(ui.window(), "spike-color-library-docked.png");
         assert_eq!(app.controller.borrow().document().active_shape(), preview);
         assert_eq!(app.controller.borrow().document().undo_len(), 0);

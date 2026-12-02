@@ -34,7 +34,7 @@ fn colors_float_dock_reopen_and_pointer_edits_share_one_editable_shape() {
     ui.invoke_show_colors();
     picker.invoke_set_rgba(12, 34, 56, 255);
     let geometry = state.borrow().document().active_shape().unwrap();
-    picker.invoke_toggle_dock();
+    ui.invoke_set_colors_placement(hoshi_desktop::PanelPlacement::Right);
     assert!(ui.get_colors_docked() && ui.get_colors_visible());
     assert!(!picker.window().is_visible());
     ui.window().take_snapshot().unwrap();
@@ -102,7 +102,7 @@ fn colors_float_dock_reopen_and_pointer_edits_share_one_editable_shape() {
     );
     click(ui.window(), x as f32, y as f32);
     assert_eq!(state.borrow().primary_color(), Color::rgba(0, 0, 0, 255));
-    ui.invoke_toggle_color_dock();
+    ui.invoke_set_colors_placement(hoshi_desktop::PanelPlacement::Floating);
     assert!(!ui.get_colors_docked());
     assert!(picker.window().is_visible());
     picker.invoke_set_hex("#123456".into());
@@ -121,7 +121,7 @@ fn colors_float_dock_reopen_and_pointer_edits_share_one_editable_shape() {
         Color::rgba(90, 120, 150, 255)
     );
     state.borrow_mut().set_tool(Tool::Rectangle).unwrap();
-    ui.invoke_toggle_color_dock();
+    ui.invoke_set_colors_placement(hoshi_desktop::PanelPlacement::Right);
     ui.invoke_close_colors();
     assert!(!ui.get_colors_visible());
     ui.invoke_show_colors();

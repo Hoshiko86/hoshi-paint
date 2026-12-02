@@ -7,8 +7,7 @@ The desktop window follows ADR 0009. From top to bottom:
    right of this bar.
 2. **Document tabs.**
 3. **Tool options bar:** the options for the selected tool (below).
-4. **Workspace:** the canvas and any docked panels (Tools is docked left at
-   startup).
+4. **Workspace:** the canvas and any open floating panels.
 5. **Status bar:** the selected layer's name (editable), the image size and the
    zoom.
 
@@ -20,11 +19,7 @@ Every row has a fixed height, so switching tools never moves the canvas.
 
 The **Tools** panel holds the tools: **Shapes**, **Brush**, **Eraser** and
 **Color Picker**.
-- **Docked left or right** (left at startup): one column, with a slim header
-  holding only the dock/float toggle and Close.
-- **Floating:** two columns, like Paint.NET's Tools window, with the same slim
-  header. The dock button returns it to its last docked edge.
-- **Docked top or bottom:** a wrapping row, with the normal header.
+It opens at startup with two columns, like Paint.NET's Tools window.
 
 The Primary and Secondary swatches are in the Colors panel. X (swap) and D
 (reset) work while the canvas has focus.
@@ -54,28 +49,24 @@ panel's own close button.
 
 | Panel | Contents | Default |
 |---|---|---|
-| **Tools** | The four tools (above). | Docked left |
-| **Colors** | Opens compact: Primary/Secondary swatches with swap and reset, plus the hue/saturation wheel. **More >>** adds the RGB, HSV and Alpha sliders, Hex, original/current with Restore, and the palette ([palette guide](PALETTES.md)). | Floating |
+| **Tools** | The four tools (above). | Open |
+| **Colors** | Opens compact: Primary/Secondary swatches with swap and reset, plus the hue/saturation wheel. **More >>** adds the RGB, HSV and Alpha sliders, Hex, original/current with Restore, and the palette ([palette guide](PALETTES.md)). | Closed |
 | **Layers** | Layers listed top first: a thumbnail of the layer's committed pixels, the name, and a visibility box on the right. Click a row to select it; rename it inline. The bottom toolbar has Add, Delete, Move Up, Move Down and Properties. **Layer Properties** (sliders button, or double-click a row) sets visibility and opacity together. Each action is one undo step. | Closed |
 | **History** | The undo history; click an entry to jump to it ([disk history](DISK_HISTORY.md)). | Closed |
 
 ![Colors, compact view](images/colors-compact.png)
 
-The toggles run in Paint.NET's order: Tools, History, Layers, Colors. The defaults become Paint.NET's (all four
-panels floating at the canvas corners, remembered across restarts) after ADR 0008's
-floating panels ship (#287).
-
-Every panel header can place it on the left, right, top or bottom, or float it.
-Each panel moves independently of the others. Short docks scroll their content.
-Closing a panel hides it, and reopening restores current values. Docking,
-floating and closing keep the editable shape preview and the undo history.
+The toggles run in Paint.NET's order: Tools, History, Layers, Colors. All four
+panels float and move independently. Closing a panel hides it while keeping
+the editable shape preview and the undo history. Reopening it restores its
+current values.
 Pending numeric edits apply before a panel is hidden.
 
 ### Floating panels
 
 A floating panel draws its own header instead of an operating-system title
 bar: drag the header to move it, and drag any edge or corner to resize it (down
-to the panel's minimum size). The dock button returns it to its last docked edge.
+to the panel's minimum size).
 
 - **Windows and macOS:** each floating panel is its own window, owned by the
   main window (ADR 0008). It stays above the main window, minimizes and
@@ -85,7 +76,7 @@ to the panel's minimum size). The dock button returns it to its last docked edge
   They stay within the workspace, and a window resize pulls them back inside.
   Moving or resizing a panel brings it to the front. A newly floated panel
   starts at the workspace's top-left corner; after that it keeps its own
-  position and size, including after docking and floating again.
+  position and size for the current session.
 
 **Fading:** a floating panel turns 60 % opaque when it overlaps any visible
 part of the image and the pointer is elsewhere. Hovering, moving or resizing

@@ -3,9 +3,9 @@ use crate::{AppWindow, PanelPlacement, ToolsWindow, localization, shortcuts};
 use slint::ComponentHandle;
 use std::rc::Rc;
 
-/// Opens Tools in the default left dock before the first panel layout.
+/// Opens Tools in the floating host before the first panel layout.
 pub(super) fn install(ui: &AppWindow) {
-    ui.set_tools_placement(PanelPlacement::Left);
+    ui.set_tools_placement(PanelPlacement::Floating);
     ui.set_tools_visible(true);
 }
 
@@ -22,7 +22,6 @@ pub(super) fn bind_window(
     let window = Rc::new(ToolsWindow::new()?);
     crate::panel_windows::bind_chrome!(window);
     localization::apply_tools(&window, text);
-    window.set_dock_target(ui.get_tools_placement());
     sync(ui, &window);
     let (main, tools) = (ui.as_weak(), window.as_weak());
     ui.on_sync_tools(move || {
@@ -51,7 +50,6 @@ pub(super) fn bind_window(
                     crate::panel_windows::attach(window_handle.window(), ui.window());
                 }
             } else {
-                window_handle.set_dock_target(placement);
                 let _ = window_handle.hide();
             }
         }
@@ -66,6 +64,18 @@ pub(super) fn bind_window(
         }
     });
     bind_forwarders(ui, &window);
+    // Wait for the owner window to be shown before attaching startup Tools.
+    if crate::panel_windows::FLOATING == crate::panel_windows::FloatingMode::OwnedWindow {
+        let main = ui.as_weak();
+        slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+            if let Some(ui) = main
+                .upgrade()
+                .filter(|ui| ui.window().is_visible() && ui.get_tools_visible())
+            {
+                ui.invoke_show_tools();
+            }
+        });
+    }
     Ok(window)
 }
 
@@ -80,12 +90,6 @@ fn bind_forwarders(ui: &AppWindow, window: &ToolsWindow) {
     window.on_choose_shapes(move || {
         if let Some(ui) = main.upgrade() {
             ui.invoke_choose_shapes();
-        }
-    });
-    let main = ui.as_weak();
-    window.on_placement_selected(move |value| {
-        if let Some(ui) = main.upgrade() {
-            ui.invoke_set_tools_placement(value);
         }
     });
     let main = ui.as_weak();

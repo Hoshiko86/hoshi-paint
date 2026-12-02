@@ -42,7 +42,7 @@ fn history_window_tracks_rows_navigates_redo_and_preserves_pending_shapes() {
     assert_eq!(state.borrow().history_position(), 1);
     assert_eq!(state.borrow().composite()[15 * 512 + 15].a, 255);
     assert_eq!(state.borrow().composite()[110 * 512 + 110].a, 0);
-    history.invoke_placement_selected(PanelPlacement::Left);
+    ui.invoke_set_history_placement(PanelPlacement::Left);
     assert!(ui.get_history_visible());
     assert_eq!(ui.get_history_placement(), PanelPlacement::Left);
     assert!(!history.window().is_visible());

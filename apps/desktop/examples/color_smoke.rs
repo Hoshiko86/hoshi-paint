@@ -68,7 +68,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
             state.borrow().composite()[128 * 512 + 128],
             Color::rgba(60, 135, 224, 128)
         );
-        picker.invoke_toggle_dock();
+        ui.invoke_set_colors_placement(hoshi_desktop::PanelPlacement::Right);
         assert!(ui.get_colors_docked());
         assert!(!picker.window().is_visible());
         ui.invoke_edit_rgba(80, 140, 200, 255);
@@ -103,7 +103,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
             )
             .unwrap();
         }
-        ui.invoke_toggle_color_dock();
+        ui.invoke_set_colors_placement(hoshi_desktop::PanelPlacement::Floating);
         assert!(!ui.get_colors_docked());
         assert!(picker.window().is_visible());
         ui.invoke_show_colors();
