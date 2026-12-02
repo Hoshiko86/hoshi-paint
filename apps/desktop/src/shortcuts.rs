@@ -58,6 +58,15 @@ impl Chord {
     }
 }
 
+/// A panel controlled by the command bar rail.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Panel {
+    Tools,
+    History,
+    Layers,
+    Colors,
+}
+
 /// An application command that can be bound to a shortcut.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Command {
@@ -71,16 +80,21 @@ pub(crate) enum Command {
     SwapColors,
     ResetColors,
     Commit,
+    TogglePanel(Panel),
 }
 
 // Slint derives PartialEq for FileAction. Its fieldless variants have total equality.
 impl Eq for Command {}
 
-// These are Slint's Key::Tab, Key::Return and Key::Escape chars. Slint's
+// These are Slint key chars. Slint's
 // From<Key> conversion is non-const, so the tests verify the literal values.
 const TAB: char = '\t';
 const RETURN: char = '\n';
 const ESCAPE: char = '\u{001b}';
+const F5: char = '\u{F708}';
+const F6: char = '\u{F709}';
+const F7: char = '\u{F70A}';
+const F8: char = '\u{F70B}';
 
 /// The whole table, with one row per exact chord.
 const TABLE: &[(Chord, Command)] = &[
@@ -111,6 +125,10 @@ const TABLE: &[(Chord, Command)] = &[
     (Chord::plain('d'), Command::ResetColors),
     (Chord::plain(RETURN), Command::Commit),
     (Chord::plain(ESCAPE), Command::Commit),
+    (Chord::plain(F5), Command::TogglePanel(Panel::Tools)),
+    (Chord::plain(F6), Command::TogglePanel(Panel::History)),
+    (Chord::plain(F7), Command::TogglePanel(Panel::Layers)),
+    (Chord::plain(F8), Command::TogglePanel(Panel::Colors)),
 ];
 
 /// Looks up an exact chord in the table.
@@ -147,6 +165,10 @@ fn format_label(chord: Chord, names: &KeyNames<'_>, macos: bool) -> String {
         RETURN => names.enter.to_owned(),
         ESCAPE => names.escape.to_owned(),
         TAB => names.tab.to_owned(),
+        F5 => "F5".to_owned(),
+        F6 => "F6".to_owned(),
+        F7 => "F7".to_owned(),
+        F8 => "F8".to_owned(),
         key => key.to_uppercase().to_string(),
     };
     let (modifiers, separator) = if macos {
@@ -222,8 +244,42 @@ fn run(ui: &AppWindow, command: Command) -> bool {
         Command::Flatten => ui.invoke_image_command(5),
         Command::SwapColors => ui.invoke_swap_colors(),
         Command::ResetColors => ui.invoke_reset_colors(),
+        Command::TogglePanel(panel) => toggle_panel(ui, panel),
     }
     true
+}
+
+fn toggle_panel(ui: &AppWindow, panel: Panel) {
+    match panel {
+        Panel::Tools => {
+            if ui.get_tools_visible() {
+                ui.invoke_close_tools();
+            } else {
+                ui.invoke_show_tools();
+            }
+        }
+        Panel::History => {
+            if ui.get_history_visible() {
+                ui.invoke_close_history();
+            } else {
+                ui.invoke_show_history();
+            }
+        }
+        Panel::Layers => {
+            if ui.get_layers_visible() {
+                ui.invoke_close_layers();
+            } else {
+                ui.invoke_show_layers();
+            }
+        }
+        Panel::Colors => {
+            if ui.get_colors_visible() {
+                ui.invoke_close_colors();
+            } else {
+                ui.invoke_show_colors();
+            }
+        }
+    }
 }
 
 #[cfg(test)]
@@ -373,11 +429,37 @@ mod tests {
             (&enter, false, false, false, Command::Commit),
             (&escape, false, false, false, Command::Commit),
         ];
-        assert_eq!(TABLE.len(), bindings.len());
+        assert_eq!(TABLE.len(), bindings.len() + 4);
         for (text, ctrl, shift, alt, expected) in bindings {
             let chord = Chord::from_event(text, ctrl, shift, alt, false).unwrap();
             assert_eq!(command(chord), Some(expected), "{chord:?}");
         }
+    }
+
+    #[test]
+    fn function_keys_toggle_panels_and_have_platform_independent_labels() {
+        for (key, panel, expected) in [
+            (Key::F5, Panel::Tools, "F5"),
+            (Key::F6, Panel::History, "F6"),
+            (Key::F7, Panel::Layers, "F7"),
+            (Key::F8, Panel::Colors, "F8"),
+        ] {
+            let key = char::from(key);
+            let bound = Command::TogglePanel(panel);
+            assert_eq!(command(Chord::plain(key)), Some(bound));
+            assert_eq!(label(bound, &ENGLISH).as_deref(), Some(expected));
+            for macos in [false, true] {
+                assert_eq!(format_label(Chord::plain(key), &ENGLISH, macos), expected);
+            }
+        }
+        assert_eq!(command(Chord::ctrl(F5)), None);
+        assert_eq!(
+            command(Chord {
+                shift: true,
+                ..Chord::plain(F5)
+            }),
+            None
+        );
     }
 
     #[test]
