@@ -36,11 +36,23 @@ fn labels(translations: &Translations<'_>) -> [SharedString; 4] {
 }
 
 #[test]
-fn tools_start_left_and_each_button_selects_its_tool() {
+fn tools_start_floating_and_each_button_selects_its_tool() {
     let app = app();
+    app.ui.set_in_window_panels(true);
+    app.ui.window().take_snapshot().unwrap();
     let text = app.ui.global::<Translations>();
     assert!(app.ui.get_tools_visible());
-    assert_eq!(app.ui.get_tools_placement(), PanelPlacement::Left);
+    for placement in [
+        app.ui.get_tools_placement(),
+        app.ui.get_history_placement(),
+        app.ui.get_layers_placement(),
+        app.ui.get_colors_placement(),
+    ] {
+        assert_eq!(placement, PanelPlacement::Floating);
+    }
+    let [shapes, brush, eraser, picker] = positions(&app.ui, &text);
+    assert!((shapes.y - brush.y).abs() < 1. && brush.x > shapes.x);
+    assert!((eraser.y - picker.y).abs() < 1. && eraser.y > shapes.y);
     assert_eq!(
         button(&app.ui, &text.get_tools()).accessible_checked(),
         Some(true)
@@ -118,6 +130,8 @@ fn workspace_has_no_swatches_and_keeps_color_shortcuts() {
 #[test]
 fn tools_toggle_releases_and_restores_canvas_space() {
     let app = app();
+    app.ui.invoke_set_tools_placement(PanelPlacement::Left);
+    app.ui.window().take_snapshot().unwrap();
     let label = app.ui.global::<Translations>().get_tools();
     let original = (app.ui.get_canvas_left(), app.ui.get_canvas_width());
     button(&app.ui, &label).mock_single_click(PointerEventButton::Left);
@@ -164,12 +178,8 @@ fn placement_switches_column_to_grid_and_preserves_the_checked_tool() {
         let left =
             app.ui.get_canvas_left() - app.ui.get_canvas_layout_x() + app.ui.get_tools_layout_x();
         let right = left + app.ui.get_tools_layout_width();
-        for label in [
-            format!("{} {}", text.get_float_panel(), text.get_tools()),
-            format!("{} {}", text.get_close_panel(), text.get_tools()),
-        ] {
-            assert_header_button_fits(&button(&app.ui, &label), left, right);
-        }
+        let close = format!("{} {}", text.get_close_panel(), text.get_tools());
+        assert_header_button_fits(&button(&app.ui, &close), left, right);
         assert_column(column);
     }
     button(&app.ui, &text.get_brush()).mock_single_click(PointerEventButton::Left);
@@ -181,39 +191,13 @@ fn placement_switches_column_to_grid_and_preserves_the_checked_tool() {
     }
     app.ui.invoke_set_tools_placement(PanelPlacement::Left);
     app.ui.window().take_snapshot().unwrap();
-    let float_label = format!("{} {}", text.get_float_panel(), text.get_tools());
-    button(&app.ui, &float_label).mock_single_click(PointerEventButton::Left);
+    app.ui.invoke_set_tools_placement(PanelPlacement::Floating);
     assert_eq!(app.ui.get_tools_placement(), PanelPlacement::Floating);
     app.tools.window().take_snapshot().unwrap();
     let floating_text = app.tools.global::<Translations>();
-    let dock_label = format!(
-        "{} {}",
-        floating_text.get_dock_panel(),
-        floating_text.get_tools()
-    );
-    let close_label = format!(
-        "{} {}",
-        floating_text.get_close_panel(),
-        floating_text.get_tools()
-    );
-    let dock = button(app.tools.as_ref(), &dock_label);
-    let close = button(app.tools.as_ref(), &close_label);
+    let close = button(app.tools.as_ref(), &floating_text.get_close_panel());
     let width = app.tools.window().size().width as f32 / app.tools.window().scale_factor();
-    assert_header_button_fits(&dock, 0., width);
     assert_header_button_fits(&close, 0., width);
-    let (dock_position, close_position) = (dock.absolute_position(), close.absolute_position());
-    assert!((dock_position.y - close_position.y).abs() < 1.);
-    assert!(close_position.x >= dock_position.x + dock.size().width);
-    let placement_label = format!(
-        "{} {}",
-        floating_text.get_tools(),
-        floating_text.get_dock_location()
-    );
-    assert!(
-        ElementHandle::find_by_accessible_label(app.tools.as_ref(), &placement_label)
-            .next()
-            .is_none()
-    );
     let [shapes, brush, eraser, picker] = positions(app.tools.as_ref(), &floating_text);
     assert!((shapes.y - brush.y).abs() < 1. && brush.x > shapes.x);
     assert!((eraser.y - picker.y).abs() < 1. && eraser.y > shapes.y);
@@ -225,7 +209,7 @@ fn placement_switches_column_to_grid_and_preserves_the_checked_tool() {
     button(app.tools.as_ref(), &floating_text.get_eraser())
         .mock_single_click(PointerEventButton::Left);
     assert_eq!(app.controller.borrow().tool(), Tool::Eraser);
-    dock.mock_single_click(PointerEventButton::Left);
+    app.ui.invoke_set_tools_placement(PanelPlacement::Left);
     assert_eq!(app.ui.get_tools_placement(), PanelPlacement::Left);
     app.ui.window().take_snapshot().unwrap();
     assert!(!app.tools.window().is_visible());
@@ -244,4 +228,63 @@ fn closing_the_main_window_hides_floating_tools() {
     assert!(!app.ui.window().is_visible());
     assert!(!app.tools.window().is_visible());
     assert!(!app.ui.get_tools_visible());
+}
+
+#[test]
+fn floating_headers_have_titles_and_close_without_placement_controls() {
+    let app = app();
+    app.ui.invoke_show_tools();
+    app.ui.invoke_show_history();
+    app.ui.invoke_show_layers();
+    app.ui.invoke_show_colors();
+    app.colors.invoke_set_expanded(true);
+
+    fn title_top(panel: &impl ComponentHandle, title: &str) -> f32 {
+        panel.window().take_snapshot().unwrap();
+        let frame = ElementHandle::find_by_element_type_name(panel, "ToolPanelFrame")
+            .next()
+            .unwrap();
+        assert!(
+            frame
+                .query_descendants()
+                .match_accessible_role(AccessibleRole::Combobox)
+                .match_predicate(|element| {
+                    element
+                        .accessible_label()
+                        .is_some_and(|label| label.ends_with("dock location"))
+                })
+                .find_first()
+                .is_none()
+        );
+        for label in [format!("Dock {title}"), format!("Float {title}")] {
+            assert!(
+                ElementHandle::find_by_accessible_label(panel, &label)
+                    .all(|element| element.accessible_role() != Some(AccessibleRole::Button))
+            );
+        }
+        assert!(
+            frame
+                .query_descendants()
+                .match_accessible_role(AccessibleRole::Button)
+                .find_all()
+                .iter()
+                .any(|element| element.accessible_label().as_deref()
+                    == Some("Close adjustment panel"))
+        );
+        ElementHandle::find_by_accessible_label(panel, title)
+            .find(|element| element.accessible_role() == Some(AccessibleRole::Text))
+            .unwrap()
+            .absolute_position()
+            .y
+    }
+
+    let text = app.ui.global::<Translations>();
+    title_top(app.tools.as_ref(), &text.get_tools());
+    title_top(app.colors.as_ref(), &text.get_colors());
+    let layers = title_top(app.layers.as_ref(), &text.get_layers());
+    let history = title_top(app.history.as_ref(), &text.get_history());
+    assert!(
+        (layers - history).abs() <= 1.,
+        "Layers: {layers}, History: {history}"
+    );
 }

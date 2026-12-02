@@ -50,14 +50,10 @@ fn history_header_command_bar_and_rail_icons_are_centered() {
     app.ui.invoke_show_history();
     app.history.window().take_snapshot().unwrap();
     let labels = app.history.global::<Translations>();
-    assert_centered(button(
-        app.history.as_ref(),
-        &format!("{} {}", labels.get_dock_panel(), labels.get_history()),
-    ));
     assert_centered(button(app.history.as_ref(), &labels.get_close_panel()));
     let labels = app.ui.global::<Translations>();
     assert_centered(button(&app.ui, &labels.get_undo()));
-    assert_centered(button(&app.ui, &labels.get_brush()));
+    assert_centered(button(&app.ui, &labels.get_tools()));
     app.history.hide().unwrap();
     app.ui.hide().unwrap();
 }
@@ -73,6 +69,7 @@ fn key(ui: &AppWindow, key: Key, pressed: bool) {
 fn pointer_focus_and_keyboard_activate_once_and_disabled_tools_do_not_activate() {
     backend();
     let app = app();
+    app.ui.set_in_window_panels(true);
     let count = Rc::new(Cell::new(0));
     let observed = count.clone();
     app.ui
@@ -106,6 +103,7 @@ fn pointer_focus_and_keyboard_activate_once_and_disabled_tools_do_not_activate()
 fn only_the_selected_rail_tool_reports_checked() {
     backend();
     let app = app();
+    app.ui.set_in_window_panels(true);
     let labels = app.ui.global::<Translations>();
     let tools = [
         ("shapes", labels.get_shapes()),

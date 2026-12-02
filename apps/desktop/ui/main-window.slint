@@ -309,7 +309,6 @@ export component AppWindow inherits Window {
     callback edit-hex(string);
     callback pick-screen();
     callback set-colors-placement(PanelPlacement);
-    callback toggle-color-dock();
     callback close-colors();
     callback show-colors();
     callback refresh-palette-library();
@@ -379,11 +378,7 @@ export component AppWindow inherits Window {
     changed layers-visible => { root.layout-panels(); }
     changed layers-placement => { root.layout-panels(); }
     changed tools-visible => { root.layout-panels(); }
-    private property <PanelPlacement> tools-dock-target: PanelPlacement.left;
-    changed tools-placement => {
-        if root.tools-placement != PanelPlacement.floating { root.tools-dock-target = root.tools-placement; }
-        root.layout-panels();
-    }
+    changed tools-placement => { root.layout-panels(); }
     changed history-visible => { root.layout-panels(); }
     changed history-placement => { root.layout-panels(); }
     in property <FloatRect> tools-float;
@@ -707,7 +702,6 @@ export component AppWindow inherits Window {
                 selected-tool: root.selected-tool; has-document: root.has-document;
                 choose-tool(value) => { root.choose-tool(value); }
                 choose-shapes => { root.choose-shapes(); }
-                placement-selected(value) => { root.set-tools-placement(value); }
                 close-panel => { root.close-tools(); }
             }
             docked-colors := ColorPanel {
@@ -723,7 +717,6 @@ export component AppWindow inherits Window {
                 width: root.colors-layout-width * 1px; height: root.colors-layout-height * 1px;
                 docked: true;
                 placement: root.colors-placement;
-                placement-selected(value) => { root.set-colors-placement(value); }
                 swatches: root.color-swatches;
                 color-name-query <=> root.color-name-query;
                 color-name-suggestions: root.color-name-suggestions;
@@ -757,7 +750,6 @@ export component AppWindow inherits Window {
                 pick-wheel(x,y,size) => { root.pick-color-wheel(x,y,size); }
                 wheel-size-changed(size) => { root.color-wheel-size-changed(size); }
                 set-hex(text) => { root.edit-hex(text); }
-                toggle-dock => { root.toggle-color-dock(); }
                 close-picker => { root.close-colors(); }
             }
             docked-history := HistoryPanel {
@@ -772,7 +764,6 @@ export component AppWindow inherits Window {
                 can-undo: root.can-undo || root.has-shape;
                 can-redo: root.can-redo && !root.has-shape;
                 has-shape: root.has-shape;
-                placement-selected(value) => { root.set-history-placement(value); }
                 close-panel => { root.close-history(); }
                 jump(value) => { root.history-jump(value); }
                 undo => { root.history-undo(); }
@@ -785,7 +776,6 @@ export component AppWindow inherits Window {
                 placement: root.layers-placement; rows: root.layers-rows; has-document: root.has-document;
                 can-add: root.layers-can-add; can-delete: root.layers-can-delete;
                 can-up: root.layers-can-up; can-down: root.layers-can-down;
-                placement-selected(value) => { root.set-layers-placement(value); }
                 close-panel => { root.close-layers(); }
                 select-layer(index) => { root.layer-select(index); }
                 set-layer-visible(index,value) => { root.layer-visible(index,value); }
@@ -809,7 +799,6 @@ export component AppWindow inherits Window {
                     width: root.tools-float.width; height: root.tools-float.height;
                     floating-tools := ToolsPanel {
                         width: parent.width; height: parent.height;
-                        dock-target: root.tools-dock-target;
                         window-chrome: true;
                         begin-move => { tools-surface.active = true; tools-surface.raise(); root.begin-float-move(FloatingPanel.tools); }
                         move-moved(x, y) => {
@@ -822,7 +811,6 @@ export component AppWindow inherits Window {
                         selected-tool: root.selected-tool; has-document: root.has-document;
                         choose-tool(value) => { root.choose-tool(value); }
                         choose-shapes => { root.choose-shapes(); }
-                        placement-selected(value) => { root.set-tools-placement(value); }
                         close-panel => { root.close-tools(); }
                     }
                 }
@@ -852,7 +840,6 @@ export component AppWindow inherits Window {
                         select-color-slot(value) => { root.select-color-slot(value); }
                         docked: false;
                         placement: root.colors-placement;
-                        placement-selected(value) => { root.set-colors-placement(value); }
                         swatches: root.color-swatches;
                         color-name-query <=> root.color-name-query;
                         color-name-suggestions: root.color-name-suggestions;
@@ -886,7 +873,6 @@ export component AppWindow inherits Window {
                         pick-wheel(x,y,size) => { root.pick-color-wheel(x,y,size); }
                         wheel-size-changed(size) => { root.color-wheel-size-changed(size); }
                         set-hex(text) => { root.edit-hex(text); }
-                        toggle-dock => { root.toggle-color-dock(); }
                         close-picker => { root.close-colors(); }
                     }
                 }
@@ -915,7 +901,6 @@ export component AppWindow inherits Window {
                         can-undo: root.can-undo || root.has-shape;
                         can-redo: root.can-redo && !root.has-shape;
                         has-shape: root.has-shape;
-                        placement-selected(value) => { root.set-history-placement(value); }
                         close-panel => { root.close-history(); }
                         jump(value) => { root.history-jump(value); }
                         undo => { root.history-undo(); }
@@ -942,7 +927,6 @@ export component AppWindow inherits Window {
                         placement: root.layers-placement; rows: root.layers-rows; has-document: root.has-document;
                         can-add: root.layers-can-add; can-delete: root.layers-can-delete;
                         can-up: root.layers-can-up; can-down: root.layers-can-down;
-                        placement-selected(value) => { root.set-layers-placement(value); }
                         close-panel => { root.close-layers(); }
                         select-layer(index) => { root.layer-select(index); }
                         set-layer-visible(index,value) => { root.layer-visible(index,value); }

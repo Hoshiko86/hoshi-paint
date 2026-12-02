@@ -17,7 +17,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ui.invoke_pointer_down(80.0, 80.0);
     ui.invoke_pointer_move(280.0, 180.0);
     ui.invoke_pointer_up(280.0, 180.0);
-    picker.invoke_toggle_dock();
+    ui.invoke_set_colors_placement(hoshi_desktop::PanelPlacement::Right);
     ui.window().take_snapshot()?;
     for locked in [false, true] {
         ui.invoke_shift_modifier(locked);

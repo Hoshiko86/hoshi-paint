@@ -282,12 +282,13 @@ fn previous_tool_restores_brush_after_a_real_canvas_pick() {
 
 #[test]
 fn obsolete_controls_are_absent_and_the_colors_rail_button_still_opens_colors() {
-    let (ui, _, colors) = app();
+    let (ui, _, _) = app();
     let text = ui.global::<Translations>();
     assert_eq!(
         ElementHandle::find_by_accessible_label(&ui, &text.get_tool()).count(),
         0
     );
+    ui.set_in_window_panels(true);
     ui.invoke_choose_tool("paintbrush".into());
     ui.window().take_snapshot().unwrap();
     let rails = ElementHandle::find_by_element_type_name(&ui, "DrawingTools").collect::<Vec<_>>();
@@ -311,7 +312,7 @@ fn obsolete_controls_are_absent_and_the_colors_rail_button_still_opens_colors() 
         .mock_single_click(PointerEventButton::Left);
     assert!(ui.get_colors_visible());
     assert_eq!(
-        ElementHandle::find_by_accessible_label(colors.as_ref(), &text.get_screen_picker()).count(),
+        ElementHandle::find_by_accessible_label(&ui, &text.get_screen_picker()).count(),
         0
     );
     ui.hide().unwrap();

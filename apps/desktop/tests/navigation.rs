@@ -49,6 +49,7 @@ fn temporary_pan_wheel_navigation_and_text_focus_preserve_editing() {
     )))
     .unwrap();
     let (ui, state) = create_app().unwrap();
+    ui.invoke_close_tools();
     ui.window().set_size(LogicalSize::new(1120.0, 760.0));
     ui.show().unwrap();
     ui.window().take_snapshot().unwrap();
