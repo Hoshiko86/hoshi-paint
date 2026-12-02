@@ -29,7 +29,9 @@ The Primary and Secondary swatches are in the Colors panel. X (swap) and D
 The bar under the tabs shows only the options that work for the selected tool.
 Missing features aren't shown as disabled placeholders.
 
-- **Brush and Eraser:** brush size. Brush size is one value shared by every tool.
+- **Brush and Eraser:** size, Hardness, Spacing, Fill, Path smoothing and
+  antialiasing, in Paint.NET's order (extra controls go into the **»** menu when
+  the bar is narrow). Brush size is one value shared by every tool.
 - **Shapes:** shape type (Rectangle, Ellipse), draw mode, outline width, line
   style, fill pattern, antialiasing and **Finish**. Changing the shape type
   also changes the active shape.
