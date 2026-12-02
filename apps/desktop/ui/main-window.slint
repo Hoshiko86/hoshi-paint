@@ -89,6 +89,14 @@ export component AppWindow inherits Window {
     in property <bool> can-undo;
     in property <bool> can-redo;
     in property <string> selected-tool;
+    in-out property <int> brush-hardness;
+    callback edit-brush-hardness(int);
+    in-out property <int> brush-spacing;
+    callback edit-brush-spacing(int);
+    in-out property <int> brush-fill;
+    callback select-brush-fill(int);
+    in-out property <bool> brush-smoothing;
+    callback toggle-brush-smoothing(bool);
     callback edit-brush-width(float);
     in property <string> shape-x-text;
     in property <string> shape-y-text;
@@ -532,6 +540,14 @@ export component AppWindow inherits Window {
             stroke-width-pixels: root.stroke-width-pixels; antialiasing: root.shape-antialiasing;
             line-style: root.line-style; fill-pattern: root.fill-pattern;
             picker-sampling: root.picker-sampling; picker-size: root.picker-size; picker-after-click: root.picker-after-click;
+            brush-hardness: root.brush-hardness;
+            edit-brush-hardness(value) => { root.edit-brush-hardness(value); }
+            brush-spacing: root.brush-spacing;
+            edit-brush-spacing(value) => { root.edit-brush-spacing(value); }
+            brush-fill: root.brush-fill;
+            select-brush-fill(value) => { root.select-brush-fill(value); }
+            brush-smoothing: root.brush-smoothing;
+            toggle-brush-smoothing(value) => { root.toggle-brush-smoothing(value); }
             edit-brush-width(value) => { root.edit-brush-width(value); }
             select-shape-kind(value) => { root.select-shape-kind(value); }
             select-shape-mode(value) => { root.select-shape-mode(value); }

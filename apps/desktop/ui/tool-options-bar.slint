@@ -1,6 +1,6 @@
 import { ShapeBounds } from "shape-bounds.slint";
 import { IconButton } from "icon-button.slint";
-import { Button, CheckBox, ComboBox, LineEdit, Palette, ScrollView } from "std-widgets.slint";
+import { Button, CheckBox, ComboBox, LineEdit, Palette, ScrollView, Slider } from "std-widgets.slint";
 import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
 
@@ -63,6 +63,53 @@ component WidthField inherits HorizontalLayout {
         accepted => { self.text = "" + root.value; }
     }
 }
+component PercentField inherits HorizontalLayout {
+    in property <bool> enabled;
+    in property <string> label;
+    in property <int> value;
+    in property <int> minimum;
+    in property <int> maximum;
+    callback committed(int);
+    horizontal-stretch: 0;
+    spacing: 4px;
+    Text { text: root.label; color: DesktopTheme.muted-text; vertical-alignment: center; }
+    slider := Slider {
+        width: 82px; enabled: root.enabled;
+        accessible-label: root.label;
+        minimum: root.minimum; maximum: root.maximum; step: 1;
+        value: root.value;
+        changed(value) => { if !field.has-focus { field.text = "" + round(value) + " %"; } }
+        released(value) => { root.committed(round(value)); }
+    }
+    changed value => {
+        slider.value = root.value;
+        field.reset-text();
+    }
+    field := LineEdit {
+        enabled: root.enabled;
+        min-width: 0px; preferred-width: 72px; max-width: 72px; horizontal-stretch: 0;
+        accessible-label: root.label;
+        function reset-text() {
+            self.text = "" + root.value + (self.has-focus ? "" : " %");
+        }
+        init => { self.reset-text(); }
+        changed has-focus => { self.reset-text(); }
+        accepted(value) => {
+            if value.is-float() {
+                root.committed(round(value.to-float()));
+            }
+            self.reset-text();
+        }
+    }
+}
+component SmoothingOption inherits CheckBox {
+    in property <bool> value;
+    callback changed-value(bool);
+    text: Translations.path-smoothing;
+    checked: root.value;
+    changed value => { root.checked = root.value; }
+    toggled => { root.changed-value(self.checked); }
+}
 component AntialiasingOption inherits CheckBox {
     in property <bool> value;
     callback changed-value(bool);
@@ -93,6 +140,14 @@ export component ToolOptionsBar inherits Rectangle {
     in property <PickerSamplingChoice> picker-sampling;
     in property <PickerSizeChoice> picker-size;
     in property <PickerAfterClickChoice> picker-after-click;
+    in property <int> brush-hardness;
+    callback edit-brush-hardness(int);
+    in property <int> brush-spacing;
+    callback edit-brush-spacing(int);
+    in property <int> brush-fill;
+    callback select-brush-fill(int);
+    in property <bool> brush-smoothing;
+    callback toggle-brush-smoothing(bool);
     callback edit-brush-width(float);
     callback select-shape-kind(ShapeKindChoice);
     callback select-shape-mode(int);
@@ -117,11 +172,72 @@ export component ToolOptionsBar inherits Rectangle {
     pure function size-at(index: int) -> PickerSizeChoice { return index == 0 ? PickerSizeChoice.single : index == 1 ? PickerSizeChoice.square3 : index == 2 ? PickerSizeChoice.square5 : index == 3 ? PickerSizeChoice.square11 : index == 4 ? PickerSizeChoice.square31 : PickerSizeChoice.square51; }
     pure function after-index(value: PickerAfterClickChoice) -> int { return value == PickerAfterClickChoice.do-not-switch ? 0 : 1; }
     pure function after-at(index: int) -> PickerAfterClickChoice { return index == 0 ? PickerAfterClickChoice.do-not-switch : PickerAfterClickChoice.previous-tool; }
-    if root.selected-tool == "paintbrush" || root.selected-tool == "eraser": HorizontalLayout {
-        x: 6px; y: 2px; width: parent.width - 12px; height: 32px; spacing: 6px; alignment: start;
-        WidthField { enabled: root.has-document; input-label: Translations.brush-width; value: root.stroke-width-pixels; minimum: 1; maximum: 2000; edited(value) => { root.edit-brush-width(value); } }
-        Separator { }
-        AntialiasingOption { enabled: root.has-document; value: root.antialiasing; changed-value(value) => { root.toggle-shape-antialiasing(value); } }
+    private property <[string]> fill-choices: [Translations.pattern-solid, Translations.pattern-horizontal, Translations.pattern-vertical, Translations.pattern-forward-diagonal, Translations.pattern-backward-diagonal, Translations.pattern-cross, Translations.pattern-diagonal-cross, Translations.pattern-checkerboard];
+    if root.selected-tool == "paintbrush" || root.selected-tool == "eraser": brush-bar := Rectangle {
+        x: 6px; y: 2px; width: parent.width - 12px; height: 32px;
+        property <bool> overflow: self.width < brush-size.preferred-width + brush-controls.preferred-width + brush-aa.preferred-width + 24px;
+        brush-size := WidthField {
+            x: 0px;
+            width: self.preferred-width; height: parent.height;
+            enabled: root.has-document; input-label: Translations.brush-width; value: root.stroke-width-pixels;
+            minimum: 1; maximum: 2000; edited(value) => { root.edit-brush-width(value); }
+        }
+        brush-controls := HorizontalLayout {
+            x: brush-size.width + 12px; width: self.preferred-width; height: parent.height;
+            visible: !brush-bar.overflow;
+            spacing: 6px;
+            PercentField { enabled: root.has-document; label: Translations.brush-hardness; value: root.brush-hardness;
+                minimum: 0; maximum: 100; committed(value) => { root.edit-brush-hardness(value); } }
+            PercentField { enabled: root.has-document; label: Translations.brush-spacing; value: root.brush-spacing;
+                minimum: 1; maximum: 1000; committed(value) => { root.edit-brush-spacing(value); } }
+            ChoiceField { enabled: root.has-document; label: Translations.brush-fill; input-label: Translations.brush-fill;
+                choices: root.fill-choices; selected: root.brush-fill;
+                selected-index(index) => { root.select-brush-fill(index); } }
+            SmoothingOption { enabled: root.has-document; value: root.brush-smoothing;
+                changed-value(value) => { root.toggle-brush-smoothing(value); } }
+        }
+        if brush-bar.overflow: IconButton {
+            x: brush-size.width + 12px;
+            width: DesktopTheme.compact-button-size; height: parent.height;
+            accessible-label: Translations.more-options;
+            checked: brush-popup.is-open;
+            Text {
+                width: parent.width; height: parent.height;
+                text: "»"; color: DesktopTheme.text; font-size: 18px;
+                horizontal-alignment: center; vertical-alignment: center;
+            }
+            Tooltip { text: Translations.styled(Translations.more-options); }
+            clicked => { brush-popup.show(); }
+        }
+        brush-aa := AntialiasingOption {
+            x: brush-size.width + 24px + (brush-bar.overflow ? DesktopTheme.compact-button-size : brush-controls.width);
+            width: self.preferred-width; height: parent.height;
+            enabled: root.has-document; value: root.antialiasing;
+            changed-value(value) => { root.toggle-shape-antialiasing(value); }
+        }
+        brush-popup := PopupWindow {
+            x: 0; y: 34px;
+            close-policy: close-on-click-outside;
+            forward-focus: brush-popup-focus;
+            brush-popup-focus := FocusScope {
+                Rectangle {
+                    background: DesktopTheme.panel-background;
+                    border-width: 1px; border-color: DesktopTheme.border; border-radius: 4px;
+                    VerticalLayout {
+                        padding: 8px; spacing: 6px;
+                        PercentField { enabled: root.has-document; label: Translations.brush-hardness; value: root.brush-hardness;
+                            minimum: 0; maximum: 100; committed(value) => { root.edit-brush-hardness(value); } }
+                        PercentField { enabled: root.has-document; label: Translations.brush-spacing; value: root.brush-spacing;
+                            minimum: 1; maximum: 1000; committed(value) => { root.edit-brush-spacing(value); } }
+                        ChoiceField { enabled: root.has-document; label: Translations.brush-fill; input-label: Translations.brush-fill;
+                            choices: root.fill-choices; selected: root.brush-fill;
+                            selected-index(index) => { root.select-brush-fill(index); } }
+                        SmoothingOption { enabled: root.has-document; value: root.brush-smoothing;
+                            changed-value(value) => { root.toggle-brush-smoothing(value); } }
+                    }
+                }
+            }
+        }
     }
     // Keep the overflow and Finish reachable while localized options scroll horizontally.
     if root.selected-tool == "shapes": IconButton {
@@ -196,7 +312,7 @@ export component ToolOptionsBar inherits Rectangle {
                 selected-index(index) => { root.select-line-style(index); } }
             Separator { }
             ChoiceField { enabled: root.has-document; label: Translations.fill-pattern; input-label: Translations.fill-pattern;
-                choices: [Translations.pattern-solid, Translations.pattern-horizontal, Translations.pattern-vertical, Translations.pattern-forward-diagonal, Translations.pattern-backward-diagonal, Translations.pattern-cross, Translations.pattern-diagonal-cross, Translations.pattern-checkerboard]; selected: root.fill-pattern;
+                choices: root.fill-choices; selected: root.fill-pattern;
                 selected-index(index) => { root.select-fill-pattern(index); } }
             Separator { }
             AntialiasingOption { enabled: root.has-document; value: root.antialiasing; changed-value(value) => { root.toggle-shape-antialiasing(value); } }
