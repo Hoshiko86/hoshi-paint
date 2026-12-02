@@ -19,6 +19,7 @@ those documents disagree, the quality gate wins and the ADR must be amended.
 | [0010](0010-brush-engine.md) | Brush engine: hardness, spacing, fill styles, path smoothing | Accepted | Paintbrush/Eraser parity in the tool options bar |
 | [0011](0011-keyboard-shortcuts.md) | Keyboard shortcuts: one table, one dispatcher, app-wide routing | Accepted | Paint.NET shortcuts from every window (#11) |
 | [0012](0012-floating-panels-snapping.md) | Panels always float, with edge snapping instead of docking | Accepted | Paint.NET-style panels; amends 0008/0009 |
+| [0013](0013-incremental-canvas-rendering.md) | Incremental canvas rendering: composite tile cache keyed by tile identity | Proposed | Painting and navigation cost the touched tiles, not the image |
 
 Suggested order of work: 0003 (unblocks DRAW-1 cleanly) → 0001 → 0004 → 0002 →
 0005. 0001 and 0004 both touch `Layer`/`State`/history serialization; land
