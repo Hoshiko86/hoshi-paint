@@ -637,7 +637,7 @@ mod tests {
             (&enter, false, false, false, Command::Commit),
             (&escape, false, false, false, Command::Commit),
         ];
-        assert_eq!(TABLE.len(), bindings.len() + 4 + 9);
+        assert_eq!(TABLE.len(), bindings.len() + 8 + 9);
         for (text, ctrl, shift, alt, expected) in bindings {
             let chord = Chord::from_event(text, ctrl, shift, alt, false).unwrap();
             assert_eq!(command(chord), Some(expected), "{chord:?}");
