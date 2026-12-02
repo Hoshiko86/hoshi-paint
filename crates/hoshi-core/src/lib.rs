@@ -26,6 +26,7 @@ mod history;
 mod history_store;
 use history::History;
 pub use history::HistoryLabel;
+use mask::MaskStore;
 use selection::Selection;
 pub use selection_api::{SelectionArea, SelectionMode};
 /// Defensive bound for project and history readers; the memory budget limits editing.
@@ -88,9 +89,14 @@ pub struct HistoryStep {
 
 pub struct Document {
     state: State,
-    active: Option<Shape>,
+    active: Option<ActiveShape>,
     stroke: Option<painting::ActiveStroke>,
     history: History,
+}
+
+struct ActiveShape {
+    shape: Shape,
+    preview_clip: Option<MaskStore>,
 }
 
 impl Document {
@@ -149,7 +155,7 @@ impl Document {
         self.state.selected
     }
     pub fn active_shape(&self) -> Option<Shape> {
-        self.active
+        self.active.as_ref().map(|active| active.shape)
     }
     pub fn undo_len(&self) -> usize {
         self.history.position()
@@ -394,19 +400,18 @@ impl Document {
     pub fn begin_shape(&mut self, shape: Shape) -> Result<(), Error> {
         shape.validate()?;
         self.reject_active_stroke()?;
-        if self.active.is_some() {
-            self.commit_shape()?;
-        }
-        self.active = Some(shape);
+        let preview_clip = self.prepare_preview()?;
+        self.active = Some(ActiveShape {
+            shape,
+            preview_clip,
+        });
         Ok(())
     }
 
     pub fn adjust_shape(&mut self, shape: Shape) -> Result<(), Error> {
         shape.validate()?;
-        if self.active.is_none() {
-            return Err(Error::NoActiveShape);
-        }
-        self.active = Some(shape);
+        let active = self.active.as_mut().ok_or(Error::NoActiveShape)?;
+        active.shape = shape;
         Ok(())
     }
 
@@ -414,11 +419,28 @@ impl Document {
         self.active = None;
     }
 
+    // Replacing an active shape can reuse its mask because the selection
+    // stays fixed throughout a live edit.
+    fn prepare_preview(&mut self) -> Result<Option<MaskStore>, Error> {
+        if self.active.is_none() {
+            return self.build_preview_clip();
+        }
+        self.commit_shape_pixels()?;
+        Ok(self.active.take().and_then(|active| active.preview_clip))
+    }
+
     /// Returns whether layer pixels changed. A no-op never adds history.
     pub fn commit_shape(&mut self) -> Result<bool, Error> {
-        let Some(mut shape) = self.active else {
+        let changed = self.commit_shape_pixels()?;
+        self.cancel_shape();
+        Ok(changed)
+    }
+
+    fn commit_shape_pixels(&mut self) -> Result<bool, Error> {
+        let Some(active) = &self.active else {
             return Ok(false);
         };
+        let mut shape = active.shape;
         shape.rendering = shape.rendering.for_style(shape.style);
         let before = self.state.clone();
         let label = match shape.kind {
@@ -457,13 +479,12 @@ impl Document {
         {
             let result = color.over(background, 255);
             let pixels = PixelStore::new(self.width(), self.height(), result);
-            let pixels = self.clip_to_selection(source, pixels)?;
+            let pixels = self.clip_to_selection(source, pixels, active.preview_clip.as_ref())?;
             let changed = **source != pixels;
             if changed {
                 self.state.layers[self.state.selected].pixels = Arc::new(pixels);
             }
             self.checkpoint(before, label)?;
-            self.active = None;
             return Ok(changed);
         }
         let unchanged_background = (!patterned_fill
@@ -555,23 +576,38 @@ impl Document {
             }
         }
         if changed {
-            let pixels = self.clip_to_selection(source, pixels)?;
+            let pixels = self.clip_to_selection(source, pixels, active.preview_clip.as_ref())?;
             changed = **source != pixels;
             if changed {
                 self.state.layers[self.state.selected].pixels = Arc::new(pixels);
             }
         }
         self.checkpoint(before, label)?;
-        self.active = None;
         Ok(changed)
     }
     pub fn sampler(&self, include_preview: bool) -> CompositeSampler<'_> {
         let sampler = CompositeSampler::new(
             &self.state,
-            if include_preview { self.active } else { None },
+            if include_preview {
+                self.active_shape()
+            } else {
+                None
+            },
         );
         if include_preview {
-            sampler.with_stroke(self.stroke.as_ref())
+            CompositeSampler {
+                stroke: self.stroke.as_ref(),
+                clip: self
+                    .active
+                    .as_ref()
+                    .and_then(|active| active.preview_clip.as_ref())
+                    .or_else(|| {
+                        self.stroke
+                            .as_ref()
+                            .and_then(painting::ActiveStroke::preview_clip)
+                    }),
+                ..sampler
+            }
         } else {
             sampler
         }
@@ -613,7 +649,10 @@ impl Document {
         {
             return true;
         }
-        if let Some(mut shape) = self.active {
+        if let Some(active) = &self.active
+            && active.preview_clip.is_none()
+        {
+            let mut shape = active.shape;
             shape.rendering = shape.rendering.for_style(shape.style);
             let opaque = match shape.style {
                 ShapeStyle::Fill(color) => color.a == 255,
@@ -805,6 +844,7 @@ pub struct CompositeSampler<'a> {
     state: &'a State,
     active: Option<RasterShape>,
     stroke: Option<&'a painting::ActiveStroke>,
+    clip: Option<&'a MaskStore>,
 }
 impl<'a> CompositeSampler<'a> {
     fn new(state: &'a State, preview: Option<Shape>) -> Self {
@@ -812,11 +852,8 @@ impl<'a> CompositeSampler<'a> {
             state,
             active: preview.map(RasterShape::new),
             stroke: None,
+            clip: None,
         }
-    }
-    /// Adds an in-progress stroke preview on its own layer.
-    fn with_stroke(self, stroke: Option<&'a painting::ActiveStroke>) -> Self {
-        Self { stroke, ..self }
     }
     pub fn pixel(&self, x: u32, y: u32) -> Color {
         if x >= self.state.width || y >= self.state.height {
@@ -827,16 +864,26 @@ impl<'a> CompositeSampler<'a> {
             if !layer.visible {
                 continue;
             }
-            let mut color = layer.pixels.get(x, y);
-            if index == self.state.selected
-                && let Some(preview) = self.active.as_ref().and_then(|s| s.color_at(x, y))
-            {
-                color = preview.over(color, 255)
-            }
-            if let Some(stroke) = self.stroke
-                && index == stroke.layer()
-            {
-                color = stroke.apply(x, y, color);
+            let original = layer.pixels.get(x, y);
+            let stroke = self.stroke.filter(|stroke| index == stroke.layer());
+            let shape = self
+                .active
+                .as_ref()
+                .filter(|_| index == self.state.selected);
+            let mut color = original;
+            if shape.is_some() || stroke.is_some() {
+                let coverage = self.clip.map_or(255, |mask| mask.get(x, y));
+                if coverage != 0 {
+                    if let Some(preview) = shape.and_then(|shape| shape.color_at(x, y)) {
+                        color = preview.over(color, 255);
+                    }
+                    if let Some(stroke) = stroke {
+                        color = stroke.apply(x, y, color);
+                    }
+                    if color != original {
+                        color = clip::clip_color(original, color, coverage);
+                    }
+                }
             }
             output = color.over(output, layer.opacity);
         }
