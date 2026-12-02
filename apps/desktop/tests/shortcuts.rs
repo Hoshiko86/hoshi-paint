@@ -383,3 +383,71 @@ fn color_shortcuts_appear_in_the_hovered_tooltips() {
     colors.hide().unwrap();
     app.ui.hide().unwrap();
 }
+
+#[test]
+fn function_keys_toggle_layers_tools_and_history() {
+    let app = app();
+    let ui = &app.ui;
+    ui.invoke_close_layers();
+    assert!(!ui.get_layers_visible());
+    tap(ui, Key::F7);
+    assert!(ui.get_layers_visible());
+    tap(ui, Key::F7);
+    assert!(!ui.get_layers_visible());
+
+    assert!(ui.get_tools_visible());
+    tap(ui, Key::F5);
+    assert!(!ui.get_tools_visible());
+    tap(ui, Key::F5);
+    assert!(ui.get_tools_visible());
+
+    ui.invoke_close_history();
+    tap(ui, Key::F6);
+    assert!(ui.get_history_visible());
+    tap(ui, Key::F6);
+    assert!(!ui.get_history_visible());
+    ui.hide().unwrap();
+}
+
+#[test]
+fn floating_panel_forwards_function_keys_and_about_blocks_them() {
+    let app = app();
+    let ui = &app.ui;
+    ui.invoke_hide_colors();
+    app.history.show().unwrap();
+    tap(app.history.as_ref(), Key::F8);
+    assert!(ui.get_colors_visible());
+
+    ui.invoke_show_about();
+    assert!(ui.get_modal_visible());
+    app.history.show().unwrap();
+    let visible = ui.get_colors_visible();
+    tap(app.history.as_ref(), Key::F8);
+    assert_eq!(ui.get_colors_visible(), visible);
+    app.history.hide().unwrap();
+    ui.hide().unwrap();
+}
+
+#[test]
+fn layers_rail_tooltip_displays_f7() {
+    let app = app();
+    let ui = &app.ui;
+    let label = ui.global::<Translations>().get_layers();
+    let button = ElementHandle::find_by_accessible_label(ui, &label)
+        .find(|element| element.accessible_role() == Some(AccessibleRole::Button))
+        .unwrap();
+    let origin = button.absolute_position();
+    let size = button.size();
+    ui.window().dispatch_event(WindowEvent::PointerMoved {
+        position: LogicalPosition::new(origin.x + size.width / 2., origin.y + size.height / 2.),
+    });
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::ZERO);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1000));
+    ui.window().take_snapshot().unwrap();
+    assert!(
+        ElementHandle::find_by_accessible_label(ui, &format!("{label} · F7"))
+            .next()
+            .is_some()
+    );
+    ui.hide().unwrap();
+}
