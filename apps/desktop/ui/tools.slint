@@ -64,6 +64,7 @@ export component ToolsWindow inherits Window {
     callback move-moved(length, length);
     callback begin-resize(ResizeEdge);
     callback resize-moved(length, length);
+    callback drag-ended();
     no-frame: root.window-chrome;
     out property <length> chrome-min-width: root.min-width;
     out property <length> chrome-min-height: root.min-height;
@@ -89,6 +90,7 @@ export component ToolsWindow inherits Window {
             move-moved(x, y) => { root.move-moved(x, y); }
             begin-resize(edge) => { root.begin-resize(edge); }
             resize-moved(x, y) => { root.resize-moved(x, y); }
+            drag-ended => { root.drag-ended(); }
             placement: PanelPlacement.floating;
             choose-tool(value) => { root.choose-tool(value); }
             choose-shapes => { root.choose-shapes(); }
