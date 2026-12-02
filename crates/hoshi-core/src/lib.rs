@@ -20,6 +20,7 @@ mod clip;
 mod color;
 mod document_history;
 mod document_layers;
+mod floating;
 pub use color::Color;
 pub mod geometry;
 mod layer;
@@ -62,6 +63,10 @@ pub enum Error {
     InvalidStroke,
     ActiveStroke,
     NoActiveStroke,
+    /// A live pixel drag must be ended or cancelled first.
+    ActivePixelDrag,
+    /// The operation requires a live pixel drag.
+    NoActivePixelDrag,
     LayerLimit,
     InvalidHistoryStep,
     MemoryLimit,
@@ -91,6 +96,7 @@ struct State {
     layers: Vec<Layer>,
     selected: usize,
     selection: Option<Arc<Selection>>,
+    floating: Option<Arc<floating::Floating>>,
 }
 
 /// A retained committed state in chronological undo/redo order. The first row
@@ -137,6 +143,7 @@ impl Document {
                 }],
                 selected: 0,
                 selection: None,
+                floating: None,
             },
             active: None,
             history: History::default(),

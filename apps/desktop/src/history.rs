@@ -58,6 +58,8 @@ fn label_key(label: HistoryLabel) -> &'static str {
         HistoryLabel::SelectAll => "history_select_all",
         HistoryLabel::DeselectAll => "history_deselect_all",
         HistoryLabel::InvertSelection => "history_invert_selection",
+        HistoryLabel::MovePixels => "history_move_pixels",
+        HistoryLabel::FinishPixels => "history_finish_pixels",
     }
 }
 

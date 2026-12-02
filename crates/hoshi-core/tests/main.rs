@@ -9,6 +9,7 @@ mod canvas;
 mod disk_history;
 mod editing;
 mod failure_paths;
+mod floating;
 mod geometry;
 mod history;
 mod rendering;

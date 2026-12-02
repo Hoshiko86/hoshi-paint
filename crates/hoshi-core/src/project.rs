@@ -17,6 +17,11 @@ impl DocumentSnapshot {
     pub fn same_storage_as(&self, document: &Document) -> bool {
         let s = &document.state;
         (self.0.width, self.0.height, self.0.resolution) == (s.width, s.height, s.resolution)
+            && match (&self.0.floating, &s.floating) {
+                (Some(a), Some(b)) => Arc::ptr_eq(a, b),
+                (None, None) => true,
+                _ => false,
+            }
             && self.0.layers.len() == s.layers.len()
             && self.0.layers.iter().zip(&s.layers).all(|(a, b)| {
                 a.name == b.name
@@ -31,6 +36,7 @@ impl PartialEq for DocumentSnapshot {
         (self.0.width, self.0.height, self.0.resolution)
             == (other.0.width, other.0.height, other.0.resolution)
             && self.0.layers == other.0.layers
+            && self.0.floating == other.0.floating
     }
 }
 impl Eq for DocumentSnapshot {}
@@ -96,7 +102,7 @@ impl Document {
     }
     /// Explicit, undoable preparation for a flat format, after user consent.
     pub fn flatten_for_save(&mut self, matte: Option<Color>) -> Result<(), Error> {
-        self.reject_live_edit()?;
+        self.finish_pixels()?;
         let pixels = self.flattened_pixels(matte)?;
         if self.state.layers.len() == 1
             && self.state.layers[0].visible
@@ -120,9 +126,36 @@ impl Document {
     }
     /// Stream V2 tile records without allocating an encoded copy of the document.
     pub fn write_project(&self, output: impl Write) -> Result<(), ProjectError> {
+        let finished = self.project_floating_layer()?;
+        self.write_project_layers(output, finished.as_ref())
+    }
+
+    fn project_floating_layer(&self) -> Result<Option<(usize, PixelStore)>, ProjectError> {
         if self.reject_live_edit().is_err() {
             return Err(ProjectError::ActiveShape);
         }
+        self.state
+            .floating
+            .as_deref()
+            .map(|floating| {
+                let layer = self
+                    .state
+                    .layers
+                    .get(floating.layer)
+                    .ok_or(ProjectError::InvalidDocument)?;
+                let pixels = floating
+                    .finished_layer(&layer.pixels)
+                    .map_err(|_| ProjectError::MemoryLimit)?;
+                Ok((floating.layer, pixels))
+            })
+            .transpose()
+    }
+
+    fn write_project_layers(
+        &self,
+        output: impl Write,
+        finished: Option<&(usize, PixelStore)>,
+    ) -> Result<(), ProjectError> {
         let mut w = CheckedWriter {
             inner: output,
             crc: crc32fast::Hasher::new(),
@@ -138,7 +171,8 @@ impl Document {
         ] {
             w.number(value)?;
         }
-        for layer in &self.state.layers {
+        for (index, layer) in self.state.layers.iter().enumerate() {
+            let pixels = project_pixels(index, layer, finished);
             let name = layer.name.as_bytes();
             if layer.name.trim().is_empty() || name.len() > NAME_LIMIT {
                 return Err(ProjectError::InvalidDocument);
@@ -146,17 +180,17 @@ impl Document {
             w.number(name.len() as u32)?;
             w.bytes(name)?;
             w.bytes(&[u8::from(layer.visible), layer.opacity])?;
-            let c = layer.pixels.background();
+            let c = pixels.background();
             w.bytes(&[c.r, c.g, c.b, c.a])?;
-            let count = layer.pixels.tile_positions().count();
+            let count = pixels.tile_positions().count();
             w.number(u32::try_from(count).map_err(|_| ProjectError::InvalidDocument)?)?;
-            for (tx, ty) in layer.pixels.tile_positions() {
+            for (tx, ty) in pixels.tile_positions() {
                 w.number(tx)?;
                 w.number(ty)?;
                 let (x0, y0) = (tx * TILE_SIZE, ty * TILE_SIZE);
                 for y in y0..(y0 + TILE_SIZE).min(self.height()) {
                     for x in x0..(x0 + TILE_SIZE).min(self.width()) {
-                        let c = layer.pixels.get(x, y);
+                        let c = pixels.get(x, y);
                         w.bytes(&[c.r, c.g, c.b, c.a])?;
                     }
                 }
@@ -168,14 +202,18 @@ impl Document {
     }
     /// Convenience for small in-memory callers. Desktop saving uses streaming I/O.
     pub fn encode_project(&self) -> Result<Vec<u8>, ProjectError> {
+        let finished = self.project_floating_layer()?;
         let estimate = self
             .state
             .layers
             .iter()
-            .map(|l| {
+            .enumerate()
+            .map(|(index, layer)| {
                 16u64
-                    + l.name.len() as u64
-                    + l.pixels.tile_positions().count() as u64
+                    + layer.name.len() as u64
+                    + project_pixels(index, layer, finished.as_ref())
+                        .tile_positions()
+                        .count() as u64
                         * (8 + u64::from(TILE_SIZE) * u64::from(TILE_SIZE) * 4)
             })
             .sum::<u64>()
@@ -185,7 +223,7 @@ impl Document {
         output
             .try_reserve_exact(usize::try_from(estimate).map_err(|_| ProjectError::MemoryLimit)?)
             .map_err(|_| ProjectError::MemoryLimit)?;
-        self.write_project(&mut output)?;
+        self.write_project_layers(&mut output, finished.as_ref())?;
         Ok(output)
     }
     pub fn decode_project(bytes: &[u8]) -> Result<Self, ProjectError> {
@@ -303,12 +341,24 @@ impl Document {
                 selected,
                 layers,
                 selection: None,
+                floating: None,
             },
             active: None,
             history: History::default(),
         })
     }
 }
+fn project_pixels<'a>(
+    index: usize,
+    layer: &'a Layer,
+    finished: Option<&'a (usize, PixelStore)>,
+) -> &'a PixelStore {
+    match finished {
+        Some((layer_index, pixels)) if *layer_index == index => pixels,
+        _ => &layer.pixels,
+    }
+}
+
 struct CheckedWriter<W> {
     inner: W,
     crc: crc32fast::Hasher,

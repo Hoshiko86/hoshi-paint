@@ -133,3 +133,24 @@ fn ordinary_4k_nonuniform_rgba_png_round_trips_every_pixel() {
     assert_eq!(loaded.snapshot(), document.snapshot());
     assert_eq!(loaded.resolution(), 180.125);
 }
+
+#[test]
+fn single_layer_png_exports_floating_pixels_and_the_cut_hole() {
+    let path = tempfile::tempdir().unwrap();
+    let png = path.path().join("floating.png");
+    let red = Color::rgba(255, 0, 0, 255);
+    let mut pixels = PixelStore::new(8, 6, Color::TRANSPARENT);
+    pixels.set(1, 2, red).unwrap();
+    let mut doc = Document::from_pixels(8, 6, 96., pixels).unwrap();
+    doc.move_pixels(3., 1., false).unwrap();
+    let position = doc.history_position();
+
+    files::save_atomic(&png, &doc, FileFormat::Png, 95).unwrap();
+
+    let loaded = files::load(&png, "Background").unwrap();
+    assert_eq!(loaded.layers()[0].pixels().get(1, 2), Color::TRANSPARENT);
+    assert_eq!(loaded.layers()[0].pixels().get(4, 3), red);
+    assert_eq!(doc.layers()[0].pixels().get(1, 2), red);
+    assert_eq!(doc.history_position(), position);
+    assert!(doc.has_floating());
+}

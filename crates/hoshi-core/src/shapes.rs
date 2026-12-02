@@ -37,7 +37,9 @@ impl Document {
     // stays fixed throughout a live edit.
     pub(crate) fn prepare_preview(&mut self) -> Result<Option<MaskStore>, Error> {
         if self.active_shape_preview().is_none() {
-            return self.build_preview_clip();
+            let clip = self.build_preview_clip()?;
+            self.finish_pixels()?;
+            return Ok(clip);
         }
         self.commit_shape_pixels()?;
         let preview_clip = self
