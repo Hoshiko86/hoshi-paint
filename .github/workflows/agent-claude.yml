@@ -9,7 +9,9 @@
 #        (agent-round.yml); if fixes are still open, Codex tries again.
 #
 # At most three rounds per review request; after round 3 anything still open
-# goes to the owner. New pushes do not start a review: ask with "@claude review".
+# goes to the owner. A new push to a codex/* PR whose last review or re-check
+# said Ready starts a fresh review automatically (recheck-gate), so CI fixes
+# pushed after "Ready" don't strand the PR. Otherwise ask with "@claude review".
 name: Claude (architect and reviewer)
 
 on:
@@ -21,15 +23,58 @@ on:
     types: [created]
 
 jobs:
+  # A push after "Ready" withdraws the ready status (unready, below). If the PR
+  # was ready, review the new head once pushes settle, instead of waiting for
+  # someone to comment "@claude review".
+  recheck-gate:
+    if: github.event_name == 'pull_request' && github.event.action == 'synchronize'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      pull-requests: read
+      issues: read
+    outputs:
+      go: ${{ steps.gate.outputs.go }}
+    steps:
+      - name: Was the PR ready before this push?
+        id: gate
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const { owner, repo } = context.repo;
+            const go = (value, why) => { core.info(why); core.setOutput('go', value ? 'true' : 'false'); };
+            if (pr.draft || !pr.head.ref.startsWith('codex/') || pr.head.repo.full_name !== `${owner}/${repo}`) {
+              return go(false, 'not a same-repo codex/* PR ready for review');
+            }
+            // Let a burst of pushes settle: only the newest head gets reviewed.
+            await new Promise(resolve => setTimeout(resolve, 120_000));
+            const { data: fresh } = await github.rest.pulls.get({ owner, repo, pull_number: pr.number });
+            if (fresh.state !== 'open' || fresh.head.sha !== pr.head.sha) {
+              return go(false, 'a newer push (or a close) superseded this one');
+            }
+            const comments = await github.paginate(github.rest.issues.listComments,
+              { owner, repo, issue_number: pr.number, per_page: 100 });
+            const verdicts = comments.filter(c => c.user?.login === 'github-actions[bot]' &&
+              /^\*\*(Verdict|Re-check[^*]*):\*\*/.test(c.body || ''));
+            const last = verdicts.at(-1);
+            const ready = !!last && /^\*\*(Verdict|Re-check[^*]*):\*\*\s*Ready/.test(last.body);
+            go(ready, ready ? 'last verdict was Ready: re-reviewing the new head'
+                            : 'last verdict was not Ready: waiting for "@claude review"');
+
   review:
+    needs: recheck-gate
     if: |
+      always() &&
+      ((github.event_name == 'pull_request' && github.event.action == 'synchronize' &&
+        needs.recheck-gate.outputs.go == 'true') ||
       (github.event_name == 'pull_request' && github.event.action != 'synchronize' &&
        !github.event.pull_request.draft &&
        github.event.pull_request.head.repo.full_name == github.repository) ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
        (github.event.comment.author_association == 'OWNER' ||
         github.event.comment.user.login == 'chatgpt-codex-connector[bot]') &&
-       contains(github.event.comment.body, '@claude review'))
+       contains(github.event.comment.body, '@claude review')))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # Per job, so comment events that skip every job never displace a queued review.
