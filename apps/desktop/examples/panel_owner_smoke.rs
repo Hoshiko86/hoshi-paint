@@ -1,4 +1,4 @@
-//! Check the ownership link immediately after the production show callback.
+//! Check startup placement, native ownership, snapping, and fading.
 use hoshi_desktop::{AppWindow, PanelPlacement, create_app_with_panels};
 use raw_window_handle::HasWindowHandle;
 use slint::{ComponentHandle, LogicalSize};
