@@ -212,6 +212,7 @@ fn hover(ui: &AppWindow, element: &ElementHandle) {
 fn colors_fades_over_canvas_and_recovers_over_controls() {
     let app = app(true);
     let ui = &app.ui;
+    ui.invoke_close_tools();
     let text = ui.global::<Translations>();
     ui.invoke_show_colors();
     settle_opacity(ui);

@@ -13,10 +13,10 @@ fn shift_events_constrain_and_release_corner_resizing_live() {
     )))
     .unwrap();
     let (ui, state) = create_app().unwrap();
-    ui.invoke_close_tools();
     ui.window().set_size(LogicalSize::new(1120.0, 760.0));
     ui.show().unwrap();
     ui.window().take_snapshot().unwrap();
+    ui.invoke_close_tools();
     let point = |x, y| LogicalPosition::new(ui.get_canvas_left() + x, ui.get_canvas_top() + y);
     let press = |x, y| {
         ui.window().dispatch_event(WindowEvent::PointerPressed {
