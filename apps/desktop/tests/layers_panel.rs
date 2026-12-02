@@ -396,14 +396,16 @@ fn layer_thumbnails_stay_cached_during_drag_and_update_only_the_committed_image(
     let app = app();
     app.ui.invoke_layer_add();
     app.ui.invoke_show_layers();
-    app.ui.window().take_snapshot().unwrap();
+    app.layers.window().take_snapshot().unwrap();
 
     let images: Vec<_> =
-        ElementHandle::find_by_element_id(&app.ui, "LayersPanel::layer-thumbnail").collect();
+        ElementHandle::find_by_element_id(app.layers.as_ref(), "LayersPanel::layer-thumbnail")
+            .collect();
     assert_eq!(images.len(), 2);
-    let layer_list = ElementHandle::find_by_element_id(&app.ui, "LayersPanel::layer-list")
-        .next()
-        .unwrap();
+    let layer_list =
+        ElementHandle::find_by_element_id(app.layers.as_ref(), "LayersPanel::layer-list")
+            .next()
+            .unwrap();
     let list_bottom = layer_list.absolute_position().y + layer_list.size().height;
     for image in images {
         let size = image.size();
@@ -419,7 +421,7 @@ fn layer_thumbnails_stay_cached_during_drag_and_update_only_the_committed_image(
         labels.get_layer_move_down(),
         labels.get_layer_properties(),
     ] {
-        assert!(button(&app.ui, &label).absolute_position().y >= list_bottom);
+        assert!(button(app.layers.as_ref(), &label).absolute_position().y >= list_bottom);
     }
 
     let model = app.ui.get_layers_rows();
