@@ -1,11 +1,8 @@
 //! Independent tab state, shared drawing settings, and save points.
 use crate::files::{self, FileError, FileFormat};
 use crate::localization::{self, Localizer};
-use hoshi_controller::{
-    Color, ColorSlot, Controller, ControllerError, FillPattern, LineStyle, PickerSettings,
-    ShapeMode, ToolSettings,
-};
-use hoshi_core::{Document, DocumentSnapshot};
+use hoshi_controller::{Color, ColorState, Controller, ControllerError, ToolSettings};
+use hoshi_core::{Document, DocumentSnapshot, ShapeKind};
 use std::{
     cell::{Cell, RefCell},
     collections::VecDeque,
@@ -49,33 +46,16 @@ pub enum WorkspaceError {
     #[error("jpeg dimensions too large")]
     JpegDimensionsTooLarge,
 }
-#[derive(Clone, Copy)]
-struct Drawing {
-    primary: Color,
-    secondary: Color,
-    slot: ColorSlot,
-    mode: ShapeMode,
-    width: f64,
-    antialiasing: bool,
-    line_style: LineStyle,
-    fill_pattern: FillPattern,
-    picker: PickerSettings,
+struct Shared {
+    settings: ToolSettings,
+    colors: ColorState,
+    shape_kind: ShapeKind,
 }
-impl Drawing {
-    fn apply(self, target: &mut Controller) -> Result<(), ControllerError> {
-        target.set_primary_color(self.primary)?;
-        target.set_secondary_color(self.secondary)?;
-        target.set_color_slot(self.slot);
-        target.set_shape_mode(self.mode)?;
-        target.set_stroke_width_pixels(self.width)?;
-        target.set_antialiasing(self.antialiasing)?;
-        target.set_line_style(self.line_style)?;
-        target.set_fill_pattern(self.fill_pattern)?;
-        target.set_settings(ToolSettings {
-            picker: self.picker,
-            ..target.settings()
-        })?;
-        Ok(())
+impl Shared {
+    fn apply(&self, target: &mut Controller) -> Result<(), ControllerError> {
+        target.set_settings(self.settings)?;
+        target.set_colors(self.colors)?;
+        target.set_shape_kind(self.shape_kind)
     }
 }
 pub const MAX_DOCUMENTS: usize = 32;
@@ -269,21 +249,15 @@ impl Workspace {
     pub fn any_dirty(&self) -> bool {
         self.tabs.iter().any(DocumentTab::dirty)
     }
-    fn drawing(&self) -> Drawing {
-        Drawing {
-            primary: self.primary_color(),
-            secondary: self.secondary_color(),
-            slot: self.color_slot(),
-            mode: self.shape_mode(),
-            width: self.stroke_width_pixels(),
-            antialiasing: self.antialiasing(),
-            line_style: self.line_style(),
-            fill_pattern: self.fill_pattern(),
-            picker: self.settings().picker,
+    fn shared_settings(&self) -> Shared {
+        Shared {
+            settings: self.settings(),
+            colors: self.colors(),
+            shape_kind: self.shape_kind(),
         }
     }
     fn settings_to(&self, target: &mut Controller) -> Result<(), ControllerError> {
-        self.drawing().apply(target)
+        self.shared_settings().apply(target)
     }
     fn finish(&mut self) -> Result<(), ControllerError> {
         if self.has_document() {
@@ -302,7 +276,7 @@ impl Workspace {
             return Ok(());
         }
         self.finish()?;
-        let settings = self.drawing();
+        let settings = self.shared_settings();
         settings.apply(&mut self.tabs[index].controller)?;
         self.active = index;
         Ok(())
@@ -457,7 +431,7 @@ impl Workspace {
             .position(|t| t.id == id)
             .ok_or(WorkspaceError::MissingDocument)?;
         if index == self.active {
-            let settings = self.drawing();
+            let settings = self.shared_settings();
             settings.apply(&mut self.empty)?;
             self.tabs.remove(index);
             self.active = index.min(self.tabs.len().saturating_sub(1));
@@ -510,5 +484,53 @@ mod locale_tests {
             .unwrap();
         assert_eq!(workspace.document().layers()[0].name(), "Background");
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Workspace;
+    use hoshi_controller::{ColorSlot, ColorState, SampleSize};
+    use hoshi_core::{Color, FillPattern, Hardness, ShapeKind, Spacing};
+
+    #[test]
+    fn complete_drawing_settings_follow_the_active_tab_and_survive_no_tabs() {
+        let mut workspace = Workspace::default();
+        let first = workspace.active_id().unwrap();
+        let mut settings = workspace.settings();
+        settings.brush.hardness = Hardness::new(40).unwrap();
+        settings.brush.spacing = Spacing::new(300).unwrap();
+        settings.brush.fill = FillPattern::Horizontal;
+        settings.brush.smoothing = true;
+        settings.picker.size = SampleSize::Square5;
+        let colors = ColorState {
+            primary: Color::rgba(255, 0, 0, 255),
+            secondary: Color::rgba(0, 0, 255, 255),
+            slot: ColorSlot::Secondary,
+        };
+        workspace.set_settings(settings).unwrap();
+        workspace.set_colors(colors).unwrap();
+        workspace.set_shape_kind(ShapeKind::Ellipse).unwrap();
+
+        let assert_shared = |workspace: &Workspace| {
+            assert_eq!(workspace.settings(), settings);
+            assert_eq!(workspace.colors(), colors);
+            assert_eq!(workspace.shape_kind(), ShapeKind::Ellipse);
+        };
+
+        workspace.new_image(4, 4, 96., Color::TRANSPARENT).unwrap();
+        let second = workspace.active_id().unwrap();
+        assert_ne!(first, second);
+        assert_shared(&workspace);
+        workspace.activate(first).unwrap();
+        assert_eq!(workspace.active_id(), Some(first));
+        assert_shared(&workspace);
+        workspace.close_discard(first).unwrap();
+        assert_eq!(workspace.active_id(), Some(second));
+        assert_shared(&workspace);
+        workspace.close_discard(second).unwrap();
+        assert!(!workspace.has_document());
+        workspace.new_image(4, 4, 96., Color::TRANSPARENT).unwrap();
+        assert_shared(&workspace);
     }
 }
