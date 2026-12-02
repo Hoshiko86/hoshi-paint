@@ -1,4 +1,4 @@
-use crate::mask::TileView;
+use crate::mask::{MaskStore, TileView};
 use crate::selection::{ClipQuality, Selection};
 use crate::{Color, Document, Error, PixelStore, TILE_SIZE};
 
@@ -48,21 +48,25 @@ fn covers_canvas(selection: &Selection) -> bool {
 }
 
 impl Document {
-    /// Limits edited layer pixels to the committed selection without modifying the document.
+    /// Builds coverage once for the lifetime of a live edit.
+    pub(crate) fn build_preview_clip(&self) -> Result<Option<MaskStore>, Error> {
+        self.selection()
+            .filter(|selection| !covers_canvas(selection))
+            .map(|selection| selection.mask(ClipQuality::Antialiased))
+            .transpose()
+    }
+
+    /// Limits edited layer pixels using the live edit's selection coverage.
     pub(crate) fn clip_to_selection(
         &self,
         before: &PixelStore,
         after: PixelStore,
+        mask: Option<&MaskStore>,
     ) -> Result<PixelStore, Error> {
-        let Some(selection) = self.selection() else {
+        // No selection and full-canvas rectangles preserve sparse edits.
+        let (Some(selection), Some(mask)) = (self.selection(), mask) else {
             return Ok(after);
         };
-        // A full-canvas rectangle covers every pixel exactly. Preserve the
-        // sparse representation of edits such as a uniform fill.
-        if covers_canvas(selection) {
-            return Ok(after);
-        }
-        let mask = selection.mask(ClipQuality::Antialiased)?;
         let (left, top, right, bottom) = selection.bounds();
         let mut clipped = before.clone();
         for ty in top / TILE_SIZE..bottom.div_ceil(TILE_SIZE) {
