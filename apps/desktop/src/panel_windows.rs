@@ -1,5 +1,7 @@
 //! Native ownership for floating panel windows (ADR 0008).
-use slint::{Window, winit_030::WinitWindowAccessor};
+use slint::Window;
+#[cfg(not(target_os = "macos"))]
+use slint::winit_030::WinitWindowAccessor;
 
 use super::{AppWindow, ColorPickerWindow, HistoryWindow, LayersWindow, ToolsWindow};
 
