@@ -100,17 +100,17 @@ export component LayersPanel inherits Rectangle {
         width: root.width; height: DesktopTheme.small-button-size + 16px;
         padding: 8px; alignment: start; spacing: 8px;
         IconButton { icon: @image-url("../icons/plus.svg"); enabled: root.has-document && root.can-add; accessible-label: Translations.layer-add;
-            Tooltip { Text { text: Translations.layer-add; color: Palette.foreground; } } clicked => { root.add-layer(); } }
+            Tooltip { Text { text: Translations.hinted(Translations.layer-add, Translations.hint-layer-add); color: Palette.foreground; } } clicked => { root.add-layer(); } }
         IconButton { icon: @image-url("../icons/trash-2.svg"); enabled: root.has-document && root.can-delete; accessible-label: Translations.layer-delete;
-            Tooltip { Text { text: Translations.layer-delete; color: Palette.foreground; } } clicked => { root.delete-layer(); } }
+            Tooltip { Text { text: Translations.hinted(Translations.layer-delete, Translations.hint-layer-delete); color: Palette.foreground; } } clicked => { root.delete-layer(); } }
         IconButton { icon: @image-url("../icons/copy.svg"); enabled: root.has-document && root.can-add; accessible-label: Translations.layer-duplicate;
-            Tooltip { Text { text: Translations.layer-duplicate; color: Palette.foreground; } } clicked => { root.duplicate-layer(); } }
+            Tooltip { Text { text: Translations.hinted(Translations.layer-duplicate, Translations.hint-layer-duplicate); color: Palette.foreground; } } clicked => { root.duplicate-layer(); } }
         IconButton { icon: @image-url("../icons/arrow-up.svg"); enabled: root.has-document && root.can-up; accessible-label: Translations.layer-move-up;
-            Tooltip { Text { text: Translations.layer-move-up; color: Palette.foreground; } } clicked => { root.move-up(); } }
+            Tooltip { Text { text: Translations.hinted(Translations.layer-move-up, Translations.hint-layer-move-up); color: Palette.foreground; } } clicked => { root.move-up(); } }
         IconButton { icon: @image-url("../icons/arrow-down.svg"); enabled: root.has-document && root.can-down; accessible-label: Translations.layer-move-down;
-            Tooltip { Text { text: Translations.layer-move-down; color: Palette.foreground; } } clicked => { root.move-down(); } }
+            Tooltip { Text { text: Translations.hinted(Translations.layer-move-down, Translations.hint-layer-move-down); color: Palette.foreground; } } clicked => { root.move-down(); } }
         IconButton { icon: @image-url("../icons/sliders-horizontal.svg"); enabled: root.has-document; accessible-label: Translations.layer-properties;
-            Tooltip { Text { text: Translations.layer-properties; color: Palette.foreground; } } clicked => { root.show-properties(); } }
+            Tooltip { Text { text: Translations.hinted(Translations.layer-properties, Translations.hint-layer-properties); color: Palette.foreground; } } clicked => { root.show-properties(); } }
     }
 }
 export component LayersWindow inherits Window {

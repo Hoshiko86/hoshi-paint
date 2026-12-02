@@ -1,7 +1,7 @@
 //! The desktop shortcut table for ADR 0011. Canvas-only keys stay in the canvas scope.
 
 use crate::{AppWindow, FileAction, ImageDialog};
-use slint::{ComponentHandle, SharedString};
+use slint::{ComponentHandle, Model, SharedString};
 
 /// A single key with its normalized modifiers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -50,6 +50,14 @@ impl Chord {
         }
     }
 
+    const fn alt(key: char, shift: bool) -> Self {
+        Self {
+            alt: true,
+            shift,
+            ..Self::plain(key)
+        }
+    }
+
     const fn ctrl_shift(key: char) -> Self {
         Self {
             shift: true,
@@ -76,6 +84,20 @@ pub(crate) enum Zoom {
     Actual,
 }
 
+/// A command on the current document’s layers.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum LayerCommand {
+    Add,
+    Delete,
+    Duplicate,
+    ToggleVisibility,
+    SelectAbove,
+    SelectBelow,
+    MoveUp,
+    MoveDown,
+    Properties,
+}
+
 /// An application command that can be bound to a shortcut.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Command {
@@ -91,6 +113,7 @@ pub(crate) enum Command {
     Commit,
     TogglePanel(Panel),
     Zoom(Zoom),
+    Layer(LayerCommand),
 }
 
 // Slint derives PartialEq for FileAction. Its fieldless variants have total equality.
@@ -101,6 +124,10 @@ impl Eq for Command {}
 const TAB: char = '\t';
 const RETURN: char = '\n';
 const ESCAPE: char = '\u{001b}';
+const DELETE: char = '\u{007F}';
+const PAGE_UP: char = '\u{F72C}';
+const PAGE_DOWN: char = '\u{F72D}';
+const F4: char = '\u{F707}';
 const F5: char = '\u{F708}';
 const F6: char = '\u{F709}';
 const F7: char = '\u{F70A}';
@@ -141,6 +168,36 @@ const TABLE: &[(Chord, Command)] = &[
     (Chord::plain('d'), Command::ResetColors),
     (Chord::plain(RETURN), Command::Commit),
     (Chord::plain(ESCAPE), Command::Commit),
+    (Chord::ctrl_shift('n'), Command::Layer(LayerCommand::Add)),
+    (
+        Chord::ctrl_shift(DELETE),
+        Command::Layer(LayerCommand::Delete),
+    ),
+    (
+        Chord::ctrl_shift('d'),
+        Command::Layer(LayerCommand::Duplicate),
+    ),
+    (
+        Chord::ctrl(','),
+        Command::Layer(LayerCommand::ToggleVisibility),
+    ),
+    (
+        Chord::alt(PAGE_UP, false),
+        Command::Layer(LayerCommand::SelectAbove),
+    ),
+    (
+        Chord::alt(PAGE_DOWN, false),
+        Command::Layer(LayerCommand::SelectBelow),
+    ),
+    (
+        Chord::alt(PAGE_UP, true),
+        Command::Layer(LayerCommand::MoveUp),
+    ),
+    (
+        Chord::alt(PAGE_DOWN, true),
+        Command::Layer(LayerCommand::MoveDown),
+    ),
+    (Chord::plain(F4), Command::Layer(LayerCommand::Properties)),
     (Chord::plain(F5), Command::TogglePanel(Panel::Tools)),
     (Chord::plain(F6), Command::TogglePanel(Panel::History)),
     (Chord::plain(F7), Command::TogglePanel(Panel::Layers)),
@@ -169,6 +226,9 @@ pub(crate) struct KeyNames<'a> {
     pub(crate) enter: &'a str,
     pub(crate) escape: &'a str,
     pub(crate) tab: &'a str,
+    pub(crate) delete: &'a str,
+    pub(crate) page_up: &'a str,
+    pub(crate) page_down: &'a str,
 }
 
 /// Formats the first binding for a command, or returns None when it is unbound.
@@ -181,6 +241,10 @@ fn format_label(chord: Chord, names: &KeyNames<'_>, macos: bool) -> String {
         RETURN => names.enter.to_owned(),
         ESCAPE => names.escape.to_owned(),
         TAB => names.tab.to_owned(),
+        DELETE => names.delete.to_owned(),
+        PAGE_UP => names.page_up.to_owned(),
+        PAGE_DOWN => names.page_down.to_owned(),
+        F4 => "F4".to_owned(),
         F5 => "F5".to_owned(),
         F6 => "F6".to_owned(),
         F7 => "F7".to_owned(),
@@ -261,6 +325,7 @@ fn run(ui: &AppWindow, command: Command) -> bool {
         Command::SwapColors => ui.invoke_swap_colors(),
         Command::ResetColors => ui.invoke_reset_colors(),
         Command::TogglePanel(panel) => toggle_panel(ui, panel),
+        Command::Layer(layer) => return run_layer(ui, layer),
         Command::Zoom(zoom) => {
             if !ui.get_has_document() {
                 return false;
@@ -275,6 +340,42 @@ fn run(ui: &AppWindow, command: Command) -> bool {
                 Zoom::Actual => ui.invoke_action(4),
             }
         }
+    }
+    true
+}
+
+fn run_layer(ui: &AppWindow, command: LayerCommand) -> bool {
+    if !ui.get_has_document() {
+        return false;
+    }
+    match command {
+        LayerCommand::Add if ui.get_layers_can_add() => ui.invoke_layer_add(),
+        LayerCommand::Delete if ui.get_layers_can_delete() => ui.invoke_layer_delete(),
+        LayerCommand::Duplicate if ui.get_layers_can_add() => ui.invoke_layer_duplicate(),
+        LayerCommand::MoveUp if ui.get_layers_can_up() => ui.invoke_layer_up(),
+        LayerCommand::MoveDown if ui.get_layers_can_down() => ui.invoke_layer_down(),
+        LayerCommand::Properties => ui.invoke_show_layer_properties(),
+        LayerCommand::ToggleVisibility | LayerCommand::SelectAbove | LayerCommand::SelectBelow => {
+            return navigate_layer(ui, command);
+        }
+        _ => return false,
+    }
+    true
+}
+
+fn navigate_layer(ui: &AppWindow, command: LayerCommand) -> bool {
+    let Some(row) = ui.get_layers_rows().iter().find(|row| row.selected) else {
+        return false;
+    };
+    match command {
+        LayerCommand::ToggleVisibility => ui.invoke_layer_visible(row.index, !row.visible),
+        LayerCommand::SelectAbove if ui.get_layers_can_up() => {
+            ui.invoke_layer_select(row.index + 1)
+        }
+        LayerCommand::SelectBelow if ui.get_layers_can_down() => {
+            ui.invoke_layer_select(row.index - 1)
+        }
+        _ => return false,
     }
     true
 }
@@ -324,12 +425,22 @@ mod tests {
         enter: "Enter",
         escape: "Esc",
         tab: "Tab",
+        delete: "Del",
+        page_up: "PgUp",
+        page_down: "PgDn",
     };
 
     #[test]
     fn labels_format_the_first_table_binding_on_each_platform() {
         let bindings = [
             (Command::Undo, "Ctrl+Z", "⌘Z"),
+            (Command::Layer(LayerCommand::Add), "Ctrl+Shift+N", "⇧⌘N"),
+            (
+                Command::Layer(LayerCommand::MoveUp),
+                "Alt+Shift+PgUp",
+                "⌥⇧PgUp",
+            ),
+            (Command::Layer(LayerCommand::Properties), "F4", "F4"),
             (Command::Zoom(Zoom::In), "Ctrl++", "⌘+"),
             (Command::File(FileAction::SaveAs), "Ctrl+Shift+S", "⇧⌘S"),
             (Command::File(FileAction::SaveAll), "Ctrl+Alt+S", "⌥⌘S"),
@@ -359,10 +470,13 @@ mod tests {
     fn labels_use_localized_key_names() {
         let spanish = KeyNames {
             shift: "Mayús",
+            delete: "Supr",
             enter: "Intro",
             ..ENGLISH
         };
         let save_as = chord_for(Command::File(FileAction::SaveAs)).unwrap();
+        let delete = chord_for(Command::Layer(LayerCommand::Delete)).unwrap();
+        assert_eq!(format_label(delete, &spanish, false), "Ctrl+Mayús+Supr");
         let commit = chord_for(Command::Commit).unwrap();
         assert_eq!(format_label(save_as, &spanish, false), "Ctrl+Mayús+S");
         assert_eq!(format_label(commit, &spanish, false), "Intro");
@@ -388,6 +502,33 @@ mod tests {
             ("menu-resize", Command::Resize),
             ("menu-canvas-size", Command::CanvasSize),
             ("menu-flatten", Command::Flatten),
+            ("menu-layer-add", Command::Layer(LayerCommand::Add)),
+            ("menu-layer-delete", Command::Layer(LayerCommand::Delete)),
+            (
+                "menu-layer-duplicate",
+                Command::Layer(LayerCommand::Duplicate),
+            ),
+            (
+                "menu-layer-visibility",
+                Command::Layer(LayerCommand::ToggleVisibility),
+            ),
+            (
+                "menu-layer-above",
+                Command::Layer(LayerCommand::SelectAbove),
+            ),
+            (
+                "menu-layer-below",
+                Command::Layer(LayerCommand::SelectBelow),
+            ),
+            ("menu-layer-move-up", Command::Layer(LayerCommand::MoveUp)),
+            (
+                "menu-layer-move-down",
+                Command::Layer(LayerCommand::MoveDown),
+            ),
+            (
+                "menu-layer-properties",
+                Command::Layer(LayerCommand::Properties),
+            ),
         ];
         let ui = include_str!("../ui/main-window.slint");
         let menus: Vec<_> = ui
@@ -407,6 +548,11 @@ mod tests {
                 let key = match parts.next()? {
                     "Plus" => "+",
                     "HyphenMinus" => "-",
+                    "Comma" => ",",
+                    "Delete" => &char::from(Key::Delete).to_string(),
+                    "PageUp" => &char::from(Key::PageUp).to_string(),
+                    "PageDown" => &char::from(Key::PageDown).to_string(),
+                    "F4" => &char::from(Key::F4).to_string(),
                     key => key.trim_matches('"'),
                 };
                 let (mut ctrl, mut shift, mut alt) = (false, false, false);
@@ -476,7 +622,7 @@ mod tests {
             (&enter, false, false, false, Command::Commit),
             (&escape, false, false, false, Command::Commit),
         ];
-        assert_eq!(TABLE.len(), bindings.len() + 4);
+        assert_eq!(TABLE.len(), bindings.len() + 4 + 9);
         for (text, ctrl, shift, alt, expected) in bindings {
             let chord = Chord::from_event(text, ctrl, shift, alt, false).unwrap();
             assert_eq!(command(chord), Some(expected), "{chord:?}");
