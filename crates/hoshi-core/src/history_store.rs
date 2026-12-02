@@ -3,7 +3,7 @@
 use crate::{
     Color, Document, Error, Layer, MAX_LAYERS, MemoryReservation, PixelStore, State, TILE_SIZE,
 };
-use crate::{pixels::Tile, selection::Selection};
+use crate::{floating::Floating, geometry::Affine, pixels::Tile, selection::Selection};
 use std::{
     collections::{HashMap, HashSet},
     fs::File,
@@ -12,7 +12,7 @@ use std::{
     sync::{Arc, Weak},
 };
 const PACK_MAGIC: &[u8; 16] = b"HOSHIUNDO-PACK01";
-const STATE_MAGIC: &[u8; 8] = b"HSTATE02";
+const STATE_MAGIC: &[u8; 8] = b"HSTATE03";
 const TILE_MAGIC: &[u8; 8] = b"HTILE001";
 const HEADER: usize = 20;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -154,8 +154,13 @@ impl HistoryStore {
             .map_err(|_| Error::MemoryLimit)?;
         let result = (|| {
             for state in states {
-                for layer in &state.layers {
-                    for (_, _, tile) in layer.pixels.shared_tiles() {
+                let stores = state
+                    .layers
+                    .iter()
+                    .map(|layer| &layer.pixels)
+                    .chain(state.floating.iter().map(|floating| &floating.source));
+                for pixels in stores {
+                    for (_, _, tile) in pixels.shared_tiles() {
                         let id = tile.id();
                         if self.blobs.contains_key(&id) {
                             refreshed.try_reserve(1).map_err(|_| Error::MemoryLimit)?;
@@ -420,7 +425,7 @@ impl HistoryStore {
     }
 }
 fn manifest(state: &State) -> Result<Bytes, Error> {
-    let mut size = 29usize;
+    let mut size = 30usize;
     for layer in &state.layers {
         size = size
             .checked_add(14)
@@ -428,14 +433,15 @@ fn manifest(state: &State) -> Result<Bytes, Error> {
             .and_then(|n| n.checked_add(layer.pixels.tile_positions().count().checked_mul(16)?))
             .ok_or(Error::MemoryLimit)?;
     }
-    if let Some(selection) = &state.selection {
-        size = size.checked_add(4).ok_or(Error::MemoryLimit)?;
-        for contour in selection.contours() {
-            size = size
-                .checked_add(4)
-                .and_then(|size| size.checked_add(contour.len().checked_mul(16)?))
-                .ok_or(Error::MemoryLimit)?;
-        }
+    size = selection_size(size, state.selection.as_deref())?;
+    if let Some(floating) = &state.floating {
+        size = size
+            .checked_add(30)
+            .and_then(|size| {
+                size.checked_add(floating.source.tile_positions().count().checked_mul(16)?)
+            })
+            .ok_or(Error::MemoryLimit)?;
+        size = selection_size(size, Some(&floating.origin))?;
     }
     let mut raw = Bytes::capacity(size)?;
     raw.data.extend_from_slice(STATE_MAGIC);
@@ -463,8 +469,45 @@ fn manifest(state: &State) -> Result<Bytes, Error> {
             raw.id(tile.id());
         }
     }
-    raw.data.push(u8::from(state.selection.is_some()));
-    if let Some(selection) = &state.selection {
+    write_selection(&mut raw, state.selection.as_deref())?;
+    raw.data.push(u8::from(state.floating.is_some()));
+    if let Some(floating) = &state.floating {
+        raw.number(u32::try_from(floating.layer).map_err(|_| Error::MemoryLimit)?);
+        raw.data.push(u8::from(floating.keep_original));
+        let [_, _, _, _, dx, dy] = floating.transform.coefficients();
+        raw.id(dx.to_bits());
+        raw.id(dy.to_bits());
+        write_selection(&mut raw, Some(&floating.origin))?;
+        raw.color(floating.source.background());
+        raw.number(
+            u32::try_from(floating.source.tile_positions().count())
+                .map_err(|_| Error::MemoryLimit)?,
+        );
+        for (x, y, tile) in floating.source.shared_tiles() {
+            raw.number(x);
+            raw.number(y);
+            raw.id(tile.id());
+        }
+    }
+    Ok(raw)
+}
+
+fn selection_size(mut size: usize, selection: Option<&Selection>) -> Result<usize, Error> {
+    if let Some(selection) = selection {
+        size = size.checked_add(4).ok_or(Error::MemoryLimit)?;
+        for contour in selection.contours() {
+            size = size
+                .checked_add(4)
+                .and_then(|size| size.checked_add(contour.len().checked_mul(16)?))
+                .ok_or(Error::MemoryLimit)?;
+        }
+    }
+    Ok(size)
+}
+
+fn write_selection(raw: &mut Bytes, selection: Option<&Selection>) -> Result<(), Error> {
+    raw.data.push(u8::from(selection.is_some()));
+    if let Some(selection) = selection {
         raw.number(u32::try_from(selection.contours().count()).map_err(|_| Error::MemoryLimit)?);
         for contour in selection.contours() {
             raw.number(u32::try_from(contour.len()).map_err(|_| Error::MemoryLimit)?);
@@ -474,7 +517,7 @@ fn manifest(state: &State) -> Result<Bytes, Error> {
             }
         }
     }
-    Ok(raw)
+    Ok(())
 }
 fn preamble<'a>(raw: &'a [u8]) -> Result<(Cursor<'a>, u32, u32, u32, usize, usize), Error> {
     let mut c = Cursor {
@@ -568,7 +611,6 @@ fn read_selection(c: &mut Cursor<'_>, canvas: (u32, u32)) -> Result<Option<Arc<S
     for _ in 0..count {
         scan_contour(&mut scan, |_, _| Ok(()))?;
     }
-    scan.end()?;
     let mut contours = Vec::new();
     contours
         .try_reserve_exact(count)
@@ -589,6 +631,54 @@ fn read_selection(c: &mut Cursor<'_>, canvas: (u32, u32)) -> Result<Option<Arc<S
     Ok(Some(Arc::new(Selection::from_history_contours(
         contours, canvas,
     )?)))
+}
+
+fn floating_header(
+    c: &mut Cursor<'_>,
+    layers: usize,
+) -> Result<Option<(usize, bool, Affine)>, Error> {
+    match c.take(1)? {
+        [0] => return Ok(None),
+        [1] => {}
+        _ => return Err(Error::HistoryCorrupt),
+    }
+    let layer = c.number()? as usize;
+    let copy = match c.take(1)? {
+        [0] => false,
+        [1] => true,
+        _ => return Err(Error::HistoryCorrupt),
+    };
+    let transform = Affine::translate(f64::from_bits(c.id()?), f64::from_bits(c.id()?));
+    if layer >= layers || !transform.is_finite() {
+        return Err(Error::HistoryCorrupt);
+    }
+    Ok(Some((layer, copy, transform)))
+}
+
+fn read_floating(
+    c: &mut Cursor<'_>,
+    canvas: (u32, u32),
+    layers: usize,
+    mut tile: impl FnMut(u64) -> Result<Arc<Tile>, Error>,
+) -> Result<Option<Arc<Floating>>, Error> {
+    let Some((layer, copy, transform)) = floating_header(c, layers)? else {
+        return Ok(None);
+    };
+    let origin = read_selection(c, canvas)?.ok_or(Error::HistoryCorrupt)?;
+    let mut source = PixelStore::new(canvas.0, canvas.1, c.color()?);
+    let count = c.number()?;
+    for _ in 0..count {
+        let (x, y, id) = (c.number()?, c.number()?, c.id()?);
+        source.insert_shared_tile(x, y, tile(id)?)?;
+    }
+    let floating = Floating::restore(layer, source, origin, transform, copy).map_err(|error| {
+        if error == Error::MemoryLimit {
+            error
+        } else {
+            Error::HistoryCorrupt
+        }
+    })?;
+    Ok(Some(Arc::new(floating)))
 }
 
 fn parse_manifest(
@@ -615,6 +705,7 @@ fn parse_manifest(
         });
     }
     let selection = read_selection(&mut c, (width, height))?;
+    let floating = read_floating(&mut c, (width, height), count, tile)?;
     c.end()?;
     Ok(State {
         width,
@@ -623,6 +714,7 @@ fn parse_manifest(
         layers,
         selected,
         selection,
+        floating,
     })
 }
 fn manifest_ids(raw: &[u8]) -> Result<Vec<u64>, Error> {
@@ -630,25 +722,47 @@ fn manifest_ids(raw: &[u8]) -> Result<Vec<u64>, Error> {
     let mut ids = Vec::new();
     for _ in 0..count {
         let (_, _, _, _, count) = layer_header(&mut c, width, height)?;
-        let mut seen = HashSet::new();
-        for _ in 0..count {
-            let (x, y, id) = (c.number()?, c.number()?, c.id()?);
-            if x >= width.div_ceil(TILE_SIZE) || y >= height.div_ceil(TILE_SIZE) || id == 0 {
-                return Err(Error::HistoryCorrupt);
-            }
-            seen.try_reserve(1).map_err(|_| Error::MemoryLimit)?;
-            if !seen.insert((x, y)) {
-                return Err(Error::HistoryCorrupt);
-            }
-            ids.try_reserve(1).map_err(|_| Error::MemoryLimit)?;
-            ids.push(id);
-        }
+        scan_tile_ids(&mut c, (width, height), count, &mut ids)?;
     }
     for _ in 0..selection_count(&mut c)? {
         scan_contour(&mut c, |_, _| Ok(()))?;
     }
+    if floating_header(&mut c, count)?.is_some() {
+        let contours = selection_count(&mut c)?;
+        if contours == 0 {
+            return Err(Error::HistoryCorrupt);
+        }
+        for _ in 0..contours {
+            scan_contour(&mut c, |_, _| Ok(()))?;
+        }
+        c.color()?;
+        let count = c.number()?;
+        scan_tile_ids(&mut c, (width, height), count, &mut ids)?;
+    }
     c.end()?;
     Ok(ids)
+}
+
+fn scan_tile_ids(
+    c: &mut Cursor<'_>,
+    (width, height): (u32, u32),
+    count: u32,
+    ids: &mut Vec<u64>,
+) -> Result<(), Error> {
+    let mut seen = HashSet::new();
+    for _ in 0..count {
+        let (x, y, id) = (c.number()?, c.number()?, c.id()?);
+        if x >= width.div_ceil(TILE_SIZE) || y >= height.div_ceil(TILE_SIZE) || id == 0 {
+            return Err(Error::HistoryCorrupt);
+        }
+        seen.try_reserve(1).map_err(|_| Error::MemoryLimit)?;
+        if !seen.insert((x, y)) {
+            return Err(Error::HistoryCorrupt);
+        }
+        ids.try_reserve(1).map_err(|_| Error::MemoryLimit)?;
+        ids.push(id);
+    }
+    Ok(())
 }
 
 #[cfg(test)]

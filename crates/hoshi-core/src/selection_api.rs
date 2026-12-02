@@ -73,6 +73,7 @@ impl Document {
         if next.as_ref() == self.selection() {
             return Ok(());
         }
+        self.finish_pixels()?;
         let before = self.state.clone();
         self.state.selection = next.map(Arc::new);
         self.checkpoint(before, label)

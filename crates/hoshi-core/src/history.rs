@@ -45,11 +45,15 @@ pub enum HistoryLabel {
     DeselectAll,
     /// Selected the canvas complement.
     InvertSelection,
+    /// Lifted or translated floating pixels.
+    MovePixels,
+    /// Committed the floating pixels to their layer.
+    FinishPixels,
 }
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 27] = [
+    pub const ALL: [Self; 29] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -77,6 +81,8 @@ impl HistoryLabel {
         Self::SelectAll,
         Self::DeselectAll,
         Self::InvertSelection,
+        Self::MovePixels,
+        Self::FinishPixels,
     ];
 }
 

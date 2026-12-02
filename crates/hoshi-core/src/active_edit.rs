@@ -1,3 +1,6 @@
+use std::sync::Arc;
+
+use crate::floating::Floating;
 use crate::mask::MaskStore;
 use crate::painting::ActiveStroke;
 use crate::{Document, Error, Shape};
@@ -6,6 +9,10 @@ use crate::{Document, Error, Shape};
 pub(crate) enum ActiveEdit {
     Shape(ActiveShape),
     Stroke(ActiveStroke),
+    MovePixels {
+        base: Arc<Floating>,
+        preview: Arc<Floating>,
+    },
 }
 
 /// A shape preview and the selection coverage captured when it began.
@@ -63,16 +70,16 @@ impl Document {
         match &self.active {
             Some(ActiveEdit::Shape(_)) => Err(Error::ActiveShape),
             Some(ActiveEdit::Stroke(_)) => Err(Error::ActiveStroke),
+            Some(ActiveEdit::MovePixels { .. }) => Err(Error::ActivePixelDrag),
             None => Ok(()),
         }
     }
 
     /// Allows commands that can proceed with or commit a shape preview.
     pub(crate) fn reject_active_stroke(&self) -> Result<(), Error> {
-        if self.has_active_stroke() {
-            Err(Error::ActiveStroke)
-        } else {
-            Ok(())
+        match &self.active {
+            Some(ActiveEdit::Shape(_)) | None => Ok(()),
+            _ => self.reject_live_edit(),
         }
     }
 }
