@@ -10,6 +10,9 @@ autotests = false
 [dependencies]
 hoshi-core = { path = "../hoshi-core" }
 
+[dev-dependencies]
+hoshi-core = { path = "../hoshi-core", features = ["test-support"] }
+
 [[test]]
 name = "integration"
 path = "tests/main.rs"

@@ -128,15 +128,12 @@ impl Palette {
 
     /// Serialize every swatch, including alpha, as uppercase AARRGGBB.
     pub fn to_paint_net(&self) -> String {
-        use std::fmt::Write;
         let mut text = String::from("; Hoshi Paint palette — Paint.NET compatible\n");
         for color in &self.colors {
-            writeln!(
-                text,
-                "{:02X}{:02X}{:02X}{:02X}",
+            text.push_str(&format!(
+                "{:02X}{:02X}{:02X}{:02X}\n",
                 color.a, color.r, color.g, color.b
-            )
-            .expect("writing to a String cannot fail");
+            ));
         }
         text
     }
@@ -166,10 +163,24 @@ pub fn parse_paint_net(text: &str) -> Result<Palette, PaletteError> {
             });
         }
         // ASCII validation above makes these byte ranges valid UTF-8 boundaries.
-        let channel =
-            |start| u8::from_str_radix(&entry[start..start + 2], 16).expect("validated hex");
-        colors[next] = Color::rgba(channel(2), channel(4), channel(6), channel(0));
+        let channel = |start| {
+            u8::from_str_radix(&entry[start..start + 2], 16).map_err(|_| {
+                PaletteError::InvalidColor {
+                    line: line_index + 1,
+                }
+            })
+        };
+        colors[next] = Color::rgba(channel(2)?, channel(4)?, channel(6)?, channel(0)?);
         next += 1;
     }
     Ok(Palette { colors })
+}
+
+#[cfg(test)]
+#[test]
+fn invalid_hex_reports_the_source_line() {
+    assert_eq!(
+        parse_paint_net("; header\nFF112233\nFFZZ2233"),
+        Err(PaletteError::InvalidColor { line: 3 })
+    );
 }

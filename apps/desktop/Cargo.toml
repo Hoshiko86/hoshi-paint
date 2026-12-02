@@ -27,6 +27,7 @@ slint = { version = "=1.18.1", default-features = false, features = ["std", "bac
 slint-build = "=1.18.1"
 
 [dev-dependencies]
+hoshi-core = { path = "../../crates/hoshi-core", features = ["test-support"] }
 i-slint-backend-testing = { version = "=1.18.1", features = ["renderer-software"] }
 image = { version = "0.25", default-features = false, features = ["png"] }
 
