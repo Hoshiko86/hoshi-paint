@@ -54,6 +54,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
         assert_eq!(state.borrow().document().undo_len(), 1);
         ui.invoke_action(0);
         assert_eq!(state.borrow().document().undo_len(), 0);
+        ui.invoke_close_tools();
         ui.hide().unwrap();
         println!(
             "PASS: native numeric position/dimensions, locked proportions, rotated preview, commit and undo"
