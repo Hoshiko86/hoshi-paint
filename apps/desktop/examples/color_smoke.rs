@@ -5,11 +5,21 @@ use std::time::Duration;
 
 pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (ui, state, picker) = hoshi_desktop::create_app_with_colors()?;
-    picker.invoke_set_expanded(true);
+    // Keep the expanded picker within the owner's workspace while testing docking.
+    ui.window().set_size(slint::LogicalSize::new(1120., 920.));
     let main = ui.as_weak();
     slint::Timer::single_shot(Duration::from_millis(150), move || {
         let ui = main.upgrade().unwrap();
         ui.window().take_snapshot().expect("settle native layout");
+        ui.window().set_position(slint::PhysicalPosition::new(0, 0));
+        ui.window().set_size(slint::LogicalSize::new(1120., 920.));
+        ui.invoke_layout_panels();
+        ui.invoke_close_tools();
+        ui.invoke_close_history();
+        ui.invoke_close_layers();
+        ui.invoke_hide_colors();
+        picker.window().set_position(ui.window().position());
+        picker.invoke_set_expanded(true);
         let document_point = |x, y| {
             (
                 ui.get_offset_x() + x * ui.get_zoom(),
@@ -110,6 +120,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
         // Let native owner-follow finish after the dock geometry changes.
         // A pending follow can otherwise overwrite the explicit capture size.
         slint::Timer::single_shot(Duration::from_millis(200), move || {
+            picker.window().set_position(ui.window().position());
             picker
                 .window()
                 .set_size(slint::LogicalSize::new(680., 720.));
@@ -117,9 +128,11 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
                 let snapshot = picker.window().take_snapshot().unwrap();
                 assert!(
                     snapshot.width() >= 640 && snapshot.height() >= 660,
-                    "expanded Colors snapshot was {}×{}",
+                    "expanded Colors snapshot was {}×{} (workspace height {}, expanded {})",
                     snapshot.width(),
-                    snapshot.height()
+                    snapshot.height(),
+                    ui.get_workspace_height(),
+                    picker.get_expanded(),
                 );
                 if let Some(path) = std::env::var_os("HOSHI_COLOR_SNAPSHOT") {
                     image::save_buffer(

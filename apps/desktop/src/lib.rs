@@ -319,7 +319,6 @@ fn create_panels(
     image_settings::bind(&ui, controller.clone(), &text);
     bind_rendering(&ui, controller.clone());
     floating_hosts::bind(&ui);
-    panel_hosts::bind(&ui);
     shortcuts::bind(&ui);
     refresh(&ui, &controller.borrow());
     input::bind(&ui, controller.clone());
@@ -421,6 +420,7 @@ fn create_panels(
     picker.on_shortcut(shortcuts::forward(ui.as_weak()));
     history.on_shortcut(shortcuts::forward(ui.as_weak()));
     layers.on_shortcut(shortcuts::forward(ui.as_weak()));
+    panel_hosts::bind(&ui);
     Ok(AppPanels {
         ui,
         controller,

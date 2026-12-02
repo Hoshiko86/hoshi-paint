@@ -1,8 +1,7 @@
 //! Floating panel layout and versioned settings storage.
-#![cfg_attr(not(test), expect(dead_code, reason = "wired by ADR 0012 slice 5"))]
 
-use crate::FloatRect;
 use crate::snap::{self, Anchor, Edge};
+use crate::{AppWindow, FloatRect, floating_hosts, panel_windows};
 use serde_json::{Value, json};
 use std::fs;
 use std::io::{self, Write};
@@ -23,6 +22,7 @@ impl Panel {
     /// All panels in command rail order.
     pub(crate) const ALL: [Self; 4] = [Self::Tools, Self::History, Self::Layers, Self::Colors];
 
+    #[allow(dead_code, reason = "used by ADR 0012 slice 5b")]
     fn key(self) -> &'static str {
         match self {
             Self::Tools => "tools",
@@ -98,7 +98,16 @@ impl Layout {
         }
     }
 
+    /// Applies visibility, Colors expansion and panel geometry to their hosts.
+    pub(crate) fn apply(&self, ui: &AppWindow) {
+        ui.invoke_set_colors_expanded(self.colors_expanded);
+        for panel in Panel::ALL {
+            apply_panel(ui, panel, self.get(panel));
+        }
+    }
+
     /// Preserves anchor offsets and clamps panels into the current workspace.
+    #[allow(dead_code, reason = "used by ADR 0012 slice 5b")]
     pub(crate) fn fitted(mut self, saved: FloatRect, current: FloatRect) -> Self {
         for panel in Panel::ALL {
             let mut state = self.get(panel);
@@ -119,6 +128,7 @@ impl Layout {
     }
 
     /// Replaces the requested panel's state.
+    #[allow(dead_code, reason = "used by ADR 0012 slice 5b")]
     pub(crate) fn set(&mut self, panel: Panel, state: PanelState) {
         match panel {
             Panel::Tools => self.tools = state,
@@ -129,18 +139,89 @@ impl Layout {
     }
 }
 
+/// Restores the full default layout or just the selected panel.
+pub(crate) fn reset(ui: &AppWindow, only: Option<Panel>) {
+    let workspace = FloatRect {
+        width: ui.get_workspace_width(),
+        height: ui.get_workspace_height(),
+        ..Default::default()
+    };
+    if workspace.width <= 0. || workspace.height <= 0. {
+        return;
+    }
+    let size = |rect: FloatRect| (rect.width, rect.height);
+    let layout = Layout::paintnet_default(
+        workspace,
+        PanelSizes {
+            tools: size(ui.get_tools_float_preferred()),
+            history: size(ui.get_history_float_preferred()),
+            layers: size(ui.get_layers_float_preferred()),
+            colors: size(ui.get_colors_float_compact()),
+        },
+    );
+    if let Some(panel) = only {
+        if panel == Panel::Colors {
+            ui.invoke_set_colors_expanded(layout.colors_expanded);
+        }
+        apply_panel(ui, panel, layout.get(panel));
+    } else {
+        layout.apply(ui);
+    }
+}
+
+fn apply_panel(ui: &AppWindow, panel: Panel, state: PanelState) {
+    type PanelAction = fn(&AppWindow);
+    let (visible, show, close): (bool, PanelAction, PanelAction) = match panel {
+        Panel::Tools => (
+            ui.get_tools_visible(),
+            AppWindow::invoke_show_tools,
+            AppWindow::invoke_close_tools,
+        ),
+        Panel::History => (
+            ui.get_history_visible(),
+            AppWindow::invoke_show_history,
+            AppWindow::invoke_close_history,
+        ),
+        Panel::Layers => (
+            ui.get_layers_visible(),
+            AppWindow::invoke_show_layers,
+            AppWindow::invoke_close_layers,
+        ),
+        Panel::Colors => (
+            ui.get_colors_visible(),
+            AppWindow::invoke_show_colors,
+            AppWindow::invoke_hide_colors,
+        ),
+    };
+    if state.open != visible {
+        if state.open {
+            show(ui);
+        } else {
+            close(ui);
+        }
+    }
+    if ui.get_in_window_panels() {
+        floating_hosts::place(ui, panel, state.rect, state.anchor);
+    } else {
+        panel_windows::place(ui, panel, state.rect, state.anchor);
+    }
+}
+
 /// Stores the layout as layout.json beneath the settings root, when configured.
+#[allow(dead_code, reason = "used by ADR 0012 slice 5b")]
 pub(crate) struct LayoutStore {
     path: Option<PathBuf>,
 }
 
 /// A failure to write the layout settings.
 #[derive(Debug, thiserror::Error)]
+#[allow(dead_code, reason = "used by ADR 0012 slice 5b")]
 pub(crate) enum LayoutError {
     #[error("layout settings could not be written")]
     Write(#[source] io::Error),
 }
 
+#[allow(dead_code, reason = "used by ADR 0012 slice 5b")]
 impl LayoutStore {
     /// Disables persistence if there is no settings root.
     pub(crate) fn new(root: Option<PathBuf>) -> Self {
