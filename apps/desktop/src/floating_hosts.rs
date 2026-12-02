@@ -1,5 +1,8 @@
 //! Logical workspace geometry for in-window floating panels.
-use crate::{AppWindow, FloatRect, FloatingPanel, ResizeEdge};
+use crate::{
+    AppWindow, FloatRect, FloatingPanel, ResizeEdge,
+    snap::{self, Anchor, Gesture},
+};
 use slint::ComponentHandle;
 use std::{cell::Cell, rc::Rc};
 
@@ -12,6 +15,51 @@ const PANELS: [FloatingPanel; 4] = [
 ];
 
 type Point = (f32, f32);
+
+#[derive(Default)]
+struct Anchors {
+    tools: Anchor,
+    colors: Anchor,
+    history: Anchor,
+    layers: Anchor,
+}
+
+impl Anchors {
+    fn for_panel(&mut self, panel: FloatingPanel) -> &mut Anchor {
+        match panel {
+            FloatingPanel::Tools => &mut self.tools,
+            FloatingPanel::Colors => &mut self.colors,
+            FloatingPanel::History => &mut self.history,
+            FloatingPanel::Layers => &mut self.layers,
+        }
+    }
+}
+
+thread_local! {
+    // The layout and drag callbacks are bound by separate hosts. Use weak keys
+    // to share anchors per window without changing the docking interface.
+    static ANCHORS: Cell<Vec<(slint::Weak<AppWindow>, Anchors)>> = const { Cell::new(Vec::new()) };
+}
+
+fn with_anchors<R>(ui: &AppWindow, read: impl FnOnce(&mut Anchors) -> R) -> R {
+    ANCHORS.with(|storage| {
+        let mut windows = storage.take();
+        windows.retain(|(weak, _)| weak.upgrade().is_some());
+        let result = if let Some((_, anchors)) = windows.iter_mut().find(|(weak, _)| {
+            weak.upgrade()
+                .is_some_and(|other| std::ptr::eq(other.window(), ui.window()))
+        }) {
+            read(anchors)
+        } else {
+            let mut anchors = Anchors::default();
+            let result = read(&mut anchors);
+            windows.push((ui.as_weak(), anchors));
+            result
+        };
+        storage.set(windows);
+        result
+    })
+}
 
 /// Reports whether the rectangles intersect with positive area.
 pub(crate) fn overlaps(panel: FloatRect, canvas: FloatRect) -> bool {
@@ -147,7 +195,16 @@ fn area(ui: &AppWindow) -> Point {
     (ui.get_workspace_width(), ui.get_workspace_height())
 }
 
-/// Initializes new panels and re-clamps remembered rectangles on workspace resize.
+fn workspace(area: Point) -> FloatRect {
+    FloatRect {
+        x: 0.,
+        y: 0.,
+        width: area.0,
+        height: area.1,
+    }
+}
+
+/// Initializes new panels and follows their anchors on workspace resize.
 pub(super) fn arrange(ui: &AppWindow, previous_area: &Cell<Option<Point>>) {
     if !ui.get_in_window_panels() {
         return;
@@ -156,7 +213,7 @@ pub(super) fn arrange(ui: &AppWindow, previous_area: &Cell<Option<Point>>) {
     if area.0 <= 0.0 || area.1 <= 0.0 {
         return;
     }
-    let area_changed = previous_area.replace(Some(area)) != Some(area);
+    let previous = previous_area.replace(Some(area));
     for panel in PANELS {
         let mut rect = panel.rect(ui);
         if rect.width <= 0.0 {
@@ -166,17 +223,18 @@ pub(super) fn arrange(ui: &AppWindow, previous_area: &Cell<Option<Point>>) {
             rect = panel.preferred(ui);
             rect.x = DOCK_GAP;
             rect.y = DOCK_GAP;
-        } else if !area_changed {
+            with_anchors(ui, |anchors| *anchors.for_panel(panel) = Anchor::default());
+            rect = clamped(rect, area);
+        } else if previous == Some(area) {
             continue;
+        } else if let Some(old) = previous {
+            let anchor = with_anchors(ui, |anchors| *anchors.for_panel(panel));
+            rect = snap::follow(rect, anchor, workspace(old), workspace(area));
+        } else {
+            rect = clamped(rect, area);
         }
-        panel.set_rect(ui, clamped(rect, area));
+        panel.set_rect(ui, rect);
     }
-}
-
-#[derive(Clone, Copy)]
-enum Gesture {
-    Move,
-    Resize(ResizeEdge),
 }
 
 struct Drag {
@@ -213,19 +271,20 @@ fn update(ui: &AppWindow, drag: &Cell<Option<Drag>>, panel: FloatingPanel, to: P
         drag.set(Some(current));
         return;
     };
+    let area = area(ui);
+    let minimum = panel.minimum(ui);
     let rect = match current.gesture {
-        Gesture::Move => moved(current.start.clone(), from, to, area(ui)),
-        Gesture::Resize(edge) => resized(
-            current.start.clone(),
-            edge,
-            from,
-            to,
-            panel.minimum(ui),
-            area(ui),
-        ),
+        Gesture::Move => moved(current.start.clone(), from, to, area),
+        Gesture::Resize(edge) => resized(current.start.clone(), edge, from, to, minimum, area),
     };
+    let others: Vec<_> = PANELS
+        .into_iter()
+        .filter(|&other| other != panel && other.visible(ui))
+        .map(|other| other.rect(ui))
+        .collect();
+    let snapped = snap::snap(rect, workspace(area), &others, current.gesture, minimum);
     drag.set(Some(current));
-    panel.set_rect(ui, rect);
+    panel.set_rect(ui, clamped(snapped, area));
 }
 
 /// Wires the shared move and resize state for the floating hosts.
@@ -251,11 +310,17 @@ pub(super) fn bind(ui: &AppWindow) {
             update(&ui, &state, panel, (x, y));
         }
     });
-    let state = drag.clone();
+    let (weak, state) = (ui.as_weak(), drag.clone());
     ui.on_end_float_drag(move |panel| {
         let current = state.take();
         if current.as_ref().is_some_and(|drag| drag.panel != panel) {
             state.set(current);
+        } else if current.is_some()
+            && let Some(ui) = weak.upgrade()
+            && panel.visible(&ui)
+        {
+            let anchor = snap::anchor_of(panel.rect(&ui), workspace(area(&ui)));
+            with_anchors(&ui, |anchors| *anchors.for_panel(panel) = anchor);
         }
     });
     let weak = ui.as_weak();
