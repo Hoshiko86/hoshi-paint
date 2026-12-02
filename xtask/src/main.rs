@@ -4,6 +4,7 @@
 mod changed;
 mod coverage;
 mod english;
+mod licenses;
 mod run;
 mod smoke;
 
@@ -27,6 +28,7 @@ commands:
                        (needs cargo-llvm-cov and llvm-tools-preview)
   ci-plan [BASE|all]   print what CI must run for the diff since BASE
                        (default origin/main) as GitHub step outputs
+  licenses [--check]   regenerate or verify the rust crate license inventory
   list                 print the smoke table";
 
 fn main() -> ExitCode {
@@ -47,6 +49,8 @@ fn dispatch(args: &[String]) -> Result<(), Error> {
     let workspace = Workspace::locate()?;
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     match words.as_slice() {
+        ["licenses"] => license_inventory(&workspace, false),
+        ["licenses", "--check"] => license_inventory(&workspace, true),
         ["test", "lint"] => lint(&workspace),
         ["test", "unit", packages @ ..] => unit(&workspace, packages),
         ["test", "scripts"] => scripts(&workspace),
@@ -87,6 +91,11 @@ fn cargo(args: &[&str]) -> Step {
     Step::new("cargo").args(args)
 }
 
+fn license_inventory(workspace: &Workspace, check: bool) -> Result<(), Error> {
+    workspace.run(cargo(&["fetch", "--locked"]))?;
+    licenses::run(check)
+}
+
 fn lint(workspace: &Workspace) -> Result<(), Error> {
     workspace.run(cargo(&["fmt", "--all", "--check"]))?;
     workspace.run(cargo(&[
@@ -96,6 +105,7 @@ fn lint(workspace: &Workspace) -> Result<(), Error> {
         "xtask",
         "english::tests::no_std_icon_buttons_in_slint_layouts",
     ]))?;
+    license_inventory(workspace, true)?;
     workspace.run(cargo(&[
         "clippy",
         "--workspace",
