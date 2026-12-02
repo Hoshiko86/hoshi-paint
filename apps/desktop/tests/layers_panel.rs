@@ -53,9 +53,10 @@ fn undo(app: &AppPanels, before: usize) {
 fn add_selects_numbered_top_rows_and_each_ui_undo_removes_one() {
     let app = app();
     app.ui.invoke_show_layers();
+    app.layers.window().take_snapshot().unwrap();
     let labels = app.ui.global::<Translations>();
-    click(&app.ui, &labels.get_layer_add());
-    click(&app.ui, &labels.get_layer_add());
+    click(app.layers.as_ref(), &labels.get_layer_add());
+    click(app.layers.as_ref(), &labels.get_layer_add());
     let rows = app.ui.get_layers_rows();
     assert_eq!(rows.row_count(), 3);
     assert_eq!(rows.row_data(0).unwrap().index, 2);
@@ -78,22 +79,25 @@ fn add_selects_numbered_top_rows_and_each_ui_undo_removes_one() {
 fn duplicate_selects_a_copy_above_the_source_and_undo_removes_it() {
     let app = app();
     app.ui.invoke_show_layers();
+    app.layers.window().take_snapshot().unwrap();
     let labels = app.ui.global::<Translations>();
     let before = app.controller.borrow().document().undo_len();
     let original = app.ui.get_layers_rows().row_data(0).unwrap();
     let duplicate_label = labels.get_layer_duplicate();
-    app.ui.window().take_snapshot().unwrap();
+    app.layers.window().take_snapshot().unwrap();
 
-    let delete = button(&app.ui, &labels.get_layer_delete())
+    let delete = button(app.layers.as_ref(), &labels.get_layer_delete())
         .absolute_position()
         .x;
-    let duplicate = button(&app.ui, &duplicate_label).absolute_position().x;
-    let up = button(&app.ui, &labels.get_layer_move_up())
+    let duplicate = button(app.layers.as_ref(), &duplicate_label)
+        .absolute_position()
+        .x;
+    let up = button(app.layers.as_ref(), &labels.get_layer_move_up())
         .absolute_position()
         .x;
     assert!(delete < duplicate && duplicate < up);
 
-    click(&app.ui, &duplicate_label);
+    click(app.layers.as_ref(), &duplicate_label);
     let rows = app.ui.get_layers_rows();
     assert_eq!(rows.row_count(), 2);
     let copy = rows.row_data(0).unwrap();
@@ -200,6 +204,7 @@ fn delete_reorder_visibility_and_inline_rename_each_undo_in_one_step() {
 fn selecting_another_row_commits_the_rectangle_on_its_original_layer() {
     let app = app();
     app.ui.invoke_show_layers();
+    app.layers.window().take_snapshot().unwrap();
     app.ui.invoke_layer_add();
     let (start, end) = {
         let state = app.controller.borrow();
@@ -215,7 +220,7 @@ fn selecting_another_row_commits_the_rectangle_on_its_original_layer() {
     let bottom = app.controller.borrow().document().layers()[0]
         .name()
         .to_owned();
-    click(&app.ui, &bottom);
+    click(app.layers.as_ref(), &bottom);
     let state = app.controller.borrow();
     assert_eq!(state.document().selected_layer(), 0);
     assert!(state.document().active_shape().is_none());
@@ -234,11 +239,13 @@ fn nonselected_visibility_changes_composite_without_changing_selection() {
     let painted = app.controller.borrow().composite();
     app.ui.invoke_layer_add();
     app.ui.invoke_show_layers();
-    app.ui.window().take_snapshot().unwrap();
+    app.layers.window().take_snapshot().unwrap();
+    app.layers.window().take_snapshot().unwrap();
     let visible = app.ui.global::<Translations>().get_layer_visible();
-    let checkbox = ElementHandle::find_by_accessible_label(&app.ui, &format!("{visible} Paint"))
-        .next()
-        .unwrap();
+    let checkbox =
+        ElementHandle::find_by_accessible_label(app.layers.as_ref(), &format!("{visible} Paint"))
+            .next()
+            .unwrap();
     checkbox.mock_single_click(PointerEventButton::Left);
     assert_eq!(app.controller.borrow().document().selected_layer(), 1);
     assert_ne!(app.controller.borrow().composite(), painted);
@@ -249,17 +256,18 @@ fn nonselected_visibility_changes_composite_without_changing_selection() {
 fn button_limits_match_document_layer_count_and_selected_position() {
     let app = app();
     app.ui.invoke_show_layers();
+    app.layers.window().take_snapshot().unwrap();
     let labels = app.ui.global::<Translations>();
     assert_eq!(
-        button(&app.ui, &labels.get_layer_delete()).accessible_enabled(),
+        button(app.layers.as_ref(), &labels.get_layer_delete()).accessible_enabled(),
         Some(false)
     );
     assert_eq!(
-        button(&app.ui, &labels.get_layer_move_up()).accessible_enabled(),
+        button(app.layers.as_ref(), &labels.get_layer_move_up()).accessible_enabled(),
         Some(false)
     );
     assert_eq!(
-        button(&app.ui, &labels.get_layer_move_down()).accessible_enabled(),
+        button(app.layers.as_ref(), &labels.get_layer_move_down()).accessible_enabled(),
         Some(false)
     );
     for _ in 1..40 {
@@ -268,11 +276,11 @@ fn button_limits_match_document_layer_count_and_selected_position() {
     assert_eq!(app.ui.get_layers_rows().row_count(), 40);
     assert!(app.ui.get_layers_can_add());
     assert_eq!(
-        button(&app.ui, &labels.get_layer_add()).accessible_enabled(),
+        button(app.layers.as_ref(), &labels.get_layer_add()).accessible_enabled(),
         Some(true)
     );
     assert_eq!(
-        button(&app.ui, &labels.get_layer_duplicate()).accessible_enabled(),
+        button(app.layers.as_ref(), &labels.get_layer_duplicate()).accessible_enabled(),
         Some(true)
     );
     assert!(!app.ui.get_layers_can_up());
@@ -281,7 +289,7 @@ fn button_limits_match_document_layer_count_and_selected_position() {
     assert!(app.ui.get_layers_can_up());
     assert!(!app.ui.get_layers_can_down());
     let before = app.controller.borrow().document().snapshot();
-    click(&app.ui, &labels.get_layer_add());
+    click(app.layers.as_ref(), &labels.get_layer_add());
     assert_eq!(app.ui.get_layers_rows().row_count(), 41);
     app.ui.invoke_action(0);
     assert_eq!(app.controller.borrow().document().snapshot(), before);
@@ -327,7 +335,7 @@ fn placement_round_trip_shares_rows_and_floating_commands() {
         PanelPlacement::Right,
         PanelPlacement::Bottom,
     ] {
-        app.layers.invoke_placement_selected(placement);
+        app.ui.invoke_set_layers_placement(placement);
         assert_eq!(app.ui.get_layers_placement(), placement);
         assert_eq!(
             app.layers.window().is_visible(),
@@ -368,7 +376,7 @@ fn rail_starts_closed_toggles_checked_and_model_is_reused_for_pointer_motion() {
     assert_eq!(button(&app.ui, &label).accessible_checked(), Some(false));
     click(&app.ui, &label);
     assert!(app.ui.get_layers_visible());
-    assert_eq!(app.ui.get_layers_placement(), PanelPlacement::Right);
+    assert_eq!(app.ui.get_layers_placement(), PanelPlacement::Floating);
     assert_eq!(button(&app.ui, &label).accessible_checked(), Some(true));
     let old = app.ui.get_layers_rows();
     app.ui.invoke_pointer_move(30., 40.);
@@ -379,7 +387,7 @@ fn rail_starts_closed_toggles_checked_and_model_is_reused_for_pointer_motion() {
     click(&app.ui, &label);
     assert!(!app.ui.get_layers_visible());
     app.ui.invoke_set_layers_placement(PanelPlacement::Left);
-    assert_eq!(app.ui.get_layers_placement(), PanelPlacement::Right);
+    assert_eq!(app.ui.get_layers_placement(), PanelPlacement::Floating);
     assert!(!app.ui.get_layers_visible());
 }
 

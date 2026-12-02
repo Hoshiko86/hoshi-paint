@@ -55,7 +55,7 @@ fn combined_properties_make_one_labelled_entry_and_one_ui_undo_restores_them() {
     let app = app();
     app.ui.invoke_show_layers();
     let labels = app.ui.global::<Translations>();
-    click(&app.ui, &labels.get_layer_properties());
+    click(app.layers.as_ref(), &labels.get_layer_properties());
     assert!(app.ui.get_layer_properties_open() && app.ui.get_modal_visible());
     let before = app.controller.borrow().document().snapshot();
     let length = app.controller.borrow().document().undo_len();

@@ -5,7 +5,7 @@ export { PaletteSwatch, NamedColorSuggestion } from "color-library.slint";
 import { ShortcutScope } from "shortcut-scope.slint";
 import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
-import { Button, SpinBox, LineEdit, Palette, ScrollView, ComboBox } from "std-widgets.slint";
+import { Button, SpinBox, LineEdit, Palette, ScrollView } from "std-widgets.slint";
 // Local layout lengths until theme lengths become configurable (ADR 0007 §1).
 export global ColorLayout {
     out property <length> padding: 8px;
@@ -131,38 +131,22 @@ export component ToolPanelFrame inherits Rectangle {
     callback resize-moved(length, length);
     callback drag-ended();
     in property <string> title;
-    in property <PanelPlacement> placement;
-    callback placement-selected(PanelPlacement);
     in property <length> body-height: 624px;
-    in property <bool> docked;
     in property <bool> narrow;
     in property <bool> expandable;
     in property <bool> expanded;
     callback set-expanded(bool);
     private property <length> narrow-button-size: DesktopTheme.small-button-size;
-    private property <length> narrow-header-height: root.docked ? 2 * root.narrow-button-size + ColorLayout.gap : root.narrow-button-size;
-    out property <length> chrome-height: 2 * ColorLayout.padding + (root.narrow ? root.narrow-header-height : 32px) + ColorLayout.gap;
-    callback toggle-dock();
+    private property <length> header-height: root.narrow || root.compact-title ? root.narrow-button-size : 32px;
+    in property <bool> compact-title;
+    out property <length> chrome-height: 2 * ColorLayout.padding + root.header-height + ColorLayout.gap;
     callback close-panel();
-    // A selection can replace the ComboBox's initial binding. Keep later
-    // Float/Dock shortcut changes reflected in its displayed location too.
-    private property <PanelPlacement> last-docked: PanelPlacement.right;
-    in property <PanelPlacement> dock-target: root.last-docked;
-    pure function placement-index(placement: PanelPlacement) -> int {
-        return placement == PanelPlacement.floating ? 0 : placement == PanelPlacement.left ? 1 : placement == PanelPlacement.right ? 2 : placement == PanelPlacement.top ? 3 : 4;
-    }
-    pure function placement-at(index: int) -> PanelPlacement {
-        return index == 0 ? PanelPlacement.floating : index == 1 ? PanelPlacement.left : index == 2 ? PanelPlacement.right : index == 3 ? PanelPlacement.top : PanelPlacement.bottom;
-    }
-    changed placement => {
-        if root.placement != PanelPlacement.floating { root.last-docked = root.placement; }
-    }
     background: DesktopTheme.panel-background;
     // Header controls are drawn in front of this drag surface and keep their input.
     if root.window-chrome: TouchArea {
         y: ColorLayout.padding;
         width: root.width;
-        height: root.narrow ? root.narrow-header-height : 32px;
+        height: root.header-height;
         pointer-event(event) => {
             if event.kind == PointerEventKind.down && event.button == PointerEventButton.left {
                 root.begin-move();
@@ -180,47 +164,20 @@ export component ToolPanelFrame inherits Rectangle {
     VerticalLayout {
         padding: ColorLayout.padding; spacing: ColorLayout.gap;
         if !root.narrow: HorizontalLayout {
-            height: 32px; spacing: root.expandable && !root.expanded ? ColorLayout.control-gap : ColorLayout.gap;
-            Text { text: root.title; font-size: 20px; font-weight: 700; color: DesktopTheme.text; }
+            height: root.header-height; spacing: root.expandable && !root.expanded ? ColorLayout.control-gap : ColorLayout.gap;
+            Text { text: root.title; font-size: root.compact-title ? 13px : 20px; font-weight: 700; color: DesktopTheme.text; overflow: elide; }
             if root.expandable: Button {
                 text: root.expanded ? Translations.colors-less : Translations.colors-more;
                 accessible-label: self.text;
                 clicked => { root.set-expanded(!root.expanded); }
             }
             Rectangle { horizontal-stretch: 1; }
-            if !root.expandable || root.expanded: ComboBox {
-                width: 92px;
-                model: [Translations.placement-float, Translations.placement-left, Translations.placement-right, Translations.placement-top, Translations.placement-bottom];
-                private property <PanelPlacement> synced-placement: root.placement;
-                current-index: root.placement-index(root.placement);
-                changed synced-placement => { self.current-index = root.placement-index(root.placement); }
-                accessible-label: root.title + " " + Translations.dock-location;
-                selected(value) => { root.placement-selected(root.placement-at(self.current-index)); }
-            }
-            IconButton {
-                width: root.expandable && !root.expanded ? DesktopTheme.small-button-size : 32px;
-                icon: root.docked ? @image-url("../icons/panels-top-left.svg") : @image-url("../icons/pin.svg");
-                Tooltip { text: Translations.styled(Translations.toggle-dock-tooltip); }
-                accessible-label: (root.docked ? Translations.float-panel : Translations.dock-panel) + " " + root.title;
-                clicked => { root.placement-selected(root.placement == PanelPlacement.floating ? root.last-docked : PanelPlacement.floating); }
-            }
             IconButton { width: 28px; icon: @image-url("../icons/x.svg"); accessible-label: Translations.close-panel; Tooltip { text: Translations.styled(Translations.close-panel); } clicked => { root.close-panel(); } }
         }
         if root.narrow: Rectangle {
-            height: root.narrow-header-height;
-            private property <length> step: root.narrow-button-size + ColorLayout.gap;
-            private property <length> buttons-width: root.docked ? root.narrow-button-size : root.narrow-button-size + self.step;
-            private property <length> buttons-left: (self.width - self.buttons-width) / 2;
+            height: root.header-height;
             IconButton {
-                x: parent.buttons-left; y: 0px;
-                width: root.narrow-button-size; height: root.narrow-button-size;
-                icon: root.docked ? @image-url("../icons/panels-top-left.svg") : @image-url("../icons/pin.svg");
-                accessible-label: (root.docked ? Translations.float-panel : Translations.dock-panel) + " " + root.title;
-                Tooltip { text: Translations.styled(Translations.toggle-dock-tooltip); }
-                clicked => { root.placement-selected(root.docked ? PanelPlacement.floating : root.dock-target); }
-            }
-            IconButton {
-                x: parent.buttons-left + (root.docked ? 0px : parent.step); y: root.docked ? parent.step : 0px;
+                x: (parent.width - self.width) / 2; y: 0px;
                 width: root.narrow-button-size; height: root.narrow-button-size;
                 icon: @image-url("../icons/x.svg");
                 accessible-label: Translations.close-panel + " " + root.title;
@@ -347,8 +304,6 @@ export component ColorPanel inherits Rectangle {
     callback set-hex(string);
     callback restore-original();
     callback close-picker();
-    callback toggle-dock();
-    callback placement-selected(PanelPlacement);
     in property <PanelPlacement> placement;
     in property <bool> docked;
     in property <bool> expanded;
@@ -362,12 +317,10 @@ export component ColorPanel inherits Rectangle {
         begin-resize(edge) => { root.begin-resize(edge); }
         resize-moved(x, y) => { root.resize-moved(x, y); }
         drag-ended => { root.drag-ended(); }
-        title: Translations.colors; docked: root.docked; placement: root.placement;
+        title: Translations.colors;
         expandable: true; expanded: root.expanded;
         set-expanded(value) => { root.set-expanded(value); }
         body-height: body.preferred-height;
-        placement-selected(value) => { root.placement-selected(value); }
-        toggle-dock => { root.toggle-dock(); }
         close-panel => { root.close-picker(); }
         body := VerticalLayout {
             x: 0px; y: 0px;
@@ -598,7 +551,6 @@ export component ColorPickerWindow inherits Window {
     out property <float> swatches-top: panel.swatches-top;
     in property <bool> docked <=> panel.docked;
     in property <PanelPlacement> placement <=> panel.placement;
-    callback placement-selected(PanelPlacement);
     callback set-rgba(int, int, int, int);
     callback set-hsv(float, float, float);
     callback pick-wheel(float, float, float);
@@ -606,7 +558,6 @@ export component ColorPickerWindow inherits Window {
     callback set-hex(string);
     callback restore-original();
     callback close-picker();
-    callback toggle-dock();
     ShortcutScope {
         width: parent.width; height: parent.height;
         shortcut(t, c, s, a, m) => { return root.shortcut(t, c, s, a, m); }
@@ -632,7 +583,6 @@ export component ColorPickerWindow inherits Window {
 
         swap-colors => { root.swap-colors(); } reset-colors => { root.reset-colors(); }
         select-color-slot(value) => { root.select-color-slot(value); }
-        placement-selected(value) => { root.placement-selected(value); }
         set-rgba(r,g,b,a) => { root.set-rgba(r,g,b,a); }
         set-hsv(h,s,v) => { root.set-hsv(h,s,v); }
         pick-wheel(x,y,size) => { root.pick-wheel(x,y,size); }
@@ -640,7 +590,6 @@ export component ColorPickerWindow inherits Window {
         set-hex(text) => { root.set-hex(text); }
         restore-original => { root.restore-original(); }
         close-picker => { root.close-picker(); }
-        toggle-dock => { root.toggle-dock(); }
     }
     }
 }
