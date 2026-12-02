@@ -1,213 +1,20 @@
 //! Native ownership for floating panel windows (ADR 0008).
-use slint::{
-    PhysicalPosition, PhysicalSize, Window,
-    winit_030::{WinitWindowAccessor, winit::window::ResizeDirection},
-};
-use std::cell::Cell;
+use slint::Window;
+#[cfg(not(target_os = "macos"))]
+use slint::winit_030::WinitWindowAccessor;
 
-use super::{AppWindow, ColorPickerWindow, HistoryWindow, LayersWindow, ResizeEdge, ToolsWindow};
+use super::{AppWindow, ColorPickerWindow, HistoryWindow, LayersWindow, ToolsWindow};
 
 /// Whether the platform replaces the native floating panel frame.
 pub(crate) fn frameless() -> bool {
     FLOATING == FloatingMode::OwnedWindow
 }
 
-/// Starts the operating system's window drag from a header press.
-pub(crate) fn begin_move(window: &Window) {
-    if frameless() {
-        let _ = window.with_winit_window(|native| native.drag_window());
-    }
-}
-
-fn direction(edge: ResizeEdge) -> ResizeDirection {
-    match edge {
-        ResizeEdge::North => ResizeDirection::North,
-        ResizeEdge::South => ResizeDirection::South,
-        ResizeEdge::East => ResizeDirection::East,
-        ResizeEdge::West => ResizeDirection::West,
-        ResizeEdge::NorthEast => ResizeDirection::NorthEast,
-        ResizeEdge::NorthWest => ResizeDirection::NorthWest,
-        ResizeEdge::SouthEast => ResizeDirection::SouthEast,
-        ResizeEdge::SouthWest => ResizeDirection::SouthWest,
-    }
-}
-
-#[derive(Clone, Copy, Debug, PartialEq)]
-struct Bounds {
-    position: PhysicalPosition,
-    size: PhysicalSize,
-}
-
-#[derive(Clone, Copy)]
-struct ResizeDrag {
-    edge: ResizeEdge,
-    bounds: Bounds,
-    pointer: Option<PhysicalPosition>,
-}
-
-/// State for a single floating panel's drag when native resizing is unavailable.
-#[derive(Default)]
-pub(crate) struct Chrome {
-    resize_drag: Cell<Option<ResizeDrag>>,
-}
-
-impl Chrome {
-    /// Starts native resizing or records the starting bounds for a manual drag.
-    pub(crate) fn begin_resize(&self, window: &Window, edge: ResizeEdge) {
-        let fallback = if frameless() {
-            window
-                .with_winit_window(|native| {
-                    native
-                        .drag_resize_window(direction(edge))
-                        .is_err()
-                        .then(|| ResizeDrag {
-                            edge,
-                            bounds: Bounds {
-                                position: window.position(),
-                                size: window.size(),
-                            },
-                            pointer: None,
-                        })
-                })
-                .flatten()
-        } else {
-            None
-        };
-        self.resize_drag.set(fallback);
-    }
-
-    /// Updates manual resizing using a point relative to the panel contents.
-    pub(crate) fn resize_moved(
-        &self,
-        window: &Window,
-        x: f32,
-        y: f32,
-        min_width: f32,
-        min_height: f32,
-    ) {
-        let Some(mut drag) = self.resize_drag.get() else {
-            return;
-        };
-        let Some(origin) = window
-            .with_winit_window(|native| native.inner_position().ok())
-            .flatten()
-        else {
-            return;
-        };
-        let scale = window.scale_factor();
-        // Offset each event by the current content origin, since the window may
-        // have moved since the previous event (especially along north/west).
-        let pointer = PhysicalPosition::new(
-            origin.x.saturating_add((x * scale).round() as i32),
-            origin.y.saturating_add((y * scale).round() as i32),
-        );
-        let Some(start) = drag.pointer else {
-            drag.pointer = Some(pointer);
-            self.resize_drag.set(Some(drag));
-            return;
-        };
-        let minimum = PhysicalSize::new(
-            (min_width * scale).ceil() as u32,
-            (min_height * scale).ceil() as u32,
-        );
-        let bounds = resize_bounds(drag.bounds, drag.edge, start, pointer, minimum);
-        if bounds.size != window.size() {
-            window.set_size(bounds.size);
-        }
-        if bounds.position != window.position() {
-            window.set_position(bounds.position);
-        }
-    }
-}
-
-fn resize_bounds(
-    bounds: Bounds,
-    edge: ResizeEdge,
-    start: PhysicalPosition,
-    pointer: PhysicalPosition,
-    minimum: PhysicalSize,
-) -> Bounds {
-    use ResizeEdge::{East, North, NorthEast, NorthWest, South, SouthEast, SouthWest, West};
-    let dx = i64::from(pointer.x) - i64::from(start.x);
-    let dy = i64::from(pointer.y) - i64::from(start.y);
-    let horizontal = match edge {
-        West | NorthWest | SouthWest => -1,
-        East | NorthEast | SouthEast => 1,
-        North | South => 0,
-    };
-    let vertical = match edge {
-        North | NorthWest | NorthEast => -1,
-        South | SouthWest | SouthEast => 1,
-        West | East => 0,
-    };
-    let (x, width) = resize_axis(
-        bounds.position.x,
-        bounds.size.width,
-        minimum.width,
-        dx,
-        horizontal,
-    );
-    let (y, height) = resize_axis(
-        bounds.position.y,
-        bounds.size.height,
-        minimum.height,
-        dy,
-        vertical,
-    );
-    Bounds {
-        position: PhysicalPosition::new(x, y),
-        size: PhysicalSize::new(width, height),
-    }
-}
-
-fn resize_axis(origin: i32, size: u32, minimum: u32, delta: i64, direction: i64) -> (i32, u32) {
-    if direction == 0 {
-        return (origin, size);
-    }
-    let start_size = i64::from(size);
-    let next_size = (start_size + direction * delta).clamp(i64::from(minimum), i64::from(u32::MAX));
-    // Keep the opposite edge in place, including when the minimum is reached.
-    let next_origin = if direction < 0 {
-        (i64::from(origin) + start_size - next_size).clamp(i64::from(i32::MIN), i64::from(i32::MAX))
-            as i32
-    } else {
-        origin
-    };
-    (next_origin, next_size as u32)
-}
-
-// The generated window types share callback names, but have no common trait for them.
+// Owned panels bind their gestures together in bind_alpha, where all peers and
+// the owner are available. In-window panels use the main window's own chrome.
 macro_rules! bind_chrome {
     ($panel:expr) => {{
-        use $crate::panel_windows::{Chrome, begin_move, frameless};
-        let panel = &$panel;
-        panel.set_window_chrome(frameless());
-        let weak = panel.as_weak();
-        panel.on_begin_move(move || {
-            if let Some(panel) = weak.upgrade() {
-                begin_move(panel.window());
-            }
-        });
-        let chrome = std::rc::Rc::new(Chrome::default());
-        let resize = chrome.clone();
-        let weak = panel.as_weak();
-        panel.on_begin_resize(move |edge| {
-            if let Some(panel) = weak.upgrade() {
-                resize.begin_resize(panel.window(), edge);
-            }
-        });
-        let weak = panel.as_weak();
-        panel.on_resize_moved(move |x, y| {
-            if let Some(panel) = weak.upgrade() {
-                chrome.resize_moved(
-                    panel.window(),
-                    x,
-                    y,
-                    panel.get_chrome_min_width(),
-                    panel.get_chrome_min_height(),
-                );
-            }
-        });
+        $panel.set_window_chrome($crate::panel_windows::frameless());
     }};
 }
 pub(crate) use bind_chrome;
@@ -227,8 +34,7 @@ pub(crate) const FLOATING: FloatingMode = if cfg!(any(target_os = "windows", tar
 };
 
 /// Reads the platform's frame style for the panel ownership smoke.
-#[allow(dead_code)]
-pub(crate) fn has_frame(panel: &Window, main: &Window) -> Option<bool> {
+fn has_frame(panel: &Window, main: &Window) -> Option<bool> {
     #[cfg(target_os = "macos")]
     {
         with_pair(panel, main, |pair| pair.has_frame())
@@ -260,10 +66,12 @@ pub(crate) fn attach(panel: &Window, main: &Window) {
         #[cfg(any(target_os = "windows", target_os = "macos"))]
         let _ = with_pair(panel, main, |pair| pair.attach());
     }
+    #[cfg(any(target_os = "windows", target_os = "macos"))]
+    fade::shown(panel, main);
     refresh_alpha(main);
 }
 
-/// Registers native fading for the four panels owned by the main window.
+/// Registers native gestures, workspace following and fading for owned panels.
 pub(crate) fn bind_alpha(
     ui: &AppWindow,
     colors: &ColorPickerWindow,
@@ -287,14 +95,32 @@ pub(crate) fn refresh_alpha(main: &Window) {
 
 /// Sets the opacity of a native owned panel.
 #[cfg(any(target_os = "windows", target_os = "macos"))]
-pub(crate) fn set_panel_alpha(panel: &Window, alpha: f32) {
+fn set_panel_alpha(panel: &Window, alpha: f32) {
     let _ = with_panel(panel, |panel| panel.set_alpha(alpha.clamp(0.0, 1.0)));
 }
 
 /// Reads native alpha for the owned-panel smoke on Windows and macOS.
 #[cfg(any(target_os = "windows", target_os = "macos"))]
-pub(crate) fn panel_alpha(panel: &Window) -> Option<f32> {
+fn panel_alpha(panel: &Window) -> Option<f32> {
     with_panel(panel, |panel| panel.alpha()).flatten()
+}
+
+impl AppWindow {
+    /// Reads native ownership, frame and opacity for the desktop smoke checks.
+    #[doc(hidden)]
+    pub fn native_panel_status(&self, panel: &Window) -> (bool, Option<bool>, Option<f32>) {
+        use slint::ComponentHandle;
+
+        #[cfg(any(target_os = "windows", target_os = "macos"))]
+        let alpha = panel_alpha(panel);
+        #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+        let alpha = None;
+        (
+            is_attached(panel, self.window()),
+            has_frame(panel, self.window()),
+            alpha,
+        )
+    }
 }
 
 #[cfg(any(target_os = "windows", target_os = "macos"))]
@@ -306,18 +132,97 @@ fn with_panel<T>(window: &Window, visit: impl FnOnce(native::Panel) -> T) -> Opt
     native::Panel::new(handle.as_raw()).map(visit)
 }
 
+#[cfg(any(test, target_os = "windows", target_os = "macos"))]
+use super::{
+    FloatRect, ResizeEdge,
+    snap::{self, Gesture},
+};
+#[cfg(any(test, target_os = "windows", target_os = "macos"))]
+use slint::winit_030::winit::dpi;
+
+#[cfg(any(test, target_os = "windows", target_os = "macos"))]
+struct Drag {
+    gesture: Gesture,
+    rect: FloatRect,
+    pointer: (f32, f32),
+}
+
+#[cfg(any(test, target_os = "windows", target_os = "macos"))]
+fn snapped_drag(
+    drag: &Drag,
+    pointer: (f32, f32),
+    workspace: FloatRect,
+    others: &[FloatRect],
+    minimum: (f32, f32),
+) -> FloatRect {
+    use ResizeEdge::*;
+    let dx = pointer.0 - drag.pointer.0;
+    let dy = pointer.1 - drag.pointer.1;
+    let mut rect = drag.rect.clone();
+    match drag.gesture {
+        Gesture::Move => {
+            rect.x += dx;
+            rect.y += dy;
+        }
+        Gesture::Resize(edge) => {
+            if matches!(edge, West | NorthWest | SouthWest) {
+                rect.width = (rect.width - dx).max(minimum.0);
+                rect.x += drag.rect.width - rect.width;
+            } else if matches!(edge, East | NorthEast | SouthEast) {
+                rect.width = (rect.width + dx).max(minimum.0);
+            }
+            if matches!(edge, North | NorthWest | NorthEast) {
+                rect.height = (rect.height - dy).max(minimum.1);
+                rect.y += drag.rect.height - rect.height;
+            } else if matches!(edge, South | SouthWest | SouthEast) {
+                rect.height = (rect.height + dy).max(minimum.1);
+            }
+        }
+    }
+    snap::snap(rect, workspace, others, drag.gesture, minimum)
+}
+
+#[cfg(any(test, target_os = "windows", target_os = "macos"))]
+// Winit reports macOS screen positions using each window's backing scale.
+// Convert them back to shared screen points, retaining Windows desktop pixels.
+fn screen_units_per_pixel(scale: f64, macos: bool) -> f32 {
+    if macos { 1.0 / scale as f32 } else { 1.0 }
+}
+
+#[cfg(any(test, target_os = "windows", target_os = "macos"))]
+fn to_screen(
+    origin: dpi::PhysicalPosition<i32>,
+    scale: f64,
+    macos: bool,
+    logical: FloatRect,
+) -> FloatRect {
+    let units = screen_units_per_pixel(scale, macos);
+    let logical_scale = scale as f32 * units;
+    FloatRect {
+        x: origin.x as f32 * units + logical.x * logical_scale,
+        y: origin.y as f32 * units + logical.y * logical_scale,
+        width: logical.width * logical_scale,
+        height: logical.height * logical_scale,
+    }
+}
+
 #[cfg(any(target_os = "windows", target_os = "macos"))]
 mod fade {
-    use super::super::{DesktopTheme, FloatRect};
+    use super::super::{DesktopTheme, FloatRect, snap::Anchor};
     use super::{
-        AppWindow, ColorPickerWindow, HistoryWindow, LayersWindow, ToolsWindow, Window,
-        panel_alpha, set_panel_alpha,
+        AppWindow, ColorPickerWindow, Drag, Gesture, HistoryWindow, LayersWindow, ToolsWindow,
+        Window, frameless, panel_alpha, screen_units_per_pixel, set_panel_alpha, snap,
+        snapped_drag, to_screen,
     };
     use slint::{
         ComponentHandle, Timer, TimerMode,
         winit_030::{
             EventResult, WinitWindowAccessor,
-            winit::event::{ElementState, MouseButton, WindowEvent},
+            winit::{
+                dpi,
+                event::{ElementState, MouseButton, WindowEvent},
+                window::Window as NativeWindow,
+            },
         },
     };
     use std::{
@@ -329,10 +234,370 @@ mod fade {
     struct Registration {
         owner: slint::Weak<AppWindow>,
         refresh: Weak<dyn Fn()>,
+        geometry: Weak<OwnedPanels>,
     }
 
     thread_local! {
         static OWNERS: RefCell<Vec<Registration>> = const { RefCell::new(Vec::new()) };
+    }
+
+    type VisitWindow = dyn Fn(&mut dyn FnMut(&Window));
+
+    struct Panel {
+        visit: Box<VisitWindow>,
+        rect: RefCell<Option<FloatRect>>,
+        anchor: Cell<Anchor>,
+        drag: RefCell<Option<Drag>>,
+        pending_gesture: Cell<Option<Gesture>>,
+    }
+
+    impl Panel {
+        fn new<C: ComponentHandle>(panel: &C) -> Rc<Self>
+        where
+            slint::Weak<C>: 'static,
+        {
+            let weak = panel.as_weak();
+            Rc::new(Self {
+                visit: Box::new(move |visit| {
+                    if let Some(panel) = weak.upgrade() {
+                        visit(panel.window());
+                    }
+                }),
+                rect: RefCell::new(None),
+                anchor: Cell::default(),
+                drag: RefCell::new(None),
+                pending_gesture: Cell::default(),
+            })
+        }
+
+        fn begin(&self, gesture: Gesture) {
+            self.drag.borrow_mut().take();
+            self.pending_gesture.set(Some(gesture));
+        }
+
+        fn end(&self, window: &Window, workspace: Option<FloatRect>) {
+            self.pending_gesture.set(None);
+            if self.drag.borrow_mut().take().is_some()
+                && let Some(rect) = outer_rect(window)
+            {
+                if let Some(workspace) = workspace {
+                    self.anchor.set(snap::anchor_of(rect.clone(), workspace));
+                }
+                self.rect.replace(Some(rect));
+            }
+        }
+    }
+
+    // The frame identifies native geometry independently of Slint layout.
+    // AppKit may move child windows before dispatching the owner's move event.
+    #[derive(PartialEq)]
+    struct Frame {
+        origin: dpi::PhysicalPosition<i32>,
+        size: dpi::PhysicalSize<u32>,
+        scale: f64,
+    }
+
+    struct Workspace {
+        frame: Frame,
+        rect: FloatRect,
+    }
+
+    struct OwnedPanels {
+        main: slint::Weak<AppWindow>,
+        workspace: RefCell<Option<Workspace>>,
+        follow_pending: Cell<bool>,
+        panels: [Rc<Panel>; 4],
+    }
+
+    impl OwnedPanels {
+        fn workspace(&self) -> Option<Workspace> {
+            let ui = self.main.upgrade()?;
+            let canvas = FloatRect {
+                x: ui.get_canvas_left(),
+                y: ui.get_canvas_top(),
+                width: ui.get_canvas_width(),
+                height: ui.get_canvas_height(),
+            };
+            ui.window()
+                .with_winit_window(|main| {
+                    let frame = Frame {
+                        origin: main.inner_position().ok()?,
+                        size: main.inner_size(),
+                        scale: main.scale_factor(),
+                    };
+                    Some(Workspace {
+                        rect: to_screen(
+                            frame.origin,
+                            frame.scale,
+                            cfg!(target_os = "macos"),
+                            canvas,
+                        ),
+                        frame,
+                    })
+                })
+                .flatten()
+        }
+
+        fn shown(&self, shown: &Window) {
+            if self.workspace.borrow().is_none() {
+                self.workspace.replace(self.workspace());
+            }
+            for panel in &self.panels {
+                (panel.visit)(&mut |window| {
+                    if std::ptr::eq(window, shown) {
+                        panel.anchor.set(Anchor::default());
+                        panel.drag.borrow_mut().take();
+                        panel.pending_gesture.set(None);
+                        panel.rect.replace(outer_rect(window));
+                    }
+                });
+            }
+        }
+
+        fn observe(&self, panel: &Panel, window: &Window) {
+            if !window.is_visible() {
+                panel.rect.replace(None);
+                panel.drag.borrow_mut().take();
+                panel.pending_gesture.set(None);
+            } else if !self.follow_pending.get()
+                && let Some(current) = self.workspace()
+            {
+                let same_frame = self
+                    .workspace
+                    .borrow()
+                    .as_ref()
+                    .is_none_or(|old| old.frame == current.frame);
+                if same_frame {
+                    self.workspace.replace(Some(current));
+                    panel.rect.replace(outer_rect(window));
+                }
+            }
+        }
+
+        fn follow(&self) {
+            let Some(current) = self.workspace() else {
+                return;
+            };
+            let unchanged = self
+                .workspace
+                .borrow()
+                .as_ref()
+                .is_some_and(|old| old.frame == current.frame && old.rect == current.rect);
+            let rect = current.rect.clone();
+            let Some(previous) = self.workspace.replace(Some(current)) else {
+                return;
+            };
+            if unchanged || rect.width <= 0.0 || rect.height <= 0.0 {
+                return;
+            }
+            for panel in &self.panels {
+                (panel.visit)(&mut |window| {
+                    let start = panel.rect.borrow().clone();
+                    if window.is_visible()
+                        && let Some(start) = start
+                    {
+                        let next = snap::follow(
+                            start,
+                            panel.anchor.get(),
+                            previous.rect.clone(),
+                            rect.clone(),
+                        );
+                        apply_rect(window, &next, true);
+                    }
+                    panel
+                        .rect
+                        .replace(window.is_visible().then(|| outer_rect(window)).flatten());
+                });
+            }
+        }
+
+        fn moved(&self, panel: &Panel, window: &Window, point: (f32, f32), min: (f32, f32)) {
+            let Some(workspace) = self.workspace() else {
+                return;
+            };
+            let Some((pointer, minimum)) = pointer_geometry(window, point, min) else {
+                return;
+            };
+            if let Some(gesture) = panel.pending_gesture.take() {
+                // The chrome forwards a pointer sample immediately after the begin callback.
+                if let Some(rect) = outer_rect(window) {
+                    panel.drag.replace(Some(Drag {
+                        gesture,
+                        rect,
+                        pointer,
+                    }));
+                }
+                return;
+            }
+            let Some((rect, resize)) = panel.drag.borrow().as_ref().map(|drag| {
+                let others = self.peers(window);
+                (
+                    snapped_drag(drag, pointer, workspace.rect, &others, minimum),
+                    matches!(drag.gesture, Gesture::Resize(_)),
+                )
+            }) else {
+                return;
+            };
+            apply_rect(window, &rect, resize);
+            panel.rect.replace(outer_rect(window));
+        }
+
+        fn peers(&self, moving: &Window) -> Vec<FloatRect> {
+            let mut rects = Vec::with_capacity(self.panels.len() - 1);
+            for panel in &self.panels {
+                (panel.visit)(&mut |window| {
+                    if !std::ptr::eq(window, moving)
+                        && window.is_visible()
+                        && let Some(rect) = outer_rect(window)
+                    {
+                        rects.push(rect);
+                    }
+                });
+            }
+            rects
+        }
+    }
+
+    macro_rules! bind_gestures {
+        ($panel:expr, $state:expr, $owner:expr) => {{
+            let (weak, state) = ($panel.as_weak(), $state.clone());
+            $panel.on_begin_move(move || {
+                if frameless() {
+                    state.begin(Gesture::Move);
+                } else if let Some(panel) = weak.upgrade() {
+                    let _ = panel
+                        .window()
+                        .with_winit_window(|native| native.drag_window());
+                }
+            });
+            let state = $state.clone();
+            $panel.on_begin_resize(move |edge| {
+                if frameless() {
+                    state.begin(Gesture::Resize(edge));
+                }
+            });
+            for resize in [false, true] {
+                let (weak, state, owner) =
+                    ($panel.as_weak(), $state.clone(), Rc::downgrade(&$owner));
+                let moved = move |x, y| {
+                    if let (Some(panel), Some(owner)) = (weak.upgrade(), owner.upgrade()) {
+                        owner.moved(
+                            &state,
+                            panel.window(),
+                            (x, y),
+                            (panel.get_chrome_min_width(), panel.get_chrome_min_height()),
+                        );
+                    }
+                };
+                if resize {
+                    $panel.on_resize_moved(moved);
+                } else {
+                    $panel.on_move_moved(moved);
+                }
+            }
+            let (weak, state, owner) = ($panel.as_weak(), $state.clone(), Rc::downgrade(&$owner));
+            $panel.on_drag_ended(move || {
+                if let (Some(panel), Some(owner)) = (weak.upgrade(), owner.upgrade()) {
+                    state.end(
+                        panel.window(),
+                        owner.workspace().map(|workspace| workspace.rect),
+                    );
+                }
+            });
+        }};
+    }
+
+    fn screen_rect(window: &Window, logical: FloatRect) -> Option<FloatRect> {
+        window
+            .with_winit_window(|native| {
+                Some(to_screen(
+                    native.inner_position().ok()?,
+                    native.scale_factor(),
+                    cfg!(target_os = "macos"),
+                    logical,
+                ))
+            })
+            .flatten()
+    }
+
+    fn outer_rect(window: &Window) -> Option<FloatRect> {
+        window
+            .with_winit_window(|native| {
+                let position = native.outer_position().ok()?;
+                let size = native.outer_size();
+                let units =
+                    screen_units_per_pixel(native.scale_factor(), cfg!(target_os = "macos"));
+                Some(FloatRect {
+                    x: position.x as f32 * units,
+                    y: position.y as f32 * units,
+                    width: size.width as f32 * units,
+                    height: size.height as f32 * units,
+                })
+            })
+            .flatten()
+    }
+
+    fn frame_size(native: &NativeWindow) -> (u32, u32) {
+        let outer = native.outer_size();
+        let inner = native.inner_size();
+        (
+            outer.width.saturating_sub(inner.width),
+            outer.height.saturating_sub(inner.height),
+        )
+    }
+
+    type Point = (f32, f32);
+
+    fn pointer_geometry(window: &Window, point: Point, minimum: Point) -> Option<(Point, Point)> {
+        window
+            .with_winit_window(|native| {
+                let origin = native.inner_position().ok()?;
+                let scale = native.scale_factor();
+                let units = screen_units_per_pixel(scale, cfg!(target_os = "macos"));
+                let frame = frame_size(native);
+                let rect = to_screen(
+                    origin,
+                    scale,
+                    cfg!(target_os = "macos"),
+                    FloatRect {
+                        x: point.0,
+                        y: point.1,
+                        width: minimum.0,
+                        height: minimum.1,
+                    },
+                );
+                Some((
+                    (rect.x, rect.y),
+                    (
+                        rect.width + frame.0 as f32 * units,
+                        rect.height + frame.1 as f32 * units,
+                    ),
+                ))
+            })
+            .flatten()
+    }
+
+    fn apply_rect(window: &Window, rect: &FloatRect, resize: bool) {
+        window.with_winit_window(|native| {
+            let to_physical =
+                screen_units_per_pixel(native.scale_factor(), cfg!(target_os = "macos")).recip();
+            if resize {
+                let frame = frame_size(native);
+                let width = ((rect.width * to_physical).round() as u32).saturating_sub(frame.0);
+                let height = ((rect.height * to_physical).round() as u32).saturating_sub(frame.1);
+                let size = dpi::PhysicalSize::new(width.max(1), height.max(1));
+                if native.inner_size() != size {
+                    let _ = native.request_inner_size(size);
+                }
+            }
+            let position = dpi::PhysicalPosition::new(
+                (rect.x * to_physical).round() as i32,
+                (rect.y * to_physical).round() as i32,
+            );
+            if native.outer_position().ok() != Some(position) {
+                native.set_outer_position(position);
+            }
+        });
     }
 
     pub(super) fn bind(
@@ -342,10 +607,26 @@ mod fade {
         layers: &LayersWindow,
         tools: &ToolsWindow,
     ) {
-        let colors = track(ui, colors);
-        let history = track(ui, history);
-        let layers = track(ui, layers);
-        let tools = track(ui, tools);
+        let geometry = Rc::new(OwnedPanels {
+            main: ui.as_weak(),
+            workspace: RefCell::new(None),
+            follow_pending: Cell::new(false),
+            panels: [
+                Panel::new(colors),
+                Panel::new(history),
+                Panel::new(layers),
+                Panel::new(tools),
+            ],
+        });
+        let [colors_state, history_state, layers_state, tools_state] = &geometry.panels;
+        bind_gestures!(colors, colors_state, geometry);
+        bind_gestures!(history, history_state, geometry);
+        bind_gestures!(layers, layers_state, geometry);
+        bind_gestures!(tools, tools_state, geometry);
+        let colors = track(ui, colors, &geometry, colors_state);
+        let history = track(ui, history, &geometry, history_state);
+        let layers = track(ui, layers, &geometry, layers_state);
+        let tools = track(ui, tools, &geometry, tools_state);
         let refresh: Rc<dyn Fn()> = Rc::new(move || {
             colors();
             history();
@@ -357,38 +638,55 @@ mod fade {
             owners.push(Registration {
                 owner: ui.as_weak(),
                 refresh: Rc::downgrade(&refresh),
+                geometry: Rc::downgrade(&geometry),
             });
         });
         let image_changed = refresh.clone();
         ui.on_image_rect_changed(move || image_changed());
-        // Slint keeps one event filter per window, so a later
-        // on_winit_window_event call on the same window replaces this one.
+        // Slint keeps one event filter per window. Defer geometry until Slint
+        // has propagated the event and recalculated the canvas layout.
         ui.window().on_winit_window_event(move |_, event| {
             if matches!(
                 event,
                 WindowEvent::Moved(_)
                     | WindowEvent::Resized(_)
                     | WindowEvent::ScaleFactorChanged { .. }
-            ) {
-                refresh();
+            ) && !geometry.follow_pending.replace(true)
+            {
+                let (geometry, refresh) = (geometry.clone(), refresh.clone());
+                Timer::single_shot(Duration::ZERO, move || {
+                    geometry.follow_pending.set(false);
+                    geometry.follow();
+                    refresh();
+                });
             }
             EventResult::Propagate
         });
     }
 
+    fn with_owner<T>(main: &Window, find: impl FnOnce(&Registration) -> T) -> Option<T> {
+        OWNERS.with_borrow(|owners| {
+            owners
+                .iter()
+                .find(|entry| {
+                    entry
+                        .owner
+                        .upgrade()
+                        .is_some_and(|owner| std::ptr::eq(main, owner.window()))
+                })
+                .map(find)
+        })
+    }
+
     pub(super) fn refresh(main: &Window) {
-        let refresh = OWNERS.with_borrow(|owners| {
-            owners.iter().find_map(|entry| {
-                let owner = entry.owner.upgrade()?;
-                if std::ptr::eq(main, owner.window()) {
-                    entry.refresh.upgrade()
-                } else {
-                    None
-                }
-            })
-        });
-        if let Some(refresh) = refresh {
+        if let Some(refresh) = with_owner(main, |entry| entry.refresh.upgrade()).flatten() {
             refresh();
+        }
+    }
+
+    pub(super) fn shown(window: &Window, main: &Window) {
+        if let Some(geometry) = with_owner(main, |entry| entry.geometry.upgrade()).flatten() {
+            geometry.shown(window);
         }
     }
 
@@ -444,16 +742,26 @@ mod fade {
         }
     }
 
-    fn track<C: ComponentHandle>(ui: &AppWindow, panel: &C) -> impl Fn() + use<C>
+    fn track<C: ComponentHandle>(
+        ui: &AppWindow,
+        panel: &C,
+        geometry: &Rc<OwnedPanels>,
+        placement: &Rc<Panel>,
+    ) -> impl Fn() + use<C>
     where
         slint::Weak<C>: 'static,
     {
         let interaction = Rc::new(Cell::new(Interaction::default()));
         let (main, weak_panel) = (ui.as_weak(), panel.as_weak());
         let state = interaction.clone();
+        let geometry = Rc::downgrade(geometry);
+        let placement = placement.clone();
         let animation = Rc::new(Animation::default());
         let refresh = Rc::new(move || {
             if let (Some(ui), Some(panel)) = (main.upgrade(), weak_panel.upgrade()) {
+                if let Some(geometry) = geometry.upgrade() {
+                    geometry.observe(&placement, panel.window());
+                }
                 if panel.window().is_visible() {
                     if let Some(alpha) = target_alpha(&ui, panel.window(), state.get()) {
                         animation.fade_to(&panel, alpha);
@@ -491,43 +799,17 @@ mod fade {
         move || refresh()
     }
 
-    // On macOS winit scales screen positions with the individual window's
-    // backing scale. Convert both windows back to shared AppKit screen points.
-    fn screen_units_per_pixel(scale: f64) -> f32 {
-        if cfg!(target_os = "macos") {
-            1.0 / scale as f32
-        } else {
-            1.0
-        }
-    }
-
     fn target_alpha(ui: &AppWindow, panel: &Window, state: Interaction) -> Option<f32> {
-        let image = ui.window().with_winit_window(|main| {
-            let origin = main.inner_position().ok()?;
-            let screen_units = screen_units_per_pixel(main.scale_factor());
-            let scale = main.scale_factor() as f32 * screen_units;
-            let image = ui.get_image_rect();
-            let workspace_x = ui.get_canvas_left() - ui.get_canvas_layout_x();
-            let workspace_y = ui.get_canvas_top() - ui.get_canvas_layout_y();
-            Some(FloatRect {
-                x: origin.x as f32 * screen_units + (workspace_x + image.x) * scale,
-                y: origin.y as f32 * screen_units + (workspace_y + image.y) * scale,
-                width: image.width * scale,
-                height: image.height * scale,
-            })
-        });
-        let bounds = panel.with_winit_window(|native| {
-            let position = native.outer_position().ok()?;
-            let size = native.outer_size();
-            let screen_units = screen_units_per_pixel(native.scale_factor());
-            Some(FloatRect {
-                x: position.x as f32 * screen_units,
-                y: position.y as f32 * screen_units,
-                width: size.width as f32 * screen_units,
-                height: size.height as f32 * screen_units,
-            })
-        });
-        let overlap = ui.invoke_floating_overlaps(bounds.flatten()?, image.flatten()?);
+        let image = ui.get_image_rect();
+        let image = screen_rect(
+            ui.window(),
+            FloatRect {
+                x: ui.get_canvas_left() - ui.get_canvas_layout_x() + image.x,
+                y: ui.get_canvas_top() - ui.get_canvas_layout_y() + image.y,
+                ..image
+            },
+        )?;
+        let overlap = ui.invoke_floating_overlaps(outer_rect(panel)?, image);
         let faded = ui.invoke_floating_faded(overlap, state.hovered, state.pressed);
         Some(if faded {
             ui.global::<DesktopTheme>().get_floating_panel_opacity()
@@ -788,94 +1070,88 @@ mod tests {
         assert!(!is_attached(panel.window(), main.window()));
     }
 
+    fn rect(x: f32, y: f32, width: f32, height: f32) -> FloatRect {
+        FloatRect {
+            x,
+            y,
+            width,
+            height,
+        }
+    }
+
     #[test]
-    fn every_edge_maps_to_the_matching_native_direction() {
-        use ResizeDirection as Native;
+    fn canvas_rect_uses_shared_screen_units() {
+        let origin = dpi::PhysicalPosition::new(-200, 120);
+        let canvas = rect(12., 40., 800., 600.);
+        assert_eq!(
+            to_screen(origin, 2., false, canvas.clone()),
+            rect(-176., 200., 1600., 1200.)
+        );
+        assert_eq!(
+            to_screen(origin, 2., true, canvas),
+            rect(-88., 100., 800., 600.)
+        );
+    }
+
+    #[test]
+    fn moving_a_panel_snaps_from_the_original_pointer_position() {
+        let workspace = rect(100., 50., 700., 500.);
+        let drag = Drag {
+            gesture: Gesture::Move,
+            rect: rect(200., 90., 100., 120.),
+            pointer: (210., 100.),
+        };
+        let snapped = snapped_drag(&drag, (705., 140.), workspace.clone(), &[], (80., 100.));
+        assert_eq!(snapped, rect(700., 130., 100., 120.));
+        let free = snapped_drag(&drag, (690., 140.), workspace, &[], (80., 100.));
+        assert_eq!(free, rect(680., 130., 100., 120.));
+    }
+
+    #[test]
+    fn unanchored_panel_keeps_its_workspace_offset_when_the_owner_moves() {
+        let old = rect(100., 50., 700., 500.);
+        let new = rect(200., 100., 700., 500.);
+        let panel = rect(150., 130., 100., 120.);
+        assert_eq!(
+            snap::follow(panel, snap::Anchor::default(), old, new),
+            rect(250., 180., 100., 120.)
+        );
+    }
+
+    #[test]
+    fn resizing_preserves_the_opposite_edge_and_respects_minimum_size() {
+        use ResizeEdge::*;
+        let workspace = rect(0., 0., 800., 900.);
+        let start = rect(100., 200., 300., 400.);
         for (edge, expected) in [
-            (ResizeEdge::North, Native::North),
-            (ResizeEdge::South, Native::South),
-            (ResizeEdge::East, Native::East),
-            (ResizeEdge::West, Native::West),
-            (ResizeEdge::NorthEast, Native::NorthEast),
-            (ResizeEdge::NorthWest, Native::NorthWest),
-            (ResizeEdge::SouthEast, Native::SouthEast),
-            (ResizeEdge::SouthWest, Native::SouthWest),
+            (North, rect(100., 230., 300., 370.)),
+            (South, rect(100., 200., 300., 430.)),
+            (East, rect(100., 200., 320., 400.)),
+            (West, rect(120., 200., 280., 400.)),
+            (NorthEast, rect(100., 230., 320., 370.)),
+            (NorthWest, rect(120., 230., 280., 370.)),
+            (SouthEast, rect(100., 200., 320., 430.)),
+            (SouthWest, rect(120., 200., 280., 430.)),
         ] {
-            assert_eq!(direction(edge), expected);
-        }
-    }
-
-    #[test]
-    fn chrome_callbacks_without_a_native_window_do_nothing() {
-        i_slint_backend_testing::init_no_event_loop();
-        let panel = HistoryWindow::new().unwrap();
-        let window = panel.window();
-        let position = window.position();
-        let size = window.size();
-        let chrome = Chrome::default();
-        begin_move(window);
-        chrome.begin_resize(window, ResizeEdge::South);
-        chrome.resize_moved(window, 50., 50., 20., 20.);
-        assert_eq!(window.position(), position);
-        assert_eq!(window.size(), size);
-    }
-
-    #[test]
-    fn fallback_moves_only_the_grabbed_edges() {
-        let initial = Bounds {
-            position: PhysicalPosition::new(100, 200),
-            size: PhysicalSize::new(300, 400),
-        };
-        let start = PhysicalPosition::new(500, 600);
-        let pointer = PhysicalPosition::new(520, 630);
-        for (edge, (x, y, width, height)) in [
-            (ResizeEdge::North, (100, 230, 300, 370)),
-            (ResizeEdge::South, (100, 200, 300, 430)),
-            (ResizeEdge::East, (100, 200, 320, 400)),
-            (ResizeEdge::West, (120, 200, 280, 400)),
-            (ResizeEdge::NorthEast, (100, 230, 320, 370)),
-            (ResizeEdge::NorthWest, (120, 230, 280, 370)),
-            (ResizeEdge::SouthEast, (100, 200, 320, 430)),
-            (ResizeEdge::SouthWest, (120, 200, 280, 430)),
-        ] {
+            let drag = Drag {
+                gesture: Gesture::Resize(edge),
+                rect: start.clone(),
+                pointer: (500., 600.),
+            };
             assert_eq!(
-                resize_bounds(initial, edge, start, pointer, PhysicalSize::new(100, 100)),
-                Bounds {
-                    position: PhysicalPosition::new(x, y),
-                    size: PhysicalSize::new(width, height),
-                },
-                "{edge:?}",
+                snapped_drag(&drag, (520., 630.), workspace.clone(), &[], (100., 100.)),
+                expected,
+                "{edge:?}"
             );
         }
-    }
-
-    #[test]
-    fn fallback_clamps_to_the_minimum_and_anchors_the_opposite_corner() {
-        let initial = Bounds {
-            position: PhysicalPosition::new(100, 200),
-            size: PhysicalSize::new(300, 400),
+        let drag = Drag {
+            gesture: Gesture::Resize(NorthWest),
+            rect: start,
+            pointer: (500., 600.),
         };
-        let start = PhysicalPosition::new(500, 600);
-        let minimum = PhysicalSize::new(280, 350);
-        for (edge, pointer, position) in [
-            (
-                ResizeEdge::NorthWest,
-                PhysicalPosition::new(900, 900),
-                PhysicalPosition::new(120, 250),
-            ),
-            (
-                ResizeEdge::SouthEast,
-                PhysicalPosition::new(0, 0),
-                initial.position,
-            ),
-        ] {
-            assert_eq!(
-                resize_bounds(initial, edge, start, pointer, minimum),
-                Bounds {
-                    position,
-                    size: minimum
-                },
-            );
-        }
+        assert_eq!(
+            snapped_drag(&drag, (900., 900.), workspace, &[], (280., 350.)),
+            rect(120., 250., 280., 350.)
+        );
     }
 }
