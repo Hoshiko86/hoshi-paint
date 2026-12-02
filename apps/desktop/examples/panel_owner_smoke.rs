@@ -23,10 +23,14 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     assert!(!ui.native_panel_status(history.window()).0);
     ui.show()?;
-    slint::Timer::single_shot(Duration::from_millis(150), move || {
-        let main = ui.window();
-        main.take_snapshot().expect("settle native layout");
+    let main = ui.as_weak();
+    slint::Timer::single_shot(Duration::from_millis(50), move || {
+        let ui = main.upgrade().unwrap();
+        ui.window().take_snapshot().expect("settle native layout");
         ui.invoke_layout_panels();
+    });
+    slint::Timer::single_shot(Duration::from_millis(200), move || {
+        let main = ui.window();
         let panel = history.window();
         if owned {
             #[cfg(any(target_os = "windows", target_os = "macos"))]
@@ -122,14 +126,20 @@ fn check_startup_corner(ui: &AppWindow, history: &slint::Window) {
             };
             let origin = main.inner_position().unwrap();
             (
-                (origin.x as f32 + (ui.get_canvas_left() + ui.get_canvas_width()) * scale) * units,
-                (origin.y as f32 + ui.get_canvas_top() * scale) * units,
+                (origin.x as f32
+                    + (ui.get_canvas_left() - ui.get_canvas_layout_x() + ui.get_workspace_width())
+                        * scale)
+                    * units,
+                (origin.y as f32 + (ui.get_canvas_top() - ui.get_canvas_layout_y()) * scale)
+                    * units,
             )
         })
         .unwrap();
     let (rect, _) = outer_rect(history);
-    assert!((rect.x + rect.width - right).abs() <= 1.);
-    assert!((rect.y - top).abs() <= 1.);
+    assert!(
+        (rect.x + rect.width - right).abs() <= 1. && (rect.y - top).abs() <= 1.,
+        "startup history {rect:?} should meet workspace right {right} and top {top}"
+    );
 }
 
 #[cfg(any(target_os = "windows", target_os = "macos"))]
