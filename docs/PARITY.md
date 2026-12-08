@@ -1,6 +1,6 @@
 # Paint.NET parity inventory
 
-As of **2026-12-02**. Compares Paint.NET **5.2** (released 2026-11-10) with Hoshi
+As of **2026-12-08**. Compares Paint.NET **5.2** (released 2026-11-10) with Hoshi
 Paint at current `main` (the Slint desktop app `apps/desktop`, ADR 0006, + `hoshi-core` + `hoshi-controller`).
 
 Hoshi Paint is *inspired by* Paint.NET's workflow. It is an original
@@ -80,13 +80,13 @@ enum also has `Pan`, which has no button.
 
 | Feature | Paint.NET notes | Hoshi status | Issue/notes |
 | --- | --- | --- | --- |
-| Tools window | Icon grid, F5 toggle, Ctrl+Shift+F5 reset; tool drop-down Alt+T | 🟡 | Tools panel (#283), two columns; F5 (#375); always floats and snaps (ADR 0012, #381); Ctrl+Shift+F5 reset #397. Missing: Alt+T |
+| Tools window | Icon grid, F5 toggle, Ctrl+Shift+F5 reset; tool drop-down Alt+T | 🟡 | Tools panel (#283), two columns; F5 (#375); always floats and snaps (ADR 0012, #381), opens top-left; Ctrl+Shift+F5 reset (#419). Missing: Alt+T |
 | Tool keys | S (cycles Rect/Lasso/Ellipse/Wand), M, Z, H, F, G, B, E, P, K, L, R, T, O (Line/Curve, then Shapes) | 📋 | #404 (ADR 0011 slice 3): B, E, K, H, O for today's tools, with Paint.NET's cycling; S and M as those tools ship |
 | [Rectangle Select](https://www.getpaint.net/doc/latest/RectangleSelectionTool.html) | Normal / Fixed Ratio / Fixed Size; Shift = square | 📋 | #52 (roadmap 0.1.0; core polygon #54 and MaskStore #55 merged; `Selection` type #168) |
 | [Ellipse Select](https://www.getpaint.net/doc/latest/EllipseSelectionTool.html) | Shift = circle | 📋 | #52 (roadmap 0.1.0) |
 | [Lasso Select](https://www.getpaint.net/doc/latest/LassoSelectionTool.html) | Freeform outline | 📋 | #52 (roadmap 0.1.0) |
 | [Magic Wand](https://www.getpaint.net/doc/latest/MagicWand.html) | Tolerance; Contiguous/Global flood (Shift = global); Layer/Image sampling | 📋 | #52 (roadmap 0.1.0) |
-| [Move Pixels](https://www.getpaint.net/doc/latest/MoveTools.html) (renamed 5.2) | Move/resize/rotate pixels, Ctrl = copy; resampling incl. Nearest Neighbor (Antialiased) (5.2) | 📋 | #52 (roadmap 0.1.0); shapes have their own move/rotate |
+| [Move Pixels](https://www.getpaint.net/doc/latest/MoveTools.html) (renamed 5.2) | Move/resize/rotate pixels, Ctrl = copy; resampling incl. Nearest Neighbor (Antialiased) (5.2) | 📋 | Core: lift, move, Ctrl-copy, Finish Pixels, undo and save (#429); scale and rotate #433; the tool comes next (ADR 0001 slice 7c). Shapes have their own move/rotate |
 | [Move Selection](https://www.getpaint.net/doc/latest/MoveTools.html) | Edits the outline only | 📋 | #52 (roadmap 0.1.0) |
 | [Zoom tool](https://www.getpaint.net/doc/latest/ViewTools.html) | Left click in, right click out | 🟡 | Zoom buttons, View menu and Ctrl++/−/B/0 (#395), wheel zoom at the pointer; no Zoom tool |
 | [Pan tool](https://www.getpaint.net/doc/latest/ViewTools.html) | H; Space+drag from any tool; middle drag | 🟡 | Middle-drag and Space+drag; H key #404 |
@@ -155,7 +155,7 @@ Docs: [ViewMenu](https://www.getpaint.net/doc/latest/ViewMenu.html),
 
 | Feature | Paint.NET notes | Hoshi status | Issue/notes |
 | --- | --- | --- | --- |
-| View menu | Present | 🟡 | Zoom In/Out, Zoom to Window, Actual Size (#395); Reset Layout #397. No Pixel Grid, Rulers or Units |
+| View menu | Present | 🟡 | Zoom In/Out, Zoom to Window, Actual Size (#395); Reset Layout (#419). No Pixel Grid, Rulers or Units |
 | Zoom In / Out | Ctrl++ / Ctrl+−, Ctrl+wheel; fixed steps up to 6400% | 🟡 | Buttons, View menu, Ctrl++ (or =) / Ctrl+− (#395), Ctrl+wheel at the pointer; ×1.2 steps, not Paint.NET's fixed steps |
 | Zoom to Window | Ctrl+B (pressing twice restores) | 🟡 | Ctrl+B, View menu, Fit button (#395); pressing twice doesn't restore |
 | Actual Size | Ctrl+0 | ✅ | Ctrl+0, View menu, reset-view button (#395) |
@@ -458,7 +458,7 @@ Docs: [SettingsDialog](https://www.getpaint.net/doc/latest/SettingsDialog.html),
 | File shortcuts | Ctrl+N/O/S/Shift+S/Alt+S/W/P | 🟡 | All except Print; adds Ctrl+Shift+W (Close All) |
 | Image shortcuts | Ctrl+R, Ctrl+Shift+R, Ctrl+Shift+F, Ctrl+H/G, Ctrl+Shift+X | 🟡 | Resize, Canvas Size and Flatten, from every window (#347). Missing: Ctrl+H/G, Ctrl+Shift+X |
 | Layer/Adjustment/Effect shortcuts | See those sections | 🟡 | Layer keys (#400); adjustments and effects don't exist yet |
-| Window toggles | F5–F8; Ctrl+Shift+F5–F8 reset | 🟡 | F5–F8 (#375) and the panel rail; Ctrl+Shift+F5–F8 reset: #397 |
+| Window toggles | F5–F8; Ctrl+Shift+F5–F8 reset | ✅ | F5–F8 (#375) and the panel rail; Ctrl+Shift+F5–F8 reset (#419) |
 | Brush width `[` `]` | Ctrl = ±5 | ✅ | Shared brush and shape outline width |
 | Help | F1 opens the online docs | ❌ | About dialog only |
 | Global shortcut routing | Shortcuts work app-wide | ✅ | From every Hoshi window, outside text fields and dialogs (ADR 0011; #347, #355); hints in tooltips and menus (#367) |
@@ -521,12 +521,12 @@ Counts are per table row in each area. Hoshi-only extras are not counted.
 | Colors & palettes | 9 | 3 | 0 | 0 | 12 |
 | History | 8 | 0 | 0 | 0 | 8 |
 | File formats | 3 | 10 | 0 | 12 | 25 |
-| Settings, shortcuts, plugins | 2 | 5 | 1 | 9 | 17 |
+| Settings, shortcuts, plugins | 3 | 4 | 1 | 9 | 17 |
 | Platform | 4 | 3 | 1 | 4 | 12 |
-| **Total** | **43** | **46** | **28** | **108** | **225** |
+| **Total** | **44** | **45** | **28** | **108** | **225** |
 
-The largest gaps (2026-12-02), in the order planned:
-1. **Selections in the UI**: select tools, Move Pixels and Move Selection, clipboard, Crop to Selection (#52). Core is ready through clipped commits and previews (#364, #379); next: one `ActiveEdit` (#402), then the floating selection.
+The largest gaps (2026-12-08), in the order planned:
+1. **Selections in the UI**: select tools, Move Pixels and Move Selection, clipboard, Crop to Selection (#52). Core has clipped commits and previews (#364, #379), one `ActiveEdit` (#418) and floating pixels (#429); next: scale and rotate (#433), the Move Pixels tool, then Rectangle Select with marching ants and the Edit menu's selection commands.
 2. **Missing tools**: Paint Bucket and Magic Wand (shared flood fill), Line/Curve, Text, Gradient (#24), Pencil, Clone Stamp, Recolor; tool letters (#404).
 3. **Layer blend modes on real layers** (ADR 0004 formulas done, #351): FP32 multi-layer compositing via ADR 0013's tile cache, the blend property, `.hoshi` V3; also Merge Layer Down, Rotate / Zoom.
 4. **Adjustments and effects** (ADR 0002): none yet.
