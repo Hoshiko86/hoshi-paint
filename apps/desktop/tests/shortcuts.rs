@@ -477,18 +477,22 @@ fn paintbrush_tooltip_displays_its_letter_in_both_tools_hosts() {
     let ui = &app.ui;
     ui.invoke_set_tools_placement(PanelPlacement::Left);
     ui.window().take_snapshot().unwrap();
-    let label = ui.global::<Translations>().get_brush();
-    assert_paintbrush_hint(ui, &label);
+    let translations = ui.global::<Translations>();
+    let label = translations.get_brush();
+    assert_eq!(translations.get_hint_paintbrush(), "B");
+    assert_paintbrush_hint(ui, &label, "docked");
 
+    ui.invoke_set_tools_placement(PanelPlacement::Floating);
     let floating = app.tools.as_ref();
-    floating.show().unwrap();
+    floating.window().set_size(LogicalSize::new(220., 220.));
     floating.window().take_snapshot().unwrap();
-    assert_paintbrush_hint(floating, &label);
+    assert_eq!(floating.global::<Translations>().get_hint_paintbrush(), "B");
+    assert_paintbrush_hint(floating, &label, "floating");
     floating.hide().unwrap();
     ui.hide().unwrap();
 }
 
-fn assert_paintbrush_hint(ui: &impl ComponentHandle, label: &str) {
+fn assert_paintbrush_hint(ui: &impl ComponentHandle, label: &str, host: &str) {
     let button = ElementHandle::find_by_accessible_label(ui, label)
         .find(|element| element.accessible_role() == Some(AccessibleRole::Button))
         .unwrap();
@@ -503,7 +507,8 @@ fn assert_paintbrush_hint(ui: &impl ComponentHandle, label: &str) {
     assert!(
         ElementHandle::find_by_accessible_label(ui, &format!("{label} · B"))
             .next()
-            .is_some()
+            .is_some(),
+        "missing {host} brush tooltip at {origin:?} with size {size:?}",
     );
 }
 
