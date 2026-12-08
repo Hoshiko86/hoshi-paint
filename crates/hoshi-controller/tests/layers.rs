@@ -263,3 +263,67 @@ fn duplicate_commits_the_live_shape_before_copying_the_top_layer() {
     assert_eq!(c.document().layers()[0].pixels(), preview);
     assert_eq!(c.document().layers()[1].pixels(), preview);
 }
+
+#[test]
+fn layer_extremes_select_and_move_with_expected_history() {
+    let mut c = Controller::new(16, 16).unwrap();
+    c.add_layer("Ink").unwrap();
+    c.add_layer("Notes").unwrap();
+    let position = c.document().history_position();
+    c.select_bottom_layer().unwrap();
+    assert_eq!(c.document().selected_layer(), 0);
+    c.move_layer_to_bottom().unwrap();
+    c.select_top_layer().unwrap();
+    assert_eq!(c.document().selected_layer(), 2);
+    c.move_layer_to_top().unwrap();
+    assert_eq!(c.document().history_position(), position);
+
+    c.select_layer(1).unwrap();
+    shape(&mut c);
+    c.move_layer_to_top().unwrap();
+    assert!(c.document().active_shape().is_none());
+    assert_eq!(c.document().selected_layer(), 2);
+    assert_eq!(c.document().layers()[2].name(), "Ink");
+    c.move_layer_to_bottom().unwrap();
+    assert_eq!(c.document().selected_layer(), 0);
+    assert_eq!(c.document().layers()[0].name(), "Ink");
+    assert_eq!(
+        c.history_steps()
+            .iter()
+            .skip(position + 1)
+            .map(|s| s.label)
+            .collect::<Vec<_>>(),
+        [
+            HistoryLabel::Rectangle,
+            HistoryLabel::ReorderLayer,
+            HistoryLabel::ReorderLayer
+        ]
+    );
+}
+
+#[test]
+fn merge_down_is_a_noop_at_bottom_and_commits_a_live_shape_above_it() {
+    let mut c = Controller::new(16, 16).unwrap();
+    shape(&mut c);
+    assert!(!c.can_merge_layer_down());
+    assert!(!c.merge_layer_down().unwrap());
+    assert!(c.document().active_shape().is_some());
+    assert_eq!(c.document().history_position(), 0);
+
+    c.add_layer("Ink").unwrap();
+    shape(&mut c);
+    let composite = c.composite();
+    let position = c.document().history_position();
+    assert!(c.can_merge_layer_down());
+    assert!(c.merge_layer_down().unwrap());
+    assert_eq!(c.document().layers().len(), 1);
+    assert_eq!(c.composite(), composite);
+    assert_eq!(
+        c.history_steps()
+            .iter()
+            .skip(position + 1)
+            .map(|s| s.label)
+            .collect::<Vec<_>>(),
+        [HistoryLabel::Rectangle, HistoryLabel::MergeLayerDown]
+    );
+}

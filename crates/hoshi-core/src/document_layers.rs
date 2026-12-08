@@ -1,6 +1,8 @@
 use std::sync::Arc;
 
-use crate::{Color, Document, Error, HistoryLabel, Layer, MAX_LAYERS, PixelStore};
+use crate::{
+    Color, Document, Error, HistoryLabel, Layer, MAX_LAYERS, PixelStore, State, TILE_SIZE,
+};
 
 impl Document {
     pub(crate) fn editable(&self, layer: usize) -> Result<(), Error> {
@@ -125,6 +127,48 @@ impl Document {
         Ok(())
     }
 
+    /// Finishes floating pixels, merges the layer into its neighbor below, and selects the result.
+    /// An invalid index or a failed merge leaves the document and its history intact.
+    pub fn merge_layer_down(&mut self, layer: usize) -> Result<(), Error> {
+        let lower_index = layer.checked_sub(1).ok_or(Error::InvalidLayer)?;
+        self.editable(layer)?;
+
+        let finished = self
+            .state
+            .floating
+            .as_ref()
+            .map(|floating| {
+                let mut state = self.state.clone();
+                let layer = state
+                    .layers
+                    .get_mut(floating.layer)
+                    .ok_or(Error::InvalidLayer)?;
+                layer.pixels =
+                    Arc::new(floating.finished_layer(&layer.pixels, self.pixel_resampling)?);
+                state.floating = None;
+                Ok::<State, Error>(state)
+            })
+            .transpose()?;
+        let mut merged = finished.as_ref().unwrap_or(&self.state).clone();
+        let upper = merged.layers.remove(layer);
+        let lower = merged
+            .layers
+            .get_mut(lower_index)
+            .ok_or(Error::InvalidLayer)?;
+        if upper.visible && upper.opacity != 0 {
+            lower.pixels = Arc::new(merge_pixels(&upper, &lower.pixels)?);
+        }
+        merged.selected = lower_index;
+        self.history.checkpoint_with_finished_pixels(
+            &self.state,
+            finished.as_ref(),
+            &merged,
+            HistoryLabel::MergeLayerDown,
+        )?;
+        self.state = merged;
+        Ok(())
+    }
+
     pub fn move_layer(&mut self, from: usize, to: usize) -> Result<(), Error> {
         self.editable(from)?;
         self.editable(to)?;
@@ -149,10 +193,108 @@ impl Document {
     }
 }
 
+fn merge_pixels(upper: &Layer, lower: &PixelStore) -> Result<PixelStore, Error> {
+    let source = &upper.pixels;
+    // ADR 0004 slice 5: use the upper layer's blend mode here.
+    let blend = |source: Color, destination| source.over(destination, upper.opacity);
+    let mut merged = if source.background().a == 0 {
+        lower.clone()
+    } else {
+        let mut pixels = PixelStore::new(
+            lower.width(),
+            lower.height(),
+            blend(source.background(), lower.background()),
+        );
+        // The new background already covers positions uniform in both stores.
+        for (tx, ty) in lower.tile_positions() {
+            blend_tile(source, lower, &mut pixels, tx, ty, blend)?;
+        }
+        pixels
+    };
+
+    for (tx, ty) in source.tile_positions() {
+        blend_tile(source, lower, &mut merged, tx, ty, blend)?;
+    }
+    Ok(merged)
+}
+
+fn blend_tile(
+    source: &PixelStore,
+    lower: &PixelStore,
+    merged: &mut PixelStore,
+    tx: u32,
+    ty: u32,
+    blend: impl Fn(Color, Color) -> Color,
+) -> Result<(), Error> {
+    let left = tx * TILE_SIZE;
+    let top = ty * TILE_SIZE;
+    for y in top..(top + TILE_SIZE).min(lower.height()) {
+        for x in left..(left + TILE_SIZE).min(lower.width()) {
+            // PixelStore reserves each new tile before writing, including copy-on-write tiles.
+            merged.set(x, y, blend(source.get(x, y), lower.get(x, y)))?;
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::{BrushTip, StrokeBlend, StrokeStyle, geometry, history_store};
+
+    #[test]
+    fn merge_down_only_replaces_overlapping_lower_tile_storage() {
+        let mut document = Document::new(2 * TILE_SIZE + 1, 1).unwrap();
+        let red = Color::rgba(255, 0, 0, 255);
+        let blue = Color::rgba(0, 0, 255, 255);
+        let lower = Arc::make_mut(&mut document.state.layers[0].pixels);
+        for x in [0, TILE_SIZE, 2 * TILE_SIZE] {
+            lower.set(x, 0, red).unwrap();
+        }
+        document.add_layer("Ink").unwrap();
+        Arc::make_mut(&mut document.state.layers[1].pixels)
+            .set(TILE_SIZE, 0, blue)
+            .unwrap();
+        let ids = |doc: &Document| {
+            let mut tiles: Vec<_> = doc.layers()[0]
+                .pixels()
+                .shared_tiles()
+                .map(|(tx, _, tile)| (tx, tile.id()))
+                .collect();
+            tiles.sort_unstable();
+            tiles
+        };
+        let before = ids(&document);
+        document.merge_layer_down(1).unwrap();
+        let after = ids(&document);
+        assert_eq!(after.len(), 3);
+        assert_eq!(after[0], before[0]);
+        assert_ne!(after[1], before[1]);
+        assert_eq!(after[2], before[2]);
+        assert_eq!(document.layers()[0].pixels().get(TILE_SIZE, 0), blue);
+    }
+
+    #[test]
+    fn merge_down_composites_the_uniform_background_and_tiles_from_both_layers() {
+        let mut document = Document::new(2 * TILE_SIZE + 1, 1).unwrap();
+        let red = Color::rgba(255, 0, 0, 255);
+        let blue = Color::rgba(0, 0, 255, 255);
+        Arc::make_mut(&mut document.state.layers[0].pixels)
+            .set(0, 0, red)
+            .unwrap();
+        document.add_layer("Ink").unwrap();
+        let mut upper = PixelStore::new(document.width(), 1, blue);
+        upper.set(TILE_SIZE, 0, red).unwrap();
+        document.state.layers[1].pixels = Arc::new(upper);
+        document.set_layer_properties(1, true, 128).unwrap();
+
+        let before = document.composite(false);
+        document.merge_layer_down(1).unwrap();
+        let pixels = document.layers()[0].pixels();
+        assert_eq!(pixels.background(), Color::rgba(0, 0, 255, 128));
+        assert_eq!(pixels.tile_positions().count(), 2);
+        assert_eq!(document.composite(false), before);
+    }
 
     #[test]
     fn layer_sanity_bound_rejects_edits_and_oversized_history_records() {

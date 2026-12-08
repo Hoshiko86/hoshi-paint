@@ -60,6 +60,7 @@ fn label_key(label: HistoryLabel) -> &'static str {
         HistoryLabel::InvertSelection => "history_invert_selection",
         HistoryLabel::MovePixels => "history_move_pixels",
         HistoryLabel::FinishPixels => "history_finish_pixels",
+        HistoryLabel::MergeLayerDown => "history_merge_layer_down",
     }
 }
 
