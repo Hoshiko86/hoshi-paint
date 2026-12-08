@@ -15,6 +15,11 @@ use slint::{
 use std::rc::Rc;
 
 pub fn main() -> Result<(), Box<dyn std::error::Error>> {
+    #[cfg(any(target_os = "windows", target_os = "macos"))]
+    if let Some(root) = std::env::args_os().nth(2) {
+        let expected = std::env::args().nth(3).unwrap();
+        return check_restored_layout(root.into(), serde_json::from_str(&expected)?);
+    }
     let (ui, _state, _colors, history) = create_app_with_panels()?;
     let owned = cfg!(any(target_os = "windows", target_os = "macos"));
     ui.set_in_window_panels(!owned);
@@ -284,8 +289,6 @@ fn workspace_offset(ui: &AppWindow, history: &HistoryWindow) -> (f32, f32) {
 fn check_owned_persistence(ui: AppWindow, history: Rc<HistoryWindow>) {
     let root = tempfile::tempdir().unwrap();
     hoshi_desktop::enable_layout_persistence(&ui, Some(root.path().to_path_buf()));
-    let (restored, _, _, restored_history) = create_app_with_panels().unwrap();
-    restored.window().set_size(ui.window().size());
     // Move History inside the workspace through its own chrome before saving.
     let (x, y) = workspace_offset(&ui, &history);
     history.invoke_begin_move();
@@ -295,27 +298,53 @@ fn check_owned_persistence(ui: AppWindow, history: Rc<HistoryWindow>) {
     ui.invoke_close_layers();
     ui.invoke_set_colors_expanded(true);
     slint::Timer::single_shot(Duration::from_millis(150), move || {
-        let expected = workspace_offset(&ui, &history);
+        let (x, y) = workspace_offset(&ui, &history);
+        let size = ui.window().size();
         ui.invoke_file_action(hoshi_desktop::FileAction::Exit);
         assert!(!ui.window().is_visible());
         assert!(root.path().join("layout.json").is_file());
-        hoshi_desktop::enable_layout_persistence(&restored, Some(root.path().to_path_buf()));
-        restored.show().unwrap();
-        slint::Timer::single_shot(Duration::from_millis(200), move || {
-            assert!(root.path().join("layout.json").is_file());
-            restored.window().take_snapshot().unwrap();
-            restored.invoke_layout_panels();
-            assert!(restored_history.window().is_visible());
-            assert!(!restored.get_layers_visible());
-            assert!(restored.get_colors_expanded());
-            let actual = workspace_offset(&restored, &restored_history);
-            assert!(
-                (actual.0 - expected.0).abs() <= 1. && (actual.1 - expected.1).abs() <= 1.,
-                "restored history {actual:?}, expected {expected:?}"
-            );
-            slint::quit_event_loop().unwrap();
-        });
+
+        // Start with a fresh native window registry, as on an ordinary relaunch.
+        let status = std::process::Command::new(std::env::current_exe().unwrap())
+            .arg("panel_owner_smoke")
+            .arg(root.path())
+            .arg(serde_json::to_string(&(size.width, size.height, x, y)).unwrap())
+            .env("RUST_BACKTRACE", "1")
+            .status()
+            .unwrap();
+        assert!(status.success(), "native layout relaunch failed: {status}");
+        slint::quit_event_loop().unwrap();
     });
+}
+
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+fn check_restored_layout(
+    root: std::path::PathBuf,
+    (width, height, x, y): (u32, u32, f32, f32),
+) -> Result<(), Box<dyn std::error::Error>> {
+    let (restored, _, _, history) = create_app_with_panels()?;
+    restored
+        .window()
+        .set_size(slint::PhysicalSize::new(width, height));
+    hoshi_desktop::enable_layout_persistence(&restored, Some(root));
+    restored.show()?;
+    slint::Timer::single_shot(Duration::from_millis(200), move || {
+        restored.window().take_snapshot().unwrap();
+        restored.invoke_layout_panels();
+        assert!(history.window().is_visible());
+        assert!(!restored.get_layers_visible());
+        assert!(restored.get_colors_expanded());
+        let actual = workspace_offset(&restored, &history);
+        assert!(
+            (actual.0 - x).abs() <= 1. && (actual.1 - y).abs() <= 1.,
+            "restored history {actual:?}, expected ({x}, {y})"
+        );
+        restored.invoke_file_action(hoshi_desktop::FileAction::Exit);
+        assert!(!restored.window().is_visible());
+        slint::quit_event_loop().unwrap();
+    });
+    slint::run_event_loop_until_quit()?;
+    Ok(())
 }
 
 #[cfg(any(target_os = "windows", target_os = "macos"))]
