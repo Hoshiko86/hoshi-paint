@@ -224,6 +224,7 @@ fn capture_loss_commits_while_escape_cancels_only_the_live_drag() {
     c.pointer_move(50., 47.).unwrap();
     c.cancel_pointer().unwrap();
     assert!(!c.is_dragging());
+    c.cancel_pointer().unwrap();
     assert_eq!(c.document().floating_bounds(), Some((40, 35, 40, 24)));
     assert_eq!(c.history_position(), history + 1);
     c.pointer_down(50., 47.).unwrap();
