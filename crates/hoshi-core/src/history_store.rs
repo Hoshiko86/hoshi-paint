@@ -12,7 +12,7 @@ use std::{
     sync::{Arc, Weak},
 };
 const PACK_MAGIC: &[u8; 16] = b"HOSHIUNDO-PACK01";
-const STATE_MAGIC: &[u8; 8] = b"HSTATE03";
+const STATE_MAGIC: &[u8; 8] = b"HSTATE04";
 const TILE_MAGIC: &[u8; 8] = b"HTILE001";
 const HEADER: usize = 20;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -436,7 +436,7 @@ fn manifest(state: &State) -> Result<Bytes, Error> {
     size = selection_size(size, state.selection.as_deref())?;
     if let Some(floating) = &state.floating {
         size = size
-            .checked_add(30)
+            .checked_add(62)
             .and_then(|size| {
                 size.checked_add(floating.source.tile_positions().count().checked_mul(16)?)
             })
@@ -474,9 +474,9 @@ fn manifest(state: &State) -> Result<Bytes, Error> {
     if let Some(floating) = &state.floating {
         raw.number(u32::try_from(floating.layer).map_err(|_| Error::MemoryLimit)?);
         raw.data.push(u8::from(floating.keep_original));
-        let [_, _, _, _, dx, dy] = floating.transform.coefficients();
-        raw.id(dx.to_bits());
-        raw.id(dy.to_bits());
+        for coefficient in floating.transform.coefficients() {
+            raw.id(coefficient.to_bits());
+        }
         write_selection(&mut raw, Some(&floating.origin))?;
         raw.color(floating.source.background());
         raw.number(
@@ -648,8 +648,12 @@ fn floating_header(
         [1] => true,
         _ => return Err(Error::HistoryCorrupt),
     };
-    let transform = Affine::translate(f64::from_bits(c.id()?), f64::from_bits(c.id()?));
-    if layer >= layers || !transform.is_finite() {
+    let mut coefficients = [0.; 6];
+    for coefficient in &mut coefficients {
+        *coefficient = f64::from_bits(c.id()?);
+    }
+    let transform = Affine::from_coefficients(coefficients);
+    if layer >= layers || Floating::placement_inverse(&transform).is_err() {
         return Err(Error::HistoryCorrupt);
     }
     Ok(Some((layer, copy, transform)))
@@ -1063,6 +1067,25 @@ mod tests {
         assert_eq!(store.file.seek(SeekFrom::End(0)).unwrap(), store.bytes());
         assert_eq!(store.restore(record).unwrap(), recovered);
     }
+    #[test]
+    fn floating_history_preserves_all_affine_coefficient_bits() {
+        use crate::geometry::Point;
+
+        let mut document = Document::new(32, 32).unwrap();
+        let pivot = Point::new(15.5, 14.25);
+        let transform =
+            Affine::scale_about(pivot, 1.5, 0.75).then(&Affine::rotate_about(pivot, 30.));
+        document.transform_pixels(transform, true).unwrap();
+        let mut store = HistoryStore::new(None).unwrap();
+        let record = store.archive_many(&[&document.state]).unwrap()[0];
+        assert_eq!(&store.read(record).unwrap().data[..8], b"HSTATE04");
+        let restored = store.restore(record).unwrap().floating.unwrap();
+        assert_eq!(
+            restored.transform.coefficients().map(f64::to_bits),
+            transform.coefficients().map(f64::to_bits)
+        );
+    }
+
     #[test]
     fn checksum_failures_do_not_rewrite_or_truncate_the_pack() {
         let mut store = HistoryStore::new(None).unwrap();
