@@ -291,6 +291,16 @@ pub fn create_app_with_palette_root(
 ) -> Result<AppPanels, slint::PlatformError> {
     create_panels(None, root)
 }
+/// Enables layout persistence before showing the app. A missing root disables it.
+pub fn enable_layout_persistence(ui: &AppWindow, root: Option<std::path::PathBuf>) {
+    layout::enable(ui, root);
+}
+
+/// Returns the settings folder used by the desktop executable.
+pub fn config_root() -> Option<std::path::PathBuf> {
+    documents::config_root()
+}
+
 fn default_palette_root() -> Option<std::path::PathBuf> {
     documents::recent_store_path().and_then(|path| path.parent().map(std::path::Path::to_path_buf))
 }

@@ -1,7 +1,7 @@
 //! Logical workspace geometry for in-window floating panels.
 use crate::{
     AppWindow, FloatRect, FloatingPanel, ResizeEdge,
-    layout::{self, Panel},
+    layout::{self, Panel, PanelState},
     snap::{self, Anchor, Gesture},
 };
 use slint::ComponentHandle;
@@ -195,14 +195,28 @@ fn workspace(area: Point) -> FloatRect {
     }
 }
 
-/// Places a panel in workspace coordinates and remembers its resize anchor.
-pub(crate) fn place(ui: &AppWindow, panel: Panel, rect: FloatRect, anchor: Anchor) {
-    let panel = match panel {
+fn floating_panel(panel: Panel) -> FloatingPanel {
+    match panel {
         Panel::Tools => FloatingPanel::Tools,
         Panel::History => FloatingPanel::History,
         Panel::Layers => FloatingPanel::Layers,
         Panel::Colors => FloatingPanel::Colors,
-    };
+    }
+}
+
+/// Reads the stored floating geometry, even when the panel is closed or docked.
+pub(crate) fn state(ui: &AppWindow, panel: Panel) -> PanelState {
+    let host = floating_panel(panel);
+    PanelState {
+        open: panel.is_open(ui),
+        rect: host.rect(ui),
+        anchor: with_anchors(ui, |anchors| *anchors.for_panel(host)),
+    }
+}
+
+/// Places a panel in workspace coordinates and remembers its resize anchor.
+pub(crate) fn place(ui: &AppWindow, panel: Panel, rect: FloatRect, anchor: Anchor) {
+    let panel = floating_panel(panel);
     with_anchors(ui, |anchors| *anchors.for_panel(panel) = anchor);
     panel.set_rect(ui, clamped(rect, area(ui)));
 }
@@ -217,7 +231,7 @@ pub(super) fn arrange(ui: &AppWindow, previous_area: &Cell<Option<Point>>) {
         return;
     }
     let Some(previous) = previous_area.replace(Some(area)) else {
-        layout::reset(ui, None);
+        layout::initial(ui);
         return;
     };
     if previous == area {

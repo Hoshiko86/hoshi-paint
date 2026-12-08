@@ -64,7 +64,8 @@ the editable shape preview and the undo history. Reopening it restores its
 current values.
 Pending numeric edits apply before a panel is hidden.
 
-All four panels open at startup, flush with their workspace corners at their
+The app remembers the panel layout between sessions.
+By default, all four panels open flush with their workspace corners at their
 preferred sizes. They follow those corners when the workspace changes size.
 **View → Reset Layout** reopens every panel, restores its default size and
 corner, and returns Colors to its compact view.
