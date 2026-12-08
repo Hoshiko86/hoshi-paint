@@ -1,8 +1,12 @@
 //! The desktop shortcut table for ADR 0011. Canvas-only keys stay in the canvas scope.
 
 use crate::layout::{self, Panel};
+use crate::tool_keys::tool_for;
 use crate::{AppWindow, FileAction, ImageDialog};
+use hoshi_controller::ToolId;
 use slint::{ComponentHandle, Model, SharedString};
+use std::cell::Cell;
+use std::time::{Duration, Instant};
 
 /// A single key with its normalized modifiers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -108,6 +112,7 @@ pub(crate) enum Command {
     ResetPanel(Panel),
     Zoom(Zoom),
     Layer(LayerCommand),
+    Tool { letter: char, reverse: bool },
 }
 
 // Slint derives PartialEq for FileAction. Its fieldless variants have total equality.
@@ -127,7 +132,7 @@ const F6: char = '\u{F709}';
 const F7: char = '\u{F70A}';
 const F8: char = '\u{F70B}';
 
-/// The whole table, with one row per exact chord.
+/// Non-tool bindings, with one row per exact chord.
 const TABLE: &[(Chord, Command)] = &[
     (Chord::ctrl('n'), Command::File(FileAction::New)),
     (Chord::ctrl('o'), Command::File(FileAction::Open)),
@@ -202,18 +207,83 @@ const TABLE: &[(Chord, Command)] = &[
     (Chord::ctrl_shift(F8), Command::ResetPanel(Panel::Colors)),
 ];
 
+// ToolId declares the letters and orders each group contiguously.
+fn bindings() -> impl Iterator<Item = (Chord, Command)> {
+    let tool_letters = ToolId::ALL
+        .chunk_by(|left, right| left.shortcut() == right.shortcut())
+        .filter_map(|group| group.first().map(|id| id.shortcut()));
+    TABLE.iter().copied().chain(tool_letters.flat_map(|letter| {
+        [false, true].map(|reverse| {
+            (
+                Chord {
+                    shift: reverse,
+                    ..Chord::plain(letter)
+                },
+                Command::Tool { letter, reverse },
+            )
+        })
+    }))
+}
+
 /// Looks up an exact chord in the table.
 pub(crate) fn command(chord: Chord) -> Option<Command> {
-    TABLE
-        .iter()
-        .find_map(|&(key, command)| (key == chord).then_some(command))
+    bindings().find_map(|(key, command)| (key == chord).then_some(command))
 }
 
 /// Returns the first chord bound to a command, for tooltips and menus.
 pub(crate) fn chord_for(command: Command) -> Option<Chord> {
-    TABLE
-        .iter()
-        .find_map(|&(chord, bound)| (bound == command).then_some(chord))
+    bindings().find_map(|(chord, bound)| (bound == command).then_some(chord))
+}
+
+#[derive(Clone, Copy)]
+struct ToolCycle {
+    letter: char,
+    at: Instant,
+    index: usize,
+}
+
+fn cycle_tool(
+    group: &[ToolId],
+    previous: Option<ToolCycle>,
+    active: Option<ToolId>,
+    letter: char,
+    reverse: bool,
+    now: Instant,
+) -> Option<(ToolId, ToolCycle)> {
+    let last = group.len().checked_sub(1)?;
+    let active_index = previous
+        .filter(|press| {
+            press.letter == letter && now.duration_since(press.at) <= Duration::from_secs(1)
+        })
+        .and_then(|press| {
+            let active = active?;
+            if group.get(press.index) == Some(&active) {
+                Some(press.index)
+            } else {
+                group.iter().position(|&tool| tool == active)
+            }
+        });
+    let index = match (active_index, reverse) {
+        (Some(index), false) => (index + 1) % group.len(),
+        (Some(index), true) => index.checked_sub(1).unwrap_or(last),
+        (None, false) => 0,
+        (None, true) => last,
+    };
+    Some((
+        *group.get(index)?,
+        ToolCycle {
+            letter,
+            at: now,
+            index,
+        },
+    ))
+}
+
+fn implemented_group(letter: char) -> Vec<ToolId> {
+    ToolId::ALL
+        .into_iter()
+        .filter(|&id| id.shortcut() == letter && tool_for(id).is_some())
+        .collect()
 }
 
 /// Localized names for modifiers and non-printing keys.
@@ -280,17 +350,18 @@ pub(crate) fn bind(ui: &AppWindow) {
     let weak = ui.as_weak();
     ui.on_reset_layout(move || {
         if let Some(ui) = weak.upgrade() {
-            run(&ui, Command::ResetLayout);
+            run(&ui, Command::ResetLayout, &Cell::new(None));
         }
     });
     let weak = ui.as_weak();
+    let cycle = Cell::new(None);
     ui.on_shortcut(move |text, control, shift, alt, meta| {
         let Some(ui) = weak.upgrade() else {
             return false;
         };
         Chord::from_event(text.as_str(), control, shift, alt, meta)
             .and_then(command)
-            .is_some_and(|command| run(&ui, command))
+            .is_some_and(|command| run(&ui, command, &cycle))
     });
 }
 
@@ -304,11 +375,14 @@ pub(crate) fn forward(
     }
 }
 
-fn run(ui: &AppWindow, command: Command) -> bool {
+fn run(ui: &AppWindow, command: Command, cycle: &Cell<Option<ToolCycle>>) -> bool {
     if ui.get_modal_visible() {
         return false;
     }
     match command {
+        Command::Tool { letter, reverse } => {
+            return run_tool(ui, cycle, letter, reverse, Instant::now());
+        }
         Command::File(action) => ui.invoke_file_action(action),
         Command::CycleDocument { backward } => ui.invoke_cycle_document(backward),
         Command::Undo => ui.invoke_action(0),
@@ -347,6 +421,28 @@ fn run(ui: &AppWindow, command: Command) -> bool {
             }
         }
     }
+    true
+}
+
+fn run_tool(
+    ui: &AppWindow,
+    cycle: &Cell<Option<ToolCycle>>,
+    letter: char,
+    reverse: bool,
+    now: Instant,
+) -> bool {
+    if !ui.get_has_document() {
+        return false;
+    }
+    let group = implemented_group(letter);
+    let active = ToolId::from_key(ui.get_selected_tool().as_str());
+    let Some((tool, press)) = cycle_tool(&group, cycle.get(), active, letter, reverse, now) else {
+        // An unavailable tool letter still breaks a sequence of repeated letters.
+        cycle.set(None);
+        return false;
+    };
+    cycle.set(Some(press));
+    ui.invoke_choose_tool(tool.key().into());
     true
 }
 
@@ -437,6 +533,71 @@ mod tests {
     };
 
     #[test]
+    fn tool_bindings_select_only_implemented_tools() {
+        let now = Instant::now();
+        for (letter, expected) in [
+            ('b', ToolId::Paintbrush),
+            ('e', ToolId::Eraser),
+            ('k', ToolId::ColorPicker),
+            ('h', ToolId::Pan),
+            ('o', ToolId::Shapes),
+        ] {
+            let group = implemented_group(letter);
+            let (tool, previous) = cycle_tool(&group, None, None, letter, false, now).unwrap();
+            assert_eq!(tool, expected);
+            let repeated = cycle_tool(&group, Some(previous), Some(tool), letter, false, now);
+            assert_eq!(repeated.unwrap().0, expected);
+        }
+        for letter in ['s', 'm', 'z', 'f', 'g', 'p', 'l', 'r', 't'] {
+            let group = implemented_group(letter);
+            assert!(cycle_tool(&group, None, None, letter, false, now).is_none());
+        }
+    }
+
+    #[test]
+    fn repeated_tool_letters_cycle_from_the_active_tool_and_reset_after_timeout() {
+        use ToolId::{LineCurve, Shapes};
+
+        let now = Instant::now();
+        let group = [LineCurve, Shapes];
+        let choose = |previous, active, reverse, millis| {
+            cycle_tool(
+                &group,
+                previous,
+                active,
+                'o',
+                reverse,
+                now + Duration::from_millis(millis),
+            )
+            .unwrap()
+        };
+        let (first, press) = choose(None, Some(Shapes), false, 0);
+        assert_eq!(first, LineCurve);
+        let (second, second_press) = choose(Some(press), Some(first), false, 1000);
+        assert_eq!(second, Shapes);
+        assert_eq!(
+            choose(Some(second_press), Some(second), false, 1100).0,
+            LineCurve
+        );
+        assert_eq!(choose(Some(press), Some(first), false, 1200).0, LineCurve);
+        assert_eq!(choose(Some(press), Some(first), true, 500).0, Shapes);
+        assert_eq!(choose(Some(press), Some(Shapes), true, 500).0, LineCurve);
+        assert_eq!(
+            choose(Some(press), Some(ToolId::Pan), false, 500).0,
+            LineCurve
+        );
+        assert_eq!(choose(None, None, true, 0).0, Shapes);
+        let other_letter = ToolCycle {
+            letter: 'b',
+            ..press
+        };
+        assert_eq!(
+            choose(Some(other_letter), Some(first), false, 500).0,
+            LineCurve
+        );
+    }
+
+    #[test]
     fn labels_format_the_first_table_binding_on_each_platform() {
         let bindings = [
             (Command::Undo, "Ctrl+Z", "⌘Z"),
@@ -457,6 +618,22 @@ mod tests {
             ),
             (Command::Commit, "Enter", "Enter"),
             (Command::SwapColors, "X", "X"),
+            (
+                Command::Tool {
+                    letter: 'b',
+                    reverse: false,
+                },
+                "B",
+                "B",
+            ),
+            (
+                Command::Tool {
+                    letter: 'b',
+                    reverse: true,
+                },
+                "Shift+B",
+                "⇧B",
+            ),
         ];
         for (command, other, macos) in bindings {
             let chord = chord_for(command).unwrap();
@@ -696,7 +873,21 @@ mod tests {
             assert_eq!(command(chord), None, "{chord:?}");
         }
         for key in ('a'..='z').filter(|key| !matches!(key, 'x' | 'd')) {
-            assert_eq!(command(Chord::plain(key)), None, "{key}");
+            for reverse in [false, true] {
+                let chord = Chord {
+                    shift: reverse,
+                    ..Chord::plain(key)
+                };
+                let expected =
+                    ToolId::ALL
+                        .iter()
+                        .any(|id| id.shortcut() == key)
+                        .then_some(Command::Tool {
+                            letter: key,
+                            reverse,
+                        });
+                assert_eq!(command(chord), expected, "{chord:?}");
+            }
         }
     }
 
@@ -716,7 +907,7 @@ mod tests {
     #[test]
     fn each_chord_is_unique() {
         let mut previous = Vec::new();
-        for &(chord, _) in TABLE {
+        for (chord, _) in bindings() {
             assert!(!previous.contains(&chord), "{chord:?}");
             previous.push(chord);
         }
@@ -724,7 +915,7 @@ mod tests {
 
     #[test]
     fn reverse_lookup_returns_the_first_binding_and_round_trips() {
-        for &(_, bound) in TABLE {
+        for (_, bound) in bindings() {
             assert_eq!(chord_for(bound).and_then(command), Some(bound));
         }
         assert_eq!(chord_for(Command::Commit), Some(Chord::plain(RETURN)));

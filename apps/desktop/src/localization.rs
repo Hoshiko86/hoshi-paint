@@ -3,6 +3,7 @@
 use crate::layout::Panel;
 use crate::shortcuts::{self, Command, KeyNames, LayerCommand, Zoom};
 use crate::{AppWindow, ColorPickerWindow, HistoryWindow, LayersWindow, Translations};
+use hoshi_controller::ToolId;
 use slint::ComponentHandle;
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
@@ -729,6 +730,16 @@ fn apply_translations(translations: Translations<'_>, localizer: &Localizer) {
     translations.set_hint_swap_colors(hint(Command::SwapColors));
     translations.set_hint_reset_colors(hint(Command::ResetColors));
     translations.set_hint_tools(hint(Command::TogglePanel(Panel::Tools)));
+    let tool_hint = |tool: ToolId| {
+        hint(Command::Tool {
+            letter: tool.shortcut(),
+            reverse: false,
+        })
+    };
+    translations.set_hint_paintbrush(tool_hint(ToolId::Paintbrush));
+    translations.set_hint_eraser(tool_hint(ToolId::Eraser));
+    translations.set_hint_color_picker(tool_hint(ToolId::ColorPicker));
+    translations.set_hint_shapes(tool_hint(ToolId::Shapes));
     translations.set_hint_history(hint(Command::TogglePanel(Panel::History)));
     translations.set_hint_layers(hint(Command::TogglePanel(Panel::Layers)));
     translations.set_hint_colors(hint(Command::TogglePanel(Panel::Colors)));
@@ -742,8 +753,10 @@ mod tests {
     fn slint_string_properties_match_the_catalog() {
         let computed = [
             "hint-actual-size",
+            "hint-color-picker",
             "hint-colors",
             "hint-commit",
+            "hint-eraser",
             "hint-history",
             "hint-layer-add",
             "hint-layer-delete",
@@ -752,8 +765,10 @@ mod tests {
             "hint-layer-move-down",
             "hint-layer-properties",
             "hint-layers",
+            "hint-paintbrush",
             "hint-redo",
             "hint-reset-colors",
+            "hint-shapes",
             "hint-swap-colors",
             "hint-tools",
             "hint-undo",
