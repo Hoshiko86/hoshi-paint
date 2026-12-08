@@ -114,6 +114,14 @@ pub(crate) fn state(
     }
 }
 
+/// Releases native ownership before the main window and hidden panels are suspended.
+pub(crate) fn release_ownership(main: &AppWindow) {
+    #[cfg(target_os = "windows")]
+    fade::release_ownership(main);
+    #[cfg(not(target_os = "windows"))]
+    let _ = main;
+}
+
 /// Updates the owned panels after the main window's canvas layout changes.
 pub(crate) fn refresh_alpha(main: &Window) {
     #[cfg(any(target_os = "windows", target_os = "macos"))]
@@ -819,6 +827,19 @@ mod fade {
         })
     }
 
+    #[cfg(target_os = "windows")]
+    pub(super) fn release_ownership(main: &AppWindow) {
+        let Some(geometry) = with_owner(main.window(), |entry| entry.geometry.upgrade()).flatten()
+        else {
+            return;
+        };
+        for panel in &geometry.panels {
+            (panel.visit)(&mut |window| {
+                let _ = super::with_pair(window, main.window(), |pair| pair.release());
+            });
+        }
+    }
+
     pub(super) fn refresh(main: &Window) {
         if let Some(geometry) = with_owner(main, |entry| entry.geometry.upgrade()).flatten()
             && !geometry.initialize()
@@ -1086,10 +1107,23 @@ mod native {
             }
         }
 
+        fn set_owner(&self, owner: HWND) {
+            // SAFETY: The panel is live on this UI thread. The owner is either
+            // the live main window from this pair or null to clear ownership.
+            unsafe { SetWindowLongPtrW(self.panel, GWLP_HWNDPARENT, owner as isize) };
+        }
+
+        pub(super) fn release(&self) {
+            if self.owner_is_main() {
+                // Slint suspends hidden windows in arbitrary order. Destroying
+                // the owner first would invalidate the panel's HWND.
+                self.set_owner(null_mut());
+            }
+        }
+
         pub(super) fn attach(&self) {
             if !self.owner_is_main() {
-                // SAFETY: Both HWNDs come from distinct live Slint windows on this UI thread.
-                unsafe { SetWindowLongPtrW(self.panel, GWLP_HWNDPARENT, self.main as isize) };
+                self.set_owner(self.main);
                 if !self.owner_is_main() {
                     return;
                 }
