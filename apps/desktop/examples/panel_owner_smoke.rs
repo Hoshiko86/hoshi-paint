@@ -245,13 +245,73 @@ fn check_owned_fade(ui: AppWindow, history: Rc<HistoryWindow>) {
         history
             .window()
             .set_position(PhysicalPosition::new(right + 16, top));
-        wait_for_alpha(ui, history, 1.0, 40, move |_, history| {
+        wait_for_alpha(ui, history, 1.0, 40, move |ui, history| {
             assert!(
                 history.window().position().x >= right,
                 "the native window must actually be outside the image"
             );
             println!(
                 "native owned panel alpha matches the theme over the image and is opaque off it"
+            );
+            check_owned_persistence(ui, history);
+        });
+    });
+}
+
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+fn workspace_offset(ui: &AppWindow, history: &HistoryWindow) -> (f32, f32) {
+    let (panel, _) = outer_rect(history.window());
+    ui.window()
+        .with_winit_window(|main| {
+            let origin = main.inner_position().unwrap();
+            let scale = main.scale_factor() as f32;
+            let units = if cfg!(target_os = "macos") {
+                scale.recip()
+            } else {
+                1.
+            };
+            (
+                (panel.x - origin.x as f32 * units) / (scale * units)
+                    - (ui.get_canvas_left() - ui.get_canvas_layout_x()),
+                (panel.y - origin.y as f32 * units) / (scale * units)
+                    - (ui.get_canvas_top() - ui.get_canvas_layout_y()),
+            )
+        })
+        .unwrap()
+}
+
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+fn check_owned_persistence(ui: AppWindow, history: Rc<HistoryWindow>) {
+    let root = tempfile::tempdir().unwrap();
+    hoshi_desktop::enable_layout_persistence(&ui, Some(root.path().to_path_buf()));
+    let (restored, _, _, restored_history) = create_app_with_panels().unwrap();
+    restored.window().set_size(ui.window().size());
+    // Move History inside the workspace through its own chrome before saving.
+    let (x, y) = workspace_offset(&ui, &history);
+    history.invoke_begin_move();
+    history.invoke_move_moved(30., 12.);
+    history.invoke_move_moved(30. + 50. - x, 12. + 50. - y);
+    history.invoke_drag_ended();
+    ui.invoke_close_layers();
+    ui.invoke_set_colors_expanded(true);
+    slint::Timer::single_shot(Duration::from_millis(150), move || {
+        let expected = workspace_offset(&ui, &history);
+        ui.invoke_file_action(hoshi_desktop::FileAction::Exit);
+        assert!(!ui.window().is_visible());
+        assert!(root.path().join("layout.json").is_file());
+        hoshi_desktop::enable_layout_persistence(&restored, Some(root.path().to_path_buf()));
+        restored.show().unwrap();
+        slint::Timer::single_shot(Duration::from_millis(200), move || {
+            assert!(root.path().join("layout.json").is_file());
+            restored.window().take_snapshot().unwrap();
+            restored.invoke_layout_panels();
+            assert!(restored_history.window().is_visible());
+            assert!(!restored.get_layers_visible());
+            assert!(restored.get_colors_expanded());
+            let actual = workspace_offset(&restored, &restored_history);
+            assert!(
+                (actual.0 - expected.0).abs() <= 1. && (actual.1 - expected.1).abs() <= 1.,
+                "restored history {actual:?}, expected {expected:?}"
             );
             slint::quit_event_loop().unwrap();
         });

@@ -11,9 +11,9 @@ use std::{
     rc::Rc,
 };
 
-pub(super) fn recent_store_path() -> Option<PathBuf> {
+pub(super) fn config_root() -> Option<PathBuf> {
     if let Some(path) = std::env::var_os("HOSHI_CONFIG_DIR") {
-        return Some(PathBuf::from(path).join("recent-files.json"));
+        return Some(PathBuf::from(path));
     }
     #[cfg(target_os = "windows")]
     let root = std::env::var_os("APPDATA").map(PathBuf::from);
@@ -24,7 +24,11 @@ pub(super) fn recent_store_path() -> Option<PathBuf> {
     let root = std::env::var_os("XDG_CONFIG_HOME")
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|p| PathBuf::from(p).join(".config")));
-    root.map(|p| p.join("hoshi-paint/recent-files.json"))
+    root.map(|p| p.join("hoshi-paint"))
+}
+
+pub(super) fn recent_store_path() -> Option<PathBuf> {
+    config_root().map(|root| root.join("recent-files.json"))
 }
 pub trait FileDialogs {
     fn open(&self, owner: &slint::Window) -> Option<Vec<PathBuf>>;
@@ -104,6 +108,7 @@ struct SaveRequest {
 struct Flow {
     goal: Option<Goal>,
     queue: VecDeque<u32>,
+    exit_layout: Option<(crate::layout::Layout, crate::FloatRect)>,
     save: Option<SaveRequest>,
 }
 struct Manager {
@@ -152,10 +157,15 @@ impl Manager {
         }
     }
     fn begin(&self, ui: &AppWindow, goal: Goal, ids: Vec<u32>) {
+        // Preparing the close flow hides the panels, so snapshot their live state first.
+        let exit_layout = (goal == Goal::Exit)
+            .then(|| crate::layout::capture(ui))
+            .flatten();
         self.prepare(ui);
         *self.flow.borrow_mut() = Flow {
             goal: Some(goal),
             queue: ids.into(),
+            exit_layout,
             save: None,
         };
         self.advance(ui);
@@ -172,9 +182,11 @@ impl Manager {
             };
             let Some(goal) = goal else { return };
             let Some(id) = id else {
+                let exit_layout = self.flow.borrow_mut().exit_layout.take();
                 self.cancel(ui);
                 refresh_app(ui, &self.state.borrow());
                 if goal == Goal::Exit {
+                    crate::layout::save(ui, exit_layout);
                     let _ = ui.hide();
                 }
                 return;
