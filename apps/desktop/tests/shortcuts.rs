@@ -68,6 +68,44 @@ fn draw_rectangle(app: &AppPanels) {
 }
 
 #[test]
+fn tool_letters_select_from_canvas_and_floating_windows_but_respect_about() {
+    let app = app();
+    let ui = &app.ui;
+    let position = canvas_point(ui, 40., 50.);
+    press(ui, position);
+    release(ui, position);
+
+    for (letter, tool) in [
+        ("b", "paintbrush"),
+        ("e", "eraser"),
+        ("k", "color-picker"),
+        ("o", "shapes"),
+    ] {
+        tap(ui, letter);
+        assert_eq!(ui.get_selected_tool(), tool);
+    }
+    layer_chord(ui, "O", &[Key::Shift]);
+    assert_eq!(ui.get_selected_tool(), "shapes");
+
+    app.history.show().unwrap();
+    tap(app.history.as_ref(), "h");
+    assert_eq!(ui.get_selected_tool(), "pan");
+    for text in ["s", "m", "z", "f", "g", "p", "l", "r", "t"] {
+        assert!(!ui.invoke_shortcut(text.into(), false, false, false, false));
+    }
+
+    ui.invoke_show_about();
+    assert!(ui.get_modal_visible());
+    app.history.show().unwrap();
+    tap(app.history.as_ref(), "b");
+    tap(ui, "e");
+    assert!(!ui.invoke_shortcut("b".into(), false, false, false, false));
+    assert_eq!(ui.get_selected_tool(), "pan");
+    app.history.hide().unwrap();
+    ui.hide().unwrap();
+}
+
+#[test]
 fn shortcuts_reach_the_application_from_a_docked_panel_button() {
     let app = app();
     let ui = &app.ui;
@@ -124,6 +162,11 @@ fn layer_name_keeps_text_input_and_escape_does_not_commit() {
     assert!(!ui.get_layer_edit_text().contains('x'));
     tap(ui, "x");
     assert!(ui.get_layer_edit_text().contains('x'));
+    assert_ne!(ui.get_selected_tool(), "paintbrush");
+    assert!(!ui.get_layer_edit_text().contains('b'));
+    tap(ui, "b");
+    assert!(ui.get_layer_edit_text().contains('b'));
+    assert_ne!(ui.get_selected_tool(), "paintbrush");
     assert_eq!(app.controller.borrow().primary_color(), primary);
     assert_eq!(app.controller.borrow().secondary_color(), secondary);
 
@@ -426,6 +469,47 @@ fn floating_panel_forwards_function_keys_and_about_blocks_them() {
     assert_eq!(ui.get_colors_visible(), visible);
     app.history.hide().unwrap();
     ui.hide().unwrap();
+}
+
+#[test]
+fn paintbrush_tooltip_displays_its_letter_in_both_tools_hosts() {
+    let app = app();
+    let ui = &app.ui;
+    ui.invoke_set_tools_placement(PanelPlacement::Left);
+    ui.window().take_snapshot().unwrap();
+    let translations = ui.global::<Translations>();
+    let label = translations.get_brush();
+    assert_eq!(translations.get_hint_paintbrush(), "B");
+    assert_paintbrush_hint(ui, &label, "docked");
+
+    ui.invoke_set_tools_placement(PanelPlacement::Floating);
+    let floating = app.tools.as_ref();
+    floating.window().set_size(LogicalSize::new(220., 220.));
+    floating.window().take_snapshot().unwrap();
+    assert_eq!(floating.global::<Translations>().get_hint_paintbrush(), "B");
+    assert_paintbrush_hint(floating, &label, "floating");
+    floating.hide().unwrap();
+    ui.hide().unwrap();
+}
+
+fn assert_paintbrush_hint(ui: &impl ComponentHandle, label: &str, host: &str) {
+    let button = ElementHandle::find_by_accessible_label(ui, label)
+        .find(|element| element.accessible_role() == Some(AccessibleRole::Button))
+        .unwrap();
+    let origin = button.absolute_position();
+    let size = button.size();
+    ui.window().dispatch_event(WindowEvent::PointerMoved {
+        position: LogicalPosition::new(origin.x + size.width / 2., origin.y + size.height / 2.),
+    });
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::ZERO);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1000));
+    ui.window().take_snapshot().unwrap();
+    assert!(
+        ElementHandle::find_by_accessible_label(ui, &format!("{label} · B"))
+            .next()
+            .is_some(),
+        "missing {host} brush tooltip at {origin:?} with size {size:?}",
+    );
 }
 
 #[test]
