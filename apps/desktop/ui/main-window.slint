@@ -204,10 +204,10 @@ export component AppWindow inherits Window {
     out property <float> layer-input-left: status-bar.input-left;
     out property <float> layer-input-top: status-bar.input-top;
     out property <string> layer-edit-text: status-bar.edit-text;
-    out property <float> rectangle-tool-left: docked-tools.shapes-button-left;
-    out property <float> rectangle-tool-top: docked-tools.shapes-button-top;
-    out property <float> rectangle-tool-width: docked-tools.shapes-button-width;
-    out property <float> rectangle-tool-height: docked-tools.shapes-button-height;
+    out property <float> rectangle-tool-left: floating-tools.shapes-button-left;
+    out property <float> rectangle-tool-top: floating-tools.shapes-button-top;
+    out property <float> rectangle-tool-width: floating-tools.shapes-button-width;
+    out property <float> rectangle-tool-height: floating-tools.shapes-button-height;
     // Button/modifier events are normalized once in the Rust input adapter.
     callback pointer-down(float, float);
     // Logical x/y, secondary button, then Shift/Alt/Control (or Command).
@@ -319,19 +319,12 @@ export component AppWindow inherits Window {
     callback zoom-at(float, float, float);
     // Independent placement for each adjustment panel. Same-edge panels
     // share a row/column without covering the drawing viewport.
-    in property <PanelPlacement> tools-placement;
     in property <bool> tools-visible;
-    out property <float> tools-preferred-width: docked-tools.preferred-side-width / 1px;
     callback show-tools();
     callback close-tools();
-    callback set-tools-placement(PanelPlacement);
     callback sync-tools();
     changed selected-tool => { root.sync-tools(); }
     changed has-document => { root.sync-tools(); }
-    in property <float> tools-layout-x;
-    in property <float> tools-layout-y;
-    in property <float> tools-layout-width;
-    in property <float> tools-layout-height;
     in property <PanelPlacement> history-placement;
     in property <bool> history-visible;
     in property <int> history-position;
@@ -378,11 +371,10 @@ export component AppWindow inherits Window {
     changed layers-visible => { root.layout-panels(); }
     changed layers-placement => { root.layout-panels(); }
     changed tools-visible => { root.layout-panels(); }
-    changed tools-placement => { root.layout-panels(); }
     changed history-visible => { root.layout-panels(); }
     changed history-placement => { root.layout-panels(); }
     in property <FloatRect> tools-float;
-    out property <bool> tools-float-visible: root.in-window-panels && root.tools-visible && root.tools-placement == PanelPlacement.floating;
+    out property <bool> tools-float-visible: root.in-window-panels && root.tools-visible;
     out property <FloatRect> tools-float-preferred: { width: floating-tools.preferred-floating-width, height: floating-tools.preferred-floating-height };
     in property <FloatRect> colors-float;
     out property <bool> colors-float-visible: root.in-window-panels && root.colors-visible && root.colors-placement == PanelPlacement.floating;
@@ -460,7 +452,7 @@ export component AppWindow inherits Window {
     out property <float> layers-host-height: docked-layers.height / 1px;
     callback reset-layout();
     callback show-about();
-    show-about => { if !root.modal-visible { root.hide-colors(); root.close-history(); root.close-layers(); if root.tools-placement == PanelPlacement.floating { root.close-tools(); } root.pointer-cancel(); root.about-open = true; about-focus.focus(); } }
+    show-about => { if !root.modal-visible { root.hide-colors(); root.close-history(); root.close-layers(); root.close-tools(); root.pointer-cancel(); root.about-open = true; about-focus.focus(); } }
     function close-about() { root.about-open = false; canvas-focus.focus(); }
     private property <bool> layer-menu-enabled: root.has-document && !root.modal-visible;
     MenuBar {
@@ -698,16 +690,6 @@ export component AppWindow inherits Window {
                     }
                 }
             }
-            docked-tools := ToolsPanel {
-                visible: root.tools-visible && root.tools-placement != PanelPlacement.floating;
-                x: root.tools-layout-x * 1px; y: root.tools-layout-y * 1px;
-                width: root.tools-layout-width * 1px; height: root.tools-layout-height * 1px;
-                placement: root.tools-placement;
-                selected-tool: root.selected-tool; has-document: root.has-document;
-                choose-tool(value) => { root.choose-tool(value); }
-                choose-shapes => { root.choose-shapes(); }
-                close-panel => { root.close-tools(); }
-            }
             docked-colors := ColorPanel {
                 expanded: root.colors-expanded;
                 set-expanded(value) => { root.set-colors-expanded(value); }
@@ -811,7 +793,6 @@ export component AppWindow inherits Window {
                         begin-resize(edge) => { tools-surface.active = true; tools-surface.raise(); root.begin-float-resize(FloatingPanel.tools, edge); }
                         resize-moved(x, y) => { root.float-resize-moved(FloatingPanel.tools, x, y); }
                         drag-ended => { tools-surface.active = false; root.end-float-drag(FloatingPanel.tools); }
-                        placement: root.tools-placement;
                         selected-tool: root.selected-tool; has-document: root.has-document;
                         choose-tool(value) => { root.choose-tool(value); }
                         choose-shapes => { root.choose-shapes(); }

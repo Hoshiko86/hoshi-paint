@@ -13,7 +13,8 @@ fn software_rendered_canvas_accepts_real_input_events() {
     )))
     .unwrap();
     let (ui, state) = create_app().unwrap();
-    ui.invoke_set_tools_placement(hoshi_desktop::PanelPlacement::Left);
+    ui.set_in_window_panels(true);
+    ui.invoke_choose_tool("paintbrush".into());
     ui.window().set_size(LogicalSize::new(1120.0, 760.0));
     ui.show().unwrap();
     ui.window()
@@ -37,6 +38,21 @@ fn software_rendered_canvas_accepts_real_input_events() {
         dark_text_pixels > 30,
         "enabled labels must remain dark and readable on light surfaces"
     );
+    let shapes = LogicalPosition::new(
+        ui.get_rectangle_tool_left() + ui.get_rectangle_tool_width() / 2.,
+        ui.get_rectangle_tool_top() + ui.get_rectangle_tool_height() / 2.,
+    );
+    ui.window().dispatch_event(WindowEvent::PointerPressed {
+        position: shapes,
+        button: PointerEventButton::Left,
+    });
+    ui.window().dispatch_event(WindowEvent::PointerReleased {
+        position: shapes,
+        button: PointerEventButton::Left,
+    });
+    assert_eq!(state.borrow().tool(), hoshi_controller::Tool::Rectangle);
+    ui.invoke_close_tools();
+
     let x = ui.get_canvas_left();
     let y = ui.get_canvas_top();
     let pointer = |dx, dy| LogicalPosition::new(x + dx, y + dy);
