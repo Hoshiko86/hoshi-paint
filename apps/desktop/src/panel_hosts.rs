@@ -45,8 +45,6 @@ fn arrange(ui: &AppWindow, floating_area: &Cell<Option<(f32, f32)>>) {
     ui.set_canvas_layout_y(y as f32);
     ui.set_canvas_layout_width(width as f32);
     ui.set_canvas_layout_height(height as f32);
-    // The shared dock geometry retains Tools until 4f removes the dock layout.
-    const _: PanelId = PanelId::Tools;
     for id in [PanelId::Colors, PanelId::History, PanelId::Layers] {
         let Rect {
             x,
