@@ -475,14 +475,15 @@ fn floating_panel_forwards_function_keys_and_about_blocks_them() {
 fn paintbrush_tooltip_displays_its_letter_in_both_tools_hosts() {
     let app = app();
     let ui = &app.ui;
-    ui.invoke_set_tools_placement(PanelPlacement::Left);
+    ui.set_in_window_panels(true);
     ui.window().take_snapshot().unwrap();
     let translations = ui.global::<Translations>();
     let label = translations.get_brush();
     assert_eq!(translations.get_hint_paintbrush(), "B");
-    assert_paintbrush_hint(ui, &label, "docked");
+    assert_paintbrush_hint(ui, &label, "in-window");
 
-    ui.invoke_set_tools_placement(PanelPlacement::Floating);
+    ui.set_in_window_panels(false);
+    ui.invoke_show_tools();
     let floating = app.tools.as_ref();
     floating.window().set_size(LogicalSize::new(220., 220.));
     floating.window().take_snapshot().unwrap();

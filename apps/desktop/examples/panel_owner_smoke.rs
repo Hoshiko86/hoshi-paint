@@ -386,7 +386,7 @@ fn capture_floating_panels(ui: &AppWindow) -> Result<(), Box<dyn std::error::Err
     }
 
     ui.invoke_close_history();
-    ui.invoke_set_tools_placement(PanelPlacement::Floating);
+    ui.invoke_show_tools();
     ui.invoke_show_colors();
     ui.invoke_layout_panels();
     let mut colors = ui.get_colors_float();

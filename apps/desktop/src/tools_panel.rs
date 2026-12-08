@@ -1,11 +1,10 @@
-//! Keep the docked and floating Tools hosts on the main window's tool state.
-use crate::{AppWindow, PanelPlacement, ToolsWindow, localization, shortcuts};
+//! Keep the floating Tools hosts on the main window's tool state.
+use crate::{AppWindow, ToolsWindow, localization, shortcuts};
 use slint::ComponentHandle;
 use std::rc::Rc;
 
 /// Opens Tools in the floating host before the first panel layout.
 pub(super) fn install(ui: &AppWindow) {
-    ui.set_tools_placement(PanelPlacement::Floating);
     ui.set_tools_visible(true);
 }
 
@@ -14,7 +13,7 @@ fn sync(ui: &AppWindow, window: &ToolsWindow) {
     window.set_has_document(ui.get_has_document());
 }
 
-/// Connects both hosts to the existing tool callbacks and placement state.
+/// Connects both hosts to the main window’s tool callbacks.
 pub(super) fn bind_window(
     ui: &AppWindow,
     text: &localization::Localizer,
@@ -29,28 +28,14 @@ pub(super) fn bind_window(
             sync(&ui, &window);
         }
     });
-    let main = ui.as_weak();
-    ui.on_show_tools(move || {
-        if let Some(ui) = main.upgrade() {
-            ui.invoke_set_tools_placement(ui.get_tools_placement());
-        }
-    });
     // Keep the host alive even for constructors that return only the main UI.
     let (main, window_handle) = (ui.as_weak(), window.clone());
-    ui.on_set_tools_placement(move |placement| {
-        if let Some(ui) = main.upgrade() {
-            if ui.get_modal_visible() {
-                return;
-            }
-            ui.set_tools_placement(placement);
+    ui.on_show_tools(move || {
+        if let Some(ui) = main.upgrade().filter(|ui| !ui.get_modal_visible()) {
             ui.set_tools_visible(true);
-            if placement == PanelPlacement::Floating {
-                if !ui.get_in_window_panels() {
-                    let _ = window_handle.show();
-                    crate::panel_windows::attach(window_handle.window(), ui.window());
-                }
-            } else {
-                let _ = window_handle.hide();
+            if !ui.get_in_window_panels() {
+                let _ = window_handle.show();
+                crate::panel_windows::attach(window_handle.window(), ui.window());
             }
         }
     });
