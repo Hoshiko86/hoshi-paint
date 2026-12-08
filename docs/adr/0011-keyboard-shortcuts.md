@@ -1,6 +1,6 @@
 # 0011. Keyboard shortcuts: one table, one dispatcher, app-wide routing
 
-- Status: Accepted (owner, 2026-12-01)
+- Status: Accepted (owner, 2026-12-01); amended 2026-12-08 (§6, layout-independent keys)
 - Date: 2026-12-01
 - Deciders: owner (approve), Claude (architect)
 - Related: #11 (UX-1 keyboard routing), ADR 0003 (tool IDs), ADR 0008 (floating
@@ -68,6 +68,33 @@
    table (`shortcuts::label(Command)`), with key names from the catalogs, so a
    change in the table updates every hint.
 
+6. **Shortcuts follow the key, not the keyboard layout's script** (amendment,
+   owner, 2026-12-08). Slint 1.18 reports a key press as the typed text from
+   winit's layout-dependent `logical_key`, with no physical key. On a Russian,
+   Greek, Hebrew, Arabic, Thai or Korean (Hangul) layout the B key arrives as
+   `и`, `β`, `נ`, …, so no letter shortcut would match. Paint.NET on Windows
+   matches virtual-key codes, which stay Latin on those layouts. Hoshi
+   resolves the key once, before the table lookup:
+   - **Latin text is used as typed.** ASCII and the Latin Unicode blocks
+     (Latin-1 Supplement, Latin Extended-A/B, Latin Extended Additional) keep
+     their own letter. AZERTY, QWERTZ and Dvorak users get the letter printed
+     on their key, and AltGr letters like `ś` or `é` never turn into
+     Ctrl+Alt shortcuts.
+   - **Other scripts fall back to the physical key's US-QWERTY letter.** The
+     key labelled B/и is B, so Ctrl+S is "Ctrl plus the key labelled S/ы", as
+     in Photoshop, browsers and Office.
+   - **Digit-row keys are digits** whenever the typed text isn't an ASCII
+     letter or digit (AZERTY types `à` on the 0 key, so Ctrl+0 still means
+     Actual Size).
+   - The physical key comes from winit's `physical_key` (`KeyCode::KeyA…KeyZ`,
+     `Digit0…Digit9`), seen by each window's single winit event filter in
+     `panel_windows.rs` (CLAUDE.md known debt 3) just before Slint delivers
+     the same event to the `FocusScope`s. Text fields and IME composition are
+     unaffected: they consume their keys before the dispatcher.
+   - Labels and hints keep showing the Latin letter. Shortcut letters are
+     never translated per UI language: tutorials and Paint.NET habits work in
+     every locale.
+
 ## Alternatives considered
 
 - **Keep per-window Slint handlers:** the cause of the current gaps. Every
@@ -106,6 +133,9 @@
    2026-12-01): start with a spike on whether Slint 1.18's `MenuBar` supports
    mnemonics. If it doesn't, the dispatcher opens the matching menu on Alt+letter,
    and the labels show the underlined letter where Slint can draw it.
+8. **Layout-independent keys** (§6): resolve the typed text with the physical
+   key before the table lookup, for every window and OS, with tests for
+   Russian, Greek, AZERTY and AltGr input.
 
 ## Parity notes
 
