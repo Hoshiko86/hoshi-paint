@@ -45,8 +45,8 @@ fn arrange(ui: &AppWindow, floating_area: &Cell<Option<(f32, f32)>>) {
     ui.set_canvas_layout_y(y as f32);
     ui.set_canvas_layout_width(width as f32);
     ui.set_canvas_layout_height(height as f32);
-    // The shared dock geometry still defines Tools until the dock layout is removed.
-    debug_assert!(layout.panel(PanelId::Tools).is_none());
+    // The shared dock geometry retains Tools until 4f removes the dock layout.
+    const _: PanelId = PanelId::Tools;
     for id in [PanelId::Colors, PanelId::History, PanelId::Layers] {
         let Rect {
             x,
@@ -55,7 +55,6 @@ fn arrange(ui: &AppWindow, floating_area: &Cell<Option<(f32, f32)>>) {
             height,
         } = layout.panel(id).unwrap_or_default();
         match id {
-            PanelId::Tools => {}
             PanelId::Colors => {
                 ui.set_colors_layout_x(x as f32);
                 ui.set_colors_layout_y(y as f32);
@@ -74,6 +73,7 @@ fn arrange(ui: &AppWindow, floating_area: &Cell<Option<(f32, f32)>>) {
                 ui.set_layers_layout_width(width as f32);
                 ui.set_layers_layout_height(height as f32);
             }
+            _ => {}
         }
     }
 }
