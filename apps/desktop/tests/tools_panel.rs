@@ -146,8 +146,18 @@ fn floating_tools_toggle_and_close_preserve_canvas_space() {
     assert_eq!(button(ui, &label).accessible_checked(), Some(true));
     assert_eq!((ui.get_canvas_left(), ui.get_canvas_width()), original);
 
+    ui.window().take_snapshot().unwrap();
     let close = text.get_close_panel();
-    button(ui, &close).mock_single_click(PointerEventButton::Left);
+    let panel = ElementHandle::find_by_element_type_name(ui, "ToolsPanel")
+        .next()
+        .unwrap();
+    panel
+        .query_descendants()
+        .match_accessible_role(AccessibleRole::Button)
+        .match_predicate(move |element| element.accessible_label().as_ref() == Some(&close))
+        .find_first()
+        .unwrap()
+        .mock_single_click(PointerEventButton::Left);
     assert!(!ui.get_tools_float_visible());
     button(ui, &label).mock_single_click(PointerEventButton::Left);
     assert!(ui.get_tools_float_visible());
