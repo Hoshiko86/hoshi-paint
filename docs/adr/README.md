@@ -21,6 +21,7 @@ those documents disagree, the quality gate wins and the ADR must be amended.
 | [0012](0012-floating-panels-snapping.md) | Panels always float, with edge snapping instead of docking | Accepted | Paint.NET-style panels; amends 0008/0009 |
 | [0013](0013-incremental-canvas-rendering.md) | Incremental canvas rendering: composite tile cache keyed by tile identity | Accepted | Painting and navigation cost the touched tiles, not the image |
 | [0014](0014-release-distribution.md) | Release and distribution: free source and nightlies, paid signed builds | Accepted | Official signed builds for sale; GPL compliance; trademark policy |
+| [0015](0015-line-curve-tool.md) | Line/Curve tool: a four-nub curve as its own live edit | Proposed | Straight/Spline/Bézier lines with caps and dashes, Paint.NET parity |
 
 Suggested order of work: 0003 (unblocks DRAW-1 cleanly) → 0001 → 0004 → 0002 →
 0005. 0001 and 0004 both touch `Layer`/`State`/history serialization; land
