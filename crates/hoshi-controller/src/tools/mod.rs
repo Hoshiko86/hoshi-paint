@@ -54,6 +54,7 @@ pub(crate) trait ToolBehavior {
 }
 
 pub(crate) mod brush;
+pub(crate) mod move_pixels;
 pub(crate) mod pan;
 pub(crate) mod shapes;
 
@@ -62,6 +63,7 @@ pub(crate) enum ToolState {
     Pan(pan::PanTool),
     Shapes(shapes::ShapeTool),
     Brush(brush::BrushTool),
+    MovePixels(move_pixels::MovePixelsTool),
 }
 
 impl ToolState {
@@ -75,6 +77,7 @@ impl ToolState {
             Self::Pan(tool) => tool.pointer_down(cx, p),
             Self::Shapes(tool) => tool.pointer_down(cx, p),
             Self::Brush(tool) => tool.pointer_down(cx, p),
+            Self::MovePixels(tool) => tool.pointer_down(cx, p),
         }
     }
 
@@ -88,6 +91,7 @@ impl ToolState {
             Self::Pan(tool) => tool.pointer_move(cx, p),
             Self::Shapes(tool) => tool.pointer_move(cx, p),
             Self::Brush(tool) => tool.pointer_move(cx, p),
+            Self::MovePixels(tool) => tool.pointer_move(cx, p),
         }
     }
 
@@ -97,6 +101,7 @@ impl ToolState {
             Self::Pan(tool) => tool.pointer_up(cx),
             Self::Shapes(tool) => tool.pointer_up(cx),
             Self::Brush(tool) => tool.pointer_up(cx),
+            Self::MovePixels(tool) => tool.pointer_up(cx),
         }
     }
 }

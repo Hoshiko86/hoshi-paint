@@ -12,6 +12,7 @@ mod history;
 mod input;
 mod large_preview;
 mod layers;
+mod move_pixels;
 mod named_colors;
 mod painting;
 mod palette;

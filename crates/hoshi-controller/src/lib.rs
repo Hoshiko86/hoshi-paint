@@ -86,6 +86,8 @@ pub enum Tool {
     Brush,
     /// Erase alpha with a circular brush stroke.
     Eraser,
+    /// Transform selected pixels or the whole active layer.
+    MovePixels,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -144,13 +146,15 @@ impl Controller {
         Ok(Self::from_document(Document::new(width, height)?))
     }
 
-    fn from_document(document: Document) -> Self {
+    fn from_document(mut document: Document) -> Self {
+        let settings = ToolSettings::default();
+        document.set_pixel_resampling(settings.pixel_resampling);
         Self {
             document,
             viewport: Viewport::default(),
             tool: Tool::Rectangle,
             drag: None,
-            settings: ToolSettings::default(),
+            settings,
             colors: ColorState::default(),
             modifiers: InputModifiers::default(),
             edit_state: EditState::default(),
@@ -164,6 +168,11 @@ impl Controller {
     pub fn document(&self) -> &Document {
         &self.document
     }
+    /// Reports whether pixels are lifted and can be finished.
+    pub fn has_floating(&self) -> bool {
+        self.document.has_floating()
+    }
+
     pub fn history_steps(&self) -> Vec<HistoryStep> {
         self.document.history_steps()
     }
@@ -205,6 +214,9 @@ impl Controller {
     pub fn set_tool(&mut self, tool: Tool) -> Result<(), ControllerError> {
         self.finish_stroke()?;
         if tool != self.tool {
+            if self.tool == Tool::MovePixels {
+                self.finish_moving_pixels()?;
+            }
             self.clear_gesture();
             self.pick = None;
             if self.tool != Tool::Eyedropper {
@@ -282,7 +294,11 @@ impl Controller {
             viewport: &mut self.viewport,
             document: &mut self.document,
             modifiers: self.modifiers,
-            pivot: &mut self.edit_state.pivot,
+            pivot: if self.tool == Tool::MovePixels {
+                &mut self.edit_state.pixel_pivot
+            } else {
+                &mut self.edit_state.pivot
+            },
             template,
         }
     }
@@ -334,11 +350,31 @@ impl Controller {
         Ok(())
     }
 
-    /// Release commits a stroke and stops dragging, leaving shapes editable.
+    fn end_move_pixels_drag(&mut self) -> Result<(), ControllerError> {
+        if let Some(ActiveDrag::Tool {
+            state: ToolState::MovePixels(tool),
+            ..
+        }) = &self.drag
+        {
+            tool.end(&mut self.document)?;
+            self.clear_gesture();
+        }
+        Ok(())
+    }
+
+    fn finish_moving_pixels(&mut self) -> Result<bool, ControllerError> {
+        self.end_move_pixels_drag()?;
+        let finished = self.document.has_floating() && self.document.finish_pixels()?;
+        self.edit_state.pixel_pivot = None;
+        Ok(finished)
+    }
+
+    /// Release commits a stroke or pixel drag and leaves shapes editable.
     pub fn pointer_up(&mut self) -> Result<(), ControllerError> {
         let sampled = matches!(self.legacy_gesture(), Some(Gesture::Sample))
             && self.pick.as_ref().is_some_and(ColorPick::sampled);
         self.finish_stroke()?;
+        self.end_move_pixels_drag()?;
         self.clear_gesture();
         self.pick = None;
         if sampled && self.settings.picker.after_click == AfterClick::PreviousTool {
@@ -350,9 +386,15 @@ impl Controller {
     /// Used for lost pointer capture / focus loss: never leave an active drag.
     /// Interrupting sampling or viewport panning preserves the editable shape
     /// and selected color. Interrupted strokes commit; shape gestures discard
-    /// their preview. Stroke commit errors are returned after resetting input.
+    /// their preview. Pixel drags commit. Errors are returned after resetting input.
     pub fn cancel_pointer(&mut self) -> Result<(), ControllerError> {
-        let result = if matches!(
+        let result = if self.move_pixels_gesture().is_some() {
+            let result = self.end_move_pixels_drag();
+            if result.is_err() {
+                self.cancel();
+            }
+            result
+        } else if matches!(
             self.drag,
             Some(ActiveDrag::Tool {
                 state: ToolState::Brush(_),
@@ -360,7 +402,8 @@ impl Controller {
             })
         ) {
             self.finish_stroke().map(|_| ())
-        } else if matches!(self.legacy_gesture(), Some(Gesture::Sample))
+        } else if self.tool == Tool::MovePixels
+            || matches!(self.legacy_gesture(), Some(Gesture::Sample))
             || matches!(
                 self.drag,
                 Some(ActiveDrag::Tool {
@@ -383,14 +426,30 @@ impl Controller {
 
     pub fn commit(&mut self) -> Result<bool, ControllerError> {
         let stroke_changed = self.finish_stroke()?;
+        let pixels_finished = self.finish_moving_pixels()?;
         self.clear_gesture();
         self.pick = None;
-        let changed = self.document.commit_shape()? || stroke_changed;
+        let changed = self.document.commit_shape()? || stroke_changed || pixels_finished;
         self.edit_state = EditState::default();
         Ok(changed)
     }
 
     pub fn cancel(&mut self) {
+        if self.tool == Tool::MovePixels {
+            if self.move_pixels_gesture().is_some()
+                && let Some(ActiveDrag::Tool {
+                    state: ToolState::MovePixels(tool),
+                    ..
+                }) = self.drag.take()
+            {
+                tool.cancel(&mut self.tool_cx());
+            } else {
+                // Keep the existing infallible Esc entry point. A failed finish
+                // preserves the floating edit so it can be retried with Finish.
+                let _ = self.finish_moving_pixels();
+            }
+            return;
+        }
         self.clear_gesture();
         self.pick = None;
         self.document.cancel_shape();
@@ -399,16 +458,26 @@ impl Controller {
 
     pub fn undo(&mut self) -> Result<bool, ControllerError> {
         self.finish_stroke()?;
+        self.end_move_pixels_drag()?;
         self.clear_gesture();
         self.pick = None;
-        Ok(self.document.undo()?)
+        let changed = self.document.undo()?;
+        if changed {
+            self.edit_state.pixel_pivot = None;
+        }
+        Ok(changed)
     }
 
     pub fn redo(&mut self) -> Result<bool, ControllerError> {
         self.finish_stroke()?;
+        self.end_move_pixels_drag()?;
         self.clear_gesture();
         self.pick = None;
-        Ok(self.document.redo()?)
+        let changed = self.document.redo()?;
+        if changed {
+            self.edit_state.pixel_pivot = None;
+        }
+        Ok(changed)
     }
 
     pub fn nudge_shape(&mut self, dx: i32, dy: i32) -> Result<(), ControllerError> {
@@ -562,6 +631,8 @@ impl Controller {
             self.settings = previous;
             return Err(error);
         }
+        self.document
+            .set_pixel_resampling(settings.pixel_resampling);
         Ok(())
     }
     /// Return the independent workspace color state.
@@ -584,9 +655,10 @@ impl Controller {
         self.document.flatten_for_save(matte)?;
         Ok(())
     }
-    pub fn replace_document(&mut self, document: Document) {
-        self.document = document;
+    pub fn replace_document(&mut self, mut document: Document) {
         self.clear_gesture();
+        document.set_pixel_resampling(self.settings.pixel_resampling);
+        self.document = document;
         self.pick = None;
         self.last_pointer = None;
         self.modifiers = InputModifiers::default();
@@ -603,15 +675,7 @@ impl Controller {
         background: Color,
     ) -> Result<(), ControllerError> {
         let document = Document::new_with_background(width, height, resolution, background)?;
-        self.document = document;
-        self.clear_gesture();
-        self.pick = None;
-        self.last_pointer = None;
-        self.modifiers = InputModifiers::default();
-        self.tool = Tool::Rectangle;
-        self.previous_tool = Tool::Rectangle;
-        self.edit_state = EditState::default();
-        self.reset_view();
+        self.replace_document(document);
         Ok(())
     }
     pub fn resize_image(
