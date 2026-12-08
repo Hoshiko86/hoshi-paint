@@ -37,63 +37,71 @@ apps/desktop (Slint 1.18.1 desktop app, production — ADR 0006)
 4. Tasks for Codex: **1–2 files each**, one concern, behavior-preserving unless
    stated, with explicit "do not touch" lists and a stop condition.
 
-## Known debt (refreshed 2026-12-02)
+## Known debt (refreshed 2026-12-08)
 
 Fixed since the 2026-11 audit: typed adapter errors, `ProjectError::Io` keeps
 its source, `HandleKind` (#153), `FileAction` (#148), rail `ToolId` keys
 (#147), canvas renders straight into Slint's buffer (#137), panel placement as
 `PanelPlacement` (#163), `Tool::MoveShape` removed (#181), single-pass brush
-coverage (#59).
+coverage (#59), the hidden `empty` controller and product `Deref` (#146, #428),
+and every 2026-12-02 review item: lint-enforced no-panic paths (#383), one
+translation key table (#385), core `lib.rs` split to ~200 lines (#386), CI
+planner ignores Markdown (#387).
 
-1. **Architecture review (2026-12-02):** layering, safety and errors are clean.
-   Open items: 11 `unwrap`/`expect` outside tests plus lints (#383);
-   hand-kept translation key lists (#385); core `lib.rs` ~1,000 lines (#386);
-   four near-identical panel hosts (after ADR 0012 slice 4); CI planner runs
-   everything for nested `.md` changes (#387).
-2. **Big hubs:** `localization.rs` ~1,170, `main-window.slint` ~1,000,
-   `selection.rs` and `history_store.rs` ~1,050, `panel_windows.rs` ~880.
+1. **Panel hosts:** four near-identical floating hosts plus leftover dock code
+   until ADR 0012 slice 4 finishes (4b #431 → 4c–4e → 4f), then one generic
+   host.
+2. **Big hubs:** `panel_windows.rs` ~1,260 (growing: snapping, anchors,
+   layout), `history_store.rs` ~1,150, `localization.rs` ~1,090,
+   `selection.rs` ~1,050, `main-window.slint` ~1,040.
 3. **One winit event filter per window:** `panel_windows.rs` owns it for the
    main and panel windows (#333). Anything else needing winit events must go
    through it, or it silently replaces the fade hooks.
 4. **Per-pixel CPU compositing** on every refresh: the main performance risk
    for big multi-layer images. Fix: ADR 0004 spans + tile cache, then
-   dirty-tile redraw.
+   dirty-tile redraw (ADR 0013: baseline #407; slice 2 #434).
 
 ## Task queue
 
 Status lives in GitHub issues (`codex-task` label); this list is the plan.
 
 - **Panels (ADR 0012, #287): always float, snap, corner defaults.** Done:
-  owned windows, frameless chrome, Linux in-window panels, fading only over
-  the image while not hovered or dragged (#365), `snap.rs` (#363), Linux
-  snapping (#376), layout model + `layout.json` (#380). Next: Windows/macOS
-  snapping (#374) → remove docking (#381 = 4a, then one PR per panel, then
-  cleanup) → wire the layout (startup restore, View → Reset layout) → one
-  generic panel host.
+  owned windows, frameless chrome, Linux in-window panels, fade rule (#365),
+  `snap.rs` (#363), snapping on every OS (#376, #390), layout model (#380),
+  always float (#381 = 4a), corner defaults + Reset Layout + Ctrl+Shift+F5–F8
+  (#419). Next: 4b Tools host (#431) → 4c–4e (Colors, History, Layers) → 4f
+  dock geometry; remember the layout (#432); then one generic panel host.
 - **Keyboard and menus (ADR 0011, #11; `docs/MENUS.md`):** done: table,
-  routing from every window, hints in tooltips and menus, F5–F8 (#375). Next:
-  Edit + View menus with zoom keys (#372) → Layers menu with layer keys
-  (#373) → tool letters → selection keys → menu access keys (spike first).
+  routing from every window, hints, F5–F8, Edit/View/Layers menus with their
+  keys (#395, #400). Next: tool letters (#404) → selection keys (#438) → menu
+  access keys (spike first).
 - **Layers (#7):** done: panel, properties, thumbnails, Duplicate, Add above,
-  no cap. Next: Layers menu (#373), drag reordering, Merge Down, blend modes.
+  no cap, Layers menu (#400). Next: drag reordering, Merge Down, Top/Bottom,
+  blend modes.
 - **Blend modes (ADR 0004):** done: `BlendMode` + formulas, exact against the
   owner's Paint.NET references (#351); FP32 half-up rounding (#348). Waiting
-  on the owner's 3-layer exports (`middle.png`, #378) → composite span →
-  sampler → tile cache → layer property → `.hoshi` V3 → Layer Properties
-  dropdown.
+  on the owner's 3-layer exports (`middle.png`, #378) → FP32 span inside
+  ADR 0013's `composite_tile` → layer property → `.hoshi` V3 → Layer
+  Properties dropdown.
 - **Brush engine (ADR 0010):** done: hardness, spacing, fill styles,
   controller settings + smoothing (#366), tool options bar controls (#377).
   Later: pressure (ADR 0005), brush types and a brush palette (Hoshi extra).
-- **SEL epic #52 (ADR 0001):** done: geometry, masks, selection in state and
-  history, commands (#336), clipped commits (#364) and previews (#379). Next:
-  ActiveEdit → floating selection → Move Pixels, crop, clipboard → selection
-  tools and marching ants (then the Edit menu's selection items).
+- **SEL epic #52 (ADR 0001; roadmap comment on #52, 2026-12-08):** done:
+  geometry, masks, selection in state and history, commands (#336), clipped
+  commits and previews (#364, #379), `ActiveEdit` (#418), floating pixels 7a
+  (#429). Next: 7b scale/rotate (#433) and marching ants (#437) → Move Pixels
+  tool (#435 → #436), Edit menu selection keys (#438), Rectangle Select
+  (#439 → desktop) → Erase/Fill/Crop → Move Selection → clipboard → other
+  selection tools.
 - **TOOL epic #51 (ADR 0003):** New tools (Line/Curve,
   Rounded Rectangle, Text, Gradient #24).
-- **Cleanup (architecture review):** #383 → #386; #385; #387.
-- **Canvas performance:** dirty-tile redraw (needs core change tracking) → GPU
-  Slint renderer ADR (femtovg/skia) → wgpu evaluation. #12 needs the owner's
-  reference hardware.
+- **Canvas performance (ADR 0013):** baseline (#407) → tile signatures +
+  `composite_tile` (#434) → controller `CompositeCache` + live-edit overlay →
+  FP32 span → GPU Slint renderer ADR (femtovg/skia) → wgpu evaluation. #12
+  needs the owner's reference hardware.
+- **Release (ADR 0014):** done: license gate (#430), TRADEMARKS + DCO (#427).
+  Next: tag-driven unsigned release workflow (slice 2) → macOS signing →
+  Windows signing/Store → Flathub → update check.
 - **Backlog:** web version via Slint WebAssembly (#326), after desktop parity.
 - Decisions (owner): **Paint.NET 5.2 parity** is the goal (`docs/PARITY.md`,
   ADRs in `docs/adr/`); iPad/iOS after desktop parity. Color Picker tool samples
