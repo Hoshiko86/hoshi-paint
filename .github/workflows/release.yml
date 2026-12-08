@@ -1,0 +1,159 @@
+name: Release (unsigned)
+# ADR 0014 slice 2. Pushing a `vX.Y.Z` tag builds optimized desktop builds for
+# Linux, Windows and macOS, the corresponding-source archive and SHA-256
+# checksums, and attaches them to a DRAFT GitHub release. The owner reviews and
+# publishes the draft by hand. Signing (slices 3-4), AppImage/Flatpak (slice 5)
+# and installers come later. A manual run builds everything without a release.
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  # The tag must name a commit on main whose CI already passed, and match the
+  # workspace version, so a release never ships untested or mislabelled code.
+  verify:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - id: version
+        name: Tag matches Cargo.toml and is on main
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "$REF_TYPE" = tag ]; then
+            if [ "$REF_NAME" != "v$version" ]; then
+              echo "::error::Tag $REF_NAME does not match workspace version $version"; exit 1
+            fi
+            git merge-base --is-ancestor "$GITHUB_SHA" origin/main \
+              || { echo "::error::$REF_NAME is not on main"; exit 1; }
+          fi
+      - name: CI passed on this commit
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=push&status=success" --jq '.total_count')
+          if [ "${runs:-0}" -lt 1 ]; then
+            echo "::error::No successful CI run on main for $GITHUB_SHA; wait for CI or tag a green commit"; exit 1
+          fi
+      - name: Install pinned Rust
+        run: rustup show
+      - name: License inventory is current (release gate, ADR 0014 section 3)
+        run: cargo xtask licenses --check
+
+  build:
+    needs: verify
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            name: linux-x86_64
+            binary: hoshi-desktop
+          - os: windows-latest
+            name: windows-x86_64
+            binary: hoshi-desktop.exe
+          - os: macos-latest
+            name: macos-arm64
+            binary: hoshi-desktop
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Linux desktop prerequisites
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libfontconfig-dev libxkbcommon-x11-0 libxfixes3
+      - name: Install pinned Rust
+        run: rustup show
+      - name: Optimized build
+        run: cargo build -p hoshi-desktop --release --locked
+      - name: Package with license notices and the source pointer
+        shell: python
+        env:
+          PACKAGE: hoshi-paint-${{ needs.verify.outputs.version }}-${{ matrix.name }}
+          BINARY: ${{ matrix.binary }}
+          SOURCE_REPO: ${{ github.server_url }}/${{ github.repository }}
+          SOURCE_REF: ${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
+        run: |
+          import os, shutil
+          from pathlib import Path
+          name = os.environ["PACKAGE"]
+          package = Path("dist") / name
+          package.mkdir(parents=True)
+          shutil.copy2(Path("target/release") / os.environ["BINARY"], package)
+          for notice in ["LICENSE", "THIRD_PARTY_NOTICES.md", "TRADEMARKS.md", "Cargo.lock"]:
+              shutil.copy2(notice, package)
+          shutil.copytree("licenses", package / "licenses")
+          repo, ref = os.environ["SOURCE_REPO"], os.environ["SOURCE_REF"]
+          (package / "SOURCE.md").write_text(
+              "# Source\n\n"
+              "This build is Hoshi Paint, licensed GPL-3.0-only (see LICENSE).\n"
+              "It is an unsigned build: your operating system may warn before running it.\n\n"
+              f"Complete corresponding source: {repo}/tree/{ref}\n"
+              f"The release also attaches {name.rsplit('-', 2)[0]}-source.zip, which\n"
+              "includes every locked dependency.\n",
+              encoding="utf-8")
+          archive = shutil.make_archive(str(Path("dist") / name), "zip", "dist", name)
+          print(archive)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7, Node 24
+        with:
+          name: release-${{ matrix.name }}
+          path: dist/*.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  source:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Install pinned Rust
+        run: rustup show
+      - name: Corresponding source with locked dependencies (GPL-3.0 section 6)
+        run: python3 scripts/package_source.py "dist/hoshi-paint-${{ needs.verify.outputs.version }}-source.zip"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7, Node 24
+        with:
+          name: release-source
+          path: dist/*.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  draft-release:
+    needs: [verify, build, source]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          pattern: release-*
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum *.zip > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Draft release (the owner publishes it)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --draft \
+            --verify-tag \
+            --title "Hoshi Paint $TAG (unsigned)" \
+            --generate-notes

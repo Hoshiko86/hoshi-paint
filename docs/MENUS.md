@@ -11,7 +11,7 @@ today:
 
 Keyboard routing and hints follow [ADR 0011](adr/0011-keyboard-shortcuts.md);
 feature status lives in [PARITY.md](PARITY.md). Hoshi's menu bar today has
-**File**, **Edit**, **View**, **Image** and **Help**.
+**File**, **Edit**, **View**, **Image**, **Layers** and **Help** (2026-12-08).
 
 ## File
 
@@ -46,7 +46,7 @@ Hoshi extra: **Close All** (Ctrl+Shift+W).
 | Paste Selection ▸ Replace / Add (union) / Exclude / Intersect / Invert ("xor") | Ctrl+Alt+Shift+V (Replace) | ❌ |
 | Erase Selection | Del | ❌ |
 | Fill Selection | Backspace | ❌ |
-| Invert Selection | Ctrl+I | 📋 (#336) |
+| Invert Selection | Ctrl+I | 📋 (#336; menu item planned) |
 | Select All | Ctrl+A | 📋 (#336) |
 | Deselect | Ctrl+D | 📋 (#336) |
 
@@ -64,7 +64,8 @@ Hoshi extra: **Close All** (Ctrl+Shift+W).
 | Pixels / Inches / Centimeters (ruler units, one checked) | | ❌ |
 
 Paint.NET has no layout command in any menu; it resets single windows with
-Ctrl+Shift+F5–F8.
+Ctrl+Shift+F5–F8. Hoshi has those keys too, plus a Hoshi extra: **View → Reset
+Layout** puts every panel back in its default corner (ADR 0012, #419).
 
 ## Image
 
@@ -85,25 +86,25 @@ Ctrl+Shift+F5–F8.
 
 | Command | Shortcut | Hoshi |
 | --- | --- | --- |
-| Add New Layer | Ctrl+Shift+N | 🟡 Layers panel |
-| Delete Layer | Ctrl+Shift+Del | 🟡 Layers panel |
-| Duplicate Layer | Ctrl+Shift+D | 🟡 Layers panel |
+| Add New Layer | Ctrl+Shift+N | ✅ |
+| Delete Layer | Ctrl+Shift+Del | ✅ |
+| Duplicate Layer | Ctrl+Shift+D | ✅ |
 | Merge Layer Down | Ctrl+M | ❌ |
-| Toggle Layer Visibility | Ctrl+, | 🟡 Layers panel |
+| Toggle Layer Visibility | Ctrl+, | ✅ |
 | Import From File… | | ❌ |
 | Flip Horizontal (layer) | | ❌ |
 | Flip Vertical (layer) | | ❌ |
 | Rotate 180° (layer) | | ❌ |
 | Rotate / Zoom… | Ctrl+Shift+Z | ❌ |
 | Go to Top Layer | Ctrl+Alt+PgUp | ❌ |
-| Go to Layer Above | Alt+PgUp | ❌ |
-| Go to Layer Below | Alt+PgDn | ❌ |
+| Go to Layer Above | Alt+PgUp | ✅ |
+| Go to Layer Below | Alt+PgDn | ✅ |
 | Go to Bottom Layer | Ctrl+Alt+PgDn | ❌ |
 | Move Layer to Top | Ctrl+Alt+Shift+PgUp | ❌ |
-| Move Layer Up | Alt+Shift+PgUp | 🟡 Layers panel |
-| Move Layer Down | Alt+Shift+PgDn | 🟡 Layers panel |
+| Move Layer Up | Alt+Shift+PgUp | ✅ |
+| Move Layer Down | Alt+Shift+PgDn | ✅ |
 | Move Layer to Bottom | Ctrl+Alt+Shift+PgDn | ❌ |
-| Layer Properties… | F4 | 🟡 Layers panel |
+| Layer Properties… | F4 | ✅ |
 
 ## Adjustments
 
