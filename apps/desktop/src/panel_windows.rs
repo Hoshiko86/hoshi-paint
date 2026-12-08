@@ -98,6 +98,30 @@ pub(crate) fn place(
     let _ = (main, panel, rect, anchor);
 }
 
+/// Reads saved native geometry in logical coordinates relative to the workspace.
+pub(crate) fn state(
+    main: &AppWindow,
+    panel: super::layout::Panel,
+) -> Option<super::layout::PanelState> {
+    #[cfg(any(target_os = "windows", target_os = "macos"))]
+    {
+        fade::state(main, panel)
+    }
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+    {
+        let _ = (main, panel);
+        None
+    }
+}
+
+/// Releases native ownership before the main window and hidden panels are suspended.
+pub(crate) fn release_ownership(main: &AppWindow) {
+    #[cfg(target_os = "windows")]
+    fade::release_ownership(main);
+    #[cfg(not(target_os = "windows"))]
+    let _ = main;
+}
+
 /// Updates the owned panels after the main window's canvas layout changes.
 pub(crate) fn refresh_alpha(main: &Window) {
     #[cfg(any(target_os = "windows", target_os = "macos"))]
@@ -227,7 +251,7 @@ mod fade {
         Window, frameless, panel_alpha, screen_units_per_pixel, set_panel_alpha, snap,
         snapped_drag, to_screen,
     };
-    use crate::layout::{self, Panel as LayoutPanel};
+    use crate::layout::{self, Panel as LayoutPanel, PanelState};
     use slint::{
         ComponentHandle, Timer, TimerMode,
         winit_030::{
@@ -383,25 +407,33 @@ mod fade {
                     }
                 });
             }
-            layout::reset(&ui, None);
+            layout::initial(&ui);
             true
         }
 
-        fn place(&self, kind: LayoutPanel, rect: FloatRect, anchor: Anchor) {
+        fn panel(&self, kind: LayoutPanel) -> &Panel {
             let [colors, history, layers, tools] = &self.panels;
-            let panel = match kind {
+            match kind {
                 LayoutPanel::Tools => tools,
                 LayoutPanel::History => history,
                 LayoutPanel::Layers => layers,
                 LayoutPanel::Colors => colors,
-            };
+            }
+        }
+
+        fn place(&self, kind: LayoutPanel, rect: FloatRect, anchor: Anchor) {
+            let panel = self.panel(kind);
+            panel.anchor.set(anchor);
+            panel.drag.borrow_mut().take();
+            panel.pending_gesture.set(None);
+            let mut actual = None;
             (panel.visit)(&mut |window| {
-                apply_rect(window, &rect, true);
-                panel.anchor.set(anchor);
-                panel.drag.borrow_mut().take();
-                panel.pending_gesture.set(None);
-                panel.rect.replace(outer_rect(window));
+                if window.is_visible() {
+                    apply_rect(window, &rect, true);
+                    actual = outer_rect(window);
+                }
             });
+            panel.rect.replace(Some(actual.unwrap_or(rect)));
         }
 
         fn shown(&self, shown: &Window) {
@@ -410,11 +442,13 @@ mod fade {
             }
             for panel in &self.panels {
                 (panel.visit)(&mut |window| {
-                    if std::ptr::eq(window, shown) && panel.rect.borrow().is_none() {
-                        panel.anchor.set(Anchor::default());
-                        panel.drag.borrow_mut().take();
-                        panel.pending_gesture.set(None);
-                        panel.rect.replace(outer_rect(window));
+                    if std::ptr::eq(window, shown) {
+                        let remembered = panel.rect.borrow().clone();
+                        if let Some(rect) = remembered {
+                            apply_rect(window, &rect, true);
+                        } else {
+                            panel.rect.replace(outer_rect(window));
+                        }
                     }
                 });
             }
@@ -422,7 +456,6 @@ mod fade {
 
         fn observe(&self, panel: &Panel, window: &Window) {
             if !window.is_visible() {
-                panel.rect.replace(None);
                 panel.drag.borrow_mut().take();
                 panel.pending_gesture.set(None);
             } else if !self.follow_pending.get()
@@ -459,20 +492,21 @@ mod fade {
             for panel in &self.panels {
                 (panel.visit)(&mut |window| {
                     let start = panel.rect.borrow().clone();
-                    if window.is_visible()
-                        && let Some(start) = start
-                    {
+                    if let Some(start) = start {
                         let next = snap::follow(
                             start,
                             panel.anchor.get(),
                             previous.rect.clone(),
                             rect.clone(),
                         );
-                        apply_rect(window, &next, true);
+                        let actual = if window.is_visible() {
+                            apply_rect(window, &next, true);
+                            outer_rect(window)
+                        } else {
+                            None
+                        };
+                        panel.rect.replace(Some(actual.unwrap_or(next)));
                     }
-                    panel
-                        .rect
-                        .replace(window.is_visible().then(|| outer_rect(window)).flatten());
                 });
             }
         }
@@ -773,6 +807,41 @@ mod fade {
         }
     }
 
+    /// Converts remembered screen geometry to workspace-relative logical pixels.
+    pub(super) fn state(main: &AppWindow, kind: LayoutPanel) -> Option<PanelState> {
+        let geometry = with_owner(main.window(), |entry| entry.geometry.upgrade()).flatten()?;
+        let workspace = geometry.workspace.borrow();
+        let workspace = workspace.as_ref()?;
+        let panel = geometry.panel(kind);
+        let rect = panel.rect.borrow().clone()?;
+        let scale = workspace.frame.scale as f32
+            * screen_units_per_pixel(workspace.frame.scale, cfg!(target_os = "macos"));
+        Some(PanelState {
+            open: kind.is_open(main),
+            rect: FloatRect {
+                x: ((rect.x - workspace.rect.x) / scale).max(0.),
+                y: ((rect.y - workspace.rect.y) / scale).max(0.),
+                width: rect.width / scale,
+                height: rect.height / scale,
+            },
+            anchor: panel.anchor.get(),
+        })
+    }
+
+    /// Detaches the registered Windows panel handles before the owner is hidden.
+    #[cfg(target_os = "windows")]
+    pub(super) fn release_ownership(main: &AppWindow) {
+        let Some(geometry) = with_owner(main.window(), |entry| entry.geometry.upgrade()).flatten()
+        else {
+            return;
+        };
+        for panel in &geometry.panels {
+            (panel.visit)(&mut |window| {
+                let _ = super::with_pair(window, main.window(), |pair| pair.release());
+            });
+        }
+    }
+
     pub(super) fn refresh(main: &Window) {
         if let Some(geometry) = with_owner(main, |entry| entry.geometry.upgrade()).flatten()
             && !geometry.initialize()
@@ -1040,10 +1109,24 @@ mod native {
             }
         }
 
+        fn set_owner(&self, owner: HWND) {
+            // SAFETY: The panel is live on this UI thread. The owner is either
+            // the live main window from this pair or null to clear ownership.
+            unsafe { SetWindowLongPtrW(self.panel, GWLP_HWNDPARENT, owner as isize) };
+        }
+
+        /// Clears ownership when the panel is attached to this main window.
+        pub(super) fn release(&self) {
+            if self.owner_is_main() {
+                // Slint suspends hidden windows in arbitrary order. Destroying
+                // the owner first would invalidate the panel's HWND.
+                self.set_owner(null_mut());
+            }
+        }
+
         pub(super) fn attach(&self) {
             if !self.owner_is_main() {
-                // SAFETY: Both HWNDs come from distinct live Slint windows on this UI thread.
-                unsafe { SetWindowLongPtrW(self.panel, GWLP_HWNDPARENT, self.main as isize) };
+                self.set_owner(self.main);
                 if !self.owner_is_main() {
                     return;
                 }

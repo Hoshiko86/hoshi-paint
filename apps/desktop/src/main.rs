@@ -26,6 +26,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if !errors.is_empty() {
         ui.set_file_error(errors.join("\n").into())
     }
+    hoshi_desktop::enable_layout_persistence(&ui, hoshi_desktop::config_root());
     ui.run()?;
     Ok(())
 }
