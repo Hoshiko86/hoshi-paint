@@ -9,7 +9,8 @@ use std::{
     },
 };
 static NEXT_TILE_ID: AtomicU64 = AtomicU64::new(1);
-fn next_tile_id() -> Result<u64, Error> {
+/// Allocates an identity shared by raster tiles and floating pixel sources.
+pub(crate) fn next_tile_id() -> Result<u64, Error> {
     NEXT_TILE_ID
         .try_update(Ordering::Relaxed, Ordering::Relaxed, |id| id.checked_add(1))
         .map_err(|_| Error::MemoryLimit)
@@ -113,6 +114,10 @@ impl PixelStore {
     }
     pub fn is_uniform(&self) -> bool {
         self.tiles.is_empty()
+    }
+    /// Returns the identity of an allocated tile, if present.
+    pub(crate) fn tile_id(&self, tx: u32, ty: u32) -> Option<u64> {
+        self.tiles.get(&(tx, ty)).map(|tile| tile.id())
     }
     pub fn tile_positions(&self) -> impl Iterator<Item = (u32, u32)> + '_ {
         self.tiles.keys().copied()

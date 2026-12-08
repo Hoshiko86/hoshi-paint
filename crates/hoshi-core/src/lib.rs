@@ -22,6 +22,8 @@ mod document_history;
 mod document_layers;
 mod floating;
 pub use color::Color;
+mod composite_tile;
+pub use composite_tile::TileSignature;
 pub mod geometry;
 mod layer;
 pub use layer::Layer;
