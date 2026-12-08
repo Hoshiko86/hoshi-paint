@@ -22,6 +22,7 @@ pub(crate) fn tool_key(tool: Tool) -> &'static str {
         Tool::Eyedropper => ToolId::ColorPicker,
         Tool::Brush => ToolId::Paintbrush,
         Tool::Eraser => ToolId::Eraser,
+        Tool::MovePixels => ToolId::MovePixels,
     }
     .key()
 }
