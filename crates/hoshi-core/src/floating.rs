@@ -2,10 +2,11 @@ use std::sync::Arc;
 
 use crate::active_edit::ActiveEdit;
 use crate::clip::clip_color;
-use crate::geometry::Affine;
+use crate::geometry::{Affine, Point};
 use crate::mask::MaskStore;
+use crate::resampling::cubic;
 use crate::selection::{ClipQuality, CombineMode, Selection, SelectionShape};
-use crate::{Color, Document, Error, HistoryLabel, PixelStore, TILE_SIZE};
+use crate::{Color, Document, Error, HistoryLabel, PixelStore, Resampling, TILE_SIZE};
 
 type Bounds = (u32, u32, u32, u32);
 
@@ -16,6 +17,8 @@ pub(crate) struct Floating {
     mask: Arc<MaskStore>,
     pub(crate) origin: Arc<Selection>,
     pub(crate) transform: Affine,
+    inverse: Affine,
+    integer_translation: bool,
     pub(crate) keep_original: bool,
     moved_mask: Option<MaskStore>,
     moved: Option<Arc<Selection>>,
@@ -42,7 +45,7 @@ impl PartialEq for Floating {
     }
 }
 
-// Translation coefficients are validated as finite before construction.
+// Affine coefficients are validated as finite before construction.
 impl Eq for Floating {}
 
 impl Floating {
@@ -84,7 +87,7 @@ impl Floating {
         Self::restore(layer, source, origin, Affine::IDENTITY, keep_original)
     }
 
-    /// Rebuilds derived masks from the archived selection and translation.
+    /// Rebuilds derived masks from the archived selection and transform.
     pub(crate) fn restore(
         layer: usize,
         source: PixelStore,
@@ -113,6 +116,8 @@ impl Floating {
             source: Arc::new(source),
             origin,
             transform,
+            inverse: Affine::IDENTITY,
+            integer_translation: false,
             keep_original,
             mask: Arc::new(mask),
             whole_canvas,
@@ -124,11 +129,9 @@ impl Floating {
     }
 
     fn update_placement(&mut self, transform: Affine) -> Result<(), Error> {
-        if !transform.is_finite() {
-            return Err(Error::InvalidShape);
-        }
+        let inverse = Self::placement_inverse(&transform)?;
         let moved = self.origin.transformed(&transform)?;
-        let moved_mask = if transform == Affine::IDENTITY || self.whole_canvas {
+        let moved_mask = if transform == Affine::IDENTITY {
             None
         } else {
             moved
@@ -136,25 +139,39 @@ impl Floating {
                 .map(|selection| selection.mask(ClipQuality::Antialiased))
                 .transpose()?
         };
+        let [a, b, c, d, dx, dy] = transform.coefficients();
+        self.integer_translation =
+            [a, b, c, d] == [1., 0., 0., 1.] && dx.fract() == 0. && dy.fract() == 0.;
+        self.inverse = inverse;
         self.transform = transform;
         self.moved = moved.map(Arc::new);
         self.moved_mask = moved_mask;
         Ok(())
     }
 
-    fn translated(&self, dx: f64, dy: f64) -> Result<Self, Error> {
+    /// Validates a transform for use as a floating pixel placement.
+    pub(crate) fn placement_inverse(transform: &Affine) -> Result<Affine, Error> {
+        if transform.determinant().abs() <= f64::EPSILON {
+            return Err(Error::InvalidShape);
+        }
+        transform.inverse()
+    }
+
+    fn transformed(&self, transform: Affine) -> Result<Self, Error> {
         let mut next = Self {
             layer: self.layer,
             source: Arc::clone(&self.source),
             mask: Arc::clone(&self.mask),
             origin: Arc::clone(&self.origin),
             transform: self.transform,
+            inverse: self.inverse,
+            integer_translation: self.integer_translation,
             keep_original: self.keep_original,
             moved_mask: None,
             moved: None,
             whole_canvas: self.whole_canvas,
         };
-        next.update_placement(self.transform.then(&Affine::translate(dx, dy)))?;
+        next.update_placement(self.transform.then(&transform))?;
         Ok(next)
     }
 
@@ -170,41 +187,44 @@ impl Floating {
         }
     }
 
-    fn placed_pixel(&self, x: u32, y: u32) -> Color {
-        let [_, _, _, _, dx, dy] = self.transform.coefficients();
-        let coverage = if self.whole_canvas {
-            let (width, height) = self.origin.canvas();
-            let overlap = |pixel: u32, start: f64, length: u32| {
-                let pixel = f64::from(pixel);
-                ((pixel + 1.).min(start + f64::from(length)) - pixel.max(start)).clamp(0., 1.)
-            };
-            (255. * overlap(x, dx, width) * overlap(y, dy, height)).round() as u8
-        } else if self.transform == Affine::IDENTITY {
-            self.mask.get(x, y)
-        } else {
-            self.moved_mask.as_ref().map_or(0, |mask| mask.get(x, y))
-        };
+    fn placed_pixel(&self, x: u32, y: u32, resampling: Resampling) -> Color {
+        let coverage = self.moved_mask.as_ref().map_or(0, |mask| mask.get(x, y));
         if coverage == 0 {
             return Color::TRANSPARENT;
         }
-        let (sx, sy) = (f64::from(x) - dx, f64::from(y) - dy);
-        let (ix, iy) = (sx.floor() as i64, sy.floor() as i64);
-        let (fx, fy) = (sx - sx.floor(), sy - sy.floor());
-        let color = if fx == 0. && fy == 0. {
-            self.sample_source(ix, iy).0
+        let source = self
+            .inverse
+            .apply(Point::new(f64::from(x) + 0.5, f64::from(y) + 0.5));
+        let color = if self.integer_translation || resampling == Resampling::Nearest {
+            self.sample_source(source.x.floor() as i64, source.y.floor() as i64)
+                .0
         } else {
-            self.bilinear(ix, iy, fx, fy)
+            let (sx, sy) = (source.x - 0.5, source.y - 0.5);
+            let (ix, iy) = (sx.floor(), sy.floor());
+            // The source footprint here is point reconstruction. A downscale
+            // prefilter can be added separately.
+            let weights = |f| match resampling {
+                Resampling::Bilinear => [0., 1. - f, f, 0.],
+                _ => [
+                    cubic(1. + f, 0., 0.5),
+                    cubic(f, 0., 0.5),
+                    cubic(1. - f, 0., 0.5),
+                    cubic(2. - f, 0., 0.5),
+                ],
+            };
+            self.interpolate(ix as i64, iy as i64, weights(sx - ix), weights(sy - iy))
         };
         clip_color(Color::TRANSPARENT, color, coverage)
     }
 
-    fn bilinear(&self, x: i64, y: i64, fx: f64, fy: f64) -> Color {
+    fn interpolate(&self, x: i64, y: i64, wx: [f64; 4], wy: [f64; 4]) -> Color {
         let mut total = 0.;
         let mut alpha = 0.;
         let (mut red, mut green, mut blue) = (0., 0., 0.);
-        for (ox, wx) in [(0, 1. - fx), (1, fx)] {
-            for (oy, wy) in [(0, 1. - fy), (1, fy)] {
-                let (color, coverage) = self.sample_source(x + ox, y + oy);
+        for (ox, wx) in (-1_i64..=2).zip(wx).filter(|&(_, weight)| weight != 0.) {
+            for (oy, wy) in (-1_i64..=2).zip(wy).filter(|&(_, weight)| weight != 0.) {
+                let (color, coverage) =
+                    self.sample_source(x.saturating_add(ox), y.saturating_add(oy));
                 let weight = wx * wy * f64::from(coverage);
                 total += weight;
                 let contribution = weight * f64::from(color.a);
@@ -214,7 +234,7 @@ impl Floating {
                 blue += contribution * f64::from(color.b);
             }
         }
-        if alpha == 0. {
+        if alpha <= 0. || total <= 0. {
             return Color::TRANSPARENT;
         }
         Color::rgba(
@@ -225,8 +245,8 @@ impl Floating {
         )
     }
 
-    /// Samples the layer with the hole and translated source applied.
-    pub(crate) fn pixel(&self, original: Color, x: u32, y: u32) -> Color {
+    /// Samples the layer with the hole and transformed source applied.
+    pub(crate) fn pixel(&self, original: Color, x: u32, y: u32, resampling: Resampling) -> Color {
         if self.transform == Affine::IDENTITY {
             return original;
         }
@@ -235,7 +255,7 @@ impl Floating {
         } else {
             clip_color(original, Color::TRANSPARENT, self.mask.get(x, y))
         };
-        let placed = self.placed_pixel(x, y);
+        let placed = self.placed_pixel(x, y, resampling);
         if placed.a == 0 {
             base
         } else {
@@ -254,7 +274,11 @@ impl Floating {
     }
 
     /// Produces the same clipped layer for finishing and read-only serialization.
-    pub(crate) fn finished_layer(&self, layer: &PixelStore) -> Result<PixelStore, Error> {
+    pub(crate) fn finished_layer(
+        &self,
+        layer: &PixelStore,
+        resampling: Resampling,
+    ) -> Result<PixelStore, Error> {
         if self.transform == Affine::IDENTITY {
             return Ok(layer.clone());
         }
@@ -265,23 +289,37 @@ impl Floating {
             layer.clone()
         };
         if !clear && !self.keep_original {
-            self.write_rect(layer, &mut pixels, self.origin.bounds())?;
+            self.write_rect(layer, &mut pixels, self.origin.bounds(), resampling)?;
         }
-        if self.source.background().a == 0 {
-            let [_, _, _, _, dx, dy] = self.transform.coefficients();
-            let (width, height) = self.origin.canvas();
-            for (left, top, right, bottom) in self.source.allocated_rects() {
-                let edge = |coordinate: f64, limit| coordinate.clamp(0., f64::from(limit)) as u32;
-                let bounds = (
-                    edge(f64::from(left) + dx.floor(), width),
-                    edge(f64::from(top) + dy.floor(), height),
-                    edge(f64::from(right) + dx.ceil(), width),
-                    edge(f64::from(bottom) + dy.ceil(), height),
-                );
-                self.write_rect(layer, &mut pixels, bounds)?;
+        if let Some(selection) = &self.moved {
+            let (min_x, min_y, max_x, max_y) = selection.bounds();
+            if self.source.background().a == 0 {
+                let padding = if self.integer_translation || resampling == Resampling::Nearest {
+                    0.
+                } else {
+                    2.
+                };
+                for (left, top, right, bottom) in self.source.allocated_rects() {
+                    let (left, top, right, bottom) = transformed_rect(
+                        &self.transform,
+                        (
+                            f64::from(left) - padding,
+                            f64::from(top) - padding,
+                            f64::from(right) + padding,
+                            f64::from(bottom) + padding,
+                        ),
+                    );
+                    let bounds = (
+                        (left.floor() as u32).max(min_x),
+                        (top.floor() as u32).max(min_y),
+                        (right.ceil() as u32).min(max_x),
+                        (bottom.ceil() as u32).min(max_y),
+                    );
+                    self.write_rect(layer, &mut pixels, bounds, resampling)?;
+                }
+            } else {
+                self.write_rect(layer, &mut pixels, selection.bounds(), resampling)?;
             }
-        } else if let Some(selection) = &self.moved {
-            self.write_rect(layer, &mut pixels, selection.bounds())?;
         }
         Ok(pixels)
     }
@@ -291,10 +329,11 @@ impl Floating {
         layer: &PixelStore,
         pixels: &mut PixelStore,
         (left, top, right, bottom): Bounds,
+        resampling: Resampling,
     ) -> Result<(), Error> {
         for y in top..bottom {
             for x in left..right {
-                let color = self.pixel(layer.get(x, y), x, y);
+                let color = self.pixel(layer.get(x, y), x, y, resampling);
                 if pixels.get(x, y) != color {
                     pixels.set(x, y, color)?;
                 }
@@ -304,13 +343,51 @@ impl Floating {
     }
 }
 
+fn transformed_rect(
+    transform: &Affine,
+    (left, top, right, bottom): (f64, f64, f64, f64),
+) -> (f64, f64, f64, f64) {
+    [(left, top), (left, bottom), (right, top), (right, bottom)]
+        .into_iter()
+        .map(|(x, y)| transform.apply(Point::new(x, y)))
+        .fold(
+            (
+                f64::INFINITY,
+                f64::INFINITY,
+                f64::NEG_INFINITY,
+                f64::NEG_INFINITY,
+            ),
+            |(left, top, right, bottom), p| {
+                (left.min(p.x), top.min(p.y), right.max(p.x), bottom.max(p.y))
+            },
+        )
+}
+
 impl Document {
+    /// Sets the preview and finish kernel without creating a history entry.
+    /// Variants other than Nearest, Bilinear and Bicubic use Bicubic.
+    pub fn set_pixel_resampling(&mut self, resampling: Resampling) {
+        self.pixel_resampling = resampling;
+    }
+
+    /// Returns the current pixel move resampling setting.
+    pub fn pixel_resampling(&self) -> Resampling {
+        self.pixel_resampling
+    }
+
     /// Translates lifted pixels by a completed drag, with a separate undo entry.
     /// Copy applies when the pixels are first lifted.
     pub fn move_pixels(&mut self, dx: f64, dy: f64, copy: bool) -> Result<(), Error> {
+        self.transform_pixels(Affine::translate(dx, dy), copy)
+    }
+
+    /// Applies a transform after the current placement in one undo step.
+    /// Copy applies when the pixels are first lifted.
+    pub fn transform_pixels(&mut self, transform: Affine, copy: bool) -> Result<(), Error> {
         self.reject_live_edit()?;
+        Floating::placement_inverse(&transform)?;
         let base = self.pixel_move_base(copy)?;
-        self.commit_pixel_move(Arc::new(base.translated(dx, dy)?))
+        self.commit_pixel_move(Arc::new(base.transformed(transform)?))
     }
 
     fn pixel_move_base(&self, copy: bool) -> Result<Arc<Floating>, Error> {
@@ -335,7 +412,7 @@ impl Document {
         };
         let index = floating.layer;
         let layer = self.state.layers.get(index).ok_or(Error::InvalidLayer)?;
-        let pixels = Arc::new(floating.finished_layer(&layer.pixels)?);
+        let pixels = Arc::new(floating.finished_layer(&layer.pixels, self.pixel_resampling)?);
         let before = self.state.clone();
         self.state
             .layers
@@ -355,7 +432,6 @@ impl Document {
     /// Returns (left, top, width, height) without clipping to the canvas.
     pub fn floating_bounds(&self) -> Option<(i64, i64, u32, u32)> {
         let floating = self.state.floating.as_deref()?;
-        let [_, _, _, _, dx, dy] = floating.transform.coefficients();
         let (left, top, right, bottom) = floating.origin.contours().flatten().fold(
             (
                 f64::INFINITY,
@@ -367,13 +443,13 @@ impl Document {
                 (left.min(x), top.min(y), right.max(x), bottom.max(y))
             },
         );
-        let x = left + dx;
-        let y = top + dy;
+        let (left, top, right, bottom) =
+            transformed_rect(&floating.transform, (left, top, right, bottom));
         Some((
-            x.floor() as i64,
-            y.floor() as i64,
-            (right - left + x.fract().rem_euclid(1.)).ceil() as u32,
-            (bottom - top + y.fract().rem_euclid(1.)).ceil() as u32,
+            left.floor() as i64,
+            top.floor() as i64,
+            (right.ceil() - left.floor()) as u32,
+            (bottom.ceil() - top.floor()) as u32,
         ))
     }
 
@@ -390,10 +466,16 @@ impl Document {
 
     /// Replaces the preview offset relative to the start of the drag.
     pub fn update_pixel_drag(&mut self, dx: f64, dy: f64) -> Result<(), Error> {
+        self.update_pixel_drag_transform(Affine::translate(dx, dy))
+    }
+
+    /// Replaces the preview transform relative to the start of the drag.
+    pub fn update_pixel_drag_transform(&mut self, transform: Affine) -> Result<(), Error> {
         let Some(ActiveEdit::MovePixels { base, preview }) = &mut self.active else {
             return Err(Error::NoActivePixelDrag);
         };
-        *preview = Arc::new(base.translated(dx, dy)?);
+        Floating::placement_inverse(&transform)?;
+        *preview = Arc::new(base.transformed(transform)?);
         Ok(())
     }
 

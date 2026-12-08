@@ -124,7 +124,8 @@ impl Axis {
         &self.taps[self.offsets[position]..self.offsets[position + 1]]
     }
 }
-fn cubic(x: f64, b: f64, c: f64) -> f64 {
+/// Evaluates the cubic reconstruction kernel at the given distance.
+pub(crate) fn cubic(x: f64, b: f64, c: f64) -> f64 {
     if x < 1.0 {
         ((12.0 - 9.0 * b - 6.0 * c) * x.powi(3) + (-18.0 + 12.0 * b + 6.0 * c) * x * x + 6.0
             - 2.0 * b)

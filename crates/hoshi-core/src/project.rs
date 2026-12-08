@@ -144,7 +144,7 @@ impl Document {
                     .get(floating.layer)
                     .ok_or(ProjectError::InvalidDocument)?;
                 let pixels = floating
-                    .finished_layer(&layer.pixels)
+                    .finished_layer(&layer.pixels, self.pixel_resampling)
                     .map_err(|_| ProjectError::MemoryLimit)?;
                 Ok((floating.layer, pixels))
             })
@@ -345,6 +345,7 @@ impl Document {
             },
             active: None,
             history: History::default(),
+            pixel_resampling: Resampling::Bicubic,
         })
     }
 }

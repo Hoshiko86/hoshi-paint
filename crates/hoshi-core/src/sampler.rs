@@ -3,8 +3,8 @@ use crate::floating::Floating;
 use crate::mask::MaskStore;
 use crate::rendering::RasterShape;
 use crate::{
-    Color, Document, Error, FillPattern, LineStyle, MemoryReservation, PixelStore, Shape,
-    ShapeStyle, State, TILE_SIZE, clip, painting,
+    Color, Document, Error, FillPattern, LineStyle, MemoryReservation, PixelStore, Resampling,
+    Shape, ShapeStyle, State, TILE_SIZE, clip, painting,
 };
 
 impl Document {
@@ -14,7 +14,7 @@ impl Document {
         } else {
             None
         };
-        match preview {
+        let mut sampler = match preview {
             Some(ActiveEdit::Shape(shape)) => CompositeSampler {
                 clip: shape.preview_clip.as_ref(),
                 ..CompositeSampler::new(&self.state, Some(shape.shape))
@@ -29,7 +29,9 @@ impl Document {
                 ..CompositeSampler::new(&self.state, None)
             },
             None => CompositeSampler::new(&self.state, None),
-        }
+        };
+        sampler.pixel_resampling = self.pixel_resampling;
+        sampler
     }
     pub fn composite_pixel(&self, x: u32, y: u32, include_preview: bool) -> Color {
         self.sampler(include_preview).pixel(x, y)
@@ -164,7 +166,7 @@ impl Document {
                     .floating
                     .as_deref()
                     .filter(|floating| floating.layer == index)
-                    .map(|floating| floating.finished_layer(&layer.pixels))
+                    .map(|floating| floating.finished_layer(&layer.pixels, self.pixel_resampling))
                     .transpose()?;
                 let pixels = finished.as_ref().unwrap_or(&layer.pixels);
                 background = pixels.background().over(background, layer.opacity);
@@ -197,6 +199,7 @@ impl Document {
 pub struct CompositeSampler<'a> {
     state: &'a State,
     floating: Option<&'a Floating>,
+    pixel_resampling: Resampling,
     active: Option<RasterShape>,
     stroke: Option<&'a painting::ActiveStroke>,
     clip: Option<&'a MaskStore>,
@@ -206,6 +209,7 @@ impl<'a> CompositeSampler<'a> {
         Self {
             state,
             floating: state.floating.as_deref(),
+            pixel_resampling: Resampling::Bicubic,
             active: preview.map(RasterShape::new),
             stroke: None,
             clip: None,
@@ -224,7 +228,9 @@ impl<'a> CompositeSampler<'a> {
             let original = self
                 .floating
                 .filter(|floating| floating.layer == index)
-                .map_or(stored, |floating| floating.pixel(stored, x, y));
+                .map_or(stored, |floating| {
+                    floating.pixel(stored, x, y, self.pixel_resampling)
+                });
             let stroke = self.stroke.filter(|stroke| index == stroke.layer());
             let shape = self
                 .active
