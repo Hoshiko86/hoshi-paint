@@ -458,6 +458,20 @@ impl Document {
         ))
     }
 
+    /// Maps the unit square onto the unclipped floating frame, including its live preview.
+    pub fn floating_frame(&self) -> Option<Affine> {
+        let floating = match &self.active {
+            Some(ActiveEdit::MovePixels { preview, .. }) => preview,
+            _ => self.state.floating.as_ref()?,
+        };
+        let (left, top, right, bottom) = floating.origin.bounds();
+        Some(
+            Affine::scale(f64::from(right - left), f64::from(bottom - top))
+                .then(&Affine::translate(f64::from(left), f64::from(top)))
+                .then(&floating.transform),
+        )
+    }
+
     /// Starts a drag whose preview can be updated or cancelled without history.
     pub fn begin_pixel_drag(&mut self, copy: bool) -> Result<(), Error> {
         self.reject_live_edit()?;

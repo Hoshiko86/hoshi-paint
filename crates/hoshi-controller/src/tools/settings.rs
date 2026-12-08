@@ -1,6 +1,6 @@
 //! Validated shared toolbar values and independent workspace colors.
 use super::color_picker::PickerSettings;
-use hoshi_core::{Color, Error, FillPattern, Hardness, LineStyle, Spacing, TipShape};
+use hoshi_core::{Color, Error, FillPattern, Hardness, LineStyle, Resampling, Spacing, TipShape};
 
 /// Drawing style retained for the next shape as well as the active preview.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -89,6 +89,8 @@ pub struct ToolSettings {
     pub shape: ShapeSettings,
     /// Canvas Color Picker options.
     pub picker: PickerSettings,
+    /// Kernel used to preview and finish lifted pixels.
+    pub pixel_resampling: Resampling,
 }
 impl Default for ToolSettings {
     fn default() -> Self {
@@ -101,6 +103,7 @@ impl Default for ToolSettings {
                 line_style: LineStyle::Solid,
             },
             picker: PickerSettings::default(),
+            pixel_resampling: Resampling::Bicubic,
         }
     }
 }
