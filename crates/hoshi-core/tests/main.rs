@@ -6,6 +6,7 @@
 
 mod blend_reference;
 mod canvas;
+mod composite_tile;
 mod disk_history;
 mod editing;
 mod failure_paths;

@@ -4,6 +4,7 @@ use crate::active_edit::ActiveEdit;
 use crate::clip::clip_color;
 use crate::geometry::{Affine, Point};
 use crate::mask::MaskStore;
+use crate::pixels::next_tile_id;
 use crate::resampling::cubic;
 use crate::selection::{ClipQuality, CombineMode, Selection, SelectionShape};
 use crate::{Color, Document, Error, HistoryLabel, PixelStore, Resampling, TILE_SIZE};
@@ -12,6 +13,8 @@ type Bounds = (u32, u32, u32, u32);
 
 /// Lifted layer tiles and the geometry needed to render and finish their placement.
 pub(crate) struct Floating {
+    /// Identifies the lifted source and mask across placement changes.
+    pub(crate) id: u64,
     pub(crate) layer: usize,
     pub(crate) source: Arc<PixelStore>,
     mask: Arc<MaskStore>,
@@ -112,6 +115,7 @@ impl Floating {
             origin.mask(ClipQuality::Antialiased)?
         };
         let mut floating = Self {
+            id: next_tile_id()?,
             layer,
             source: Arc::new(source),
             origin,
@@ -159,6 +163,7 @@ impl Floating {
 
     fn transformed(&self, transform: Affine) -> Result<Self, Error> {
         let mut next = Self {
+            id: self.id,
             layer: self.layer,
             source: Arc::clone(&self.source),
             mask: Arc::clone(&self.mask),
