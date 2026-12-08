@@ -23,7 +23,9 @@ Flathub come in later slices.
    - CI passed on that commit;
    - the license inventory is current.
 
-   Then it builds and creates a **draft** GitHub release.
+   Then it builds and creates a **draft** GitHub release. A tag pushed
+   while that commit's CI is still running fails the check with a clear
+   error. Re-run the workflow once CI is green.
 5. Open the draft under Releases, edit the notes (generated from merged PRs;
    add a short summary), and publish it.
 
