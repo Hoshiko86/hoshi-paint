@@ -807,6 +807,7 @@ mod fade {
         }
     }
 
+    /// Converts remembered screen geometry to workspace-relative logical pixels.
     pub(super) fn state(main: &AppWindow, kind: LayoutPanel) -> Option<PanelState> {
         let geometry = with_owner(main.window(), |entry| entry.geometry.upgrade()).flatten()?;
         let workspace = geometry.workspace.borrow();
@@ -827,6 +828,7 @@ mod fade {
         })
     }
 
+    /// Detaches the registered Windows panel handles before the owner is hidden.
     #[cfg(target_os = "windows")]
     pub(super) fn release_ownership(main: &AppWindow) {
         let Some(geometry) = with_owner(main.window(), |entry| entry.geometry.upgrade()).flatten()
@@ -1113,6 +1115,7 @@ mod native {
             unsafe { SetWindowLongPtrW(self.panel, GWLP_HWNDPARENT, owner as isize) };
         }
 
+        /// Clears ownership when the panel is attached to this main window.
         pub(super) fn release(&self) {
             if self.owner_is_main() {
                 // Slint suspends hidden windows in arbitrary order. Destroying

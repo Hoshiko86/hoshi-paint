@@ -11,6 +11,7 @@ use std::{
     rc::Rc,
 };
 
+/// Resolves the shared desktop settings folder.
 pub(super) fn config_root() -> Option<PathBuf> {
     if let Some(path) = std::env::var_os("HOSHI_CONFIG_DIR") {
         return Some(PathBuf::from(path));

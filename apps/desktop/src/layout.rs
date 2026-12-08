@@ -153,6 +153,7 @@ thread_local! {
         const { RefCell::new(Vec::new()) };
 }
 
+/// Registers or removes the window’s layout store.
 pub(super) fn enable(ui: &AppWindow, root: Option<PathBuf>) {
     STORES.with_borrow_mut(|stores| {
         stores.retain(|(owner, _)| {
@@ -229,6 +230,7 @@ pub(crate) fn capture(ui: &AppWindow) -> Option<(Layout, FloatRect)> {
     ))
 }
 
+/// Saves a completed exit snapshot when the window has a registered store.
 pub(super) fn save(ui: &AppWindow, captured: Option<(Layout, FloatRect)>) {
     if let Some((layout, workspace)) = captured {
         let _ = with_store(ui, |store| store.save(&layout, workspace));
