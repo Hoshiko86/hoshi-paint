@@ -187,6 +187,7 @@ impl Manager {
                 refresh_app(ui, &self.state.borrow());
                 if goal == Goal::Exit {
                     crate::layout::save(ui, exit_layout);
+                    crate::panel_windows::release_ownership(ui);
                     let _ = ui.hide();
                 }
                 return;
