@@ -31,13 +31,13 @@ export component DrawingTools inherits Rectangle {
         icon: @image-url("../icons/shapes.svg");
         accessible-label: Translations.shapes;
         checked: root.selected-tool == "shapes"; enabled: root.enabled;
-        Tooltip { text: Translations.styled(Translations.shapes + " · " + Translations.rectangle); }
+        Tooltip { text: Translations.styled(Translations.hinted(Translations.shapes + " · " + Translations.rectangle, Translations.hint-shapes)); }
         clicked => { root.choose-shapes(); }
     }
     for tool[index] in [
-        { id: "paintbrush", label: Translations.brush, icon: @image-url("../icons/brush.svg") },
-        { id: "eraser", label: Translations.eraser, icon: @image-url("../icons/eraser.svg") },
-        { id: "color-picker", label: Translations.eyedropper, icon: @image-url("../icons/pipette.svg") }
+        { id: "paintbrush", label: Translations.brush, hint: Translations.hint-paintbrush, icon: @image-url("../icons/brush.svg") },
+        { id: "eraser", label: Translations.eraser, hint: Translations.hint-eraser, icon: @image-url("../icons/eraser.svg") },
+        { id: "color-picker", label: Translations.eyedropper, hint: Translations.hint-color-picker, icon: @image-url("../icons/pipette.svg") }
     ]: IconButton {
         x: root.grid-offset + mod(index + 1, root.columns) * root.step;
         y: floor((index + 1) / root.columns) * root.step;
@@ -46,7 +46,7 @@ export component DrawingTools inherits Rectangle {
         icon: tool.icon;
         accessible-label: tool.label;
         enabled: root.enabled;
-        Tooltip { text: @markdown("\{tool.label}"); }
+        Tooltip { text: Translations.styled(Translations.hinted(tool.label, tool.hint)); }
         clicked => { root.choose-tool(tool.id); }
     }
 }
