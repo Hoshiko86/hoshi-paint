@@ -1,9 +1,16 @@
-use hoshi_desktop::{AppPanels, AppWindow, DesktopTheme, FloatRect, PanelPlacement, Translations};
+use hoshi_desktop::{
+    AppPanels, AppWindow, DesktopTheme, FileAction, FloatRect, PanelPlacement, Translations,
+};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use slint::platform::{PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, LogicalPosition, LogicalSize};
 
 fn app(in_window: bool) -> AppPanels {
+    init_backend();
+    show_app(in_window, None, (1280., 1000.))
+}
+
+fn init_backend() {
     slint::platform::set_platform(Box::new(i_slint_backend_testing::TestingBackend::new(
         i_slint_backend_testing::TestingBackendOptions {
             mock_time: true,
@@ -12,9 +19,13 @@ fn app(in_window: bool) -> AppPanels {
         },
     )))
     .unwrap();
+}
+
+fn show_app(in_window: bool, root: Option<&std::path::Path>, (w, h): (f32, f32)) -> AppPanels {
     let app = hoshi_desktop::create_app_with_all_panels().unwrap();
     app.ui.set_in_window_panels(in_window);
-    app.ui.window().set_size(LogicalSize::new(1280., 1000.));
+    app.ui.window().set_size(LogicalSize::new(w, h));
+    hoshi_desktop::enable_layout_persistence(&app.ui, root.map(std::path::Path::to_path_buf));
     app.ui.show().unwrap();
     flush(&app.ui);
     app
@@ -581,4 +592,186 @@ fn startup_corners_follow_workspace_growth_and_view_reset_restores_them() {
         .mock_single_click(PointerEventButton::Left);
     flush(ui);
     assert_default_corners(ui);
+}
+
+fn panel_rects(ui: &AppWindow) -> [FloatRect; 4] {
+    [
+        ui.get_tools_float(),
+        ui.get_history_float(),
+        ui.get_layers_float(),
+        ui.get_colors_float(),
+    ]
+}
+
+fn exit(ui: &AppWindow) {
+    ui.invoke_file_action(FileAction::Exit);
+    assert!(!ui.window().is_visible());
+}
+
+#[test]
+fn exit_saves_panel_state_and_relaunch_restores_it() {
+    init_backend();
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("layout.json");
+    let app = show_app(true, Some(root.path()), (1280., 1000.));
+    let ui = &app.ui;
+    let history = ui.get_history_float();
+    drag(ui, history.x + 20., history.y + 24., -170., 90.);
+    let moved = ui.get_history_float();
+    assert_ne!((moved.x, moved.y), (history.x, history.y));
+    drag(
+        ui,
+        moved.x + moved.width - 2.,
+        moved.y + moved.height - 2.,
+        70.,
+        50.,
+    );
+    assert!(ui.get_history_float().width > history.width);
+    ui.invoke_close_layers();
+    move_colors_to(ui, 120., 40.);
+    ui.invoke_set_colors_expanded(true);
+    flush(ui);
+    let expected = panel_rects(ui);
+    assert!(!path.exists());
+    exit(ui);
+    let saved: serde_json::Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+
+    let app = show_app(true, Some(root.path()), (1280., 1000.));
+    let ui = &app.ui;
+    assert!(ui.get_tools_visible() && ui.get_history_visible() && ui.get_colors_visible());
+    assert!(!ui.get_layers_visible());
+    assert!(ui.get_colors_expanded());
+    for (actual, expected) in panel_rects(ui).into_iter().zip(expected) {
+        for difference in [
+            actual.x - expected.x,
+            actual.y - expected.y,
+            actual.width - expected.width,
+            actual.height - expected.height,
+        ] {
+            assert!(difference.abs() <= 1., "{actual:?} vs {expected:?}");
+        }
+    }
+    exit(ui);
+    let resaved: serde_json::Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+    for panel in ["tools", "history", "layers", "colors"] {
+        assert_eq!(
+            resaved["panels"][panel]["anchor"],
+            saved["panels"][panel]["anchor"]
+        );
+    }
+}
+
+#[test]
+fn smaller_workspace_restores_end_anchors_and_contains_every_panel() {
+    init_backend();
+    let root = tempfile::tempdir().unwrap();
+    let app = show_app(true, Some(root.path()), (1500., 1100.));
+    exit(&app.ui);
+
+    let smaller = show_app(true, Some(root.path()), (950., 760.));
+    let ui = &smaller.ui;
+    let [tools, history, layers, colors] = panel_rects(ui);
+    assert_eq!(history.x + history.width, ui.get_workspace_width());
+    assert_eq!(layers.x + layers.width, ui.get_workspace_width());
+    assert_eq!(layers.y + layers.height, ui.get_workspace_height());
+    assert_eq!(colors.y + colors.height, ui.get_workspace_height());
+    for rect in [tools, history, layers, colors] {
+        assert_inside(ui, &rect);
+    }
+}
+
+#[test]
+fn unusable_layouts_fall_back_to_corners_and_are_only_replaced_on_exit() {
+    init_backend();
+    for contents in [None, Some("{"), Some(r#"{"version":1}"#)] {
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("layout.json");
+        if let Some(contents) = contents {
+            std::fs::write(&path, contents).unwrap();
+        }
+        let app = show_app(true, Some(root.path()), (1280., 1000.));
+        assert_default_corners(&app.ui);
+        assert_eq!(std::fs::read_to_string(&path).ok().as_deref(), contents);
+        exit(&app.ui);
+        let saved: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+        assert_eq!(saved["version"], 2);
+    }
+}
+
+#[test]
+fn exiting_without_opt_in_writes_no_layout() {
+    init_backend();
+    let ui = hoshi_desktop::create_app().unwrap().0;
+    ui.set_in_window_panels(true);
+    ui.window().set_size(LogicalSize::new(1280., 1000.));
+    ui.show().unwrap();
+    flush(&ui);
+    // An explicitly configured second window must not make the plain app persistent.
+    let root = tempfile::tempdir().unwrap();
+    let _persistent = show_app(true, Some(root.path()), (1280., 1000.));
+    exit(&ui);
+    assert!(!root.path().join("layout.json").exists());
+}
+
+#[test]
+fn failed_layout_replacement_does_not_block_exit() {
+    init_backend();
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("layout.json");
+    // A directory at the destination prevents atomic replacement, even as root.
+    std::fs::create_dir(&path).unwrap();
+    let original = path.join("original");
+    std::fs::write(&original, "retained").unwrap();
+    let app = show_app(true, Some(root.path()), (1280., 1000.));
+    exit(&app.ui);
+    assert_eq!(std::fs::read_to_string(original).unwrap(), "retained");
+    assert_eq!(std::fs::read_dir(root.path()).unwrap().count(), 1);
+}
+
+#[test]
+fn canceling_exit_leaves_the_saved_layout_untouched() {
+    init_backend();
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("layout.json");
+    let app = show_app(true, Some(root.path()), (1280., 1000.));
+    app.controller
+        .borrow_mut()
+        .active_mut()
+        .unwrap()
+        .rename_layer("edited")
+        .unwrap();
+    app.ui.invoke_file_action(FileAction::Exit);
+    assert!(app.ui.get_file_prompt_visible());
+    assert!(!path.exists());
+    app.ui.invoke_file_prompt_response(2);
+    assert!(app.ui.window().is_visible());
+    assert!(!path.exists());
+}
+
+#[cfg(unix)]
+#[test]
+fn read_only_settings_root_keeps_the_previous_layout() {
+    use std::os::unix::fs::PermissionsExt;
+
+    init_backend();
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("layout.json");
+    let app = show_app(true, Some(root.path()), (1280., 1000.));
+    exit(&app.ui);
+    let original = std::fs::read(&path).unwrap();
+    let app = show_app(true, Some(root.path()), (1280., 1000.));
+    app.ui.invoke_close_history();
+
+    let permissions = std::fs::metadata(root.path()).unwrap().permissions();
+    let readonly = std::fs::Permissions::from_mode(permissions.mode() & !0o222);
+    std::fs::set_permissions(root.path(), readonly).unwrap();
+    let can_write = tempfile::NamedTempFile::new_in(root.path()).is_ok();
+    app.ui.invoke_file_action(FileAction::Exit);
+    std::fs::set_permissions(root.path(), permissions).unwrap();
+    assert!(!app.ui.window().is_visible());
+    // Elevated test runners may bypass directory permissions.
+    if !can_write {
+        assert_eq!(std::fs::read(path).unwrap(), original);
+    }
 }

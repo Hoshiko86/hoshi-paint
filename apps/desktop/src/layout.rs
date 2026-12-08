@@ -3,6 +3,8 @@
 use crate::snap::{self, Anchor, Edge};
 use crate::{AppWindow, FloatRect, floating_hosts, panel_windows};
 use serde_json::{Value, json};
+use slint::ComponentHandle;
+use std::cell::RefCell;
 use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
@@ -22,7 +24,16 @@ impl Panel {
     /// All panels in command rail order.
     pub(crate) const ALL: [Self; 4] = [Self::Tools, Self::History, Self::Layers, Self::Colors];
 
-    #[allow(dead_code, reason = "used by ADR 0012 slice 5b")]
+    /// Reads visibility independently of the panel host.
+    pub(super) fn is_open(self, ui: &AppWindow) -> bool {
+        match self {
+            Self::Tools => ui.get_tools_visible(),
+            Self::History => ui.get_history_visible(),
+            Self::Layers => ui.get_layers_visible(),
+            Self::Colors => ui.get_colors_visible(),
+        }
+    }
+
     fn key(self) -> &'static str {
         match self {
             Self::Tools => "tools",
@@ -107,7 +118,6 @@ impl Layout {
     }
 
     /// Preserves anchor offsets and clamps panels into the current workspace.
-    #[allow(dead_code, reason = "used by ADR 0012 slice 5b")]
     pub(crate) fn fitted(mut self, saved: FloatRect, current: FloatRect) -> Self {
         for panel in Panel::ALL {
             let mut state = self.get(panel);
@@ -128,7 +138,6 @@ impl Layout {
     }
 
     /// Replaces the requested panel's state.
-    #[allow(dead_code, reason = "used by ADR 0012 slice 5b")]
     pub(crate) fn set(&mut self, panel: Panel, state: PanelState) {
         match panel {
             Panel::Tools => self.tools = state,
@@ -139,16 +148,98 @@ impl Layout {
     }
 }
 
+thread_local! {
+    static STORES: RefCell<Vec<(slint::Weak<AppWindow>, LayoutStore)>> =
+        const { RefCell::new(Vec::new()) };
+}
+
+pub(super) fn enable(ui: &AppWindow, root: Option<PathBuf>) {
+    STORES.with_borrow_mut(|stores| {
+        stores.retain(|(owner, _)| {
+            owner
+                .upgrade()
+                .is_some_and(|owner| !std::ptr::eq(owner.window(), ui.window()))
+        });
+        if let Some(root) = root {
+            stores.push((ui.as_weak(), LayoutStore::new(Some(root))));
+        }
+    });
+    // The in-window layout can already have a size before the first show.
+    if ui.get_in_window_panels() {
+        restore(ui);
+    }
+}
+
+fn with_store<T>(ui: &AppWindow, use_store: impl FnOnce(&LayoutStore) -> T) -> Option<T> {
+    STORES.with_borrow(|stores| {
+        stores
+            .iter()
+            .find(|(owner, _)| {
+                owner
+                    .upgrade()
+                    .is_some_and(|owner| std::ptr::eq(owner.window(), ui.window()))
+            })
+            .map(|(_, store)| use_store(store))
+    })
+}
+
+fn workspace(ui: &AppWindow) -> Option<FloatRect> {
+    let width = ui.get_workspace_width();
+    let height = ui.get_workspace_height();
+    (width > 0. && height > 0.).then_some(FloatRect {
+        width,
+        height,
+        ..Default::default()
+    })
+}
+
+fn restore(ui: &AppWindow) -> Option<()> {
+    let current = workspace(ui)?;
+    let (layout, saved) = with_store(ui, LayoutStore::load).flatten()?;
+    layout.fitted(saved, current).apply(ui);
+    Some(())
+}
+
+/// Applies the saved layout or the default corners at startup.
+pub(crate) fn initial(ui: &AppWindow) {
+    if restore(ui).is_none() {
+        reset(ui, None);
+    }
+}
+
+/// Captures visibility, geometry and anchors in logical workspace coordinates.
+pub(crate) fn capture(ui: &AppWindow) -> Option<(Layout, FloatRect)> {
+    let workspace = workspace(ui)?;
+    let state = |panel| {
+        if ui.get_in_window_panels() {
+            Some(floating_hosts::state(ui, panel))
+        } else {
+            panel_windows::state(ui, panel)
+        }
+    };
+    Some((
+        Layout {
+            tools: state(Panel::Tools)?,
+            history: state(Panel::History)?,
+            layers: state(Panel::Layers)?,
+            colors: state(Panel::Colors)?,
+            colors_expanded: ui.get_colors_expanded(),
+        },
+        workspace,
+    ))
+}
+
+pub(super) fn save(ui: &AppWindow, captured: Option<(Layout, FloatRect)>) {
+    if let Some((layout, workspace)) = captured {
+        let _ = with_store(ui, |store| store.save(&layout, workspace));
+    }
+}
+
 /// Restores the full default layout or just the selected panel.
 pub(crate) fn reset(ui: &AppWindow, only: Option<Panel>) {
-    let workspace = FloatRect {
-        width: ui.get_workspace_width(),
-        height: ui.get_workspace_height(),
-        ..Default::default()
-    };
-    if workspace.width <= 0. || workspace.height <= 0. {
+    let Some(workspace) = workspace(ui) else {
         return;
-    }
+    };
     let size = |rect: FloatRect| (rect.width, rect.height);
     let layout = Layout::paintnet_default(
         workspace,
@@ -171,29 +262,19 @@ pub(crate) fn reset(ui: &AppWindow, only: Option<Panel>) {
 
 fn apply_panel(ui: &AppWindow, panel: Panel, state: PanelState) {
     type PanelAction = fn(&AppWindow);
-    let (visible, show, close): (bool, PanelAction, PanelAction) = match panel {
-        Panel::Tools => (
-            ui.get_tools_visible(),
-            AppWindow::invoke_show_tools,
-            AppWindow::invoke_close_tools,
-        ),
+    let (show, close): (PanelAction, PanelAction) = match panel {
+        Panel::Tools => (AppWindow::invoke_show_tools, AppWindow::invoke_close_tools),
         Panel::History => (
-            ui.get_history_visible(),
             AppWindow::invoke_show_history,
             AppWindow::invoke_close_history,
         ),
         Panel::Layers => (
-            ui.get_layers_visible(),
             AppWindow::invoke_show_layers,
             AppWindow::invoke_close_layers,
         ),
-        Panel::Colors => (
-            ui.get_colors_visible(),
-            AppWindow::invoke_show_colors,
-            AppWindow::invoke_hide_colors,
-        ),
+        Panel::Colors => (AppWindow::invoke_show_colors, AppWindow::invoke_hide_colors),
     };
-    if state.open != visible {
+    if state.open != panel.is_open(ui) {
         if state.open {
             show(ui);
         } else {
@@ -208,20 +289,17 @@ fn apply_panel(ui: &AppWindow, panel: Panel, state: PanelState) {
 }
 
 /// Stores the layout as layout.json beneath the settings root, when configured.
-#[allow(dead_code, reason = "used by ADR 0012 slice 5b")]
 pub(crate) struct LayoutStore {
     path: Option<PathBuf>,
 }
 
 /// A failure to write the layout settings.
 #[derive(Debug, thiserror::Error)]
-#[allow(dead_code, reason = "used by ADR 0012 slice 5b")]
 pub(crate) enum LayoutError {
     #[error("layout settings could not be written")]
     Write(#[source] io::Error),
 }
 
-#[allow(dead_code, reason = "used by ADR 0012 slice 5b")]
 impl LayoutStore {
     /// Disables persistence if there is no settings root.
     pub(crate) fn new(root: Option<PathBuf>) -> Self {
