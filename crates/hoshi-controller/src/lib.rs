@@ -402,7 +402,8 @@ impl Controller {
             })
         ) {
             self.finish_stroke().map(|_| ())
-        } else if matches!(self.legacy_gesture(), Some(Gesture::Sample))
+        } else if self.tool == Tool::MovePixels
+            || matches!(self.legacy_gesture(), Some(Gesture::Sample))
             || matches!(
                 self.drag,
                 Some(ActiveDrag::Tool {
