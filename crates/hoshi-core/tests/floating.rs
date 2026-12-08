@@ -1,7 +1,7 @@
-use hoshi_core::geometry::Point;
+use hoshi_core::geometry::{Affine, Point};
 use hoshi_core::{
-    BrushTip, Color, Document, Error, HistoryLabel, ImageTransform, PixelStore, SelectionArea,
-    SelectionMode, StrokeBlend, StrokeStyle, configure_memory_budget, memory_usage,
+    BrushTip, Color, Document, Error, HistoryLabel, ImageTransform, PixelStore, Resampling,
+    SelectionArea, SelectionMode, StrokeBlend, StrokeStyle, configure_memory_budget, memory_usage,
 };
 
 const RED: Color = Color::rgba(255, 0, 0, 255);
@@ -269,4 +269,228 @@ fn cut_can_move_off_canvas_and_return_with_the_lifted_pixels_intact() {
     assert!(doc.finish_pixels().unwrap());
     assert_eq!(doc.layers()[0].pixels().get(5, 4), RED);
     assert_eq!(doc.layers()[0].pixels().get(2, 3), CLEAR);
+}
+
+#[test]
+fn nearest_scale_expands_each_source_pixel_and_cuts_the_origin() {
+    let mut doc = fixture(true);
+    doc.set_pixel_resampling(Resampling::Nearest);
+    let scale = Affine::scale_about(Point::new(3., 3.5), 2., 2.).then(&Affine::translate(5., 4.5));
+    doc.transform_pixels(scale, false).unwrap();
+    assert_eq!(doc.floating_bounds(), Some((6, 7, 4, 2)));
+    for y in 7..9 {
+        for (x, expected) in (6..10).zip([RED, RED, BLUE, BLUE]) {
+            assert_eq!(doc.composite_pixel(x, y, false), expected);
+        }
+    }
+    assert_eq!(doc.composite_pixel(2, 3, false), CLEAR);
+    assert_eq!(doc.composite_pixel(3, 3, false), CLEAR);
+    let preview = doc.try_composite(false).unwrap();
+    doc.finish_pixels().unwrap();
+    assert_eq!(doc.try_composite(false).unwrap(), preview);
+}
+
+#[test]
+fn nearest_quarter_turns_use_original_pixels() {
+    let mut doc = fixture(true);
+    let original = doc.try_composite(false).unwrap();
+    doc.set_pixel_resampling(Resampling::Nearest);
+    let quarter = Affine::rotate_about(Point::new(3., 3.), 90.);
+    doc.transform_pixels(quarter, false).unwrap();
+    assert_eq!(doc.floating_bounds(), Some((2, 2, 1, 2)));
+    assert_eq!(doc.composite_pixel(2, 2, false), RED);
+    assert_eq!(doc.composite_pixel(2, 3, false), BLUE);
+    assert_eq!(doc.composite_pixel(3, 3, false), CLEAR);
+    for _ in 0..3 {
+        doc.transform_pixels(quarter, false).unwrap();
+    }
+    doc.finish_pixels().unwrap();
+    assert_eq!(doc.try_composite(false).unwrap(), original);
+}
+
+#[test]
+fn bicubic_rotation_is_clipped_and_finishes_like_the_preview() {
+    let pivot = Point::new(3., 3.5);
+    let rotate = Affine::rotate_about(pivot, 30.);
+    let mut doc = fixture(true);
+    doc.transform_pixels(rotate, true).unwrap();
+    let (left, top, right, bottom) = doc.selection_bounds().unwrap();
+    let original = fixture(true);
+    for y in 0..doc.height() {
+        for x in 0..doc.width() {
+            if !(left..right).contains(&x) || !(top..bottom).contains(&y) {
+                assert_eq!(
+                    doc.composite_pixel(x, y, false),
+                    original.composite_pixel(x, y, false)
+                );
+            }
+        }
+    }
+    let preview = doc.try_composite(false).unwrap();
+    assert_ne!(preview, original.try_composite(false).unwrap());
+    doc.finish_pixels().unwrap();
+    assert_eq!(doc.try_composite(false).unwrap(), preview);
+
+    let mut doc = fixture(true);
+    doc.transform_pixels(rotate, false).unwrap();
+    doc.transform_pixels(Affine::rotate_about(pivot, -30.), false)
+        .unwrap();
+    for (actual, expected) in doc
+        .try_composite(false)
+        .unwrap()
+        .into_iter()
+        .zip(original.try_composite(false).unwrap())
+    {
+        assert!(actual.r.abs_diff(expected.r) <= 1);
+        assert!(actual.g.abs_diff(expected.g) <= 1);
+        assert!(actual.b.abs_diff(expected.b) <= 1);
+        assert!(actual.a.abs_diff(expected.a) <= 1);
+    }
+}
+
+#[test]
+fn affine_drag_commits_once_and_restores_from_disk_history() {
+    let mut doc = fixture(true);
+    let before = doc.history_position();
+    let rotate = Affine::rotate_about(Point::new(3., 3.5), 30.);
+    let scale = Affine::scale_about(Point::new(3., 3.5), 3., 2.);
+    doc.transform_pixels(rotate, false).unwrap();
+    let rotated = doc.try_composite(false).unwrap();
+    assert_eq!(label(&doc), HistoryLabel::MovePixels);
+    doc.begin_pixel_drag(false).unwrap();
+    doc.update_pixel_drag_transform(Affine::translate(5., 5.))
+        .unwrap();
+    doc.update_pixel_drag_transform(scale).unwrap();
+    let preview = doc.try_composite(true).unwrap();
+    assert_ne!(preview, rotated);
+    assert_eq!(doc.history_position(), before + 1);
+    doc.end_pixel_drag().unwrap();
+    let bounds = doc.floating_bounds();
+    assert_eq!(doc.history_position(), before + 2);
+    assert_eq!(label(&doc), HistoryLabel::MovePixels);
+    assert_eq!(doc.try_composite(false).unwrap(), preview);
+
+    doc.finish_pixels().unwrap();
+    for index in 0..12 {
+        doc.rename_layer(0, format!("layer {index}")).unwrap();
+    }
+    doc.go_to_history_step(before + 2).unwrap();
+    assert_eq!(doc.floating_bounds(), bounds);
+    assert_eq!(doc.try_composite(false).unwrap(), preview);
+    assert!(doc.undo().unwrap());
+    assert_eq!(doc.try_composite(false).unwrap(), rotated);
+    assert!(doc.undo().unwrap());
+    assert!(!doc.has_floating());
+}
+
+#[test]
+fn invalid_transforms_preserve_committed_and_live_placement() {
+    let mut doc = fixture(true);
+    let rotate = Affine::rotate_about(Point::new(3., 3.5), 30.);
+    doc.transform_pixels(rotate, false).unwrap();
+    let position = doc.history_position();
+    let committed = doc.try_composite(false).unwrap();
+    let invalid = [
+        Affine::scale(0., 2.),
+        Affine::scale(f64::EPSILON, 1.),
+        Affine::translate(f64::INFINITY, 0.),
+    ];
+    for transform in invalid {
+        assert_eq!(
+            doc.transform_pixels(transform, false),
+            Err(Error::InvalidShape)
+        );
+        assert_eq!(doc.try_composite(false).unwrap(), committed);
+    }
+    assert_eq!(doc.history_position(), position);
+    doc.begin_pixel_drag(false).unwrap();
+    doc.update_pixel_drag_transform(rotate).unwrap();
+    let preview = doc.try_composite(true).unwrap();
+    assert_ne!(preview, committed);
+    for transform in invalid {
+        assert_eq!(
+            doc.update_pixel_drag_transform(transform),
+            Err(Error::InvalidShape)
+        );
+        assert_eq!(doc.try_composite(true).unwrap(), preview);
+    }
+    doc.cancel_pixel_drag();
+    assert_eq!(doc.history_position(), position);
+}
+
+#[test]
+fn failed_affine_placement_preserves_the_current_transform() {
+    const CHILD: &str = "HOSHI_FLOATING_PLACEMENT_BUDGET_TEST";
+    if std::env::var_os(CHILD).is_none() {
+        let output = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "floating::failed_affine_placement_preserves_the_current_transform",
+            ])
+            .env(CHILD, "1")
+            .output()
+            .unwrap();
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        assert!(
+            output.status.success() && stdout.contains("1 passed"),
+            "{stdout}"
+        );
+        return;
+    }
+    let mut doc = fixture(true);
+    doc.move_pixels(5., 4., false).unwrap();
+    let before = doc.try_composite(false).unwrap();
+    let bounds = doc.floating_bounds();
+    let position = doc.history_position();
+    let budget = hoshi_core::memory_budget();
+    configure_memory_budget(memory_usage()).unwrap();
+    let result = doc.transform_pixels(Affine::rotate_about(Point::new(8., 7.5), 30.), false);
+    configure_memory_budget(budget).unwrap();
+    assert_eq!(result, Err(Error::MemoryLimit));
+    assert_eq!(doc.try_composite(false).unwrap(), before);
+    assert_eq!(doc.floating_bounds(), bounds);
+    assert_eq!(doc.history_position(), position);
+}
+
+#[test]
+fn pixel_resampling_changes_preview_without_a_history_entry() {
+    let mut doc = fixture(false);
+    let transform = Affine::scale_about(Point::new(3., 3.5), 3., 3.)
+        .then(&Affine::rotate_about(Point::new(3., 3.5), 30.));
+    doc.transform_pixels(transform, false).unwrap();
+    assert_eq!(doc.pixel_resampling(), Resampling::Bicubic);
+    let position = doc.history_position();
+    let bicubic = doc.try_composite(false).unwrap();
+    doc.set_pixel_resampling(Resampling::Bilinear);
+    let bilinear = doc.try_composite(false).unwrap();
+    assert_ne!(bilinear, bicubic);
+    doc.set_pixel_resampling(Resampling::Nearest);
+    let nearest = doc.try_composite(false).unwrap();
+    assert_ne!(nearest, bilinear);
+    doc.set_pixel_resampling(Resampling::Lanczos);
+    assert_eq!(doc.try_composite(false).unwrap(), bicubic);
+    assert_eq!(doc.history_position(), position);
+    assert!(doc.undo().unwrap());
+    assert_eq!(doc.pixel_resampling(), Resampling::Lanczos);
+    assert!(doc.redo().unwrap());
+    assert_eq!(doc.try_composite(false).unwrap(), bicubic);
+}
+
+#[test]
+fn saving_a_rotated_floating_layer_uses_nearest_preview() {
+    let mut doc = fixture(true);
+    doc.transform_pixels(Affine::rotate_about(Point::new(3., 3.5), 30.), false)
+        .unwrap();
+    let bicubic = doc.try_composite(false).unwrap();
+    doc.set_pixel_resampling(Resampling::Nearest);
+    let nearest = doc.try_composite(false).unwrap();
+    assert_ne!(nearest, bicubic);
+    let loaded = Document::decode_project(&doc.encode_project().unwrap()).unwrap();
+    assert!(!loaded.has_floating());
+    assert_eq!(loaded.pixel_resampling(), Resampling::Bicubic);
+    assert_eq!(loaded.try_composite(false).unwrap(), nearest);
+    assert_eq!(
+        doc.flattened_pixels(None).unwrap().try_to_vec().unwrap(),
+        nearest
+    );
 }

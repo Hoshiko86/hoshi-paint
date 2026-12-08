@@ -112,6 +112,7 @@ pub struct Document {
     state: State,
     active: Option<ActiveEdit>,
     history: History,
+    pixel_resampling: Resampling,
 }
 
 impl Default for Document {
@@ -147,6 +148,7 @@ impl Document {
             },
             active: None,
             history: History::default(),
+            pixel_resampling: Resampling::Bicubic,
         }
     }
 
