@@ -782,9 +782,8 @@ mod tests {
     use super::*;
 
     fn menu_groups() -> BTreeMap<String, Vec<String>> {
-        let (_, menu_bar) = include_str!("../ui/main-window.slint")
-            .split_once("    MenuBar {\n")
-            .unwrap();
+        let source = include_str!("../ui/main-window.slint").replace("\r\n", "\n");
+        let (_, menu_bar) = source.split_once("    MenuBar {\n").unwrap();
         let mut lines = menu_bar.lines().take_while(|line| *line != "    }");
         // Menus are nested by indentation. Dynamic recent paths have no catalog key.
         let mut parents: Vec<(usize, String)> = Vec::new();
