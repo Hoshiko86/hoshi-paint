@@ -54,3 +54,65 @@ fn huge_document_uses_a_viewport_texture_and_updates_when_window_resizes() {
     );
     ui.hide().unwrap();
 }
+
+#[test]
+fn selection_timer_updates_only_the_overlay_until_deselected() {
+    use i_slint_backend_testing::mock_elapsed_time;
+    use std::time::Duration;
+
+    slint::platform::set_platform(Box::new(i_slint_backend_testing::TestingBackend::new(
+        i_slint_backend_testing::TestingBackendOptions {
+            mock_time: true,
+            threading: false,
+            renderer_name: Some("software".into()),
+        },
+    )))
+    .unwrap();
+    let (ui, state) = create_app().unwrap();
+    ui.window().set_size(LogicalSize::new(1120., 850.));
+    ui.show().unwrap();
+    ui.window().take_snapshot().unwrap();
+    mock_elapsed_time(Duration::ZERO);
+    ui.invoke_close_tools();
+
+    state
+        .borrow_mut()
+        .active_mut()
+        .unwrap()
+        .select_all()
+        .unwrap();
+    refresh_workspace(&ui, &state);
+    let first = ui.get_selection_image().to_rgba8().unwrap();
+    assert!(first.as_slice().iter().any(|pixel| pixel.a == 255));
+    let canvas = ui.get_canvas_image().to_rgba8().unwrap();
+
+    mock_elapsed_time(Duration::from_millis(150));
+    let next = ui.get_selection_image().to_rgba8().unwrap();
+    assert_ne!(first.as_slice(), next.as_slice());
+    let after_tick = ui.get_canvas_image().to_rgba8().unwrap();
+    assert!(std::ptr::eq(canvas.as_slice(), after_tick.as_slice()));
+
+    ui.hide().unwrap();
+    mock_elapsed_time(Duration::from_millis(150));
+    let hidden = ui.get_selection_image().to_rgba8().unwrap();
+    assert!(std::ptr::eq(next.as_slice(), hidden.as_slice()));
+    ui.show().unwrap();
+    mock_elapsed_time(Duration::from_millis(150));
+    assert_ne!(
+        hidden.as_slice(),
+        ui.get_selection_image().to_rgba8().unwrap().as_slice()
+    );
+
+    state
+        .borrow_mut()
+        .active_mut()
+        .unwrap()
+        .deselect_all()
+        .unwrap();
+    refresh_workspace(&ui, &state);
+    assert_eq!(ui.get_selection_image().size().width, 0);
+    mock_elapsed_time(Duration::from_millis(150));
+    assert_eq!(ui.get_selection_image().size().width, 0);
+    assert_eq!(ui.get_selection_phase(), 0);
+    ui.hide().unwrap();
+}

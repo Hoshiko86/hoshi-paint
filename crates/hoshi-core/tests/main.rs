@@ -13,6 +13,7 @@ mod failure_paths;
 mod floating;
 mod geometry;
 mod history;
+mod line_curve;
 mod rendering;
 mod selection;
 mod selection_clip;

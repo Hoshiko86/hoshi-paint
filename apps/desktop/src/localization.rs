@@ -123,6 +123,7 @@ catalog_keys! {
         hex_apply => set_hex_apply,
         hex_color => set_hex_color,
         history => set_history,
+        history_merge_layer_down => set_history_merge_layer_down,
         hsv_range => set_hsv_range,
         hue => set_hue,
         hue_saturation_wheel => set_hue_saturation_wheel,
