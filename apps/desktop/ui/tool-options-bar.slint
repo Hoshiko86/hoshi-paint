@@ -126,6 +126,9 @@ export component ToolOptionsBar inherits Rectangle {
     in property <string> selected-tool;
     in property <bool> has-document;
     in property <bool> has-shape;
+    in property <bool> has-floating;
+    in property <int> pixel-resampling;
+    callback select-pixel-resampling(int);
     in property <string> shape-x-text;
     in property <string> shape-y-text;
     in property <string> shape-width-text;
@@ -239,13 +242,24 @@ export component ToolOptionsBar inherits Rectangle {
             }
         }
     }
+    if root.selected-tool == "move-pixels": HorizontalLayout {
+        x: 6px; y: 2px; width: self.preferred-width; height: 32px;
+        ChoiceField {
+            enabled: root.has-document;
+            label: Translations.resampling; input-label: Translations.resampling-label;
+            choices: [Translations.resample-nearest, Translations.resample-bilinear, Translations.resample-bicubic];
+            selected: root.pixel-resampling;
+            selected-index(index) => { root.select-pixel-resampling(index); }
+        }
+    }
     // Keep the overflow and Finish reachable while localized options scroll horizontally.
-    if root.selected-tool == "shapes": IconButton {
+    if root.selected-tool == "shapes" || root.selected-tool == "move-pixels": finish := IconButton {
         x: parent.width - self.width - 6px; y: 2px;
         width: DesktopTheme.compact-button-size; height: 32px;
-        icon: @image-url("../icons/check.svg"); accessible-label: Translations.finish-shape;
-        enabled: root.has-shape;
-        Tooltip { Text { text: Translations.hinted(Translations.finish-shape, Translations.hint-commit); color: Palette.foreground; } }
+        icon: @image-url("../icons/check.svg");
+        accessible-label: root.selected-tool == "move-pixels" ? Translations.finish-pixels : Translations.finish-shape;
+        enabled: root.selected-tool == "move-pixels" ? root.has-floating : root.has-shape;
+        Tooltip { Text { text: Translations.hinted(finish.accessible-label, Translations.hint-commit); color: Palette.foreground; } }
         clicked => { root.action(2); }
     }
     if root.selected-tool == "shapes": IconButton {

@@ -17,8 +17,8 @@ Every row has a fixed height, so switching tools never moves the canvas.
 
 ## Tools panel
 
-The **Tools** panel holds the tools: **Shapes**, **Brush**, **Eraser** and
-**Color Picker**.
+The **Tools** panel holds **Move Pixels**, **Shapes**, **Brush**, **Eraser** and
+**Color Picker**. Press M to select Move Pixels.
 It opens at startup with two columns, like Paint.NET's Tools window.
 
 The Primary and Secondary swatches are in the Colors panel. X (swap) and D
@@ -29,6 +29,11 @@ The Primary and Secondary swatches are in the Colors panel. X (swap) and D
 The bar under the tabs shows only the options that work for the selected tool.
 Missing features aren't shown as disabled placeholders.
 
+- **Move Pixels:** drag to move pixels in the selection or, with no selection,
+  the whole layer. Drag a handle to resize, right-drag to rotate around the
+  pivot, or hold Ctrl (Command on macOS) on the first drag to copy. Choose
+  Nearest Neighbor, Bilinear or Bicubic (the default) under **Resampling**.
+  Press Enter, click **Finish**, or switch tools to place the floating pixels.
 - **Brush and Eraser:** size, Hardness, Spacing, Fill, Path smoothing and
   antialiasing, in Paint.NET's order (extra controls go into the **»** menu when
   the bar is narrow). Brush size is one value shared by every tool.
@@ -51,7 +56,7 @@ panel's own close button.
 
 | Panel | Contents | Default |
 |---|---|---|
-| **Tools** | The four tools (above). | Top-left |
+| **Tools** | The five tools (above). | Top-left |
 | **Colors** | Opens compact: Primary/Secondary swatches with swap and reset, plus the hue/saturation wheel. **More >>** adds the RGB, HSV and Alpha sliders, Hex, original/current with Restore, and the palette ([palette guide](PALETTES.md)). | Bottom-left |
 | **Layers** | Layers listed top first: a thumbnail of the layer's committed pixels, the name, and a visibility box on the right. Click a row to select it; rename it inline. The bottom toolbar has Add, Delete, Move Up, Move Down and Properties. **Layer Properties** (sliders button, or double-click a row) sets visibility and opacity together. Each action is one undo step. | Bottom-right |
 | **History** | The undo history; click an entry to jump to it ([disk history](DISK_HISTORY.md)). | Top-right |

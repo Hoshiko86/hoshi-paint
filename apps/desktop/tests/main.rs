@@ -26,6 +26,7 @@ mod large_canvas;
 mod large_codecs;
 mod layer_properties;
 mod layers_panel;
+mod move_pixels;
 mod navigation;
 mod palette_store;
 mod panel_chrome;
