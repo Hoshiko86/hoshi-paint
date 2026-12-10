@@ -1,6 +1,6 @@
 # 0015. Line/Curve tool: a four-nub curve as its own live edit
 
-- Status: Proposed
+- Status: Accepted (owner, 2026-12-10)
 - Date: 2026-12-08
 - Deciders: owner (approve), Claude (architect)
 - Related: ADR 0003 (tool framework, `ToolId::LineCurve`), ADR 0001 §5
