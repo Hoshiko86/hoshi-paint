@@ -5,6 +5,7 @@
 use super::tools::{
     PointerInput, ToolState,
     move_pixels::{self, CENTER, MovePixelsTool, PixelGesture},
+    select::RectangleSelectTool,
     shapes::ShapeGesture,
 };
 use super::{
@@ -53,7 +54,7 @@ impl Controller {
         ) || matches!(
             self.move_pixels_gesture(),
             Some(PixelGesture::Resize(_) | PixelGesture::Rotate)
-        );
+        ) || self.rectangle_select_gesture().is_some();
         if refresh && let Some((x, y)) = self.last_pointer {
             self.pointer_move(x, y)?;
         }
@@ -233,6 +234,30 @@ impl Controller {
         }
     }
 
+    pub(super) fn rectangle_select_gesture(&self) -> Option<&RectangleSelectTool> {
+        match &self.drag {
+            Some(ActiveDrag::Tool {
+                state: ToolState::RectangleSelect(tool),
+                ..
+            }) => Some(tool),
+            _ => None,
+        }
+    }
+
+    pub(super) fn finish_rectangle_select(&mut self) -> Result<bool, ControllerError> {
+        if let Some(ActiveDrag::Tool {
+            state: ToolState::RectangleSelect(tool),
+            ..
+        }) = &self.drag
+        {
+            let generation = self.document.history_generation();
+            tool.finish(&mut self.document)?;
+            self.clear_gesture();
+            return Ok(self.document.history_generation() != generation);
+        }
+        Ok(false)
+    }
+
     fn begin_move_pixels(
         &mut self,
         p: PointerInput,
@@ -317,6 +342,15 @@ impl Controller {
                     }
                 };
                 self.begin_move_pixels(PointerInput { x, y }, gesture)?;
+            }
+            Tool::RectangleSelect => {
+                self.finish_edit()?;
+                let tool = RectangleSelectTool::new(button, self.modifiers);
+                self.begin_tool(
+                    ToolState::RectangleSelect(tool),
+                    PointerInput { x, y },
+                    false,
+                )?;
             }
             Tool::Brush | Tool::Eraser => self.begin_paint(PointerInput { x, y }, button)?,
             Tool::Rectangle => {

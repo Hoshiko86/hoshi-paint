@@ -47,25 +47,25 @@ impl Controller {
         mode: SelectionMode,
     ) -> Result<(), ControllerError> {
         validate_area(area)?;
-        self.commit()?;
+        self.finish_edit()?;
         Ok(self.document.select(area, mode)?)
     }
 
     /// Commits a live edit, then selects the whole canvas.
     pub fn select_all(&mut self) -> Result<(), ControllerError> {
-        self.commit()?;
+        self.finish_edit()?;
         Ok(self.document.select_all()?)
     }
 
     /// Commits a live edit, then clears the selection.
     pub fn deselect_all(&mut self) -> Result<(), ControllerError> {
-        self.commit()?;
+        self.finish_edit()?;
         Ok(self.document.deselect_all()?)
     }
 
     /// Commits a live edit, then selects the complement within the canvas.
     pub fn invert_selection(&mut self) -> Result<(), ControllerError> {
-        self.commit()?;
+        self.finish_edit()?;
         Ok(self.document.invert_selection()?)
     }
 
@@ -79,8 +79,10 @@ impl Controller {
         self.document.selection_bounds()
     }
 
-    /// Returns the committed outline, including oppositely wound holes.
+    /// Returns the live combined outline during a drag, or the committed outline.
     pub fn selection_contours(&self) -> Vec<Vec<Point>> {
-        self.document.selection_contours()
+        self.rectangle_select_gesture()
+            .and_then(|tool| tool.contours(&self.document))
+            .unwrap_or_else(|| self.document.selection_contours())
     }
 }
