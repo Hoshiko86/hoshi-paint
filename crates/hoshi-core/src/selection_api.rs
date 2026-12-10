@@ -159,6 +159,34 @@ impl Document {
             .collect()
     }
 
+    /// Returns the combined rectangle outline without changing the selection or history.
+    pub fn preview_rectangle_selection_contours(
+        &self,
+        x: f64,
+        y: f64,
+        width: f64,
+        height: f64,
+        mode: SelectionMode,
+    ) -> Result<Vec<Vec<Point>>, Error> {
+        let shape = SelectionShape::Rect {
+            x,
+            y,
+            width,
+            height,
+        };
+        let next = Selection::combine(
+            self.selection(),
+            shape,
+            mode.into(),
+            (self.width(), self.height()),
+        )?;
+        Ok(next
+            .iter()
+            .flat_map(Selection::contours)
+            .map(|contour| contour.iter().map(|&(x, y)| Point::new(x, y)).collect())
+            .collect())
+    }
+
     fn canvas_selection(&self) -> SelectionShape<'static> {
         SelectionShape::Rect {
             x: 0.0,

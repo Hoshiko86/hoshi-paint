@@ -88,6 +88,8 @@ pub enum Tool {
     Eraser,
     /// Transform selected pixels or the whole active layer.
     MovePixels,
+    /// Select a rectangular region of the canvas.
+    RectangleSelect,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -369,12 +371,14 @@ impl Controller {
         Ok(finished)
     }
 
-    /// Release commits a stroke or pixel drag and leaves shapes editable.
+    /// Release or capture loss commits strokes, pixel drags and selection drags.
+    /// Shapes remain editable.
     pub fn pointer_up(&mut self) -> Result<(), ControllerError> {
         let sampled = matches!(self.legacy_gesture(), Some(Gesture::Sample))
             && self.pick.as_ref().is_some_and(ColorPick::sampled);
         self.finish_stroke()?;
         self.end_move_pixels_drag()?;
+        self.finish_rectangle_select()?;
         self.clear_gesture();
         self.pick = None;
         if sampled && self.settings.picker.after_click == AfterClick::PreviousTool {
@@ -383,10 +387,10 @@ impl Controller {
         Ok(())
     }
 
-    /// Used for lost pointer capture / focus loss: never leave an active drag.
+    /// Cancels pointer input without leaving an active drag.
     /// Interrupting sampling or viewport panning preserves the editable shape
     /// and selected color. Interrupted strokes commit; shape gestures discard
-    /// their preview. Pixel drags commit. Errors are returned after resetting input.
+    /// their preview. Pixel drags commit and selection drags are discarded.
     pub fn cancel_pointer(&mut self) -> Result<(), ControllerError> {
         let result = if self.move_pixels_gesture().is_some() {
             let result = self.end_move_pixels_drag();
@@ -402,7 +406,7 @@ impl Controller {
             })
         ) {
             self.finish_stroke().map(|_| ())
-        } else if self.tool == Tool::MovePixels
+        } else if matches!(self.tool, Tool::MovePixels | Tool::RectangleSelect)
             || matches!(self.legacy_gesture(), Some(Gesture::Sample))
             || matches!(
                 self.drag,
@@ -424,17 +428,34 @@ impl Controller {
         result
     }
 
+    /// Finishes the current edit, or deselects with an idle Rectangle Select tool.
     pub fn commit(&mut self) -> Result<bool, ControllerError> {
+        let deselect =
+            self.tool == Tool::RectangleSelect && !self.is_dragging() && self.has_selection();
+        let changed = self.finish_edit()?;
+        if deselect {
+            self.document.deselect_all()?;
+        }
+        Ok(changed || deselect)
+    }
+
+    fn finish_edit(&mut self) -> Result<bool, ControllerError> {
         let stroke_changed = self.finish_stroke()?;
         let pixels_finished = self.finish_moving_pixels()?;
+        let selection_changed = self.finish_rectangle_select()?;
         self.clear_gesture();
         self.pick = None;
-        let changed = self.document.commit_shape()? || stroke_changed || pixels_finished;
+        let changed =
+            self.document.commit_shape()? || stroke_changed || pixels_finished || selection_changed;
         self.edit_state = EditState::default();
         Ok(changed)
     }
 
     pub fn cancel(&mut self) {
+        if self.rectangle_select_gesture().is_some() {
+            let _ = self.finish_rectangle_select();
+            return;
+        }
         if self.tool == Tool::MovePixels {
             if self.move_pixels_gesture().is_some()
                 && let Some(ActiveDrag::Tool {
@@ -651,7 +672,7 @@ impl Controller {
 
     pub fn flatten_for_export(&mut self, matte: Option<Color>) -> Result<(), ControllerError> {
         self.pointer_up()?;
-        self.commit()?;
+        self.finish_edit()?;
         self.document.flatten_for_save(matte)?;
         Ok(())
     }
@@ -688,7 +709,7 @@ impl Controller {
         Document::validate_image_size(width, height)?;
         Document::validate_resolution(resolution)?;
         self.pointer_up()?;
-        self.commit()?;
+        self.finish_edit()?;
         self.document
             .resize_image(width, height, resolution, options)?;
         Ok(())
@@ -705,13 +726,13 @@ impl Controller {
             return Err(Error::InvalidDimensions.into());
         }
         self.pointer_up()?;
-        self.commit()?;
+        self.finish_edit()?;
         self.document.resize_canvas(width, height, anchor, fill)?;
         Ok(())
     }
     pub fn transform_image(&mut self, transform: ImageTransform) -> Result<(), ControllerError> {
         self.pointer_up()?;
-        self.commit()?;
+        self.finish_edit()?;
         self.document.transform_image(transform)?;
         Ok(())
     }
@@ -721,7 +742,7 @@ impl Controller {
             return Ok(());
         }
         self.pointer_up()?;
-        self.commit()?;
+        self.finish_edit()?;
         self.document.flatten()?;
         Ok(())
     }
