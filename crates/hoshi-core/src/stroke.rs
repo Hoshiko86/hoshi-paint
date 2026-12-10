@@ -190,6 +190,11 @@ pub(crate) struct CoverageMask {
 type RecordPixel<'a> = dyn FnMut(u32, u32, u8) -> Result<(), Error> + 'a;
 
 impl CoverageMask {
+    /// Nonzero stroke coverage bounds with exclusive right and bottom edges.
+    pub(crate) fn covered_bounds(&self) -> Option<(u32, u32, u32, u32)> {
+        self.tiles.covered_bounds()
+    }
+
     /// Starts empty without allocating any pixel buffers, including for zero sizes.
     pub(crate) fn new(width: u32, height: u32) -> Self {
         Self {
