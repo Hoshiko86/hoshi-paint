@@ -75,6 +75,9 @@ export component AppWindow inherits Window {
     default-font-family: "DejaVu Sans";
     default-font-size: 13px;
     in property <image> canvas-image;
+    in property <image> selection-image;
+    in-out property <int> selection-phase;
+    callback animate-selection(bool);
     in property <bool> viewport-preview;
     callback render-viewport();
     callback initialize-canvas-view();
@@ -597,6 +600,16 @@ export component AppWindow inherits Window {
                     width: root.viewport-preview ? parent.width : root.image-width * 1px * root.zoom;
                     height: root.viewport-preview ? parent.height : root.image-height * 1px * root.zoom;
                     image-fit: fill;
+                }
+                Image {
+                    source: root.selection-image;
+                    x: 0px;
+                    y: 0px;
+                    width: parent.width;
+                    height: parent.height;
+                    image-fit: fill;
+                    image-rendering: pixelated;
+                    accessible-role: none;
                 }
                 if root.has-shape: ShapeControls {
                     width: parent.width; height: parent.height;

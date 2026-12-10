@@ -35,6 +35,7 @@
   "history_invert_selection": "Invert Selection",
   "history_lasso_select": "Lasso Select",
   "history_layer_properties": "Layer properties",
+  "history_merge_layer_down": "Merge Layer Down",
   "history_move_pixels": "Move Pixels",
   "history_oldest": "Oldest available state",
   "history_rectangle": "Rectangle",

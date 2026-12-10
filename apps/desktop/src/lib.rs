@@ -35,6 +35,7 @@ mod panel_windows;
 mod resources;
 /// Native screen sampling (public so every platform build sees its full error type).
 pub mod screen_pick;
+mod selection_overlay;
 mod shape_bounds;
 mod shape_rendering;
 mod shortcuts;
@@ -102,6 +103,7 @@ impl hoshi_controller::PreviewBuffer for CanvasPixels {
 }
 
 fn render_canvas(ui: &AppWindow, controller: Option<&Controller>) {
+    selection_overlay::refresh(ui, controller);
     let Some(controller) = controller else {
         ui.set_canvas_image(slint::Image::default());
         return;
@@ -327,6 +329,7 @@ fn create_panels(
     )));
     controller.borrow_mut().set_text(text.clone());
     image_settings::bind(&ui, controller.clone(), &text);
+    selection_overlay::bind(&ui, controller.clone());
     bind_rendering(&ui, controller.clone());
     floating_hosts::bind(&ui);
     shortcuts::bind(&ui);

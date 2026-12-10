@@ -49,11 +49,13 @@ pub enum HistoryLabel {
     MovePixels,
     /// Committed the floating pixels to their layer.
     FinishPixels,
+    /// Merged a layer into the layer below it.
+    MergeLayerDown,
 }
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 29] = [
+    pub const ALL: [Self; 30] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -83,6 +85,7 @@ impl HistoryLabel {
         Self::InvertSelection,
         Self::MovePixels,
         Self::FinishPixels,
+        Self::MergeLayerDown,
     ];
 }
 
@@ -160,8 +163,21 @@ impl History {
         after: &State,
         label: HistoryLabel,
     ) -> Result<(), Error> {
-        // Reserve timeline metadata before touching disk or the redo branch.
-        let desired = self.cursor.checked_add(2).ok_or(Error::MemoryLimit)?;
+        self.checkpoint_with_finished_pixels(before, None, after, label)
+    }
+
+    // Publish both entries only after every state has been archived successfully.
+    pub(crate) fn checkpoint_with_finished_pixels(
+        &mut self,
+        before: &State,
+        finished: Option<&State>,
+        after: &State,
+        label: HistoryLabel,
+    ) -> Result<(), Error> {
+        let desired = self
+            .cursor
+            .checked_add(2 + usize::from(finished.is_some()))
+            .ok_or(Error::MemoryLimit)?;
         if desired > self.entries.len() {
             self.entries
                 .try_reserve(desired - self.entries.len())
@@ -174,11 +190,27 @@ impl History {
                 .insert(HistoryStore::new(self.directory.as_deref())?),
         };
         let capture_before = self.entries.is_empty();
-        let records = if capture_before {
-            store.archive_many(&[before, after])?
-        } else {
-            store.archive_many(&[after])?
+        let records = match (capture_before, finished) {
+            (true, Some(finished)) => store.archive_many(&[before, finished, after])?,
+            (false, Some(finished)) => store.archive_many(&[finished, after])?,
+            (true, None) => store.archive_many(&[before, after])?,
+            (false, None) => store.archive_many(&[after])?,
         };
+        let finished_entry = finished
+            .map(|state| {
+                let record = records
+                    .iter()
+                    .rev()
+                    .nth(1)
+                    .copied()
+                    .ok_or(Error::HistoryIo)?;
+                Ok::<_, Error>(Entry {
+                    record,
+                    label: HistoryLabel::FinishPixels,
+                    selected: state.selected,
+                })
+            })
+            .transpose()?;
         let (Some(&first), Some(&after_record)) = (records.first(), records.last()) else {
             return Err(Error::HistoryIo);
         };
@@ -197,13 +229,17 @@ impl History {
             self.structure_generation = self.structure_generation.wrapping_add(1);
         }
         self.entries.truncate(self.cursor + 1);
+        if let Some(entry) = finished_entry {
+            self.entries.push(entry);
+        }
         self.entries.push(Entry {
             record: after_record,
             label,
             selected: after.selected,
         });
-        self.cursor += 1;
-        self.generation = self.generation.wrapping_add(1);
+        let added = 1 + usize::from(finished.is_some());
+        self.cursor += added;
+        self.generation = self.generation.wrapping_add(added as u64);
         // Disk reclamation is best-effort after the new edit is safely archived.
         // A cleanup failure cannot erase an edit or any reachable history state.
         if branched || self.compact_pending {

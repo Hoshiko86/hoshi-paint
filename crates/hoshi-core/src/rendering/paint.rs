@@ -19,7 +19,8 @@ impl LineStyle {
             Self::DashDotDot => &[3., 1., 1., 1., 1., 1.],
         }
     }
-    pub(super) fn painted(self, distance: f64, width: f64) -> bool {
+    /// Reports whether an arc-length position falls inside a painted dash.
+    pub(crate) fn painted(self, distance: f64, width: f64) -> bool {
         let segments = self.segments();
         if segments.is_empty() {
             return true;

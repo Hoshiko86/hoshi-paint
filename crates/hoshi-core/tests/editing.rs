@@ -368,3 +368,145 @@ fn moving_any_layer_preserves_selected_layer_identity() {
         }
     }
 }
+
+fn merge_fixture() -> Document {
+    let mut doc = Document::new(8, 8).unwrap().with_layer_name("Base");
+    doc.begin_shape(rectangle(0, 0, 4, 4, RED)).unwrap();
+    doc.commit_shape().unwrap();
+    doc.add_layer("Ink").unwrap();
+    doc.begin_shape(rectangle(2, 2, 4, 4, BLUE)).unwrap();
+    doc.commit_shape().unwrap();
+    doc
+}
+
+#[test]
+fn merge_down_matches_composite_and_round_trips_history() {
+    use hoshi_core::HistoryLabel;
+
+    for (opacity, selected) in [(255, 0), (128, 1)] {
+        let mut doc = merge_fixture();
+        doc.set_layer_properties(1, true, opacity).unwrap();
+        doc.select_layer(selected).unwrap();
+        let before = doc.snapshot();
+        let composite = doc.composite(false);
+        let position = doc.history_position();
+        doc.merge_layer_down(1).unwrap();
+        assert_eq!(doc.layers().len(), 1);
+        assert_eq!(doc.selected_layer(), 0);
+        assert_eq!(doc.composite(false), composite);
+        assert_eq!(doc.history_position(), position + 1);
+        assert_eq!(
+            doc.history_step(position + 1).unwrap().label,
+            HistoryLabel::MergeLayerDown
+        );
+
+        let merged = doc.snapshot();
+        assert!(doc.undo().unwrap());
+        assert_eq!(doc.snapshot(), before);
+        assert_eq!(doc.selected_layer(), selected);
+        assert!(doc.redo().unwrap());
+        assert_eq!(doc.snapshot(), merged);
+    }
+}
+
+#[test]
+fn merge_down_keeps_lower_properties_and_ignores_hidden_upper_pixels() {
+    for visible in [true, false] {
+        let mut doc = merge_fixture();
+        doc.set_layer_properties(0, false, 128).unwrap();
+        doc.set_layer_properties(1, visible, 128).unwrap();
+        let before = doc.snapshot();
+        let position = doc.history_position();
+        for invalid in [0, 2] {
+            assert_eq!(doc.merge_layer_down(invalid), Err(Error::InvalidLayer));
+            assert_eq!(doc.snapshot(), before);
+            assert_eq!(doc.history_position(), position);
+        }
+        let lower_pixels = doc.layers()[0].pixels().to_vec();
+        doc.merge_layer_down(1).unwrap();
+        let lower = &doc.layers()[0];
+        assert_eq!(doc.layers().len(), 1);
+        assert_eq!(lower.name(), "Base");
+        assert!(!lower.visible());
+        assert_eq!(lower.opacity(), 128);
+        if visible {
+            assert_eq!(lower.pixels().get(2, 2), Color::rgba(127, 0, 128, 255));
+        } else {
+            assert_eq!(lower.pixels().to_vec(), lower_pixels);
+        }
+    }
+}
+
+#[test]
+fn merge_down_finishes_floating_pixels_on_either_layer() {
+    use hoshi_core::HistoryLabel;
+
+    for layer in [0, 1] {
+        let mut doc = merge_fixture();
+        doc.select_layer(layer).unwrap();
+        doc.select_all().unwrap();
+        doc.move_pixels(1., 0., false).unwrap();
+        let before = doc.snapshot();
+        let composite = doc.composite(false);
+        let position = doc.history_position();
+        doc.merge_layer_down(1).unwrap();
+        assert!(!doc.has_floating());
+        assert_eq!(doc.composite(false), composite);
+        assert_eq!(doc.history_position(), position + 2);
+        assert_eq!(
+            doc.history_step(position + 1).unwrap().label,
+            HistoryLabel::FinishPixels
+        );
+        assert_eq!(
+            doc.history_step(position + 2).unwrap().label,
+            HistoryLabel::MergeLayerDown
+        );
+        assert!(doc.undo().unwrap());
+        assert!(!doc.has_floating());
+        assert_eq!(doc.layers().len(), 2);
+        assert!(doc.undo().unwrap());
+        assert_eq!(doc.snapshot(), before);
+    }
+}
+
+#[test]
+fn merge_down_budget_failure_preserves_floating_pixels_and_redo() {
+    use hoshi_core::{MemoryReservation, memory_budget, memory_usage};
+
+    const CHILD: &str = "HOSHI_MERGE_DOWN_BUDGET_TEST";
+    if std::env::var_os(CHILD).is_none() {
+        let output = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "editing::merge_down_budget_failure_preserves_floating_pixels_and_redo",
+            ])
+            .env(CHILD, "1")
+            .output()
+            .unwrap();
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        assert!(
+            output.status.success() && stdout.contains("1 passed"),
+            "{stdout}"
+        );
+        return;
+    }
+
+    let mut doc = merge_fixture();
+    doc.select_all().unwrap();
+    // An identity floating edit needs no new tile when staged for finishing.
+    doc.move_pixels(0., 0., true).unwrap();
+    assert!(doc.has_floating());
+    doc.finish_pixels().unwrap();
+    doc.undo().unwrap();
+    let before = doc.snapshot();
+    let history = doc.history_steps();
+    let generation = doc.history_generation();
+    let reservation = MemoryReservation::new(memory_budget() - memory_usage()).unwrap();
+    assert_eq!(doc.merge_layer_down(1), Err(Error::MemoryLimit));
+    drop(reservation);
+    assert_eq!(doc.snapshot(), before);
+    assert!(before.same_storage_as(&doc));
+    assert_eq!(doc.history_steps(), history);
+    assert_eq!(doc.history_generation(), generation);
+    assert!(doc.redo().unwrap());
+}

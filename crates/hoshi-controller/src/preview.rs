@@ -1,5 +1,6 @@
 //! Bounded preview sampling. This module does not mutate document or gesture state.
 use super::{Color, Controller};
+use hoshi_core::geometry::Point;
 
 /// A caller-owned RGBA8 target sized by the controller.
 pub trait PreviewBuffer: Sized {
@@ -113,6 +114,90 @@ impl Controller {
         });
         buffer
     }
+    /// Draws the committed selection contours into a transparent viewport texture.
+    /// Returns a zero-sized buffer when there is no selection.
+    pub fn selection_overlay_into<B: PreviewBuffer>(
+        &self,
+        logical_width: u32,
+        logical_height: u32,
+        scale_factor: f64,
+        phase: u32,
+    ) -> B {
+        if !self.has_selection() {
+            return B::with_size(0, 0);
+        }
+
+        let (width, height) = bounded_preview_size(logical_width, logical_height, scale_factor);
+        let mut buffer = B::with_size(width, height);
+        let pixels = buffer.rgba_mut().as_chunks_mut::<4>().0;
+        let scale_x = f64::from(width) / f64::from(logical_width.max(1));
+        let scale_y = f64::from(height) / f64::from(logical_height.max(1));
+        let project = |point: Point| {
+            let (x, y) = self.viewport.to_logical(point.x, point.y);
+            [(x * scale_x).round() as i64, (y * scale_y).round() as i64]
+        };
+
+        for contour in self.selection_contours() {
+            let mut dash_offset = i64::from(phase % 8);
+            let points = contour.iter().copied().map(project);
+            let next = points.clone().cycle().skip(1);
+            for (start, end) in points.zip(next) {
+                let length =
+                    draw_selection_segment(pixels, [width, height], start, end, dash_offset);
+                dash_offset = (dash_offset + length) % 8;
+            }
+        }
+        buffer
+    }
+}
+
+// Walk the dominant axis so diagonals stay one pixel wide. Keep offsets from
+// the original start so clipping does not start a new dash at the viewport edge.
+fn draw_selection_segment(
+    pixels: &mut [[u8; 4]],
+    size: [u32; 2],
+    start: [i64; 2],
+    end: [i64; 2],
+    dash_offset: i64,
+) -> i64 {
+    let dx = end[0] - start[0];
+    let dy = end[1] - start[1];
+    let [width, height] = size.map(i64::from);
+    let steep = dy.abs() > dx.abs();
+    let (major, minor, delta, rise, limit, cross_limit) = if steep {
+        (start[1], start[0], dy, dx, height, width)
+    } else {
+        (start[0], start[1], dx, dy, width, height)
+    };
+    let length = delta.abs();
+    // A segment that projects to one point can still make a tiny selection visible.
+    let last_step = (length - 1).max(0);
+    if minor.min(minor + rise) >= cross_limit || minor.max(minor + rise) < 0 {
+        return length;
+    }
+    let (first, last) = if delta < 0 {
+        ((major - limit + 1).max(0), major.min(last_step))
+    } else {
+        ((-major).max(0), (limit - 1 - major).min(last_step))
+    };
+    let slope = rise as f64 / length.max(1) as f64;
+    for step in first..=last {
+        let along = major + delta.signum() * step;
+        let across = minor + (slope * step as f64).round() as i64;
+        if !(0..cross_limit).contains(&across) {
+            continue;
+        }
+        let (x, y) = if steep {
+            (across, along)
+        } else {
+            (along, across)
+        };
+        if let Some(pixel) = pixels.get_mut((y * width + x) as usize) {
+            let value = if (dash_offset + step) % 8 < 4 { 0 } else { 255 };
+            *pixel = [value, value, value, 255];
+        }
+    }
+    length
 }
 
 /// A small CPU upload texture, independent of canvas storage size.
