@@ -13,18 +13,13 @@ export component ToolsPanel inherits Rectangle {
     callback drag-ended();
     accessible-role: groupbox;
     accessible-label: Translations.tools;
-    in property <PanelPlacement> placement;
     in property <string> selected-tool;
     in property <bool> has-document;
     callback choose-tool(string);
     callback choose-shapes();
     callback close-panel();
 
-    private property <bool> side-docked: root.placement == PanelPlacement.left || root.placement == PanelPlacement.right;
-    private property <bool> floating: root.placement == PanelPlacement.floating;
     private property <length> frame-padding: 8px;
-    // A side dock fits the old tool column and the frame's inset on both sides.
-    out property <length> preferred-side-width: DesktopTheme.tool-rail-width + 2 * root.frame-padding;
     out property <length> preferred-floating-width: buttons.two-column-width + 2 * root.frame-padding;
     out property <length> preferred-floating-height: frame.chrome-height + buttons.content-height;
     out property <float> shapes-button-left: buttons.shapes-button-left;
@@ -39,7 +34,7 @@ export component ToolsPanel inherits Rectangle {
         begin-resize(edge) => { root.begin-resize(edge); }
         resize-moved(x, y) => { root.resize-moved(x, y); }
         drag-ended => { root.drag-ended(); }
-        narrow: root.side-docked; compact-title: root.floating;
+        compact-title: true;
         width: root.width; height: root.height;
         title: Translations.tools;
         body-height: buttons.content-height;
@@ -47,8 +42,8 @@ export component ToolsPanel inherits Rectangle {
         buttons := DrawingTools {
             x: 0px;
             width: max(0px, root.width - 2 * root.frame-padding); height: self.content-height;
-            columns: root.side-docked ? 1 : root.floating ? 2 : self.fitting-columns;
-            placement: root.placement; selected-tool: root.selected-tool; enabled: root.has-document;
+            columns: 2;
+            placement: PanelPlacement.floating; selected-tool: root.selected-tool; enabled: root.has-document;
             choose-tool(value) => { root.choose-tool(value); }
             choose-shapes => { root.choose-shapes(); }
         }
@@ -86,7 +81,6 @@ export component ToolsWindow inherits Window {
             begin-resize(edge) => { root.begin-resize(edge); }
             resize-moved(x, y) => { root.resize-moved(x, y); }
             drag-ended => { root.drag-ended(); }
-            placement: PanelPlacement.floating;
             choose-tool(value) => { root.choose-tool(value); }
             choose-shapes => { root.choose-shapes(); }
             close-panel => { root.close-panel(); }

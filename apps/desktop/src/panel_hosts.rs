@@ -1,6 +1,6 @@
 //! Translate reusable dock geometry into view properties. No document mutation.
 use crate::{
-    AppWindow, PanelPlacement,
+    AppWindow,
     panel_layout::{DockLayout, PanelId, PanelSpec, Rect},
 };
 use slint::ComponentHandle;
@@ -9,12 +9,6 @@ use std::{cell::Cell, rc::Rc};
 fn arrange(ui: &AppWindow, floating_area: &Cell<Option<(f32, f32)>>) {
     super::floating_hosts::arrange(ui, floating_area);
     let panels = [
-        PanelSpec {
-            id: PanelId::Tools,
-            visible: ui.get_tools_visible(),
-            placement: ui.get_tools_placement(),
-            width: f64::from(ui.get_tools_preferred_width()),
-        },
         PanelSpec {
             id: PanelId::Colors,
             visible: ui.get_colors_visible() && ui.get_colors_docked(),
@@ -51,12 +45,7 @@ fn arrange(ui: &AppWindow, floating_area: &Cell<Option<(f32, f32)>>) {
     ui.set_canvas_layout_y(y as f32);
     ui.set_canvas_layout_width(width as f32);
     ui.set_canvas_layout_height(height as f32);
-    for id in [
-        PanelId::Tools,
-        PanelId::Colors,
-        PanelId::History,
-        PanelId::Layers,
-    ] {
+    for id in [PanelId::Colors, PanelId::History, PanelId::Layers] {
         let Rect {
             x,
             y,
@@ -64,12 +53,6 @@ fn arrange(ui: &AppWindow, floating_area: &Cell<Option<(f32, f32)>>) {
             height,
         } = layout.panel(id).unwrap_or_default();
         match id {
-            PanelId::Tools => {
-                ui.set_tools_layout_x(x as f32);
-                ui.set_tools_layout_y(y as f32);
-                ui.set_tools_layout_width(width as f32);
-                ui.set_tools_layout_height(height as f32);
-            }
             PanelId::Colors => {
                 ui.set_colors_layout_x(x as f32);
                 ui.set_colors_layout_y(y as f32);
@@ -113,7 +96,5 @@ pub(super) fn close_adjustment_panels(ui: &AppWindow) {
     ui.invoke_hide_colors();
     ui.invoke_close_history();
     ui.invoke_close_layers();
-    if ui.get_tools_placement() == PanelPlacement::Floating {
-        ui.invoke_close_tools();
-    }
+    ui.invoke_close_tools();
 }
