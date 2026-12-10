@@ -20,6 +20,11 @@ pub(crate) struct ActiveStroke {
 }
 
 impl ActiveStroke {
+    /// Nonzero stroke coverage bounds with exclusive right and bottom edges.
+    pub(crate) fn covered_bounds(&self) -> Option<(u32, u32, u32, u32)> {
+        self.mask.covered_bounds()
+    }
+
     /// The layer the stroke paints on, fixed when the stroke begins.
     pub(crate) fn layer(&self) -> usize {
         self.layer
