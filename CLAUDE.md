@@ -133,6 +133,23 @@ Status lives in GitHub issues (`codex-task` label); this list is the plan.
   automatically on the PR (below; `.github/workflows/agent-*.yml`). Scope
   questions go to Claude as a comment on the issue; an approved extension is
   recorded there before Codex continues.
+- **Codex hand-off text (owner, 2026-12-10):** whenever Claude gives the
+  owner work for Codex, it repeats the full copyable block for each item,
+  with N and the branch filled in (never a bare "Implement issue #N"). The
+  three blocks:
+  - New task: "Implement issue #N. Start from the latest main. Push to a
+    branch named codex/N-short-description and open the pull request ready
+    for review, not as a draft. The PR body must include "Closes #N" and the
+    AGENTS.md section 4 finish report. If the work needs a file outside the
+    issue's list, stop and ask on the issue instead of editing it."
+  - After a scope approval: "Approved; see the architect comment on #N.
+    Continue issue #N with those files added, and list them in the PR body.
+    Push to codex/N-short-description and open the pull request ready for
+    review, not as a draft."
+  - Unpushed work: "Push your work for issue #N now to a branch named
+    codex/N-short-description, rebased on the latest main, and open the pull
+    request ready for review, not as a draft, with "Closes #N" and the
+    AGENTS.md section 4 finish report."
 - Issues never quote coverage numbers: write "coverage floors pass
   (`cargo xtask test coverage`)"; floors live in `xtask/src/coverage.rs`.
 
