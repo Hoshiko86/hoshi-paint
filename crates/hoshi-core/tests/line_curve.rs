@@ -82,30 +82,48 @@ fn spline_passes_through_all_four_nubs_and_bezier_passes_through_only_its_ends()
 
 #[test]
 fn fresh_diagonal_line_renders_the_same_in_all_three_kinds() {
-    let make_line = |kind| {
-        LineCurve::straight(
+    for (start, end, width, rendering) in [
+        (
             Point::new(-1.25, 4.75),
             Point::new(21.25, 14.25),
-            kind,
-            [LineCap::Rounded, LineCap::Flat],
             3.7,
-            INK,
             RenderOptions {
                 line_style: LineStyle::Dash,
                 ..RenderOptions::default()
             },
-        )
-    };
-    let straight = make_line(CurveKind::Straight);
-    for kind in [CurveKind::Spline, CurveKind::Bezier] {
-        let line = make_line(kind);
-        for y in 0..20 {
-            for x in -4..25 {
-                assert_eq!(
-                    line.color_at(x, y),
-                    straight.color_at(x, y),
-                    "{kind:?} at ({x}, {y})"
-                );
+        ),
+        (
+            Point::new(0., 0.),
+            Point::new(6., 4.5),
+            1.,
+            RenderOptions {
+                antialias: false,
+                ..RenderOptions::default()
+            },
+        ),
+    ] {
+        let make_line = |kind| {
+            LineCurve::straight(
+                start,
+                end,
+                kind,
+                [LineCap::Rounded, LineCap::Flat],
+                width,
+                INK,
+                rendering,
+            )
+        };
+        let straight = make_line(CurveKind::Straight);
+        for kind in [CurveKind::Spline, CurveKind::Bezier] {
+            let line = make_line(kind);
+            for y in 0..20 {
+                for x in -4..25 {
+                    assert_eq!(
+                        line.color_at(x, y),
+                        straight.color_at(x, y),
+                        "{kind:?} at ({x}, {y})"
+                    );
+                }
             }
         }
     }

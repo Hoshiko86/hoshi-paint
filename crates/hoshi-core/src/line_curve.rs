@@ -103,7 +103,11 @@ impl LineCurve {
             return None;
         }
 
-        let vertices = self.flattened();
+        let [a, b, c, d] = self.points;
+        let linear = [b, c] == inner_nubs(a, d);
+        // Use identical projections and tangents for untouched nubs, even
+        // when a sample falls exactly on a stroke edge or dash boundary.
+        let vertices = if linear { vec![a, d] } else { self.flattened() };
         let radius = self.width / 2.;
         let arrow_length = ARROW_LENGTH_PER_WIDTH * self.width + ARROW_LENGTH_OFFSET;
         let arrow_half_width = ARROW_HALF_WIDTH_PER_WIDTH * self.width + ARROW_HALF_WIDTH_OFFSET;
@@ -113,7 +117,7 @@ impl LineCurve {
             radius
         };
         let bounds = pixel_bounds(&vertices, padding + 1.)?;
-        let caps = self.caps(&vertices, arrow_length, arrow_half_width);
+        let caps = self.caps(&vertices, linear, arrow_length, arrow_half_width);
         let mut arc = 0.;
         let segments = vertices
             .windows(2)
@@ -136,9 +140,10 @@ impl LineCurve {
         })
     }
 
-    fn caps(&self, vertices: &[Point], length: f64, half_width: f64) -> [Cap; 2] {
+    fn caps(&self, vertices: &[Point], linear: bool, length: f64, half_width: f64) -> [Cap; 2] {
         let [a, b, c, d] = self.points;
         let (start, end) = match self.kind {
+            _ if linear => (Edge::new(d, a), Edge::new(a, d)),
             CurveKind::Straight | CurveKind::Bezier => (
                 [b, c, d].into_iter().find_map(|p| Edge::new(p, a)),
                 [c, b, a].into_iter().find_map(|p| Edge::new(p, d)),
@@ -213,6 +218,10 @@ fn scale(p: Point, amount: f64) -> Point {
 
 fn offset(p: Point, v: Point, amount: f64) -> Point {
     p.translated(v.x * amount, v.y * amount)
+}
+
+fn inner_nubs(start: Point, end: Point) -> [Point; 2] {
+    [lerp(start, end, 1. / 3.), lerp(start, end, 2. / 3.)]
 }
 
 fn lerp(a: Point, b: Point, t: f64) -> Point {
