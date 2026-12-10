@@ -112,6 +112,7 @@ catalog_keys! {
         fill_and_outline => set_fill_and_outline,
         fill_new_area => set_fill_new_area,
         fill_pattern => set_fill_pattern,
+        finish_pixels => set_finish_pixels,
         finish_shape => set_finish_shape,
         fit_canvas => set_fit_canvas,
         gamma_correction => set_gamma_correction,
@@ -196,6 +197,7 @@ catalog_keys! {
         menu_zoom_out => set_menu_zoom_out,
         menu_zoom_window => set_menu_zoom_window,
         more_options => set_more_options,
+        move_pixels => set_move_pixels,
         new_image_note => set_new_image_note,
         no_matching_colors => set_no_matching_colors,
         ok => set_ok,
@@ -740,6 +742,7 @@ fn apply_translations(translations: Translations<'_>, localizer: &Localizer) {
     translations.set_hint_paintbrush(tool_hint(ToolId::Paintbrush));
     translations.set_hint_eraser(tool_hint(ToolId::Eraser));
     translations.set_hint_color_picker(tool_hint(ToolId::ColorPicker));
+    translations.set_hint_move_pixels(tool_hint(ToolId::MovePixels));
     translations.set_hint_shapes(tool_hint(ToolId::Shapes));
     translations.set_hint_history(hint(Command::TogglePanel(Panel::History)));
     translations.set_hint_layers(hint(Command::TogglePanel(Panel::Layers)));
@@ -766,6 +769,7 @@ mod tests {
             "hint-layer-move-down",
             "hint-layer-properties",
             "hint-layers",
+            "hint-move-pixels",
             "hint-paintbrush",
             "hint-redo",
             "hint-reset-colors",

@@ -1,4 +1,4 @@
-//! Typed bindings for the context bar's new shape and picker choices.
+//! Bind the context bar to shared tool settings.
 use crate::{
     AppWindow, PickerAfterClickChoice, PickerSamplingChoice, PickerSizeChoice, ShapeKindChoice,
     SharedController, shape_rendering::FILLS, update_workspace, workspace::Workspace,
@@ -6,12 +6,23 @@ use crate::{
 use hoshi_controller::{
     AfterClick, ControllerError, PickerSampling, PickerSettings, SampleSize, ToolSettings,
 };
-use hoshi_core::ShapeKind;
+use hoshi_core::{Resampling, ShapeKind};
 use slint::ComponentHandle;
+
+const PIXEL_RESAMPLING: [Resampling; 3] = [
+    Resampling::Nearest,
+    Resampling::Bilinear,
+    Resampling::Bicubic,
+];
 
 /// Project controller settings while retaining the session's screen source.
 pub(super) fn refresh(ui: &AppWindow, state: &Workspace) {
     let settings = state.settings();
+    ui.set_pixel_resampling(match settings.pixel_resampling {
+        Resampling::Nearest => 0,
+        Resampling::Bilinear => 1,
+        _ => 2,
+    });
     let brush = settings.brush;
     ui.set_brush_hardness(i32::from(brush.hardness.get()));
     ui.set_brush_spacing(i32::from(brush.spacing.get()));
@@ -65,6 +76,19 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController) {
                     ..s.picker
                 },
                 ..s
+            })
+        });
+    });
+    let (weak, controller) = (ui.as_weak(), state.clone());
+    ui.on_select_pixel_resampling(move |index| {
+        update_workspace(&weak, &controller, |w| {
+            let index = usize::try_from(index).map_err(|_| ControllerError::InvalidInput)?;
+            let pixel_resampling = *PIXEL_RESAMPLING
+                .get(index)
+                .ok_or(ControllerError::InvalidInput)?;
+            w.set_settings(ToolSettings {
+                pixel_resampling,
+                ..w.settings()
             })
         });
     });
