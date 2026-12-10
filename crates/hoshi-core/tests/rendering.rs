@@ -1,4 +1,8 @@
-use hoshi_core::{Color, Document, Error, FillPattern, LineStyle, Shape, ShapeKind, ShapeStyle};
+use hoshi_core::geometry::{Affine, Point};
+use hoshi_core::{
+    BrushTip, Color, Document, Error, FillPattern, LineStyle, PixelStore, SelectionArea,
+    SelectionMode, Shape, ShapeKind, ShapeStyle, StrokeBlend, StrokeStyle,
+};
 const RED: Color = Color::rgba(240, 30, 20, 255);
 const BLUE: Color = Color::rgba(10, 40, 220, 255);
 fn rectangle(style: ShapeStyle) -> Shape {
@@ -467,4 +471,141 @@ fn ellipse_dash_angle_remains_finite_when_the_centerline_collapses() {
         doc.adjust_shape(shape).unwrap();
         assert_eq!(doc.composite(true), dashed, "width {width}");
     }
+}
+
+fn assert_live_edit_bounds(doc: &Document, changes_expected: bool) {
+    let bounds = doc.live_edit_bounds();
+    if let Some((left, top, width, height)) = bounds {
+        assert!(width > 0 && height > 0);
+        assert!(left + width <= doc.width() && top + height <= doc.height());
+    }
+    let mut changed = false;
+    for y in 0..doc.height() {
+        for x in 0..doc.width() {
+            if doc.composite_pixel(x, y, true) != doc.composite_pixel(x, y, false) {
+                changed = true;
+                assert!(
+                    bounds.is_some_and(|(left, top, width, height)| {
+                        (left..left + width).contains(&x) && (top..top + height).contains(&y)
+                    }),
+                    "changed pixel ({x}, {y}) outside {bounds:?}"
+                );
+            }
+        }
+    }
+    assert_eq!(changed, changes_expected);
+}
+
+fn select_rectangle(doc: &mut Document, x: f64, y: f64, width: f64, height: f64) {
+    doc.select(
+        SelectionArea::Rectangle {
+            x,
+            y,
+            width,
+            height,
+        },
+        SelectionMode::Replace,
+    )
+    .unwrap();
+}
+
+#[test]
+fn live_edit_bounds_cover_rotated_shapes_at_canvas_edges() {
+    let mut doc = Document::new(48, 48).unwrap();
+    assert_eq!(doc.live_edit_bounds(), None);
+    let mut shape = rectangle(ShapeStyle::Outline {
+        color: RED,
+        width: 1.25,
+    });
+    shape.rotation_degrees = 30;
+    shape.x = -5;
+    doc.begin_shape(shape).unwrap();
+    assert_live_edit_bounds(&doc, true);
+    assert_eq!(doc.live_edit_bounds().unwrap().0, 0);
+
+    shape.kind = ShapeKind::Ellipse;
+    shape.style = ShapeStyle::Fill(BLUE);
+    shape.x = 25;
+    doc.adjust_shape(shape).unwrap();
+    assert_live_edit_bounds(&doc, true);
+    let (left, _, width, _) = doc.live_edit_bounds().unwrap();
+    assert_eq!(left + width, doc.width());
+
+    shape.x = -40;
+    doc.adjust_shape(shape).unwrap();
+    assert_live_edit_bounds(&doc, false);
+    assert_eq!(doc.live_edit_bounds(), None);
+}
+
+#[test]
+fn live_edit_bounds_intersect_the_shape_selection_clip() {
+    let mut doc = Document::new(48, 48).unwrap();
+    select_rectangle(&mut doc, 12., 12., 6., 5.);
+    let mut shape = rectangle(ShapeStyle::Fill(RED));
+    doc.begin_shape(shape).unwrap();
+    assert_live_edit_bounds(&doc, true);
+    assert_eq!(doc.live_edit_bounds(), Some((12, 12, 6, 5)));
+
+    shape.y = 21;
+    doc.adjust_shape(shape).unwrap();
+    assert_live_edit_bounds(&doc, false);
+    assert_eq!(doc.live_edit_bounds(), None);
+}
+
+#[test]
+fn live_edit_bounds_cover_brush_and_eraser_strokes() {
+    let pixels = PixelStore::new(48, 48, BLUE);
+    let mut doc = Document::from_pixels(48, 48, 96., pixels).unwrap();
+    for blend in [StrokeBlend::Paint(RED), StrokeBlend::Erase] {
+        if blend == StrokeBlend::Erase {
+            select_rectangle(&mut doc, 10., 9., 7., 6.);
+        }
+        let style = StrokeStyle {
+            tip: BrushTip::new(5., true).unwrap(),
+            blend,
+        };
+        doc.begin_stroke(style, Point::new(60., 12.)).unwrap();
+        assert_eq!(doc.live_edit_bounds(), None);
+        for (x, y) in [(28., 12.), (14., 12.), (8., 12.)] {
+            doc.extend_stroke(Point::new(x, y)).unwrap();
+        }
+        assert_live_edit_bounds(&doc, true);
+        if blend == StrokeBlend::Erase {
+            assert_eq!(doc.live_edit_bounds(), Some((10, 9, 7, 6)));
+        }
+        doc.cancel_stroke();
+    }
+}
+
+#[test]
+fn live_edit_bounds_cover_both_move_pixels_placements() {
+    let mut pixels = PixelStore::new(48, 48, Color::TRANSPARENT);
+    for x in 4..12 {
+        pixels.set(x, 8, RED).unwrap();
+    }
+    let mut doc = Document::from_pixels(48, 48, 96., pixels).unwrap();
+    select_rectangle(&mut doc, 4., 8., 8., 1.);
+    doc.move_pixels(12., 8., true).unwrap();
+    assert_eq!(doc.live_edit_bounds(), None);
+
+    doc.begin_pixel_drag(false).unwrap();
+    doc.update_pixel_drag(14., 7.).unwrap();
+    assert_eq!(doc.live_edit_bounds(), Some((16, 16, 22, 8)));
+    assert_live_edit_bounds(&doc, true);
+
+    doc.update_pixel_drag_transform(Affine::rotate_about(Point::new(20., 16.5), 30.))
+        .unwrap();
+    assert_live_edit_bounds(&doc, true);
+}
+
+#[test]
+fn live_edit_bounds_cover_the_cut_origin_when_dragging_off_canvas() {
+    let pixels = PixelStore::new(48, 48, BLUE);
+    let mut doc = Document::from_pixels(48, 48, 96., pixels).unwrap();
+    select_rectangle(&mut doc, 4., 8., 8., 1.);
+
+    doc.begin_pixel_drag(false).unwrap();
+    doc.update_pixel_drag(60., 0.).unwrap();
+    assert_eq!(doc.live_edit_bounds(), Some((4, 8, 8, 1)));
+    assert_live_edit_bounds(&doc, true);
 }

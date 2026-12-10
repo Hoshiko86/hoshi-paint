@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use crate::floating::Floating;
+use crate::geometry::Frame;
 use crate::mask::MaskStore;
 use crate::painting::ActiveStroke;
 use crate::{Document, Error, Shape};
@@ -21,7 +22,65 @@ pub(crate) struct ActiveShape {
     pub(crate) preview_clip: Option<MaskStore>,
 }
 
+type Bounds = (u32, u32, u32, u32);
+
+fn intersect((left, top, right, bottom): Bounds, other: Bounds) -> Option<Bounds> {
+    let (l, t, r, b) = other;
+    let (left, top, right, bottom) = (left.max(l), top.max(t), right.min(r), bottom.min(b));
+    (left < right && top < bottom).then_some((left, top, right, bottom))
+}
+
+fn union((left, top, right, bottom): Bounds, (l, t, r, b): Bounds) -> Bounds {
+    (left.min(l), top.min(t), right.max(r), bottom.max(b))
+}
+
+fn shape_bounds(shape: Shape, width: u32, height: u32) -> Option<Bounds> {
+    let frame = Frame::from_shape(shape);
+    let (u, v) = frame.axes();
+    // The maximum offset of the rotated corners along each document axis.
+    let dx = (u.x.abs() * frame.width + v.x.abs() * frame.height) / 2.;
+    let dy = (u.y.abs() * frame.width + v.y.abs() * frame.height) / 2.;
+    let (left, right) = (frame.center.x - dx, frame.center.x + dx);
+    let (top, bottom) = (frame.center.y - dy, frame.center.y + dy);
+    if right <= 0. || bottom <= 0. || left >= f64::from(width) || top >= f64::from(height) {
+        return None;
+    }
+    // Round outward and add one pixel for antialiasing. The casts saturate at zero.
+    Some((
+        (left.floor() - 1.) as u32,
+        (top.floor() - 1.) as u32,
+        (right.ceil() + 1.) as u32,
+        (bottom.ceil() + 1.) as u32,
+    ))
+}
+
 impl Document {
+    /// Conservative canvas-clipped bounds as (x, y, width, height) where
+    /// `sampler(true)` may differ from `sampler(false)`. Returns `None` when
+    /// there is no live edit or its possible changes miss the canvas.
+    pub fn live_edit_bounds(&self) -> Option<(u32, u32, u32, u32)> {
+        let (bounds, clip) = match self.active.as_ref()? {
+            ActiveEdit::Shape(active) => (
+                shape_bounds(active.shape, self.width(), self.height())?,
+                active.preview_clip.as_ref(),
+            ),
+            ActiveEdit::Stroke(stroke) => (stroke.covered_bounds()?, stroke.preview_clip()),
+            ActiveEdit::MovePixels { base, preview } => (
+                base.affected_bounds()
+                    .chain(preview.affected_bounds())
+                    .reduce(union)?,
+                None,
+            ),
+        };
+        let canvas = (0, 0, self.width(), self.height());
+        let limit = match clip {
+            Some(mask) => intersect(canvas, mask.covered_bounds()?)?,
+            None => canvas,
+        };
+        let (left, top, right, bottom) = intersect(bounds, limit)?;
+        Some((left, top, right - left, bottom - top))
+    }
+
     /// Borrows the active shape and its cached clip.
     pub(crate) fn active_shape_preview(&self) -> Option<&ActiveShape> {
         match &self.active {
