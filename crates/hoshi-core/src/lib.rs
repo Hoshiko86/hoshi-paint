@@ -51,6 +51,8 @@ pub use selection_api::{SelectionArea, SelectionMode};
 /// Defensive bound for project and history readers; the memory budget limits editing.
 pub const MAX_LAYERS: usize = 65_535;
 
+mod line_curve;
+pub use line_curve::{CurveKind, LineCap, LineCurve};
 pub mod rendering;
 pub use rendering::{FillPattern, LineStyle, RenderOptions, Shape, ShapeKind, ShapeStyle};
 
