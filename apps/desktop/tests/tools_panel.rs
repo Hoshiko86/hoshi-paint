@@ -43,7 +43,6 @@ fn tools_start_floating_and_each_button_selects_its_tool() {
     let text = app.ui.global::<Translations>();
     assert!(app.ui.get_tools_visible());
     for placement in [
-        app.ui.get_tools_placement(),
         app.ui.get_history_placement(),
         app.ui.get_layers_placement(),
         app.ui.get_colors_placement(),
@@ -128,37 +127,51 @@ fn workspace_has_no_swatches_and_keeps_color_shortcuts() {
 }
 
 #[test]
-fn tools_toggle_releases_and_restores_canvas_space() {
+fn floating_tools_toggle_and_close_preserve_canvas_space() {
     let app = app();
-    app.ui.invoke_set_tools_placement(PanelPlacement::Left);
-    app.ui.window().take_snapshot().unwrap();
-    let label = app.ui.global::<Translations>().get_tools();
-    let original = (app.ui.get_canvas_left(), app.ui.get_canvas_width());
-    button(&app.ui, &label).mock_single_click(PointerEventButton::Left);
-    app.ui.window().take_snapshot().unwrap();
-    assert!(!app.ui.get_tools_visible());
-    assert_eq!(button(&app.ui, &label).accessible_checked(), Some(false));
-    assert!(app.ui.get_canvas_left() < original.0);
-    assert!(app.ui.get_canvas_width() > original.1);
-    button(&app.ui, &label).mock_single_click(PointerEventButton::Left);
-    app.ui.window().take_snapshot().unwrap();
-    assert!(app.ui.get_tools_visible());
-    assert_eq!(button(&app.ui, &label).accessible_checked(), Some(true));
-    assert_eq!(
-        (app.ui.get_canvas_left(), app.ui.get_canvas_width()),
-        original
-    );
+    let ui = &app.ui;
+    ui.set_in_window_panels(true);
+    ui.window().take_snapshot().unwrap();
+    let text = ui.global::<Translations>();
+    let label = text.get_tools();
+    let original = (ui.get_canvas_left(), ui.get_canvas_width());
+
+    button(ui, &label).mock_single_click(PointerEventButton::Left);
+    assert!(!ui.get_tools_float_visible());
+    assert_eq!(button(ui, &label).accessible_checked(), Some(false));
+    assert_eq!((ui.get_canvas_left(), ui.get_canvas_width()), original);
+
+    button(ui, &label).mock_single_click(PointerEventButton::Left);
+    assert!(ui.get_tools_float_visible());
+    assert_eq!(button(ui, &label).accessible_checked(), Some(true));
+    assert_eq!((ui.get_canvas_left(), ui.get_canvas_width()), original);
+
+    ui.window().take_snapshot().unwrap();
+    let close = text.get_close_panel();
+    let panel = ElementHandle::find_by_element_type_name(ui, "ToolsPanel")
+        .next()
+        .unwrap();
+    panel
+        .query_descendants()
+        .match_accessible_role(AccessibleRole::Button)
+        .match_predicate(move |element| element.accessible_label().as_ref() == Some(&close))
+        .find_first()
+        .unwrap()
+        .mock_single_click(PointerEventButton::Left);
+    assert!(!ui.get_tools_float_visible());
+    button(ui, &label).mock_single_click(PointerEventButton::Left);
+    assert!(ui.get_tools_float_visible());
+
+    ui.invoke_show_about();
+    assert!(ui.get_modal_visible());
+    assert!(!ui.get_tools_visible());
+    ui.invoke_show_tools();
+    assert!(!ui.get_tools_visible());
+    assert!(!app.tools.window().is_visible());
 }
 
 fn positions(ui: &impl ComponentHandle, text: &Translations<'_>) -> [LogicalPosition; 4] {
     labels(text).map(|label| button(ui, &label).absolute_position())
-}
-
-fn assert_column(positions: [LogicalPosition; 4]) {
-    for pair in positions.windows(2) {
-        assert!((pair[1].x - pair[0].x).abs() < 1.);
-        assert!(pair[1].y > pair[0].y);
-    }
 }
 
 fn assert_header_button_fits(button: &ElementHandle, left: f32, right: f32) {
@@ -168,31 +181,11 @@ fn assert_header_button_fits(button: &ElementHandle, left: f32, right: f32) {
 }
 
 #[test]
-fn placement_switches_column_to_grid_and_preserves_the_checked_tool() {
+fn owned_floating_tools_use_two_columns_and_sync_the_checked_tool() {
     let app = app();
-    let text = app.ui.global::<Translations>();
-    for placement in [PanelPlacement::Left, PanelPlacement::Right] {
-        app.ui.invoke_set_tools_placement(placement);
-        app.ui.window().take_snapshot().unwrap();
-        let column = positions(&app.ui, &text);
-        let left =
-            app.ui.get_canvas_left() - app.ui.get_canvas_layout_x() + app.ui.get_tools_layout_x();
-        let right = left + app.ui.get_tools_layout_width();
-        let close = format!("{} {}", text.get_close_panel(), text.get_tools());
-        assert_header_button_fits(&button(&app.ui, &close), left, right);
-        assert_column(column);
-    }
-    button(&app.ui, &text.get_brush()).mock_single_click(PointerEventButton::Left);
-    for placement in [PanelPlacement::Top, PanelPlacement::Bottom] {
-        app.ui.invoke_set_tools_placement(placement);
-        app.ui.window().take_snapshot().unwrap();
-        let grid = positions(&app.ui, &text);
-        assert!((grid[1].y - grid[0].y).abs() < 1. && grid[1].x > grid[0].x);
-    }
-    app.ui.invoke_set_tools_placement(PanelPlacement::Left);
-    app.ui.window().take_snapshot().unwrap();
-    app.ui.invoke_set_tools_placement(PanelPlacement::Floating);
-    assert_eq!(app.ui.get_tools_placement(), PanelPlacement::Floating);
+    app.ui.set_in_window_panels(false);
+    app.ui.invoke_choose_tool("paintbrush".into());
+    app.ui.invoke_show_tools();
     app.tools.window().take_snapshot().unwrap();
     let floating_text = app.tools.global::<Translations>();
     let close = button(app.tools.as_ref(), &floating_text.get_close_panel());
@@ -209,12 +202,11 @@ fn placement_switches_column_to_grid_and_preserves_the_checked_tool() {
     button(app.tools.as_ref(), &floating_text.get_eraser())
         .mock_single_click(PointerEventButton::Left);
     assert_eq!(app.controller.borrow().tool(), Tool::Eraser);
-    app.ui.invoke_set_tools_placement(PanelPlacement::Left);
-    assert_eq!(app.ui.get_tools_placement(), PanelPlacement::Left);
-    app.ui.window().take_snapshot().unwrap();
+    app.ui.invoke_close_tools();
     assert!(!app.tools.window().is_visible());
+    app.ui.invoke_show_tools();
     assert_eq!(
-        button(&app.ui, &text.get_eraser()).accessible_checked(),
+        button(app.tools.as_ref(), &floating_text.get_eraser()).accessible_checked(),
         Some(true)
     );
 }
@@ -222,7 +214,8 @@ fn placement_switches_column_to_grid_and_preserves_the_checked_tool() {
 #[test]
 fn closing_the_main_window_hides_floating_tools() {
     let app = app();
-    app.ui.invoke_set_tools_placement(PanelPlacement::Floating);
+    app.ui.set_in_window_panels(false);
+    app.ui.invoke_show_tools();
     assert!(app.tools.window().is_visible());
     app.ui.window().dispatch_event(WindowEvent::CloseRequested);
     assert!(!app.ui.window().is_visible());
