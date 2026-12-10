@@ -462,10 +462,10 @@ export component AppWindow inherits Window {
             Menu { title: Translations.menu-open-recent;
                 for path[index] in root.recent-files: MenuItem { title: path; enabled: !root.modal-visible; activated => { root.open-recent(index); } }
                 MenuSeparator { }
-                MenuItem { title: Translations.clear-recent; enabled: !root.modal-visible; activated => { root.clear-recent(); } }
+                MenuItem { title: Translations.menu-clear-recent; enabled: !root.modal-visible; activated => { root.clear-recent(); } }
             }
             MenuSeparator { }
-            MenuItem { title: Translations.save; shortcut: @keys(Control + S); enabled: root.has-document && !root.modal-visible; activated => { root.file-action(FileAction.save); } }
+            MenuItem { title: Translations.menu-save; shortcut: @keys(Control + S); enabled: root.has-document && !root.modal-visible; activated => { root.file-action(FileAction.save); } }
             MenuItem { title: Translations.menu-save-as; shortcut: @keys(Control + Shift + S); enabled: root.has-document && !root.modal-visible; activated => { root.file-action(FileAction.save-as); } }
             MenuItem { title: Translations.menu-save-all; shortcut: @keys(Control + Alt + S); enabled: root.any-dirty && !root.modal-visible; activated => { root.file-action(FileAction.save-all); } }
             MenuSeparator { }
@@ -474,8 +474,8 @@ export component AppWindow inherits Window {
             MenuItem { title: Translations.menu-exit; enabled: !root.modal-visible; activated => { root.file-action(FileAction.exit); } }
         }
         Menu { title: Translations.menu-edit;
-            MenuItem { title: Translations.undo; shortcut: @keys(Control + Z); enabled: !root.modal-visible && (root.can-undo || root.has-shape); activated => { root.action(0); } }
-            MenuItem { title: Translations.redo; shortcut: @keys(Control + Y); enabled: !root.modal-visible && root.can-redo && !root.has-shape; activated => { root.action(1); } }
+            MenuItem { title: Translations.menu-undo; shortcut: @keys(Control + Z); enabled: !root.modal-visible && (root.can-undo || root.has-shape); activated => { root.action(0); } }
+            MenuItem { title: Translations.menu-redo; shortcut: @keys(Control + Y); enabled: !root.modal-visible && root.can-redo && !root.has-shape; activated => { root.action(1); } }
         }
         Menu { title: Translations.menu-view;
             MenuItem { title: Translations.menu-zoom-in; shortcut: @keys(Control + Plus); enabled: root.has-document && !root.modal-visible; activated => { root.zoom-at(root.canvas-width / 2, root.canvas-height / 2, 1); } }
@@ -486,7 +486,7 @@ export component AppWindow inherits Window {
             MenuItem { title: Translations.menu-reset-layout; enabled: !root.modal-visible; activated => { root.reset-layout(); } }
         }
         Menu { title: Translations.menu-image;
-            MenuItem { title: Translations.crop-to-selection; enabled: false; }
+            MenuItem { title: Translations.menu-crop-to-selection; enabled: false; }
             MenuSeparator { }
             MenuItem { title: Translations.menu-resize; shortcut: @keys(Control + R); enabled: root.has-document && !root.modal-visible; activated => { root.show-image-settings(ImageDialog.resize); } }
             MenuItem { title: Translations.menu-canvas-size; shortcut: @keys(Control + Shift + R); enabled: root.has-document && !root.modal-visible; activated => { root.show-image-settings(ImageDialog.canvas-size); } }
