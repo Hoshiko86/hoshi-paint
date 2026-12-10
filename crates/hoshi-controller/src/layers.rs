@@ -58,26 +58,62 @@ impl Controller {
         Ok(())
     }
 
-    /// Moves the selected layer one step up, committing first; the top layer is a no-op.
-    pub fn move_layer_up(&mut self) -> Result<(), ControllerError> {
-        let layer = self.document.selected_layer();
-        if layer + 1 == self.document.layers().len() {
+    /// Returns whether the selected layer has a neighbor below it.
+    pub fn can_merge_layer_down(&self) -> bool {
+        self.document.selected_layer() > 0
+    }
+
+    /// Commits the live edit and merges down, or returns false at the bottom.
+    pub fn merge_layer_down(&mut self) -> Result<bool, ControllerError> {
+        if !self.can_merge_layer_down() {
+            return Ok(false);
+        }
+        self.commit()?;
+        self.document
+            .merge_layer_down(self.document.selected_layer())?;
+        Ok(true)
+    }
+
+    /// Selects the top layer, committing a live edit when changing layers.
+    pub fn select_top_layer(&mut self) -> Result<(), ControllerError> {
+        self.select_layer(self.document.layers().len() - 1)
+    }
+
+    /// Selects the bottom layer, committing a live edit when changing layers.
+    pub fn select_bottom_layer(&mut self) -> Result<(), ControllerError> {
+        self.select_layer(0)
+    }
+
+    /// Moves the selected layer to the top after committing any live edit.
+    pub fn move_layer_to_top(&mut self) -> Result<(), ControllerError> {
+        self.move_selected_layer(self.document.layers().len() - 1)
+    }
+
+    /// Moves the selected layer to the bottom after committing any live edit.
+    pub fn move_layer_to_bottom(&mut self) -> Result<(), ControllerError> {
+        self.move_selected_layer(0)
+    }
+
+    fn move_selected_layer(&mut self, to: usize) -> Result<(), ControllerError> {
+        let from = self.document.selected_layer();
+        if from == to {
             return Ok(());
         }
         self.commit()?;
-        self.document.move_layer(layer, layer + 1)?;
+        self.document.move_layer(from, to)?;
         Ok(())
+    }
+
+    /// Moves the selected layer one step up, committing first; the top layer is a no-op.
+    pub fn move_layer_up(&mut self) -> Result<(), ControllerError> {
+        let layer = self.document.selected_layer();
+        self.move_selected_layer((layer + 1).min(self.document.layers().len() - 1))
     }
 
     /// Moves the selected layer one step down, committing first; the bottom layer is a no-op.
     pub fn move_layer_down(&mut self) -> Result<(), ControllerError> {
         let layer = self.document.selected_layer();
-        if layer == 0 {
-            return Ok(());
-        }
-        self.commit()?;
-        self.document.move_layer(layer, layer - 1)?;
-        Ok(())
+        self.move_selected_layer(layer.saturating_sub(1))
     }
 
     /// Sets visibility without selecting the layer; invalid indices fail before commit, unchanged is a no-op.
