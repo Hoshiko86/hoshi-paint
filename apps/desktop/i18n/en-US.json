@@ -15,6 +15,8 @@
   "fill_and_outline": "Fill + Outline",
   "shapes": "Shapes",
   "finish_shape": "Finish shape",
+  "finish_pixels": "Finish pixels",
+  "move_pixels": "Move Pixels",
   "undo": "Undo",
   "redo": "Redo",
   "history": "History",

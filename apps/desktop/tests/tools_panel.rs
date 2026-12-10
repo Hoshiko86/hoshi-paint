@@ -26,8 +26,9 @@ fn button(ui: &impl ComponentHandle, label: &str) -> ElementHandle {
         .unwrap_or_else(|| panic!("missing button {label}"))
 }
 
-fn labels(translations: &Translations<'_>) -> [SharedString; 4] {
+fn labels(translations: &Translations<'_>) -> [SharedString; 5] {
     [
+        translations.get_move_pixels(),
         translations.get_shapes(),
         translations.get_brush(),
         translations.get_eraser(),
@@ -49,22 +50,13 @@ fn tools_start_floating_and_each_button_selects_its_tool() {
     ] {
         assert_eq!(placement, PanelPlacement::Floating);
     }
-    let [shapes, brush, eraser, picker] = positions(&app.ui, &text);
-    assert!((shapes.y - brush.y).abs() < 1. && brush.x > shapes.x);
-    assert!((eraser.y - picker.y).abs() < 1. && eraser.y > shapes.y);
+    assert_two_column_grid(&app.ui, &text);
     assert_eq!(
         button(&app.ui, &text.get_tools()).accessible_checked(),
         Some(true)
     );
     assert!(!app.tools.window().is_visible());
-    for (label, tool) in
-        labels(&text)
-            .iter()
-            .zip([Tool::Rectangle, Tool::Brush, Tool::Eraser, Tool::Eyedropper])
-    {
-        button(&app.ui, label).mock_single_click(PointerEventButton::Left);
-        assert_eq!(app.controller.borrow().tool(), tool);
-    }
+    assert_tool_buttons_select(&app.ui, &text, &app.controller);
 }
 
 #[test]
@@ -170,8 +162,31 @@ fn floating_tools_toggle_and_close_preserve_canvas_space() {
     assert!(!app.tools.window().is_visible());
 }
 
-fn positions(ui: &impl ComponentHandle, text: &Translations<'_>) -> [LogicalPosition; 4] {
-    labels(text).map(|label| button(ui, &label).absolute_position())
+fn assert_two_column_grid(ui: &impl ComponentHandle, text: &Translations<'_>) {
+    let [pixels, shapes, brush, eraser, picker] =
+        labels(text).map(|label| button(ui, &label).absolute_position());
+    assert!((pixels.y - shapes.y).abs() < 1. && shapes.x > pixels.x);
+    assert!((brush.y - eraser.y).abs() < 1. && brush.y > pixels.y);
+    assert!(picker.y > brush.y);
+    assert!((pixels.x - brush.x).abs() < 1. && (pixels.x - picker.x).abs() < 1.);
+    assert!((shapes.x - eraser.x).abs() < 1.);
+}
+
+fn assert_tool_buttons_select(
+    ui: &impl ComponentHandle,
+    text: &Translations<'_>,
+    controller: &hoshi_desktop::SharedController,
+) {
+    for (label, tool) in labels(text).iter().zip([
+        Tool::MovePixels,
+        Tool::Rectangle,
+        Tool::Brush,
+        Tool::Eraser,
+        Tool::Eyedropper,
+    ]) {
+        button(ui, label).mock_single_click(PointerEventButton::Left);
+        assert_eq!(controller.borrow().tool(), tool);
+    }
 }
 
 fn assert_header_button_fits(button: &ElementHandle, left: f32, right: f32) {
@@ -191,14 +206,12 @@ fn owned_floating_tools_use_two_columns_and_sync_the_checked_tool() {
     let close = button(app.tools.as_ref(), &floating_text.get_close_panel());
     let width = app.tools.window().size().width as f32 / app.tools.window().scale_factor();
     assert_header_button_fits(&close, 0., width);
-    let [shapes, brush, eraser, picker] = positions(app.tools.as_ref(), &floating_text);
-    assert!((shapes.y - brush.y).abs() < 1. && brush.x > shapes.x);
-    assert!((eraser.y - picker.y).abs() < 1. && eraser.y > shapes.y);
-    assert!((shapes.x - eraser.x).abs() < 1. && (brush.x - picker.x).abs() < 1.);
+    assert_two_column_grid(app.tools.as_ref(), &floating_text);
     assert_eq!(
         button(app.tools.as_ref(), &floating_text.get_brush()).accessible_checked(),
         Some(true)
     );
+    assert_tool_buttons_select(app.tools.as_ref(), &floating_text, &app.controller);
     button(app.tools.as_ref(), &floating_text.get_eraser())
         .mock_single_click(PointerEventButton::Left);
     assert_eq!(app.controller.borrow().tool(), Tool::Eraser);

@@ -536,6 +536,7 @@ mod tests {
     fn tool_bindings_select_only_implemented_tools() {
         let now = Instant::now();
         for (letter, expected) in [
+            ('m', ToolId::MovePixels),
             ('b', ToolId::Paintbrush),
             ('e', ToolId::Eraser),
             ('k', ToolId::ColorPicker),
@@ -548,7 +549,7 @@ mod tests {
             let repeated = cycle_tool(&group, Some(previous), Some(tool), letter, false, now);
             assert_eq!(repeated.unwrap().0, expected);
         }
-        for letter in ['s', 'm', 'z', 'f', 'g', 'p', 'l', 'r', 't'] {
+        for letter in ['s', 'z', 'f', 'g', 'p', 'l', 'r', 't'] {
             let group = implemented_group(letter);
             assert!(cycle_tool(&group, None, None, letter, false, now).is_none());
         }
