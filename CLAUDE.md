@@ -51,12 +51,12 @@ planner ignores Markdown (#387).
 1. **Panel hosts:** four near-identical floating hosts plus leftover dock code
    until ADR 0012 slice 4 finishes (4b #431 → 4c–4e → 4f), then one generic
    host.
-2. **Big hubs:** `panel_windows.rs` ~1,260 (growing: snapping, anchors,
-   layout), `history_store.rs` ~1,150, `localization.rs` ~1,090,
+2. **Big hubs:** `history_store.rs` ~1,150, `localization.rs` ~1,090,
    `selection.rs` ~1,050, `main-window.slint` ~1,040.
-3. **One winit event filter per window:** `panel_windows.rs` owns it for the
-   main and panel windows (#333). Anything else needing winit events must go
-   through it, or it silently replaces the fade hooks.
+3. **One winit event filter per window:** `panel_windows/owned.rs` owns it for
+   the main window and `panel_windows/fade.rs` owns it for panel windows
+   (#333). Anything else needing winit events must go through those filters,
+   or it silently replaces the fade hooks.
 4. **Per-pixel CPU compositing** on every refresh: the main performance risk
    for big multi-layer images. Fix: ADR 0004 spans + tile cache, then
    dirty-tile redraw (ADR 0013: baseline #407; slice 2 #434).

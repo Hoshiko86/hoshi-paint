@@ -111,12 +111,12 @@ Feather MIT notices.
   `ui/colors.slint`, `ui/layers.slint`, `ui/history.slint`). The
   matching `src/*.rs` module keeps both hosts in sync and forwards actions to
   the controller. It doesn't duplicate document-editing logic.
-- `src/panel_windows.rs` owns the platform's floating mode (owned windows on
+- `src/panel_windows/` owns the platform's floating mode (owned windows on
   Windows and macOS, in-window on Linux), native ownership, the frameless
   move and resize, native fading (layered-window alpha on Windows, `alphaValue`
   on macOS) and the only `unsafe` window calls. It also owns each window's
-  single winit event filter, so other code must not call
-  `on_winit_window_event`.
+  single winit event filter (`owned.rs` for the main window and `fade.rs` for
+  panel windows), so other code must not call `on_winit_window_event`.
 - `src/floating_hosts.rs` holds the in-window geometry (move, resize, clamping)
   and the fade rule (`overlaps`, `faded`), with no platform code.
 - `ui/tool-options-bar.slint` and `src/tool_options.rs` read and write the tool
@@ -129,4 +129,4 @@ Feather MIT notices.
 
 Adding a panel means adding a `PanelId`, a panel description and host bindings,
 not copying pairwise positioning code. Platform window code stays in
-`panel_windows.rs`; the core and controller stay shared across platforms.
+`panel_windows/`; the core and controller stay shared across platforms.
