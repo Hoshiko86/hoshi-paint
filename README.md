@@ -57,6 +57,11 @@ separate worktree.
 Native shapes follow **draw → adjust → commit to pixels**. They remain editable
 only while active; committed shapes are raster pixels, with one undo entry.
 
+## Support Hoshi Paint
+
+Hoshi Paint is free and open source. If it's useful to you, you can support its
+development through [GitHub Sponsors](https://github.com/sponsors/Hoshiko86).
+
 ## License
 
 Copyright 2026 Hoshi Paint contributors. Licensed under GNU GPL version 3 only
