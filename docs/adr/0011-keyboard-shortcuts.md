@@ -1,6 +1,7 @@
 # 0011. Keyboard shortcuts: one table, one dispatcher, app-wide routing
 
-- Status: Accepted (owner, 2026-12-01); amended 2026-12-08 (§6, layout-independent keys)
+- Status: Accepted (owner, 2026-12-01); amended 2026-12-08 (§6, layout-independent keys;
+  slice 7 spike result)
 - Date: 2026-12-01
 - Deciders: owner (approve), Claude (architect)
 - Related: #11 (UX-1 keyboard routing), ADR 0003 (tool IDs), ADR 0008 (floating
@@ -132,10 +133,26 @@
 5. **View and Image keys:** Ctrl++/−/0/B; Ctrl+H/G (rotate); C (switch the
    active color).
 6. **Selection keys** with #327: Ctrl+A, Ctrl+D (and Enter), Ctrl+I.
-7. **Menu access keys** (Alt+F, Alt+E, Alt+I, Alt+L, Alt+H, …; owner wants them,
-   2026-12-01): start with a spike on whether Slint 1.18's `MenuBar` supports
-   mnemonics. If it doesn't, the dispatcher opens the matching menu on Alt+letter,
-   and the labels show the underlined letter where Slint can draw it.
+7. **Menu access keys** (Alt+F, Alt+E, Alt+V, Alt+I, Alt+L, Alt+H, …; owner
+   wants them, 2026-12-01). Spike result (2026-12-08, Slint 1.18.1 source):
+   - **Windows:** `MenuBar` is native (Slint passes titles unchanged to
+     `muda`, which builds Win32 menus). A `&` before a letter in a title is
+     the platform's own access key: the letter is underlined, Alt+letter
+     opens the menu, and letters work inside open menus. No dispatcher code.
+   - **macOS:** native too; `muda` strips `&` (macOS has no access keys).
+     Nothing to do.
+   - **Linux:** Slint draws its own menu bar (`MenuBarImpl`). It has no
+     access keys, shows `&` literally, and has no public API to open a menu
+     from code. Hoshi strips the markers there; Linux access keys wait for
+     Slint support (upstream request) and aren't faked.
+
+   So the work is copy:
+   - menu titles in both catalogs carry `&` markers, unique within each
+     menu per locale (a test checks this);
+   - the adapter keeps the markers on Windows and strips them elsewhere
+     (`&&` → `&`);
+   - menus stop sharing catalog keys with buttons;
+   - user text in menus (recent file paths) escapes `&` as `&&` on Windows.
 8. **Layout-independent keys** (§6): resolve the typed text with the physical
    key before the table lookup, for every window and OS, with tests for
    Russian, Greek, AZERTY, AZERTY digit-row input (Ctrl+0 typing `à`), and
