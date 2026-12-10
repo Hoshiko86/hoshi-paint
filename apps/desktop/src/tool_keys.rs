@@ -5,6 +5,7 @@ use hoshi_controller::{Tool, ToolId};
 /// Maps implemented tool IDs to their controller tools.
 pub(crate) fn tool_for(id: ToolId) -> Option<Tool> {
     match id {
+        ToolId::MovePixels => Some(Tool::MovePixels),
         ToolId::Shapes => Some(Tool::Rectangle),
         ToolId::Pan => Some(Tool::Pan),
         ToolId::ColorPicker => Some(Tool::Eyedropper),
@@ -47,6 +48,8 @@ mod tests {
             tools,
             [ToolId::Paintbrush, ToolId::Eraser, ToolId::ColorPicker]
         );
+        assert!(rail.contains("root.choose-tool(\"move-pixels\")"));
+        assert_eq!(tool_for(ToolId::MovePixels), Some(Tool::MovePixels));
         let main = include_str!("../ui/main-window.slint");
         assert!(main.contains("root.choose-tool(\"shapes\")"));
         assert_eq!(tool_for(ToolId::Shapes), Some(Tool::Rectangle));
@@ -55,6 +58,7 @@ mod tests {
     #[test]
     fn supported_tools_round_trip() {
         for tool in [
+            Tool::MovePixels,
             Tool::Rectangle,
             Tool::Pan,
             Tool::Eyedropper,
@@ -69,7 +73,8 @@ mod tests {
         for id in ToolId::ALL {
             if !matches!(
                 id,
-                ToolId::Shapes
+                ToolId::MovePixels
+                    | ToolId::Shapes
                     | ToolId::Pan
                     | ToolId::ColorPicker
                     | ToolId::Paintbrush

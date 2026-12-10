@@ -89,6 +89,11 @@ export component AppWindow inherits Window {
     in property <string> status;
     in property <string> layer-name;
     in property <bool> has-shape;
+    in property <bool> has-floating;
+    in property <int> pixel-resampling;
+    callback select-pixel-resampling(int);
+    private property <bool> move-pixels-active: root.has-document && root.selected-tool == "move-pixels";
+    private property <bool> show-transform-handles: root.move-pixels-active || (root.has-shape && root.selected-tool == "shapes");
     in property <bool> can-undo;
     in property <bool> can-redo;
     in property <string> selected-tool;
@@ -223,7 +228,7 @@ export component AppWindow inherits Window {
     // Presentation values match the named EditCursor mapping in input.rs:
     // draw, move, horizontal, vertical, diagonals, rotation, movable pivot.
     in-out property <int> edit-cursor;
-    changed has-shape => { if !root.has-shape { root.edit-cursor = 0; } }
+    changed show-transform-handles => { if !root.show-transform-handles { root.edit-cursor = 0; } }
     callback pointer-move(float, float);
     callback pointer-up(float, float);
     callback pointer-cancel();
@@ -550,6 +555,8 @@ export component AppWindow inherits Window {
         }
         ToolOptionsBar {
             selected-tool: root.selected-tool; has-document: root.has-document; has-shape: root.has-shape;
+            has-floating: root.has-floating; pixel-resampling: root.pixel-resampling;
+            select-pixel-resampling(index) => { root.select-pixel-resampling(index); }
             shape-kind: root.shape-kind; shape-mode: root.shape-mode;
             shape-x-text: root.shape-x-text; shape-y-text: root.shape-y-text;
             shape-width-text: root.shape-width-text; shape-height-text: root.shape-height-text;
@@ -611,7 +618,7 @@ export component AppWindow inherits Window {
                     image-rendering: pixelated;
                     accessible-role: none;
                 }
-                if root.has-shape: ShapeControls {
+                if root.show-transform-handles: ShapeControls {
                     width: parent.width; height: parent.height;
                     points: root.control-points;
                 }
@@ -676,7 +683,10 @@ export component AppWindow inherits Window {
                                 }
                             } else if event.kind == PointerEventKind.move && root.navigation-owner != PointerEventButton.other {
                                 if root.navigation-panning { root.pointer-move(self.mouse-x / 1px, self.mouse-y / 1px); }
-                                else { root.pointer-motion(self.mouse-x / 1px, self.mouse-y / 1px, event.modifiers.shift, event.modifiers.alt, event.modifiers.control || event.modifiers.meta); }
+                                else {
+                                    root.pointer-motion(self.mouse-x / 1px, self.mouse-y / 1px, event.modifiers.shift, event.modifiers.alt, event.modifiers.control || event.modifiers.meta);
+                                    if root.move-pixels-active { root.hover-canvas(self.mouse-x / 1px, self.mouse-y / 1px); }
+                                }
                             } else if event.kind == PointerEventKind.move {
                                 root.hover-canvas(self.mouse-x / 1px, self.mouse-y / 1px);
                             } else if event.kind == PointerEventKind.up && event.button == root.navigation-owner {
@@ -684,6 +694,7 @@ export component AppWindow inherits Window {
                                     root.end-pan(self.mouse-x / 1px, self.mouse-y / 1px);
                                 } else {
                                     root.pointer-released(self.mouse-x / 1px, self.mouse-y / 1px, event.modifiers.shift, event.modifiers.alt, event.modifiers.control || event.modifiers.meta);
+                                    if root.move-pixels-active { root.hover-canvas(self.mouse-x / 1px, self.mouse-y / 1px); }
                                 }
                                 root.navigation-owner = PointerEventButton.other;
                                 root.navigation-panning = false;

@@ -79,7 +79,11 @@ fn refresh_document(ui: &AppWindow, active: Option<&Controller>) {
     ui.set_zoom(viewport.zoom as f32);
     ui.set_offset_x(viewport.offset_x as f32);
     ui.set_offset_y(viewport.offset_y as f32);
-    ui.set_selected_tool(crate::tool_key(tool).into());
+    let tool_key = crate::tool_key(tool);
+    if ui.get_selected_tool() != tool_key {
+        ui.set_edit_cursor(0);
+        ui.set_selected_tool(tool_key.into());
+    }
     if let Some(layer) = document.layers().get(document.selected_layer()) {
         ui.set_layer_name(layer.name().into());
     }
@@ -92,8 +96,12 @@ fn refresh_document(ui: &AppWindow, active: Option<&Controller>) {
                     .is_some_and(|layer| !layer.visible() || layer.opacity() != 255)),
     );
     ui.set_has_shape(active.is_some() && document.active_shape().is_some());
-    ui.set_can_undo(active.is_some() && document.undo_len() > 0);
-    ui.set_can_redo(active.is_some() && document.redo_len() > 0);
+    let has_floating = active.is_some_and(Controller::has_floating);
+    ui.set_has_floating(has_floating);
+    ui.set_can_undo(has_floating || (active.is_some() && document.undo_len() > 0));
+    // A completed pixel drag is a history state, even while its pixels float.
+    let pixel_drag = active.is_some_and(|c| tool == Tool::MovePixels && c.is_dragging());
+    ui.set_can_redo(active.is_some() && document.redo_len() > 0 && !pixel_drag);
     let points = active
         .map(Controller::handle_positions)
         .unwrap_or_default()

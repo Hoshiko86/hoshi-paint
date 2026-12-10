@@ -12,7 +12,7 @@ export component DrawingTools inherits Rectangle {
     in property <int> columns: 1;
     callback choose-tool(string);
     callback choose-shapes();
-    out property <length> content-height: ceil(4 / root.columns) * root.step - root.gap;
+    out property <length> content-height: ceil(5 / root.columns) * root.step - root.gap;
     out property <int> fitting-columns: clamp(floor((root.width + root.gap) / root.step), 1, 4);
     out property <length> two-column-width: 2 * root.button-size + root.gap;
     out property <float> shapes-button-left: shapes.absolute-position.x / 1px;
@@ -27,8 +27,16 @@ export component DrawingTools inherits Rectangle {
     private property <length> grid-width: (root.columns - 1) * root.step + root.button-width;
     private property <length> grid-offset: root.placement == PanelPlacement.floating ? max(0px, (root.width - root.grid-width) / 2) : 0px;
 
-    shapes := IconButton {
+    IconButton {
         x: root.grid-offset; y: 0px; width: root.button-width; height: root.button-size;
+        icon: @image-url("../icons/move.svg");
+        accessible-label: Translations.move-pixels;
+        checked: root.selected-tool == "move-pixels"; enabled: root.enabled;
+        Tooltip { Text { text: Translations.hinted(Translations.move-pixels, Translations.hint-move-pixels); color: Palette.foreground; } }
+        clicked => { root.choose-tool("move-pixels"); }
+    }
+    shapes := IconButton {
+        x: root.grid-offset + mod(1, root.columns) * root.step; y: floor(1 / root.columns) * root.step; width: root.button-width; height: root.button-size;
         icon: @image-url("../icons/shapes.svg");
         accessible-label: Translations.shapes;
         checked: root.selected-tool == "shapes"; enabled: root.enabled;
@@ -45,8 +53,8 @@ export component DrawingTools inherits Rectangle {
         { id: "eraser", label: Translations.eraser, hint: Translations.hint-eraser, icon: @image-url("../icons/eraser.svg") },
         { id: "color-picker", label: Translations.eyedropper, hint: Translations.hint-color-picker, icon: @image-url("../icons/pipette.svg") }
     ]: IconButton {
-        x: root.grid-offset + mod(index + 1, root.columns) * root.step;
-        y: floor((index + 1) / root.columns) * root.step;
+        x: root.grid-offset + mod(index + 2, root.columns) * root.step;
+        y: floor((index + 2) / root.columns) * root.step;
         width: root.button-width; height: root.button-size;
         checked: root.selected-tool == tool.id;
         icon: tool.icon;
