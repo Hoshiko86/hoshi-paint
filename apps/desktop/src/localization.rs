@@ -11,9 +11,10 @@ use std::rc::Rc;
 const EN_US: &str = include_str!("../i18n/en-US.json");
 const ES_ES: &str = include_str!("../i18n/es-ES.json");
 // The UI keys declare both the catalog name and the Slint setter; Rust-only
-// keys are used directly by Localizer. Keep each section alphabetized.
+// keys are used directly by Localizer. Menu getters let tests read back the
+// loaded titles. Keep each section alphabetized.
 macro_rules! catalog_keys {
-    (ui { $($key:ident => $setter:ident,)* } rust { $($rust:ident,)* }) => {
+    (ui { $($key:ident => $setter:ident $(/ $getter:ident)?,)* } rust { $($rust:ident,)* }) => {
         #[cfg(test)]
         const UI_CATALOG_KEYS: &[&str] = &[$(stringify!($key),)*];
         #[cfg(test)]
@@ -21,6 +22,11 @@ macro_rules! catalog_keys {
         #[cfg(test)]
         pub(crate) const REQUIRED_KEYS: &[&str] =
             &merge_catalog_keys::<{ UI_CATALOG_KEYS.len() + RUST_CATALOG_KEYS.len() }>();
+
+        #[cfg(test)]
+        fn loaded_menu_titles(translations: &Translations<'_>) -> BTreeMap<&'static str, slint::SharedString> {
+            BTreeMap::from([$($((stringify!($key), translations.$getter()),)?)*])
+        }
 
         fn apply_catalog(
             translations: &Translations<'_>,
@@ -158,43 +164,48 @@ catalog_keys! {
         lock_ratio_label => set_lock_ratio_label,
         lock_ratio_tooltip => set_lock_ratio_tooltip,
         maintain_aspect => set_maintain_aspect,
-        menu_about => set_menu_about,
-        menu_actual_size => set_menu_actual_size,
-        menu_canvas_size => set_menu_canvas_size,
-        menu_close => set_menu_close,
-        menu_close_all => set_menu_close_all,
-        menu_edit => set_menu_edit,
-        menu_exit => set_menu_exit,
-        menu_file => set_menu_file,
-        menu_flatten => set_menu_flatten,
-        menu_flip_horizontal => set_menu_flip_horizontal,
-        menu_flip_vertical => set_menu_flip_vertical,
-        menu_help => set_menu_help,
-        menu_image => set_menu_image,
-        menu_layer_above => set_menu_layer_above,
-        menu_layer_add => set_menu_layer_add,
-        menu_layer_below => set_menu_layer_below,
-        menu_layer_delete => set_menu_layer_delete,
-        menu_layer_duplicate => set_menu_layer_duplicate,
-        menu_layer_move_down => set_menu_layer_move_down,
-        menu_layer_move_up => set_menu_layer_move_up,
-        menu_layer_properties => set_menu_layer_properties,
-        menu_layer_visibility => set_menu_layer_visibility,
-        menu_layers => set_menu_layers,
-        menu_new => set_menu_new,
-        menu_open => set_menu_open,
-        menu_open_recent => set_menu_open_recent,
-        menu_reset_layout => set_menu_reset_layout,
-        menu_resize => set_menu_resize,
-        menu_rotate_180 => set_menu_rotate_180,
-        menu_rotate_clockwise => set_menu_rotate_clockwise,
-        menu_rotate_counter_clockwise => set_menu_rotate_counter_clockwise,
-        menu_save_all => set_menu_save_all,
-        menu_save_as => set_menu_save_as,
-        menu_view => set_menu_view,
-        menu_zoom_in => set_menu_zoom_in,
-        menu_zoom_out => set_menu_zoom_out,
-        menu_zoom_window => set_menu_zoom_window,
+        menu_about => set_menu_about / get_menu_about,
+        menu_actual_size => set_menu_actual_size / get_menu_actual_size,
+        menu_canvas_size => set_menu_canvas_size / get_menu_canvas_size,
+        menu_clear_recent => set_menu_clear_recent / get_menu_clear_recent,
+        menu_close => set_menu_close / get_menu_close,
+        menu_close_all => set_menu_close_all / get_menu_close_all,
+        menu_crop_to_selection => set_menu_crop_to_selection / get_menu_crop_to_selection,
+        menu_edit => set_menu_edit / get_menu_edit,
+        menu_exit => set_menu_exit / get_menu_exit,
+        menu_file => set_menu_file / get_menu_file,
+        menu_flatten => set_menu_flatten / get_menu_flatten,
+        menu_flip_horizontal => set_menu_flip_horizontal / get_menu_flip_horizontal,
+        menu_flip_vertical => set_menu_flip_vertical / get_menu_flip_vertical,
+        menu_help => set_menu_help / get_menu_help,
+        menu_image => set_menu_image / get_menu_image,
+        menu_layer_above => set_menu_layer_above / get_menu_layer_above,
+        menu_layer_add => set_menu_layer_add / get_menu_layer_add,
+        menu_layer_below => set_menu_layer_below / get_menu_layer_below,
+        menu_layer_delete => set_menu_layer_delete / get_menu_layer_delete,
+        menu_layer_duplicate => set_menu_layer_duplicate / get_menu_layer_duplicate,
+        menu_layer_move_down => set_menu_layer_move_down / get_menu_layer_move_down,
+        menu_layer_move_up => set_menu_layer_move_up / get_menu_layer_move_up,
+        menu_layer_properties => set_menu_layer_properties / get_menu_layer_properties,
+        menu_layer_visibility => set_menu_layer_visibility / get_menu_layer_visibility,
+        menu_layers => set_menu_layers / get_menu_layers,
+        menu_new => set_menu_new / get_menu_new,
+        menu_open => set_menu_open / get_menu_open,
+        menu_open_recent => set_menu_open_recent / get_menu_open_recent,
+        menu_redo => set_menu_redo / get_menu_redo,
+        menu_reset_layout => set_menu_reset_layout / get_menu_reset_layout,
+        menu_resize => set_menu_resize / get_menu_resize,
+        menu_rotate_180 => set_menu_rotate_180 / get_menu_rotate_180,
+        menu_rotate_clockwise => set_menu_rotate_clockwise / get_menu_rotate_clockwise,
+        menu_rotate_counter_clockwise => set_menu_rotate_counter_clockwise / get_menu_rotate_counter_clockwise,
+        menu_save => set_menu_save / get_menu_save,
+        menu_save_all => set_menu_save_all / get_menu_save_all,
+        menu_save_as => set_menu_save_as / get_menu_save_as,
+        menu_undo => set_menu_undo / get_menu_undo,
+        menu_view => set_menu_view / get_menu_view,
+        menu_zoom_in => set_menu_zoom_in / get_menu_zoom_in,
+        menu_zoom_out => set_menu_zoom_out / get_menu_zoom_out,
+        menu_zoom_window => set_menu_zoom_window / get_menu_zoom_window,
         more_options => set_more_options,
         new_image_note => set_new_image_note,
         no_matching_colors => set_no_matching_colors,
@@ -699,8 +710,29 @@ pub fn apply_colors(ui: &ColorPickerWindow, localizer: &Localizer) {
     apply_translations(ui.global::<Translations>(), localizer);
 }
 
+fn menu_text(raw: &str, keep_markers: bool) -> String {
+    if keep_markers {
+        return raw.to_owned();
+    }
+    let mut chars = raw.chars().peekable();
+    let mut title = String::with_capacity(raw.len());
+    while let Some(ch) = chars.next() {
+        if ch != '&' || chars.next_if_eq(&'&').is_some() {
+            title.push(ch);
+        }
+    }
+    title
+}
+
 fn apply_translations(translations: Translations<'_>, localizer: &Localizer) {
-    let text = |key: &str| -> slint::SharedString { localizer.text(key).into() };
+    let text = |key: &str| -> slint::SharedString {
+        let raw = localizer.text(key);
+        if key.starts_with("menu_") {
+            menu_text(raw, cfg!(windows)).into()
+        } else {
+            raw.into()
+        }
+    };
     apply_catalog(&translations, text);
     translations.set_locale(localizer.locale.tag().into());
     let names = KeyNames {
@@ -749,6 +781,133 @@ fn apply_translations(translations: Translations<'_>, localizer: &Localizer) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn menu_groups() -> BTreeMap<String, Vec<String>> {
+        let source = include_str!("../ui/main-window.slint").replace("\r\n", "\n");
+        let (_, menu_bar) = source.split_once("    MenuBar {\n").unwrap();
+        let mut lines = menu_bar.lines().take_while(|line| *line != "    }");
+        // Menus are nested by indentation. Dynamic recent paths have no catalog key.
+        let mut parents: Vec<(usize, String)> = Vec::new();
+        let mut groups = BTreeMap::<String, Vec<String>>::new();
+        while let Some(line) = lines.next() {
+            let declaration = line.trim_start();
+            let is_menu = declaration.starts_with("Menu {");
+            if !is_menu && !declaration.starts_with("MenuItem {") {
+                continue;
+            }
+            let depth = line.len() - declaration.len();
+            while parents
+                .last()
+                .is_some_and(|(parent_depth, _)| *parent_depth >= depth)
+            {
+                parents.pop();
+            }
+            let (_, title) = declaration
+                .split_once("title: Translations.")
+                .or_else(|| {
+                    lines
+                        .next()
+                        .and_then(|line| line.split_once("title: Translations."))
+                })
+                .unwrap();
+            let key = title.split_once(';').unwrap().0.replace('-', "_");
+            let group = parents.last().map_or("", |(_, parent)| parent);
+            groups
+                .entry(group.to_owned())
+                .or_default()
+                .push(key.clone());
+            if is_menu {
+                parents.push((depth, key));
+            }
+        }
+        groups
+    }
+
+    #[test]
+    fn menu_access_keys_are_unique_within_each_menu() {
+        let groups = menu_groups();
+        let title_keys: BTreeSet<_> = groups.values().flatten().map(String::as_str).collect();
+        for locale in [
+            SupportedLocale::EnglishUnitedStates,
+            SupportedLocale::SpanishSpain,
+        ] {
+            let values = catalog(locale);
+            let catalog_keys: BTreeSet<_> = values
+                .keys()
+                .map(String::as_str)
+                .filter(|key| key.starts_with("menu_"))
+                .collect();
+            assert_eq!(title_keys, catalog_keys);
+            for keys in groups.values() {
+                let mut letters = BTreeSet::new();
+                for key in keys {
+                    let mut chars = values[key].chars().peekable();
+                    let mut marker = None;
+                    while let Some(ch) = chars.next() {
+                        if ch == '&' && chars.next_if_eq(&'&').is_none() {
+                            let letter = chars.next().filter(|letter| letter.is_alphabetic());
+                            assert!(letter.is_some() && marker.is_none(), "{locale:?}: {key}");
+                            marker = letter;
+                        }
+                    }
+                    let letter =
+                        marker.unwrap_or_else(|| panic!("{locale:?}: missing marker in {key}"));
+                    assert!(
+                        letters.insert(letter.to_lowercase().collect::<String>()),
+                        "{locale:?}: duplicate marker in {key}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn menu_text_strips_markers_and_preserves_literal_ampersands() {
+        assert_eq!(menu_text("&Open && &Save", false), "Open & Save");
+        assert_eq!(menu_text("&Open && &Save", true), "&Open && &Save");
+        assert_eq!(menu_text("Plain", false), "Plain");
+    }
+
+    #[test]
+    fn loaded_menu_titles_follow_platform_marker_rules() {
+        i_slint_backend_testing::init_no_event_loop();
+        let window = AppWindow::new().unwrap();
+        for locale in ["en-US", "es-ES"] {
+            let localizer = Localizer::new(&select_preferred([locale]));
+            apply(&window, &localizer);
+            let translations = window.global::<Translations>();
+            let titles = loaded_menu_titles(&translations);
+            assert_eq!(
+                titles.keys().copied().collect::<BTreeSet<_>>(),
+                UI_CATALOG_KEYS
+                    .iter()
+                    .copied()
+                    .filter(|key| key.starts_with("menu_"))
+                    .collect::<BTreeSet<_>>()
+            );
+            for (key, title) in titles {
+                assert_eq!(
+                    title.as_str(),
+                    menu_text(localizer.text(key), cfg!(windows)),
+                    "{locale}: {key}"
+                );
+                if !cfg!(windows) {
+                    assert!(!title.contains('&'), "{locale}: {key}");
+                }
+            }
+            assert_eq!(translations.get_save().as_str(), localizer.text("save"));
+            assert_eq!(translations.get_undo().as_str(), localizer.text("undo"));
+            assert_eq!(translations.get_redo().as_str(), localizer.text("redo"));
+            assert_eq!(
+                translations.get_clear_recent().as_str(),
+                localizer.text("clear_recent")
+            );
+            assert_eq!(
+                translations.get_crop_to_selection().as_str(),
+                localizer.text("crop_to_selection")
+            );
+        }
+    }
 
     #[test]
     fn slint_string_properties_match_the_catalog() {

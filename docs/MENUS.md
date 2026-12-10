@@ -13,6 +13,10 @@ Keyboard routing and hints follow [ADR 0011](adr/0011-keyboard-shortcuts.md);
 feature status lives in [PARITY.md](PARITY.md). Hoshi's menu bar today has
 **File**, **Edit**, **View**, **Image**, **Layers** and **Help** (2026-12-08).
 
+On Windows, press Alt and a menu's access letter (Alt+F for File in English),
+then press an item's access letter. Letters vary by language. Linux and macOS
+display the same menu titles without access-key markers.
+
 ## File
 
 | Command | Shortcut | Hoshi |
