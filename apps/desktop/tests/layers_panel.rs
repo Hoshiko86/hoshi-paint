@@ -1,4 +1,4 @@
-use hoshi_desktop::{AppPanels, PanelPlacement, Translations, refresh_workspace};
+use hoshi_desktop::{AppPanels, Translations, refresh_workspace};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use slint::{
     ComponentHandle, LogicalSize, Model,
@@ -320,27 +320,15 @@ fn closed_workspace_ignores_every_layer_command_and_keeps_rows_empty() {
     assert!(app.ui.get_file_error().is_empty());
 }
 #[test]
-fn placement_round_trip_shares_rows_and_floating_commands() {
+fn floating_window_shares_rows_and_commands() {
     let app = app();
     app.ui.invoke_layer_add();
-    for placement in [
-        PanelPlacement::Floating,
-        PanelPlacement::Left,
-        PanelPlacement::Top,
-        PanelPlacement::Right,
-        PanelPlacement::Bottom,
-    ] {
-        app.ui.invoke_set_layers_placement(placement);
-        assert_eq!(app.ui.get_layers_placement(), placement);
-        assert_eq!(
-            app.layers.window().is_visible(),
-            placement == PanelPlacement::Floating
-        );
-        assert_eq!(
-            app.layers.get_rows().iter().collect::<Vec<_>>(),
-            app.ui.get_layers_rows().iter().collect::<Vec<_>>()
-        );
-    }
+    app.ui.invoke_show_layers();
+    assert!(app.layers.window().is_visible());
+    assert_eq!(
+        app.layers.get_rows().iter().collect::<Vec<_>>(),
+        app.ui.get_layers_rows().iter().collect::<Vec<_>>()
+    );
     app.layers.invoke_add_layer();
     assert_eq!(app.ui.get_layers_rows().row_count(), 3);
     app.layers.invoke_rename_layer("Floating".into());
@@ -356,13 +344,29 @@ fn placement_round_trip_shares_rows_and_floating_commands() {
     assert_eq!(app.ui.get_layers_rows().row_count(), 2);
     app.layers.invoke_close_panel();
     assert!(!app.ui.get_layers_visible());
-    app.ui.invoke_set_layers_placement(PanelPlacement::Floating);
+    app.ui.invoke_show_layers();
     app.layers
         .window()
         .dispatch_event(WindowEvent::CloseRequested);
     assert!(!app.ui.get_layers_visible());
     assert!(!app.layers.window().is_visible());
 }
+#[test]
+fn about_closes_in_window_layers_and_blocks_reopening() {
+    let app = app();
+    let ui = &app.ui;
+    ui.set_in_window_panels(true);
+    ui.invoke_show_layers();
+    assert!(ui.get_layers_float_visible());
+    assert!(!app.layers.window().is_visible());
+    ui.invoke_show_about();
+    assert!(ui.get_modal_visible());
+    assert!(!ui.get_layers_float_visible());
+    ui.invoke_show_layers();
+    assert!(!ui.get_layers_visible());
+    assert!(!app.layers.window().is_visible());
+}
+
 #[test]
 fn rail_starts_closed_toggles_checked_and_model_is_reused_for_pointer_motion() {
     let app = app();
@@ -371,7 +375,7 @@ fn rail_starts_closed_toggles_checked_and_model_is_reused_for_pointer_motion() {
     assert_eq!(button(&app.ui, &label).accessible_checked(), Some(false));
     click(&app.ui, &label);
     assert!(app.ui.get_layers_visible());
-    assert_eq!(app.ui.get_layers_placement(), PanelPlacement::Floating);
+    assert!(app.layers.window().is_visible());
     assert_eq!(button(&app.ui, &label).accessible_checked(), Some(true));
     let old = app.ui.get_layers_rows();
     app.ui.invoke_pointer_move(30., 40.);
@@ -381,8 +385,8 @@ fn rail_starts_closed_toggles_checked_and_model_is_reused_for_pointer_motion() {
     app.ui.set_file_prompt_visible(true);
     click(&app.ui, &label);
     assert!(!app.ui.get_layers_visible());
-    app.ui.invoke_set_layers_placement(PanelPlacement::Left);
-    assert_eq!(app.ui.get_layers_placement(), PanelPlacement::Floating);
+    app.ui.invoke_show_layers();
+    assert!(!app.layers.window().is_visible());
     assert!(!app.ui.get_layers_visible());
 }
 
