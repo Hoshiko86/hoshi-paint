@@ -595,7 +595,7 @@ pub(super) fn refresh(ui: &AppWindow, state: &Workspace) {
     let recents: Vec<slint::SharedString> = state
         .recent()
         .iter()
-        .map(|p| p.display().to_string().into())
+        .map(|path| recent_menu_title(path, cfg!(windows)).into())
         .collect();
     let old = ui.get_recent_files();
     if old.row_count() != recents.len()
@@ -624,9 +624,25 @@ pub(super) fn refresh(ui: &AppWindow, state: &Workspace) {
     }
 }
 
+fn recent_menu_title(path: &Path, escape_ampersands: bool) -> String {
+    let title = path.to_string_lossy();
+    if escape_ampersands {
+        title.replace('&', "&&")
+    } else {
+        title.into_owned()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn recent_menu_title_escapes_ampersands_only_for_native_access_keys() {
+        let path = Path::new("ink & paper.hoshi");
+        assert_eq!(recent_menu_title(path, true), "ink && paper.hoshi");
+        assert_eq!(recent_menu_title(path, false), "ink & paper.hoshi");
+    }
 
     #[test]
     fn save_format_without_active_tab_does_not_show_configuration() {
