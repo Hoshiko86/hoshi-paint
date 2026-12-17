@@ -1,26 +1,21 @@
 //! Translate reusable dock geometry into view properties. No document mutation.
 use crate::{
     AppWindow,
-    panel_layout::{DockLayout, PanelId, PanelSpec, Rect},
+    panel_layout::{DockLayout, PanelId, Rect},
 };
 use slint::ComponentHandle;
 use std::{cell::Cell, rc::Rc};
 
 fn arrange(ui: &AppWindow, floating_area: &Cell<Option<(f32, f32)>>) {
     super::floating_hosts::arrange(ui, floating_area);
-    let panels = [PanelSpec {
-        id: PanelId::Colors,
-        visible: ui.get_colors_visible() && ui.get_colors_docked(),
-        placement: ui.get_colors_placement(),
-        width: f64::from(ui.get_colors_preferred_width()),
-    }];
     let layout = DockLayout::calculate(
         f64::from(ui.get_workspace_width()),
         f64::from(ui.get_workspace_height()),
         0.,
-        &panels,
+        &[],
     );
-    // History and Layers remain in the geometry enum until ADR 0012 slice 4f.
+    // Colors, History and Layers remain in the geometry enum until ADR 0012 slice 4f.
+    debug_assert!(layout.panel(PanelId::Colors).is_none());
     debug_assert!(layout.panel(PanelId::History).is_none());
     debug_assert!(layout.panel(PanelId::Layers).is_none());
     ui.set_layout_min_width(layout.min_window_width as f32);
@@ -34,16 +29,6 @@ fn arrange(ui: &AppWindow, floating_area: &Cell<Option<(f32, f32)>>) {
     ui.set_canvas_layout_y(y as f32);
     ui.set_canvas_layout_width(width as f32);
     ui.set_canvas_layout_height(height as f32);
-    let Rect {
-        x,
-        y,
-        width,
-        height,
-    } = layout.panel(PanelId::Colors).unwrap_or_default();
-    ui.set_colors_layout_x(x as f32);
-    ui.set_colors_layout_y(y as f32);
-    ui.set_colors_layout_width(width as f32);
-    ui.set_colors_layout_height(height as f32);
 }
 pub(super) fn bind(ui: &AppWindow) {
     let weak = ui.as_weak();

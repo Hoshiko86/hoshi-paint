@@ -1,5 +1,5 @@
 use hoshi_controller::{Color, Tool};
-use hoshi_desktop::{AppPanels, PanelPlacement, Translations, refresh_workspace};
+use hoshi_desktop::{AppPanels, Translations, refresh_workspace};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use slint::platform::{PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, LogicalPosition, LogicalSize, SharedString};
@@ -43,7 +43,6 @@ fn tools_start_floating_and_each_button_selects_its_tool() {
     app.ui.window().take_snapshot().unwrap();
     let text = app.ui.global::<Translations>();
     assert!(app.ui.get_tools_visible());
-    assert_eq!(app.ui.get_colors_placement(), PanelPlacement::Floating);
     assert_two_column_grid(&app.ui, &text);
     assert_eq!(
         button(&app.ui, &text.get_tools()).accessible_checked(),

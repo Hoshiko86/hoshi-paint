@@ -422,19 +422,25 @@ fn wheel_pointer(window: &slint::Window, position: slint::LogicalPosition, down:
 
 #[test]
 fn wheel_press_center_and_live_drag_work_in_both_hosts_without_history() {
-    use hoshi_desktop::{PanelPlacement, Translations};
+    use hoshi_desktop::Translations;
     use i_slint_backend_testing::{AccessibleRole, ElementHandle};
     let (ui, state, picker) = gradient_app();
     ui.window().set_size(LogicalSize::new(1280., 1000.));
-    for docked in [false, true] {
-        if docked {
-            ui.invoke_set_colors_placement(PanelPlacement::Right);
+    for in_window in [false, true] {
+        if in_window {
+            ui.invoke_close_colors();
+            ui.set_in_window_panels(true);
+            ui.invoke_show_colors();
         }
         picker.invoke_set_rgba(12, 34, 56, 128);
         picker.invoke_set_hsv(120., 60., 80.);
-        let window = if docked { ui.window() } else { picker.window() };
+        let window = if in_window {
+            ui.window()
+        } else {
+            picker.window()
+        };
         window.take_snapshot().unwrap();
-        let (left, top, size) = if docked {
+        let (left, top, size) = if in_window {
             (
                 ui.get_color_wheel_left(),
                 ui.get_color_wheel_top(),
@@ -481,7 +487,6 @@ fn wheel_press_center_and_live_drag_work_in_both_hosts_without_history() {
 
 #[test]
 fn wheel_hosts_cache_images_by_value_and_match_displayed_size() {
-    use hoshi_desktop::PanelPlacement;
     let (ui, _, picker) = gradient_app();
     picker.invoke_set_hsv(0., 60., 80.);
     picker.window().take_snapshot().unwrap();
@@ -514,18 +519,20 @@ fn wheel_hosts_cache_images_by_value_and_match_displayed_size() {
     }
     picker.invoke_set_hsv(120., 30., 40.);
     ui.window().set_size(LogicalSize::new(1280., 1000.));
-    ui.invoke_set_colors_placement(PanelPlacement::Right);
+    ui.invoke_close_colors();
+    ui.set_in_window_panels(true);
+    ui.invoke_show_colors();
     ui.window().take_snapshot().unwrap();
     slint::platform::update_timers_and_animations();
     assert_eq!(
         ui.get_color_wheel_image().size().width,
         ui.get_color_wheel_size().min(256.).ceil() as u32
     );
-    let docked = ui.get_color_wheel_image();
+    let in_window = ui.get_color_wheel_image();
     ui.invoke_edit_hsv(240., 80., 40.);
-    assert_eq!(ui.get_color_wheel_image(), docked);
+    assert_eq!(ui.get_color_wheel_image(), in_window);
     ui.invoke_edit_hsv(240., 80., 60.);
-    assert_ne!(ui.get_color_wheel_image(), docked);
+    assert_ne!(ui.get_color_wheel_image(), in_window);
     picker.hide().unwrap();
     ui.hide().unwrap();
 }
