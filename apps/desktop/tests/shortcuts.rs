@@ -864,29 +864,32 @@ fn layer_extremes_and_merge_respect_bounds_history_and_about() {
     ui.invoke_layer_add();
     ui.invoke_layer_add();
     let panel = app.history.as_ref();
-    let select = [Key::Control, Key::Alt];
-    let reorder = [Key::Control, Key::Alt, Key::Shift];
+    // Synthetic WindowEvents lack winit's unmodified key text, so Slint on
+    // Windows interprets Ctrl+Alt+Page keys as AltGr. Supply the modifiers
+    // at the floating window's shortcut callback.
+    let select = |key: Key| panel.invoke_shortcut(key.into(), true, false, true, false);
+    let reorder = |key: Key| panel.invoke_shortcut(key.into(), true, true, true, false);
     let state = || {
         let workspace = app.controller.borrow();
         let doc = workspace.document();
         (doc.selected_layer(), doc.layers().len(), doc.undo_len())
     };
 
-    layer_chord(panel, Key::PageDown, &select);
+    assert!(select(Key::PageDown));
     assert_eq!(state(), (0, 3, 2));
     assert!(!ui.get_layers_can_merge());
     layer_chord(ui, "m", &[Key::Control]);
-    layer_chord(ui, Key::PageDown, &reorder);
+    assert!(!ui.invoke_shortcut(Key::PageDown.into(), true, true, true, false));
     assert_eq!(state(), (0, 3, 2));
-    layer_chord(panel, Key::PageUp, &select);
-    layer_chord(ui, Key::PageUp, &reorder);
+    assert!(select(Key::PageUp));
+    assert!(!ui.invoke_shortcut(Key::PageUp.into(), true, true, true, false));
     assert_eq!(state(), (2, 3, 2));
 
     let name = ui.get_layers_rows().row_data(0).unwrap().name;
-    layer_chord(panel, Key::PageDown, &reorder);
+    assert!(reorder(Key::PageDown));
     assert_eq!(state(), (0, 3, 3));
     assert_eq!(ui.get_layers_rows().row_data(2).unwrap().name, name);
-    layer_chord(panel, Key::PageUp, &reorder);
+    assert!(reorder(Key::PageUp));
     assert_eq!(state(), (2, 3, 4));
     assert_eq!(ui.get_layers_rows().row_data(0).unwrap().name, name);
     layer_chord(panel, "m", &[Key::Control]);
@@ -899,8 +902,8 @@ fn layer_extremes_and_merge_respect_bounds_history_and_about() {
 
     ui.invoke_show_about();
     layer_chord(panel, "m", &[Key::Control]);
-    layer_chord(panel, Key::PageDown, &select);
+    assert!(!select(Key::PageDown));
     assert_eq!(state(), (1, 2, 5));
-    layer_chord(panel, Key::PageDown, &reorder);
+    assert!(!reorder(Key::PageDown));
     assert_eq!(state(), (1, 2, 5));
 }
