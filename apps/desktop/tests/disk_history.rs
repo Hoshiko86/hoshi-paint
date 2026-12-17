@@ -1,5 +1,4 @@
 use hoshi_controller::{Color, Resampling};
-use hoshi_desktop::PanelPlacement;
 use hoshi_desktop::{Translations, create_app_with_panels, refresh_workspace};
 use i_slint_backend_testing::ElementHandle;
 use slint::{ComponentHandle, LogicalSize, Model};
@@ -26,7 +25,6 @@ fn long_history_model_stays_shared_and_navigates_disk_states_across_tabs() {
     }
     refresh_workspace(&ui, &state);
     ui.invoke_show_history();
-    ui.invoke_set_history_placement(PanelPlacement::Right);
     let model = ui.get_history_rows();
     assert_eq!(model.row_count(), 1025);
     // Slint may request visible rows while an editing callback owns the workspace.
@@ -36,7 +34,7 @@ fn long_history_model_stays_shared_and_navigates_disk_states_across_tabs() {
     assert_eq!(
         history.get_rows(),
         model,
-        "floating and docked hosts share one model"
+        "the window and workspace share one model"
     );
     assert!(model.row_data(1024).unwrap().current);
     assert!(state.borrow().document().history_storage_bytes() > 0);
@@ -46,13 +44,15 @@ fn long_history_model_stays_shared_and_navigates_disk_states_across_tabs() {
             .as_any()
             .is::<slint::VecModel<hoshi_desktop::HistoryRow>>()
     );
-    ui.window().take_snapshot().unwrap();
-    let current = ElementHandle::find_by_accessible_label(&ui, "Rename layer · current state")
-        .next()
-        .expect("opening a long history must reveal its current row");
+    history.window().take_snapshot().unwrap();
+    let current =
+        ElementHandle::find_by_accessible_label(history.as_ref(), "Rename layer · current state")
+            .next()
+            .expect("opening a long history must reveal its current row");
     assert!(current.absolute_position().y >= 0.);
     assert!(
-        current.absolute_position().y + current.size().height <= ui.window().size().height as f32
+        current.absolute_position().y + current.size().height
+            <= history.window().size().height as f32
     );
     state.borrow_mut().pan(10., 20.).unwrap();
     refresh_workspace(&ui, &state);

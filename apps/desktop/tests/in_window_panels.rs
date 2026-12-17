@@ -436,10 +436,23 @@ fn colors_snaps_at_six_pixels_and_can_be_pulled_free() {
 }
 
 #[test]
+fn about_closes_in_window_history_and_blocks_reopening() {
+    let app = app(true);
+    let ui = &app.ui;
+    assert!(ui.get_history_float_visible());
+    assert!(!app.history.window().is_visible());
+    ui.invoke_show_about();
+    assert!(ui.get_modal_visible());
+    assert!(!ui.get_history_float_visible());
+    ui.invoke_show_history();
+    assert!(!ui.get_history_visible());
+    assert!(!app.history.window().is_visible());
+}
+
+#[test]
 fn colors_snaps_to_a_visible_floating_history_panel() {
     let app = app(true);
     let ui = &app.ui;
-    ui.invoke_set_history_placement(PanelPlacement::Floating);
     ui.invoke_show_history();
     ui.invoke_show_colors();
     flush(ui);
