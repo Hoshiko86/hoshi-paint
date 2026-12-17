@@ -33,9 +33,17 @@ impl Document {
         }
     }
 
-    // Replacing an active shape can reuse its mask because the selection
+    // Replacing an active shape or line can reuse its mask because the selection
     // stays fixed throughout a live edit.
     pub(crate) fn prepare_preview(&mut self) -> Result<Option<MaskStore>, Error> {
+        if self.active_line_preview().is_some() {
+            self.commit_line_pixels()?;
+            let clip = self
+                .active_line_mut()
+                .and_then(|active| active.preview_clip.take());
+            self.cancel_line();
+            return Ok(clip);
+        }
         if self.active_shape_preview().is_none() {
             let clip = self.build_preview_clip()?;
             self.finish_pixels()?;

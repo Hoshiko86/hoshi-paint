@@ -376,6 +376,7 @@ catalog_keys! {
         history_invert_selection,
         history_lasso_select,
         history_layer_properties,
+        history_line_curve,
         history_move_pixels,
         history_oldest,
         history_rectangle,

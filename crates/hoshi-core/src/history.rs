@@ -51,11 +51,13 @@ pub enum HistoryLabel {
     FinishPixels,
     /// Merged a layer into the layer below it.
     MergeLayerDown,
+    /// Committed a line or curve.
+    LineCurve,
 }
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 30] = [
+    pub const ALL: [Self; 31] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -86,6 +88,7 @@ impl HistoryLabel {
         Self::MovePixels,
         Self::FinishPixels,
         Self::MergeLayerDown,
+        Self::LineCurve,
     ];
 }
 
