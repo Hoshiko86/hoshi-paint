@@ -1,5 +1,5 @@
 //! Check the ownership link immediately after the production show callback.
-use hoshi_desktop::{AppWindow, PanelPlacement, create_app_with_panels};
+use hoshi_desktop::{AppWindow, create_app_with_panels};
 use raw_window_handle::HasWindowHandle;
 use slint::{ComponentHandle, LogicalSize};
 use std::time::Duration;
@@ -40,7 +40,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
         if owned {
             #[cfg(any(target_os = "windows", target_os = "macos"))]
             check_startup_corner(&ui, panel);
-            ui.invoke_set_history_placement(PanelPlacement::Floating);
+            ui.invoke_show_history();
             assert!(panel.is_visible(), "floating history must be visible");
             assert!(
                 main.window_handle().window_handle().is_ok()
@@ -66,7 +66,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
                 return;
             }
         } else {
-            ui.invoke_set_history_placement(PanelPlacement::Floating);
+            ui.invoke_show_history();
             main.take_snapshot().unwrap();
             assert!(ui.get_history_float_visible());
             assert!(ui.get_history_float().width > 0.);

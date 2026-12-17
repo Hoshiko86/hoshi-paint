@@ -1,4 +1,4 @@
-//! Native desktop lifecycle for independent dock locations and history browsing.
+//! Native desktop lifecycle for docked Colors and history browsing.
 use hoshi_desktop::PanelPlacement;
 use slint::{ComponentHandle, Model};
 use std::time::Duration;
@@ -39,11 +39,10 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
         ui.invoke_show_colors();
         ui.invoke_show_history();
         ui.invoke_set_colors_placement(PanelPlacement::Left);
-        ui.invoke_set_history_placement(PanelPlacement::Right);
         slint::Timer::single_shot(Duration::from_millis(200), move || {
             ui.window().take_snapshot().unwrap();
             assert!(ui.get_colors_host_left() < ui.get_canvas_left());
-            assert!(ui.get_history_host_left() >= ui.get_canvas_left() + ui.get_canvas_width());
+            assert!(history.window().is_visible());
             assert!(ui.get_canvas_width() >= 239.0);
             assert_eq!(history.get_rows().row_count(), 3);
             save(ui.window(), "HOSHI_PANELS_SNAPSHOT");
@@ -51,7 +50,6 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
             assert!(state.borrow().composite().iter().all(|p| p.a == 0));
             ui.invoke_history_redo();
             assert_eq!(state.borrow().history_position(), 1);
-            ui.invoke_set_history_placement(PanelPlacement::Floating);
             slint::Timer::single_shot(Duration::from_millis(200), move || {
                 assert!(history.window().is_visible());
                 save(history.window(), "HOSHI_HISTORY_SNAPSHOT");
@@ -62,7 +60,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
                 assert!(!colors.window().is_visible() && !history.window().is_visible());
                 println!(
-                    "PASS: native left/right dock hosts, history navigation, floating history and app-close lifecycle"
+                    "PASS: docked Colors, history navigation, floating history and app-close lifecycle"
                 );
             });
         });
