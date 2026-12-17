@@ -854,3 +854,56 @@ fn reset_layers_from_history_reopens_only_layers_and_about_blocks_resets() {
     app.history.hide().unwrap();
     ui.hide().unwrap();
 }
+
+#[test]
+fn layer_extremes_and_merge_respect_bounds_history_and_about() {
+    use slint::Model;
+
+    let app = app();
+    let ui = &app.ui;
+    ui.invoke_layer_add();
+    ui.invoke_layer_add();
+    let panel = app.history.as_ref();
+    // Synthetic WindowEvents lack winit's unmodified key text, so Slint on
+    // Windows interprets Ctrl+Alt+Page keys as AltGr. Supply the modifiers
+    // at the floating window's shortcut callback.
+    let select = |key: Key| panel.invoke_shortcut(key.into(), true, false, true, false);
+    let reorder = |key: Key| panel.invoke_shortcut(key.into(), true, true, true, false);
+    let state = || {
+        let workspace = app.controller.borrow();
+        let doc = workspace.document();
+        (doc.selected_layer(), doc.layers().len(), doc.undo_len())
+    };
+
+    assert!(select(Key::PageDown));
+    assert_eq!(state(), (0, 3, 2));
+    assert!(!ui.get_layers_can_merge());
+    layer_chord(ui, "m", &[Key::Control]);
+    assert!(!ui.invoke_shortcut(Key::PageDown.into(), true, true, true, false));
+    assert_eq!(state(), (0, 3, 2));
+    assert!(select(Key::PageUp));
+    assert!(!ui.invoke_shortcut(Key::PageUp.into(), true, true, true, false));
+    assert_eq!(state(), (2, 3, 2));
+
+    let name = ui.get_layers_rows().row_data(0).unwrap().name;
+    assert!(reorder(Key::PageDown));
+    assert_eq!(state(), (0, 3, 3));
+    assert_eq!(ui.get_layers_rows().row_data(2).unwrap().name, name);
+    assert!(reorder(Key::PageUp));
+    assert_eq!(state(), (2, 3, 4));
+    assert_eq!(ui.get_layers_rows().row_data(0).unwrap().name, name);
+    layer_chord(panel, "m", &[Key::Control]);
+    assert_eq!(state(), (1, 2, 5));
+    let position = app.controller.borrow().history_position();
+    assert_eq!(
+        ui.get_history_rows().row_data(position).unwrap().label,
+        "Merge Layer Down"
+    );
+
+    ui.invoke_show_about();
+    layer_chord(panel, "m", &[Key::Control]);
+    assert!(!select(Key::PageDown));
+    assert_eq!(state(), (1, 2, 5));
+    assert!(!reorder(Key::PageDown));
+    assert_eq!(state(), (1, 2, 5));
+}

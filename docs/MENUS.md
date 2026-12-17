@@ -93,21 +93,21 @@ Layout** puts every panel back in its default corner (ADR 0012, #419).
 | Add New Layer | Ctrl+Shift+N | ✅ |
 | Delete Layer | Ctrl+Shift+Del | ✅ |
 | Duplicate Layer | Ctrl+Shift+D | ✅ |
-| Merge Layer Down | Ctrl+M | ❌ |
+| Merge Layer Down | Ctrl+M | ✅ |
 | Toggle Layer Visibility | Ctrl+, | ✅ |
 | Import From File… | | ❌ |
 | Flip Horizontal (layer) | | ❌ |
 | Flip Vertical (layer) | | ❌ |
 | Rotate 180° (layer) | | ❌ |
 | Rotate / Zoom… | Ctrl+Shift+Z | ❌ |
-| Go to Top Layer | Ctrl+Alt+PgUp | ❌ |
+| Go to Top Layer | Ctrl+Alt+PgUp | ✅ |
 | Go to Layer Above | Alt+PgUp | ✅ |
 | Go to Layer Below | Alt+PgDn | ✅ |
-| Go to Bottom Layer | Ctrl+Alt+PgDn | ❌ |
-| Move Layer to Top | Ctrl+Alt+Shift+PgUp | ❌ |
+| Go to Bottom Layer | Ctrl+Alt+PgDn | ✅ |
+| Move Layer to Top | Ctrl+Alt+Shift+PgUp | ✅ |
 | Move Layer Up | Alt+Shift+PgUp | ✅ |
 | Move Layer Down | Alt+Shift+PgDn | ✅ |
-| Move Layer to Bottom | Ctrl+Alt+Shift+PgDn | ❌ |
+| Move Layer to Bottom | Ctrl+Alt+Shift+PgDn | ✅ |
 | Layer Properties… | F4 | ✅ |
 
 ## Adjustments
