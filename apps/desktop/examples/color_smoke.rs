@@ -148,6 +148,18 @@ fn wait_for_expanded_snapshot(
         if !ready && Instant::now() < deadline {
             return wait_for_expanded_snapshot(ui, picker, deadline);
         }
+        if !ready {
+            use slint::winit_030::WinitWindowAccessor;
+            let outer = picker
+                .window()
+                .with_winit_window(|w| (w.outer_size(), w.outer_position().ok()));
+            eprintln!(
+                "colors timeout: ui expanded={}, picker expanded={}, outer size/position={outer:?}, native initialized={}",
+                ui.get_colors_expanded(),
+                picker.get_expanded(),
+                ui.native_layout_initialized(),
+            );
+        }
         assert!(
             ready,
             "expanded Colors snapshot was {}×{} (workspace height {}, expanded {})",

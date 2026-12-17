@@ -205,6 +205,36 @@ fn disabling_in_window_mode_preserves_native_colors_window() {
     assert!(!app.ui.get_colors_float_visible());
 }
 
+#[test]
+fn deferred_native_layout_preserves_expanded_colors_and_size() {
+    let app = app(false);
+    let ui = &app.ui;
+    ui.invoke_set_colors_expanded(true);
+    ui.invoke_show_colors();
+    let picker = app.colors.window();
+    picker.set_size(LogicalSize::new(680., 720.));
+    let size = picker.size();
+
+    ui.apply_deferred_panel_layout();
+
+    assert!(ui.get_colors_expanded());
+    assert!(app.colors.get_expanded());
+    assert_eq!(picker.size(), size);
+    assert!(!ui.get_history_visible());
+}
+
+#[test]
+fn untouched_native_startup_opens_the_default_panels() {
+    let app = app(false);
+    let ui = &app.ui;
+    assert!(!ui.get_history_visible());
+    ui.apply_deferred_panel_layout();
+    assert!(ui.get_history_visible());
+    assert!(ui.get_layers_visible());
+    assert!(ui.get_colors_visible());
+    assert!(!app.colors.get_expanded());
+}
+
 fn settle_opacity(ui: &AppWindow) {
     flush(ui);
     i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(160));
