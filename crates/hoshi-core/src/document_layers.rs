@@ -20,6 +20,7 @@ impl Document {
         self.reject_active_stroke()?;
         if layer != self.state.selected {
             self.commit_shape()?;
+            self.commit_line()?;
             self.finish_pixels()?;
             self.state.selected = layer;
         }

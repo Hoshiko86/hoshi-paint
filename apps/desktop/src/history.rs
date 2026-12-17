@@ -40,6 +40,7 @@ fn label_key(label: HistoryLabel) -> &'static str {
         HistoryLabel::ReorderLayer => "history_reorder_layer",
         HistoryLabel::Rectangle => "history_rectangle",
         HistoryLabel::Ellipse => "history_ellipse",
+        HistoryLabel::LineCurve => "history_line_curve",
         HistoryLabel::Brush => "history_brush",
         HistoryLabel::Eraser => "history_eraser",
         HistoryLabel::Resolution => "history_resolution",
