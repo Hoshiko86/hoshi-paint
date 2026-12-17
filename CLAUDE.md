@@ -89,10 +89,11 @@ Status lives in GitHub issues (`codex-task` label); this list is the plan.
 - **SEL epic #52 (ADR 0001; roadmap comment on #52, 2026-12-08):** done:
   geometry, masks, selection in state and history, commands (#336), clipped
   commits and previews (#364, #379), `ActiveEdit` (#418), floating pixels 7a
-  (#429). Next: 7b scale/rotate (#433) and marching ants (#437) → Move Pixels
-  tool (#435 → #436), Edit menu selection keys (#438), Rectangle Select
-  (#439 → desktop) → Erase/Fill/Crop → Move Selection → clipboard → other
-  selection tools.
+  (#429), scale/rotate 7b (#441), marching ants (#453), Move Pixels tool in
+  the controller and desktop (#454, #469), Rectangle Select in the controller
+  (#468). Next: Edit menu selection keys (#438), Rectangle Select in the
+  desktop → Erase/Fill/Crop → Move Selection → clipboard → other selection
+  tools.
 - **TOOL epic #51 (ADR 0003):** New tools (Line/Curve,
   Rounded Rectangle, Text, Gradient #24).
 - **Canvas performance (ADR 0013):** baseline (#407) → tile signatures +
