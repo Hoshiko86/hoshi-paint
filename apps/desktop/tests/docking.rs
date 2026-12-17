@@ -15,7 +15,7 @@ fn click(window: &slint::Window, x: f32, y: f32) {
 }
 
 #[test]
-fn colors_float_dock_reopen_and_pointer_edits_share_one_editable_shape() {
+fn colors_floating_reopen_and_pointer_edits_share_one_editable_shape() {
     slint::platform::set_platform(Box::new(i_slint_backend_testing::TestingBackend::new(
         i_slint_backend_testing::TestingBackendOptions {
             mock_time: true,
@@ -25,7 +25,6 @@ fn colors_float_dock_reopen_and_pointer_edits_share_one_editable_shape() {
     )))
     .unwrap();
     let (ui, state, picker) = create_app_with_colors().unwrap();
-    picker.invoke_set_expanded(true);
     ui.window().set_size(LogicalSize::new(1120.0, 920.0));
     ui.show().unwrap();
     ui.invoke_pointer_down(40.0, 40.0);
@@ -34,13 +33,21 @@ fn colors_float_dock_reopen_and_pointer_edits_share_one_editable_shape() {
     ui.invoke_show_colors();
     picker.invoke_set_rgba(12, 34, 56, 255);
     let geometry = state.borrow().document().active_shape().unwrap();
-    ui.invoke_set_colors_placement(hoshi_desktop::PanelPlacement::Right);
-    assert!(ui.get_colors_docked() && ui.get_colors_visible());
+    ui.invoke_close_colors();
+    ui.set_in_window_panels(true);
+    ui.invoke_show_colors();
+    assert!(ui.get_colors_float_visible() && ui.get_colors_visible());
     assert!(!picker.window().is_visible());
     ui.window().take_snapshot().unwrap();
+    ui.invoke_set_colors_expanded(true);
+    ui.set_colors_float(ui.get_colors_float_preferred());
+    ui.window().take_snapshot().unwrap();
+    slint::platform::update_timers_and_animations();
     assert!(
-        ui.get_docked_red_width() > 170.0,
-        "narrow dock must have a readable full-width slider"
+        ui.get_colors_red_width() > 170.0,
+        "floating slider width {}, panel {:?}",
+        ui.get_colors_red_width(),
+        ui.get_colors_float()
     );
     ui.window()
         .dispatch_event(slint::platform::WindowEvent::PointerScrolled {
@@ -49,17 +56,17 @@ fn colors_float_dock_reopen_and_pointer_edits_share_one_editable_shape() {
                 ui.get_colors_host_top() + 200.,
             ),
             delta_x: 0.,
-            delta_y: 550. - ui.get_docked_red_top(),
+            delta_y: 550. - ui.get_colors_red_top(),
         });
     i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1000));
     ui.window().take_snapshot().unwrap();
     click(
         ui.window(),
-        ui.get_docked_red_left() + ui.get_docked_red_width() * 0.9,
-        ui.get_docked_red_top() + ui.get_docked_red_height() * 0.5,
+        ui.get_colors_red_left() + ui.get_colors_red_width() * 0.9,
+        ui.get_colors_red_top() + ui.get_colors_red_height() * 0.5,
     );
     let selected = state.borrow().primary_color();
-    assert_ne!(selected.r, 12, "docked slider must route actual input");
+    assert_ne!(selected.r, 12, "floating slider must route actual input");
     assert_eq!(state.borrow().composite()[60 * 512 + 60], selected);
     assert_eq!(picker.get_red(), i32::from(selected.r));
     // Panel scrolling must stay separate from canvas navigation.
@@ -91,9 +98,9 @@ fn colors_float_dock_reopen_and_pointer_edits_share_one_editable_shape() {
         });
     i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1000));
     let snapshot = ui.window().take_snapshot().unwrap();
-    assert!(ui.get_docked_swatches_top() + 40.0 < snapshot.height() as f32);
-    let x = ui.get_docked_swatches_left() as u32 + 20;
-    let y = ui.get_docked_swatches_top() as u32 + 20;
+    assert!(ui.get_colors_swatches_top() + 40.0 < snapshot.height() as f32);
+    let x = ui.get_colors_swatches_left() as u32 + 20;
+    let y = ui.get_colors_swatches_top() as u32 + 20;
     let pixel = snapshot.as_slice()[(y * snapshot.width() + x) as usize];
     assert_eq!(
         (pixel.r, pixel.g, pixel.b),
@@ -102,8 +109,9 @@ fn colors_float_dock_reopen_and_pointer_edits_share_one_editable_shape() {
     );
     click(ui.window(), x as f32, y as f32);
     assert_eq!(state.borrow().primary_color(), Color::rgba(0, 0, 0, 255));
-    ui.invoke_set_colors_placement(hoshi_desktop::PanelPlacement::Floating);
-    assert!(!ui.get_colors_docked());
+    ui.invoke_close_colors();
+    ui.set_in_window_panels(false);
+    ui.invoke_show_colors();
     assert!(picker.window().is_visible());
     picker.invoke_set_hex("#123456".into());
     assert_eq!(
@@ -121,11 +129,11 @@ fn colors_float_dock_reopen_and_pointer_edits_share_one_editable_shape() {
         Color::rgba(90, 120, 150, 255)
     );
     state.borrow_mut().set_tool(Tool::Rectangle).unwrap();
-    ui.invoke_set_colors_placement(hoshi_desktop::PanelPlacement::Right);
     ui.invoke_close_colors();
     assert!(!ui.get_colors_visible());
+    ui.set_in_window_panels(true);
     ui.invoke_show_colors();
-    assert!(ui.get_colors_docked() && ui.get_colors_visible());
+    assert!(ui.get_colors_float_visible() && ui.get_colors_visible());
     assert!(!picker.window().is_visible());
     let shape = state.borrow().document().active_shape().unwrap();
     assert_eq!(

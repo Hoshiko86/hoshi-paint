@@ -304,8 +304,6 @@ export component ColorPanel inherits Rectangle {
     callback set-hex(string);
     callback restore-original();
     callback close-picker();
-    in property <PanelPlacement> placement;
-    in property <bool> docked;
     in property <bool> expanded;
     callback set-expanded(bool);
     preferred-width: root.expanded ? ColorLayout.expanded-width : ColorLayout.compact-width;
@@ -549,8 +547,6 @@ export component ColorPickerWindow inherits Window {
     out property <float> wheel-size: panel.wheel-size;
     out property <float> swatches-left: panel.swatches-left;
     out property <float> swatches-top: panel.swatches-top;
-    in property <bool> docked <=> panel.docked;
-    in property <PanelPlacement> placement <=> panel.placement;
     callback set-rgba(int, int, int, int);
     callback set-hsv(float, float, float);
     callback pick-wheel(float, float, float);

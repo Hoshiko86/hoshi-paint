@@ -17,7 +17,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ui.invoke_pointer_down(80.0, 80.0);
     ui.invoke_pointer_move(280.0, 180.0);
     ui.invoke_pointer_up(280.0, 180.0);
-    ui.invoke_set_colors_placement(hoshi_desktop::PanelPlacement::Right);
+    ui.set_in_window_panels(true);
+    ui.invoke_show_colors();
     ui.window().take_snapshot()?;
     for locked in [false, true] {
         ui.invoke_shift_modifier(locked);
@@ -42,7 +43,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         update_times.sort_by(f64::total_cmp);
         frame_times.sort_by(f64::total_cmp);
         println!(
-            "locked={locked} docked=true logical=1120x760 samples={} update_ms p50={:.3} p95={:.3} update_plus_software_snapshot_ms p50={:.3} p95={:.3}",
+            "locked={locked} in_window=true logical=1120x760 samples={} update_ms p50={:.3} p95={:.3} update_plus_software_snapshot_ms p50={:.3} p95={:.3}",
             update_times.len(),
             update_times[14],
             update_times[26],
