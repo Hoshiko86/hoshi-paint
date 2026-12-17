@@ -50,9 +50,9 @@ Hoshi extra: **Close All** (Ctrl+Shift+W).
 | Paste Selection ▸ Replace / Add (union) / Exclude / Intersect / Invert ("xor") | Ctrl+Alt+Shift+V (Replace) | ❌ |
 | Erase Selection | Del | ❌ |
 | Fill Selection | Backspace | ❌ |
-| Invert Selection | Ctrl+I | 📋 (#336; menu item planned) |
-| Select All | Ctrl+A | 📋 (#336) |
-| Deselect | Ctrl+D | 📋 (#336) |
+| Invert Selection | Ctrl+I | ✅ |
+| Select All | Ctrl+A | ✅ |
+| Deselect | Ctrl+D | ✅ |
 
 ## View
 

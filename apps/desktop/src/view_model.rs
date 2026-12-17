@@ -98,6 +98,7 @@ fn refresh_document(ui: &AppWindow, active: Option<&Controller>) {
     ui.set_has_shape(active.is_some() && document.active_shape().is_some());
     let has_floating = active.is_some_and(Controller::has_floating);
     ui.set_has_floating(has_floating);
+    ui.set_has_selection(active.is_some_and(Controller::has_selection));
     ui.set_can_undo(has_floating || (active.is_some() && document.undo_len() > 0));
     // A completed pixel drag is a history state, even while its pixels float.
     let pixel_drag = active.is_some_and(|c| tool == Tool::MovePixels && c.is_dragging());

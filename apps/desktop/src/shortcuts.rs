@@ -2,7 +2,7 @@
 
 use crate::layout::{self, Panel};
 use crate::tool_keys::tool_for;
-use crate::{AppWindow, FileAction, ImageDialog};
+use crate::{AppWindow, FileAction, ImageDialog, SelectionCommand, SharedController};
 use hoshi_controller::ToolId;
 use slint::{ComponentHandle, Model, SharedString};
 use std::cell::Cell;
@@ -113,6 +113,7 @@ pub(crate) enum Command {
     CycleDocument { backward: bool },
     Undo,
     Redo,
+    Selection(SelectionCommand),
     Resize,
     CanvasSize,
     Flatten,
@@ -166,6 +167,18 @@ const TABLE: &[(Chord, Command)] = &[
     ),
     (Chord::ctrl('z'), Command::Undo),
     (Chord::ctrl('y'), Command::Redo),
+    (
+        Chord::ctrl('a'),
+        Command::Selection(SelectionCommand::SelectAll),
+    ),
+    (
+        Chord::ctrl('d'),
+        Command::Selection(SelectionCommand::Deselect),
+    ),
+    (
+        Chord::ctrl('i'),
+        Command::Selection(SelectionCommand::Invert),
+    ),
     (Chord::ctrl('+'), Command::Zoom(Zoom::In)),
     (Chord::ctrl('='), Command::Zoom(Zoom::In)),
     (Chord::ctrl_shift('+'), Command::Zoom(Zoom::In)),
@@ -375,7 +388,29 @@ fn format_label(chord: Chord, names: &KeyNames<'_>, macos: bool) -> String {
 }
 
 /// Sends an unhandled main-window key through the shortcut table.
-pub(crate) fn bind(ui: &AppWindow) {
+pub(crate) fn bind(ui: &AppWindow, controller: SharedController) {
+    let weak = ui.as_weak();
+    ui.on_selection_command(move |command| {
+        let Some(ui) = weak.upgrade() else {
+            return;
+        };
+        if ui.get_modal_visible() || !ui.get_has_document() {
+            return;
+        }
+        // Release the edit borrow before update refreshes the window and reports errors.
+        let result = {
+            let mut workspace = controller.borrow_mut();
+            let Some(active) = workspace.active_mut() else {
+                return;
+            };
+            match command {
+                SelectionCommand::SelectAll => active.select_all(),
+                SelectionCommand::Deselect => active.deselect_all(),
+                SelectionCommand::Invert => active.invert_selection(),
+            }
+        };
+        crate::update(&weak, &controller, |_| result);
+    });
     let weak = ui.as_weak();
     ui.on_reset_layout(move || {
         if let Some(ui) = weak.upgrade() {
@@ -416,6 +451,14 @@ fn run(ui: &AppWindow, command: Command, cycle: &Cell<Option<ToolCycle>>) -> boo
         Command::CycleDocument { backward } => ui.invoke_cycle_document(backward),
         Command::Undo => ui.invoke_action(0),
         Command::Redo => ui.invoke_action(1),
+        Command::Selection(selection) => {
+            if !ui.get_has_document()
+                || (selection == SelectionCommand::Deselect && !ui.get_has_selection())
+            {
+                return false;
+            }
+            ui.invoke_selection_command(selection);
+        }
         Command::Commit => ui.invoke_action(2),
         Command::Resize | Command::CanvasSize => {
             if !ui.get_has_document() {
@@ -636,6 +679,17 @@ mod tests {
     fn labels_format_the_first_table_binding_on_each_platform() {
         let bindings = [
             (Command::Undo, "Ctrl+Z", "⌘Z"),
+            (
+                Command::Selection(SelectionCommand::SelectAll),
+                "Ctrl+A",
+                "⌘A",
+            ),
+            (
+                Command::Selection(SelectionCommand::Deselect),
+                "Ctrl+D",
+                "⌘D",
+            ),
+            (Command::Selection(SelectionCommand::Invert), "Ctrl+I", "⌘I"),
             (Command::Layer(LayerCommand::Add), "Ctrl+Shift+N", "⇧⌘N"),
             (
                 Command::Layer(LayerCommand::MoveUp),
@@ -734,6 +788,18 @@ mod tests {
             ("menu-close-all", Command::File(FileAction::CloseAll)),
             ("menu-undo", Command::Undo),
             ("menu-redo", Command::Redo),
+            (
+                "menu-select-all",
+                Command::Selection(SelectionCommand::SelectAll),
+            ),
+            (
+                "menu-deselect",
+                Command::Selection(SelectionCommand::Deselect),
+            ),
+            (
+                "menu-invert-selection",
+                Command::Selection(SelectionCommand::Invert),
+            ),
             ("menu-zoom-in", Command::Zoom(Zoom::In)),
             ("menu-zoom-out", Command::Zoom(Zoom::Out)),
             ("menu-zoom-window", Command::Zoom(Zoom::Window)),
@@ -867,6 +933,27 @@ mod tests {
             ),
             ("z", true, false, false, Command::Undo),
             ("Y", true, false, false, Command::Redo),
+            (
+                "a",
+                true,
+                false,
+                false,
+                Command::Selection(SelectionCommand::SelectAll),
+            ),
+            (
+                "d",
+                true,
+                false,
+                false,
+                Command::Selection(SelectionCommand::Deselect),
+            ),
+            (
+                "i",
+                true,
+                false,
+                false,
+                Command::Selection(SelectionCommand::Invert),
+            ),
             ("+", true, false, false, Command::Zoom(Zoom::In)),
             ("=", true, false, false, Command::Zoom(Zoom::In)),
             ("+", true, true, false, Command::Zoom(Zoom::In)),
