@@ -52,7 +52,7 @@ Hoshi extra: **Close All** (Ctrl+Shift+W).
 | Fill Selection | Backspace | ❌ |
 | Invert Selection | Ctrl+I | ✅ |
 | Select All | Ctrl+A | ✅ |
-| Deselect | Ctrl+D | ✅ |
+| Deselect | Ctrl+D (or Enter) | ✅ |
 
 ## View
 
