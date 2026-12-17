@@ -52,6 +52,7 @@ pub use selection_api::{SelectionArea, SelectionMode};
 pub const MAX_LAYERS: usize = 65_535;
 
 mod line_curve;
+mod lines;
 pub use line_curve::{CurveKind, LineCap, LineCurve};
 pub mod rendering;
 pub use rendering::{FillPattern, LineStyle, RenderOptions, Shape, ShapeKind, ShapeStyle};
@@ -187,6 +188,11 @@ impl Document {
     }
     pub fn active_shape(&self) -> Option<Shape> {
         self.active_shape_preview().map(|active| active.shape)
+    }
+
+    /// Returns the current uncommitted line, if any.
+    pub fn active_line(&self) -> Option<LineCurve> {
+        self.active_line_preview().map(|active| active.line)
     }
 }
 

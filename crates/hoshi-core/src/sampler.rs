@@ -19,6 +19,11 @@ impl Document {
                 clip: shape.preview_clip.as_ref(),
                 ..CompositeSampler::new(&self.state, Some(shape.shape))
             },
+            Some(ActiveEdit::Line(active)) => CompositeSampler {
+                line: active.line.prepare(),
+                clip: active.preview_clip.as_ref(),
+                ..CompositeSampler::new(&self.state, None)
+            },
             Some(ActiveEdit::Stroke(stroke)) => CompositeSampler {
                 stroke: Some(stroke),
                 clip: stroke.preview_clip(),
@@ -140,7 +145,8 @@ impl Document {
         for ty in 0..self.height().div_ceil(TILE_SIZE) {
             for tx in 0..self.width().div_ceil(TILE_SIZE) {
                 if !tiles.contains(&(tx, ty))
-                    && self.active_shape_preview().is_none()
+                    && sampler.active.is_none()
+                    && sampler.line.is_none()
                     && sampler.floating.is_none()
                 {
                     return true;
@@ -201,6 +207,7 @@ pub struct CompositeSampler<'a> {
     floating: Option<&'a Floating>,
     pixel_resampling: Resampling,
     active: Option<RasterShape>,
+    line: Option<crate::line_curve::PreparedLine<'a>>,
     stroke: Option<&'a painting::ActiveStroke>,
     clip: Option<&'a MaskStore>,
 }
@@ -211,6 +218,7 @@ impl<'a> CompositeSampler<'a> {
             floating: state.floating.as_deref(),
             pixel_resampling: Resampling::Bicubic,
             active: preview.map(RasterShape::new),
+            line: None,
             stroke: None,
             clip: None,
         }
@@ -236,11 +244,15 @@ impl<'a> CompositeSampler<'a> {
                 .active
                 .as_ref()
                 .filter(|_| index == self.state.selected);
+            let line = self.line.as_ref().filter(|_| index == self.state.selected);
             let mut color = original;
-            if shape.is_some() || stroke.is_some() {
+            if shape.is_some() || line.is_some() || stroke.is_some() {
                 let coverage = self.clip.map_or(255, |mask| mask.get(x, y));
                 if coverage != 0 {
-                    if let Some(preview) = shape.and_then(|shape| shape.color_at(x, y)) {
+                    if let Some(preview) = shape
+                        .and_then(|shape| shape.color_at(x, y))
+                        .or_else(|| line.and_then(|line| line.color_at(i64::from(x), i64::from(y))))
+                    {
                         color = preview.over(color, 255);
                     }
                     if let Some(stroke) = stroke {

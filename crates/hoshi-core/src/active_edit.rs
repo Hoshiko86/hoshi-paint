@@ -4,11 +4,12 @@ use crate::floating::Floating;
 use crate::geometry::Frame;
 use crate::mask::MaskStore;
 use crate::painting::ActiveStroke;
-use crate::{Document, Error, Shape};
+use crate::{Document, Error, LineCurve, Shape};
 
 /// The single live preview edit (ADR 0001 §5). Floating pixels, text and effects join later.
 pub(crate) enum ActiveEdit {
     Shape(ActiveShape),
+    Line(ActiveLine),
     Stroke(ActiveStroke),
     MovePixels {
         base: Arc<Floating>,
@@ -19,6 +20,12 @@ pub(crate) enum ActiveEdit {
 /// A shape preview and the selection coverage captured when it began.
 pub(crate) struct ActiveShape {
     pub(crate) shape: Shape,
+    pub(crate) preview_clip: Option<MaskStore>,
+}
+
+/// A live line with selection coverage fixed at begin time.
+pub(crate) struct ActiveLine {
+    pub(crate) line: LineCurve,
     pub(crate) preview_clip: Option<MaskStore>,
 }
 
@@ -64,6 +71,17 @@ impl Document {
                 shape_bounds(active.shape, self.width(), self.height())?,
                 active.preview_clip.as_ref(),
             ),
+            ActiveEdit::Line(active) => {
+                let (x, y, w, h) = active.line.bounds()?;
+                let clamp = |n: i64, limit: u32| n.clamp(0, i64::from(limit)) as u32;
+                let bounds = (
+                    clamp(x, self.width()),
+                    clamp(y, self.height()),
+                    clamp(x.saturating_add(i64::from(w)), self.width()),
+                    clamp(y.saturating_add(i64::from(h)), self.height()),
+                );
+                (bounds, active.preview_clip.as_ref())
+            }
             ActiveEdit::Stroke(stroke) => (stroke.covered_bounds()?, stroke.preview_clip()),
             ActiveEdit::MovePixels { base, preview } => (
                 base.affected_bounds()
@@ -93,6 +111,22 @@ impl Document {
     pub(crate) fn active_shape_mut(&mut self) -> Option<&mut ActiveShape> {
         match &mut self.active {
             Some(ActiveEdit::Shape(shape)) => Some(shape),
+            _ => None,
+        }
+    }
+
+    /// Borrows the active line and its cached clip.
+    pub(crate) fn active_line_preview(&self) -> Option<&ActiveLine> {
+        match &self.active {
+            Some(ActiveEdit::Line(line)) => Some(line),
+            _ => None,
+        }
+    }
+
+    /// Mutably borrows the line preview when present.
+    pub(crate) fn active_line_mut(&mut self) -> Option<&mut ActiveLine> {
+        match &mut self.active {
+            Some(ActiveEdit::Line(line)) => Some(line),
             _ => None,
         }
     }
@@ -127,17 +161,17 @@ impl Document {
     /// Reports the edit that must finish before this command can run.
     pub(crate) fn reject_live_edit(&self) -> Result<(), Error> {
         match &self.active {
-            Some(ActiveEdit::Shape(_)) => Err(Error::ActiveShape),
+            Some(ActiveEdit::Shape(_) | ActiveEdit::Line(_)) => Err(Error::ActiveShape),
             Some(ActiveEdit::Stroke(_)) => Err(Error::ActiveStroke),
             Some(ActiveEdit::MovePixels { .. }) => Err(Error::ActivePixelDrag),
             None => Ok(()),
         }
     }
 
-    /// Allows commands that can proceed with or commit a shape preview.
+    /// Allows commands that can proceed with or commit a shape or line preview.
     pub(crate) fn reject_active_stroke(&self) -> Result<(), Error> {
         match &self.active {
-            Some(ActiveEdit::Shape(_)) | None => Ok(()),
+            Some(ActiveEdit::Shape(_) | ActiveEdit::Line(_)) | None => Ok(()),
             _ => self.reject_live_edit(),
         }
     }
