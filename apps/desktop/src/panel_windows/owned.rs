@@ -6,7 +6,7 @@ use super::{
     AppWindow, ColorPickerWindow, HistoryWindow, LayersWindow, ToolsWindow, Window,
     fade::track,
     frameless,
-    geometry::{Drag, screen_units_per_pixel, snapped_drag, to_screen},
+    geometry::{Drag, followed, screen_units_per_pixel, snapped_drag, to_screen},
 };
 use crate::layout::{self, Panel as LayoutPanel, PanelState};
 use slint::{
@@ -226,6 +226,15 @@ impl OwnedPanels {
         }
     }
 
+    fn flush_follow(&self, refresh: &dyn Fn()) {
+        if self.follow_pending.replace(false) {
+            if !self.initialize() {
+                self.follow();
+            }
+            refresh();
+        }
+    }
+
     fn follow(&self) {
         let Some(current) = self.workspace() else {
             return;
@@ -246,12 +255,18 @@ impl OwnedPanels {
             (panel.visit)(&mut |window| {
                 let start = panel.rect.borrow().clone();
                 if let Some(start) = start {
-                    let next = snap::follow(
-                        start,
+                    let Some(next) = followed(
+                        &start,
                         panel.anchor.get(),
                         previous.rect.clone(),
                         rect.clone(),
-                    );
+                    ) else {
+                        // AppKit may have moved the child along with its parent.
+                        if window.is_visible() && outer_rect(window).as_ref() != Some(&start) {
+                            apply_rect(window, &start, true);
+                        }
+                        return;
+                    };
                     let actual = if window.is_visible() {
                         apply_rect(window, &next, true);
                         outer_rect(window)
@@ -506,26 +521,28 @@ pub(super) fn bind(
     });
     let image_changed = refresh.clone();
     ui.on_image_rect_changed(move || image_changed());
-    // Slint keeps one event filter per window. Defer geometry until Slint
-    // has propagated the event and recalculated the canvas layout.
     ui.window().on_winit_window_event(move |_, event| {
-        let geometry_changed = matches!(
+        // A move needs no layout pass. Windows can suspend timers during a drag.
+        if geometry.initialized.get() && matches!(event, WindowEvent::Moved(_)) {
+            geometry.follow();
+            refresh();
+        } else if matches!(event, WindowEvent::RedrawRequested)
+            && (geometry.initialized.get() || geometry.follow_pending.get())
+        {
+            // A redraw can arrive after layout but before the timer during a live resize.
+            geometry.flush_follow(refresh.as_ref());
+        } else if matches!(
             event,
             WindowEvent::Moved(_)
                 | WindowEvent::Resized(_)
                 | WindowEvent::ScaleFactorChanged { .. }
-        );
-        // AppKit may paint the initial layout without sending a resize.
-        let first_layout =
-            !geometry.initialized.get() && matches!(event, WindowEvent::RedrawRequested);
-        if (geometry_changed || first_layout) && !geometry.follow_pending.replace(true) {
+                | WindowEvent::RedrawRequested
+        ) && !geometry.follow_pending.replace(true)
+        {
+            // Include the first redraw because AppKit may skip the initial resize.
             let (geometry, refresh) = (geometry.clone(), refresh.clone());
             Timer::single_shot(Duration::ZERO, move || {
-                geometry.follow_pending.set(false);
-                if !geometry.initialize() {
-                    geometry.follow();
-                }
-                refresh();
+                geometry.flush_follow(refresh.as_ref());
             });
         }
         EventResult::Propagate

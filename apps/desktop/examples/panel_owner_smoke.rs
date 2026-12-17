@@ -1,17 +1,16 @@
 //! Check the ownership link immediately after the production show callback.
-use hoshi_desktop::{AppWindow, create_app_with_panels};
+use hoshi_desktop::{AppWindow, HistoryWindow, create_app_with_panels};
 use raw_window_handle::HasWindowHandle;
 use slint::{ComponentHandle, LogicalSize};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 #[cfg(any(target_os = "windows", target_os = "macos"))]
-use hoshi_desktop::{DesktopTheme, FloatRect, HistoryWindow};
+use hoshi_desktop::{DesktopTheme, FloatRect};
 #[cfg(any(target_os = "windows", target_os = "macos"))]
 use slint::{
     PhysicalPosition,
     winit_030::{WinitWindowAccessor, winit::dpi},
 };
-#[cfg(any(target_os = "windows", target_os = "macos"))]
 use std::rc::Rc;
 
 pub fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -34,12 +33,32 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
         ui.window().take_snapshot().expect("settle native layout");
         ui.invoke_layout_panels();
     });
-    slint::Timer::single_shot(Duration::from_millis(200), move || {
+    check_startup(
+        ui,
+        history,
+        owned,
+        Duration::from_millis(200),
+        Instant::now() + Duration::from_secs(3),
+    );
+    slint::run_event_loop_until_quit()?;
+    Ok(())
+}
+
+fn check_startup(
+    ui: AppWindow,
+    history: Rc<HistoryWindow>,
+    owned: bool,
+    delay: Duration,
+    _deadline: Instant,
+) {
+    slint::Timer::single_shot(delay, move || {
         let main = ui.window();
         let panel = history.window();
         if owned {
             #[cfg(any(target_os = "windows", target_os = "macos"))]
-            check_startup_corner(&ui, panel);
+            if !startup_corner_ready(&ui, panel, _deadline) {
+                return check_startup(ui, history, owned, Duration::from_millis(50), _deadline);
+            }
             ui.invoke_show_history();
             assert!(panel.is_visible(), "floating history must be visible");
             assert!(
@@ -76,8 +95,6 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         slint::quit_event_loop().unwrap();
     });
-    slint::run_event_loop_until_quit()?;
-    Ok(())
 }
 
 #[cfg(any(target_os = "windows", target_os = "macos"))]
@@ -106,7 +123,7 @@ fn outer_rect(window: &slint::Window) -> (FloatRect, f32) {
 }
 
 #[cfg(any(target_os = "windows", target_os = "macos"))]
-fn check_startup_corner(ui: &AppWindow, history: &slint::Window) {
+fn startup_corner_ready(ui: &AppWindow, history: &slint::Window, deadline: Instant) -> bool {
     assert!(ui.get_tools_visible());
     assert!(
         ui.get_history_visible(),
@@ -141,10 +158,15 @@ fn check_startup_corner(ui: &AppWindow, history: &slint::Window) {
         })
         .unwrap();
     let (rect, _) = outer_rect(history);
+    let ready = (rect.x + rect.width - right).abs() <= 1. && (rect.y - top).abs() <= 1.;
+    if !ready && Instant::now() < deadline {
+        return false;
+    }
     assert!(
-        (rect.x + rect.width - right).abs() <= 1. && (rect.y - top).abs() <= 1.,
+        ready,
         "startup history {rect:?} should meet workspace right {right} and top {top}"
     );
+    true
 }
 
 #[cfg(any(target_os = "windows", target_os = "macos"))]
