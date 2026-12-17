@@ -17,6 +17,7 @@
 mod bounds;
 pub use bounds::BoundsField;
 pub mod color;
+mod composite_cache;
 mod editing;
 mod input;
 mod layers;
@@ -123,6 +124,7 @@ enum ActiveDrag {
 }
 
 pub struct Controller {
+    composite_cache: composite_cache::CompositeCache,
     document: Document,
     viewport: Viewport,
     tool: Tool,
@@ -152,6 +154,7 @@ impl Controller {
         let settings = ToolSettings::default();
         document.set_pixel_resampling(settings.pixel_resampling);
         Self {
+            composite_cache: Default::default(),
             document,
             viewport: Viewport::default(),
             tool: Tool::Rectangle,
@@ -187,6 +190,7 @@ impl Controller {
         // Reject live previews before ending any active gesture. History row
         // navigation is explicit, unlike the toolbar's commit-then-undo action.
         let changed = self.document.go_to_history_step(index)?;
+        self.composite_cache.sync_size(&self.document);
         self.clear_gesture();
         self.pick = None;
         self.modifiers = InputModifiers::default();
@@ -483,6 +487,7 @@ impl Controller {
         self.clear_gesture();
         self.pick = None;
         let changed = self.document.undo()?;
+        self.composite_cache.sync_size(&self.document);
         if changed {
             self.edit_state.pixel_pivot = None;
         }
@@ -495,6 +500,7 @@ impl Controller {
         self.clear_gesture();
         self.pick = None;
         let changed = self.document.redo()?;
+        self.composite_cache.sync_size(&self.document);
         if changed {
             self.edit_state.pixel_pivot = None;
         }
@@ -679,6 +685,7 @@ impl Controller {
     pub fn replace_document(&mut self, mut document: Document) {
         self.clear_gesture();
         document.set_pixel_resampling(self.settings.pixel_resampling);
+        self.composite_cache.clear();
         self.document = document;
         self.pick = None;
         self.last_pointer = None;
@@ -712,6 +719,7 @@ impl Controller {
         self.finish_edit()?;
         self.document
             .resize_image(width, height, resolution, options)?;
+        self.composite_cache.sync_size(&self.document);
         Ok(())
     }
     pub fn resize_canvas(
@@ -728,12 +736,14 @@ impl Controller {
         self.pointer_up()?;
         self.finish_edit()?;
         self.document.resize_canvas(width, height, anchor, fill)?;
+        self.composite_cache.sync_size(&self.document);
         Ok(())
     }
     pub fn transform_image(&mut self, transform: ImageTransform) -> Result<(), ControllerError> {
         self.pointer_up()?;
         self.finish_edit()?;
         self.document.transform_image(transform)?;
+        self.composite_cache.sync_size(&self.document);
         Ok(())
     }
     pub fn flatten(&mut self) -> Result<(), ControllerError> {
