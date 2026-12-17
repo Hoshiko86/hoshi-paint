@@ -1,5 +1,7 @@
 //! Bounded preview sampling. This module does not mutate document or gesture state.
 use super::{Color, Controller};
+use hoshi_core::TILE_SIZE;
+type Axes = (Vec<Option<u32>>, Vec<Option<u32>>);
 use hoshi_core::geometry::Point;
 
 /// A caller-owned RGBA8 target sized by the controller.
@@ -95,6 +97,20 @@ impl Controller {
         let (width, height) = bounded_preview_size(logical_width, logical_height, scale_factor);
         let mut buffer = B::with_size(width, height);
         let sampler = self.document.sampler(true);
+        let (xs, ys) = self.viewport_axes(width, height, logical_width, logical_height);
+        sample_preview(buffer.rgba_mut(), width, &xs, &ys, |x, y| {
+            sampler.pixel(x, y)
+        });
+        buffer
+    }
+
+    fn viewport_axes(
+        &self,
+        width: u32,
+        height: u32,
+        logical_width: u32,
+        logical_height: u32,
+    ) -> Axes {
         let xs = preview_axis(
             width,
             f64::from(logical_width),
@@ -109,11 +125,74 @@ impl Controller {
             self.document.height(),
             self.viewport.zoom,
         );
-        sample_preview(buffer.rgba_mut(), width, &xs, &ys, |x, y| {
-            sampler.pixel(x, y)
-        });
+        (xs, ys)
+    }
+
+    /// Renders the document at thumbnail_into(canvas_width, canvas_height) resolution.
+    pub fn cached_document_into<B: PreviewBuffer>(&mut self) -> B {
+        let (w, h) = (self.document.width(), self.document.height());
+        let (width, height) = bounded_preview_size(w, h, 1.);
+        self.cached_preview(width, height, thumbnail_axes(w, h, width, height))
+    }
+
+    /// Renders the same grid as render_viewport_into, reusing committed tiles.
+    pub fn cached_viewport_into<B: PreviewBuffer>(
+        &mut self,
+        logical_width: u32,
+        logical_height: u32,
+        scale_factor: f64,
+    ) -> B {
+        let (width, height) = bounded_preview_size(logical_width, logical_height, scale_factor);
+        self.cached_preview(
+            width,
+            height,
+            self.viewport_axes(width, height, logical_width, logical_height),
+        )
+    }
+
+    fn cached_preview<B: PreviewBuffer>(&mut self, width: u32, height: u32, (xs, ys): Axes) -> B {
+        let mut buffer = B::with_size(width, height);
+        let pixels = buffer.rgba_mut().as_chunks_mut::<4>().0;
+        let doc = &self.document;
+        self.composite_cache.sync_size(doc);
+        let sampler = doc.sampler(true);
+        let live = doc.live_edit_bounds();
+        let columns = tile_runs(&xs);
+        for (ty, rows) in tile_runs(&ys) {
+            for (tx, cols) in &columns {
+                let stride = TILE_SIZE.min(doc.width() - tx * TILE_SIZE);
+                // At extreme zoom-out avoid building a whole tile for a few samples.
+                let tile = if rows.len() * cols.len() * 64
+                    < (stride * TILE_SIZE.min(doc.height() - ty * TILE_SIZE)) as usize
+                {
+                    None
+                } else {
+                    self.composite_cache.tile(doc, *tx, ty).ok()
+                };
+                for &(row, y) in &rows {
+                    for &(col, x) in cols {
+                        let Some(out) = pixels.get_mut(row * width as usize + col) else {
+                            break;
+                        };
+                        let inside = live.is_some_and(|(left, top, w, h)| {
+                            x >= left && x < left + w && y >= top && y < top + h
+                        });
+                        let offset = ((y % TILE_SIZE) * stride + x % TILE_SIZE) as usize;
+                        let color = if inside {
+                            sampler.pixel(x, y)
+                        } else {
+                            tile.and_then(|t| t.get(offset))
+                                .copied()
+                                .unwrap_or_else(|| sampler.pixel(x, y))
+                        };
+                        *out = preview_pixel(color, x, y);
+                    }
+                }
+            }
+        }
         buffer
     }
+
     /// Draws the committed selection contours into a transparent viewport texture.
     /// Returns a zero-sized buffer when there is no selection.
     pub fn selection_overlay_into<B: PreviewBuffer>(
@@ -230,6 +309,12 @@ fn thumbnail_with<B: PreviewBuffer>(
 ) -> B {
     let (width, height) = bounded_preview_size(width, height, 1.);
     let mut buffer = B::with_size(width, height);
+    let (xs, ys) = thumbnail_axes(source_width, source_height, width, height);
+    sample_preview(buffer.rgba_mut(), width, &xs, &ys, pixel);
+    buffer
+}
+
+fn thumbnail_axes(source_width: u32, source_height: u32, width: u32, height: u32) -> Axes {
     let fit = (f64::from(width) / f64::from(source_width))
         .min(f64::from(height) / f64::from(source_height));
     let fitted_width = (f64::from(source_width) * fit).max(1.);
@@ -250,8 +335,26 @@ fn thumbnail_with<B: PreviewBuffer>(
         source_height,
         fitted_height / f64::from(source_height),
     );
-    sample_preview(buffer.rgba_mut(), width, &xs, &ys, pixel);
-    buffer
+    (xs, ys)
+}
+
+// Each axis is monotone. Group output indices and source coordinates by tile.
+type TileRun = (u32, Vec<(usize, u32)>);
+fn tile_runs(axis: &[Option<u32>]) -> Vec<TileRun> {
+    let mut runs: Vec<TileRun> = Vec::new();
+    for (index, &sample) in axis.iter().enumerate() {
+        if let Some(coord) = sample {
+            let key = coord / TILE_SIZE;
+            if let Some((last, points)) = runs.last_mut()
+                && *last == key
+            {
+                points.push((index, coord));
+            } else {
+                runs.push((key, vec![(index, coord)]));
+            }
+        }
+    }
+    runs
 }
 
 fn bounded_preview_size(width: u32, height: u32, scale_factor: f64) -> (u32, u32) {

@@ -238,3 +238,93 @@ fn very_wide_layer_thumbnail_has_bounded_storage() {
             .any(|pixel| pixel[3] == 255)
     );
 }
+
+fn check_cache(c: &mut Controller) {
+    use hoshi_controller::PreviewImage;
+    let expected = c.thumbnail(c.document().width(), c.document().height());
+    let actual = c.cached_document_into::<PreviewImage>();
+    assert_eq!(
+        (actual.width, actual.height),
+        (expected.width, expected.height)
+    );
+    assert!(actual.rgba == expected.rgba);
+    for factor in [1., 2.25] {
+        c.zoom_at(0., 0., factor).unwrap();
+        c.pan(-13.5, 5.25).unwrap();
+        let expected = c.render_viewport(321, 198, 1.5);
+        let actual = c.cached_viewport_into::<PreviewImage>(321, 198, 1.5);
+        assert_eq!(
+            (actual.width, actual.height),
+            (expected.width, expected.height)
+        );
+        assert!(actual.rgba == expected.rgba);
+        c.reset_view();
+    }
+}
+
+#[test]
+fn cached_previews_track_edits_and_history() {
+    use hoshi_controller::Anchor;
+    use hoshi_core::{Document, SelectionArea, SelectionMode};
+    for (w, h) in [(300, 200), (100, 100), (129, 257), (1500, 1000)] {
+        let mut c = Controller::new(w, h).unwrap();
+        c.add_layer("middle").unwrap();
+        let top = c.add_layer("top").unwrap();
+        check_cache(&mut c);
+        c.set_tool(Tool::Brush).unwrap();
+        c.pointer_down(12., 12.).unwrap();
+        c.pointer_move(55., 55.).unwrap();
+        c.pointer_up().unwrap();
+        check_cache(&mut c);
+        assert!(c.undo().unwrap());
+        check_cache(&mut c);
+        assert!(c.redo().unwrap());
+        check_cache(&mut c);
+        c.set_layer_visible(top, false).unwrap();
+        check_cache(&mut c);
+        c.set_layer_properties(top, true, 123).unwrap();
+        check_cache(&mut c);
+        c.move_layer_down().unwrap();
+        check_cache(&mut c);
+        c.set_tool(Tool::Rectangle).unwrap();
+        c.pointer_down(15., 15.).unwrap();
+        c.pointer_move(140., 90.).unwrap();
+        check_cache(&mut c);
+        c.pointer_up().unwrap();
+        assert!(c.commit().unwrap());
+        check_cache(&mut c);
+        c.set_tool(Tool::Brush).unwrap();
+        c.pointer_down(20., 50.).unwrap();
+        c.pointer_move(145., 40.).unwrap();
+        check_cache(&mut c);
+        c.pointer_up().unwrap();
+        c.select(
+            SelectionArea::Rectangle {
+                x: 10.,
+                y: 10.,
+                width: 60.,
+                height: 60.,
+            },
+            SelectionMode::Replace,
+        )
+        .unwrap();
+        c.set_tool(Tool::MovePixels).unwrap();
+        c.pointer_down(25., 40.).unwrap();
+        check_cache(&mut c);
+        c.pointer_move(78., 64.).unwrap();
+        check_cache(&mut c);
+        c.pointer_up().unwrap();
+        assert!(c.document().has_floating());
+        check_cache(&mut c);
+        c.resize_canvas(
+            w + 5,
+            h + 8,
+            Anchor { row: 1, column: 1 },
+            Color::TRANSPARENT,
+        )
+        .unwrap();
+        check_cache(&mut c);
+        c.replace_document(Document::new(w + 5, h + 8).unwrap());
+        check_cache(&mut c);
+    }
+}
