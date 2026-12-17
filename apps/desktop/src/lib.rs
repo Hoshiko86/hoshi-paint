@@ -112,13 +112,13 @@ fn render_canvas(ui: &AppWindow, controller: Option<&Controller>) {
     let large = u64::from(document.width()) * u64::from(document.height()) > 1_048_576;
     ui.set_viewport_preview(large);
     let pixels = if large {
-        controller.render_viewport_into::<CanvasPixels>(
+        controller.cached_viewport_into::<CanvasPixels>(
             ui.get_canvas_width().ceil().max(1.) as u32,
             ui.get_canvas_height().ceil().max(1.) as u32,
             f64::from(ui.window().scale_factor()),
         )
     } else {
-        controller.thumbnail_into::<CanvasPixels>(document.width(), document.height())
+        controller.cached_document_into::<CanvasPixels>()
     };
     ui.set_canvas_image(slint::Image::from_rgba8(pixels.0));
 }
