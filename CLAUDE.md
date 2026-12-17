@@ -59,7 +59,8 @@ planner ignores Markdown (#387).
    or it silently replaces the fade hooks.
 4. **Per-pixel CPU compositing** on every refresh: the main performance risk
    for big multi-layer images. Fix: ADR 0004 spans + tile cache, then
-   dirty-tile redraw (ADR 0013: baseline #407; slice 2 #434).
+   dirty-tile redraw (ADR 0013: baseline #407; slice 2 #434; controller
+   cache #479; desktop switch #482).
 
 ## Task queue
 
@@ -97,9 +98,9 @@ Status lives in GitHub issues (`codex-task` label); this list is the plan.
   tools.
 - **TOOL epic #51 (ADR 0003):** New tools (Line/Curve,
   Rounded Rectangle, Text, Gradient #24).
-- **Canvas performance (ADR 0013):** baseline (#407) → tile signatures +
-  `composite_tile` (#434) → controller `CompositeCache` + live-edit overlay →
-  FP32 span → GPU Slint renderer ADR (femtovg/skia) → wgpu evaluation. #12
+- **Canvas performance (ADR 0013):** done: baseline (#407), tile signatures +
+  `composite_tile` (#434), controller `CompositeCache` (#479). Next: desktop
+  on the cache + memory cap (#482) → FP32 span → GPU Slint renderer ADR (femtovg/skia) → wgpu evaluation. #12
   needs the owner's reference hardware.
 - **Release (ADR 0014):** done: license gate (#430), TRADEMARKS + DCO (#427).
   Next: tag-driven unsigned release workflow (slice 2) → macOS signing →
