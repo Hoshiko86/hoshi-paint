@@ -49,8 +49,8 @@ translation key table (#385), core `lib.rs` split to ~200 lines (#386), CI
 planner ignores Markdown (#387).
 
 1. **Panel hosts:** four near-identical floating hosts plus leftover dock code
-   until ADR 0012 slice 4 finishes (4b #431 → 4c–4e → 4f), then one generic
-   host.
+   until ADR 0012 slice 4 finishes (4b–4d done; 4e #461 → 4f), then one
+   generic host.
 2. **Big hubs:** `history_store.rs` ~1,150, `localization.rs` ~1,090,
    `selection.rs` ~1,050, `main-window.slint` ~1,040.
 3. **One winit event filter per window:** `panel_windows/owned.rs` owns it for
@@ -71,8 +71,8 @@ Status lives in GitHub issues (`codex-task` label); this list is the plan.
   `snap.rs` (#363), snapping on every OS (#376, #390), layout model (#380),
   always float (#381 = 4a), corner defaults + Reset Layout + Ctrl+Shift+F5–F8
   (#419), remember the layout (#432), 4b Tools (#452), snapped panels follow
-  live and free panels stay put (#474), 4c History (#478). Next: 4d Layers
-  (#460) → 4e Colors (#461) → 4f dock geometry; then one generic panel host.
+  live and free panels stay put (#474), 4c History (#478), 4d Layers (#486).
+  Next: 4e Colors (#461) → 4f dock geometry; then one generic panel host.
 - **Keyboard and menus (ADR 0011, #11; `docs/MENUS.md`):** done: table,
   routing from every window, hints, F5–F8, Edit/View/Layers menus with their
   keys (#395, #400), tool letters (#404), menu access keys on Windows
