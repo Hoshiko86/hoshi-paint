@@ -10,6 +10,16 @@ pub(super) struct Drag {
     pub(super) pointer: (f32, f32),
 }
 
+/// Only anchored owned panels move with the workspace. Free panels keep screen coordinates.
+pub(super) fn followed(
+    rect: &FloatRect,
+    anchor: snap::Anchor,
+    old: FloatRect,
+    new: FloatRect,
+) -> Option<FloatRect> {
+    (anchor != snap::Anchor::default()).then(|| snap::follow(rect.clone(), anchor, old, new))
+}
+
 pub(super) fn snapped_drag(
     drag: &Drag,
     pointer: (f32, f32),
@@ -105,6 +115,45 @@ mod tests {
         assert_eq!(snapped, rect(700., 130., 100., 120.));
         let free = snapped_drag(&drag, (690., 140.), workspace, &[], (80., 100.));
         assert_eq!(free, rect(680., 130., 100., 120.));
+    }
+
+    #[test]
+    fn free_panel_stays_put_on_move_and_resize() {
+        let panel = rect(650., 400., 100., 120.);
+        for new in [rect(200., 100., 700., 500.), rect(100., 50., 300., 200.)] {
+            let old = rect(100., 50., 700., 500.);
+            assert_eq!(followed(&panel, snap::Anchor::default(), old, new), None);
+        }
+    }
+
+    #[test]
+    fn top_right_panel_keeps_both_edge_distances_on_move() {
+        let anchor = snap::Anchor {
+            x: snap::Edge::End,
+            y: snap::Edge::Start,
+        };
+        let old = rect(100., 50., 700., 500.);
+        let new = rect(200., 100., 700., 500.);
+        let panel = rect(695., 57., 100., 120.);
+        assert_eq!(
+            followed(&panel, anchor, old, new),
+            Some(rect(795., 107., 100., 120.))
+        );
+    }
+
+    #[test]
+    fn left_anchor_follows_both_axes_on_move() {
+        let anchor = snap::Anchor {
+            x: snap::Edge::Start,
+            y: snap::Edge::None,
+        };
+        let old = rect(100., 50., 700., 500.);
+        let new = rect(200., 100., 700., 500.);
+        let panel = rect(100., 130., 100., 120.);
+        assert_eq!(
+            followed(&panel, anchor, old, new),
+            Some(rect(200., 180., 100., 120.))
+        );
     }
 
     #[test]

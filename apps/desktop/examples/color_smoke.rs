@@ -1,7 +1,8 @@
 //! Actual desktop color-window lifecycle; input is synthetic, not physical OS input.
 use hoshi_controller::Color;
 use slint::ComponentHandle;
-use std::time::Duration;
+use std::rc::Rc;
+use std::time::{Duration, Instant};
 
 pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (ui, state, picker) = hoshi_desktop::create_app_with_colors()?;
@@ -124,38 +125,50 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
             picker
                 .window()
                 .set_size(slint::LogicalSize::new(680., 720.));
-            slint::Timer::single_shot(Duration::from_millis(200), move || {
-                let snapshot = picker.window().take_snapshot().unwrap();
-                assert!(
-                    snapshot.width() >= 640 && snapshot.height() >= 660,
-                    "expanded Colors snapshot was {}×{} (workspace height {}, expanded {})",
-                    snapshot.width(),
-                    snapshot.height(),
-                    ui.get_workspace_height(),
-                    picker.get_expanded(),
-                );
-                if let Some(path) = std::env::var_os("HOSHI_COLOR_SNAPSHOT") {
-                    image::save_buffer(
-                        path,
-                        snapshot.as_bytes(),
-                        snapshot.width(),
-                        snapshot.height(),
-                        image::ColorType::Rgba8,
-                    )
-                    .unwrap();
-                }
-                ui.window()
-                    .dispatch_event(slint::platform::WindowEvent::CloseRequested);
-                while ui.get_file_prompt_visible() {
-                    ui.invoke_file_prompt_response(1);
-                }
-                assert!(!picker.window().is_visible());
-                println!(
-                    "PASS: desktop color picker rendered, HSV/hex edits and floating/docked fill and outline editing succeeded."
-                );
-            });
+            wait_for_expanded_snapshot(ui, picker, Instant::now() + Duration::from_secs(3));
         });
     });
     ui.run()?;
     Ok(())
+}
+
+fn wait_for_expanded_snapshot(
+    ui: hoshi_desktop::AppWindow,
+    picker: Rc<hoshi_desktop::ColorPickerWindow>,
+    deadline: Instant,
+) {
+    slint::Timer::single_shot(Duration::from_millis(50), move || {
+        let snapshot = picker.window().take_snapshot().unwrap();
+        let ready = snapshot.width() >= 640 && snapshot.height() >= 660;
+        if !ready && Instant::now() < deadline {
+            return wait_for_expanded_snapshot(ui, picker, deadline);
+        }
+        assert!(
+            ready,
+            "expanded Colors snapshot was {}×{} (workspace height {}, expanded {})",
+            snapshot.width(),
+            snapshot.height(),
+            ui.get_workspace_height(),
+            picker.get_expanded(),
+        );
+        if let Some(path) = std::env::var_os("HOSHI_COLOR_SNAPSHOT") {
+            image::save_buffer(
+                path,
+                snapshot.as_bytes(),
+                snapshot.width(),
+                snapshot.height(),
+                image::ColorType::Rgba8,
+            )
+            .unwrap();
+        }
+        ui.window()
+            .dispatch_event(slint::platform::WindowEvent::CloseRequested);
+        while ui.get_file_prompt_visible() {
+            ui.invoke_file_prompt_response(1);
+        }
+        assert!(!picker.window().is_visible());
+        println!(
+            "PASS: desktop color picker rendered, HSV/hex edits and floating/docked fill and outline editing succeeded."
+        );
+    });
 }
