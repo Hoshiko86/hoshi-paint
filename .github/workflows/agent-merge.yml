@@ -15,6 +15,8 @@
 #
 # Merges made with GITHUB_TOKEN start no workflows, so after merging this
 # dispatches the full CI run on main itself.
+# It also deletes the merged codex/* branch: the repo's delete-on-merge setting
+# doesn't apply to GITHUB_TOKEN merges.
 name: Agent auto-merge
 
 on:
@@ -185,4 +187,19 @@ jobs:
               } catch (e) {
                 core.warning(`Could not close #${issue_number}: ${e.message}`);
               }
+            }
+
+            // The repo's "delete branch on merge" setting doesn't fire for
+            // GITHUB_TOKEN merges, so delete the merged codex/* branch here
+            // (restorable from the PR page). Keep it if another open PR uses it.
+            try {
+              const { data: others } = await github.rest.pulls.list({ owner, repo, state: 'open',
+                head: `${owner}:${fresh.head.ref}`, per_page: 1 });
+              if (others.length) {
+                core.info(`Kept ${fresh.head.ref}: still the head of #${others[0].number}`);
+              } else {
+                await github.rest.git.deleteRef({ owner, repo, ref: `heads/${fresh.head.ref}` });
+              }
+            } catch (e) {
+              core.warning(`Could not delete ${fresh.head.ref}: ${e.message}`);
             }
