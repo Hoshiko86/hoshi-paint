@@ -332,7 +332,7 @@ fn create_panels(
     selection_overlay::bind(&ui, controller.clone());
     bind_rendering(&ui, controller.clone());
     floating_hosts::bind(&ui);
-    shortcuts::bind(&ui);
+    shortcuts::bind(&ui, controller.clone());
     refresh(&ui, &controller.borrow());
     input::bind(&ui, controller.clone());
     shape_rendering::bind(&ui, controller.clone());
