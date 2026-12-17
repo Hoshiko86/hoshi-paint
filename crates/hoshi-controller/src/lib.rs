@@ -36,8 +36,10 @@ pub use input::{EditCursor, InputModifiers, PointerButton};
 pub use preview::{PreviewBuffer, PreviewImage};
 pub use tool_id::ToolId;
 pub use tools::color_picker::{AfterClick, PickerSampling, PickerSettings, SampleSize};
+pub use tools::line_curve::NubIndex;
 pub use tools::settings::{
-    BrushSettings, BrushWidth, ColorSlot, ColorState, ShapeMode, ShapeSettings, ToolSettings,
+    BrushSettings, BrushWidth, ColorSlot, ColorState, LineSettings, ShapeMode, ShapeSettings,
+    ToolSettings,
 };
 use tools::{
     PointerInput, ToolCx, ToolState,
@@ -57,9 +59,13 @@ pub const MAX_LAYER_NAME_CHARS: usize = 128;
 const MAX_VIEW_OFFSET: f64 = 1_000_000_000.0;
 const HANDLE_RADIUS: f64 = 8.0;
 
-/// The editing operation represented by a shape control point.
+/// The editing operation represented by a control point.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HandleKind {
+    /// Move one line control point.
+    Nub(NubIndex),
+    /// Translate the whole line.
+    Move,
     /// Resize the frame using this corner or edge.
     Resize(ResizeHandle),
     /// Rotate the frame around its pivot.
@@ -68,8 +74,7 @@ pub enum HandleKind {
     Pivot,
 }
 
-/// Control points in logical viewport pixels: resize handles in
-/// `ResizeHandle::ALL` order, followed by rotate and pivot.
+/// Control point in logical viewport pixels.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct HandlePoint {
     pub x: f64,
@@ -81,6 +86,8 @@ pub struct HandlePoint {
 pub enum Tool {
     #[default]
     Rectangle,
+    /// Draw an editable four-point stroke.
+    LineCurve,
     Pan,
     Eyedropper,
     /// Paint a circular brush stroke.
@@ -215,11 +222,14 @@ impl Controller {
         self.drag.is_some()
     }
 
-    /// Tool changes preserve the editable shape. Starting a new rectangle outside
+    /// Tool changes commit lines and preserve the editable shape. Starting a new rectangle outside
     /// its bounds commits it; sampling a color updates its current style.
     pub fn set_tool(&mut self, tool: Tool) -> Result<(), ControllerError> {
         self.finish_stroke()?;
         if tool != self.tool {
+            if self.document.active_line().is_some() {
+                self.finish_edit()?;
+            }
             if self.tool == Tool::MovePixels {
                 self.finish_moving_pixels()?;
             }
@@ -376,7 +386,7 @@ impl Controller {
     }
 
     /// Release or capture loss commits strokes, pixel drags and selection drags.
-    /// Shapes remain editable.
+    /// Shapes and lines remain editable.
     pub fn pointer_up(&mut self) -> Result<(), ControllerError> {
         let sampled = matches!(self.legacy_gesture(), Some(Gesture::Sample))
             && self.pick.as_ref().is_some_and(ColorPick::sampled);
@@ -393,9 +403,12 @@ impl Controller {
 
     /// Cancels pointer input without leaving an active drag.
     /// Interrupting sampling or viewport panning preserves the editable shape
-    /// and selected color. Interrupted strokes commit; shape gestures discard
+    /// and selected color. Interrupted strokes and lines commit; shape gestures discard
     /// their preview. Pixel drags commit and selection drags are discarded.
     pub fn cancel_pointer(&mut self) -> Result<(), ControllerError> {
+        if self.tool == Tool::LineCurve {
+            return self.finish_edit().map(|_| ());
+        }
         let result = if self.move_pixels_gesture().is_some() {
             let result = self.end_move_pixels_drag();
             if result.is_err() {
@@ -449,8 +462,11 @@ impl Controller {
         let selection_changed = self.finish_rectangle_select()?;
         self.clear_gesture();
         self.pick = None;
-        let changed =
-            self.document.commit_shape()? || stroke_changed || pixels_finished || selection_changed;
+        let changed = self.document.commit_line()?
+            || self.document.commit_shape()?
+            || stroke_changed
+            || pixels_finished
+            || selection_changed;
         self.edit_state = EditState::default();
         Ok(changed)
     }
@@ -477,6 +493,7 @@ impl Controller {
         }
         self.clear_gesture();
         self.pick = None;
+        self.document.cancel_line();
         self.document.cancel_shape();
         self.edit_state = EditState::default();
     }
@@ -594,11 +611,13 @@ impl Controller {
         }
     }
 
-    fn refresh_shape_style(&mut self) -> Result<(), ControllerError> {
+    fn refresh_preview_style(&mut self) -> Result<(), ControllerError> {
         if let Some(mut shape) = self.document.active_shape() {
             shape.style = self.drawing_style();
             shape.rendering = self.drawing_render_options();
             self.document.adjust_shape(shape)?;
+        } else if self.tool == Tool::LineCurve {
+            self.refresh_line_style()?;
         }
         Ok(())
     }
@@ -654,7 +673,7 @@ impl Controller {
     /// Restyle the preview, restoring toolbar values if adjustment fails.
     pub fn set_settings(&mut self, settings: ToolSettings) -> Result<(), ControllerError> {
         let previous = std::mem::replace(&mut self.settings, settings);
-        if let Err(error) = self.refresh_shape_style() {
+        if let Err(error) = self.refresh_preview_style() {
             self.settings = previous;
             return Err(error);
         }
@@ -669,7 +688,7 @@ impl Controller {
     /// Recolor the preview, restoring colors if adjustment fails.
     pub fn set_colors(&mut self, colors: ColorState) -> Result<(), ControllerError> {
         let previous = std::mem::replace(&mut self.colors, colors);
-        if let Err(error) = self.refresh_shape_style() {
+        if let Err(error) = self.refresh_preview_style() {
             self.colors = previous;
             return Err(error);
         }
