@@ -14,6 +14,7 @@ mod floating;
 mod geometry;
 mod history;
 mod line_curve;
+mod line_edit;
 mod rendering;
 mod selection;
 mod selection_clip;

@@ -73,6 +73,7 @@ impl Document {
     pub fn undo(&mut self) -> Result<bool, Error> {
         self.reject_active_stroke()?;
         self.commit_shape()?;
+        self.commit_line()?;
         let Some(target) = self.history_position().checked_sub(1) else {
             return Ok(false);
         };
