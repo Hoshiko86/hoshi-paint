@@ -12,6 +12,7 @@ fn custom_settings() -> ToolSettings {
         fill: FillPattern::Cross,
         antialias: false,
         picker: hoshi_controller::PickerSettings::default(),
+        line: hoshi_controller::LineSettings::default(),
         pixel_resampling: hoshi_controller::Resampling::Nearest,
         shape: ShapeSettings {
             mode: ShapeMode::Both,

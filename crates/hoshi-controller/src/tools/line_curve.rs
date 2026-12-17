@@ -1,0 +1,209 @@
+//! Line creation and editing in document coordinates.
+use super::{PointerInput, ToolBehavior, ToolCx, ToolState};
+use crate::{ActiveDrag, Controller, ControllerError, HANDLE_RADIUS, HandleKind, PointerButton};
+use hoshi_core::{LineCurve, RenderOptions, geometry::Point};
+
+/// A control point in start-to-end order.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NubIndex {
+    /// First endpoint.
+    Start,
+    /// First interior point.
+    First,
+    /// Second interior point.
+    Second,
+    /// Last endpoint.
+    End,
+}
+
+/// Rebase every move on the original document-space press.
+pub(crate) enum LineCurveTool {
+    Draw {
+        anchor: Point,
+        template: LineCurve,
+    },
+    Edit {
+        anchor: Point,
+        original: [Point; 4],
+        nub: Option<NubIndex>,
+    },
+}
+
+impl Controller {
+    fn line_template(&self, anchor: Point) -> LineCurve {
+        let style = self.settings.line;
+        let (color, pattern_color) = if self.edit_state.secondary_colors {
+            (self.colors.secondary, self.colors.primary)
+        } else {
+            (self.colors.primary, self.colors.secondary)
+        };
+        LineCurve::straight(
+            anchor,
+            anchor,
+            style.kind,
+            [style.start_cap, style.end_cap],
+            self.stroke_width_pixels(),
+            color,
+            RenderOptions {
+                pattern_color,
+                ..self.drawing_render_options()
+            },
+        )
+    }
+
+    /// Apply toolbar changes without changing the gesture or selection clip.
+    pub(crate) fn refresh_line_style(&mut self) -> Result<(), ControllerError> {
+        let template = self.line_template(Point::new(0., 0.));
+        if let Some(line) = self.document.active_line() {
+            self.document.adjust_line(LineCurve {
+                points: line.points,
+                ..template
+            })?;
+        }
+        if let Some(ActiveDrag::Tool {
+            state:
+                ToolState::LineCurve(LineCurveTool::Draw {
+                    template: current, ..
+                }),
+            ..
+        }) = &mut self.drag
+        {
+            *current = template;
+        }
+        Ok(())
+    }
+
+    /// Prefer handles over the padded document bounds, then commit on click-away.
+    pub(crate) fn begin_line_drag(
+        &mut self,
+        anchor: Point,
+        input: PointerInput,
+        button: PointerButton,
+        hit: Option<HandleKind>,
+    ) -> Result<(), ControllerError> {
+        let pad = HANDLE_RADIUS / self.viewport.zoom;
+        if let Some(line) = self.document.active_line() {
+            let nub = match hit {
+                Some(HandleKind::Nub(i)) => Some(i),
+                _ => None,
+            };
+            let inside = line.bounds().is_some_and(|(x, y, w, h)| {
+                let dx = anchor.x - x as f64;
+                let dy = anchor.y - y as f64;
+                (-pad..=f64::from(w) + pad).contains(&dx)
+                    && (-pad..=f64::from(h) + pad).contains(&dy)
+            });
+            if nub.is_some() || hit == Some(HandleKind::Move) || inside {
+                let tool = LineCurveTool::Edit {
+                    anchor,
+                    original: line.points,
+                    nub,
+                };
+                return self.begin_tool(ToolState::LineCurve(tool), input, false);
+            }
+        }
+        self.finish_edit()?;
+        if !(0.0..f64::from(self.document.width())).contains(&anchor.x)
+            || !(0.0..f64::from(self.document.height())).contains(&anchor.y)
+        {
+            return Ok(());
+        }
+        self.edit_state.secondary_colors = button == PointerButton::Secondary;
+        let tool = LineCurveTool::Draw {
+            anchor,
+            template: self.line_template(anchor),
+        };
+        self.begin_tool(ToolState::LineCurve(tool), input, false)
+    }
+}
+
+fn drawn_line(
+    anchor: Point,
+    x: f64,
+    y: f64,
+    template: LineCurve,
+    modifiers: crate::InputModifiers,
+) -> Option<LineCurve> {
+    let (mut dx, mut dy) = (x - anchor.x, y - anchor.y);
+    if dx == 0. && dy == 0. {
+        return None;
+    }
+    if modifiers.shift {
+        let step = 15_f64.to_radians();
+        let angle = (dy.atan2(dx) / step).round() * step;
+        let length = dx.hypot(dy);
+        (dx, dy) = (length * angle.cos(), length * angle.sin());
+    }
+    let start = if modifiers.alt {
+        anchor.translated(-dx, -dy)
+    } else {
+        anchor
+    };
+    Some(LineCurve::straight(
+        start,
+        anchor.translated(dx, dy),
+        template.kind,
+        [template.start_cap, template.end_cap],
+        template.width,
+        template.color,
+        template.rendering,
+    ))
+}
+
+impl ToolBehavior for LineCurveTool {
+    fn pointer_down(
+        &mut self,
+        _cx: &mut ToolCx<'_>,
+        _p: PointerInput,
+    ) -> Result<(), ControllerError> {
+        Ok(())
+    }
+
+    fn pointer_move(
+        &mut self,
+        cx: &mut ToolCx<'_>,
+        p: PointerInput,
+    ) -> Result<(), ControllerError> {
+        let (x, y) = cx.viewport.to_document(p.x, p.y);
+        match *self {
+            Self::Draw { anchor, template } => {
+                let Some(line) = drawn_line(anchor, x, y, template, cx.modifiers) else {
+                    cx.document.cancel_line();
+                    return Ok(());
+                };
+                if cx.document.active_line().is_some() {
+                    cx.document.adjust_line(line)?;
+                } else {
+                    cx.document.begin_line(line)?;
+                }
+            }
+            Self::Edit {
+                anchor,
+                mut original,
+                nub,
+            } => {
+                let mut line = cx
+                    .document
+                    .active_line()
+                    .ok_or(hoshi_core::Error::NoActiveShape)?;
+                let translate = |p: Point| p.translated(x - anchor.x, y - anchor.y);
+                if let Some(index) = nub {
+                    let [start, first, second, end] = &mut original;
+                    let point = match index {
+                        NubIndex::Start => start,
+                        NubIndex::First => first,
+                        NubIndex::Second => second,
+                        NubIndex::End => end,
+                    };
+                    *point = translate(*point);
+                    line.points = original;
+                } else {
+                    line.points = original.map(translate);
+                }
+                cx.document.adjust_line(line)?;
+            }
+        }
+        Ok(())
+    }
+    fn pointer_up(&mut self, _cx: &mut ToolCx<'_>) {}
+}

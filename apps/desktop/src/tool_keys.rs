@@ -19,6 +19,7 @@ pub(crate) fn tool_for(id: ToolId) -> Option<Tool> {
 pub(crate) fn tool_key(tool: Tool) -> &'static str {
     match tool {
         Tool::Rectangle => ToolId::Shapes,
+        Tool::LineCurve => ToolId::LineCurve,
         Tool::Pan => ToolId::Pan,
         Tool::Eyedropper => ToolId::ColorPicker,
         Tool::Brush => ToolId::Paintbrush,

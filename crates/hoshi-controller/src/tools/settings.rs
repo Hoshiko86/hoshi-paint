@@ -1,6 +1,9 @@
 //! Validated shared toolbar values and independent workspace colors.
 use super::color_picker::PickerSettings;
-use hoshi_core::{Color, Error, FillPattern, Hardness, LineStyle, Resampling, Spacing, TipShape};
+use hoshi_core::{
+    Color, CurveKind, Error, FillPattern, Hardness, LineCap, LineStyle, Resampling, Spacing,
+    TipShape,
+};
 
 /// Drawing style retained for the next shape as well as the active preview.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -76,6 +79,16 @@ pub struct ShapeSettings {
     /// Outline dash style.
     pub line_style: LineStyle,
 }
+/// Interpolation and endpoint styles for four-nub strokes.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct LineSettings {
+    /// Interpolation between nubs.
+    pub kind: CurveKind,
+    /// Start endpoint treatment.
+    pub start_cap: LineCap,
+    /// End endpoint treatment.
+    pub end_cap: LineCap,
+}
 /// Validated toolbar values shared by tools, independent of colors.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ToolSettings {
@@ -87,6 +100,8 @@ pub struct ToolSettings {
     pub antialias: bool,
     /// Shape options.
     pub shape: ShapeSettings,
+    /// Line and curve options.
+    pub line: LineSettings,
     /// Canvas Color Picker options.
     pub picker: PickerSettings,
     /// Kernel used to preview and finish lifted pixels.
@@ -102,6 +117,7 @@ impl Default for ToolSettings {
                 mode: ShapeMode::Fill,
                 line_style: LineStyle::Solid,
             },
+            line: LineSettings::default(),
             picker: PickerSettings::default(),
             pixel_resampling: Resampling::Bicubic,
         }
