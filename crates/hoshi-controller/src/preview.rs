@@ -1,8 +1,8 @@
 //! Bounded preview sampling. This module does not mutate document or gesture state.
 use super::{Color, Controller};
-use hoshi_core::TILE_SIZE;
+use hoshi_core::{TILE_SIZE, geometry::Point};
+
 type Axes = (Vec<Option<u32>>, Vec<Option<u32>>);
-use hoshi_core::geometry::Point;
 
 /// A caller-owned RGBA8 target sized by the controller.
 pub trait PreviewBuffer: Sized {
