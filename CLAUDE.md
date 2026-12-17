@@ -69,15 +69,16 @@ Status lives in GitHub issues (`codex-task` label); this list is the plan.
   owned windows, frameless chrome, Linux in-window panels, fade rule (#365),
   `snap.rs` (#363), snapping on every OS (#376, #390), layout model (#380),
   always float (#381 = 4a), corner defaults + Reset Layout + Ctrl+Shift+F5–F8
-  (#419). Next: 4b Tools host (#431) → 4c–4e (Colors, History, Layers) → 4f
-  dock geometry; remember the layout (#432); then one generic panel host.
+  (#419), remember the layout (#432), 4b Tools (#452), snapped panels follow
+  live and free panels stay put (#474), 4c History (#478). Next: 4d Layers
+  (#460) → 4e Colors (#461) → 4f dock geometry; then one generic panel host.
 - **Keyboard and menus (ADR 0011, #11; `docs/MENUS.md`):** done: table,
   routing from every window, hints, F5–F8, Edit/View/Layers menus with their
   keys (#395, #400), tool letters (#404), menu access keys on Windows
   (slice 7, #467; Linux waits for Slint). Next: selection keys (#438).
 - **Layers (#7):** done: panel, properties, thumbnails, Duplicate, Add above,
-  no cap, Layers menu (#400). Next: drag reordering, Merge Down, Top/Bottom,
-  blend modes.
+  no cap, Layers menu (#400), Merge Down and Top/Bottom (#450, #477). Next:
+  drag reordering, blend modes.
 - **Blend modes (ADR 0004):** done: `BlendMode` + formulas, exact against the
   owner's Paint.NET references (#351); FP32 half-up rounding (#348). Waiting
   on the owner's 3-layer exports (`middle.png`, #378) → FP32 span inside
