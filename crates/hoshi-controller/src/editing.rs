@@ -4,6 +4,7 @@
 //! native pointer/key events are translated by the UI adapter.
 use super::tools::{
     PointerInput, ToolState,
+    line_curve::LineCurveTool,
     move_pixels::{self, CENTER, MovePixelsTool, PixelGesture},
     select::RectangleSelectTool,
     shapes::ShapeGesture,
@@ -45,6 +46,12 @@ impl Controller {
         }
         self.modifiers = modifiers;
         let refresh = matches!(
+            self.drag,
+            Some(ActiveDrag::Tool {
+                state: ToolState::LineCurve(LineCurveTool::Draw { .. }),
+                ..
+            })
+        ) || matches!(
             self.shape_gesture().copied(),
             Some(
                 ShapeGesture::Resize { .. }
@@ -103,8 +110,22 @@ impl Controller {
             .collect()
     }
 
-    /// Returns resize handles in `ResizeHandle::ALL` order, then rotate (shapes only) and pivot.
+    /// Lines have four ordered nubs followed by Move. Frames have resize handles
+    /// in `ResizeHandle::ALL` order, then rotate (shapes only) and pivot.
     pub fn handle_positions(&self) -> Vec<HandlePoint> {
+        if let Some(line) = self.document.active_line() {
+            use crate::NubIndex::*;
+            let mut handles: Vec<_> = line
+                .points
+                .into_iter()
+                .zip([Start, First, Second, End])
+                .map(|(p, i)| self.handle_at(p, HandleKind::Nub(i)))
+                .collect();
+            let mut handle = self.handle_at(line.points[0], HandleKind::Move);
+            handle.y -= 24.;
+            handles.push(handle);
+            return handles;
+        }
         if self.tool == Tool::MovePixels {
             let frame = move_pixels::frame(&self.document);
             let mut points = self.resize_handles(|handle| {
@@ -172,6 +193,7 @@ impl Controller {
         };
         if let Some(hit) = self.hit_handle(x, y) {
             return match hit.kind {
+                HandleKind::Nub(_) | HandleKind::Move => EditCursor::Move,
                 HandleKind::Pivot => EditCursor::Pivot,
                 HandleKind::Rotate => EditCursor::Rotate,
                 HandleKind::Resize(handle) => {
@@ -202,6 +224,7 @@ impl Controller {
         let frame = move_pixels::frame(&self.document);
         if let Some(hit) = self.hit_handle(x, y) {
             return match hit.kind {
+                HandleKind::Nub(_) | HandleKind::Move => EditCursor::Move,
                 HandleKind::Pivot => EditCursor::Pivot,
                 HandleKind::Rotate => EditCursor::Rotate,
                 HandleKind::Resize(handle) => {
@@ -299,6 +322,7 @@ impl Controller {
         {
             if let Some(hit) = self.hit_handle(x, y) {
                 match hit.kind {
+                    HandleKind::Move | HandleKind::Nub(_) => return Ok(()),
                     HandleKind::Rotate => self.begin_rotation(shape, point),
                     HandleKind::Pivot => self.begin_shape(ShapeGesture::Pivot {
                         original: self.pivot_for(shape),
@@ -330,6 +354,10 @@ impl Controller {
             }
         }
         match self.tool {
+            Tool::LineCurve => {
+                let hit = self.hit_handle(x, y).map(|h| h.kind);
+                self.begin_line_drag(point, PointerInput { x, y }, button, hit)?;
+            }
             Tool::MovePixels => {
                 self.end_move_pixels_drag()?;
                 let gesture = if button == PointerButton::Secondary {

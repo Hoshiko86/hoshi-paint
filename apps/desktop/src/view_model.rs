@@ -111,9 +111,10 @@ fn refresh_document(ui: &AppWindow, active: Option<&Controller>) {
             x: p.x as f32,
             y: p.y as f32,
             kind: match p.kind {
-                HandleKind::Resize(_) => ControlKind::Resize,
+                // LINE-4 adds dedicated control kinds for line handles.
+                HandleKind::Nub(_) | HandleKind::Resize(_) => ControlKind::Resize,
                 HandleKind::Rotate => ControlKind::Rotate,
-                HandleKind::Pivot => ControlKind::Pivot,
+                HandleKind::Move | HandleKind::Pivot => ControlKind::Pivot,
             },
         })
         .collect::<Vec<_>>();
