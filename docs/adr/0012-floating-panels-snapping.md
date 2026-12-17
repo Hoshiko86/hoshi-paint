@@ -57,13 +57,19 @@ pub(crate) fn snap(moving: FloatRect, workspace: FloatRect, others: &[FloatRect]
   the panel touches: `Start`, `End`, or `None` (`Anchor { x, y }`). A
   top-right panel is `{ x: End, y: Start }`.
 
-**3. Anchored panels follow the workspace.** When the workspace moves or
-resizes (window move, resize, maximize, DPI change), a panel keeps its
-distance from each anchored edge. An axis with `None` keeps its offset from
-the workspace's start. Every panel is then clamped inside the workspace, as
-today. On Windows and macOS the owned windows move with the main window in
-screen coordinates (`panel_windows.rs`); on Linux the in-window rects follow
-(`floating_hosts.rs`).
+**3. Snapped panels follow the workspace; free panels stay put** (amended by
+the owner, 2026-12-17, after a Windows test). When the workspace moves or
+resizes (window move, resize, maximize, DPI change), a panel anchored on
+either axis keeps its distance from each anchored edge, and an axis with
+`None` keeps its offset from the workspace's start; it's then clamped inside
+the workspace, as before. It follows **live**, while the window is being
+dragged, not only when the drag ends. A panel anchored on **neither** axis
+(`Anchor { x: None, y: None }`) doesn't move with the main window at all and
+isn't clamped: it stays where the user put it on screen. Every owned panel
+still minimizes and restores with the main window. On Windows and macOS this
+applies to the owned windows in screen coordinates (`panel_windows/owned.rs`);
+Linux in-window panels live inside the main window, so they keep following it
+(`floating_hosts.rs`). Implementation: #470.
 
 **4. Defaults are Paint.NET's corners, flush.** All four panels open, at their
 preferred sizes: Tools top-left `{Start, Start}`, Colors bottom-left
