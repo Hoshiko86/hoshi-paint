@@ -63,6 +63,13 @@ impl Chord {
         }
     }
 
+    const fn ctrl_alt(key: char, shift: bool) -> Self {
+        Self {
+            ctrl: true,
+            ..Self::alt(key, shift)
+        }
+    }
+
     const fn ctrl_shift(key: char) -> Self {
         Self {
             shift: true,
@@ -86,6 +93,11 @@ pub(crate) enum LayerCommand {
     Add,
     Delete,
     Duplicate,
+    MergeDown,
+    SelectTop,
+    SelectBottom,
+    MoveTop,
+    MoveBottom,
     ToggleVisibility,
     SelectAbove,
     SelectBelow,
@@ -175,6 +187,23 @@ const TABLE: &[(Chord, Command)] = &[
     (
         Chord::ctrl_shift('d'),
         Command::Layer(LayerCommand::Duplicate),
+    ),
+    (Chord::ctrl('m'), Command::Layer(LayerCommand::MergeDown)),
+    (
+        Chord::ctrl_alt(PAGE_UP, false),
+        Command::Layer(LayerCommand::SelectTop),
+    ),
+    (
+        Chord::ctrl_alt(PAGE_DOWN, false),
+        Command::Layer(LayerCommand::SelectBottom),
+    ),
+    (
+        Chord::ctrl_alt(PAGE_UP, true),
+        Command::Layer(LayerCommand::MoveTop),
+    ),
+    (
+        Chord::ctrl_alt(PAGE_DOWN, true),
+        Command::Layer(LayerCommand::MoveBottom),
     ),
     (
         Chord::ctrl(','),
@@ -454,6 +483,11 @@ fn run_layer(ui: &AppWindow, command: LayerCommand) -> bool {
         LayerCommand::Add if ui.get_layers_can_add() => ui.invoke_layer_add(),
         LayerCommand::Delete if ui.get_layers_can_delete() => ui.invoke_layer_delete(),
         LayerCommand::Duplicate if ui.get_layers_can_add() => ui.invoke_layer_duplicate(),
+        LayerCommand::MergeDown if ui.get_layers_can_merge() => ui.invoke_layer_merge(),
+        LayerCommand::SelectTop if ui.get_layers_can_up() => ui.invoke_layer_select_top(),
+        LayerCommand::SelectBottom if ui.get_layers_can_down() => ui.invoke_layer_select_bottom(),
+        LayerCommand::MoveTop if ui.get_layers_can_up() => ui.invoke_layer_move_top(),
+        LayerCommand::MoveBottom if ui.get_layers_can_down() => ui.invoke_layer_move_bottom(),
         LayerCommand::MoveUp if ui.get_layers_can_up() => ui.invoke_layer_up(),
         LayerCommand::MoveDown if ui.get_layers_can_down() => ui.invoke_layer_down(),
         LayerCommand::Properties => ui.invoke_show_layer_properties(),
@@ -608,6 +642,27 @@ mod tests {
                 "Alt+Shift+PgUp",
                 "⌥⇧PgUp",
             ),
+            (Command::Layer(LayerCommand::MergeDown), "Ctrl+M", "⌘M"),
+            (
+                Command::Layer(LayerCommand::SelectTop),
+                "Ctrl+Alt+PgUp",
+                "⌥⌘PgUp",
+            ),
+            (
+                Command::Layer(LayerCommand::SelectBottom),
+                "Ctrl+Alt+PgDn",
+                "⌥⌘PgDn",
+            ),
+            (
+                Command::Layer(LayerCommand::MoveTop),
+                "Ctrl+Alt+Shift+PgUp",
+                "⌥⇧⌘PgUp",
+            ),
+            (
+                Command::Layer(LayerCommand::MoveBottom),
+                "Ctrl+Alt+Shift+PgDn",
+                "⌥⇧⌘PgDn",
+            ),
             (Command::Layer(LayerCommand::Properties), "F4", "F4"),
             (Command::Zoom(Zoom::In), "Ctrl++", "⌘+"),
             (Command::File(FileAction::SaveAs), "Ctrl+Shift+S", "⇧⌘S"),
@@ -703,6 +758,17 @@ mod tests {
             (
                 "menu-layer-below",
                 Command::Layer(LayerCommand::SelectBelow),
+            ),
+            ("menu-layer-merge", Command::Layer(LayerCommand::MergeDown)),
+            ("menu-layer-top", Command::Layer(LayerCommand::SelectTop)),
+            (
+                "menu-layer-bottom",
+                Command::Layer(LayerCommand::SelectBottom),
+            ),
+            ("menu-layer-move-top", Command::Layer(LayerCommand::MoveTop)),
+            (
+                "menu-layer-move-bottom",
+                Command::Layer(LayerCommand::MoveBottom),
             ),
             ("menu-layer-move-up", Command::Layer(LayerCommand::MoveUp)),
             (
@@ -815,7 +881,7 @@ mod tests {
             (&enter, false, false, false, Command::Commit),
             (&escape, false, false, false, Command::Commit),
         ];
-        assert_eq!(TABLE.len(), bindings.len() + 8 + 9);
+        assert_eq!(TABLE.len(), bindings.len() + 8 + 14);
         for (text, ctrl, shift, alt, expected) in bindings {
             let chord = Chord::from_event(text, ctrl, shift, alt, false).unwrap();
             assert_eq!(command(chord), Some(expected), "{chord:?}");

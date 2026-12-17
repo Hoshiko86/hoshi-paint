@@ -352,6 +352,7 @@ export component AppWindow inherits Window {
     in property <bool> layers-can-add;
     in property <bool> layers-can-delete;
     in property <bool> layers-can-up;
+    in property <bool> layers-can-merge;
     in property <bool> layers-can-down;
     callback show-layers();
     callback close-layers();
@@ -362,6 +363,11 @@ export component AppWindow inherits Window {
     callback layer-add();
     callback layer-duplicate();
     callback layer-delete();
+    callback layer-merge();
+    callback layer-select-top();
+    callback layer-select-bottom();
+    callback layer-move-top();
+    callback layer-move-bottom();
     callback layer-up();
     callback layer-down();
     callback layer-rename(string);
@@ -511,13 +517,18 @@ export component AppWindow inherits Window {
             MenuItem { title: Translations.menu-layer-add; shortcut: @keys(Control + Shift + N); enabled: root.layer-menu-enabled && root.layers-can-add; activated => { root.shortcut("n", true, true, false, false); } }
             MenuItem { title: Translations.menu-layer-delete; shortcut: @keys(Control + Shift + Delete); enabled: root.layer-menu-enabled && root.layers-can-delete; activated => { root.shortcut(Key.Delete, true, true, false, false); } }
             MenuItem { title: Translations.menu-layer-duplicate; shortcut: @keys(Control + Shift + D); enabled: root.layer-menu-enabled && root.layers-can-add; activated => { root.shortcut("d", true, true, false, false); } }
+            MenuItem { title: Translations.menu-layer-merge; shortcut: @keys(Control + M); enabled: root.layer-menu-enabled && root.layers-can-merge; activated => { root.shortcut("m", true, false, false, false); } }
             MenuItem { title: Translations.menu-layer-visibility; shortcut: @keys(Control + Comma); enabled: root.layer-menu-enabled; activated => { root.shortcut(",", true, false, false, false); } }
             MenuSeparator { }
+            MenuItem { title: Translations.menu-layer-top; shortcut: @keys(Control + Alt + PageUp); enabled: root.layer-menu-enabled && root.layers-can-up; activated => { root.shortcut(Key.PageUp, true, false, true, false); } }
             MenuItem { title: Translations.menu-layer-above; shortcut: @keys(Alt + PageUp); enabled: root.layer-menu-enabled && root.layers-can-up; activated => { root.shortcut(Key.PageUp, false, false, true, false); } }
             MenuItem { title: Translations.menu-layer-below; shortcut: @keys(Alt + PageDown); enabled: root.layer-menu-enabled && root.layers-can-down; activated => { root.shortcut(Key.PageDown, false, false, true, false); } }
+            MenuItem { title: Translations.menu-layer-bottom; shortcut: @keys(Control + Alt + PageDown); enabled: root.layer-menu-enabled && root.layers-can-down; activated => { root.shortcut(Key.PageDown, true, false, true, false); } }
             MenuSeparator { }
+            MenuItem { title: Translations.menu-layer-move-top; shortcut: @keys(Control + Alt + Shift + PageUp); enabled: root.layer-menu-enabled && root.layers-can-up; activated => { root.shortcut(Key.PageUp, true, true, true, false); } }
             MenuItem { title: Translations.menu-layer-move-up; shortcut: @keys(Alt + Shift + PageUp); enabled: root.layer-menu-enabled && root.layers-can-up; activated => { root.shortcut(Key.PageUp, false, true, true, false); } }
             MenuItem { title: Translations.menu-layer-move-down; shortcut: @keys(Alt + Shift + PageDown); enabled: root.layer-menu-enabled && root.layers-can-down; activated => { root.shortcut(Key.PageDown, false, true, true, false); } }
+            MenuItem { title: Translations.menu-layer-move-bottom; shortcut: @keys(Control + Alt + Shift + PageDown); enabled: root.layer-menu-enabled && root.layers-can-down; activated => { root.shortcut(Key.PageDown, true, true, true, false); } }
             MenuSeparator { }
             MenuItem { title: Translations.menu-layer-properties; shortcut: @keys(F4); enabled: root.layer-menu-enabled; activated => { root.shortcut(Key.F4, false, false, false, false); } }
         }
@@ -786,11 +797,13 @@ export component AppWindow inherits Window {
                 placement: root.layers-placement; rows: root.layers-rows; has-document: root.has-document;
                 can-add: root.layers-can-add; can-delete: root.layers-can-delete;
                 can-up: root.layers-can-up; can-down: root.layers-can-down;
+                can-merge: root.layers-can-merge;
                 close-panel => { root.close-layers(); }
                 select-layer(index) => { root.layer-select(index); }
                 set-layer-visible(index,value) => { root.layer-visible(index,value); }
                 add-layer => { root.layer-add(); }
                 duplicate-layer => { root.layer-duplicate(); }
+                merge-layer => { root.layer-merge(); }
                 delete-layer => { root.layer-delete(); }
                 move-up => { root.layer-up(); }
                 move-down => { root.layer-down(); }
@@ -936,11 +949,13 @@ export component AppWindow inherits Window {
                         placement: root.layers-placement; rows: root.layers-rows; has-document: root.has-document;
                         can-add: root.layers-can-add; can-delete: root.layers-can-delete;
                         can-up: root.layers-can-up; can-down: root.layers-can-down;
+                        can-merge: root.layers-can-merge;
                         close-panel => { root.close-layers(); }
                         select-layer(index) => { root.layer-select(index); }
                         set-layer-visible(index,value) => { root.layer-visible(index,value); }
                         add-layer => { root.layer-add(); }
                         duplicate-layer => { root.layer-duplicate(); }
+                        merge-layer => { root.layer-merge(); }
                         delete-layer => { root.layer-delete(); }
                         move-up => { root.layer-up(); }
                         move-down => { root.layer-down(); }

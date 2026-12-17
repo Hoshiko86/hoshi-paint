@@ -196,8 +196,9 @@ Docs: [LayersMenu](https://www.getpaint.net/doc/latest/LayersMenu.html),
 [RotateZoom](https://www.getpaint.net/doc/latest/RotateZoom.html).
 
 The **Layers panel** (#275, #290) lists layers top first with thumbnails and
-visibility, and has Add, Delete, Move Up/Down and Properties in its bottom
-toolbar. Every action is one undo step. Rename is inline and in the status bar.
+visibility. Its toolbar offers Add, Delete, Duplicate, Merge Layer Down, Move
+Up/Down and Properties. Every edit is one undo step. Rename is inline and in
+the status bar.
 
 | Feature | Paint.NET notes | Hoshi status | Issue/notes |
 | --- | --- | --- | --- |
@@ -205,13 +206,13 @@ toolbar. Every action is one undo step. Rename is inline and in the status bar.
 | Add New Layer | Ctrl+Shift+N; transparent, above the active layer | ✅ | Toolbar button, Layers menu, Ctrl+Shift+N (#400); inserts above the active layer (#324) |
 | Delete Layer | Ctrl+Shift+Delete; the last layer can't be deleted | ✅ | Toolbar button, Layers menu, Ctrl+Shift+Delete (#400) |
 | Duplicate Layer | Ctrl+Shift+D | ✅ | Toolbar button (#334), Layers menu, Ctrl+Shift+D (#400); "<name> copy" above the original |
-| Merge Layer Down | Ctrl+M | ❌ | |
+| Merge Layer Down | Ctrl+M | ✅ | Toolbar button, Layers menu and shortcut (#447) |
 | Toggle Layer Visibility | Ctrl+, | ✅ | Row check box, Layers menu, Ctrl+, (#400) |
 | Import From File | One or more files as layers; grows the canvas | ❌ | |
 | Layer Flip H/V, Rotate 180° | Active layer only | ❌ | Image-level only |
 | Rotate / Zoom | Ctrl+Shift+Z; roll/tilt, pan, zoom, quality, tiling (Transparent/Wrap/Mirror), sampling | ❌ | |
-| Go to Top/Above/Below/Bottom | Alt/Ctrl+Alt+PgUp/PgDn | 🟡 | Go to Layer Above/Below: Alt+PgUp/PgDn and Layers menu (#400). Missing: Top/Bottom |
-| Move Layer Up/Down/Top/Bottom | Alt+Shift / Ctrl+Alt+Shift + PgUp/PgDn | 🟡 | Up/Down: buttons, Layers menu, Alt+Shift+PgUp/PgDn (#400). Missing: Top/Bottom |
+| Go to Top/Above/Below/Bottom | Alt/Ctrl+Alt+PgUp/PgDn | ✅ | Go to Layer Above/Below: Alt+PgUp/PgDn and Layers menu (#400); Top/Bottom via Layers menu and shortcuts (#447) |
+| Move Layer Up/Down/Top/Bottom | Alt+Shift / Ctrl+Alt+Shift + PgUp/PgDn | ✅ | Up/Down: buttons, Layers menu, Alt+Shift+PgUp/PgDn (#400); Top/Bottom via Layers menu and shortcuts (#447) |
 | Layer Properties | F4 or double-click: name, visible, blend mode, opacity | 🟡 | #277: button, double-click, F4 and Layers menu (#400); visibility and opacity as one step. Missing: blend mode, name field |
 | Layer opacity | Slider in Properties | ✅ | #190, PR #277: synchronized 0–255 Slider/SpinBox; OK applies visibility + opacity as one undoable entry; no live preview |
 | Blend modes (14) | Normal, Multiply, Additive, Color Burn, Color Dodge, Reflect, Glow, Overlay, Difference, Negation, Lighten, Darken, Screen, Xor | 📋 | All 14 per-pixel formulas in core, exact against the owner's Paint.NET 5.2 references (#351, ADR 0004); not a layer property or UI yet |
@@ -528,7 +529,7 @@ Counts are per table row in each area. Hoshi-only extras are not counted.
 The largest gaps (2026-12-08), in the order planned:
 1. **Selections in the UI**: select tools, Move Pixels and Move Selection, clipboard, Crop to Selection (#52). Core has clipped commits and previews (#364, #379), one `ActiveEdit` (#418) and floating pixels (#429); next: scale and rotate (#433), the Move Pixels tool, then Rectangle Select with marching ants and the Edit menu's selection commands.
 2. **Missing tools**: Paint Bucket and Magic Wand (shared flood fill), Line/Curve, Text, Gradient (#24), Pencil, Clone Stamp, Recolor; tool letters (#404).
-3. **Layer blend modes on real layers** (ADR 0004 formulas done, #351): FP32 multi-layer compositing via ADR 0013's tile cache, the blend property, `.hoshi` V3; also Merge Layer Down, Rotate / Zoom.
+3. **Layer blend modes on real layers** (ADR 0004 formulas done, #351): FP32 multi-layer compositing via ADR 0013's tile cache, the blend property, `.hoshi` V3; also Rotate / Zoom.
 4. **Adjustments and effects** (ADR 0002): none yet.
 5. **View polish**: Pixel Grid, Rulers, Units, keyboard scrolling, zoom steps.
 6. **Pen pressure** (ADR 0005) and tool blend modes.
