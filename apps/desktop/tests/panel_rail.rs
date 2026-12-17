@@ -54,26 +54,20 @@ fn colors_toggle_opens_and_closes_docked_and_floating_panels() {
 }
 
 #[test]
-fn history_toggle_opens_and_closes_both_hosts_and_requires_a_document() {
+fn history_toggle_opens_and_closes_the_floating_window_and_requires_a_document() {
     let app = app();
     let label = app.ui.global::<Translations>().get_history();
-    for placement in [PanelPlacement::Right, PanelPlacement::Floating] {
-        app.ui.invoke_set_history_placement(placement);
-        app.ui.invoke_close_history();
-        assert!(!app.ui.get_history_visible());
-        assert_eq!(button(&app.ui, &label).accessible_checked(), Some(false));
-        click(&app.ui, &label);
-        assert!(app.ui.get_history_visible());
-        assert_eq!(button(&app.ui, &label).accessible_checked(), Some(true));
-        assert_eq!(
-            app.history.window().is_visible(),
-            placement == PanelPlacement::Floating
-        );
-        click(&app.ui, &label);
-        assert!(!app.ui.get_history_visible());
-        assert_eq!(button(&app.ui, &label).accessible_checked(), Some(false));
-        assert!(!app.history.window().is_visible());
-    }
+    app.ui.invoke_close_history();
+    assert!(!app.ui.get_history_visible());
+    assert_eq!(button(&app.ui, &label).accessible_checked(), Some(false));
+    click(&app.ui, &label);
+    assert!(app.ui.get_history_visible());
+    assert_eq!(button(&app.ui, &label).accessible_checked(), Some(true));
+    assert!(app.history.window().is_visible());
+    click(&app.ui, &label);
+    assert!(!app.ui.get_history_visible());
+    assert_eq!(button(&app.ui, &label).accessible_checked(), Some(false));
+    assert!(!app.history.window().is_visible());
     let id = app.controller.borrow().active_id().unwrap();
     app.controller.borrow_mut().close_discard(id).unwrap();
     hoshi_desktop::refresh_workspace(&app.ui, &app.controller);

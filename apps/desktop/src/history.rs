@@ -1,6 +1,6 @@
-//! One history model is shared by the floating and internally docked hosts.
+//! One history model is shared by the owned and in-window floating hosts.
 use crate::{
-    AppWindow, HistoryRow, HistoryWindow, PanelPlacement, SharedController, localization, update,
+    AppWindow, HistoryRow, HistoryWindow, SharedController, localization, update,
     workspace::Workspace,
 };
 use hoshi_core::HistoryLabel;
@@ -238,7 +238,6 @@ fn sync(ui: &AppWindow, window: &HistoryWindow) {
     window.set_can_undo(ui.get_can_undo() || ui.get_has_shape());
     window.set_can_redo(ui.get_can_redo() && !ui.get_has_shape());
     window.set_has_shape(ui.get_has_shape());
-    window.set_placement(ui.get_history_placement());
 }
 
 pub(super) fn bind_window(
@@ -268,8 +267,7 @@ pub(super) fn bind_window(
                 c.set_aspect_lock(false)
             });
             ui.set_history_visible(true);
-            if ui.get_history_placement() == PanelPlacement::Floating && !ui.get_in_window_panels()
-            {
+            if !ui.get_in_window_panels() {
                 let _ = history.show();
                 crate::panel_windows::attach(history.window(), ui.window());
             }
@@ -282,25 +280,6 @@ pub(super) fn bind_window(
         }
         if let Some(window) = history.upgrade() {
             let _ = window.hide();
-        }
-    });
-    let (main, history) = (ui.as_weak(), window.as_weak());
-    ui.on_set_history_placement(move |placement| {
-        if let (Some(ui), Some(window)) = (main.upgrade(), history.upgrade()) {
-            if ui.get_modal_visible() {
-                return;
-            }
-            ui.set_history_placement(placement);
-            ui.set_history_visible(true);
-            window.set_placement(placement);
-            if placement == PanelPlacement::Floating {
-                if !ui.get_in_window_panels() {
-                    let _ = window.show();
-                    crate::panel_windows::attach(window.window(), ui.window());
-                }
-            } else {
-                let _ = window.hide();
-            }
         }
     });
     let main = ui.as_weak();

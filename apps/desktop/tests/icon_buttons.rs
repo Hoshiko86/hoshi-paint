@@ -1,4 +1,4 @@
-use hoshi_desktop::{AppPanels, AppWindow, DesktopTheme, Palette, PanelPlacement, Translations};
+use hoshi_desktop::{AppPanels, AppWindow, DesktopTheme, Palette, Translations};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use slint::platform::{Key, PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, LogicalSize, language::ColorScheme};
@@ -45,8 +45,6 @@ fn assert_centered(button: ElementHandle) {
 fn history_header_command_bar_and_rail_icons_are_centered() {
     backend();
     let app = app();
-    app.ui
-        .invoke_set_history_placement(PanelPlacement::Floating);
     app.ui.invoke_show_history();
     app.history.window().take_snapshot().unwrap();
     let labels = app.history.global::<Translations>();
