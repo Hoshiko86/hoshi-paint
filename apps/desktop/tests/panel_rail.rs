@@ -1,4 +1,4 @@
-use hoshi_desktop::{AppPanels, PanelPlacement, Translations};
+use hoshi_desktop::{AppPanels, Translations};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use slint::{ComponentHandle, LogicalSize, platform::PointerEventButton};
 
@@ -31,21 +31,20 @@ fn click(ui: &impl ComponentHandle, label: &str) {
 }
 
 #[test]
-fn colors_toggle_opens_and_closes_docked_and_floating_panels() {
+fn colors_toggle_opens_and_closes_floating_panels() {
     let app = app();
     let label = app.ui.global::<Translations>().get_colors();
-    for placement in [PanelPlacement::Right, PanelPlacement::Floating] {
-        app.ui.invoke_set_colors_placement(placement);
+    for in_window in [false, true] {
+        app.ui.set_in_window_panels(in_window);
+        app.ui.invoke_layout_panels();
         app.ui.invoke_close_colors();
         assert!(!app.ui.get_colors_visible());
         assert_eq!(button(&app.ui, &label).accessible_checked(), Some(false));
         click(&app.ui, &label);
         assert!(app.ui.get_colors_visible());
         assert_eq!(button(&app.ui, &label).accessible_checked(), Some(true));
-        assert_eq!(
-            app.colors.window().is_visible(),
-            placement == PanelPlacement::Floating
-        );
+        assert_eq!(app.ui.get_colors_float_visible(), in_window);
+        assert_eq!(app.colors.window().is_visible(), !in_window);
         click(&app.ui, &label);
         assert!(!app.ui.get_colors_visible());
         assert_eq!(button(&app.ui, &label).accessible_checked(), Some(false));
@@ -87,16 +86,26 @@ fn closing_colors_from_either_panel_host_unchecks_the_rail() {
     let app = app();
     let labels = app.ui.global::<Translations>();
     let label = labels.get_colors();
-    for placement in [PanelPlacement::Right, PanelPlacement::Floating] {
-        app.ui.invoke_set_colors_placement(placement);
+    for in_window in [false, true] {
+        app.ui.set_in_window_panels(in_window);
+        app.ui.invoke_layout_panels();
         app.ui.invoke_close_colors();
         click(&app.ui, &label);
         assert_eq!(button(&app.ui, &label).accessible_checked(), Some(true));
-        if placement == PanelPlacement::Floating {
+        if !in_window {
             let close = app.colors.global::<Translations>().get_close_panel();
             click(app.colors.as_ref(), &close);
         } else {
-            click(&app.ui, &labels.get_close_panel());
+            let close = labels.get_close_panel();
+            ElementHandle::find_by_element_type_name(&app.ui, "ColorPanel")
+                .next()
+                .unwrap()
+                .query_descendants()
+                .match_accessible_role(AccessibleRole::Button)
+                .match_predicate(move |element| element.accessible_label().as_ref() == Some(&close))
+                .find_first()
+                .unwrap()
+                .mock_single_click(PointerEventButton::Left);
         }
         assert!(!app.ui.get_colors_visible());
         assert_eq!(button(&app.ui, &label).accessible_checked(), Some(false));

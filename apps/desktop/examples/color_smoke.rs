@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 
 pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (ui, state, picker) = hoshi_desktop::create_app_with_colors()?;
-    // Keep the expanded picker within the owner's workspace while testing docking.
+    // Keep the expanded picker within the owner's workspace while testing both floating hosts.
     ui.window().set_size(slint::LogicalSize::new(1120., 920.));
     let main = ui.as_weak();
     slint::Timer::single_shot(Duration::from_millis(150), move || {
@@ -79,8 +79,13 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
             state.borrow().composite()[128 * 512 + 128],
             Color::rgba(60, 135, 224, 128)
         );
-        ui.invoke_set_colors_placement(hoshi_desktop::PanelPlacement::Right);
-        assert!(ui.get_colors_docked());
+        ui.invoke_close_colors();
+        ui.set_in_window_panels(true);
+        ui.invoke_layout_panels();
+        ui.invoke_set_colors_expanded(true);
+        ui.set_colors_float(ui.get_colors_float_preferred());
+        ui.invoke_show_colors();
+        assert!(ui.get_colors_float_visible());
         assert!(!picker.window().is_visible());
         ui.invoke_edit_rgba(80, 140, 200, 255);
         assert_eq!(
@@ -114,11 +119,11 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
             )
             .unwrap();
         }
-        ui.invoke_set_colors_placement(hoshi_desktop::PanelPlacement::Floating);
-        assert!(!ui.get_colors_docked());
-        assert!(picker.window().is_visible());
+        ui.invoke_close_colors();
+        ui.set_in_window_panels(false);
         ui.invoke_show_colors();
-        // Let native owner-follow finish after the dock geometry changes.
+        assert!(picker.window().is_visible());
+        // Let native owner-follow finish after reopening.
         // A pending follow can otherwise overwrite the explicit capture size.
         slint::Timer::single_shot(Duration::from_millis(200), move || {
             picker.window().set_position(ui.window().position());
@@ -168,7 +173,7 @@ fn wait_for_expanded_snapshot(
         }
         assert!(!picker.window().is_visible());
         println!(
-            "PASS: desktop color picker rendered, HSV/hex edits and floating/docked fill and outline editing succeeded."
+            "PASS: HSV and hex edits, fill and outline edits across both floating Colors hosts."
         );
     });
 }

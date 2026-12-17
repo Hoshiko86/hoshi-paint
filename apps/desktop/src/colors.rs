@@ -1,6 +1,6 @@
 use crate::{
-    AppWindow, ColorPickerWindow, PanelPlacement, SharedController, localization::Localizer,
-    refresh, screen_pick::PickResult, update, workspace::WorkspaceError,
+    AppWindow, ColorPickerWindow, SharedController, localization::Localizer, refresh,
+    screen_pick::PickResult, update, workspace::WorkspaceError,
 };
 use hoshi_controller::{
     Color, ColorState,
@@ -134,14 +134,14 @@ fn bind_wheel(ui: &AppWindow, picker: &ColorPickerWindow) {
                 p.set_wheel_image(image);
             }
             if let Some(ui) = main.upgrade() {
-                sync_docked(&ui, &p);
+                sync_in_window(&ui, &p);
             }
         }
     });
     let (weak, main) = (picker.as_weak(), ui.as_weak());
     ui.on_color_wheel_size_changed(move |_| {
         if let (Some(p), Some(ui)) = (weak.upgrade(), main.upgrade()) {
-            sync_docked(&ui, &p);
+            sync_in_window(&ui, &p);
         }
     });
 }
@@ -251,7 +251,7 @@ pub(super) fn bind_picker(
             }];
             begin_comparison(&ui, &picker, &reference, baseline);
             synchronize(&picker, current, None);
-            sync_docked(&ui, &picker);
+            sync_in_window(&ui, &picker);
             refresh(&ui, &state.borrow());
         }
     });
@@ -323,43 +323,6 @@ pub(super) fn bind_picker(
             p.invoke_close_picker();
         }
     });
-    let (main, weak, state) = (ui.as_weak(), picker.as_weak(), controller.clone());
-    let reference = original.clone();
-    let baselines = originals.clone();
-    ui.on_set_colors_placement(move |placement| {
-        if let (Some(ui), Some(p)) = (main.upgrade(), weak.upgrade()) {
-            if ui.get_modal_visible() {
-                return;
-            }
-            {
-                // A drag that cannot finish keeps the panel where it is.
-                if state.borrow_mut().active_mut().is_some_and(|active| {
-                    active.pointer_up().is_err() || active.set_aspect_lock(false).is_err()
-                }) {
-                    return;
-                }
-            }
-            ui.invoke_refresh_palette_library();
-            if !ui.get_colors_visible() {
-                let workspace_colors = state.borrow().colors();
-                baselines.set([workspace_colors.primary, workspace_colors.secondary]);
-                begin_comparison(&ui, &p, &reference, workspace_colors.selected());
-            }
-            ui.set_colors_placement(placement);
-            ui.set_colors_docked(placement != PanelPlacement::Floating);
-            ui.set_colors_visible(true);
-            p.set_placement(placement);
-            p.set_docked(placement != PanelPlacement::Floating);
-            if placement == PanelPlacement::Floating {
-                if !ui.get_in_window_panels() {
-                    let _ = p.show();
-                    crate::panel_windows::attach(p.window(), ui.window());
-                }
-            } else {
-                let _ = p.hide();
-            }
-        }
-    });
     let request = Rc::new(RefCell::new(None::<crate::screen_pick::ScreenPick>));
     let timer = Rc::new(slint::Timer::default());
     let colors = picker.as_weak();
@@ -424,7 +387,7 @@ pub(super) fn bind_picker(
                 hsv,
             );
             if let Some(ui) = main.upgrade() {
-                sync_docked(&ui, &picker);
+                sync_in_window(&ui, &picker);
             }
         }
     });
@@ -454,7 +417,7 @@ pub(super) fn bind_picker(
             }
             refresh(&ui, &state.borrow());
             ui.set_colors_visible(true);
-            if !ui.get_colors_docked() && !ui.get_in_window_panels() {
+            if !ui.get_in_window_panels() {
                 match colors.show() {
                     Ok(()) => crate::panel_windows::attach(colors.window(), ui.window()),
                     Err(error) => {
@@ -483,7 +446,7 @@ pub(super) fn bind_picker(
         if let Some(picker) = colors.upgrade() {
             picker.set_error("".into());
             if let Some(ui) = main.upgrade() {
-                sync_docked(&ui, &picker);
+                sync_in_window(&ui, &picker);
             }
         }
     });
@@ -515,7 +478,7 @@ pub(super) fn bind_picker(
                 synchronize(&picker, value, Some(hsv));
                 picker.set_error("".into());
                 if let Some(ui) = main.upgrade() {
-                    sync_docked(&ui, &picker);
+                    sync_in_window(&ui, &picker);
                 }
             }
         }
@@ -535,7 +498,7 @@ pub(super) fn bind_picker(
                 if let Some(p) = colors.upgrade() {
                     p.set_error("".into());
                     if let Some(ui) = main.upgrade() {
-                        sync_docked(&ui, &p);
+                        sync_in_window(&ui, &p);
                     }
                 }
             }
@@ -543,7 +506,7 @@ pub(super) fn bind_picker(
                 if let Some(p) = colors.upgrade() {
                     p.set_error(words.text("color_error_hex").into());
                     if let Some(ui) = main.upgrade() {
-                        sync_docked(&ui, &p);
+                        sync_in_window(&ui, &p);
                     }
                 }
             }
@@ -569,7 +532,7 @@ pub(super) fn bind_picker(
         if let Some(picker) = colors.upgrade() {
             picker.set_error(words.text("screen_pick_prompt").into());
             picker.set_screen_picking(true);
-            sync_docked(&ui, &picker);
+            sync_in_window(&ui, &picker);
         }
         *pending.borrow_mut() = Some(crate::screen_pick::start());
         let (pending, main, colors, state, words) = (
@@ -649,7 +612,7 @@ fn finish_screen_pick(
             ScreenPickOutcome::Closed => {
                 picker.set_error(text.text("screen_pick_error_closed").into());
                 if let Some(ui) = main.upgrade() {
-                    sync_docked(&ui, &picker);
+                    sync_in_window(&ui, &picker);
                 }
                 return;
             }
@@ -665,7 +628,7 @@ fn finish_screen_pick(
             }
         }
         if let Some(ui) = main.upgrade() {
-            sync_docked(&ui, &picker);
+            sync_in_window(&ui, &picker);
         }
     }
 }
@@ -710,10 +673,10 @@ fn begin_comparison(
         value.a, value.r, value.g, value.b,
     ));
     picker.set_original_description(describe_swatch(value, None).into());
-    sync_docked(ui, picker);
+    sync_in_window(ui, picker);
 }
 
-fn sync_docked(ui: &AppWindow, picker: &ColorPickerWindow) {
+fn sync_in_window(ui: &AppWindow, picker: &ColorPickerWindow) {
     ui.set_color_original(picker.get_original_color());
     ui.set_color_original_description(picker.get_original_description());
     ui.set_color_current_description(picker.get_current_description());
@@ -906,7 +869,8 @@ mod tests {
             state.borrow().active().unwrap().composite()[50 * 512 + 50],
             Color::rgba(100, 80, 60, 255)
         );
-        ui.invoke_set_colors_placement(PanelPlacement::Right);
+        ui.set_in_window_panels(true);
+        ui.invoke_show_colors();
         finish_screen_pick(
             &ui.as_weak(),
             &state,

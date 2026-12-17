@@ -1,6 +1,4 @@
-use hoshi_desktop::{
-    AppPanels, AppWindow, DesktopTheme, FileAction, FloatRect, PanelPlacement, Translations,
-};
+use hoshi_desktop::{AppPanels, AppWindow, DesktopTheme, FileAction, FloatRect, Translations};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use slint::platform::{PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, LogicalPosition, LogicalSize};
@@ -69,7 +67,7 @@ fn button(ui: &AppWindow, label: &str) -> ElementHandle {
 }
 
 #[test]
-fn floating_colors_uses_no_canvas_space_and_remembers_its_rect_after_docking() {
+fn floating_colors_uses_no_canvas_space_and_remembers_its_rect_after_reopening() {
     let app = app(true);
     let ui = &app.ui;
     let canvas_width = ui.get_canvas_width();
@@ -94,13 +92,11 @@ fn floating_colors_uses_no_canvas_space_and_remembers_its_rect_after_docking() {
     let at_right = ui.get_colors_float();
     assert_eq!(at_right.x + at_right.width, ui.get_workspace_width());
 
-    ui.invoke_set_colors_placement(PanelPlacement::Right);
+    ui.invoke_close_colors();
     flush(ui);
-    assert!(ui.get_colors_docked());
     assert!(!ui.get_colors_float_visible());
-    assert!(ui.get_colors_host_width() > 0.);
-    assert!(ui.get_canvas_width() < canvas_width);
-    ui.invoke_set_colors_placement(PanelPlacement::Floating);
+    assert_eq!(ui.get_canvas_width(), canvas_width);
+    ui.invoke_show_colors();
     flush(ui);
     assert!(ui.get_colors_float_visible());
     assert_eq!(ui.get_colors_float(), at_right);
@@ -312,11 +308,6 @@ fn colors_fades_over_canvas_and_recovers_over_controls() {
     });
     settle_opacity(ui);
     assert_eq!(ui.get_colors_float_opacity(), 1.);
-
-    ui.invoke_set_colors_placement(PanelPlacement::Right);
-    settle_opacity(ui);
-    assert!(ui.get_colors_docked());
-    assert_eq!(ui.get_colors_docked_opacity(), 1.);
 }
 
 fn show_colors_on_pasteboard(ui: &AppWindow) -> FloatRect {
@@ -436,12 +427,17 @@ fn colors_snaps_at_six_pixels_and_can_be_pulled_free() {
 }
 
 #[test]
-fn about_closes_in_window_history_and_blocks_reopening() {
+fn about_closes_in_window_history_and_colors_and_blocks_reopening() {
     let app = app(true);
     let ui = &app.ui;
     assert!(ui.get_history_float_visible());
     assert!(!app.history.window().is_visible());
+    ui.invoke_show_colors();
+    assert!(ui.get_colors_float_visible());
     ui.invoke_show_about();
+    assert!(!ui.get_colors_float_visible());
+    ui.invoke_show_colors();
+    assert!(!ui.get_colors_visible());
     assert!(ui.get_modal_visible());
     assert!(!ui.get_history_float_visible());
     ui.invoke_show_history();
