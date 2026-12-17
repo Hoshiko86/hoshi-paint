@@ -54,11 +54,11 @@ fn populated_document(size: u32, layers: u8) -> Controller {
     controller
 }
 
-fn render_viewport(controller: &Controller) {
+fn render_viewport(controller: &mut Controller) {
     black_box(controller.render_viewport_into::<PreviewImage>(VIEW_WIDTH, VIEW_HEIGHT, 1.0));
 }
 
-fn brush_moves(controller: &mut Controller, mut after_move: impl FnMut(&Controller)) {
+fn brush_moves(controller: &mut Controller, mut after_move: impl FnMut(&mut Controller)) {
     for step in 1..=STROKE_MOVES {
         let x = 210.0 + 5.0 * f64::from(step);
         let y = 280.0 + 3.0 * f64::from(step.min(STROKE_MOVES - step));
@@ -87,30 +87,35 @@ fn measure(
     timings.sort_by(f64::total_cmp);
     let percentile = |percent: usize| timings[(samples * percent).div_ceil(100) - 1];
     println!(
-        "{name:22} {samples:7} {:10.3} {:10.3} {:10.3}",
+        "{name:28} {samples:7} {:10.3} {:10.3} {:10.3}",
         percentile(50),
         percentile(95),
         timings[samples - 1],
     );
 }
 
-fn measure_viewport(samples: usize, controller: &mut Controller) {
+fn measure_viewport(
+    samples: usize,
+    controller: &mut Controller,
+    render: fn(&mut Controller),
+    prefix: &str,
+) {
     measure(
-        "viewport_2048x8",
+        &format!("{prefix}viewport_2048x8"),
         samples,
         controller,
         |_| {},
-        |controller| render_viewport(controller),
+        render,
         |_| {},
     );
     measure(
-        "pan_step_2048x8",
+        &format!("{prefix}pan_step_2048x8"),
         samples,
         controller,
         |_| {},
         |controller| {
             controller.pan(-32.0, 0.0).unwrap();
-            render_viewport(controller);
+            render(controller);
         },
         Controller::reset_view,
     );
@@ -119,17 +124,22 @@ fn measure_viewport(samples: usize, controller: &mut Controller) {
         .fit_viewport(f64::from(VIEW_WIDTH), f64::from(VIEW_HEIGHT))
         .unwrap();
     measure(
-        "zoomed_out_2048x8",
+        &format!("{prefix}zoomed_out_2048x8"),
         samples,
         controller,
         |_| {},
-        |controller| render_viewport(controller),
+        render,
         |_| {},
     );
     controller.reset_view();
 }
 
-fn measure_editing(samples: usize, controller: &mut Controller) {
+fn measure_editing(
+    samples: usize,
+    controller: &mut Controller,
+    render: fn(&mut Controller),
+    prefix: &str,
+) {
     controller.set_brush_width(24.0).unwrap();
     controller
         .set_primary_color(Color::rgba(35, 40, 240, 255))
@@ -138,18 +148,18 @@ fn measure_editing(samples: usize, controller: &mut Controller) {
     let undo = |controller: &mut Controller| assert!(controller.undo().unwrap());
 
     measure(
-        "stroke_200_2048x8",
+        &format!("{prefix}stroke_200_2048x8"),
         samples,
         controller,
         start_stroke,
-        |controller| brush_moves(controller, render_viewport),
+        |controller| brush_moves(controller, render),
         |controller| {
             controller.pointer_up().unwrap();
             undo(controller);
         },
     );
     measure(
-        "undo_2048x8",
+        &format!("{prefix}undo_2048x8"),
         samples,
         controller,
         |controller| {
@@ -159,7 +169,7 @@ fn measure_editing(samples: usize, controller: &mut Controller) {
         },
         |controller| {
             undo(controller);
-            render_viewport(controller);
+            render(controller);
         },
         |_| {},
     );
@@ -183,7 +193,7 @@ fn main() {
         "cpu compositing and controller operations only (excludes window, input and display latency)"
     );
     println!(
-        "{:22} {:>7} {:>10} {:>10} {:>10}",
+        "{:28} {:>7} {:>10} {:>10} {:>10}",
         "name", "samples", "p50_ms", "p95_ms", "max_ms"
     );
 
@@ -198,9 +208,24 @@ fn main() {
         },
         |_| {},
     );
+    measure(
+        "cached_full_refresh_1mp",
+        samples,
+        &mut small,
+        |_| {},
+        |c| {
+            black_box(c.cached_document_into::<PreviewImage>());
+        },
+        |_| {},
+    );
     drop(small);
 
     let mut large = populated_document(LARGE, 8);
-    measure_viewport(samples, &mut large);
-    measure_editing(samples, &mut large);
+    measure_viewport(samples, &mut large, render_viewport, "");
+    measure_editing(samples, &mut large, render_viewport, "");
+    let cached = |c: &mut Controller| {
+        black_box(c.cached_viewport_into::<PreviewImage>(VIEW_WIDTH, VIEW_HEIGHT, 1.));
+    };
+    measure_viewport(samples, &mut large, cached, "cached_");
+    measure_editing(samples, &mut large, cached, "cached_");
 }
