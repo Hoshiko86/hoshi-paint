@@ -129,7 +129,7 @@ impl Controller {
     }
 
     /// Renders the document at thumbnail_into(canvas_width, canvas_height) resolution.
-    pub fn cached_document_into<B: PreviewBuffer>(&mut self) -> B {
+    pub fn cached_document_into<B: PreviewBuffer>(&self) -> B {
         let (w, h) = (self.document.width(), self.document.height());
         let (width, height) = bounded_preview_size(w, h, 1.);
         self.cached_preview(width, height, thumbnail_axes(w, h, width, height))
@@ -137,7 +137,7 @@ impl Controller {
 
     /// Renders the same grid as render_viewport_into, reusing committed tiles.
     pub fn cached_viewport_into<B: PreviewBuffer>(
-        &mut self,
+        &self,
         logical_width: u32,
         logical_height: u32,
         scale_factor: f64,
@@ -150,12 +150,17 @@ impl Controller {
         )
     }
 
-    fn cached_preview<B: PreviewBuffer>(&mut self, width: u32, height: u32, (xs, ys): Axes) -> B {
+    fn cached_preview<B: PreviewBuffer>(&self, width: u32, height: u32, (xs, ys): Axes) -> B {
         let mut buffer = B::with_size(width, height);
-        let pixels = buffer.rgba_mut().as_chunks_mut::<4>().0;
+        let rgba = buffer.rgba_mut();
         let doc = &self.document;
-        self.composite_cache.sync_size(doc);
         let sampler = doc.sampler(true);
+        let Ok(mut cache) = self.composite_cache.try_borrow_mut() else {
+            sample_preview(rgba, width, &xs, &ys, |x, y| sampler.pixel(x, y));
+            return buffer;
+        };
+        cache.sync_size(doc);
+        let pixels = rgba.as_chunks_mut::<4>().0;
         let live = doc.live_edit_bounds();
         let columns = tile_runs(&xs);
         for (ty, rows) in tile_runs(&ys) {
@@ -167,7 +172,7 @@ impl Controller {
                 {
                     None
                 } else {
-                    self.composite_cache.tile(doc, *tx, ty).ok()
+                    cache.tile(doc, *tx, ty).ok()
                 };
                 for &(row, y) in &rows {
                     for &(col, x) in cols {

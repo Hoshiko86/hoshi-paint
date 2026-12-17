@@ -328,3 +328,34 @@ fn cached_previews_track_edits_and_history() {
         check_cache(&mut c);
     }
 }
+
+#[test]
+fn cache_leaves_room_for_a_stroke() {
+    use hoshi_controller::PreviewImage;
+    use hoshi_core::{configure_memory_budget, memory_usage};
+
+    // Isolate the process-wide memory budget from other tests.
+    if std::env::var_os("HOSHI_STROKE_BUDGET_CHILD").is_none() {
+        assert!(
+            std::process::Command::new(std::env::current_exe().unwrap())
+                .args(["--exact", "large_preview::cache_leaves_room_for_a_stroke"])
+                .env("HOSHI_STROKE_BUDGET_CHILD", "1")
+                .status()
+                .unwrap()
+                .success()
+        );
+        return;
+    }
+    const BUDGET: u64 = 64 * 1024 * 1024;
+    configure_memory_budget(BUDGET).unwrap();
+    let mut c = Controller::new(4000, 4000).unwrap();
+    let before = memory_usage();
+    c.cached_document_into::<PreviewImage>();
+    assert!((1..=BUDGET / 4).contains(&(memory_usage() - before)));
+    c.set_tool(Tool::Brush).unwrap();
+    c.set_primary_color(Color::rgba(200, 10, 30, 255)).unwrap();
+    c.pointer_down(30., 30.).unwrap();
+    c.pointer_move(50., 50.).unwrap();
+    c.pointer_up().unwrap();
+    assert!(c.undo().unwrap());
+}
