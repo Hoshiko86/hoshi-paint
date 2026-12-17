@@ -120,7 +120,7 @@ ADR 0008 §5):
 1. **`snap.rs`:** the pure snapping and anchoring function (+ unit tests). No
    UI change.
 2. **Linux in-window:** snapping during move and resize, and anchoring when the
-   workspace changes (`floating_hosts.rs`). Implementation: #470.
+   workspace changes (`floating_hosts.rs`).
 3. **Windows/macOS owned windows:** the same in screen coordinates, following
    the main window (`panel_windows.rs`).
 4. **Always float:** remove docking, placement dropdowns, dock toggles and dock
