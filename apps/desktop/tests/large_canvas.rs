@@ -16,6 +16,29 @@ fn huge_document_uses_a_viewport_texture_and_updates_when_window_resizes() {
     ui.window().set_size(LogicalSize::new(1120., 850.));
     ui.show().unwrap();
     ui.window().take_snapshot().unwrap();
+    for (width, height, large) in [(127, 93, false), (1200, 900, true)] {
+        state
+            .borrow_mut()
+            .new_image(width, height, 96., Color::rgba(42, 90, 200, 120))
+            .unwrap();
+        refresh_workspace(&ui, &state);
+        assert_eq!(ui.get_viewport_preview(), large);
+        let expected = if large {
+            state.borrow().render_viewport(
+                ui.get_canvas_width().ceil().max(1.) as u32,
+                ui.get_canvas_height().ceil().max(1.) as u32,
+                f64::from(ui.window().scale_factor()),
+            )
+        } else {
+            state.borrow().thumbnail(width, height)
+        };
+        let actual = ui.get_canvas_image().to_rgba8().unwrap();
+        assert_eq!(
+            (actual.width(), actual.height()),
+            (expected.width, expected.height)
+        );
+        assert!(actual.as_bytes() == expected.rgba);
+    }
     state
         .borrow_mut()
         .new_image(262_144, 262_144, 96., Color::rgba(255, 255, 255, 255))
