@@ -162,7 +162,40 @@ fn panel_alpha(panel: &Window) -> Option<f32> {
     with_panel(panel, |panel| panel.alpha()).flatten()
 }
 
+// Tools alone opens automatically before the first native layout. A late
+// workspace must not replay startup over an already configured panel host.
+#[cfg(any(target_os = "windows", target_os = "macos", feature = "test-support"))]
+fn apply_startup_layout(ui: &AppWindow) {
+    if ui.get_tools_visible()
+        && !ui.get_history_visible()
+        && !ui.get_layers_visible()
+        && !ui.get_colors_visible()
+        && !ui.get_colors_expanded()
+    {
+        crate::layout::initial(ui);
+    }
+}
+
 impl AppWindow {
+    /// Exercises the deferred native layout step without a winit event loop.
+    #[cfg(feature = "test-support")]
+    #[doc(hidden)]
+    pub fn apply_deferred_panel_layout(&self) {
+        apply_startup_layout(self);
+    }
+
+    /// Reports whether the native panel owner has initialized its workspace.
+    #[doc(hidden)]
+    pub fn native_layout_initialized(&self) -> bool {
+        #[cfg(any(target_os = "windows", target_os = "macos"))]
+        {
+            use slint::ComponentHandle;
+            owned::initialized(self.window())
+        }
+        #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+        false
+    }
+
     /// Reads native ownership, frame and opacity for the desktop smoke checks.
     #[doc(hidden)]
     pub fn native_panel_status(&self, panel: &Window) -> (bool, Option<bool>, Option<f32>) {

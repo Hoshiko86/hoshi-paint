@@ -8,7 +8,7 @@ use super::{
     frameless,
     geometry::{Drag, followed, screen_units_per_pixel, snapped_drag, to_screen},
 };
-use crate::layout::{self, Panel as LayoutPanel, PanelState};
+use crate::layout::{Panel as LayoutPanel, PanelState};
 use slint::{
     ComponentHandle, Timer,
     winit_030::{
@@ -160,7 +160,7 @@ impl OwnedPanels {
                 }
             });
         }
-        layout::initial(&ui);
+        super::apply_startup_layout(&ui);
         true
     }
 
@@ -608,6 +608,13 @@ pub(super) fn release_ownership(main: &AppWindow) {
             let _ = super::with_pair(window, main.window(), |pair| pair.release());
         });
     }
+}
+
+/// Reports whether this owner has acquired its initial native workspace.
+pub(super) fn initialized(main: &Window) -> bool {
+    with_owner(main, |entry| entry.geometry.upgrade())
+        .flatten()
+        .is_some_and(|geometry| geometry.initialized.get())
 }
 
 pub(super) fn refresh(main: &Window) {
