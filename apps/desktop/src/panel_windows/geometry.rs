@@ -1,6 +1,6 @@
 use super::super::{
     FloatRect, ResizeEdge,
-    snap::{self, Gesture},
+    snap::{self, Anchor, Gesture},
 };
 use slint::winit_030::winit::dpi;
 
@@ -42,6 +42,18 @@ pub(super) fn snapped_drag(
         }
     }
     snap::snap(rect, workspace, others, drag.gesture, minimum)
+}
+
+/// Where a panel goes when the owner's workspace moves from `old` to `new`.
+/// `None` for a free panel (no anchored edge): it keeps its screen position.
+pub(super) fn followed(
+    rect: &FloatRect,
+    anchor: Anchor,
+    old: &FloatRect,
+    new: &FloatRect,
+) -> Option<FloatRect> {
+    (anchor != Anchor::default())
+        .then(|| snap::follow(rect.clone(), anchor, old.clone(), new.clone()))
 }
 
 // Winit reports macOS screen positions using each window's backing scale.
@@ -108,7 +120,45 @@ mod tests {
     }
 
     #[test]
-    fn unanchored_panel_keeps_its_workspace_offset_when_the_owner_moves() {
+    fn free_panel_stays_put_when_the_owner_moves_or_resizes() {
+        let old = rect(100., 50., 700., 500.);
+        let panel = rect(150., 130., 100., 120.);
+        for new in [rect(200., 100., 700., 500.), rect(100., 50., 900., 600.)] {
+            assert_eq!(followed(&panel, Anchor::default(), &old, &new), None);
+        }
+    }
+
+    #[test]
+    fn end_start_panel_keeps_its_right_and_top_distances_when_the_owner_moves() {
+        use snap::Edge::{End, Start};
+        let old = rect(100., 50., 700., 500.);
+        let new = rect(200., 100., 700., 500.);
+        let panel = rect(690., 60., 100., 120.);
+        let anchor = Anchor { x: End, y: Start };
+        assert_eq!(
+            followed(&panel, anchor, &old, &new),
+            Some(rect(790., 110., 100., 120.))
+        );
+    }
+
+    #[test]
+    fn start_none_panel_follows_on_both_axes() {
+        use snap::Edge;
+        let old = rect(100., 50., 700., 500.);
+        let new = rect(200., 100., 700., 500.);
+        let panel = rect(100., 130., 100., 120.);
+        let anchor = Anchor {
+            x: Edge::Start,
+            y: Edge::None,
+        };
+        assert_eq!(
+            followed(&panel, anchor, &old, &new),
+            Some(rect(200., 180., 100., 120.))
+        );
+    }
+
+    #[test]
+    fn snap_follow_keeps_an_unanchored_workspace_offset_when_the_owner_moves() {
         let old = rect(100., 50., 700., 500.);
         let new = rect(200., 100., 700., 500.);
         let panel = rect(150., 130., 100., 120.);

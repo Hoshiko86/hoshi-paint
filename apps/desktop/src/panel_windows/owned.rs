@@ -6,7 +6,7 @@ use super::{
     AppWindow, ColorPickerWindow, HistoryWindow, LayersWindow, ToolsWindow, Window,
     fade::track,
     frameless,
-    geometry::{Drag, screen_units_per_pixel, snapped_drag, to_screen},
+    geometry::{Drag, followed, screen_units_per_pixel, snapped_drag, to_screen},
 };
 use crate::layout::{self, Panel as LayoutPanel, PanelState};
 use slint::{
@@ -243,25 +243,20 @@ impl OwnedPanels {
             return;
         }
         for panel in &self.panels {
-            (panel.visit)(&mut |window| {
-                let start = panel.rect.borrow().clone();
-                if let Some(start) = start {
-                    let next = snap::follow(
-                        start,
-                        panel.anchor.get(),
-                        previous.rect.clone(),
-                        rect.clone(),
-                    );
-                    let actual = if window.is_visible() {
-                        apply_rect(window, &next, true);
-                        outer_rect(window)
-                    } else {
-                        None
-                    };
-                    panel.rect.replace(Some(actual.unwrap_or(next)));
-                }
-            });
+            (panel.visit)(&mut |window| follow_panel(panel, window, &previous.rect, &rect));
         }
+    }
+
+    /// Runs a deferred follow once; whichever of the timer and the next
+    /// main-window redraw comes first does the work.
+    fn flush(&self, refresh: &dyn Fn()) {
+        if !self.follow_pending.replace(false) {
+            return;
+        }
+        if !self.initialize() {
+            self.follow();
+        }
+        refresh();
     }
 
     fn moved(&self, panel: &Panel, window: &Window, point: (f32, f32), min: (f32, f32)) {
@@ -357,6 +352,31 @@ macro_rules! bind_gestures {
             }
         });
     }};
+}
+
+// No borrow is held across `apply_rect`, which can dispatch native events.
+fn follow_panel(panel: &Panel, window: &Window, old: &FloatRect, new: &FloatRect) {
+    let Some(start) = panel.rect.borrow().clone() else {
+        return;
+    };
+    let visible = window.is_visible();
+    match followed(&start, panel.anchor.get(), old, new) {
+        Some(next) => {
+            let actual = if visible {
+                apply_rect(window, &next, true);
+                outer_rect(window)
+            } else {
+                None
+            };
+            panel.rect.replace(Some(actual.unwrap_or(next)));
+        }
+        // A free panel keeps its screen rect; AppKit may have moved it
+        // with the owner, so put it back.
+        None if visible && outer_rect(window).as_ref() != Some(&start) => {
+            apply_rect(window, &start, false);
+        }
+        None => {}
+    }
 }
 
 fn workspace_origin(ui: &AppWindow) -> Point {
@@ -506,30 +526,40 @@ pub(super) fn bind(
     });
     let image_changed = refresh.clone();
     ui.on_image_rect_changed(move || image_changed());
-    // Slint keeps one event filter per window. Defer geometry until Slint
-    // has propagated the event and recalculated the canvas layout.
+    // Slint keeps one event filter per window.
     ui.window().on_winit_window_event(move |_, event| {
-        let geometry_changed = matches!(
-            event,
-            WindowEvent::Moved(_)
-                | WindowEvent::Resized(_)
-                | WindowEvent::ScaleFactorChanged { .. }
-        );
-        // AppKit may paint the initial layout without sending a resize.
-        let first_layout =
-            !geometry.initialized.get() && matches!(event, WindowEvent::RedrawRequested);
-        if (geometry_changed || first_layout) && !geometry.follow_pending.replace(true) {
-            let (geometry, refresh) = (geometry.clone(), refresh.clone());
-            Timer::single_shot(Duration::ZERO, move || {
-                geometry.follow_pending.set(false);
-                if !geometry.initialize() {
-                    geometry.follow();
-                }
-                refresh();
-            });
-        }
+        main_window_event(&geometry, &refresh, event);
         EventResult::Propagate
     });
+}
+
+fn main_window_event(geometry: &Rc<OwnedPanels>, refresh: &Rc<dyn Fn()>, event: &WindowEvent) {
+    let initialized = geometry.initialized.get();
+    match event {
+        // A pure move leaves Slint's layout unchanged, so follow now: during
+        // the Windows modal move loop zero timers wait for the mouse-up.
+        WindowEvent::Moved(_) if initialized && !geometry.follow_pending.get() => {
+            geometry.follow();
+            refresh();
+        }
+        // The modal loop still paints, after Slint has applied a new size.
+        WindowEvent::RedrawRequested if initialized => geometry.flush(refresh.as_ref()),
+        // Defer until Slint has propagated the event and recalculated the
+        // canvas layout. AppKit may paint the initial layout without a resize.
+        WindowEvent::Moved(_)
+        | WindowEvent::Resized(_)
+        | WindowEvent::ScaleFactorChanged { .. }
+        | WindowEvent::RedrawRequested => defer(geometry, refresh),
+        _ => {}
+    }
+}
+
+fn defer(geometry: &Rc<OwnedPanels>, refresh: &Rc<dyn Fn()>) {
+    if geometry.follow_pending.replace(true) {
+        return;
+    }
+    let (geometry, refresh) = (geometry.clone(), refresh.clone());
+    Timer::single_shot(Duration::ZERO, move || geometry.flush(refresh.as_ref()));
 }
 
 fn with_owner<T>(main: &Window, find: impl FnOnce(&Registration) -> T) -> Option<T> {
