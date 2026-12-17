@@ -1,6 +1,7 @@
 # 0012. Panels always float, with edge snapping instead of docking
 
-- Status: Accepted (owner, 2026-12-01)
+- Status: Accepted (owner, 2026-12-01); §3 amended 2026-12-17 and shipped
+  (#474); slice 4b shipped (#452), 4c shipped (#478, 2026-12-17)
 - Date: 2026-12-01
 - Deciders: owner (approve), Claude (architect)
 - Related: ADR 0008 (floating panel windows), ADR 0009 (workspace layout;
@@ -69,7 +70,7 @@ isn't clamped: it stays where the user put it on screen. Every owned panel
 still minimizes and restores with the main window. On Windows and macOS this
 applies to the owned windows in screen coordinates (`panel_windows/owned.rs`);
 Linux in-window panels live inside the main window, so they keep following it
-(`floating_hosts.rs`). Implementation: #470.
+(`floating_hosts.rs`). Implementation: #470 (PR #474).
 
 **4. Defaults are Paint.NET's corners, flush.** All four panels open, at their
 preferred sizes: Tools top-left `{Start, Start}`, Colors bottom-left
