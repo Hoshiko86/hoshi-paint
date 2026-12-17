@@ -1,6 +1,6 @@
 # CPU rendering baseline
 
-This benchmark records the renderer before the composite tile cache described
+This benchmark compares direct rendering with the composite tile cache described
 in [ADR 0013](adr/0013-incremental-canvas-rendering.md). Run it from the
 repository root.
 
@@ -43,3 +43,19 @@ are tracked in [#12](https://github.com/Hoshiko86/hoshi-paint/issues/12).
 | Environment | Samples | Full refresh | Viewport | Pan | Fit | 200-move stroke | Undo |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Codex Cloud Linux (not the reference hardware, see #12) | 2 | 111.071 / 118.807 | 495.555 / 560.093 | 513.057 / 522.695 | 297.253 / 308.162 | 82899.451 / 120570.962 | 337.445 / 339.385 |
+
+## Desktop composite cache
+
+The desktop reuses committed tiles across renders and evicts the least recently
+used tiles to keep each document's cached pixels within one quarter of the
+global memory budget.
+
+Both rows below come from the same Codex Cloud Linux release run with
+`-- 2` while other builds were running. With two samples, p50 / p95 are the
+lower and higher times in milliseconds. Filling the cache can be expensive,
+especially when fitting the entire document into the viewport.
+
+| Renderer | Samples | Full refresh | Viewport | Pan | Fit | 200-move stroke | Undo |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Direct | 2 | 90.691 / 94.070 | 561.750 / 613.453 | 527.224 / 590.021 | 315.399 / 344.247 | 93971.833 / 125530.394 | 495.981 / 513.874 |
+| Cached | 2 | 5.725 / 93.324 | 7.309 / 557.285 | 7.022 / 7.404 | 35.089 / 842.738 | 14086.341 / 14102.194 | 7.608 / 7.696 |

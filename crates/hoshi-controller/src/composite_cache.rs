@@ -2,6 +2,8 @@
 use hoshi_core::{Color, Document, Error, MemoryReservation, TILE_SIZE, TileSignature};
 use std::collections::{BTreeSet, HashMap};
 
+const CACHE_BUDGET_DIVISOR: u64 = 4;
+
 type Key = (u32, u32);
 
 struct Entry {
@@ -15,6 +17,7 @@ struct Entry {
 pub(super) struct CompositeCache {
     entries: HashMap<Key, Entry>,
     recency: BTreeSet<(u64, Key)>,
+    bytes: u64,
     clock: u64,
     size: (u32, u32),
     #[cfg(test)]
@@ -34,17 +37,29 @@ impl CompositeCache {
         }
     }
 
+    fn remove(&mut self, key: Key) {
+        if let Some(entry) = self.entries.remove(&key) {
+            self.bytes -= size_of_val(entry.pixels.as_slice()) as u64;
+            self.recency.remove(&(entry.last_used, key));
+        }
+    }
+
     fn reserve(&mut self, bytes: u64) -> Result<MemoryReservation, Error> {
+        let limit = hoshi_core::memory_budget() / CACHE_BUDGET_DIVISOR;
+        let available = limit.checked_sub(bytes).ok_or(Error::MemoryLimit)?;
         loop {
-            match MemoryReservation::new(bytes) {
-                Ok(reservation) => return Ok(reservation),
-                Err(error) => {
-                    let Some((_, key)) = self.recency.pop_first() else {
-                        return Err(error);
-                    };
-                    self.entries.remove(&key);
+            let error = if self.bytes > available {
+                Error::MemoryLimit
+            } else {
+                match MemoryReservation::new(bytes) {
+                    Ok(reservation) => return Ok(reservation),
+                    Err(error) => error,
                 }
-            }
+            };
+            let Some(&(_, key)) = self.recency.first() else {
+                return Err(error);
+            };
+            self.remove(key);
         }
     }
 
@@ -54,9 +69,10 @@ impl CompositeCache {
         let signature = doc.tile_signature(tx, ty)?;
         self.clock += 1;
         if let Some(entry) = self.entries.get(&key) {
-            self.recency.remove(&(entry.last_used, key));
             if entry.signature != signature {
-                self.entries.remove(&key);
+                self.remove(key);
+            } else {
+                self.recency.remove(&(entry.last_used, key));
             }
         }
         if !self.entries.contains_key(&key) {
@@ -74,6 +90,7 @@ impl CompositeCache {
             {
                 self.composites += 1;
             }
+            self.bytes += size_of_val(pixels.as_slice()) as u64;
             self.entries.insert(
                 key,
                 Entry {
@@ -100,17 +117,31 @@ mod tests {
     fn unchanged_tiles_are_reused() {
         let mut c = Controller::new(300, 200).unwrap();
         c.cached_document_into::<PreviewImage>();
-        assert_eq!(c.composite_cache.composites, 6);
+        assert_eq!(c.composite_cache.get_mut().composites, 6);
         c.cached_viewport_into::<PreviewImage>(300, 200, 1.);
-        assert_eq!(c.composite_cache.composites, 6);
+        assert_eq!(c.composite_cache.get_mut().composites, 6);
         c.set_tool(Tool::Brush).unwrap();
         c.pointer_down(30., 30.).unwrap();
         c.pointer_move(50., 50.).unwrap();
         c.cached_document_into::<PreviewImage>();
-        assert_eq!(c.composite_cache.composites, 6);
+        assert_eq!(c.composite_cache.get_mut().composites, 6);
         c.pointer_up().unwrap();
         c.cached_document_into::<PreviewImage>();
-        assert_eq!(c.composite_cache.composites, 7);
+        assert_eq!(c.composite_cache.get_mut().composites, 7);
+    }
+
+    #[test]
+    fn busy_cache_uses_direct_sampling() {
+        let c = Controller::new(300, 200).unwrap();
+        let _busy = c.composite_cache.borrow_mut();
+        assert_eq!(
+            c.cached_document_into::<PreviewImage>().rgba,
+            c.thumbnail(300, 200).rgba
+        );
+        assert_eq!(
+            c.cached_viewport_into::<PreviewImage>(321, 198, 1.5).rgba,
+            c.render_viewport(321, 198, 1.5).rgba
+        );
     }
 
     #[test]
@@ -129,17 +160,18 @@ mod tests {
         }
         let mut c = Controller::new(384, 128).unwrap();
         let expected = c.thumbnail(384, 128);
+        let _pressure = hoshi_core::MemoryReservation::new(6 * 128 * 128 * 4).unwrap();
         let initial = memory_usage();
         configure_memory_budget(initial + 2 * 128 * 128 * 4).unwrap();
         assert_eq!(c.cached_document_into::<PreviewImage>().rgba, expected.rgba);
-        assert_eq!(c.composite_cache.entries.len(), 2);
-        c.composite_cache.tile(&c.document, 1, 0).unwrap();
-        c.composite_cache.tile(&c.document, 0, 0).unwrap();
-        assert!(!c.composite_cache.entries.contains_key(&(2, 0)));
-        c.composite_cache.clear();
+        assert_eq!(c.composite_cache.get_mut().entries.len(), 2);
+        c.composite_cache.get_mut().tile(&c.document, 1, 0).unwrap();
+        c.composite_cache.get_mut().tile(&c.document, 0, 0).unwrap();
+        assert!(!c.composite_cache.get_mut().entries.contains_key(&(2, 0)));
+        c.composite_cache.get_mut().clear();
         assert_eq!(memory_usage(), initial);
         configure_memory_budget(initial + 1).unwrap();
         assert_eq!(c.cached_document_into::<PreviewImage>().rgba, expected.rgba);
-        assert!(c.composite_cache.entries.is_empty());
+        assert!(c.composite_cache.get_mut().entries.is_empty());
     }
 }
