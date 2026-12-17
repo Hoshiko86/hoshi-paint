@@ -1,5 +1,5 @@
 use hoshi_core::{Color, HistoryLabel};
-use hoshi_desktop::{AppPanels, PanelPlacement, Translations, refresh_workspace};
+use hoshi_desktop::{AppPanels, Translations, refresh_workspace};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use slint::{
     ComponentHandle, LogicalPosition, LogicalSize,
@@ -172,7 +172,7 @@ fn double_click(ui: &impl ComponentHandle, label: &str) {
     }
 }
 #[test]
-fn double_clicking_a_nonselected_name_selects_it_and_opens_its_values_in_both_hosts() {
+fn double_clicking_a_nonselected_name_selects_it_and_opens_its_values_in_both_floating_hosts() {
     let app = app();
     app.controller
         .borrow_mut()
@@ -183,10 +183,11 @@ fn double_clicking_a_nonselected_name_selects_it_and_opens_its_values_in_both_ho
     let name = app.controller.borrow().document().layers()[0]
         .name()
         .to_owned();
-    for placement in [PanelPlacement::Right, PanelPlacement::Floating] {
+    for in_window in [true, false] {
+        app.ui.set_in_window_panels(in_window);
         app.ui.invoke_layer_select(1);
-        app.ui.invoke_set_layers_placement(placement);
-        if placement == PanelPlacement::Floating {
+        app.ui.invoke_show_layers();
+        if !in_window {
             double_click(app.layers.as_ref(), &name);
         } else {
             double_click(&app.ui, &name);
@@ -285,7 +286,7 @@ fn invalid_opacity_stays_open_and_modal_or_empty_workspaces_cannot_open() {
 #[test]
 fn floating_properties_button_opens_the_same_modal() {
     let app = app();
-    app.ui.invoke_set_layers_placement(PanelPlacement::Floating);
+    app.ui.invoke_show_layers();
     let labels = app.layers.global::<Translations>();
     click(app.layers.as_ref(), &labels.get_layer_properties());
     assert!(app.ui.get_layer_properties_open());

@@ -1,6 +1,4 @@
-use hoshi_desktop::{
-    AppPanels, AppWindow, ImageDialog, PanelPlacement, Translations, refresh_workspace,
-};
+use hoshi_desktop::{AppPanels, AppWindow, ImageDialog, Translations, refresh_workspace};
 use i_slint_backend_testing::{
     AccessibleRole, ElementHandle, TestingBackend, TestingBackendOptions,
 };
@@ -107,10 +105,10 @@ fn tool_letters_select_from_canvas_and_floating_windows_but_respect_about() {
 }
 
 #[test]
-fn shortcuts_reach_the_application_from_a_docked_panel_button() {
+fn shortcuts_reach_the_application_from_an_in_window_floating_panel_button() {
     let app = app();
     let ui = &app.ui;
-    ui.invoke_set_layers_placement(PanelPlacement::Right);
+    ui.set_in_window_panels(true);
     ui.invoke_show_layers();
     ui.window().take_snapshot().unwrap();
     draw_rectangle(&app);
