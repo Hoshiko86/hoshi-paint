@@ -1,0 +1,59 @@
+# One-time (or occasional) cleanup, run by hand from the Actions tab: deletes
+# branches whose pull request merged and that haven't moved since the merge.
+# Keeps main, branches of open PRs, and screenshot/asset branches (they host
+# images used in issue and PR bodies). Dry run by default: the log lists what
+# would go. Deleted branches can be restored from their PR page.
+name: Clean up merged branches
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: List only, delete nothing
+        type: boolean
+        default: true
+
+permissions: {}
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Delete merged branches
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const dryRun = process.env.DRY_RUN !== 'false';
+            const branches = await github.paginate(github.rest.repos.listBranches, { owner, repo, per_page: 100 });
+            const pulls = await github.paginate(github.rest.pulls.list, { owner, repo, state: 'all', per_page: 100 });
+            const same = p => p.head.repo && p.head.repo.full_name === `${owner}/${repo}`;
+            const open = new Set(pulls.filter(p => p.state === 'open' && same(p)).map(p => p.head.ref));
+            const merged = new Map();
+            for (const p of pulls.filter(p => p.merged_at && same(p))) {
+              if (!merged.has(p.head.ref)) merged.set(p.head.ref, new Set());
+              merged.get(p.head.ref).add(p.head.sha);
+            }
+            const kept = /screenshot|asset/i;
+            const targets = branches.filter(b =>
+              b.name !== 'main' && !kept.test(b.name) && !open.has(b.name)
+              && merged.get(b.name)?.has(b.commit.sha));
+            core.info(`${targets.length} merged branch(es)${dryRun ? ' would be deleted (dry run)' : ''}:`);
+            let failed = 0;
+            for (const b of targets) {
+              core.info(`  ${b.name}`);
+              if (dryRun) continue;
+              try {
+                await github.rest.git.deleteRef({ owner, repo, ref: `heads/${b.name}` });
+              } catch (e) {
+                failed++;
+                core.warning(`Could not delete ${b.name}: ${e.message}`);
+              }
+            }
+            if (!dryRun) core.info(`Deleted ${targets.length - failed}, failed ${failed}.`);
