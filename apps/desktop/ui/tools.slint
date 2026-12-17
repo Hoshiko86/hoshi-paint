@@ -1,5 +1,5 @@
 import { ShortcutScope } from "shortcut-scope.slint";
-import { PanelPlacement, ToolPanelFrame, ResizeEdge } from "colors.slint";
+import { ToolPanelFrame, ResizeEdge } from "colors.slint";
 import { DrawingTools } from "drawing-tools.slint";
 import { Translations } from "localization.slint";
 import { DesktopTheme } from "theme.slint";
@@ -43,7 +43,7 @@ export component ToolsPanel inherits Rectangle {
             x: 0px;
             width: max(0px, root.width - 2 * root.frame-padding); height: self.content-height;
             columns: 2;
-            placement: PanelPlacement.floating; selected-tool: root.selected-tool; enabled: root.has-document;
+            selected-tool: root.selected-tool; enabled: root.has-document;
             choose-tool(value) => { root.choose-tool(value); }
             choose-shapes => { root.choose-shapes(); }
         }

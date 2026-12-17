@@ -1,5 +1,4 @@
 import { IconButton } from "icon-button.slint";
-import { PanelPlacement } from "colors.slint";
 import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
 import { Palette } from "std-widgets.slint";
@@ -8,7 +7,6 @@ import { Palette } from "std-widgets.slint";
 export component DrawingTools inherits Rectangle {
     in property <string> selected-tool;
     in property <bool> enabled;
-    in property <PanelPlacement> placement;
     in property <int> columns: 1;
     callback choose-tool(string);
     callback choose-shapes();
@@ -22,13 +20,11 @@ export component DrawingTools inherits Rectangle {
     private property <length> button-size: DesktopTheme.tool-rail-width - 20px;
     private property <length> gap: 8px;
     private property <length> step: root.button-size + root.gap;
-    private property <bool> side-docked: root.placement == PanelPlacement.left || root.placement == PanelPlacement.right;
-    private property <length> button-width: min(root.width, root.side-docked ? DesktopTheme.tool-rail-width : root.button-size);
-    private property <length> grid-width: (root.columns - 1) * root.step + root.button-width;
-    private property <length> grid-offset: root.placement == PanelPlacement.floating ? max(0px, (root.width - root.grid-width) / 2) : 0px;
+    private property <length> grid-width: (root.columns - 1) * root.step + root.button-size;
+    private property <length> grid-offset: max(0px, (root.width - root.grid-width) / 2);
 
     IconButton {
-        x: root.grid-offset; y: 0px; width: root.button-width; height: root.button-size;
+        x: root.grid-offset; y: 0px; width: root.button-size; height: root.button-size;
         icon: @image-url("../icons/move.svg");
         accessible-label: Translations.move-pixels;
         checked: root.selected-tool == "move-pixels"; enabled: root.enabled;
@@ -36,7 +32,7 @@ export component DrawingTools inherits Rectangle {
         clicked => { root.choose-tool("move-pixels"); }
     }
     shapes := IconButton {
-        x: root.grid-offset + mod(1, root.columns) * root.step; y: floor(1 / root.columns) * root.step; width: root.button-width; height: root.button-size;
+        x: root.grid-offset + mod(1, root.columns) * root.step; y: floor(1 / root.columns) * root.step; width: root.button-size; height: root.button-size;
         icon: @image-url("../icons/shapes.svg");
         accessible-label: Translations.shapes;
         checked: root.selected-tool == "shapes"; enabled: root.enabled;
@@ -55,7 +51,7 @@ export component DrawingTools inherits Rectangle {
     ]: IconButton {
         x: root.grid-offset + mod(index + 2, root.columns) * root.step;
         y: floor((index + 2) / root.columns) * root.step;
-        width: root.button-width; height: root.button-size;
+        width: root.button-size; height: root.button-size;
         checked: root.selected-tool == tool.id;
         icon: tool.icon;
         accessible-label: tool.label;

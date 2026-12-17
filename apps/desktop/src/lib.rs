@@ -30,7 +30,6 @@ mod layout;
 mod localization;
 pub mod palette_store;
 mod panel_hosts;
-mod panel_layout;
 mod panel_windows;
 mod resources;
 /// Native screen sampling (public so every platform build sees its full error type).
