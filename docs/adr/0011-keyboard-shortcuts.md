@@ -1,7 +1,7 @@
 # 0011. Keyboard shortcuts: one table, one dispatcher, app-wide routing
 
 - Status: Accepted (owner, 2026-12-01); amended 2026-12-08 (§6, layout-independent keys;
-  slice 7 spike result)
+  slice 7 spike result); slice 7 shipped (#467, 2026-12-16; owner checked Windows)
 - Date: 2026-12-01
 - Deciders: owner (approve), Claude (architect)
 - Related: #11 (UX-1 keyboard routing), ADR 0003 (tool IDs), ADR 0008 (floating
