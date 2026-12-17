@@ -73,8 +73,8 @@ Status lives in GitHub issues (`codex-task` label); this list is the plan.
   dock geometry; remember the layout (#432); then one generic panel host.
 - **Keyboard and menus (ADR 0011, #11; `docs/MENUS.md`):** done: table,
   routing from every window, hints, F5–F8, Edit/View/Layers menus with their
-  keys (#395, #400). Next: tool letters (#404) → selection keys (#438) → menu
-  access keys (spike first).
+  keys (#395, #400), tool letters (#404), menu access keys on Windows
+  (slice 7, #467; Linux waits for Slint). Next: selection keys (#438).
 - **Layers (#7):** done: panel, properties, thumbnails, Duplicate, Add above,
   no cap, Layers menu (#400). Next: drag reordering, Merge Down, Top/Bottom,
   blend modes.
