@@ -477,3 +477,41 @@ fn switching_tabs_with_equal_history_generations_refreshes_thumbnails() {
         rgba(&red_row)
     );
 }
+
+#[test]
+fn merge_button_shows_shortcut_and_disables_after_merging_to_bottom() {
+    let app = app();
+    app.ui.invoke_layer_add();
+    app.ui.invoke_show_layers();
+    let panel = app.layers.as_ref();
+    panel.window().take_snapshot().unwrap();
+    let label = panel.global::<Translations>().get_layer_merge();
+    let merge = button(panel, &label);
+    assert_eq!(merge.accessible_enabled(), Some(true));
+    let origin = merge.absolute_position();
+    let size = merge.size();
+    panel.window().dispatch_event(WindowEvent::PointerMoved {
+        position: slint::LogicalPosition::new(
+            origin.x + size.width / 2.,
+            origin.y + size.height / 2.,
+        ),
+    });
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::ZERO);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1000));
+    panel.window().take_snapshot().unwrap();
+    let hint = if cfg!(target_os = "macos") {
+        "⌘M"
+    } else {
+        "Ctrl+M"
+    };
+    assert!(
+        ElementHandle::find_by_accessible_label(panel, &format!("{label} · {hint}"))
+            .next()
+            .is_some()
+    );
+    click(panel, &label);
+    assert_eq!(names(&app).len(), 1);
+    assert_eq!(button(panel, &label).accessible_enabled(), Some(false));
+    undo(&app, 1);
+    assert_eq!(names(&app).len(), 2);
+}

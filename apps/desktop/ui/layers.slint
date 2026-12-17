@@ -21,6 +21,7 @@ export component LayersPanel inherits Rectangle {
     in property <bool> can-add;
     in property <bool> can-delete;
     in property <bool> can-up;
+    in property <bool> can-merge;
     in property <bool> can-down;
     in property <PanelPlacement> placement;
     callback close-panel();
@@ -28,6 +29,7 @@ export component LayersPanel inherits Rectangle {
     callback set-layer-visible(int, bool);
     callback add-layer();
     callback duplicate-layer();
+    callback merge-layer();
     callback delete-layer();
     callback move-up();
     callback move-down();
@@ -96,13 +98,15 @@ export component LayersPanel inherits Rectangle {
     toolbar := HorizontalLayout {
         x: 0px; y: frame.height;
         width: root.width; height: DesktopTheme.small-button-size + 16px;
-        padding: 8px; alignment: start; spacing: 8px;
+        padding: 8px; alignment: start; spacing: 4px;
         IconButton { icon: @image-url("../icons/plus.svg"); enabled: root.has-document && root.can-add; accessible-label: Translations.layer-add;
             Tooltip { Text { text: Translations.hinted(Translations.layer-add, Translations.hint-layer-add); color: Palette.foreground; } } clicked => { root.add-layer(); } }
         IconButton { icon: @image-url("../icons/trash-2.svg"); enabled: root.has-document && root.can-delete; accessible-label: Translations.layer-delete;
             Tooltip { Text { text: Translations.hinted(Translations.layer-delete, Translations.hint-layer-delete); color: Palette.foreground; } } clicked => { root.delete-layer(); } }
         IconButton { icon: @image-url("../icons/copy.svg"); enabled: root.has-document && root.can-add; accessible-label: Translations.layer-duplicate;
             Tooltip { Text { text: Translations.hinted(Translations.layer-duplicate, Translations.hint-layer-duplicate); color: Palette.foreground; } } clicked => { root.duplicate-layer(); } }
+        IconButton { icon: @image-url("../icons/merge.svg"); enabled: root.has-document && root.can-merge; accessible-label: Translations.layer-merge;
+            Tooltip { Text { text: Translations.hinted(Translations.layer-merge, Translations.hint-layer-merge); color: Palette.foreground; } } clicked => { root.merge-layer(); } }
         IconButton { icon: @image-url("../icons/arrow-up.svg"); enabled: root.has-document && root.can-up; accessible-label: Translations.layer-move-up;
             Tooltip { Text { text: Translations.hinted(Translations.layer-move-up, Translations.hint-layer-move-up); color: Palette.foreground; } } clicked => { root.move-up(); } }
         IconButton { icon: @image-url("../icons/arrow-down.svg"); enabled: root.has-document && root.can-down; accessible-label: Translations.layer-move-down;
@@ -131,6 +135,7 @@ export component LayersWindow inherits Window {
     in property <bool> can-add <=> panel.can-add;
     in property <bool> can-delete <=> panel.can-delete;
     in property <bool> can-up <=> panel.can-up;
+    in property <bool> can-merge <=> panel.can-merge;
     in property <bool> can-down <=> panel.can-down;
     in property <PanelPlacement> placement <=> panel.placement;
     callback close-panel();
@@ -138,6 +143,7 @@ export component LayersWindow inherits Window {
     callback set-layer-visible(int, bool);
     callback add-layer();
     callback duplicate-layer();
+    callback merge-layer();
     callback delete-layer();
     callback move-up();
     callback move-down();
@@ -158,6 +164,7 @@ export component LayersWindow inherits Window {
             set-layer-visible(index,value) => { root.set-layer-visible(index,value); }
             add-layer => { root.add-layer(); }
             duplicate-layer => { root.duplicate-layer(); }
+            merge-layer => { root.merge-layer(); }
             delete-layer => { root.delete-layer(); }
             move-up => { root.move-up(); }
             move-down => { root.move-down(); }
