@@ -27,6 +27,7 @@ import { Button, AboutSlint, Palette, ComboBox, SpinBox } from "std-widgets.slin
 export { DocumentTabRow } from "app-chrome.slint";
 export { Translations } from "localization.slint";
 export enum FloatingPanel { tools, colors, history, layers }
+export enum SelectionCommand { select-all, deselect, invert }
 export struct FloatRect { x: length, y: length, width: length, height: length }
 
 component FloatingPanelSurface inherits Rectangle {
@@ -90,6 +91,7 @@ export component AppWindow inherits Window {
     in property <string> layer-name;
     in property <bool> has-shape;
     in property <bool> has-floating;
+    in property <bool> has-selection;
     in property <int> pixel-resampling;
     callback select-pixel-resampling(int);
     private property <bool> move-pixels-active: root.has-document && root.selected-tool == "move-pixels";
@@ -159,6 +161,7 @@ export component AppWindow inherits Window {
     in property <bool> file-busy;
     callback file-action(FileAction);
     callback shortcut(string, bool, bool, bool, bool) -> bool;
+    callback selection-command(SelectionCommand);
     callback activate-document(int);
     callback close-document(int);
     callback cycle-document(bool);
@@ -478,6 +481,10 @@ export component AppWindow inherits Window {
         Menu { title: Translations.menu-edit;
             MenuItem { title: Translations.menu-undo; shortcut: @keys(Control + Z); enabled: !root.modal-visible && (root.can-undo || root.has-shape); activated => { root.action(0); } }
             MenuItem { title: Translations.menu-redo; shortcut: @keys(Control + Y); enabled: !root.modal-visible && root.can-redo && !root.has-shape; activated => { root.action(1); } }
+            MenuSeparator { }
+            MenuItem { title: Translations.menu-select-all; shortcut: @keys(Control + A); enabled: root.has-document && !root.modal-visible && !TextInputInterface.text-input-focused; activated => { root.selection-command(SelectionCommand.select-all); } }
+            MenuItem { title: Translations.menu-deselect; shortcut: @keys(Control + D); enabled: root.has-document && !root.modal-visible && root.has-selection; activated => { root.selection-command(SelectionCommand.deselect); } }
+            MenuItem { title: Translations.menu-invert-selection; shortcut: @keys(Control + I); enabled: root.has-document && !root.modal-visible; activated => { root.selection-command(SelectionCommand.invert); } }
         }
         Menu { title: Translations.menu-view;
             MenuItem { title: Translations.menu-zoom-in; shortcut: @keys(Control + Plus); enabled: root.has-document && !root.modal-visible; activated => { root.zoom-at(root.canvas-width / 2, root.canvas-height / 2, 1); } }
