@@ -171,6 +171,13 @@ fn layer_name_keeps_text_input_and_escape_does_not_commit() {
     assert_eq!(app.controller.borrow().primary_color(), primary);
     assert_eq!(app.controller.borrow().secondary_color(), secondary);
 
+    let had_shape = ui.get_has_shape();
+    layer_chord(ui, "a", &[Key::Control]);
+    assert_eq!(ui.get_has_shape(), had_shape);
+    tap(ui, "q");
+    assert_eq!(ui.get_layer_edit_text().as_str(), "q");
+    assert!(!ui.get_has_selection());
+
     let action = Rc::new(Cell::new(None));
     let observed = action.clone();
     ui.on_file_action(move |value| observed.set(Some(value)));
@@ -212,6 +219,9 @@ fn unmatched_chords_and_resize_without_a_document_are_rejected() {
     app.controller.borrow_mut().close_discard(id).unwrap();
     refresh_workspace(ui, &app.controller);
     assert!(!ui.get_has_document());
+    for key in ["a", "d", "i"] {
+        assert!(!ui.invoke_shortcut(key.into(), true, false, false, false));
+    }
     assert!(!ui.invoke_shortcut("r".into(), true, false, false, false));
     assert!(!ui.invoke_shortcut("R".into(), true, true, false, false));
     assert_eq!(ui.get_image_dialog_kind(), ImageDialog::Closed);
@@ -339,6 +349,10 @@ fn about_blocks_shortcuts_from_floating_history() {
     assert_eq!(app.controller.borrow().document().undo_len(), 1);
 
     key(app.history.as_ref(), Key::Control, true);
+    for key in ["a", "d", "i"] {
+        tap(app.history.as_ref(), key);
+        assert!(!app.ui.get_has_selection());
+    }
     tap(app.history.as_ref(), "z");
     key(app.history.as_ref(), Key::Control, false);
     assert_eq!(app.controller.borrow().document().undo_len(), 1);
@@ -906,4 +920,95 @@ fn layer_extremes_and_merge_respect_bounds_history_and_about() {
     assert_eq!(state(), (1, 2, 5));
     assert!(!reorder(Key::PageDown));
     assert_eq!(state(), (1, 2, 5));
+}
+
+#[test]
+fn floating_selection_keys_update_history_and_outline_one_step_at_a_time() {
+    use slint::Model;
+
+    let app = app();
+    let ui = &app.ui;
+    ui.invoke_show_history();
+    let panel = app.history.as_ref();
+    assert!(!ui.invoke_shortcut("d".into(), true, false, false, false));
+    for (step, key, label, selected) in [
+        (1, "a", "Select All", true),
+        (2, "d", "Deselect", false),
+        (3, "i", "Invert Selection", true),
+    ] {
+        layer_chord(panel, key, &[Key::Control]);
+        assert_eq!(ui.get_history_position(), step);
+        let row = ui.get_history_rows().row_data(step as usize).unwrap();
+        assert_eq!(row.label.as_str(), label);
+        assert_eq!(ui.get_has_selection(), selected);
+        let state = app.controller.borrow();
+        let active = state.active().unwrap();
+        let doc = active.document();
+        assert_eq!(
+            active.selection_bounds(),
+            selected.then_some((0, 0, doc.width(), doc.height()))
+        );
+        let image = ui.get_selection_image();
+        if selected {
+            let pixels = image.to_rgba8().unwrap();
+            assert!(pixels.as_slice().iter().any(|pixel| pixel.a != 0));
+        } else {
+            assert_eq!(image.size().width, 0);
+        }
+    }
+    for selected in [false, true, false] {
+        ui.invoke_action(0);
+        assert_eq!(ui.get_has_selection(), selected);
+    }
+    assert_eq!(ui.get_history_position(), 0);
+    ui.hide().unwrap();
+}
+
+#[test]
+fn select_all_commits_a_live_shape_before_selecting() {
+    let app = app();
+    let ui = &app.ui;
+    draw_rectangle(&app);
+    layer_chord(ui, "a", &[Key::Control]);
+    assert!(!ui.get_has_shape());
+    assert!(ui.get_has_selection());
+    assert_eq!(app.controller.borrow().document().undo_len(), 2);
+    ui.invoke_action(0);
+    assert!(!ui.get_has_selection());
+    assert_eq!(app.controller.borrow().document().undo_len(), 1);
+    ui.hide().unwrap();
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn edit_menu_shows_selection_shortcuts_and_activates_select_all() {
+    let app = app();
+    let ui = &app.ui;
+    let edit = ui.global::<Translations>().get_menu_edit();
+    ElementHandle::find_by_accessible_label(ui, &edit)
+        .next()
+        .unwrap()
+        .mock_single_click(PointerEventButton::Left);
+    ui.window().take_snapshot().unwrap();
+    for hint in ["Ctrl+A", "Ctrl+D", "Ctrl+I"] {
+        let item = ElementHandle::find_by_accessible_label(ui, hint)
+            .next()
+            .unwrap();
+        assert!(item.size().width > 0.);
+    }
+    ElementHandle::find_by_accessible_label(ui, "Ctrl+A")
+        .next()
+        .unwrap()
+        .mock_single_click(PointerEventButton::Left);
+    assert!(ui.get_has_selection());
+    layer_chord(ui, "d", &[Key::Control]);
+    assert!(!ui.get_has_selection());
+
+    // A disabled menu accelerator must not invoke the selection callback.
+    let called = Rc::new(Cell::new(false));
+    let observed = called.clone();
+    ui.on_selection_command(move |_| observed.set(true));
+    layer_chord(ui, "d", &[Key::Control]);
+    assert!(!called.get());
+    ui.hide().unwrap();
 }
