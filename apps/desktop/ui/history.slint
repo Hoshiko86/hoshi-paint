@@ -1,7 +1,7 @@
 import { IconButton } from "icon-button.slint";
 import { ShortcutScope } from "shortcut-scope.slint";
 import { Button, ListView, Palette } from "std-widgets.slint";
-import { ToolPanelFrame, PanelPlacement, ResizeEdge } from "colors.slint";
+import { ToolPanelFrame, ResizeEdge } from "colors.slint";
 import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
 export struct HistoryRow { label: string, index: int, current: bool, redo: bool }
@@ -22,7 +22,6 @@ export component HistoryPanel inherits Rectangle {
     in property <bool> can-undo;
     in property <bool> can-redo;
     in property <bool> has-shape;
-    in property <PanelPlacement> placement;
     callback close-panel();
     callback jump(int);
     callback undo();
@@ -90,7 +89,6 @@ export component HistoryWindow inherits Window {
     in property <bool> can-undo <=> panel.can-undo;
     in property <bool> can-redo <=> panel.can-redo;
     in property <bool> has-shape <=> panel.has-shape;
-    in property <PanelPlacement> placement <=> panel.placement;
     callback close-panel();
     callback jump(int);
     callback undo();
