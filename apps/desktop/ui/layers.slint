@@ -1,7 +1,7 @@
 import { IconButton } from "icon-button.slint";
 import { ShortcutScope } from "shortcut-scope.slint";
 import { ListView, LineEdit, CheckBox, Palette } from "std-widgets.slint";
-import { ToolPanelFrame, PanelPlacement, ResizeEdge } from "colors.slint";
+import { ToolPanelFrame, ResizeEdge } from "colors.slint";
 import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
 export struct LayerRow {
@@ -23,7 +23,6 @@ export component LayersPanel inherits Rectangle {
     in property <bool> can-up;
     in property <bool> can-merge;
     in property <bool> can-down;
-    in property <PanelPlacement> placement;
     callback close-panel();
     callback select-layer(int);
     callback set-layer-visible(int, bool);
@@ -137,7 +136,6 @@ export component LayersWindow inherits Window {
     in property <bool> can-up <=> panel.can-up;
     in property <bool> can-merge <=> panel.can-merge;
     in property <bool> can-down <=> panel.can-down;
-    in property <PanelPlacement> placement <=> panel.placement;
     callback close-panel();
     callback select-layer(int);
     callback set-layer-visible(int, bool);

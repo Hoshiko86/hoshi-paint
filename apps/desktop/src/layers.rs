@@ -1,7 +1,6 @@
-//! Shared layer rows and command wiring for the docked and floating hosts.
+//! Shared layer rows and command wiring for the in-window and owned floating hosts.
 use crate::{
-    AppWindow, LayerRow, LayersWindow, PanelPlacement, SharedController, localization, update,
-    workspace::Workspace,
+    AppWindow, LayerRow, LayersWindow, SharedController, localization, update, workspace::Workspace,
 };
 use hoshi_controller::{Controller, ControllerError, PreviewBuffer};
 use slint::{ComponentHandle, Image, Model, Rgba8Pixel, SharedPixelBuffer, VecModel};
@@ -9,7 +8,6 @@ use std::rc::Rc;
 
 /// Installs the cached model before the first refresh.
 pub(super) fn install(ui: &AppWindow) {
-    ui.set_layers_placement(PanelPlacement::Floating);
     ui.set_layers_rows(Rc::new(VecModel::<LayerRow>::default()).into());
 }
 
@@ -207,10 +205,9 @@ fn sync(ui: &AppWindow, window: &LayersWindow) {
     window.set_can_up(ui.get_layers_can_up());
     window.set_can_merge(ui.get_layers_can_merge());
     window.set_can_down(ui.get_layers_can_down());
-    window.set_placement(ui.get_layers_placement());
 }
 
-fn bind_placement(ui: &AppWindow, window: &Rc<LayersWindow>) {
+fn bind_visibility(ui: &AppWindow, window: &Rc<LayersWindow>) {
     let (main, host) = (ui.as_weak(), window.clone());
     ui.on_show_layers(move || {
         if let Some(ui) = main.upgrade()
@@ -218,7 +215,7 @@ fn bind_placement(ui: &AppWindow, window: &Rc<LayersWindow>) {
             && ui.get_has_document()
         {
             ui.set_layers_visible(true);
-            if ui.get_layers_placement() == PanelPlacement::Floating && !ui.get_in_window_panels() {
+            if !ui.get_in_window_panels() {
                 let _ = host.show();
                 crate::panel_windows::attach(host.window(), ui.window());
             }
@@ -231,24 +228,6 @@ fn bind_placement(ui: &AppWindow, window: &Rc<LayersWindow>) {
         }
         if let Some(host) = host.upgrade() {
             let _ = host.hide();
-        }
-    });
-    let (main, host) = (ui.as_weak(), window.as_weak());
-    ui.on_set_layers_placement(move |placement| {
-        if let (Some(ui), Some(host)) = (main.upgrade(), host.upgrade())
-            && !ui.get_modal_visible()
-        {
-            ui.set_layers_placement(placement);
-            ui.set_layers_visible(true);
-            host.set_placement(placement);
-            if placement == PanelPlacement::Floating {
-                if !ui.get_in_window_panels() {
-                    let _ = host.show();
-                    crate::panel_windows::attach(host.window(), ui.window());
-                }
-            } else {
-                let _ = host.hide();
-            }
         }
     });
     let main = ui.as_weak();
@@ -275,7 +254,7 @@ pub(super) fn bind_window(
     crate::panel_windows::bind_chrome!(window);
     localization::apply_layers(&window, text);
     sync(ui, &window);
-    bind_placement(ui, &window);
+    bind_visibility(ui, &window);
     let (main, host) = (ui.as_weak(), window.as_weak());
     ui.on_sync_layers(move || {
         if let (Some(ui), Some(host)) = (main.upgrade(), host.upgrade()) {
