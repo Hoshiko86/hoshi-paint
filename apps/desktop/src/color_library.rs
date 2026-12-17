@@ -148,7 +148,7 @@ impl Library {
             return;
         }
         let picker = self.picker.upgrade();
-        let parent = if ui.get_colors_docked() {
+        let parent = if ui.get_in_window_panels() {
             ui.window()
         } else if let Some(p) = &picker {
             p.window()

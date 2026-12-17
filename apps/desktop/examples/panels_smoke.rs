@@ -1,5 +1,4 @@
-//! Native desktop lifecycle for docked Colors and history browsing.
-use hoshi_desktop::PanelPlacement;
+//! Native desktop lifecycle for floating Colors and history browsing.
 use slint::{ComponentHandle, Model};
 use std::time::Duration;
 
@@ -38,10 +37,9 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         ui.invoke_show_colors();
         ui.invoke_show_history();
-        ui.invoke_set_colors_placement(PanelPlacement::Left);
         slint::Timer::single_shot(Duration::from_millis(200), move || {
             ui.window().take_snapshot().unwrap();
-            assert!(ui.get_colors_host_left() < ui.get_canvas_left());
+            assert!(colors.window().is_visible());
             assert!(history.window().is_visible());
             assert!(ui.get_canvas_width() >= 239.0);
             assert_eq!(history.get_rows().row_count(), 3);
@@ -60,7 +58,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
                 assert!(!colors.window().is_visible() && !history.window().is_visible());
                 println!(
-                    "PASS: docked Colors, history navigation, floating history and app-close lifecycle"
+                    "PASS: floating Colors, history navigation, floating history and app-close lifecycle"
                 );
             });
         });

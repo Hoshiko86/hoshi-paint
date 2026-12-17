@@ -1,5 +1,4 @@
-//! Native snapshots of the same name search and palette in floating/docked hosts.
-use hoshi_desktop::PanelPlacement;
+//! Native snapshots of the same name search and palette in both floating hosts.
 use hoshi_desktop::create_app_with_palette_root;
 use slint::{ComponentHandle, LogicalPosition, LogicalSize};
 use std::time::Duration;
@@ -66,8 +65,14 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
                 text: "blue".into(),
             });
         save(app.colors.window(), "spike-color-library-suggestions.png");
-        ui.invoke_set_colors_placement(PanelPlacement::Right);
-        save(ui.window(), "spike-color-library-docked.png");
+        ui.invoke_close_colors();
+        ui.set_in_window_panels(true);
+        ui.invoke_layout_panels();
+        ui.invoke_set_colors_expanded(true);
+        ui.set_colors_float(ui.get_colors_float_preferred());
+        ui.invoke_show_colors();
+        assert!(ui.get_colors_float_visible());
+        save(ui.window(), "spike-color-library-in-window.png");
         assert_eq!(app.controller.borrow().document().active_shape(), preview);
         assert_eq!(app.controller.borrow().document().undo_len(), 0);
         ui.invoke_close_tools();
@@ -75,9 +80,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
         ui.invoke_close_layers();
         ui.invoke_hide_colors();
         ui.hide().unwrap();
-        println!(
-            "PASS: floating and docked palettes share state; name search preserves editable shape"
-        );
+        println!("PASS: both floating palettes share state; name search preserves editable shape");
     });
     app.ui.run()?;
     Ok(())
