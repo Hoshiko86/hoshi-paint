@@ -147,6 +147,7 @@ catalog_keys! {
         layer_copy => set_layer_copy,
         layer_delete => set_layer_delete,
         layer_duplicate => set_layer_duplicate,
+        layer_merge => set_layer_merge,
         layer_move_down => set_layer_move_down,
         layer_move_up => set_layer_move_up,
         layer_name => set_layer_name,
@@ -187,6 +188,11 @@ catalog_keys! {
         menu_layer_duplicate => set_menu_layer_duplicate / get_menu_layer_duplicate,
         menu_layer_move_down => set_menu_layer_move_down / get_menu_layer_move_down,
         menu_layer_move_up => set_menu_layer_move_up / get_menu_layer_move_up,
+        menu_layer_merge => set_menu_layer_merge / get_menu_layer_merge,
+        menu_layer_top => set_menu_layer_top / get_menu_layer_top,
+        menu_layer_bottom => set_menu_layer_bottom / get_menu_layer_bottom,
+        menu_layer_move_top => set_menu_layer_move_top / get_menu_layer_move_top,
+        menu_layer_move_bottom => set_menu_layer_move_bottom / get_menu_layer_move_bottom,
         menu_layer_properties => set_menu_layer_properties / get_menu_layer_properties,
         menu_layer_visibility => set_menu_layer_visibility / get_menu_layer_visibility,
         menu_layers => set_menu_layers / get_menu_layers,
@@ -756,6 +762,7 @@ fn apply_translations(translations: Translations<'_>, localizer: &Localizer) {
     translations.set_hint_layer_add(hint(Command::Layer(LayerCommand::Add)));
     translations.set_hint_layer_delete(hint(Command::Layer(LayerCommand::Delete)));
     translations.set_hint_layer_duplicate(hint(Command::Layer(LayerCommand::Duplicate)));
+    translations.set_hint_layer_merge(hint(Command::Layer(LayerCommand::MergeDown)));
     translations.set_hint_layer_move_up(hint(Command::Layer(LayerCommand::MoveUp)));
     translations.set_hint_layer_move_down(hint(Command::Layer(LayerCommand::MoveDown)));
     translations.set_hint_layer_properties(hint(Command::Layer(LayerCommand::Properties)));
@@ -924,6 +931,7 @@ mod tests {
             "hint-layer-add",
             "hint-layer-delete",
             "hint-layer-duplicate",
+            "hint-layer-merge",
             "hint-layer-move-up",
             "hint-layer-move-down",
             "hint-layer-properties",

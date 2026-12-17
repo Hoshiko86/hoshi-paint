@@ -854,3 +854,53 @@ fn reset_layers_from_history_reopens_only_layers_and_about_blocks_resets() {
     app.history.hide().unwrap();
     ui.hide().unwrap();
 }
+
+#[test]
+fn layer_extremes_and_merge_respect_bounds_history_and_about() {
+    use slint::Model;
+
+    let app = app();
+    let ui = &app.ui;
+    ui.invoke_layer_add();
+    ui.invoke_layer_add();
+    let panel = app.history.as_ref();
+    let select = [Key::Control, Key::Alt];
+    let reorder = [Key::Control, Key::Alt, Key::Shift];
+    let state = || {
+        let workspace = app.controller.borrow();
+        let doc = workspace.document();
+        (doc.selected_layer(), doc.layers().len(), doc.undo_len())
+    };
+
+    layer_chord(panel, Key::PageDown, &select);
+    assert_eq!(state(), (0, 3, 2));
+    assert!(!ui.get_layers_can_merge());
+    layer_chord(ui, "m", &[Key::Control]);
+    layer_chord(ui, Key::PageDown, &reorder);
+    assert_eq!(state(), (0, 3, 2));
+    layer_chord(panel, Key::PageUp, &select);
+    layer_chord(ui, Key::PageUp, &reorder);
+    assert_eq!(state(), (2, 3, 2));
+
+    let name = ui.get_layers_rows().row_data(0).unwrap().name;
+    layer_chord(panel, Key::PageDown, &reorder);
+    assert_eq!(state(), (0, 3, 3));
+    assert_eq!(ui.get_layers_rows().row_data(2).unwrap().name, name);
+    layer_chord(panel, Key::PageUp, &reorder);
+    assert_eq!(state(), (2, 3, 4));
+    assert_eq!(ui.get_layers_rows().row_data(0).unwrap().name, name);
+    layer_chord(panel, "m", &[Key::Control]);
+    assert_eq!(state(), (1, 2, 5));
+    let position = app.controller.borrow().history_position();
+    assert_eq!(
+        ui.get_history_rows().row_data(position).unwrap().label,
+        "Merge Layer Down"
+    );
+
+    ui.invoke_show_about();
+    layer_chord(panel, "m", &[Key::Control]);
+    layer_chord(panel, Key::PageDown, &select);
+    assert_eq!(state(), (1, 2, 5));
+    layer_chord(panel, Key::PageDown, &reorder);
+    assert_eq!(state(), (1, 2, 5));
+}

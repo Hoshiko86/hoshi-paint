@@ -57,6 +57,11 @@ pub(super) fn refresh(ui: &AppWindow, workspace: &Workspace) {
     sync_rows(ui, rows);
     ui.set_layers_can_add(workspace.has_document() && count < hoshi_core::MAX_LAYERS);
     ui.set_layers_can_delete(count > 1);
+    ui.set_layers_can_merge(
+        workspace
+            .active_tab()
+            .is_some_and(|tab| tab.controller.can_merge_layer_down()),
+    );
     ui.set_layers_can_up(count > 0 && selected + 1 < count);
     ui.set_layers_can_down(count > 0 && selected > 0);
     ui.invoke_sync_layers();
@@ -177,6 +182,16 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &localization:
     let (main, controller) = (ui.as_weak(), state.clone());
     ui.on_layer_delete(move || command(&main, &controller, Controller::delete_layer));
     let (main, controller) = (ui.as_weak(), state.clone());
+    ui.on_layer_merge(move || command(&main, &controller, |c| c.merge_layer_down().map(|_| ())));
+    let (main, controller) = (ui.as_weak(), state.clone());
+    ui.on_layer_select_top(move || command(&main, &controller, Controller::select_top_layer));
+    let (main, controller) = (ui.as_weak(), state.clone());
+    ui.on_layer_select_bottom(move || command(&main, &controller, Controller::select_bottom_layer));
+    let (main, controller) = (ui.as_weak(), state.clone());
+    ui.on_layer_move_top(move || command(&main, &controller, Controller::move_layer_to_top));
+    let (main, controller) = (ui.as_weak(), state.clone());
+    ui.on_layer_move_bottom(move || command(&main, &controller, Controller::move_layer_to_bottom));
+    let (main, controller) = (ui.as_weak(), state.clone());
     ui.on_layer_up(move || command(&main, &controller, Controller::move_layer_up));
     let (main, controller) = (ui.as_weak(), state.clone());
     ui.on_layer_down(move || command(&main, &controller, Controller::move_layer_down));
@@ -190,6 +205,7 @@ fn sync(ui: &AppWindow, window: &LayersWindow) {
     window.set_can_add(ui.get_layers_can_add());
     window.set_can_delete(ui.get_layers_can_delete());
     window.set_can_up(ui.get_layers_can_up());
+    window.set_can_merge(ui.get_layers_can_merge());
     window.set_can_down(ui.get_layers_can_down());
     window.set_placement(ui.get_layers_placement());
 }
@@ -276,6 +292,7 @@ pub(super) fn bind_window(
     forward!(on_set_layer_visible, invoke_layer_visible, index, visible);
     forward!(on_add_layer, invoke_layer_add);
     forward!(on_duplicate_layer, invoke_layer_duplicate);
+    forward!(on_merge_layer, invoke_layer_merge);
     forward!(on_delete_layer, invoke_layer_delete);
     forward!(on_move_up, invoke_layer_up);
     forward!(on_move_down, invoke_layer_down);
