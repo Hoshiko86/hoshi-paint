@@ -22,7 +22,7 @@ import { DesktopCommandBars, DocumentTabs, DesktopStatusBar, DocumentTabRow } fr
 import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
 export { HistoryWindow, HistoryRow } from "history.slint";
-export { PanelPlacement, ColorPickerWindow, PaletteSwatch, NamedColorSuggestion } from "colors.slint";
+export { ColorPickerWindow, PaletteSwatch, NamedColorSuggestion } from "colors.slint";
 import { Button, AboutSlint, Palette, ComboBox, SpinBox } from "std-widgets.slint";
 export { DocumentTabRow } from "app-chrome.slint";
 export { Translations } from "localization.slint";
@@ -389,11 +389,11 @@ export component AppWindow inherits Window {
     out property <bool> layers-float-visible: root.in-window-panels && root.layers-visible;
     out property <FloatRect> layers-float-preferred: { width: 300px, height: 440px };
     out property <FloatRect> layers-float-minimum: { width: 260px, height: 200px };
-    in property <float> layout-min-width: 240;
-    in property <float> canvas-layout-x;
-    in property <float> canvas-layout-y;
-    in property <float> canvas-layout-width;
-    in property <float> canvas-layout-height;
+    out property <float> layout-min-width: 240;
+    out property <float> canvas-layout-x: 0;
+    out property <float> canvas-layout-y: 0;
+    out property <float> canvas-layout-width: root.workspace-width;
+    out property <float> canvas-layout-height: root.workspace-height;
     pure callback floating-overlaps(FloatRect, FloatRect) -> bool;
     pure callback floating-faded(bool, bool, bool) -> bool;
     // The viewport preview texture spans the viewport, but its sampler uses
