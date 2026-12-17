@@ -100,8 +100,8 @@ Status lives in GitHub issues (`codex-task` label); this list is the plan.
   Rounded Rectangle, Text, Gradient #24).
 - **Canvas performance (ADR 0013):** done: baseline (#407), tile signatures +
   `composite_tile` (#434), controller `CompositeCache` (#479). Next: desktop
-  on the cache + memory cap (#482) → FP32 span → GPU Slint renderer ADR (femtovg/skia) → wgpu evaluation. #12
-  needs the owner's reference hardware.
+  on the cache + memory cap (#482) → FP32 span → GPU Slint renderer ADR
+  (femtovg/skia) → wgpu evaluation. #12 needs the owner's reference hardware.
 - **Release (ADR 0014):** done: license gate (#430), TRADEMARKS + DCO (#427).
   Next: tag-driven unsigned release workflow (slice 2) → macOS signing →
   Windows signing/Store → Flathub → update check.
