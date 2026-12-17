@@ -1,7 +1,8 @@
 # 0012. Panels always float, with edge snapping instead of docking
 
 - Status: Accepted (owner, 2026-12-01); §3 amended 2026-12-17 and shipped
-  (#474); slice 4b shipped (#452), 4c shipped (#478, 2026-12-17)
+  (#474); slice 4b shipped (#452), 4c shipped (#478, 2026-12-17), 4d shipped
+  (#486, 2026-12-17)
 - Date: 2026-12-01
 - Deciders: owner (approve), Claude (architect)
 - Related: ADR 0008 (floating panel windows), ADR 0009 (workspace layout;

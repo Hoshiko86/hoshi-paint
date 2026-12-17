@@ -4,7 +4,8 @@
   image-wide geometry commands clear the selection (§4); slice 7 shipped
   (Move Pixels: core #441, controller #454, desktop #469, 2026-12-16);
   slice 11 started (Rectangle Select in the controller, #468, 2026-12-17);
-  slice 12 marching ants shipped (#453)
+  slice 12 marching ants shipped (#453); Select All/Deselect/Invert in the
+  Edit menu with Ctrl+A/D/I (#484, 2026-12-17)
 - Date: 2026-11-12
 - Related: #42 (CoverageMask), #43 (stroke lifecycle), ADR 0002, 0003, 0005
 
