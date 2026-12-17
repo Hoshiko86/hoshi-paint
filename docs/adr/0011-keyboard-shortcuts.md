@@ -133,7 +133,9 @@
    F4 (Layer Properties).
 5. **View and Image keys:** Ctrl++/−/0/B; Ctrl+H/G (rotate); C (switch the
    active color).
-6. **Selection keys** with #327: Ctrl+A, Ctrl+D (and Enter), Ctrl+I.
+6. **Selection keys** with #327: Ctrl+A, Ctrl+D (and Enter), Ctrl+I. Enter
+   follows Paint.NET: it commits a live edit, then deselects (a separate
+   history step); Esc only commits.
 7. **Menu access keys** (Alt+F, Alt+E, Alt+V, Alt+I, Alt+L, Alt+H, …; owner
    wants them, 2026-12-01). Spike result (2026-12-08, Slint 1.18.1 source):
    - **Windows:** `MenuBar` is native (Slint passes titles unchanged to

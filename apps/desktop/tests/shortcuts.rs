@@ -1010,3 +1010,53 @@ fn edit_menu_shows_selection_shortcuts_and_activates_select_all() {
     assert!(!called.get());
     ui.hide().unwrap();
 }
+
+#[test]
+fn enter_commits_then_deselects_and_escape_keeps_the_selection() {
+    let app = app();
+    let ui = &app.ui;
+    let undo_len = || app.controller.borrow().document().undo_len();
+
+    // Without a selection, Enter only commits the live shape.
+    draw_rectangle(&app);
+    tap(ui, Key::Return);
+    assert!(!ui.get_has_shape());
+    assert_eq!(undo_len(), 1);
+    tap(ui, Key::Return);
+    assert_eq!(undo_len(), 1);
+
+    // Esc commits and keeps the selection.
+    layer_chord(ui, "a", &[Key::Control]);
+    assert!(ui.get_has_selection());
+    // Each redraw uses swapped colors, so every commit changes pixels.
+    tap(ui, "x");
+    draw_rectangle(&app);
+    tap(ui, Key::Escape);
+    assert!(!ui.get_has_shape());
+    assert!(ui.get_has_selection());
+    assert_eq!(undo_len(), 3);
+
+    // Enter commits the live shape, then deselects as its own history step.
+    tap(ui, "x");
+    draw_rectangle(&app);
+    tap(ui, Key::Return);
+    assert!(!ui.get_has_shape());
+    assert!(!ui.get_has_selection());
+    assert_eq!(undo_len(), 5);
+    ui.invoke_action(0);
+    assert!(ui.get_has_selection());
+    assert_eq!(undo_len(), 4);
+
+    // Floating windows forward Enter to the same command; About blocks it.
+    ui.invoke_show_about();
+    assert!(!ui.invoke_shortcut("\n".into(), false, false, false, false));
+    assert!(ui.get_has_selection());
+    tap(ui, Key::Escape);
+    assert!(!ui.get_modal_visible());
+    assert!(ui.get_has_selection());
+    ui.invoke_show_history();
+    tap(app.history.as_ref(), Key::Return);
+    assert!(!ui.get_has_selection());
+    assert_eq!(undo_len(), 5);
+    ui.hide().unwrap();
+}

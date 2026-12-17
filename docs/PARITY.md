@@ -108,7 +108,7 @@ enum also has `Pan`, which has no button.
 | Shape: handles, move, rotate | Nubs; Shift aspect, Alt center; drag inside; right-drag rotates, Shift = 15°; arrows ±1, Ctrl ±10 | ✅ | All of these, plus a movable pivot and numeric X/Y/W/H (the bar's `»` menu, #306) |
 | Toolbar: Antialiasing | Split button per tool | ✅ | One shared toggle in the tool options bar; Paintbrush and Eraser tips use it too |
 | Toolbar: tool blend mode | Layer modes plus Overwrite | ❌ | SHAPE_RENDERING.md remaining work |
-| Toolbar: Finish | Enter commits | ✅ | Enter, Esc (#50) or the commit icon |
+| Toolbar: Finish | Enter commits | ✅ | Enter, Esc (#50) or the commit icon; Enter also deselects, like Paint.NET |
 
 ## Selection
 
@@ -121,8 +121,8 @@ Docs: [SelectionTools](https://www.getpaint.net/doc/latest/SelectionTools.html),
 | Rect / ellipse / lasso / wand selections | See Tools | 📋 | #52. Core: `Selection` combine/mask/transform (#168, #170, #200); selection in undo history #314; public commands #327; tools: ADR 0001 slice 11 |
 | Selection modes | Replace, Add (union), Subtract, Intersect, Invert; Ctrl/Alt with left or right drag | 📋 | #52; `combine` modes: #168 |
 | Selection clipping | Pixelated / Antialiased | 📋 | #52. Core clips committed edits and live previews to an antialiased mask (#364, #379); no Pixelated/Antialiased setting yet (no selection UI) |
-| Select All / Deselect | Ctrl+A / Ctrl+D (or Enter) | 📋 | Commands #336; Edit-menu items and keys with the selection tools (ADR 0011 slice 6) |
-| Invert Selection | Ctrl+I | 📋 | Command #336; menu item and key with the selection tools. Deliberate difference: with nothing selected, Hoshi selects all (Paint.NET does nothing; owner, 2026-12-01) |
+| Select All / Deselect | Ctrl+A / Ctrl+D (or Enter) | ✅ | Edit menu + Ctrl+A/D (#484); Enter commits a live edit, then deselects (ADR 0011 slice 6) |
+| Invert Selection | Ctrl+I | ✅ | Edit menu + Ctrl+I (#484). Deliberate difference: with nothing selected, Hoshi selects all (Paint.NET does nothing; owner, 2026-12-01) |
 | Erase Selection / Fill Selection | Delete / Backspace | 📋 | #52 |
 | Copy Selection / Paste Selection | Ctrl+Alt+Shift+C / V; polygon JSON; Paste combine modes | 📋 | #52 |
 | Crop to Selection | Image menu, Ctrl+Shift+X | 📋 | #52; menu item present but disabled |

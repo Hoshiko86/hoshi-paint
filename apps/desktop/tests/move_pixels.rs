@@ -127,7 +127,7 @@ fn tool_options_handles_and_finish_follow_move_pixels() {
     assert!(ui.get_has_floating());
     assert!(ui.get_can_undo());
     assert_history(&ui, &state, HistoryLabel::MovePixels, "Move Pixels".into());
-    key(&ui, Key::Return.into());
+    key(&ui, Key::Escape.into());
     assert!(!ui.get_has_floating());
     assert_history(
         &ui,
@@ -178,6 +178,22 @@ fn tool_options_handles_and_finish_follow_move_pixels() {
     key(&ui, "m".into());
     assert_eq!(state.borrow().tool(), Tool::MovePixels);
     assert!(control(&ui, &resampling, AccessibleRole::Combobox).is_some());
+
+    // Enter finishes the pixels, then deselects as its own step (Paint.NET).
+    translate(&ui);
+    assert!(ui.get_has_selection());
+    key(&ui, Key::Return.into());
+    assert!(!ui.get_has_floating());
+    assert!(!ui.get_has_selection());
+    assert_history(&ui, &state, HistoryLabel::DeselectAll, "Deselect".into());
+    ui.invoke_action(0);
+    assert!(ui.get_has_selection());
+    assert_history(
+        &ui,
+        &state,
+        HistoryLabel::FinishPixels,
+        "Finish Pixels".into(),
+    );
     ui.hide().unwrap();
 }
 
