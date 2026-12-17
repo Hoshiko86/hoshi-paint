@@ -771,7 +771,7 @@ fn apply_translations(translations: Translations<'_>, localizer: &Localizer) {
     translations.set_hint_layer_properties(hint(Command::Layer(LayerCommand::Properties)));
     translations.set_hint_undo(hint(Command::Undo));
     translations.set_hint_redo(hint(Command::Redo));
-    translations.set_hint_commit(hint(Command::Commit));
+    translations.set_hint_commit(hint(Command::Commit { deselect: true }));
     translations.set_hint_swap_colors(hint(Command::SwapColors));
     translations.set_hint_reset_colors(hint(Command::ResetColors));
     translations.set_hint_tools(hint(Command::TogglePanel(Panel::Tools)));

@@ -110,7 +110,9 @@ pub(crate) enum LayerCommand {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Command {
     File(FileAction),
-    CycleDocument { backward: bool },
+    CycleDocument {
+        backward: bool,
+    },
     Undo,
     Redo,
     Selection(SelectionCommand),
@@ -119,13 +121,20 @@ pub(crate) enum Command {
     Flatten,
     SwapColors,
     ResetColors,
-    Commit,
+    /// Commits a live edit; with `deselect` (Enter, like Paint.NET) it then
+    /// clears the selection.
+    Commit {
+        deselect: bool,
+    },
     TogglePanel(Panel),
     ResetLayout,
     ResetPanel(Panel),
     Zoom(Zoom),
     Layer(LayerCommand),
-    Tool { letter: char, reverse: bool },
+    Tool {
+        letter: char,
+        reverse: bool,
+    },
 }
 
 // Slint derives PartialEq for FileAction. Its fieldless variants have total equality.
@@ -190,8 +199,8 @@ const TABLE: &[(Chord, Command)] = &[
     (Chord::ctrl_shift('f'), Command::Flatten),
     (Chord::plain('x'), Command::SwapColors),
     (Chord::plain('d'), Command::ResetColors),
-    (Chord::plain(RETURN), Command::Commit),
-    (Chord::plain(ESCAPE), Command::Commit),
+    (Chord::plain(RETURN), Command::Commit { deselect: true }),
+    (Chord::plain(ESCAPE), Command::Commit { deselect: false }),
     (Chord::ctrl_shift('n'), Command::Layer(LayerCommand::Add)),
     (
         Chord::ctrl_shift(DELETE),
@@ -459,7 +468,14 @@ fn run(ui: &AppWindow, command: Command, cycle: &Cell<Option<ToolCycle>>) -> boo
             }
             ui.invoke_selection_command(selection);
         }
-        Command::Commit => ui.invoke_action(2),
+        Command::Commit { deselect } => {
+            ui.invoke_action(2);
+            // The commit refreshes has-selection, so a Rectangle Select commit
+            // that already deselected does not add a second history entry.
+            if deselect && ui.get_has_document() && ui.get_has_selection() {
+                ui.invoke_selection_command(SelectionCommand::Deselect);
+            }
+        }
         Command::Resize | Command::CanvasSize => {
             if !ui.get_has_document() {
                 return false;
@@ -726,7 +742,7 @@ mod tests {
                 "Ctrl+Tab",
                 "⌘Tab",
             ),
-            (Command::Commit, "Enter", "Enter"),
+            (Command::Commit { deselect: true }, "Enter", "Enter"),
             (Command::SwapColors, "X", "X"),
             (
                 Command::Tool {
@@ -770,7 +786,7 @@ mod tests {
         let save_as = chord_for(Command::File(FileAction::SaveAs)).unwrap();
         let delete = chord_for(Command::Layer(LayerCommand::Delete)).unwrap();
         assert_eq!(format_label(delete, &spanish, false), "Ctrl+Mayús+Supr");
-        let commit = chord_for(Command::Commit).unwrap();
+        let commit = chord_for(Command::Commit { deselect: true }).unwrap();
         assert_eq!(format_label(save_as, &spanish, false), "Ctrl+Mayús+S");
         assert_eq!(format_label(commit, &spanish, false), "Intro");
         assert_eq!(format_label(Chord::plain(ESCAPE), &spanish, false), "Esc");
@@ -965,8 +981,20 @@ mod tests {
             ("F", true, true, false, Command::Flatten),
             ("x", false, false, false, Command::SwapColors),
             ("D", false, false, false, Command::ResetColors),
-            (&enter, false, false, false, Command::Commit),
-            (&escape, false, false, false, Command::Commit),
+            (
+                &enter,
+                false,
+                false,
+                false,
+                Command::Commit { deselect: true },
+            ),
+            (
+                &escape,
+                false,
+                false,
+                false,
+                Command::Commit { deselect: false },
+            ),
         ];
         assert_eq!(TABLE.len(), bindings.len() + 8 + 14);
         for (text, ctrl, shift, alt, expected) in bindings {
@@ -1072,7 +1100,14 @@ mod tests {
         for (_, bound) in bindings() {
             assert_eq!(chord_for(bound).and_then(command), Some(bound));
         }
-        assert_eq!(chord_for(Command::Commit), Some(Chord::plain(RETURN)));
+        assert_eq!(
+            chord_for(Command::Commit { deselect: true }),
+            Some(Chord::plain(RETURN))
+        );
+        assert_eq!(
+            chord_for(Command::Commit { deselect: false }),
+            Some(Chord::plain(ESCAPE))
+        );
         assert_eq!(chord_for(Command::File(FileAction::Exit)), None);
     }
 }
