@@ -76,7 +76,7 @@ Status lives in GitHub issues (`codex-task` label); this list is the plan.
 - **Keyboard and menus (ADR 0011, #11; `docs/MENUS.md`):** done: table,
   routing from every window, hints, F5–F8, Edit/View/Layers menus with their
   keys (#395, #400), tool letters (#404), menu access keys on Windows
-  (slice 7, #467; Linux waits for Slint). Next: selection keys (#438).
+  (slice 7, #467; Linux waits for Slint), selection keys Ctrl+A/D/I (#484).
 - **Layers (#7):** done: panel, properties, thumbnails, Duplicate, Add above,
   no cap, Layers menu (#400), Merge Down and Top/Bottom (#450, #477). Next:
   drag reordering, blend modes.
@@ -93,9 +93,9 @@ Status lives in GitHub issues (`codex-task` label); this list is the plan.
   commits and previews (#364, #379), `ActiveEdit` (#418), floating pixels 7a
   (#429), scale/rotate 7b (#441), marching ants (#453), Move Pixels tool in
   the controller and desktop (#454, #469), Rectangle Select in the controller
-  (#468). Next: Edit menu selection keys (#438), Rectangle Select in the
-  desktop → Erase/Fill/Crop → Move Selection → clipboard → other selection
-  tools.
+  (#468), Edit menu selection commands + keys (#484). Next: Rectangle Select
+  in the desktop → Erase/Fill/Crop → Move Selection → clipboard → other
+  selection tools.
 - **TOOL epic #51 (ADR 0003):** New tools (Line/Curve,
   Rounded Rectangle, Text, Gradient #24).
 - **Canvas performance (ADR 0013):** done: baseline (#407), tile signatures +
