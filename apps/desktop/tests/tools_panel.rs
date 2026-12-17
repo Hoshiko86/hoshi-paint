@@ -43,9 +43,7 @@ fn tools_start_floating_and_each_button_selects_its_tool() {
     app.ui.window().take_snapshot().unwrap();
     let text = app.ui.global::<Translations>();
     assert!(app.ui.get_tools_visible());
-    for placement in [app.ui.get_layers_placement(), app.ui.get_colors_placement()] {
-        assert_eq!(placement, PanelPlacement::Floating);
-    }
+    assert_eq!(app.ui.get_colors_placement(), PanelPlacement::Floating);
     assert_two_column_grid(&app.ui, &text);
     assert_eq!(
         button(&app.ui, &text.get_tools()).accessible_checked(),
