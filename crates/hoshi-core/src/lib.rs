@@ -54,6 +54,7 @@ pub const MAX_LAYERS: usize = 65_535;
 mod line_curve;
 mod lines;
 pub use line_curve::{CurveKind, LineCap, LineCurve};
+pub mod effects;
 pub mod rendering;
 pub use rendering::{FillPattern, LineStyle, RenderOptions, Shape, ShapeKind, ShapeStyle};
 
