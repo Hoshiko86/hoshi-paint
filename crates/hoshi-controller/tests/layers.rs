@@ -327,3 +327,46 @@ fn merge_down_is_a_noop_at_bottom_and_commits_a_live_shape_above_it() {
         [HistoryLabel::Rectangle, HistoryLabel::MergeLayerDown]
     );
 }
+
+#[test]
+fn indexed_moves_select_the_source_and_record_one_step_each() {
+    let mut c = Controller::new(16, 16).unwrap();
+    c.rename_layer("Base").unwrap();
+    c.add_layer("Ink").unwrap();
+    c.add_layer("Notes").unwrap();
+    let before = c.document().undo_len();
+    for (from, to, order, steps) in [
+        (0, 2, ["Ink", "Notes", "Base"], 1),
+        (2, 0, ["Base", "Ink", "Notes"], 2),
+    ] {
+        c.select_layer(1).unwrap();
+        c.move_layer(from, to).unwrap();
+        assert_eq!(c.document().selected_layer(), to);
+        assert_eq!(c.document().undo_len(), before + steps);
+        assert!(c.document().layers().iter().map(|l| l.name()).eq(order));
+    }
+}
+
+#[test]
+fn indexed_moves_validate_before_committing_live_edits() {
+    let mut c = Controller::new(16, 16).unwrap();
+    c.add_layer("Ink").unwrap();
+    shape(&mut c);
+    let before = c.document().undo_len();
+    let live = c.document().active_shape();
+    for (from, to) in [(2, 0), (0, 2), (2, 2)] {
+        assert!(c.move_layer(from, to).is_err());
+    }
+    c.move_layer(0, 0).unwrap();
+    assert_eq!(c.document().active_shape(), live);
+    assert_eq!(c.document().undo_len(), before);
+    assert_eq!(c.document().selected_layer(), 1);
+    c.move_layer(0, 1).unwrap();
+    assert!(c.document().active_shape().is_none());
+    assert_eq!(c.document().undo_len(), before + 2);
+    assert_eq!(c.history_steps()[before + 1].label, HistoryLabel::Rectangle);
+    assert_eq!(
+        c.history_steps()[before + 2].label,
+        HistoryLabel::ReorderLayer
+    );
+}

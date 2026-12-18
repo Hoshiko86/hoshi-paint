@@ -519,3 +519,78 @@ fn merge_button_shows_shortcut_and_disables_after_merging_to_bottom() {
     undo(&app, 1);
     assert_eq!(names(&app).len(), 2);
 }
+
+#[test]
+fn both_windows_move_and_select_layers_by_document_index() {
+    let app = app();
+    app.ui.invoke_layer_add();
+    app.ui.invoke_layer_add();
+    app.ui.invoke_show_layers();
+    let original = names(&app);
+    let mut moved = original.clone();
+    moved.rotate_right(1);
+    app.ui.invoke_layer_move(0, 2);
+    assert_eq!(names(&app), moved);
+    assert!(app.layers.get_rows().row_data(0).unwrap().selected);
+    app.ui.invoke_layer_select(1);
+    app.layers.invoke_move_layer(2, 0);
+    assert_eq!(names(&app), original);
+    assert!(app.ui.get_layers_rows().row_data(2).unwrap().selected);
+}
+
+#[test]
+fn floating_rows_select_on_click_and_reorder_on_drag() {
+    let app = app();
+    let ui = &app.ui;
+    ui.set_in_window_panels(true);
+    ui.invoke_layer_add();
+    ui.invoke_layer_add();
+    ui.invoke_show_layers();
+    ui.window().take_snapshot().unwrap();
+    let mut images: Vec<_> =
+        ElementHandle::find_by_element_id(ui, "LayersPanel::layer-thumbnail").collect();
+    images.sort_by(|a, b| a.absolute_position().y.total_cmp(&b.absolute_position().y));
+    assert_eq!(images.len(), 3);
+    let point = |i: usize| {
+        let origin = images[i].absolute_position();
+        slint::LogicalPosition::new(origin.x + 5., origin.y + 5.)
+    };
+    let button = PointerEventButton::Left;
+    let mut order = names(&app);
+    let before = app.controller.borrow().document().undo_len();
+    let window = ui.window();
+    window.dispatch_event(WindowEvent::PointerPressed {
+        position: point(1),
+        button,
+    });
+    window.dispatch_event(WindowEvent::PointerReleased {
+        position: point(1),
+        button,
+    });
+    assert!(ui.get_layers_rows().row_data(1).unwrap().selected);
+    assert_eq!(names(&app), order);
+    assert_eq!(app.controller.borrow().document().undo_len(), before);
+    let start_drag = || {
+        window.dispatch_event(WindowEvent::PointerPressed {
+            position: point(2),
+            button,
+        });
+        window.dispatch_event(WindowEvent::PointerMoved { position: point(0) });
+    };
+    let release = |position| {
+        window.dispatch_event(WindowEvent::PointerReleased { position, button });
+    };
+    start_drag();
+    key(ui, Key::Escape);
+    release(point(0));
+    assert_eq!(names(&app), order);
+    start_drag();
+    release(slint::LogicalPosition::new(point(0).x, point(0).y - 30.));
+    assert_eq!(names(&app), order);
+    start_drag();
+    release(point(0));
+    order.rotate_right(1);
+    assert_eq!(names(&app), order);
+    assert!(ui.get_layers_rows().row_data(0).unwrap().selected);
+    assert_eq!(app.controller.borrow().document().undo_len(), before + 1);
+}

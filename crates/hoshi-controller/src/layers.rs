@@ -95,12 +95,21 @@ impl Controller {
     }
 
     fn move_selected_layer(&mut self, to: usize) -> Result<(), ControllerError> {
-        let from = self.document.selected_layer();
+        self.move_layer(self.document.selected_layer(), to)
+    }
+
+    /// Validates both indices before committing and selects the moved layer.
+    pub fn move_layer(&mut self, from: usize, to: usize) -> Result<(), ControllerError> {
+        let count = self.document.layers().len();
+        if from >= count || to >= count {
+            return Err(Error::InvalidLayer.into());
+        }
         if from == to {
             return Ok(());
         }
         self.commit()?;
         self.document.move_layer(from, to)?;
+        self.document.select_layer(to)?;
         Ok(())
     }
 

@@ -149,6 +149,12 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &localization:
         command(&main, &controller, |c| c.select_layer(index as usize))
     });
     let (main, controller) = (ui.as_weak(), state.clone());
+    ui.on_layer_move(move |from, to| {
+        command(&main, &controller, |c| {
+            c.move_layer(from as usize, to as usize)
+        })
+    });
+    let (main, controller) = (ui.as_weak(), state.clone());
     ui.on_layer_visible(move |index, visible| {
         command(&main, &controller, |c| {
             c.set_layer_visible(index as usize, visible)
@@ -268,6 +274,7 @@ pub(super) fn bind_window(
         };
     }
     forward!(on_select_layer, invoke_layer_select, index);
+    forward!(on_move_layer, invoke_layer_move, from, to);
     forward!(on_set_layer_visible, invoke_layer_visible, index, visible);
     forward!(on_add_layer, invoke_layer_add);
     forward!(on_duplicate_layer, invoke_layer_duplicate);
