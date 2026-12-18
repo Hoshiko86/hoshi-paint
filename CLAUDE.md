@@ -99,8 +99,8 @@ Status lives in GitHub issues (`codex-task` label); this list is the plan.
   selection tools.
 - **TOOL epic #51 (ADR 0003):** New tools (Line/Curve,
   Rounded Rectangle, Text, Gradient #24). Line/Curve (ADR 0015): core
-  geometry (#466), core live edit (#485), controller 3a (#498) done; next
-  3b rotate/nudge → LINE-4 desktop.
+  geometry (#466), core live edit (#485), controller 3a (#498) and 3b
+  (#501) done; next LINE-4 desktop.
 - **Canvas performance (ADR 0013):** done: baseline (#407), tile signatures +
   `composite_tile` (#434), controller `CompositeCache` (#479), desktop on
   the cache + memory cap (#488). Next: FP32 span → GPU Slint renderer ADR
