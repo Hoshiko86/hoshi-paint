@@ -494,3 +494,144 @@ fn saving_a_rotated_floating_layer_uses_nearest_preview() {
         nearest
     );
 }
+
+#[test]
+fn finish_writes_exactly_the_preview_across_the_layer() {
+    let pivot = Point::new(3., 3.5);
+    for transform in [
+        Affine::translate(5., 2.),
+        Affine::translate(4.25, 2.5),
+        Affine::rotate_about(pivot, 90.).then(&Affine::translate(6., 4.)),
+        Affine::rotate_about(pivot, 30.).then(&Affine::translate(6., 4.)),
+        Affine::scale(2., 2.).then(&Affine::translate(13., 9.)),
+    ] {
+        let mut pixels = PixelStore::new(20, 16, CLEAR);
+        pixels.set(2, 3, RED).unwrap();
+        pixels.set(3, 3, BLUE).unwrap();
+        pixels.set(4, 3, BLUE).unwrap();
+        pixels.set(19, 15, RED).unwrap();
+        let mut doc = Document::from_pixels(20, 16, 96., pixels).unwrap();
+        doc.select(
+            SelectionArea::Rectangle {
+                x: 2.,
+                y: 3.,
+                width: 2.,
+                height: 1.,
+            },
+            SelectionMode::Replace,
+        )
+        .unwrap();
+        doc.set_pixel_resampling(Resampling::Bilinear);
+        doc.transform_pixels(transform, false).unwrap();
+        // Property: committing must preserve the single-layer preview, even
+        // outside the write rectangles. All destinations miss the original.
+        let preview = doc.try_composite(false).unwrap();
+        assert!(preview.iter().filter(|pixel| pixel.a > 0).count() > 2);
+        assert!(doc.finish_pixels().unwrap());
+        let pixels = doc.layers()[0].pixels();
+        assert_eq!(pixels.get(4, 3), BLUE);
+        for y in 0..16 {
+            for x in 0..20 {
+                let expected = if y == 3 && (2..4).contains(&x) {
+                    CLEAR
+                } else {
+                    preview[(y * 20 + x) as usize]
+                };
+                assert_eq!(pixels.get(x, y), expected, "{transform:?} at {x},{y}");
+            }
+        }
+    }
+}
+
+#[test]
+fn bilinear_double_scale_weights_rgb_by_alpha() {
+    let mut pixels = PixelStore::new(4, 4, CLEAR);
+    for (x, y, r, g, b, a) in [
+        (0, 0, 0, 0, 210, 60),
+        (1, 0, 210, 0, 0, 180),
+        (0, 1, 0, 200, 210, 60),
+        (1, 1, 210, 200, 0, 180),
+    ] {
+        pixels.set(x, y, Color::rgba(r, g, b, a)).unwrap();
+    }
+    let mut doc = Document::from_pixels(4, 4, 96., pixels).unwrap();
+    doc.select(
+        SelectionArea::Rectangle {
+            x: 0.,
+            y: 0.,
+            width: 2.,
+            height: 2.,
+        },
+        SelectionMode::Replace,
+    )
+    .unwrap();
+    doc.set_pixel_resampling(Resampling::Bilinear);
+    doc.transform_pixels(Affine::scale(2., 2.), false).unwrap();
+    assert!(doc.finish_pixels().unwrap());
+    // Hand calculation: edge samples clamp, interior fractions are 1/4
+    // and 3/4. Right column has triple alpha, so its RGB shares are
+    // 3/(3+3) and 9/(1+9). Green varies only vertically.
+    for (y, g) in [0, 50, 150, 200].into_iter().enumerate() {
+        for (x, (r, a)) in [(0, 60), (105, 90), (189, 150), (210, 180)]
+            .into_iter()
+            .enumerate()
+        {
+            assert_eq!(
+                doc.layers()[0].pixels().get(x as u32, y as u32),
+                Color::rgba(r, g, 210 - r, a)
+            );
+        }
+    }
+}
+
+#[test]
+fn floating_frame_tracks_live_and_committed_placement_until_finish() {
+    let mut doc = fixture(true);
+    // The original 2 by 1 frame starts at (2,3). Drag partly off canvas.
+    let frame = |x, y| Some(Affine::scale(2., 1.).then(&Affine::translate(x, y)));
+    assert_eq!(doc.floating_frame(), None);
+    doc.begin_pixel_drag(false).unwrap();
+    assert_eq!(doc.floating_frame(), frame(2., 3.));
+    doc.update_pixel_drag(-3., 4.5).unwrap();
+    assert_eq!(doc.floating_frame(), frame(-1., 7.5));
+    doc.end_pixel_drag().unwrap();
+    assert_eq!(doc.floating_frame(), frame(-1., 7.5));
+    doc.finish_pixels().unwrap();
+    assert_eq!(doc.floating_frame(), None);
+}
+
+#[test]
+fn snapshot_equality_includes_each_floating_field() {
+    use hoshi_core::TILE_SIZE;
+    let snapshot = |layer, background, x, dx, copy| {
+        let width = TILE_SIZE + 1;
+        let mut pixels = PixelStore::new(width, 1, background);
+        for i in 0..width {
+            pixels.set(i, 0, RED).unwrap();
+        }
+        let mut doc = Document::from_pixels(width, 1, 96., pixels).unwrap();
+        doc.duplicate_layer(0, "duplicate").unwrap();
+        doc.select_layer(layer).unwrap();
+        doc.select(
+            SelectionArea::Rectangle {
+                x,
+                y: 0.,
+                width: 1.,
+                height: 1.,
+            },
+            SelectionMode::Replace,
+        )
+        .unwrap();
+        doc.move_pixels(dx, 0., copy).unwrap();
+        doc.snapshot()
+    };
+    // Equal red layers isolate floating state. Only the first tile is
+    // lifted, so the source's second tile reads its storage background.
+    let base = snapshot(0, CLEAR, 0., 2., false);
+    assert_eq!(base, snapshot(0, CLEAR, 0., 2., false));
+    assert_ne!(base, snapshot(1, CLEAR, 0., 2., false));
+    assert_ne!(base, snapshot(0, BLUE, 0., 2., false));
+    assert_ne!(base, snapshot(0, CLEAR, 1., 2., false));
+    assert_ne!(base, snapshot(0, CLEAR, 0., 3., false));
+    assert_ne!(base, snapshot(0, CLEAR, 0., 2., true));
+}
