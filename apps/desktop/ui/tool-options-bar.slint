@@ -138,6 +138,9 @@ export component ToolOptionsBar inherits Rectangle {
     in property <int> shape-mode;
     in property <float> stroke-width-pixels;
     in property <bool> antialiasing;
+    in property <int> line-kind;
+    in property <int> line-start-cap;
+    in property <int> line-end-cap;
     in property <int> line-style;
     in property <int> fill-pattern;
     in property <PickerSamplingChoice> picker-sampling;
@@ -155,6 +158,9 @@ export component ToolOptionsBar inherits Rectangle {
     callback select-shape-kind(ShapeKindChoice);
     callback select-shape-mode(int);
     callback edit-stroke-width-pixels(float);
+    callback select-line-kind(int);
+    callback select-line-start-cap(int);
+    callback select-line-end-cap(int);
     callback select-line-style(int);
     callback select-fill-pattern(int);
     callback toggle-shape-antialiasing(bool);
@@ -301,6 +307,39 @@ export component ToolOptionsBar inherits Rectangle {
                     }
                 }
             }
+        }
+    }
+    if root.selected-tool == "line-curve": line-scroll := ScrollView {
+        x: 0px;
+        width: max(0px, parent.width - DesktopTheme.compact-button-size - 12px); height: parent.height;
+        vertical-scrollbar-policy: always-off;
+        content-width: max(self.visible-width, line-options.preferred-width + 12px);
+        content-height: self.visible-height;
+        line-options := HorizontalLayout {
+            x: 6px; y: 2px; width: line-scroll.content-width - 12px; height: 32px; spacing: 6px; alignment: start;
+            ChoiceField { enabled: root.has-document; label: Translations.curve-type; input-label: Translations.curve-type;
+                choices: [Translations.curve-straight, Translations.curve-spline, Translations.curve-bezier]; selected: root.line-kind;
+                selected-index(index) => { root.select-line-kind(index); } }
+            Separator { }
+            ChoiceField { enabled: root.has-document; label: Translations.start-cap; input-label: Translations.start-cap;
+                choices: [Translations.cap-flat, Translations.cap-rounded, Translations.cap-arrow, Translations.cap-filled-arrow]; selected: root.line-start-cap;
+                selected-index(index) => { root.select-line-start-cap(index); } }
+            Separator { }
+            ChoiceField { enabled: root.has-document; label: Translations.end-cap; input-label: Translations.end-cap;
+                choices: [Translations.cap-flat, Translations.cap-rounded, Translations.cap-arrow, Translations.cap-filled-arrow]; selected: root.line-end-cap;
+                selected-index(index) => { root.select-line-end-cap(index); } }
+            Separator { }
+            WidthField { enabled: root.has-document; input-label: Translations.outline-width; value: root.stroke-width-pixels; minimum: 0.01; maximum: 65536; edited(value) => { root.edit-stroke-width-pixels(value); } }
+            Separator { }
+            ChoiceField { enabled: root.has-document; label: Translations.line-style; input-label: Translations.line-style;
+                choices: [Translations.line-solid, Translations.line-dash, Translations.line-dot, Translations.line-dash-dot, Translations.line-dash-dot-dot]; selected: root.line-style;
+                selected-index(index) => { root.select-line-style(index); } }
+            Separator { }
+            ChoiceField { enabled: root.has-document; label: Translations.fill-pattern; input-label: Translations.fill-pattern;
+                choices: root.fill-choices; selected: root.fill-pattern;
+                selected-index(index) => { root.select-fill-pattern(index); } }
+            Separator { }
+            AntialiasingOption { enabled: root.has-document; value: root.antialiasing; changed-value(value) => { root.toggle-shape-antialiasing(value); } }
         }
     }
     if root.selected-tool == "shapes": shapes-scroll := ScrollView {
