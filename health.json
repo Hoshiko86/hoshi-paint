@@ -1,0 +1,999 @@
+{
+ "generated": "2026-12-18T06:13:54+00:00",
+ "repo": "Hoshiko86/hoshi-paint",
+ "sha": "bc5f0fe",
+ "metrics": {
+  "coverage": {
+   "crates": [
+    {
+     "package": "hoshi-core",
+     "path": "crates/hoshi-core/",
+     "floor": 96,
+     "lines": 7618,
+     "covered": 7354,
+     "percent": 96.53
+    },
+    {
+     "package": "hoshi-controller",
+     "path": "crates/hoshi-controller/",
+     "floor": 97,
+     "lines": 3450,
+     "covered": 3361,
+     "percent": 97.42
+    },
+    {
+     "package": "hoshi-desktop",
+     "path": "apps/desktop/",
+     "floor": 82,
+     "lines": 9004,
+     "covered": 7951,
+     "percent": 88.31
+    }
+   ],
+   "percent": 93.0,
+   "source": {
+    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50235804967",
+    "sha": "0a511c9",
+    "date": "2026-12-18T05:54:42Z"
+   },
+   "ok": true
+  },
+  "test_types": {
+   "kinds": [
+    {
+     "kind": "Logic (unit)",
+     "what": "core and controller unit tests in src/",
+     "count": 142
+    },
+    {
+     "kind": "Integration",
+     "what": "core and controller tests/ through the public API",
+     "count": 315
+    },
+    {
+     "kind": "UI (headless)",
+     "what": "desktop tests on Slint's testing backend",
+     "count": 300
+    },
+    {
+     "kind": "Native smoke",
+     "what": "real windows on Linux, Windows and macOS",
+     "count": 14
+    },
+    {
+     "kind": "Tooling",
+     "what": "xtask and scripts/ tests",
+     "count": 75
+    }
+   ],
+   "total": 846,
+   "ci": {
+    "executed": 806,
+    "failures": 0,
+    "seconds": 23.1,
+    "source": {
+     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50235804967",
+     "sha": "0a511c9",
+     "date": "2026-12-18T05:54:42Z"
+    }
+   },
+   "ok": true
+  },
+  "mutants": {
+   "ok": false,
+   "error": "no mutation run yet (weekly job, or run the workflow with mutants)"
+  },
+  "parity": {
+   "areas": [
+    {
+     "area": "Tools",
+     "done": 5,
+     "partial": 13,
+     "planned": 5,
+     "missing": 6
+    },
+    {
+     "area": "Selection",
+     "done": 2,
+     "partial": 0,
+     "planned": 7,
+     "missing": 1
+    },
+    {
+     "area": "Edit & clipboard",
+     "done": 1,
+     "partial": 1,
+     "planned": 4,
+     "missing": 2
+    },
+    {
+     "area": "View",
+     "done": 2,
+     "partial": 8,
+     "planned": 1,
+     "missing": 3
+    },
+    {
+     "area": "Image menu",
+     "done": 3,
+     "partial": 4,
+     "planned": 1,
+     "missing": 1
+    },
+    {
+     "area": "Layers (incl. blend modes)",
+     "done": 10,
+     "partial": 1,
+     "planned": 2,
+     "missing": 4
+    },
+    {
+     "area": "Adjustments",
+     "done": 0,
+     "partial": 3,
+     "planned": 0,
+     "missing": 11
+    },
+    {
+     "area": "Effects",
+     "done": 0,
+     "partial": 0,
+     "planned": 0,
+     "missing": 50
+    },
+    {
+     "area": "Colors & palettes",
+     "done": 9,
+     "partial": 3,
+     "planned": 0,
+     "missing": 0
+    },
+    {
+     "area": "History",
+     "done": 8,
+     "partial": 0,
+     "planned": 0,
+     "missing": 0
+    },
+    {
+     "area": "File formats",
+     "done": 3,
+     "partial": 10,
+     "planned": 0,
+     "missing": 12
+    },
+    {
+     "area": "Settings, shortcuts, plugins",
+     "done": 3,
+     "partial": 4,
+     "planned": 1,
+     "missing": 9
+    },
+    {
+     "area": "Platform",
+     "done": 4,
+     "partial": 3,
+     "planned": 1,
+     "missing": 4
+    }
+   ],
+   "done": 50,
+   "partial": 50,
+   "planned": 22,
+   "missing": 103,
+   "rows": 225,
+   "percent": 33.3,
+   "done_percent": 22.2,
+   "as_of": "2026-12-18",
+   "ok": true
+  },
+  "issues": {
+   "quality": {
+    "issues": 177,
+    "with_questions": 12,
+    "percent_clean": 93.2,
+    "questions": 17,
+    "owner_pings": 11,
+    "worst": [
+     {
+      "number": 449,
+      "title": "[VIEW-1] View \u2192 Pixel Grid, drawn in the viewport overlay (never the canvas buffer)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/449",
+      "questions": 3,
+      "owner_pings": 0,
+      "started": "2026-12-18T03:22:20+00:00",
+      "closed": "2026-12-18T04:12:28+00:00",
+      "cycle_hours": 0.84
+     },
+     {
+      "number": 507,
+      "title": "[LINE-4a] Desktop Line/Curve: tool button, O letter, nub handles, Finish (ADR 0015)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/507",
+      "questions": 2,
+      "owner_pings": 2,
+      "started": "2026-12-18T04:46:12+00:00",
+      "closed": "2026-12-18T05:50:41+00:00",
+      "cycle_hours": 1.07
+     },
+     {
+      "number": 439,
+      "title": "[SEL-11a] Rectangle Select tool in the controller: five modes, Paint.NET modifiers, live preview (ADR 0001)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/439",
+      "questions": 2,
+      "owner_pings": 0,
+      "started": "2026-12-08T02:58:10+00:00",
+      "closed": "2026-12-17T04:11:49+00:00",
+      "cycle_hours": 217.23
+     },
+     {
+      "number": 436,
+      "title": "[SEL-7c-2] Move Pixels in the desktop app: Tools button, M key, Resampling and Finish (ADR 0001 \u00a75)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/436",
+      "questions": 2,
+      "owner_pings": 0,
+      "started": "2026-12-08T03:54:31+00:00",
+      "closed": "2026-12-10T22:59:40+00:00",
+      "cycle_hours": 67.09
+     },
+     {
+      "number": 522,
+      "title": "[CLEAN-4] Split core image resizing (resampling::resize, ~260 lines) without changing pixels",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/522",
+      "questions": 1,
+      "owner_pings": 1,
+      "started": "2026-12-18T05:54:04+00:00",
+      "closed": null,
+      "cycle_hours": null
+     },
+     {
+      "number": 521,
+      "title": "[CLEAN-3] Split the palette library binder (color_library bind, ~180 lines)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/521",
+      "questions": 1,
+      "owner_pings": 1,
+      "started": "2026-12-18T05:58:06+00:00",
+      "closed": null,
+      "cycle_hours": null
+     }
+    ]
+   },
+   "cycle": {
+    "closed": 110,
+    "median_hours": 0.94,
+    "p85_hours": 50.27,
+    "in_progress": [
+     {
+      "number": 525,
+      "title": "[CLEAN-5] Deny numeric-cast lints in hoshi-core, with a per-module expect ratchet",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/525",
+      "started": "2026-12-18T06:00:08+00:00"
+     },
+     {
+      "number": 524,
+      "title": "[LINE-4b] Line/Curve options bar: curve type, start/end caps, shared width/dash/fill/AA (ADR 0015)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/524",
+      "started": "2026-12-18T05:58:35+00:00"
+     },
+     {
+      "number": 522,
+      "title": "[CLEAN-4] Split core image resizing (resampling::resize, ~260 lines) without changing pixels",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/522",
+      "started": "2026-12-18T05:54:04+00:00"
+     },
+     {
+      "number": 521,
+      "title": "[CLEAN-3] Split the palette library binder (color_library bind, ~180 lines)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/521",
+      "started": "2026-12-18T05:58:06+00:00"
+     },
+     {
+      "number": 520,
+      "title": "[CLEAN-2] Split the Image menu dialog binder (image_settings bind, ~270 lines)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/520",
+      "started": "2026-12-18T05:58:05+00:00"
+     },
+     {
+      "number": 519,
+      "title": "[CLEAN-1] Split the Colors panel binder (bind_picker, ~400 lines) into focused helpers",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/519",
+      "started": "2026-12-18T05:54:04+00:00"
+     }
+    ],
+    "recent": [
+     {
+      "number": 434,
+      "title": "[PERF] Tile signatures and per-tile compositing in core (ADR 0013 slice 2)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/434",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-08T02:58:10+00:00",
+      "closed": "2026-12-08T04:02:59+00:00",
+      "cycle_hours": 1.08
+     },
+     {
+      "number": 435,
+      "title": "[SEL-7c-1] Move Pixels tool in the controller: move, scale, right-drag rotate, Finish (ADR 0001 \u00a75)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/435",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-08T03:54:31+00:00",
+      "closed": "2026-12-08T04:10:07+00:00",
+      "cycle_hours": 0.26
+     },
+     {
+      "number": 431,
+      "title": "Panels 4b: delete the docked Tools host (ADR 0012 \u00a71)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/431",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-08T03:50:27+00:00",
+      "closed": "2026-12-10T22:00:59+00:00",
+      "cycle_hours": 66.18
+     },
+     {
+      "number": 448,
+      "title": "[CLEANUP-4] Split panel_windows.rs (1,343 lines) into a module directory, pure move",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/448",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-08T03:59:12+00:00",
+      "closed": "2026-12-10T22:01:01+00:00",
+      "cycle_hours": 66.03
+     },
+     {
+      "number": 462,
+      "title": "[PERF-3a] Core: live_edit_bounds, where a live edit can change the picture",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/462",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-10T22:19:23+00:00",
+      "closed": "2026-12-10T22:30:41+00:00",
+      "cycle_hours": 0.19
+     },
+     {
+      "number": 446,
+      "title": "[LAYER-M1] Merge Layer Down and Top/Bottom layer commands in core and controller",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/446",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-08T03:49:38+00:00",
+      "closed": "2026-12-10T22:30:44+00:00",
+      "cycle_hours": 66.69
+     },
+     {
+      "number": 437,
+      "title": "[SEL-12a] Marching ants: animated selection outline over the canvas (ADR 0001)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/437",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-08T03:52:25+00:00",
+      "closed": "2026-12-10T22:30:50+00:00",
+      "cycle_hours": 66.64
+     },
+     {
+      "number": 458,
+      "title": "[LINE-1] Core LineCurve: four-nub Straight/Spline/B\u00e9zier geometry and rasterizer",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/458",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-10T22:19:50+00:00",
+      "closed": "2026-12-10T22:35:28+00:00",
+      "cycle_hours": 0.26
+     },
+     {
+      "number": 436,
+      "title": "[SEL-7c-2] Move Pixels in the desktop app: Tools button, M key, Resampling and Finish (ADR 0001 \u00a75)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/436",
+      "questions": 2,
+      "owner_pings": 0,
+      "started": "2026-12-08T03:54:31+00:00",
+      "closed": "2026-12-10T22:59:40+00:00",
+      "cycle_hours": 67.09
+     },
+     {
+      "number": 456,
+      "title": "[KEYS-7] Menu access keys: catalog markers, native on Windows, stripped elsewhere",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/456",
+      "questions": 1,
+      "owner_pings": 0,
+      "started": "2026-12-10T22:21:16+00:00",
+      "closed": "2026-12-17T04:00:22+00:00",
+      "cycle_hours": 149.65
+     },
+     {
+      "number": 439,
+      "title": "[SEL-11a] Rectangle Select tool in the controller: five modes, Paint.NET modifiers, live preview (ADR 0001)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/439",
+      "questions": 2,
+      "owner_pings": 0,
+      "started": "2026-12-08T02:58:10+00:00",
+      "closed": "2026-12-17T04:11:49+00:00",
+      "cycle_hours": 217.23
+     },
+     {
+      "number": 470,
+      "title": "[PANEL-FOLLOW] Snapped panels follow the main window live; free panels stay put",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/470",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-17T03:57:15+00:00",
+      "closed": "2026-12-17T04:18:04+00:00",
+      "cycle_hours": 0.35
+     },
+     {
+      "number": 473,
+      "title": "[TEST] Fix flaky macOS panel smokes (color_smoke, panel_owner_smoke)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/473",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-17T04:14:27+00:00",
+      "closed": "2026-12-17T04:28:01+00:00",
+      "cycle_hours": 0.23
+     },
+     {
+      "number": 447,
+      "title": "[LAYER-M2] Layers menu, keys and panel: Merge Layer Down (Ctrl+M), Go to / Move to Top and Bottom",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/447",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-17T04:16:58+00:00",
+      "closed": "2026-12-17T04:48:21+00:00",
+      "cycle_hours": 0.52
+     },
+     {
+      "number": 459,
+      "title": "[PANEL-4c] Delete the docked History host (History always floats)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/459",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-17T04:20:19+00:00",
+      "closed": "2026-12-17T04:50:18+00:00",
+      "cycle_hours": 0.5
+     },
+     {
+      "number": 463,
+      "title": "[PERF-3b] Controller CompositeCache: cached canvas and viewport renders (ADR 0013 slice 3)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/463",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-17T04:44:52+00:00",
+      "closed": "2026-12-17T05:12:16+00:00",
+      "cycle_hours": 0.46
+     },
+     {
+      "number": 438,
+      "title": "[SEL-13] Edit menu: Select All, Deselect, Invert Selection with Ctrl+A/D/I (ADR 0011)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/438",
+      "questions": 1,
+      "owner_pings": 0,
+      "started": "2026-12-17T04:00:54+00:00",
+      "closed": "2026-12-17T05:28:13+00:00",
+      "cycle_hours": 1.46
+     },
+     {
+      "number": 460,
+      "title": "[PANEL-4d] Delete the docked Layers host (Layers always floats)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/460",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-17T04:50:44+00:00",
+      "closed": "2026-12-17T05:34:15+00:00",
+      "cycle_hours": 0.73
+     },
+     {
+      "number": 461,
+      "title": "[PANEL-4e] Delete the docked Colors host (Colors always floats)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/461",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-17T04:50:44+00:00",
+      "closed": "2026-12-17T17:46:10+00:00",
+      "cycle_hours": 12.92
+     },
+     {
+      "number": 481,
+      "title": "[LINE-2] Core live edit for Line/Curve: begin, adjust, cancel, commit (ADR 0015)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/481",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-17T05:20:36+00:00",
+      "closed": "2026-12-17T19:27:45+00:00",
+      "cycle_hours": 14.12
+     },
+     {
+      "number": 482,
+      "title": "[PERF-3c] Desktop renders through the CompositeCache, with a memory cap (ADR 0013 slice 3)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/482",
+      "questions": 1,
+      "owner_pings": 0,
+      "started": "2026-12-17T05:13:36+00:00",
+      "closed": "2026-12-17T19:43:58+00:00",
+      "cycle_hours": 14.51
+     },
+     {
+      "number": 493,
+      "title": "[PANEL-4f] Delete the dock geometry and PanelPlacement (canvas always uses the whole workspace)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/493",
+      "questions": 1,
+      "owner_pings": 0,
+      "started": "2026-12-17T19:36:04+00:00",
+      "closed": "2026-12-17T19:56:21+00:00",
+      "cycle_hours": 0.34
+     },
+     {
+      "number": 492,
+      "title": "[TEST] macOS color_smoke: late panel layout init collapses Colors (diagnose + fix)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/492",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-17T19:40:52+00:00",
+      "closed": "2026-12-17T20:09:30+00:00",
+      "cycle_hours": 0.48
+     },
+     {
+      "number": 494,
+      "title": "[LINE-3a] Controller Line/Curve tool: draw, nubs, move, commit (ADR 0015)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/494",
+      "questions": 1,
+      "owner_pings": 0,
+      "started": "2026-12-17T19:41:03+00:00",
+      "closed": "2026-12-17T22:51:13+00:00",
+      "cycle_hours": 3.17
+     },
+     {
+      "number": 500,
+      "title": "[LINE-3b] Controller Line/Curve: right-drag rotation and arrow-key nudge/rotate (ADR 0015)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/500",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-18T03:23:59+00:00",
+      "closed": "2026-12-18T03:35:16+00:00",
+      "cycle_hours": 0.19
+     },
+     {
+      "number": 449,
+      "title": "[VIEW-1] View \u2192 Pixel Grid, drawn in the viewport overlay (never the canvas buffer)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/449",
+      "questions": 3,
+      "owner_pings": 0,
+      "started": "2026-12-18T03:22:20+00:00",
+      "closed": "2026-12-18T04:12:28+00:00",
+      "cycle_hours": 0.84
+     },
+     {
+      "number": 445,
+      "title": "[KEYS-8] Shortcuts work on non-Latin keyboard layouts (Russian, Greek, Hebrew, \u2026) by key position (ADR 0011 \u00a76)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/445",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-18T04:12:30+00:00",
+      "closed": "2026-12-18T04:28:03+00:00",
+      "cycle_hours": 0.26
+     },
+     {
+      "number": 510,
+      "title": "[LAYER-2] Drag layers to reorder them in the Layers panel",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/510",
+      "questions": 1,
+      "owner_pings": 1,
+      "started": "2026-12-18T05:01:55+00:00",
+      "closed": "2026-12-18T05:25:18+00:00",
+      "cycle_hours": 0.39
+     },
+     {
+      "number": 511,
+      "title": "[ADJ-1] Core adjustments: param schema, Invert Colors, Black and White, Brightness/Contrast (ADR 0002)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/511",
+      "questions": 0,
+      "owner_pings": 1,
+      "started": "2026-12-18T05:07:35+00:00",
+      "closed": "2026-12-18T05:40:14+00:00",
+      "cycle_hours": 0.54
+     },
+     {
+      "number": 507,
+      "title": "[LINE-4a] Desktop Line/Curve: tool button, O letter, nub handles, Finish (ADR 0015)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/507",
+      "questions": 2,
+      "owner_pings": 2,
+      "started": "2026-12-18T04:46:12+00:00",
+      "closed": "2026-12-18T05:50:41+00:00",
+      "cycle_hours": 1.07
+     }
+    ]
+   },
+   "window_days": 90,
+   "ok": true
+  },
+  "ci": {
+   "window_days": 30,
+   "runs": 539,
+   "flaky": {
+    "count": 14,
+    "percent": 2.6,
+    "infra_reruns": 0,
+    "reruns": 20,
+    "recent": [
+     {
+      "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50142376308",
+      "branch": "codex/492-macos-colors-late-layout-init",
+      "date": "2026-12-17T19:48:01Z"
+     },
+     {
+      "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50141723377",
+      "branch": "claude/project-thread-qkr159",
+      "date": "2026-12-17T19:44:45Z"
+     },
+     {
+      "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50139127916",
+      "branch": "main",
+      "date": "2026-12-17T19:31:42Z"
+     },
+     {
+      "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50114077396",
+      "branch": "codex/482-desktop-composite-cache",
+      "date": "2026-12-17T17:28:13Z"
+     },
+     {
+      "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50111602918",
+      "branch": "main",
+      "date": "2026-12-17T17:16:30Z"
+     },
+     {
+      "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/48664847524",
+      "branch": "codex/439-rectangle-select",
+      "date": "2026-12-10T22:40:47Z"
+     },
+     {
+      "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/47975791451",
+      "branch": "codex/floating-pixel-transforms-433",
+      "date": "2026-12-08T03:03:42Z"
+     },
+     {
+      "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/46743691142",
+      "branch": "codex/321-panel-alpha-spike",
+      "date": "2026-12-01T20:58:30Z"
+     }
+    ]
+   },
+   "main": {
+    "runs": 89,
+    "green": 75,
+    "red": 7,
+    "cancelled": 7,
+    "percent": 91.5,
+    "last": "cancelled"
+   },
+   "red_first_try": 138,
+   "minutes": [
+    {
+     "job": "Linux",
+     "median": 5.2,
+     "runs": 13
+    },
+    {
+     "job": "Windows",
+     "median": 8.43,
+     "runs": 13
+    },
+    {
+     "job": "coverage",
+     "median": 5.97,
+     "runs": 13
+    },
+    {
+     "job": "macOS",
+     "median": 8.87,
+     "runs": 13
+    },
+    {
+     "job": "plan",
+     "median": 0.23,
+     "runs": 13
+    },
+    {
+     "job": "project-sync-tests",
+     "median": 0.08,
+     "runs": 13
+    }
+   ],
+   "ok": true
+  },
+  "reviews": {
+   "first_pass": {
+    "reviewed": 102,
+    "ready_first": 88,
+    "percent": 86.3
+   },
+   "stuck": {
+    "open": [],
+    "count": 0,
+    "median_ready_to_merge_hours": 0.17,
+    "merged": 99
+   },
+   "ok": true
+  },
+  "owner": {
+   "count": 7,
+   "items": [
+    {
+     "number": 525,
+     "title": "[CLEAN-5] Deny numeric-cast lints in hoshi-core, with a per-module expect ratchet",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/525",
+     "kind": "issue",
+     "since": "2026-12-18T05:59:59Z"
+    },
+    {
+     "number": 524,
+     "title": "[LINE-4b] Line/Curve options bar: curve type, start/end caps, shared width/dash/fill/AA (ADR 0015)",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/524",
+     "kind": "issue",
+     "since": "2026-12-18T05:56:02Z"
+    },
+    {
+     "number": 522,
+     "title": "[CLEAN-4] Split core image resizing (resampling::resize, ~260 lines) without changing pixels",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/522",
+     "kind": "issue",
+     "since": "2026-12-18T05:53:37Z"
+    },
+    {
+     "number": 521,
+     "title": "[CLEAN-3] Split the palette library binder (color_library bind, ~180 lines)",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/521",
+     "kind": "issue",
+     "since": "2026-12-18T05:53:37Z"
+    },
+    {
+     "number": 520,
+     "title": "[CLEAN-2] Split the Image menu dialog binder (image_settings bind, ~270 lines)",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/520",
+     "kind": "issue",
+     "since": "2026-12-18T05:53:36Z"
+    },
+    {
+     "number": 519,
+     "title": "[CLEAN-1] Split the Colors panel binder (bind_picker, ~400 lines) into focused helpers",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/519",
+     "kind": "issue",
+     "since": "2026-12-18T05:53:36Z"
+    },
+    {
+     "number": 12,
+     "title": "[PERF-1] Reference hardware, budgets, bounded tile/delta history",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/12",
+     "kind": "issue",
+     "since": "2026-10-31T22:43:00Z"
+    }
+   ],
+   "ok": true
+  },
+  "defects": {
+   "window_days": 90,
+   "bugs": 4,
+   "merged_prs": 300,
+   "per_10_prs": 0.13,
+   "open": [],
+   "ok": true
+  },
+  "dependencies": {
+   "advisories": {
+    "vulnerabilities": 3,
+    "warnings": 12,
+    "items": [
+     {
+      "id": "RUSTSEC-2026-0649",
+      "crate": "serde_json",
+      "title": "Deserializing RawValue from Map skips JSON validation"
+     },
+     {
+      "id": "RUSTSEC-2026-0659",
+      "crate": "serde_json",
+      "title": "Deserialization of `bool` in a map key can produce non-UTF-8 error message"
+     },
+     {
+      "id": "RUSTSEC-2026-0650",
+      "crate": "serde_json",
+      "title": "Parsing Value from untrusted input can overflow stack"
+     }
+    ]
+   },
+   "updates": {
+    "count": 62,
+    "items": [
+     "ab_glyph v0.2.32 -> v0.2.33",
+     "ahash v0.8.13 -> v0.8.17",
+     "allocator-api2 v0.2.21 -> v0.2.22",
+     "android-activity v0.6.1 -> v0.6.2",
+     "android_system_properties v0.1.6 -> v0.1.7",
+     "anstyle v1.0.14 -> v1.0.15",
+     "arrayvec v0.7.8 -> v0.7.9",
+     "async-process v2.5.0 -> v2.6.0",
+     "async-signal v0.2.14 -> v0.2.15",
+     "async-task v4.7.1 -> v4.8.0",
+     "autocfg v1.5.1 -> v1.5.2",
+     "borsh v1.8.1 -> v1.9.0"
+    ],
+    "behind_major": 18,
+    "behind_items": [
+     "i-slint-backend-linuxkms v1.18.1 (available: v1.19.1)",
+     "i-slint-backend-selector v1.18.1 (available: v1.19.1)",
+     "i-slint-backend-testing v1.18.1 (available: v1.19.1)",
+     "i-slint-backend-winit v1.18.1 (available: v1.19.1)",
+     "i-slint-common v1.18.1 (available: v1.19.1)",
+     "i-slint-compiler v1.18.1 (available: v1.19.1)",
+     "i-slint-core v1.18.1 (available: v1.19.1)",
+     "i-slint-core-macros v1.18.1 (available: v1.19.1)",
+     "i-slint-renderer-skia v1.18.1 (available: v1.19.1)",
+     "i-slint-renderer-software v1.18.1 (available: v1.19.1)",
+     "lz4_flex v0.11.7 (available: v0.14.2)",
+     "rfd v0.17.2 (available: v0.18.0)"
+    ]
+   },
+   "code_scanning": {
+    "open": 0,
+    "by_severity": {}
+   },
+   "ok": true
+  },
+  "traffic": {
+   "stars": 0,
+   "forks": 0,
+   "watchers": 0,
+   "outside_issues_prs": 0,
+   "configured": true,
+   "views_14d": 25,
+   "visitors_14d": 9,
+   "clones_14d": 1345,
+   "cloners_14d": 374,
+   "views_30d": 25,
+   "days_archived": 14,
+   "daily": [
+    {
+     "date": "2026-12-03",
+     "views": 0,
+     "views_unique": 0,
+     "clones": 453,
+     "clones_unique": 190
+    },
+    {
+     "date": "2026-12-04",
+     "views": 0,
+     "views_unique": 0,
+     "clones": 3,
+     "clones_unique": 3
+    },
+    {
+     "date": "2026-12-05",
+     "views": 2,
+     "views_unique": 2,
+     "clones": 1,
+     "clones_unique": 1
+    },
+    {
+     "date": "2026-12-06",
+     "views": 6,
+     "views_unique": 3,
+     "clones": 4,
+     "clones_unique": 2
+    },
+    {
+     "date": "2026-12-07",
+     "views": 0,
+     "views_unique": 0,
+     "clones": 9,
+     "clones_unique": 4
+    },
+    {
+     "date": "2026-12-08",
+     "views": 0,
+     "views_unique": 0,
+     "clones": 384,
+     "clones_unique": 46
+    },
+    {
+     "date": "2026-12-09",
+     "views": 3,
+     "views_unique": 3,
+     "clones": 113,
+     "clones_unique": 58
+    },
+    {
+     "date": "2026-12-10",
+     "views": 11,
+     "views_unique": 1,
+     "clones": 262,
+     "clones_unique": 43
+    },
+    {
+     "date": "2026-12-11",
+     "views": 1,
+     "views_unique": 1,
+     "clones": 80,
+     "clones_unique": 38
+    },
+    {
+     "date": "2026-12-12",
+     "views": 1,
+     "views_unique": 1,
+     "clones": 23,
+     "clones_unique": 8
+    },
+    {
+     "date": "2026-12-13",
+     "views": 1,
+     "views_unique": 1,
+     "clones": 7,
+     "clones_unique": 5
+    },
+    {
+     "date": "2026-12-14",
+     "views": 0,
+     "views_unique": 0,
+     "clones": 0,
+     "clones_unique": 0
+    },
+    {
+     "date": "2026-12-15",
+     "views": 0,
+     "views_unique": 0,
+     "clones": 4,
+     "clones_unique": 2
+    },
+    {
+     "date": "2026-12-16",
+     "views": 0,
+     "views_unique": 0,
+     "clones": 2,
+     "clones_unique": 2
+    }
+   ],
+   "referrers": [
+    {
+     "referrer": "Google",
+     "count": 5,
+     "uniques": 2
+    }
+   ],
+   "paths": [
+    {
+     "path": "/Hoshiko86/hoshi-paint/pulls",
+     "count": 11,
+     "uniques": 2
+    },
+    {
+     "path": "/Hoshiko86/hoshi-paint/blob/main/docs/ARCHITECTURE.md",
+     "count": 4,
+     "uniques": 2
+    },
+    {
+     "path": "/Hoshiko86/hoshi-paint",
+     "count": 3,
+     "uniques": 3
+    },
+    {
+     "path": "/Hoshiko86/hoshi-paint/actions",
+     "count": 1,
+     "uniques": 1
+    },
+    {
+     "path": "/Hoshiko86/hoshi-paint/discussions",
+     "count": 1,
+     "uniques": 1
+    },
+    {
+     "path": "/Hoshiko86/hoshi-paint/issues",
+     "count": 1,
+     "uniques": 1
+    }
+   ],
+   "ok": true
+  },
+  "spend": {
+   "window_days": 30,
+   "issues_closed": 110,
+   "configured": false,
+   "ok": true
+  }
+ }
+}
