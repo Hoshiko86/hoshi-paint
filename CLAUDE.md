@@ -81,8 +81,8 @@ Status lives in GitHub issues (`codex-task` label); this list is the plan.
   View → Pixel Grid in the canvas overlay (#503), layout-independent keys
   (slice 8, #505; owner's macOS native-menu check pending).
 - **Layers (#7):** done: panel, properties, thumbnails, Duplicate, Add above,
-  no cap, Layers menu (#400), Merge Down and Top/Bottom (#450, #477). Next:
-  drag reordering, blend modes.
+  no cap, Layers menu (#400), Merge Down and Top/Bottom (#450, #477), drag
+  reordering (#512). Next: blend modes.
 - **Blend modes (ADR 0004):** done: `BlendMode` + formulas, exact against the
   owner's Paint.NET references (#351); FP32 half-up rounding (#348). Waiting
   on the owner's 3-layer exports (`middle.png`, #378) → FP32 span inside
@@ -102,7 +102,12 @@ Status lives in GitHub issues (`codex-task` label); this list is the plan.
 - **TOOL epic #51 (ADR 0003):** New tools (Line/Curve,
   Rounded Rectangle, Text, Gradient #24). Line/Curve (ADR 0015): core
   geometry (#466), core live edit (#485), controller 3a (#498) and 3b
-  (#501) done; next LINE-4 desktop.
+  (#501), desktop 4a (button, O, nubs, Finish; #515) done; next LINE-4b
+  options bar.
+- **Effects and adjustments (ADR 0002):** done: param schema, `PixelOp`,
+  Invert Colors, Black and White, Brightness/Contrast in core (ADJ-1,
+  #514). Next: slice 2 (Effect trait + SourceView + layer apply) → preview
+  and commit → job runner → controller API → dialog → Adjustments menu.
 - **Canvas performance (ADR 0013):** done: baseline (#407), tile signatures +
   `composite_tile` (#434), controller `CompositeCache` (#479), desktop on
   the cache + memory cap (#488). Next: FP32 span → GPU Slint renderer ADR
