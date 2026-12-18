@@ -51,8 +51,8 @@ until the decision is recorded. A bounded evaluation spike is allowed.
 
 - UI-1: open a window, pan/zoom anchored to pointer, preserve input coordinates at
   high DPI, expose primary/secondary color and tool settings accessibly. Each
-  adjustment panel must independently support Dock/Float without resetting
-  its state or committing the active drawing.
+  panel floats independently (ADR 0012) without resetting its state or
+  committing the active drawing.
 - DRAW-1: a complete stroke is one undo; pointer capture handles leaving canvas;
   eraser removes alpha; eyedropper samples the documented source.
 - LAYER-1: every listed layer action has undo; active-shape transitions follow spec.

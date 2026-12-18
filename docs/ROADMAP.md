@@ -56,12 +56,14 @@ Implemented in the core or desktop app before their planned version:
 
 ## Current focus
 
-v0.0.0 is blocked on Paintbrush and Eraser strokes
-([#6](https://github.com/Hoshiko86/hoshi-paint/issues/6)), the layer panel
-([#7](https://github.com/Hoshiko86/hoshi-paint/issues/7)), and the remaining
-shapes, line and rounded rectangle
-([#8](https://github.com/Hoshiko86/hoshi-paint/issues/8)). No new feature scope
-until those land.
+As of 2026-12-18. Paintbrush and Eraser, the Layers panel and Line/Curve have
+shipped. v0.0.0 still needs Rounded Rectangle
+([#8](https://github.com/Hoshiko86/hoshi-paint/issues/8)) and the full
+acceptance run on all three desktops
+([#13](https://github.com/Hoshiko86/hoshi-paint/issues/13)). Work has already
+moved ahead into later scopes: selections and Move Pixels (0.1.0), the
+adjustment framework (0.3.0) and composite caching for blend modes (0.5.0).
+The live plan is the task queue in [CLAUDE.md](../CLAUDE.md).
 
 ## GitHub management
 
@@ -72,8 +74,8 @@ Status, Priority, Area, Platform, Target version. Statuses: Backlog, Ready, In
 progress, In review, Done. Link PRs to issues and include validation evidence.
 
 Labels in use: `codex-task`, `tech-debt`, `area:core`, `area:controller`,
-`area:desktop`. Tech-debt issues (#36, #37, #39) carry the `tech-debt` label in
-the v0.0.1 (stabilization) milestone.
+`area:desktop`. Open tech-debt work lives in the
+`Polish:` issues per area (#226 controller, #227 desktop), labelled `tech-debt`.
 
 Each issue needs user behavior, exclusions, acceptance criteria, dependencies,
 and validation. [BACKLOG.md](BACKLOG.md) maps planning IDs to issues.

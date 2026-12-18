@@ -37,7 +37,7 @@ apps/desktop (Slint 1.18.1 desktop app, production — ADR 0006)
 4. Tasks for Codex: **1–2 files each**, one concern, behavior-preserving unless
    stated, with explicit "do not touch" lists and a stop condition.
 
-## Known debt (refreshed 2026-12-08)
+## Known debt (refreshed 2026-12-18)
 
 Fixed since the 2026-11 audit: typed adapter errors, `ProjectError::Io` keeps
 its source, `HandleKind` (#153), `FileAction` (#148), rail `ToolId` keys
@@ -51,8 +51,13 @@ planner ignores Markdown (#387).
 1. **Panel hosts:** four near-identical floating hosts
    (ADR 0012 slice 4 done, dock code gone, #495); next, one generic
    host.
-2. **Big hubs:** `history_store.rs` ~1,150, `localization.rs` ~1,090,
-   `selection.rs` ~1,050, `main-window.slint` ~1,040.
+2. **Big hubs** (non-test lines, 2026-12-18): controller `lib.rs` ~780,
+   `history_store.rs` ~770, `colors.rs` ~710, `resampling.rs` ~650,
+   `panel_windows/owned.rs` ~640, `documents.rs` ~635, `shortcuts.rs` and
+   `files.rs` ~610, `main-window.slint` ~950. Longest functions: desktop
+   binders (`colors.rs` `bind_picker` ~400 lines, `image_settings.rs` `bind`
+   ~270, `color_library.rs` `bind` ~180) and core `resampling::resize` ~260:
+   refactor issues CLEAN-1–4 (#519–#522).
 3. **One winit event filter per window:** `panel_windows/owned.rs` owns it for
    the main window and `panel_windows/fade.rs` owns it for panel windows
    (#333). Anything else needing winit events must go through those filters,
@@ -112,8 +117,8 @@ Status lives in GitHub issues (`codex-task` label); this list is the plan.
   `composite_tile` (#434), controller `CompositeCache` (#479), desktop on
   the cache + memory cap (#488). Next: FP32 span → GPU Slint renderer ADR
   (femtovg/skia) → wgpu evaluation. #12 needs the owner's reference hardware.
-- **Release (ADR 0014):** done: license gate (#430), TRADEMARKS + DCO (#427).
-  Next: tag-driven unsigned release workflow (slice 2) → macOS signing →
+- **Release (ADR 0014):** done: license gate (#430), TRADEMARKS + DCO (#427),
+  tag-driven unsigned release workflow (slice 2, #440). Next: macOS signing →
   Windows signing/Store → Flathub → update check.
 - **Backlog:** web version via Slint WebAssembly (#326), after desktop parity.
 - Decisions (owner): **Paint.NET 5.2 parity** is the goal (`docs/PARITY.md`,
