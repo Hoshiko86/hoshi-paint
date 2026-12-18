@@ -175,21 +175,22 @@ fn floating_tools_has_two_buttons_per_row() {
     let text = ui.global::<Translations>();
     assert!(ui.get_tools_float_visible());
     assert!(!app.tools.window().is_visible());
-    let [pixels, shapes, brush, eraser, picker] = [
+    let [pixels, line, shapes, brush, eraser, picker] = [
         text.get_move_pixels(),
+        text.get_line_curve(),
         text.get_shapes(),
         text.get_brush(),
         text.get_eraser(),
         text.get_eyedropper(),
     ]
     .map(|label| button(ui, &label).absolute_position());
-    assert_eq!(pixels.y, shapes.y);
-    assert_eq!(brush.y, eraser.y);
-    assert!(shapes.x > pixels.x && eraser.x > brush.x);
-    assert!(pixels.y < brush.y && brush.y < picker.y);
-    assert_eq!(pixels.x, brush.x);
-    assert_eq!(brush.x, picker.x);
-    assert_eq!(shapes.x, eraser.x);
+    for (left, right) in [(pixels, line), (shapes, brush), (eraser, picker)] {
+        assert_eq!(left.y, right.y);
+        assert!(right.x > left.x);
+        assert_eq!(left.x, pixels.x);
+        assert_eq!(right.x, line.x);
+    }
+    assert!(pixels.y < shapes.y && shapes.y < eraser.y);
     button(ui, &text.get_eraser()).mock_single_click(PointerEventButton::Left);
     assert_eq!(
         app.controller.borrow().tool(),

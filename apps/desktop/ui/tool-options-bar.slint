@@ -253,7 +253,7 @@ export component ToolOptionsBar inherits Rectangle {
         }
     }
     // Keep the overflow and Finish reachable while localized options scroll horizontally.
-    if root.selected-tool == "shapes" || root.selected-tool == "move-pixels": finish := IconButton {
+    if root.selected-tool == "shapes" || root.selected-tool == "move-pixels" || root.selected-tool == "line-curve": finish := IconButton {
         x: parent.width - self.width - 6px; y: 2px;
         width: DesktopTheme.compact-button-size; height: 32px;
         icon: @image-url("../icons/check.svg");
