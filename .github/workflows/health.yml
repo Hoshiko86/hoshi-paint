@@ -14,6 +14,10 @@ on:
         description: Also run mutation testing (about 1 hour across 8 runners)
         type: boolean
         default: false
+      backfill_days:
+        description: Rebuild this many past days of trend history (0 = none)
+        type: number
+        default: 0
 
 permissions: {}
 
@@ -75,6 +79,9 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # Backfill reads PARITY.md and test counts from past commits.
+          fetch-depth: ${{ inputs.backfill_days > 0 && 0 || 1 }}
       - name: Check out the health branch into site/
         run: |
           if git fetch --depth=1 origin health; then
@@ -90,7 +97,7 @@ jobs:
           key: health
       - name: Install cargo-audit
         run: cargo audit --version 2>/dev/null | grep -q "$AUDIT_VERSION" || cargo install --locked cargo-audit --version "$AUDIT_VERSION"
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         if: needs.mutants.result == 'success'
         with:
           pattern: mutants-*
@@ -98,10 +105,18 @@ jobs:
       - name: Sum mutation shards
         if: needs.mutants.result == 'success'
         run: python3 scripts/health.py mutants --out site --sha "${GITHUB_SHA::7}" mutants/*/outcomes.json
+      - name: Rebuild past trend points
+        if: inputs.backfill_days > 0
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DAYS: ${{ inputs.backfill_days }}
+        run: python3 scripts/health.py backfill --out site --days "$DAYS"
       - name: Collect metrics
         env:
           GH_TOKEN: ${{ github.token }}
           OPENAI_ADMIN_KEY: ${{ secrets.OPENAI_ADMIN_KEY }}
+          # Fine-grained token, hoshi-paint only, Administration: read (traffic API).
+          HEALTH_TRAFFIC_TOKEN: ${{ secrets.HEALTH_TRAFFIC_TOKEN }}
         run: python3 scripts/health.py collect --out site
       - name: Publish to the health branch
         working-directory: site

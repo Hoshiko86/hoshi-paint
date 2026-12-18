@@ -2,6 +2,7 @@ import datetime as dt
 import unittest
 
 import health
+import health_backfill
 
 NOW = dt.datetime(2026, 12, 18, 12, tzinfo=dt.timezone.utc)
 FLOORS = [
@@ -172,6 +173,59 @@ class HistoryTests(unittest.TestCase):
         point = health.headline(report)
         self.assertIsNone(point["coverage"])
         self.assertEqual(point["parity"], 31.6)
+
+
+class TrafficTests(unittest.TestCase):
+    def test_archive_keeps_days_github_forgot(self):
+        archive = {"days": [{"date": "2026-11-01", "views": 4, "views_unique": 2}]}
+        views = {"views": [{"timestamp": "2026-12-01T00:00:00Z", "count": 3, "uniques": 1}]}
+        clones = {"clones": [{"timestamp": "2026-12-01T00:00:00Z", "count": 9, "uniques": 5}]}
+        merged = health.merge_traffic(archive, views, clones)["days"]
+        self.assertEqual([d["date"] for d in merged], ["2026-11-01", "2026-12-01"])
+        self.assertEqual(merged[1], {"date": "2026-12-01", "views": 3, "views_unique": 1,
+                                     "clones": 9, "clones_unique": 5})
+
+
+class BackfillTests(unittest.TestCase):
+    def test_fill_history_keeps_measured_values(self):
+        history = [{"date": "2026-12-17", "coverage": 97.1, "parity": None}]
+        points = [{"date": "2026-12-16", "parity": 30.0},
+                  {"date": "2026-12-17", "coverage": None, "parity": 31.0}]
+        merged = health.fill_history(history, points)
+        self.assertEqual([p["date"] for p in merged], ["2026-12-16", "2026-12-17"])
+        self.assertEqual(merged[1], {"date": "2026-12-17", "coverage": 97.1, "parity": 31.0})
+
+    def test_issues_as_of_reopens_later_closes(self):
+        stories = [
+            {"number": 1, "title": "", "url": "", "questions": 1, "owner_pings": 0,
+             "started": "2026-12-10T00:00:00+00:00", "closed": "2026-12-12T00:00:00+00:00",
+             "cycle_hours": 48.0},
+            {"number": 2, "title": "", "url": "", "questions": 0, "owner_pings": 0,
+             "started": "2026-12-15T00:00:00+00:00", "closed": None, "cycle_hours": None},
+        ]
+        when = dt.datetime(2026, 12, 11, 23, 59, tzinfo=dt.timezone.utc)
+        result = health_backfill.issues_as_of(stories, when)
+        self.assertEqual(result["quality"]["issues"], 1)
+        self.assertIsNone(result["cycle"]["median_hours"])
+        self.assertEqual([s["number"] for s in result["cycle"]["in_progress"]], [1])
+
+    def test_ci_and_first_pass_as_of(self):
+        when = dt.datetime(2026, 12, 10, 23, 59, tzinfo=dt.timezone.utc)
+        runs = [
+            {"created_at": "2026-12-10T01:00:00Z", "head_branch": "main", "event": "push",
+             "conclusion": "success", "rerun_kind": "flaky"},
+            {"created_at": "2026-12-09T01:00:00Z", "head_branch": "main", "event": "push",
+             "conclusion": "failure"},
+            {"created_at": "2026-12-11T01:00:00Z", "head_branch": "main", "event": "push",
+             "conclusion": "failure"},
+        ]
+        self.assertEqual(health_backfill.ci_as_of(runs, when),
+                         {"flaky_percent": 50.0, "main_green": 50.0})
+        early = dt.datetime(2026, 12, 10, 1, tzinfo=dt.timezone.utc)
+        late = dt.datetime(2026, 12, 12, 1, tzinfo=dt.timezone.utc)
+        pulls = [{"created_at": "2026-12-09T00:00:00Z", "verdicts": [(early, "Needs fixes")]},
+                 {"created_at": "2026-12-09T00:00:00Z", "verdicts": [(late, "Ready")]}]
+        self.assertEqual(health_backfill.first_pass_as_of(pulls, when), 0.0)
 
 
 if __name__ == "__main__":

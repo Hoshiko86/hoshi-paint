@@ -3,6 +3,7 @@
 
     python3 scripts/health.py collect --out site
     python3 scripts/health.py mutants --out site shard1/outcomes.json ...
+    python3 scripts/health.py backfill --out site --days 60   (scripts/health_backfill.py)
 
 `collect` writes site/health.json (today's numbers), appends to
 site/history.json (one point per day) and copies the dashboard page. Each
@@ -26,6 +27,7 @@ import shutil
 import statistics
 import subprocess
 import sys
+import urllib.parse
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -70,13 +72,15 @@ def ratio(part: int, whole: int) -> float | None:
 class GitHub:
     """Thin `gh api` wrapper; page through lists with per_page=100&page=N."""
 
-    def __init__(self, repo: str = REPO):
+    def __init__(self, repo: str = REPO, token: str | None = None):
         self.repo = repo
+        self.token = token
 
     def get(self, path: str, raw: bool = False):
         path = path.replace("{repo}", self.repo)
         command = ["gh", "api", "-X", "GET", path]
-        result = subprocess.run(command, capture_output=True, check=False)
+        env = {**os.environ, "GH_TOKEN": self.token} if self.token else None
+        result = subprocess.run(command, capture_output=True, check=False, env=env)
         if result.returncode != 0:
             message = result.stderr.decode(errors="replace").strip()
             raise RuntimeError(f"gh api {path}: {message[:300]}")
@@ -371,17 +375,22 @@ def summarize_issues(stories: list[dict], now: dt.datetime) -> dict:
     }
 
 
-def collect_issues(gh: GitHub, now: dt.datetime) -> dict:
-    since = (now - dt.timedelta(days=ISSUE_WINDOW_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    issues = gh.pages(f"repos/{{repo}}/issues?labels=codex-task&state=all&since={since}")
+def fetch_issue_stories(gh: GitHub, since: dt.datetime) -> list[dict]:
+    """issue_story() for every codex-task issue updated since `since`."""
+    stamp = since.strftime("%Y-%m-%dT%H:%M:%SZ")
     stories = []
-    for issue in issues:
+    for issue in gh.pages(f"repos/{{repo}}/issues?labels=codex-task&state=all&since={stamp}"):
         if issue.get("pull_request"):
             continue
         number = issue["number"]
         comments = gh.pages(f"repos/{{repo}}/issues/{number}/comments", limit=3)
         timeline = gh.pages(f"repos/{{repo}}/issues/{number}/timeline", limit=3)
         stories.append(issue_story(issue, comments, timeline))
+    return stories
+
+
+def collect_issues(gh: GitHub, now: dt.datetime) -> dict:
+    stories = fetch_issue_stories(gh, now - dt.timedelta(days=ISSUE_WINDOW_DAYS))
     return {**summarize_issues(stories, now), "window_days": ISSUE_WINDOW_DAYS}
 
 
@@ -406,18 +415,26 @@ def job_platform(name: str) -> str:
     return name
 
 
-def collect_ci(gh: GitHub, now: dt.datetime) -> dict:
-    since = now - dt.timedelta(days=WINDOW_DAYS)
+def fetch_ci_runs(gh: GitHub, since: dt.datetime, limit: int = 6) -> list[dict]:
+    """Completed CI runs since `since`, newest first; re-runs get `rerun_kind`."""
     runs = gh.pages("repos/{repo}/actions/workflows/ci.yml/runs?status=completed",
-                    key="workflow_runs", limit=6,
+                    key="workflow_runs", limit=limit,
                     stop=lambda r: parse_time(r["created_at"]) < since)
     runs = [r for r in runs if parse_time(r["created_at"]) >= since]
+    for run in runs:
+        if run.get("run_attempt", 1) > 1:
+            first = gh.get(f"repos/{{repo}}/actions/runs/{run['id']}/attempts/1")
+            run["rerun_kind"] = classify_rerun(first.get("conclusion"), run.get("conclusion"))
+    return runs
+
+
+def collect_ci(gh: GitHub, now: dt.datetime) -> dict:
+    runs = fetch_ci_runs(gh, now - dt.timedelta(days=WINDOW_DAYS))
     flaky, infra, reruns = [], 0, 0
     for run in runs:
         if run.get("run_attempt", 1) > 1:
             reruns += 1
-            first = gh.get(f"repos/{{repo}}/actions/runs/{run['id']}/attempts/1")
-            kind = classify_rerun(first.get("conclusion"), run.get("conclusion"))
+            kind = run.get("rerun_kind")
             if kind == "flaky":
                 flaky.append({"url": run["html_url"], "branch": run["head_branch"],
                               "date": run["created_at"]})
@@ -464,16 +481,23 @@ def verdicts(comments: list[dict]) -> list[tuple[dt.datetime, str]]:
     return sorted(found)
 
 
-def collect_reviews(gh: GitHub, now: dt.datetime) -> dict:
-    since = now - dt.timedelta(days=ISSUE_WINDOW_DAYS)
-    pulls = gh.pages("repos/{repo}/pulls?state=all&sort=created&direction=desc", limit=4,
+def fetch_codex_pulls(gh: GitHub, since: dt.datetime, limit: int = 4) -> list[dict]:
+    """codex/* PRs opened since `since`, each with its `verdicts` list."""
+    pulls = gh.pages("repos/{repo}/pulls?state=all&sort=created&direction=desc", limit=limit,
                      stop=lambda p: parse_time(p["created_at"]) < since)
     codex = [p for p in pulls if p["head"]["ref"].startswith("codex/")
              and parse_time(p["created_at"]) >= since]
-    first_pass, reviewed, latencies, stuck = 0, 0, [], []
     for pull in codex:
         comments = gh.pages(f"repos/{{repo}}/issues/{pull['number']}/comments", limit=2)
-        found = verdicts(comments)
+        pull["verdicts"] = verdicts(comments)
+    return codex
+
+
+def collect_reviews(gh: GitHub, now: dt.datetime) -> dict:
+    codex = fetch_codex_pulls(gh, now - dt.timedelta(days=ISSUE_WINDOW_DAYS))
+    first_pass, reviewed, latencies, stuck = 0, 0, [], []
+    for pull in codex:
+        found = pull["verdicts"]
         if found:
             reviewed += 1
             first_pass += found[0][1].lower().startswith("ready")
@@ -606,6 +630,55 @@ def collect_dependencies(gh: GitHub) -> dict:
     return result
 
 
+# ------------------------------------------------------ traffic, interest
+
+
+def merge_traffic(archive: dict, views: dict, clones: dict) -> dict:
+    """Keeps every day GitHub reported; GitHub itself forgets after 14 days."""
+    days = {d["date"]: d for d in archive.get("days", [])}
+    for kind, data in (("views", views), ("clones", clones)):
+        for entry in data.get(kind, []):
+            date = entry["timestamp"][:10]
+            day = days.setdefault(date, {"date": date})
+            day[kind] = entry["count"]
+            day[f"{kind}_unique"] = entry["uniques"]
+    return {"days": [days[d] for d in sorted(days)]}
+
+
+def collect_traffic(gh: GitHub, out: Path, now: dt.datetime) -> dict:
+    repo = gh.get("repos/{repo}")
+    since = (now - dt.timedelta(days=ISSUE_WINDOW_DAYS)).date().isoformat()
+    owner = gh.repo.split("/")[0]
+    outside = sum(gh.get("search/issues?q=" + urllib.parse.quote(
+        f"repo:{gh.repo} is:{kind} created:>={since} -author:{owner} "
+        "-author:app/github-actions -author:app/chatgpt-codex-connector -author:app/claude")
+    ).get("total_count", 0) for kind in ("issue", "pull-request"))
+    result = {"stars": repo.get("stargazers_count"), "forks": repo.get("forks_count"),
+              "watchers": repo.get("subscribers_count"), "outside_issues_prs": outside}
+    token = os.environ.get("HEALTH_TRAFFIC_TOKEN")
+    if not token:
+        return {**result, "configured": False}
+    reader = GitHub(gh.repo, token)
+    views = reader.get("repos/{repo}/traffic/views")
+    clones = reader.get("repos/{repo}/traffic/clones")
+    path = out / "traffic.json"
+    archive = json.loads(path.read_text()) if path.exists() else {}
+    archive = merge_traffic(archive, views, clones)
+    out.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(archive, indent=1) + "\n")
+    last30 = [d for d in archive["days"]
+              if d["date"] >= (now - dt.timedelta(days=WINDOW_DAYS)).date().isoformat()]
+    return {**result, "configured": True,
+            "views_14d": views.get("count"), "visitors_14d": views.get("uniques"),
+            "clones_14d": clones.get("count"), "cloners_14d": clones.get("uniques"),
+            "views_30d": sum(d.get("views", 0) for d in last30),
+            "days_archived": len(archive["days"]),
+            "daily": archive["days"][-WINDOW_DAYS:],
+            "referrers": reader.get("repos/{repo}/traffic/popular/referrers")[:6],
+            "paths": [{"path": p["path"], "count": p["count"], "uniques": p["uniques"]}
+                      for p in reader.get("repos/{repo}/traffic/popular/paths")[:6]]}
+
+
 # ------------------------------------------------------------------ output
 
 
@@ -632,12 +705,25 @@ def headline(report: dict) -> dict:
         "first_pass": pick("reviews", "first_pass", "percent"),
         "owner_inbox": pick("owner", "count"),
         "spend_7d": pick("spend", "usd_7d"),
+        "visitors_14d": pick("traffic", "visitors_14d"),
+        "stars": pick("traffic", "stars"),
     }
 
 
 def merge_history(history: list[dict], point: dict) -> list[dict]:
     kept = [h for h in history if h.get("date") != point["date"]]
     return (kept + [point])[-HISTORY_LIMIT:]
+
+
+def fill_history(history: list[dict], points: list[dict]) -> list[dict]:
+    """Adds rebuilt points without overwriting a value that was measured."""
+    by_date = {h["date"]: dict(h) for h in history}
+    for point in points:
+        current = by_date.setdefault(point["date"], {"date": point["date"]})
+        for key, value in point.items():
+            if current.get(key) is None:
+                current[key] = value
+    return [by_date[d] for d in sorted(by_date)][-HISTORY_LIMIT:]
 
 
 def collect(out: Path) -> dict:
@@ -655,6 +741,7 @@ def collect(out: Path) -> dict:
         "owner": guarded("owner inbox", collect_owner_inbox, gh),
         "defects": guarded("defects", collect_defects, gh, now),
         "dependencies": guarded("dependencies", collect_dependencies, gh),
+        "traffic": guarded("traffic", collect_traffic, gh, out, now),
     }
     metrics["spend"] = guarded("spend", collect_spend, metrics["issues"], now)
     report = {"generated": now.isoformat(timespec="seconds"), "repo": REPO, "sha": sha,
@@ -675,6 +762,9 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     collect_cmd = sub.add_parser("collect", help="gather every metric into OUT")
     collect_cmd.add_argument("--out", type=Path, required=True)
+    backfill_cmd = sub.add_parser("backfill", help="rebuild past days of OUT/history.json")
+    backfill_cmd.add_argument("--out", type=Path, required=True)
+    backfill_cmd.add_argument("--days", type=int, default=60)
     mutants_cmd = sub.add_parser("mutants", help="sum cargo-mutants shards into OUT/mutants.json")
     mutants_cmd.add_argument("--out", type=Path, required=True)
     mutants_cmd.add_argument("--sha", default="")
@@ -684,6 +774,16 @@ def main(argv: list[str] | None = None) -> int:
         report = collect(args.out)
         failed = [k for k, v in report["metrics"].items() if not v.get("ok")]
         print(f"health: wrote {args.out}; unavailable: {', '.join(failed) or 'none'}")
+        return 0
+    if args.command == "backfill":
+        import health_backfill  # noqa: PLC0415 - only this command needs it
+
+        points = health_backfill.backfill(args.days)
+        history_path = args.out / "history.json"
+        history = json.loads(history_path.read_text()) if history_path.exists() else []
+        args.out.mkdir(parents=True, exist_ok=True)
+        history_path.write_text(json.dumps(fill_history(history, points), indent=1) + "\n")
+        print(f"health: backfilled {health_backfill.summary(points)}")
         return 0
     files = [json.loads(p.read_text()) for p in args.outcomes if p.exists()]
     if not files:
