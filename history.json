@@ -668,11 +668,11 @@
   "issues_clean": 93.2,
   "cycle_median_hours": 0.94,
   "flaky_percent": 2.6,
-  "main_green": 91.5,
+  "main_green": 91.6,
   "first_pass": 86.3,
   "owner_inbox": 7,
   "spend_7d": null,
-  "visitors_14d": 9,
+  "visitors_14d": 10,
   "stars": 0
  }
 ]
