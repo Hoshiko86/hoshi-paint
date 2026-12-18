@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoshi Paint health</title>
+<!-- Static page: reads health.json and history.json written by scripts/health.py. -->
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --border: #e3e3e0;
+  --text-primary: #191919; --text-secondary: #666666; --grid: #ececec;
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600; --series-5: #ee7fac;
+  --seq-1: #1b64be; --seq-2: #519ced; --seq-3: #9dc8f7; --seq-4: #e4e4e1;
+  --good: #0aac23; --warning: #fbb315; --serious: #f18a59; --critical: #dc3c3d; --neutral: #8a8a8a;
+  --good-text: #006c10; --warning-text: #8a5a00; --serious-text: #a64414; --critical-text: #b3261e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --border: #2c2c2c;
+    --text-primary: #efefef; --text-secondary: #9c9c9c; --grid: #2a2a2a;
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05; --series-5: #e24d8b;
+    --seq-1: #6aabf1; --seq-2: #2370cd; --seq-3: #1757ac; --seq-4: #383838;
+    --good-text: #4cd964; --warning-text: #fbb315; --serious-text: #f18a59; --critical-text: #ff6b6b;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface-0); color: var(--text-primary);
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 48px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-bottom: 16px; }
+h1 { font-size: 22px; margin: 0; }
+h2 { font-size: 17px; margin: 28px 0 10px; }
+.muted { color: var(--text-secondary); font-size: 13px; }
+a { color: var(--series-1); }
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px 14px 10px; display: flex; flex-direction: column; gap: 4px; min-height: 150px; }
+.tile .label { font-size: 13px; color: var(--text-secondary); display: flex; justify-content: space-between; gap: 8px; }
+.tile .value { font-size: 30px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
+.tile .value small { font-size: 15px; font-weight: 500; color: var(--text-secondary); margin-left: 2px; }
+.tile .sub { font-size: 13px; color: var(--text-secondary); }
+.tile.unavailable .value { font-size: 18px; color: var(--text-secondary); font-weight: 500; }
+.chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.chip.good { color: var(--good-text); } .chip.good::before { background: var(--good); }
+.chip.warning { color: var(--warning-text); } .chip.warning::before { background: var(--warning); }
+.chip.serious { color: var(--serious-text); } .chip.serious::before { background: var(--serious); }
+.chip.critical { color: var(--critical-text); } .chip.critical::before { background: var(--critical); }
+.chip.info { color: var(--text-secondary); } .chip.info::before { background: var(--neutral); }
+.spark { margin-top: auto; height: 34px; width: 100%; display: block; overflow: visible; }
+.spark path { fill: none; stroke: var(--series-1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.spark circle { fill: var(--series-1); stroke: var(--surface-1); stroke-width: 2; }
+.panel { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+.panels { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+.panel h3 { font-size: 15px; margin: 0 0 8px; }
+.stack { display: flex; height: 14px; gap: 2px; margin: 8px 0; }
+.stack span { display: block; height: 100%; min-width: 2px; }
+.stack span:first-child { border-radius: 4px 0 0 4px; } .stack span:last-child { border-radius: 0 4px 4px 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--text-secondary); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--text-secondary); font-weight: 600; }
+td.num, th.num { text-align: right; }
+.bar { position: relative; height: 10px; background: var(--grid); border-radius: 4px; min-width: 80px; }
+.bar > span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--series-1); border-radius: 4px; }
+.bar > b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--text-primary); }
+ul.items { margin: 0; padding-left: 18px; font-size: 13px; } ul.items li { margin: 3px 0; }
+#tip { position: fixed; pointer-events: none; background: var(--text-primary); color: var(--surface-1);
+  font-size: 12px; padding: 4px 8px; border-radius: 6px; display: none; z-index: 9; white-space: nowrap; }
+.error { color: var(--critical-text); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Hoshi Paint health</h1>
+    <span class="muted" id="stamp">Loading…</span>
+  </header>
+  <div class="grid" id="tiles"></div>
+  <h2>Details</h2>
+  <div class="panels" id="panels"></div>
+  <p class="muted" style="margin-top:24px">How each number is measured: <a id="howto" href="#">docs/HEALTH.md</a>. Refreshed every 6 hours by the Project health workflow.</p>
+</main>
+<div id="tip" role="tooltip"></div>
+<script>
+"use strict";
+const $ = (sel) => document.querySelector(sel);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (v, digits = 1) => v == null ? "–" : Number(v).toLocaleString(undefined, { maximumFractionDigits: digits });
+const STATUS_LABEL = { good: "On track", warning: "Watch", serious: "Needs work", critical: "Failing", info: "Info" };
+const chip = (status, text) => `<span class="chip ${status}">${esc(text || STATUS_LABEL[status])}</span>`;
+const hours = (h) => h == null ? "–" : h < 48 ? `${fmt(h)}<small>h</small>` : `${fmt(h / 24)}<small>days</small>`;
+const link = (item) => `<a href="${esc(item.url)}">#${esc(item.number)}</a> ${esc(item.title)}`;
+
+// Higher-is-better or lower-is-better thresholds → status.
+function grade(value, good, warn, lowerIsBetter = false) {
+  if (value == null) return "info";
+  if (lowerIsBetter) return value <= good ? "good" : value <= warn ? "warning" : "serious";
+  return value >= good ? "good" : value >= warn ? "warning" : "serious";
+}
+
+function spark(history, key, unit) {
+  const points = history.filter((h) => h[key] != null).slice(-60);
+  if (points.length < 2) return "";
+  const values = points.map((p) => p[key]);
+  const lo = Math.min(...values), hi = Math.max(...values), span = hi - lo || 1;
+  const x = (i) => (i / (points.length - 1)) * 100, y = (v) => 30 - ((v - lo) / span) * 26;
+  const d = points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(2)},${y(p[key]).toFixed(2)}`).join("");
+  const last = points.length - 1;
+  const data = esc(JSON.stringify(points.map((p) => [p.date, p[key]])));
+  return `<svg class="spark" viewBox="0 0 100 34" preserveAspectRatio="none" data-points="${data}" data-unit="${esc(unit)}" aria-label="Trend over ${points.length} days">
+    <path d="${d}" vector-effect="non-scaling-stroke"/></svg>`;
+}
+
+function tile({ label, value, status, statusText, sub, history, key, unit = "", error }) {
+  if (error) {
+    return `<div class="tile unavailable"><div class="label">${esc(label)}${chip("info", "Unavailable")}</div>
+      <div class="value">No data yet</div><div class="sub" style="overflow-wrap:anywhere">${esc(String(error).slice(0, 140))}</div></div>`;
+  }
+  return `<div class="tile"><div class="label"><span>${esc(label)}</span>${chip(status, statusText)}</div>
+    <div class="value">${value}</div><div class="sub">${sub || ""}</div>${history ? spark(history, key, unit) : ""}</div>`;
+}
+
+function stackBar(parts) {
+  const total = parts.reduce((s, p) => s + p.value, 0) || 1;
+  const bars = parts.filter((p) => p.value > 0).map((p) =>
+    `<span style="flex:${p.value / total};background:${p.color}" data-tip="${esc(`${p.label}: ${p.value}`)}"></span>`).join("");
+  const legend = parts.map((p) => `<span><i style="background:${p.color}"></i>${esc(p.label)} ${fmt(p.value, 0)}</span>`).join("");
+  return `<div class="stack" role="img" aria-label="${esc(parts.map((p) => `${p.label} ${p.value}`).join(", "))}">${bars}</div><div class="legend">${legend}</div>`;
+}
+
+function render(report, history) {
+  const m = report.metrics;
+  const repoUrl = `https://github.com/${report.repo}`;
+  $("#howto").href = `${repoUrl}/blob/main/docs/HEALTH.md`;
+  const when = new Date(report.generated);
+  $("#stamp").innerHTML = `Updated ${esc(when.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }))} · main <a href="${repoUrl}/commit/${esc(report.sha)}">${esc(report.sha)}</a>`;
+  const tiles = [];
+  const panels = [];
+  const err = (x) => (x && x.ok === false ? x.error : null);
+
+  // 1. Coverage
+  const cov = m.coverage;
+  if (err(cov)) tiles.push(tile({ label: "Test coverage", error: err(cov) }));
+  else {
+    const below = cov.crates.filter((c) => c.percent != null && c.percent < c.floor);
+    tiles.push(tile({ label: "Test coverage (lines)", value: `${fmt(cov.percent)}<small>%</small>`,
+      status: below.length ? "critical" : "good", statusText: below.length ? `${below.length} below floor` : "Above floors",
+      sub: cov.crates.map((c) => `${esc(c.package.replace("hoshi-", ""))} ${fmt(c.percent)}%`).join(" · "),
+      history, key: "coverage", unit: "%" }));
+    panels.push(`<div class="panel"><h3>Coverage by crate</h3><table><tr><th>Crate</th><th class="num">Lines</th><th>vs floor (mark)</th><th class="num">%</th></tr>
+      ${cov.crates.map((c) => `<tr><td>${esc(c.package)}</td><td class="num">${fmt(c.covered, 0)} / ${fmt(c.lines, 0)}</td>
+      <td><div class="bar"><span style="width:${c.percent ?? 0}%"></span><b style="left:${c.floor}%" title="floor ${c.floor}%"></b></div></td>
+      <td class="num">${fmt(c.percent, 2)}</td></tr>`).join("")}</table>
+      <p class="muted">From <a href="${esc(cov.source.run)}">main CI ${esc(cov.source.sha)}</a>. Floors live in xtask/src/coverage.rs.</p></div>`);
+  }
+
+  // 2. Test types
+  const tt = m.test_types;
+  const kindColors = ["var(--series-1)", "var(--series-2)", "var(--series-3)", "var(--series-4)", "var(--series-5)"];
+  if (err(tt)) tiles.push(tile({ label: "Tests by type", error: err(tt) }));
+  else {
+    const ci = tt.ci && tt.ci.executed != null ? ` · ${fmt(tt.ci.executed, 0)} run on Linux CI` : "";
+    tiles.push(tile({ label: "Tests", value: fmt(tt.total, 0), status: "info", statusText: "Count",
+      sub: `${tt.kinds.map((k) => `${fmt(k.count, 0)} ${esc(k.kind.split(" ")[0].toLowerCase())}`).join(" · ")}${ci}`,
+      history, key: "tests" }));
+    panels.push(`<div class="panel"><h3>Tests by type</h3>${stackBar(tt.kinds.map((k, i) => ({ label: k.kind, value: k.count, color: kindColors[i] })))}
+      <table style="margin-top:8px"><tr><th>Type</th><th>What it covers</th><th class="num">Tests</th></tr>
+      ${tt.kinds.map((k) => `<tr><td>${esc(k.kind)}</td><td>${esc(k.what)}</td><td class="num">${fmt(k.count, 0)}</td></tr>`).join("")}</table>
+      ${tt.ci && tt.ci.executed != null ? `<p class="muted">Linux CI ran ${fmt(tt.ci.executed, 0)} test cases in ${fmt(tt.ci.seconds, 0)} s (<a href="${esc(tt.ci.source.run)}">run</a>).</p>` : ""}</div>`);
+  }
+
+  // 3. Test strength
+  const mu = m.mutants;
+  if (err(mu)) tiles.push(tile({ label: "Test strength (mutation score)", error: err(mu) }));
+  else {
+    tiles.push(tile({ label: "Test strength (mutation score)", value: `${fmt(mu.score)}<small>%</small>`,
+      status: grade(mu.score, 80, 60), sub: `${fmt(mu.missed, 0)} mutants survived of ${fmt(mu.caught + mu.missed + mu.timeout, 0)} · ${esc(mu.date)}`,
+      history, key: "mutation_score", unit: "%" }));
+    panels.push(`<div class="panel"><h3>Mutation testing (${esc((mu.packages || []).join(", "))})</h3>
+      ${stackBar([{ label: "Caught", value: mu.caught, color: "var(--seq-1)" }, { label: "Timeout", value: mu.timeout, color: "var(--seq-2)" },
+        { label: "Survived", value: mu.missed, color: "var(--series-2)" }, { label: "Unviable", value: mu.unviable, color: "var(--seq-4)" }])}
+      ${mu.sample_missed && mu.sample_missed.length ? `<p class="muted">Survivors to look at first:</p><ul class="items">${mu.sample_missed.slice(0, 8).map((s) =>
+        `<li><code>${esc(s.file)}:${esc(s.line)}</code> ${esc(s.change)}</li>`).join("")}</ul>` : ""}</div>`);
+  }
+
+  // 4. Parity
+  const pa = m.parity;
+  if (err(pa)) tiles.push(tile({ label: "Paint.NET parity", error: err(pa) }));
+  else {
+    tiles.push(tile({ label: "Paint.NET 5.2 parity", value: `${fmt(pa.percent)}<small>%</small>`, status: "info", statusText: `${pa.done} of ${pa.rows} done`,
+      sub: `Done counts 1, partial ½ · ${pa.partial} partial, ${pa.missing} missing · doc as of ${esc(pa.as_of)}`, history, key: "parity", unit: "%" }));
+    const seq = { done: "var(--seq-1)", partial: "var(--seq-2)", planned: "var(--seq-3)", missing: "var(--seq-4)" };
+    panels.push(`<div class="panel"><h3>Parity by area</h3>${stackBar(["done", "partial", "planned", "missing"].map((k) => ({ label: k[0].toUpperCase() + k.slice(1), value: pa[k], color: seq[k] })))}
+      <table style="margin-top:8px"><tr><th>Area</th><th class="num">Done</th><th class="num">Partial</th><th class="num">Planned</th><th class="num">Missing</th></tr>
+      ${pa.areas.map((a) => `<tr><td>${esc(a.area)}</td><td class="num">${a.done}</td><td class="num">${a.partial}</td><td class="num">${a.planned}</td><td class="num">${a.missing}</td></tr>`).join("")}</table></div>`);
+  }
+
+  // 5–6. Issue quality and cycle time
+  const is = m.issues;
+  if (err(is)) { tiles.push(tile({ label: "Issue quality", error: err(is) })); tiles.push(tile({ label: "Cycle time", error: err(is) })); }
+  else {
+    const q = is.quality, c = is.cycle;
+    tiles.push(tile({ label: "Issues Codex finished without asking", value: `${fmt(q.percent_clean)}<small>%</small>`,
+      status: grade(q.percent_clean, 80, 60), sub: `${q.with_questions} of ${q.issues} started issues had scope questions (${q.questions} total) · last ${is.window_days} days`,
+      history, key: "issues_clean", unit: "%" }));
+    tiles.push(tile({ label: "Cycle time (start → closed)", value: hours(c.median_hours), status: grade(c.median_hours, 24, 72, true),
+      statusText: c.median_hours == null ? "No data" : undefined,
+      sub: `Median of ${c.closed} issues closed in 30 days · 85% within ${c.p85_hours == null ? "–" : fmt(c.p85_hours) + " h"} · ${c.in_progress.length} in progress`,
+      history, key: "cycle_median_hours", unit: " h" }));
+    panels.push(`<div class="panel"><h3>Issues that needed answers</h3>${q.worst.length ? `<table><tr><th>Issue</th><th class="num">Questions</th></tr>
+      ${q.worst.map((s) => `<tr><td>${link(s)}</td><td class="num">${s.questions}</td></tr>`).join("")}</table>` : `<p class="muted">None in the window.</p>`}
+      <p class="muted">${q.owner_pings} escalated to you (needs-owner).</p>
+      <h3 style="margin-top:14px">In progress</h3>${c.in_progress.length ? `<ul class="items">${c.in_progress.map((s) => `<li>${link(s)}</li>`).join("")}</ul>` : `<p class="muted">Nothing started and open.</p>`}</div>`);
+  }
+
+  // 7–8. CI
+  const ci = m.ci;
+  if (err(ci)) { tiles.push(tile({ label: "Flaky CI rate", error: err(ci) })); tiles.push(tile({ label: "Main CI health", error: err(ci) })); }
+  else {
+    tiles.push(tile({ label: "Flaky CI rate", value: `${fmt(ci.flaky.percent)}<small>%</small>`, status: grade(ci.flaky.percent, 2, 5, true),
+      sub: `${ci.flaky.count} of ${ci.runs} runs failed, then passed on re-run · ${ci.flaky.infra_reruns} runner re-queues · 30 days`, history, key: "flaky_percent", unit: "%" }));
+    tiles.push(tile({ label: "Main CI green", value: `${fmt(ci.main.percent)}<small>%</small>`, status: grade(ci.main.percent, 95, 85),
+      sub: `${ci.main.green} green, ${ci.main.red} red on main (${ci.main.cancelled} cancelled, not counted) · last ${esc(ci.main.last || "–")}`, history, key: "main_green", unit: "%" }));
+    const maxMin = Math.max(1, ...ci.minutes.map((j) => j.median || 0));
+    panels.push(`<div class="panel"><h3>CI minutes per job (median, green main runs)</h3><table><tr><th>Job</th><th></th><th class="num">min</th></tr>
+      ${ci.minutes.map((j) => `<tr><td>${esc(j.job)}</td><td style="width:45%"><div class="bar"><span style="width:${(100 * (j.median || 0)) / maxMin}%"></span></div></td><td class="num">${fmt(j.median)}</td></tr>`).join("")}</table>
+      ${ci.flaky.recent.length ? `<p class="muted">Recent flaky runs:</p><ul class="items">${ci.flaky.recent.map((f) => `<li><a href="${esc(f.url)}">${esc(f.branch)}</a> ${esc(f.date.slice(0, 10))}</li>`).join("")}</ul>` : ""}</div>`);
+  }
+
+  // 9–10. Reviews and stuck PRs
+  const rv = m.reviews;
+  if (err(rv)) { tiles.push(tile({ label: "First-pass review rate", error: err(rv) })); tiles.push(tile({ label: "Stuck PRs", error: err(rv) })); }
+  else {
+    const fp = rv.first_pass, st = rv.stuck;
+    tiles.push(tile({ label: "Codex PRs ready on first review", value: `${fmt(fp.percent)}<small>%</small>`, status: grade(fp.percent, 80, 60),
+      sub: `${fp.ready_first} of ${fp.reviewed} reviewed codex/* PRs · 90 days`, history, key: "first_pass", unit: "%" }));
+    tiles.push(tile({ label: "Stuck PRs (ready, unmerged > 1 h)", value: fmt(st.count, 0), status: st.count ? "warning" : "good",
+      sub: `${st.open.map((p) => `#${p.number}`).join(", ") || "None"} · ready → merged median ${st.median_ready_to_merge_hours == null ? "–" : fmt(st.median_ready_to_merge_hours * 60, 0) + " min"}` }));
+  }
+
+  // 11. Owner inbox
+  const ow = m.owner;
+  if (err(ow)) tiles.push(tile({ label: "Waiting on you", error: err(ow) }));
+  else {
+    tiles.push(tile({ label: "Waiting on you (needs-owner)", value: fmt(ow.count, 0), status: ow.count ? "warning" : "good", statusText: ow.count ? "Your turn" : "Clear",
+      sub: ow.items.slice(0, 3).map((i) => `#${i.number}`).join(", ") || "Nothing waiting", history, key: "owner_inbox" }));
+    panels.push(`<div class="panel"><h3>Waiting on you</h3>${ow.items.length ? `<ul class="items">${ow.items.map((i) => `<li>${esc(i.kind)} ${link(i)}</li>`).join("")}</ul>` : `<p class="muted">Nothing labelled needs-owner.</p>`}
+      ${!err(rv) && rv.stuck.open.length ? `<h3 style="margin-top:14px">Stuck PRs</h3><ul class="items">${rv.stuck.open.map((p) => `<li>${link(p)} (${p.hours == null ? "?" : fmt(p.hours)} h)</li>`).join("")}</ul>` : ""}</div>`);
+  }
+
+  // 12. Escaped defects
+  const de = m.defects;
+  if (err(de)) tiles.push(tile({ label: "Escaped defects", error: err(de) }));
+  else tiles.push(tile({ label: "Escaped defects (bug label)", value: fmt(de.per_10_prs, 2), status: grade(de.per_10_prs, 0.5, 1.5, true),
+    sub: `bugs per 10 merged PRs · ${de.bugs} bugs, ${de.merged_prs} PRs · 90 days${de.open.length ? ` · open: ${de.open.map((b) => "#" + b.number).join(", ")}` : ""}` }));
+
+  // 13. AI spend
+  const sp = m.spend;
+  if (err(sp)) tiles.push(tile({ label: "AI spend", error: err(sp) }));
+  else if (!sp.configured) tiles.push(tile({ label: "AI spend (OpenAI)", value: "Not connected", status: "info", statusText: "Setup needed",
+    sub: "Add the OPENAI_ADMIN_KEY repository secret to see Codex dollars per week and per issue." }));
+  else tiles.push(tile({ label: "AI spend (OpenAI)", value: `$${fmt(sp.usd_7d, 2)}<small>this week</small>`, status: "info", statusText: `$${fmt(sp.usd_30d, 2)} / 30 d`,
+    sub: `${sp.usd_per_issue == null ? "–" : "$" + fmt(sp.usd_per_issue, 2)} per issue closed (${fmt(sp.issues_closed, 0)} in 30 days)`, history, key: "spend_7d", unit: " $" }));
+
+  // 14. Dependencies
+  const dp = m.dependencies;
+  if (err(dp)) tiles.push(tile({ label: "Dependency health", error: err(dp) }));
+  else {
+    const vul = dp.advisories?.vulnerabilities, scan = dp.code_scanning?.open, upd = dp.updates?.count;
+    const status = vul > 0 ? "critical" : scan > 0 ? "serious" : vul == null ? "info" : "good";
+    tiles.push(tile({ label: "Dependency health", value: vul == null ? "–" : `${fmt(vul, 0)}<small>advisories</small>`, status,
+      statusText: vul > 0 ? "Vulnerable" : scan > 0 ? "Scan alerts" : vul == null ? "Audit unavailable" : "No advisories",
+      sub: `${dp.advisories?.warnings ?? "–"} RustSec warnings · ${scan ?? "–"} open CodeQL alerts · ${upd ?? "–"} compatible updates · ${dp.updates?.behind_major ?? "–"} held back by a pin or major version` }));
+    const items = [...(dp.advisories?.items || []).map((a) => `${esc(a.id)} ${esc(a.crate)}: ${esc(a.title)}`), ...(dp.updates?.behind_items || []).slice(0, 8).map((u) => `Held back: ${esc(u)}`), ...(dp.updates?.items || []).slice(0, 5).map((u) => `Update: ${esc(u)}`)];
+    if (upd > 5) items.push(`…and ${upd - 5} more compatible updates (<code>cargo update</code>)`);
+    if (items.length) panels.push(`<div class="panel"><h3>Dependencies</h3><ul class="items">${items.map((i) => `<li>${i}</li>`).join("")}</ul></div>`);
+  }
+
+  // 15. Interest and traffic
+  const tr = m.traffic;
+  if (err(tr)) tiles.push(tile({ label: "Interest and traffic", error: err(tr) }));
+  else {
+    const interest = `${fmt(tr.stars, 0)} stars · ${fmt(tr.forks, 0)} forks · ${fmt(tr.watchers, 0)} watchers · ${fmt(tr.outside_issues_prs, 0)} outside issues/PRs (90 d)`;
+    if (!tr.configured) tiles.push(tile({ label: "Visitors (14 days)", value: "Not connected", status: "info", statusText: "Setup needed",
+      sub: `${interest}. Add the HEALTH_TRAFFIC_TOKEN secret for views and visitors.` }));
+    else {
+      tiles.push(tile({ label: "Visitors (14 days)", value: fmt(tr.visitors_14d, 0), status: "info", statusText: `${fmt(tr.views_14d, 0)} views`,
+        sub: interest, history, key: "visitors_14d" }));
+      const max = Math.max(1, ...tr.daily.map((d) => d.views || 0));
+      panels.push(`<div class="panel"><h3>Page views per day</h3>
+        <div style="display:flex;align-items:flex-end;gap:2px;height:90px;margin:8px 0">${tr.daily.map((d) =>
+          `<span data-tip="${esc(`${d.date}: ${d.views || 0} views, ${d.views_unique || 0} visitors`)}" style="flex:1;height:${Math.max(2, (100 * (d.views || 0)) / max)}%;background:var(--series-1);border-radius:3px 3px 0 0"></span>`).join("")}</div>
+        <p class="muted">${esc(tr.daily[0]?.date || "")} to ${esc(tr.daily[tr.daily.length - 1]?.date || "")} · ${fmt(tr.days_archived, 0)} days archived · clones (${fmt(tr.clones_14d, 0)} in 14 days) are mostly CI and agents</p>
+        <table><tr><th>Came from</th><th class="num">Views</th></tr>${tr.referrers.map((r) => `<tr><td>${esc(r.referrer)}</td><td class="num">${fmt(r.count, 0)}</td></tr>`).join("") || `<tr><td class="muted">No referrers</td><td></td></tr>`}</table>
+        <table style="margin-top:8px"><tr><th>Most viewed</th><th class="num">Views</th></tr>${tr.paths.map((p) => `<tr><td style="overflow-wrap:anywhere">${esc(p.path.split("/").slice(3).join("/") || "repo home")}</td><td class="num">${fmt(p.count, 0)}</td></tr>`).join("")}</table></div>`);
+    }
+  }
+
+  $("#tiles").innerHTML = tiles.join("");
+  $("#panels").innerHTML = panels.join("");
+}
+
+// Hover: sparkline values and stacked-bar segments.
+const tip = $("#tip");
+function showTip(text, x, y) { tip.textContent = text; tip.style.display = "block"; tip.style.left = `${Math.min(x + 12, innerWidth - tip.offsetWidth - 8)}px`; tip.style.top = `${y - 34}px`; }
+document.addEventListener("pointermove", (e) => {
+  const seg = e.target.closest?.("[data-tip]");
+  if (seg) return showTip(seg.dataset.tip, e.clientX, e.clientY);
+  const svg = e.target.closest?.("svg.spark");
+  if (svg) {
+    const pts = JSON.parse(svg.dataset.points), r = svg.getBoundingClientRect();
+    const i = Math.round(((e.clientX - r.left) / r.width) * (pts.length - 1));
+    const p = pts[Math.max(0, Math.min(pts.length - 1, i))];
+    return showTip(`${p[0]}: ${fmt(p[1], 2)}${svg.dataset.unit}`, e.clientX, e.clientY);
+  }
+  tip.style.display = "none";
+});
+
+Promise.all([fetch("health.json", { cache: "no-store" }).then((r) => r.json()),
+  fetch("history.json", { cache: "no-store" }).then((r) => r.json()).catch(() => [])])
+  .then(([report, history]) => render(report, history))
+  .catch((e) => { $("#stamp").innerHTML = `<span class="error">Could not load health.json: ${esc(e.message)}</span>`; });
+</script>
+</body>
+</html>
