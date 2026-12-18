@@ -51,19 +51,25 @@ jobs:
       - name: Install cargo-mutants
         run: cargo install --locked cargo-mutants --version "$MUTANTS_VERSION"
       - name: Mutation testing (shard ${{ matrix.shard }}/8)
-        # Exit 2 = some mutants survived and 3 = timeouts: both are results, not failures.
+        # Exit 2 = some mutants survived and 3 = timeouts: both are results.
+        # 1 is a usage error and 4 a failing baseline: real failures.
+        env:
+          CARGO_PROFILE_DEV_DEBUG: "0"
+          CARGO_PROFILE_TEST_DEBUG: "0"
         run: |
+          mkdir -p target/mutants
           set +e
           cargo mutants --package hoshi-core --package hoshi-controller \
             --shard "${{ matrix.shard }}/8" --timeout-multiplier 3 --output target/mutants
           code=$?
-          [ "$code" -le 3 ] || exit "$code"
+          case "$code" in 0|2|3) ;; *) exit "$code" ;; esac
+          test -f target/mutants/mutants.out/outcomes.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7, Node 24
         if: always()
         with:
           name: mutants-${{ matrix.shard }}
           path: target/mutants/mutants.out/outcomes.json
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
 
   dashboard:
