@@ -25,6 +25,7 @@ export component LayersPanel inherits Rectangle {
     in property <bool> can-down;
     callback close-panel();
     callback select-layer(int);
+    callback move-layer(int, int);
     callback set-layer-visible(int, bool);
     callback add-layer();
     callback duplicate-layer();
@@ -34,6 +35,18 @@ export component LayersPanel inherits Rectangle {
     callback move-down();
     callback rename-layer(string);
     callback show-properties();
+    private property <int> slot: -1;
+    private property <bool> dragging;
+    drag-keys := FocusScope {
+        key-pressed(event) => {
+            if root.dragging && event.text == Key.Escape {
+                root.dragging = false;
+                root.slot = -1;
+                return accept;
+            }
+            return reject;
+        }
+    }
     frame := ToolPanelFrame {
         window-chrome: root.window-chrome;
         // The toolbar is outside the frame. Chrome still covers the whole window.
@@ -59,8 +72,49 @@ export component LayersPanel inherits Rectangle {
                     border-width: row.selected ? 2px : 0px;
                     border-color: DesktopTheme.accent;
                     background: row.selected ? DesktopTheme.highlight-background : DesktopTheme.panel-background;
-                    TouchArea { clicked => { root.select-layer(row.index); }
-                        double-clicked => { root.select-layer(row.index); root.show-properties(); } }
+                    TouchArea {
+                        private property <bool> exceeded;
+                        private property <length> list-y: self.absolute-position.y + self.mouse-y - layer-list.absolute-position.y;
+                        private property <bool> inside: self.mouse-x >= 0px && self.mouse-x < self.width
+                            && self.list-y >= 0px && self.list-y < layer-list.height;
+                        private property <int> target: clamp(root.rows.length - 1 - row.index
+                            + round(self.mouse-y / self.height), 0, root.rows.length);
+                        moved => {
+                            if self.pressed {
+                                if !self.exceeded && abs(self.mouse-y - self.pressed-y) > 4px {
+                                    self.exceeded = true;
+                                    root.dragging = true;
+                                    drag-keys.focus();
+                                }
+                                if root.dragging { root.slot = self.inside ? self.target : -1; }
+                            }
+                        }
+                        pointer-event(event) => {
+                            if event.kind == PointerEventKind.down {
+                                self.exceeded = false;
+                            } else if event.kind == PointerEventKind.cancel {
+                                root.dragging = false;
+                                root.slot = -1;
+                            } else if event.kind == PointerEventKind.up && root.dragging {
+                                root.dragging = false;
+                                root.slot = -1;
+                                if self.inside {
+                                    // Reverse the top-first slot and account for removing the source.
+                                    let boundary = root.rows.length - self.target;
+                                    root.move-layer(row.index, boundary > row.index ? boundary - 1 : boundary);
+                                }
+                            }
+                        }
+                        clicked => {
+                            if !self.exceeded {
+                                if !row.selected { name-ready = false; name-delay.restart(); }
+                                root.select-layer(row.index);
+                            }
+                        }
+                        double-clicked => {
+                            if !self.exceeded { root.select-layer(row.index); root.show-properties(); }
+                        }
+                    }
                     HorizontalLayout {
                         padding: 4px; spacing: 4px;
                         Rectangle {
@@ -79,16 +133,15 @@ export component LayersPanel inherits Rectangle {
                         if !row.selected || !name-ready: Text { min-width: 0px; horizontal-stretch: 1; text: row.name; color: DesktopTheme.text; vertical-alignment: center; overflow: elide;
                             accessible-role: button; accessible-label: row.name;
                             accessible-action-default => { root.select-layer(row.index); }
-                            // Keep this hit target alive until the double-click sequence ends.
-                            TouchArea {
-                                clicked => { if !row.selected { name-ready = false; name-delay.restart(); } root.select-layer(row.index); }
-                                double-clicked => { root.select-layer(row.index); root.show-properties(); }
-                            }
                         }
                         CheckBox { checked: row.visible; enabled: root.has-document;
                             accessible-label: Translations.layer-visible + " " + row.name;
                             toggled => { root.set-layer-visible(row.index, self.checked); }
                         }
+                    }
+                    if root.slot == root.rows.length - 1 - row.index || (row.index == 0 && root.slot == root.rows.length): Rectangle {
+                        y: root.slot == root.rows.length ? parent.height - self.height : 0px;
+                        height: 2px; width: parent.width; background: DesktopTheme.accent;
                     }
                 }
             }
@@ -138,6 +191,7 @@ export component LayersWindow inherits Window {
     in property <bool> can-down <=> panel.can-down;
     callback close-panel();
     callback select-layer(int);
+    callback move-layer(int, int);
     callback set-layer-visible(int, bool);
     callback add-layer();
     callback duplicate-layer();
@@ -158,6 +212,7 @@ export component LayersWindow inherits Window {
             resize-moved(x, y) => { root.resize-moved(x, y); }
             drag-ended => { root.drag-ended(); }
             close-panel => { root.close-panel(); }
+            move-layer(from, to) => { root.move-layer(from, to); }
             select-layer(index) => { root.select-layer(index); }
             set-layer-visible(index,value) => { root.set-layer-visible(index,value); }
             add-layer => { root.add-layer(); }
