@@ -3,7 +3,8 @@
 - Status: Accepted (owner, 2026-12-10); slice 1 shipped (#466), slice 2
   shipped (#485, 2026-12-17); slice 3 split: 3a (draw, nubs, move, commit)
   shipped (#498, 2026-12-17), 3b (rotate, nudge) shipped (#501,
-  2026-12-18)
+  2026-12-18); slice 4 split: 4a (button, O cycling, nubs, Finish)
+  shipped (#515, 2026-12-18), 4b (options bar) next
 - Date: 2026-12-08
 - Deciders: owner (approve), Claude (architect)
 - Related: ADR 0003 (tool framework, `ToolId::LineCurve`), ADR 0001 §5
@@ -164,7 +165,10 @@ setting), pressure, more than four nubs, and editing a committed line.
    and move handle in `handle_positions`, rotation, modifiers, commit rules,
    `ToolSettings.line`.
 4. **LINE-4 desktop.** The button and O cycling, the options bar controls,
-   nub drawing, copy, and the `docs/PARITY.md` row.
+   nub drawing, copy, and the `docs/PARITY.md` row. Split in two because
+   each half touches the catalogs: 4a = button, O cycling, nubs, Finish
+   (#507); 4b = options bar (curve type, caps, shared width/dash/fill/AA
+   bound to `ToolSettings.line`).
 
 ## Parity notes
 

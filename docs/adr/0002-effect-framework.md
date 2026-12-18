@@ -1,6 +1,7 @@
 # 0002. Effect and adjustment framework
 
-- Status: Accepted (owner, 2026-11-12, #49)
+- Status: Accepted (owner, 2026-11-12, #49); slices 1 and 3 shipped in
+  reduced form as ADJ-1 (#514, 2026-12-18; see slice notes)
 - Date: 2026-11-12
 - Related: ADR 0001 (clipping), 0004 (precision), ROADMAP 0.3.0/0.4.0,
   ARCHITECTURE.md "versioned project container and Wasm effects"
@@ -156,6 +157,16 @@ noted as the fallback for platforms that forbid JIT, such as iOS.
    `PixelOp` blanket impl, halo-aware `SourceView`.
 3. **Invert Colors + Brightness/Contrast** — `core/src/effects/adjust.rs` · 2 ·
    reference adjustments; sparse background fast path tested.
+   *Shipped with slice 1 as ADJ-1 (#514), plus Black and White:*
+   `effects/mod.rs` has the schema (`ParamKind` Int/Float/Bool/Choice only;
+   the other kinds come with the first effect that needs them), `validate`, `defaults`, `EffectError`
+   (`InvalidParameter`, `ParameterCount`) and `PixelOp`, which also carries
+   `id`, `category` and `schema` for slice 2's blanket `Effect` impl, plus an
+   `adjustments()` registry. `effects/adjust.rs` has Invert Colors, Black and
+   White and Brightness/Contrast as per-pixel ops (alpha kept, `a == 0` →
+   transparent), using Paint.NET 3.36's integer formulas; a check against
+   Paint.NET 5.2 output is an owner reference task. The sparse background
+   fast path moves to slice 2, which applies a `PixelOp` to a layer.
 4. **Effect preview/commit** — `core/src/effect_edit.rs`, `core/src/lib.rs` ·
    2, ADR 0001 slices 5–6 · `ActiveEdit::Effect`, `commit_effect`, one entry.
 5. **Job runner** — `controller/src/effects/job.rs` (+ tests) · 4 · scoped
