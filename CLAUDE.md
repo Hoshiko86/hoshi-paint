@@ -136,7 +136,10 @@ Status lives in GitHub issues (`codex-task` label); this list is the plan.
 - Workflow: Codex gets "Implement issue #N"; review and fixes run
   automatically on the PR (below; `.github/workflows/agent-*.yml`). Scope
   questions go to Claude as a comment on the issue; an approved extension is
-  recorded there before Codex continues.
+  recorded there before Codex continues. `agent-answer.yml` answers Codex's
+  issue comments automatically (approved / answered / needs the owner) and,
+  when Codex can go on, posts the "after a scope approval" text with `@codex`
+  (as the owner when the `CODEX_TRIGGER_TOKEN` secret is set).
 - **Codex hand-off text (owner, 2026-12-10):** whenever Claude gives the
   owner work for Codex, it repeats the full copyable block for each item,
   with N and the branch filled in (never a bare "Implement issue #N"). The
@@ -205,7 +208,8 @@ Nits are fixed in the PR, not filed (owner, 2026-11-18):
   decision. Saved search: `is:open label:needs-owner`.
 - Never write `@codex…` in PR text or comments: ChatGPT's connector answers
   any such mention except `@codex review` from legacy Codex Cloud, which
-  can't see our environment.
+  can't see our environment. The one exception is `agent-answer.yml`'s
+  resume comment on an issue.
 - Other owner `@claude` comments are architecture work (docs, ADRs, issues
   only; no product code).
 - Findings outside the PR's files → an issue only if it is a real defect or
