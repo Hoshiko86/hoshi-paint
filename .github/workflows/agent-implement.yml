@@ -1,0 +1,303 @@
+# Codex implements an issue in GitHub Actions and opens the PR (called by
+# agent-answer.yml). This replaces pasting hand-off text into Codex Cloud:
+# ChatGPT's Codex connector only starts tasks from `@codex` on pull requests,
+# never from issues, so the issue path runs openai/codex-action instead.
+#
+# Same split as agent-codex.yml, so issue-driven code never runs next to a
+# write token:
+# - implement: read-only token, no git credentials. Checks out main, runs
+#   Codex (which builds and tests) and uploads the changed files and report.
+# - publish: write token, checks nothing out. Refuses .github/ changes,
+#   creates codex/N-… from the exact main commit Codex used, and opens the PR
+#   ready for review with "Closes #N" and Codex's finish report.
+#
+# A PR opened with GITHUB_TOKEN starts no workflows (no review, no CI), so the
+# PR is opened with CODEX_TRIGGER_TOKEN (an owner token) when that secret is
+# set; then the normal review, CI and auto-merge loop runs. Without it, CI is
+# dispatched and the owner is asked to comment `@claude review`.
+name: Codex (implement an issue)
+
+on:
+  workflow_call:
+    inputs:
+      issue:
+        type: string
+        required: true
+      branch:
+        type: string
+        required: true
+      note:
+        description: Extra instructions, such as the architect's scope answer.
+        type: string
+        required: false
+        default: ''
+    outputs:
+      pr:
+        value: ${{ jobs.publish.outputs.pr }}
+      question:
+        description: Codex's scope question when it stopped without changes.
+        value: ${{ jobs.implement.outputs.question }}
+
+jobs:
+  implement:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      issues: read
+    outputs:
+      base: ${{ steps.base.outputs.sha }}
+      changed: ${{ steps.patch.outputs.changed }}
+      question: ${{ steps.question.outputs.text }}
+    env:
+      ISSUE: ${{ inputs.issue }}
+      NOTE: ${{ inputs.note }}
+    steps:
+      - name: Main commit
+        id: base
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout main (read only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ steps.base.outputs.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Install Slint Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libxkbcommon-dev libxkbcommon-x11-dev \
+            libfontconfig1-dev libfreetype6-dev \
+            libgl1-mesa-dev libglu1-mesa-dev \
+            libwayland-dev libx11-dev libxcb1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
+
+      - name: Install pinned Rust toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+
+      # Codex's :workspace profile has no network: fetch crates first.
+      - name: Fetch crates
+        run: cargo fetch --locked
+
+      - name: Write prompt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          {
+            echo "You are the implementer for Hoshi Paint. Implement issue #$ISSUE."
+            echo "Read AGENTS.md first and follow it strictly. The issue's Files, Do not touch,"
+            echo "Tests and Stop condition sections are binding; approved extensions in the"
+            echo "comments below are part of the scope."
+            echo "Do not edit anything under .github/. Do not commit or push: the workflow does that."
+            echo
+            echo "If the work needs a file outside the issue's list (and its approved extensions),"
+            echo "do not edit anything: revert your changes and make your final message start with"
+            echo "\"QUESTION:\" followed by one scope question for the architect (which file, which"
+            echo "lines, why, with the compiler error or line references on this commit)."
+            echo
+            echo "Otherwise, before finishing make sure these pass (see docs/TESTING.md):"
+            echo "- cargo xtask test lint"
+            echo "- cargo xtask test unit"
+            echo "and end with the AGENTS.md section 4 finish report."
+            echo
+            if [ -n "$NOTE" ]; then
+              echo "Architect's note:"
+              printf '%s\n' "$NOTE"
+              echo
+            fi
+            echo "----- Issue #$ISSUE -----"
+            gh issue view "$ISSUE" --repo "$GITHUB_REPOSITORY" --comments
+          } > "$RUNNER_TEMP/codex-prompt.md"
+
+      - name: Run Codex
+        uses: openai/codex-action@306c6a196a99dcc6582530c396a19d2672d5e9ec # v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          permission-profile: ":workspace"
+          prompt-file: ${{ runner.temp }}/codex-prompt.md
+          output-file: ${{ runner.temp }}/out/codex-report.md
+          allow-bot-users: chatgpt-codex-connector[bot]
+
+      - name: Scope question?
+        id: question
+        run: |
+          report="$RUNNER_TEMP/out/codex-report.md"
+          if [ -f "$report" ] && head -c 200 "$report" | grep -q '^QUESTION:'; then
+            git reset -q --hard HEAD
+            git clean -qfd -e target/
+            {
+              echo "text<<Q_EOF_${GITHUB_RUN_ID}"
+              head -c 4000 "$report"
+              echo
+              echo "Q_EOF_${GITHUB_RUN_ID}"
+            } >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Collect changes
+        id: patch
+        env:
+          BASE: ${{ steps.base.outputs.sha }}
+        run: |
+          git add -A
+          python3 -I - "$RUNNER_TEMP/out" <<'PY'
+          import json, os, shutil, subprocess, sys
+          out = sys.argv[1]
+          names = subprocess.run(["git", "diff", "--cached", "--name-only", "--no-renames", "-z", os.environ["BASE"]],
+                                 check=True, capture_output=True).stdout.split(b"\0")
+          changes = []
+          for raw in filter(None, names):
+              path = raw.decode()
+              if path.startswith((".codex/",)):
+                  continue
+              staged = subprocess.run(["git", "ls-files", "-s", "--", path],
+                                      check=True, capture_output=True, text=True).stdout.split()
+              if staged:
+                  dest = os.path.join(out, "files", path)
+                  os.makedirs(os.path.dirname(dest), exist_ok=True)
+                  if staged[0] == "120000":
+                      with open(dest, "w") as f:
+                          f.write(os.readlink(path))
+                  else:
+                      shutil.copyfile(path, dest)
+                  changes.append({"path": path, "mode": staged[0]})
+              else:
+                  changes.append({"path": path, "deleted": True})
+          with open(os.path.join(out, "changes.json"), "w") as f:
+              json.dump(changes, f)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"changed={'true' if changes else 'false'}\n")
+          PY
+
+      - name: Upload changes and report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7, Node 24
+        with:
+          name: codex-implement
+          path: ${{ runner.temp }}/out/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  publish:
+    needs: implement
+    if: needs.implement.result == 'success' && needs.implement.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: write
+    outputs:
+      pr: ${{ steps.push.outputs.pr }}
+    steps:
+      - name: Download changes
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: codex-implement
+          path: ${{ runner.temp }}/in
+
+      - name: Commit, push and open the PR
+        id: push
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        env:
+          ISSUE: ${{ inputs.issue }}
+          BRANCH: ${{ inputs.branch }}
+          BASE: ${{ needs.implement.outputs.base }}
+          IN: ${{ runner.temp }}/in
+          OWNER_TOKEN: ${{ secrets.CODEX_TRIGGER_TOKEN }}
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const { owner, repo } = context.repo;
+            const issue = Number(process.env.ISSUE);
+            const branch = process.env.BRANCH;
+            if (!new RegExp(`^codex/${issue}-[a-z0-9]+(-[a-z0-9]+)*$`).test(branch)) {
+              return core.setFailed(`Refusing branch name ${branch}`);
+            }
+            const changes = JSON.parse(fs.readFileSync(path.join(process.env.IN, 'changes.json'), 'utf8'));
+            const blocked = changes.filter(c => c.path === '.github' || c.path.startsWith('.github/'));
+            if (blocked.length) {
+              return core.setFailed(`Codex changed files under .github/; refusing: ${blocked.map(c => c.path).join(', ')}`);
+            }
+            const tree = [];
+            for (const c of changes) {
+              if (c.deleted) {
+                tree.push({ path: c.path, mode: '100644', type: 'blob', sha: null });
+                continue;
+              }
+              const content = fs.readFileSync(path.join(process.env.IN, 'files', c.path)).toString('base64');
+              const { data: blob } = await github.rest.git.createBlob({ owner, repo, content, encoding: 'base64' });
+              tree.push({ path: c.path, mode: c.mode, type: 'blob', sha: blob.sha });
+            }
+            const base = process.env.BASE;
+            const { data: baseCommit } = await github.rest.git.getCommit({ owner, repo, commit_sha: base });
+            const { data: newTree } = await github.rest.git.createTree({ owner, repo, base_tree: baseCommit.tree.sha, tree });
+            const { data: issueData } = await github.rest.issues.get({ owner, repo, issue_number: issue });
+            const { data: commit } = await github.rest.git.createCommit({ owner, repo,
+              message: `${issueData.title} (#${issue})`, tree: newTree.sha, parents: [base] });
+            // Fails if the branch already exists: never overwrite someone's work.
+            await github.rest.git.createRef({ owner, repo, ref: `refs/heads/${branch}`, sha: commit.sha });
+
+            let report = '';
+            try { report = fs.readFileSync(path.join(process.env.IN, 'codex-report.md'), 'utf8').slice(0, 50000); } catch {}
+            const body = `Closes #${issue}\n\nImplemented by Codex in GitHub Actions ` +
+              `([run](${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId})).\n\n` +
+              `## Finish report\n\n${report}`;
+            // An owner token makes the PR start the review and CI workflows.
+            const opener = process.env.OWNER_TOKEN ? github.getOctokit(process.env.OWNER_TOKEN) : github;
+            const { data: pr } = await opener.rest.pulls.create({ owner, repo,
+              head: branch, base: 'main', title: issueData.title, body, draft: false });
+            core.setOutput('pr', String(pr.number));
+            if (!process.env.OWNER_TOKEN) {
+              await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: 'ci.yml', ref: branch });
+              await github.rest.issues.addLabels({ owner, repo, issue_number: pr.number, labels: ['needs-owner'] });
+              await github.rest.issues.createComment({ owner, repo, issue_number: pr.number,
+                body: '@Hoshiko86 opened without `CODEX_TRIGGER_TOKEN`, so the review did not start: ' +
+                      'comment `@claude review` to start it. CI was started.' });
+            }
+
+  report:
+    needs: [implement, publish]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Report on the issue
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        env:
+          ISSUE: ${{ inputs.issue }}
+          IMPLEMENT: ${{ needs.implement.result }}
+          PUBLISH: ${{ needs.publish.result }}
+          CHANGED: ${{ needs.implement.outputs.changed }}
+          QUESTION: ${{ needs.implement.outputs.question }}
+          PR: ${{ needs.publish.outputs.pr }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const issue_number = Number(process.env.ISSUE);
+            const run = `[workflow run](${process.env.RUN_URL})`;
+            let body;
+            if (process.env.PR) {
+              body = `✅ **Codex** opened #${process.env.PR}.`;
+            } else if (process.env.QUESTION) {
+              // The caller sends the question to the architect.
+              body = `❓ **Codex** stopped with a scope question (${run}):\n\n${process.env.QUESTION}`;
+            } else {
+              const why = process.env.IMPLEMENT !== 'success' ? 'the Codex run failed'
+                : process.env.CHANGED !== 'true' ? 'Codex made no changes'
+                : 'publishing the branch or PR failed (does the branch already exist?)';
+              body = `❌ **Codex** did not open a PR: ${why}. See the ${run}. @Hoshiko86`;
+              await github.rest.issues.addLabels({ owner, repo, issue_number, labels: ['needs-owner'] });
+            }
+            await github.rest.issues.createComment({ owner, repo, issue_number, body: body.slice(0, 60000) });
