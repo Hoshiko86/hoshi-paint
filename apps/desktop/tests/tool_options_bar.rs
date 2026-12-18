@@ -1,7 +1,7 @@
 use hoshi_controller::{
     AfterClick, FillPattern, LineStyle, PickerSampling, SampleSize, ShapeMode, Tool,
 };
-use hoshi_core::{HistoryLabel, ShapeKind};
+use hoshi_core::{CurveKind, HistoryLabel, LineCap, ShapeKind};
 use hoshi_desktop::{
     AppWindow, PickerAfterClickChoice, PickerSamplingChoice, PickerSizeChoice, ShapeKindChoice,
     SharedController, Translations, create_app_with_colors, refresh_workspace,
@@ -646,5 +646,81 @@ fn narrow_brush_bar_moves_extra_controls_into_the_overflow() {
     ]
     .map(|(label, role)| control(&ui, &label, role).absolute_position().y);
     assert!(positions.windows(2).all(|pair| pair[0] < pair[1]));
+    ui.hide().unwrap();
+}
+
+#[test]
+fn line_options_restyle_live_curve_before_one_commit() {
+    let (ui, state, _) = app();
+    ui.invoke_choose_tool("line-curve".into());
+    ui.window().take_snapshot().unwrap();
+    let text = ui.global::<Translations>();
+    assert!(field(&ui, &text.get_draw_mode()).is_none());
+    assert!(
+        ElementHandle::find_by_accessible_label(&ui, &text.get_more_options())
+            .all(|e| e.accessible_role() != Some(AccessibleRole::Button))
+    );
+    choose(&ui, &text.get_curve_type(), 1);
+    choose(&ui, &text.get_start_cap(), 2);
+    choose(&ui, &text.get_end_cap(), 3);
+    let settings = state.borrow().settings().line;
+    assert_eq!(settings.kind, CurveKind::Spline);
+    assert_eq!(settings.start_cap, LineCap::Arrow);
+    assert_eq!(settings.end_cap, LineCap::FilledArrow);
+
+    let start = point(&ui, 40., 40.);
+    let end = point(&ui, 140., 120.);
+    ui.invoke_pointer_down(start.0, start.1);
+    ui.invoke_pointer_move(end.0, end.1);
+    ui.invoke_pointer_up(end.0, end.1);
+    {
+        let workspace = state.borrow();
+        let line = workspace.document().active_line().unwrap();
+        assert_eq!(line.kind, settings.kind);
+        assert_eq!(line.start_cap, settings.start_cap);
+        assert_eq!(line.end_cap, settings.end_cap);
+    }
+    assert_eq!(state.borrow().document().undo_len(), 0);
+    choose(&ui, &text.get_curve_type(), 1);
+    assert_eq!(
+        state.borrow().document().active_line().unwrap().kind,
+        CurveKind::Bezier
+    );
+    assert_eq!(state.borrow().document().undo_len(), 0);
+    button(&ui, &text.get_finish_shape()).mock_single_click(PointerEventButton::Left);
+    assert_eq!(state.borrow().document().undo_len(), 1);
+    ui.hide().unwrap();
+}
+
+#[test]
+fn shapes_show_shared_line_options() {
+    let (ui, _, _) = app();
+    ui.window().set_size(LogicalSize::new(2000., 850.));
+    ui.invoke_choose_tool("line-curve".into());
+    ui.window().take_snapshot().unwrap();
+    let text = ui.global::<Translations>();
+    let antialias = || {
+        ElementHandle::find_by_accessible_label(&ui, &text.get_antialiasing())
+            .find(|e| e.accessible_checked().is_some())
+            .unwrap()
+    };
+    replace_bound(&ui, &text.get_outline_width(), "6.5");
+    key(&ui, Key::Return.into());
+    choose(&ui, &text.get_line_style(), 1);
+    choose(&ui, &text.get_fill_pattern(), 1);
+    antialias().mock_single_click(PointerEventButton::Left);
+    ui.invoke_choose_tool("shapes".into());
+    ui.window().take_snapshot().unwrap();
+    for (label, expected) in [
+        (text.get_outline_width(), slint::SharedString::from("6.5")),
+        (text.get_line_style(), text.get_line_dash()),
+        (text.get_fill_pattern(), text.get_pattern_horizontal()),
+    ] {
+        assert_eq!(
+            field(&ui, &label).unwrap().accessible_value().as_deref(),
+            Some(expected.as_str())
+        );
+    }
+    assert_eq!(antialias().accessible_checked(), Some(false));
     ui.hide().unwrap();
 }
