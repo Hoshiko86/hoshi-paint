@@ -210,6 +210,16 @@ pub(super) fn bind(
         let result = l.palettes.borrow_mut().refresh();
         l.report(result);
     });
+    bind_named_colors(ui, &library);
+    bind_palette_editing(ui, &library);
+    bind_palette_selection(ui, &library);
+    bind_palette_files(ui, &library);
+    bind_picker_forwarding(ui, picker);
+    library.search("".into());
+    library.refresh(error);
+}
+
+fn bind_named_colors(ui: &AppWindow, library: &Rc<Library>) {
     let l = library.clone();
     ui.on_search_color_name(move |q| l.search(q));
     let l = library.clone();
@@ -229,6 +239,9 @@ pub(super) fn bind(
             l.refresh(Some(l.text.text("palette_error_unknown_color_name").into()));
         }
     });
+}
+
+fn bind_palette_editing(ui: &AppWindow, library: &Rc<Library>) {
     let l = library.clone();
     ui.on_select_palette_color(move |index, inactive| {
         if l.blocked() {
@@ -273,6 +286,9 @@ pub(super) fn bind(
         l.expanded.set(value);
         l.refresh(None);
     });
+}
+
+fn bind_palette_selection(ui: &AppWindow, library: &Rc<Library>) {
     let l = library.clone();
     ui.on_select_palette(move |index| {
         if l.blocked() {
@@ -293,6 +309,9 @@ pub(super) fn bind(
         l.inserting.set(false);
         l.report(result);
     });
+}
+
+fn bind_palette_files(ui: &AppWindow, library: &Rc<Library>) {
     let l = library.clone();
     ui.on_import_palette_path(move |p| {
         l.path_action(PathBuf::from(p.as_str()), PaletteFileAction::Import)
@@ -335,6 +354,9 @@ pub(super) fn bind(
             });
         l.refresh(result.err());
     });
+}
+
+fn bind_picker_forwarding(ui: &AppWindow, picker: &ColorPickerWindow) {
     macro_rules! forward { ($on:ident, $invoke:ident $(, $arg:ident)*) => { let weak = ui.as_weak(); picker.$on(move |$($arg),*| { if let Some(ui) = weak.upgrade() { ui.$invoke($($arg),*); } }); }; }
     forward!(on_search_color_name, invoke_search_color_name, q);
     forward!(on_choose_named_color, invoke_choose_named_color, name);
@@ -352,6 +374,4 @@ pub(super) fn bind(
     forward!(on_save_palette_as, invoke_save_palette_as);
     forward!(on_export_palette, invoke_export_palette);
     forward!(on_open_palettes_folder, invoke_open_palettes_folder);
-    library.search("".into());
-    library.refresh(error);
 }
