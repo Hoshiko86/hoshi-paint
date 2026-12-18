@@ -24,6 +24,11 @@ mod floating_hosts;
 mod history;
 mod image_settings;
 mod input;
+#[cfg(not(feature = "test-support"))]
+mod key_position;
+#[cfg(feature = "test-support")]
+#[doc(hidden)]
+pub mod key_position;
 mod layer_properties;
 mod layers;
 mod layout;

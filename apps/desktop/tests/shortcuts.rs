@@ -1,3 +1,4 @@
+use hoshi_desktop::key_position::simulate_press;
 use hoshi_desktop::{AppPanels, AppWindow, ImageDialog, Translations, refresh_workspace};
 use i_slint_backend_testing::{
     AccessibleRole, ElementHandle, TestingBackend, TestingBackendOptions,
@@ -5,6 +6,7 @@ use i_slint_backend_testing::{
 use slint::{
     ComponentHandle, LogicalPosition, LogicalSize, SharedString,
     platform::{Key, PointerEventButton, WindowEvent},
+    winit_030::winit::keyboard::KeyCode,
 };
 use std::{cell::Cell, rc::Rc};
 
@@ -161,6 +163,10 @@ fn layer_name_keeps_text_input_and_escape_does_not_commit() {
     assert!(!ui.get_layer_edit_text().contains('x'));
     tap(ui, "x");
     assert!(ui.get_layer_edit_text().contains('x'));
+    assert_ne!(ui.get_selected_tool(), "paintbrush");
+    simulate_press(KeyCode::KeyB);
+    tap(ui, "и");
+    assert!(ui.get_layer_edit_text().contains('и'));
     assert_ne!(ui.get_selected_tool(), "paintbrush");
     assert!(!ui.get_layer_edit_text().contains('b'));
     tap(ui, "b");
@@ -1058,5 +1064,71 @@ fn enter_commits_then_deselects_and_escape_keeps_the_selection() {
     tap(app.history.as_ref(), Key::Return);
     assert!(!ui.get_has_selection());
     assert_eq!(undo_len(), 5);
+    ui.hide().unwrap();
+}
+
+#[test]
+fn physical_letters_reach_the_dispatcher_from_main_and_floating_windows() {
+    let app = app();
+    let ui = &app.ui;
+    tap(ui, "e");
+    assert_eq!(ui.get_selected_tool(), "eraser");
+    simulate_press(KeyCode::KeyB);
+    tap(ui, "и");
+    assert_eq!(ui.get_selected_tool(), "paintbrush");
+
+    app.history.show().unwrap();
+    simulate_press(KeyCode::KeyE);
+    tap(app.history.as_ref(), "у");
+    assert_eq!(ui.get_selected_tool(), "eraser");
+    app.history.hide().unwrap();
+    ui.hide().unwrap();
+}
+
+#[test]
+fn physical_shortcuts_save_once_and_reset_zoom_but_preserve_altgr() {
+    let app = app();
+    let ui = &app.ui;
+    let calls = Rc::new(Cell::new(0));
+    let observed = calls.clone();
+    ui.on_file_action(move |action| {
+        assert_eq!(action, hoshi_desktop::FileAction::Save);
+        observed.set(observed.get() + 1);
+    });
+
+    key(ui, Key::Control, true);
+    simulate_press(KeyCode::KeyS);
+    tap(ui, "ы");
+    assert_eq!(calls.get(), 1);
+    key(ui, Key::Alt, true);
+    simulate_press(KeyCode::KeyS);
+    tap(ui, "ś");
+    key(ui, Key::Alt, false);
+    assert_eq!(calls.get(), 1);
+
+    ui.invoke_fit_canvas();
+    assert_ne!(ui.get_zoom(), 1.);
+    simulate_press(KeyCode::Digit0);
+    tap(ui, "à");
+    assert_eq!(ui.get_zoom(), 1.);
+    key(ui, Key::Control, false);
+    ui.hide().unwrap();
+}
+
+#[test]
+fn cyrillic_meta_s_dispatches_save_once() {
+    let app = app();
+    let ui = &app.ui;
+    let calls = Rc::new(Cell::new(0));
+    let observed = calls.clone();
+    ui.on_file_action(move |action| {
+        assert_eq!(action, hoshi_desktop::FileAction::Save);
+        observed.set(observed.get() + 1);
+    });
+    key(ui, Key::Meta, true);
+    simulate_press(KeyCode::KeyS);
+    tap(ui, "ы");
+    key(ui, Key::Meta, false);
+    assert_eq!(calls.get(), 1);
     ui.hide().unwrap();
 }

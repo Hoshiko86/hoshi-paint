@@ -432,7 +432,8 @@ pub(crate) fn bind(ui: &AppWindow, controller: SharedController) {
         let Some(ui) = weak.upgrade() else {
             return false;
         };
-        Chord::from_event(text.as_str(), control, shift, alt, meta)
+        let text = crate::key_position::resolve(&text, crate::key_position::take_last_position());
+        Chord::from_event(&text, control, shift, alt, meta)
             .and_then(command)
             .is_some_and(|command| run(&ui, command, &cycle))
     });
