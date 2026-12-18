@@ -12,6 +12,8 @@
 # PR's head commit, code scanning finished (waited for here, up to 40 minutes,
 # since its runs cannot trigger this workflow), and no check run failed. Either signal can arrive
 # second, so this runs on both: when Claude marks ready, and when CI finishes.
+# CI dispatched by the fix workflow fires no workflow_run, so the ready path
+# also waits (up to 60 minutes) for CI still running on that commit.
 #
 # Merges made with GITHUB_TOKEN start no workflows, so after merging this
 # dispatches the full CI run on main itself.
@@ -42,8 +44,8 @@ jobs:
   merge:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    # Up to ~40 minutes waiting for code scanning, plus margin.
-    timeout-minutes: 50
+    # Up to 60 minutes waiting for CI and ~40 for code scanning, plus margin.
+    timeout-minutes: 110
     concurrency:
       group: agent-merge-${{ inputs.pr || github.event.workflow_run.head_sha }}
       cancel-in-progress: false
@@ -115,13 +117,25 @@ jobs:
             if (owned.length) return skip(`touches owner-only files: ${owned.join(', ')}`);
 
             // CI must have succeeded on this exact commit.
-            const { data: runs } = await github.rest.actions.listWorkflowRunsForRepo({ owner, repo, head_sha: sha, per_page: 100 });
             // A commit pushed by the fix workflow (GITHUB_TOKEN) gets a pull_request
             // run that waits for approval ('action_required') and never runs; the
             // fix workflow dispatches the real CI run instead. Ignore the stub.
-            const ci = runs.workflow_runs
-              .filter(r => r.name === CI && r.conclusion !== 'action_required')
-              .sort((a, b) => b.run_number - a.run_number);
+            const ciRuns = async () => {
+              const { data: runs } = await github.rest.actions.listWorkflowRunsForRepo({ owner, repo, head_sha: sha, per_page: 100 });
+              return runs.workflow_runs
+                .filter(r => r.name === CI && r.conclusion !== 'action_required')
+                .sort((a, b) => b.run_number - a.run_number);
+            };
+            // That dispatched run fires no workflow_run when it finishes, so a
+            // "ready" verdict that lands first would never be merged (PRs 479,
+            // 503). Wait for CI here instead: re-check every minute for up to
+            // 60 minutes, and up to 5 minutes for a run to appear at all.
+            let ci = await ciRuns();
+            for (let i = 0; i < 60 && (ci.length ? ci[0].status !== 'completed' : i < 5); i++) {
+              core.info(ci.length ? `Waiting for CI run ${ci[0].id} (${ci[0].status})` : 'Waiting for a CI run to start');
+              await new Promise(r => setTimeout(r, 60_000));
+              ci = await ciRuns();
+            }
             if (!ci.length || ci[0].status !== 'completed') return skip('CI not finished on the head commit');
             if (ci[0].conclusion !== 'success') return skip(`CI ${ci[0].conclusion}`);
 
