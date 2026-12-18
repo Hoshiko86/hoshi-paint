@@ -280,6 +280,26 @@ function render(report, history) {
     if (items.length) panels.push(`<div class="panel"><h3>Dependencies</h3><ul class="items">${items.map((i) => `<li>${i}</li>`).join("")}</ul></div>`);
   }
 
+  // 15. Interest and traffic
+  const tr = m.traffic;
+  if (err(tr)) tiles.push(tile({ label: "Interest and traffic", error: err(tr) }));
+  else {
+    const interest = `${fmt(tr.stars, 0)} stars · ${fmt(tr.forks, 0)} forks · ${fmt(tr.watchers, 0)} watchers · ${fmt(tr.outside_issues_prs, 0)} outside issues/PRs (90 d)`;
+    if (!tr.configured) tiles.push(tile({ label: "Visitors (14 days)", value: "Not connected", status: "info", statusText: "Setup needed",
+      sub: `${interest}. Add the HEALTH_TRAFFIC_TOKEN secret for views and visitors.` }));
+    else {
+      tiles.push(tile({ label: "Visitors (14 days)", value: fmt(tr.visitors_14d, 0), status: "info", statusText: `${fmt(tr.views_14d, 0)} views`,
+        sub: interest, history, key: "visitors_14d" }));
+      const max = Math.max(1, ...tr.daily.map((d) => d.views || 0));
+      panels.push(`<div class="panel"><h3>Page views per day</h3>
+        <div style="display:flex;align-items:flex-end;gap:2px;height:90px;margin:8px 0">${tr.daily.map((d) =>
+          `<span data-tip="${esc(`${d.date}: ${d.views || 0} views, ${d.views_unique || 0} visitors`)}" style="flex:1;height:${Math.max(2, (100 * (d.views || 0)) / max)}%;background:var(--series-1);border-radius:3px 3px 0 0"></span>`).join("")}</div>
+        <p class="muted">${esc(tr.daily[0]?.date || "")} to ${esc(tr.daily[tr.daily.length - 1]?.date || "")} · ${fmt(tr.days_archived, 0)} days archived · clones (${fmt(tr.clones_14d, 0)} in 14 days) are mostly CI and agents</p>
+        <table><tr><th>Came from</th><th class="num">Views</th></tr>${tr.referrers.map((r) => `<tr><td>${esc(r.referrer)}</td><td class="num">${fmt(r.count, 0)}</td></tr>`).join("") || `<tr><td class="muted">No referrers</td><td></td></tr>`}</table>
+        <table style="margin-top:8px"><tr><th>Most viewed</th><th class="num">Views</th></tr>${tr.paths.map((p) => `<tr><td style="overflow-wrap:anywhere">${esc(p.path.split("/").slice(3).join("/") || "repo home")}</td><td class="num">${fmt(p.count, 0)}</td></tr>`).join("")}</table></div>`);
+    }
+  }
+
   $("#tiles").innerHTML = tiles.join("");
   $("#panels").innerHTML = panels.join("");
 }
