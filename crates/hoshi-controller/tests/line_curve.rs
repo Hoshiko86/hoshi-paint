@@ -219,3 +219,103 @@ fn failed_click_away_keeps_the_line_for_retry() {
         },
     );
 }
+
+fn assert_points(c: &Controller, expected: [Point; 4]) {
+    for (p, q) in points(c).into_iter().zip(expected) {
+        assert!((p.x - q.x).hypot(p.y - q.y) < 1e-9, "{p:?} != {q:?}");
+    }
+}
+
+fn rotated_line(degrees: f64) -> [Point; 4] {
+    let (sin, cos) = degrees.to_radians().sin_cos();
+    [-45., -15., 15., 45.].map(|d| Point::new(65. + d * cos, 40. + d * sin))
+}
+
+#[test]
+fn secondary_drag_rotates_about_nub_bounds() {
+    let mut c = controller();
+    draw(&mut c);
+    drag(&mut c, (50., 40.), (50., 80.));
+    let original = points(&c);
+    c.pointer_down_with_button(110., 60., PointerButton::Secondary)
+        .unwrap();
+    c.pointer_move(65., 105.).unwrap();
+    assert_points(
+        &c,
+        original.map(|p| Point::new(65. - (p.y - 60.), 60. + (p.x - 65.))),
+    );
+    c.pointer_up().unwrap();
+    assert_eq!(c.document().undo_len(), 0);
+}
+
+#[test]
+fn shift_snaps_total_drag_angle() {
+    let mut c = controller();
+    draw(&mut c);
+    c.pointer_down_with_button(110., 40., PointerButton::Secondary)
+        .unwrap();
+    c.set_input_modifiers(InputModifiers {
+        shift: true,
+        ..Default::default()
+    })
+    .unwrap();
+    for degrees in [22_f64, 50.] {
+        let (sin, cos) = degrees.to_radians().sin_cos();
+        c.pointer_move(65. + 45. * cos, 40. + 45. * sin).unwrap();
+    }
+    assert_points(&c, rotated_line(45.));
+}
+
+#[test]
+fn secondary_click_away_commits_and_draws_in_secondary() {
+    let mut c = controller();
+    draw(&mut c);
+    c.pointer_down_with_button(10., 90., PointerButton::Secondary)
+        .unwrap();
+    c.pointer_move(80., 90.).unwrap();
+    c.pointer_up().unwrap();
+    assert_eq!(c.document().undo_len(), 1);
+    assert_eq!(
+        c.document().active_line().unwrap().color,
+        c.secondary_color()
+    );
+    assert_eq!(points(&c)[0], Point::new(10., 90.));
+}
+
+#[test]
+fn keyboard_transforms_share_one_commit() {
+    let mut c = controller();
+    c.keyboard_transform(1, 0, false, false).unwrap();
+    assert!(c.document().active_line().is_none());
+    draw(&mut c);
+    c.keyboard_transform(1, 0, true, false).unwrap();
+    assert_points(&c, rotated_line(1.));
+    c.set_input_modifiers(InputModifiers {
+        shift: true,
+        ..Default::default()
+    })
+    .unwrap();
+    c.keyboard_transform(0, -1, true, false).unwrap();
+    assert_points(&c, rotated_line(-14.));
+    c.keyboard_transform(-1, 0, false, false).unwrap();
+    c.keyboard_transform(0, 1, false, true).unwrap();
+    assert_points(&c, rotated_line(-14.).map(|p| p.translated(-1., 10.)));
+    assert_eq!(c.document().undo_len(), 0);
+    assert!(c.commit().unwrap());
+    assert_eq!(c.document().undo_len(), 1);
+}
+
+#[test]
+fn keyboard_rotation_rebases_secondary_drag() {
+    let mut c = controller();
+    draw(&mut c);
+    c.pointer_down_with_button(110., 40., PointerButton::Secondary)
+        .unwrap();
+    c.pointer_move(65., 85.).unwrap();
+    c.keyboard_transform(1, 0, true, false).unwrap();
+    assert_points(&c, rotated_line(91.));
+    c.pointer_move(65., 85.).unwrap();
+    assert_points(&c, rotated_line(91.));
+    c.pointer_move(20., 40.).unwrap();
+    assert_points(&c, rotated_line(181.));
+}

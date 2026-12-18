@@ -464,6 +464,9 @@ impl Controller {
         if self.tool == Tool::MovePixels {
             return self.keyboard_move_pixels(dx, dy, secondary_held, control);
         }
+        if let Some(line) = self.document.active_line() {
+            return self.keyboard_line(line, dx, dy, secondary_held, control);
+        }
         let Some(shape) = self.document.active_shape() else {
             return Ok(());
         };
