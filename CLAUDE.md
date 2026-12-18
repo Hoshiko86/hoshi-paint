@@ -138,12 +138,18 @@ Status lives in GitHub issues (`codex-task` label); this list is the plan.
 - Workflow: Codex gets "Implement issue #N"; review and fixes run
   automatically on the PR (below; `.github/workflows/agent-*.yml`). Scope
   questions go to Claude as a comment on the issue; an approved extension is
-  recorded there before Codex continues. `agent-answer.yml` answers Codex's
-  issue comments automatically (approved / answered / needs the owner) and,
-  when Codex can go on, posts the "after a scope approval" text with `@codex`
-  (as the owner when the `CODEX_TRIGGER_TOKEN` secret is set).
+  recorded there before Codex continues. Issue-side automation
+  (`agent-answer.yml`): the owner comments `/codex-implement` on an issue and
+  Codex implements it in Actions (`agent-implement.yml`, `OPENAI_API_KEY`)
+  and opens the `codex/N-…` PR; a Codex scope question (from Codex Cloud or
+  that run) gets an architect answer (`agent-scope.yml`) and, if Codex can go
+  on, a fresh Actions run with the answer. ChatGPT's connector ignores
+  `@codex` on issues, so Codex Cloud can't be resumed automatically. PRs are
+  opened with the owner's `CODEX_TRIGGER_TOKEN` when set, so review and CI
+  start; otherwise the owner comments `@claude review`.
 - **Codex hand-off text (owner, 2026-12-10):** whenever Claude gives the
-  owner work for Codex, it repeats the full copyable block for each item,
+  owner work for Codex, it gives `/codex-implement` to comment on the
+  issue first; for Codex Cloud it repeats the full copyable block for each item,
   with N and the branch filled in (never a bare "Implement issue #N"). The
   three blocks:
   - New task: "Implement issue #N. Start from the latest main. Push to a
@@ -210,8 +216,7 @@ Nits are fixed in the PR, not filed (owner, 2026-11-18):
   decision. Saved search: `is:open label:needs-owner`.
 - Never write `@codex…` in PR text or comments: ChatGPT's connector answers
   any such mention except `@codex review` from legacy Codex Cloud, which
-  can't see our environment. The one exception is `agent-answer.yml`'s
-  resume comment on an issue.
+  can't see our environment.
 - Other owner `@claude` comments are architecture work (docs, ADRs, issues
   only; no product code).
 - Findings outside the PR's files → an issue only if it is a real defect or

@@ -1,51 +1,50 @@
-# Claude answers Codex's scope questions on issues, so Codex can carry on
-# without the owner relaying them.
+# Issue-side Codex loop, so the owner only says "merge":
 #
-#   Codex comments on an open issue (via ChatGPT's Codex connector, which posts
+#   Owner comments "/codex-implement" on an open issue (optionally followed by
+#   a branch name codex/N-short-description)
+#     -> implement (agent-implement.yml): Codex implements the issue in
+#        GitHub Actions and opens the codex/N-… PR; the normal review, CI and
+#        auto-merge loop takes over from there.
+#   Codex Cloud asks a scope question on the issue (ChatGPT's connector posts
 #   as the owner with performed_via_github_app = chatgpt-codex-connector)
-#     -> answer: Claude, as architect, checks the question against main, the
-#        issue, CLAUDE.md and the ADRs, and returns a decision
-#     -> post: the architect answer goes on the issue (GITHUB_TOKEN)
-#     -> resume: if Codex can go on (approved, or answered within scope), an
-#        "@codex" comment with CLAUDE.md's hand-off text tells it to continue.
-#        It's posted with CODEX_TRIGGER_TOKEN when that secret is set (an owner
-#        token, so the connector treats it as the owner's request), otherwise
-#        with GITHUB_TOKEN.
-#     -> needs the owner: scope exceptions, design decisions, workflow or ADR
-#        files, new dependencies: the issue gets `needs-owner` and an @-mention.
+#     -> answer (agent-scope.yml): Claude, as architect, answers on the issue
+#     -> implement: if Codex can go on, Codex restarts in Actions with the
+#        answer. (The connector ignores `@codex` on issues, so Codex Cloud
+#        can't be resumed from here.)
+#   Codex in Actions stops with a scope question
+#     -> answer once more, then implement once more; a second question goes
+#        to the owner.
 #
-# Other comments (the owner's own, Claude's, bots') are ignored.
-name: Claude (answers Codex on issues)
+# Anything needing a decision gets `needs-owner` and an @-mention.
+name: Claude and Codex (issues)
 
 on:
   issue_comment:
     types: [created]
 
 jobs:
-  answer:
-    # Cheap pre-filter; the gate step makes the real check. Codex posts as the
-    # owner through its GitHub app; on some repos it posts as its bot account.
+  gate:
+    # Cheap pre-filter; the script makes the real check.
     if: |
       !github.event.issue.pull_request &&
       github.event.issue.state == 'open' &&
       (github.event.comment.author_association == 'OWNER' ||
        github.event.comment.user.login == 'chatgpt-codex-connector[bot]')
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    concurrency:
-      group: claude-answer-${{ github.event.issue.number }}
-      cancel-in-progress: false
+    timeout-minutes: 5
     permissions:
-      contents: read
-      issues: write
-      id-token: write
+      issues: read
+    outputs:
+      mode: ${{ steps.gate.outputs.mode }}
+      branch: ${{ steps.gate.outputs.branch }}
     steps:
-      - name: Is this comment from Codex?
+      - name: Command, Codex question, or neither?
         id: gate
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
         with:
           script: |
             const { owner, repo } = context.repo;
+            const issue = context.payload.issue;
             let comment = context.payload.comment;
             // The webhook payload may omit performed_via_github_app: re-read it.
             if (comment.performed_via_github_app === undefined) {
@@ -53,108 +52,97 @@ jobs:
             }
             const codex = comment.performed_via_github_app?.slug === 'chatgpt-codex-connector' ||
               comment.user?.login === 'chatgpt-codex-connector[bot]';
-            core.info(codex ? 'Codex comment: answering' : 'not a Codex comment: skipping');
-            core.setOutput('go', codex ? 'true' : 'false');
+            const body = (comment.body || '').trim();
+            const command = !codex && comment.author_association === 'OWNER' &&
+              /^\/codex-implement\b/.test(body);
+            const mode = codex ? 'question' : command ? 'implement' : '';
+            core.info(mode ? `mode: ${mode}` : 'neither a command nor a Codex comment: skipping');
+            core.setOutput('mode', mode);
+            // Branch: given after the command, else from the issue title.
+            const given = command ? body.split(/\s+/)[1] || '' : '';
+            const pattern = new RegExp(`^codex/${issue.number}-[a-z0-9]+(-[a-z0-9]+)*$`);
+            const slug = issue.title.replace(/^\[[^\]]*\]\s*/, '').toLowerCase()
+              .replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean).slice(0, 5).join('-') || 'task';
+            core.setOutput('branch', pattern.test(given) ? given : `codex/${issue.number}-${slug}`);
 
-      - name: Checkout main
-        if: steps.gate.outputs.go == 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 1
+  answer:
+    needs: gate
+    if: needs.gate.outputs.mode == 'question'
+    concurrency:
+      group: codex-issue-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      issues: write
+      id-token: write
+    uses: ./.github/workflows/agent-scope.yml
+    with:
+      issue: ${{ github.event.issue.number }}
+    secrets: inherit
 
-      - name: Answer
-        id: answer
-        if: steps.gate.outputs.go == 'true'
-        uses: anthropics/claude-code-action@4a461cbbb72e467c61b1e47547fc0d7dacece34a # v1
-        with:
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          allowed_bots: chatgpt-codex-connector
-          prompt: |
-            REPO: ${{ github.repository }}
-            ISSUE NUMBER: ${{ github.event.issue.number }}
-            COMMENT ID: ${{ github.event.comment.id }}
+  implement:
+    needs: [gate, answer]
+    if: |
+      always() && needs.gate.result == 'success' &&
+      (needs.gate.outputs.mode == 'implement' ||
+       (needs.answer.result == 'success' &&
+        (needs.answer.outputs.decision == 'approved' || needs.answer.outputs.decision == 'answered')))
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: write
+    uses: ./.github/workflows/agent-implement.yml
+    with:
+      issue: ${{ github.event.issue.number }}
+      branch: ${{ needs.gate.outputs.branch }}
+      note: ${{ needs.answer.outputs.comment }}
+    secrets: inherit
 
-            You are the architect for Hoshi Paint (CLAUDE.md, docs/adr). Codex is implementing
-            this issue and just commented on it, usually because it stopped to ask a scope
-            question. Answer it so Codex can carry on. You do not edit files. The working
-            directory is current main.
+  answer2:
+    needs: implement
+    if: always() && needs.implement.outputs.question != ''
+    permissions:
+      contents: read
+      issues: write
+      id-token: write
+    uses: ./.github/workflows/agent-scope.yml
+    with:
+      issue: ${{ github.event.issue.number }}
+      question: ${{ needs.implement.outputs.question }}
+    secrets: inherit
 
-            1. Read CLAUDE.md (Decisions, the owner decisions in "Task queue", the review
-               checklist) and AGENTS.md. Read the issue and all its comments:
-               `gh issue view ${{ github.event.issue.number }} --comments`. The comment to
-               answer is the newest Codex comment (id above).
-            2. Verify Codex's claims against main: open the files and lines it cites; reproduce
-               the reasoning (for example, a missing field breaking an exhaustive literal). Check
-               the ADRs the issue names.
-            3. Decide:
-               - "approved": the request is the smallest change that makes the issue's own
-                 intent work (compile fallout, a re-export, one import line, a clarification
-                 the issue already implies), it fits the ADRs and CLAUDE.md, and it needs no
-                 owner decision. Limit it precisely: which file, which lines, nothing else.
-               - "answered": a question or a request you decline, where Codex can still finish
-                 within the issue's existing files once it has your answer (say exactly how).
-               - "needs_owner": anything that changes the goal or behavior beyond the issue, an
-                 owner decision, a new dependency, files under `.github/` or `docs/adr/`, more
-                 than about two extra files, or you can't verify the claim.
-               - "not_a_question": Codex isn't waiting on anything (a status note, a report).
-            4. Return structured output:
-               - `comment`: the issue comment, unless not_a_question. First line
-                 `**Architect: approved.**`, `**Architect: answered.**` or
-                 `**Architect: needs the owner.**`. Then short, scannable bullets: the exact
-                 files and changes allowed, anything clarified, and that the rest of the issue,
-                 including "Do not touch", is unchanged. For approved: "List <files> in the PR
-                 body as an approved extension." Never write an @-mention of any kind.
-               - `branch`: `codex/${{ github.event.issue.number }}-short-description`
-                 (lowercase words and hyphens) for Codex to push to.
-            Never edit files, push, comment, or change issues yourself; this workflow posts.
-          claude_args: |
-            --max-turns 40
-            --allowedTools "Read,Glob,Grep,Bash(gh issue view:*),Bash(gh api:*),Bash(git log:*)"
-            --json-schema '{"type":"object","properties":{"decision":{"type":"string","enum":["approved","answered","needs_owner","not_a_question"]},"comment":{"type":"string"},"branch":{"type":"string"}},"required":["decision","comment","branch"]}'
+  implement2:
+    needs: [gate, implement, answer2]
+    if: |
+      always() && needs.answer2.result == 'success' &&
+      (needs.answer2.outputs.decision == 'approved' || needs.answer2.outputs.decision == 'answered')
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: write
+    uses: ./.github/workflows/agent-implement.yml
+    with:
+      issue: ${{ github.event.issue.number }}
+      branch: ${{ needs.gate.outputs.branch }}
+      note: ${{ needs.answer2.outputs.comment }}
+    secrets: inherit
 
-      # Always posts something once the gate passed, so a crashed answer never
-      # leaves Codex waiting silently.
-      - name: Post the answer and resume Codex
-        if: always() && steps.gate.outputs.go == 'true'
-        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
-        env:
-          RESULT: ${{ steps.answer.outputs.structured_output }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          TRIGGER_TOKEN: ${{ secrets.CODEX_TRIGGER_TOKEN }}
+  # Two questions in a row: stop and ask the owner.
+  owner:
+    needs: implement2
+    if: always() && needs.implement2.outputs.question != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
         with:
           script: |
             const { owner, repo } = context.repo;
             const issue_number = context.payload.issue.number;
-            let result = {};
-            try { result = JSON.parse(process.env.RESULT || '{}'); } catch {}
-            const decision = result.decision;
-            if (decision === 'not_a_question') return core.info('Codex is not waiting: nothing to post.');
-            // Strip @-mentions from the model's text: only the resume comment below may wake Codex.
-            const comment = (result.comment || '').replace(/@(?=[A-Za-z0-9])/g, '@\u200b').trim();
-            const body = comment ||
-              `**Architect:** no answer was returned. See the [workflow run](${process.env.RUN_URL}).`;
-            await github.rest.issues.createComment({ owner, repo, issue_number, body: body.slice(0, 60000) });
-
-            if (decision !== 'approved' && decision !== 'answered') {
-              await github.rest.issues.addLabels({ owner, repo, issue_number, labels: ['needs-owner'] });
-              const why = decision ? 'a scope question needs your decision' : 'the architect returned no answer';
-              await github.rest.issues.createComment({ owner, repo, issue_number,
-                body: `@Hoshiko86 Codex is waiting on this issue (${why}): see the comment above.` });
-              return;
-            }
-
-            const fallback = `codex/${issue_number}-task`;
-            const branch = new RegExp(`^codex/${issue_number}-[a-z0-9]+(-[a-z0-9]+)*$`).test(result.branch || '')
-              ? result.branch : fallback;
-            const resume = decision === 'approved'
-              ? `@codex Approved; see the architect comment above. Continue issue #${issue_number} ` +
-                `with those files added, and list them in the PR body. Push to ${branch} and open ` +
-                `the pull request ready for review, not as a draft, with "Closes #${issue_number}" ` +
-                `and the AGENTS.md section 4 finish report.`
-              : `@codex Answered; see the architect comment above. Continue issue #${issue_number} ` +
-                `within its file list. Push to ${branch} and open the pull request ready for ` +
-                `review, not as a draft, with "Closes #${issue_number}" and the AGENTS.md ` +
-                `section 4 finish report.`;
-            const poster = process.env.TRIGGER_TOKEN ? github.getOctokit(process.env.TRIGGER_TOKEN) : github;
-            await poster.rest.issues.createComment({ owner, repo, issue_number, body: resume });
+            await github.rest.issues.addLabels({ owner, repo, issue_number, labels: ['needs-owner'] });
+            await github.rest.issues.createComment({ owner, repo, issue_number,
+              body: '@Hoshiko86 Codex stopped with a second scope question after the architect answered the first: see above.' });
