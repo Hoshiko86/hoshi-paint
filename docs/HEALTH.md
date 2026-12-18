@@ -1,0 +1,42 @@
+# Project health dashboard
+
+One page with the numbers that say how the code and the project are doing:
+<https://hoshiko86.github.io/hoshi-paint/>.
+
+`scripts/health.py` collects them and `.github/workflows/health.yml` runs it
+every 6 hours, committing `health.json`, `history.json` (one point per day,
+for the trend lines) and the page (`scripts/health_dashboard.html`) to the
+`health` branch, which GitHub Pages serves. A metric that can't be collected
+shows "No data yet" with the reason; the others still publish.
+
+One-time setup: Settings → Pages → Deploy from a branch → `health`, `/ (root)`.
+Run the workflow once by hand (Actions → Project health → Run workflow, tick
+"mutation testing" for the first test-strength number).
+
+## What each number means
+
+| KPI | Measured as | Source | Window |
+| --- | --- | --- | --- |
+| Test coverage | Line coverage of core, controller and desktop, against the floors in `xtask/src/coverage.rs` | `coverage` artifact (lcov) of the latest green `main` CI run | latest |
+| Tests by type | `#[test]` count by layer: logic (core/controller `src/`), integration (core/controller `tests/`), UI (desktop, Slint testing backend), native smoke (`xtask/src/smoke.rs` entries), tooling (xtask + `scripts/test_*.py`); plus cases run on Linux CI from JUnit | sources + `junit-ubuntu-latest` | latest |
+| Test strength | Mutation score: caught ÷ (caught + survived + timeout), unviable excluded | weekly `cargo mutants` on hoshi-core and hoshi-controller, 8 shards | weekly |
+| Paint.NET parity | (done + ½ partial) ÷ rows in `docs/PARITY.md` tables, Hoshi-only extras excluded; only as fresh as that file | `docs/PARITY.md` | latest |
+| Issue quality | Share of started `codex-task` issues with no Codex scope question (connector comment with a question, or the "❓ Codex stopped with a scope question" report) | issue comments | 90 days |
+| Cycle time | Start = first of `/codex-implement`, a Codex connector comment, or a linked PR; end = closed as completed. Median and 85th percentile | issue comments + timeline | closed in 30 days |
+| Flaky CI rate | CI runs whose first attempt failed and a re-run passed, ÷ all CI runs. Re-runs after a cancelled attempt (runner starvation) are counted separately | Actions runs | 30 days |
+| Main CI green | Green ÷ (green + red) pushes to `main`; cancelled runs are not counted. Plus median minutes per job | Actions runs and jobs | 30 days |
+| First-pass review | `codex/*` PRs whose first Claude verdict was Ready | PR comments (`**Verdict:**`) | 90 days |
+| Stuck PRs | Open PRs labelled `agent-ready` more than 1 h after the Ready verdict; plus median Ready → merged | PRs | now |
+| Waiting on you | Open issues and PRs labelled `needs-owner` | labels | now |
+| Escaped defects | Issues labelled `bug` per 10 merged PRs. Only as good as the labelling: label bugs found after merge `bug` | issues, PRs | 90 days |
+| AI spend | OpenAI cost per week and per closed issue (Codex runs on the API key). Needs the `OPENAI_ADMIN_KEY` secret (an OpenAI admin key; the Costs API refuses normal keys). Claude runs on the subscription token and Gemini on the free tier, so they cost nothing per run | OpenAI Costs API | 30 days |
+| Dependencies | RustSec advisories (`cargo audit`), open CodeQL alerts, compatible updates and crates held back (`cargo update --dry-run --verbose`) | tools + code scanning API | now |
+
+Thresholds (dashboard chips): coverage below any floor fails; mutation score
+≥ 80 % on track, ≥ 60 % watch; issue quality and first-pass ≥ 80 / ≥ 60;
+cycle median ≤ 24 h / ≤ 72 h; flaky ≤ 2 % / ≤ 5 %; main green ≥ 95 / ≥ 85;
+escaped defects ≤ 0.5 / ≤ 1.5 per 10 PRs.
+
+Run locally: `python3 scripts/health.py collect --out /tmp/site` (needs `gh`
+signed in; `cargo audit` optional), then open `/tmp/site/index.html` through
+a local web server.
