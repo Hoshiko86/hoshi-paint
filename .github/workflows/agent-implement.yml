@@ -49,6 +49,9 @@ jobs:
       base: ${{ steps.base.outputs.sha }}
       changed: ${{ steps.patch.outputs.changed }}
       question: ${{ steps.question.outputs.text }}
+      # By id: a run that answers a question calls this workflow twice, and
+      # both calls upload an artifact with the same name.
+      artifact: ${{ steps.upload.outputs.artifact-id }}
     env:
       ISSUE: ${{ inputs.issue }}
       NOTE: ${{ inputs.note }}
@@ -116,6 +119,11 @@ jobs:
               echo
             fi
             echo "----- Issue #$ISSUE -----"
+            # Without a terminal, `gh issue view --comments` prints only the
+            # comments, so print the body first.
+            gh issue view "$ISSUE" --repo "$GITHUB_REPOSITORY"
+            echo
+            echo "----- Comments on issue #$ISSUE -----"
             gh issue view "$ISSUE" --repo "$GITHUB_REPOSITORY" --comments
           } > "$RUNNER_TEMP/codex-prompt.md"
 
@@ -179,6 +187,7 @@ jobs:
           PY
 
       - name: Upload changes and report
+        id: upload
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7, Node 24
         with:
@@ -203,7 +212,8 @@ jobs:
       - name: Download changes
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: codex-implement
+          artifact-ids: ${{ needs.implement.outputs.artifact }}
+          merge-multiple: true
           path: ${{ runner.temp }}/in
 
       - name: Commit, push and open the PR
@@ -281,10 +291,13 @@ jobs:
     steps:
       # Codex's own report says why it stopped; without it a failure is a bare link.
       - name: Download report
+        # No id means no upload; without an id the action would fetch every artifact.
+        if: needs.implement.outputs.artifact != ''
         continue-on-error: true
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: codex-implement
+          artifact-ids: ${{ needs.implement.outputs.artifact }}
+          merge-multiple: true
           path: ${{ runner.temp }}/in
 
       - name: Report on the issue
