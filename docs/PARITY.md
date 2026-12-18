@@ -531,7 +531,7 @@ The largest gaps (2026-12-08), in the order planned:
 2. **Missing tools**: Paint Bucket and Magic Wand (shared flood fill), Line/Curve, Text, Gradient (#24), Pencil, Clone Stamp, Recolor; tool letters (#404).
 3. **Layer blend modes on real layers** (ADR 0004 formulas done, #351): FP32 multi-layer compositing via ADR 0013's tile cache, the blend property, `.hoshi` V3; also Rotate / Zoom.
 4. **Adjustments and effects** (ADR 0002): none yet.
-5. **View polish**: Pixel Grid, Rulers, Units, keyboard scrolling, zoom steps.
+5. **View polish**: Pixel Grid done (#449, View menu only); next Rulers, Units, keyboard scrolling, zoom steps, and a Pixel Grid toolbar toggle.
 6. **Pen pressure** (ADR 0005) and tool blend modes.
 
 File I/O, the Image menu, history, the Colors window, layers, keyboard routing and the brush options are the most complete areas.
