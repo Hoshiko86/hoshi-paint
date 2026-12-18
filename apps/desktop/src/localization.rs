@@ -167,6 +167,7 @@ catalog_keys! {
         lock_ratio_tooltip => set_lock_ratio_tooltip,
         maintain_aspect => set_maintain_aspect,
         menu_about => set_menu_about / get_menu_about,
+        menu_pixel_grid => set_menu_pixel_grid / get_menu_pixel_grid,
         menu_actual_size => set_menu_actual_size / get_menu_actual_size,
         menu_canvas_size => set_menu_canvas_size / get_menu_canvas_size,
         menu_clear_recent => set_menu_clear_recent / get_menu_clear_recent,
