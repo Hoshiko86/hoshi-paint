@@ -30,12 +30,21 @@ Run the workflow once by hand (Actions → Project health → Run workflow, tick
 | Waiting on you | Open issues and PRs labelled `needs-owner` | labels | now |
 | Escaped defects | Issues labelled `bug` per 10 merged PRs. Only as good as the labelling: label bugs found after merge `bug` | issues, PRs | 90 days |
 | AI spend | OpenAI cost per week and per closed issue (Codex runs on the API key). Needs the `OPENAI_ADMIN_KEY` secret (an OpenAI admin key; the Costs API refuses normal keys). Claude runs on the subscription token and Gemini on the free tier, so they cost nothing per run | OpenAI Costs API | 30 days |
+| Interest and traffic | Stars, forks, watchers, issues/PRs by people other than the owner and bots; page views and unique visitors per day, referrers and top pages. GitHub keeps traffic for 14 days, so every day is archived in `traffic.json` on the `health` branch. Traffic needs the `HEALTH_TRAFFIC_TOKEN` secret (fine-grained, this repo only, Administration: read) | repo, search and traffic APIs | 14 days, archived |
 | Dependencies | RustSec advisories (`cargo audit`), open CodeQL alerts, compatible updates and crates held back (`cargo update --dry-run --verbose`) | tools + code scanning API | now |
 
 Thresholds (dashboard chips): coverage below any floor fails; mutation score
 ≥ 80 % on track, ≥ 60 % watch; issue quality and first-pass ≥ 80 / ≥ 60;
 cycle median ≤ 24 h / ≤ 72 h; flaky ≤ 2 % / ≤ 5 %; main green ≥ 95 / ≥ 85;
 escaped defects ≤ 0.5 / ≤ 1.5 per 10 PRs.
+
+To fill the trend lines for days before the first run, run the workflow by
+hand with "backfill days" set (for example 60). It rebuilds cycle time,
+issue quality, flaky rate, main CI health, first-pass reviews, parity and
+test counts for each past day from GitHub and git history
+(`scripts/health_backfill.py`), and never overwrites a measured value.
+Coverage, mutation score, the owner inbox, spend and dependencies have no
+history to rebuild and start from the first run.
 
 Run locally: `python3 scripts/health.py collect --out /tmp/site` (needs `gh`
 signed in; `cargo audit` optional), then open `/tmp/site/index.html` through
