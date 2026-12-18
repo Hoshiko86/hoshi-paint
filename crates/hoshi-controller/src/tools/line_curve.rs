@@ -1,7 +1,10 @@
 //! Line creation and editing in document coordinates.
 use super::{PointerInput, ToolBehavior, ToolCx, ToolState};
 use crate::{ActiveDrag, Controller, ControllerError, HANDLE_RADIUS, HandleKind, PointerButton};
-use hoshi_core::{LineCurve, RenderOptions, geometry::Point};
+use hoshi_core::{
+    LineCurve, RenderOptions,
+    geometry::{Affine, Point},
+};
 
 /// A control point in start-to-end order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -22,6 +25,11 @@ pub(crate) enum LineCurveTool {
         anchor: Point,
         template: LineCurve,
     },
+    Rotate {
+        center: Point,
+        original: [Point; 4],
+        anchor_angle: f64,
+    },
     Edit {
         anchor: Point,
         original: [Point; 4],
@@ -29,7 +37,65 @@ pub(crate) enum LineCurveTool {
     },
 }
 
+fn nub_center(points: [Point; 4]) -> Point {
+    let [first, rest @ ..] = points;
+    let (mut min, mut max) = (first, first);
+    for p in rest {
+        min.x = min.x.min(p.x);
+        min.y = min.y.min(p.y);
+        max.x = max.x.max(p.x);
+        max.y = max.y.max(p.y);
+    }
+    Point::new(min.x.midpoint(max.x), min.y.midpoint(max.y))
+}
+
+impl LineCurveTool {
+    fn rotate(original: [Point; 4], center: Point, anchor: Point) -> Self {
+        Self::Rotate {
+            center,
+            original,
+            anchor_angle: (anchor.y - center.y).atan2(anchor.x - center.x),
+        }
+    }
+}
+
 impl Controller {
+    /// Transform the live line and preserve any ongoing rotation at the last pointer.
+    pub(crate) fn keyboard_line(
+        &mut self,
+        mut line: LineCurve,
+        dx: i32,
+        dy: i32,
+        secondary: bool,
+        control: bool,
+    ) -> Result<(), ControllerError> {
+        let rotation = match &mut self.drag {
+            Some(ActiveDrag::Tool {
+                state: ToolState::LineCurve(tool @ LineCurveTool::Rotate { .. }),
+                ..
+            }) => Some(tool),
+            _ => None,
+        };
+        let center = match rotation.as_deref() {
+            Some(LineCurveTool::Rotate { center, .. }) => *center,
+            _ => nub_center(line.points),
+        };
+        let transform = if secondary {
+            let step = if self.modifiers.shift { 15. } else { 1. };
+            Affine::rotate_about(center, (f64::from(dx) + f64::from(dy)) * step)
+        } else {
+            let step = if control { 10. } else { 1. };
+            Affine::translate(f64::from(dx) * step, f64::from(dy) * step)
+        };
+        line.points = line.points.map(|p| transform.apply(p));
+        self.document.adjust_line(line)?;
+        if let (Some(tool), Some((x, y))) = (rotation, self.last_pointer) {
+            let (x, y) = self.viewport.to_document(x, y);
+            *tool = LineCurveTool::rotate(line.points, transform.apply(center), Point::new(x, y));
+        }
+        Ok(())
+    }
+
     fn line_template(&self, anchor: Point) -> LineCurve {
         let style = self.settings.line;
         let (color, pattern_color) = if self.edit_state.secondary_colors {
@@ -94,10 +160,14 @@ impl Controller {
                     && (-pad..=f64::from(h) + pad).contains(&dy)
             });
             if nub.is_some() || hit == Some(HandleKind::Move) || inside {
-                let tool = LineCurveTool::Edit {
-                    anchor,
-                    original: line.points,
-                    nub,
+                let tool = if button == PointerButton::Secondary {
+                    LineCurveTool::rotate(line.points, nub_center(line.points), anchor)
+                } else {
+                    LineCurveTool::Edit {
+                        anchor,
+                        original: line.points,
+                        nub,
+                    }
                 };
                 return self.begin_tool(ToolState::LineCurve(tool), input, false);
             }
@@ -176,6 +246,23 @@ impl ToolBehavior for LineCurveTool {
                 } else {
                     cx.document.begin_line(line)?;
                 }
+            }
+            Self::Rotate {
+                center,
+                original,
+                anchor_angle,
+            } => {
+                let mut line = cx
+                    .document
+                    .active_line()
+                    .ok_or(hoshi_core::Error::NoActiveShape)?;
+                let mut degrees = ((y - center.y).atan2(x - center.x) - anchor_angle).to_degrees();
+                if cx.modifiers.shift {
+                    degrees = (degrees / 15.).round() * 15.;
+                }
+                let rotation = Affine::rotate_about(center, degrees);
+                line.points = original.map(|p| rotation.apply(p));
+                cx.document.adjust_line(line)?;
             }
             Self::Edit {
                 anchor,
