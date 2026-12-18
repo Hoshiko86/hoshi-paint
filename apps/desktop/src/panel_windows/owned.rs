@@ -522,6 +522,7 @@ pub(super) fn bind(
     let image_changed = refresh.clone();
     ui.on_image_rect_changed(move || image_changed());
     ui.window().on_winit_window_event(move |_, event| {
+        crate::key_position::capture(event);
         // A move needs no layout pass. Windows can suspend timers during a drag.
         if geometry.initialized.get() && matches!(event, WindowEvent::Moved(_)) {
             geometry.follow();
