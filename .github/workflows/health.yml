@@ -79,9 +79,9 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          # Backfill reads PARITY.md and test counts from past commits.
-          fetch-depth: ${{ inputs.backfill_days > 0 && 0 || 1 }}
+      - name: Full history for the backfill (PARITY.md and test counts at past commits)
+        if: inputs.backfill_days > 0
+        run: git fetch --unshallow origin
       - name: Check out the health branch into site/
         run: |
           if git fetch --depth=1 origin health; then
