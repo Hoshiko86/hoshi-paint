@@ -78,7 +78,8 @@ Status lives in GitHub issues (`codex-task` label); this list is the plan.
   routing from every window, hints, F5–F8, Edit/View/Layers menus with their
   keys (#395, #400), tool letters (#404), menu access keys on Windows
   (slice 7, #467; Linux waits for Slint), selection keys Ctrl+A/D/I (#484),
-  View → Pixel Grid in the canvas overlay (#503).
+  View → Pixel Grid in the canvas overlay (#503), layout-independent keys
+  (slice 8, #505; owner's macOS native-menu check pending).
 - **Layers (#7):** done: panel, properties, thumbnails, Duplicate, Add above,
   no cap, Layers menu (#400), Merge Down and Top/Bottom (#450, #477). Next:
   drag reordering, blend modes.

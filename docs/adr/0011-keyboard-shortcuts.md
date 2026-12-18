@@ -4,7 +4,8 @@
   slice 7 spike result); slice 7 shipped (#467, 2026-12-16; owner checked Windows);
   slice 4 extended with Merge Layer Down (Ctrl+M) and Top/Bottom layer keys (#477);
   slice 6 shipped: Edit menu Select All, Deselect, Invert Selection with
-  Ctrl+A/D/I (#484, 2026-12-17)
+  Ctrl+A/D/I (#484, 2026-12-17); slice 8 shipped: layout-independent keys
+  (#445, PR #505, 2026-12-18; macOS native-menu check by the owner pending)
 - Date: 2026-12-01
 - Deciders: owner (approve), Claude (architect)
 - Related: #11 (UX-1 keyboard routing), ADR 0003 (tool IDs), ADR 0008 (floating
