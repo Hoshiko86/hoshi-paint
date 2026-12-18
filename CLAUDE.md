@@ -48,9 +48,9 @@ and every 2026-12-02 review item: lint-enforced no-panic paths (#383), one
 translation key table (#385), core `lib.rs` split to ~200 lines (#386), CI
 planner ignores Markdown (#387).
 
-1. **Panel hosts:** four near-identical floating hosts plus leftover dock code
-   until ADR 0012 slice 4 finishes (4b–4e done; 4f next), then one
-   generic host.
+1. **Panel hosts:** four near-identical floating hosts
+   (ADR 0012 slice 4 done, dock code gone, #495); next, one generic
+   host.
 2. **Big hubs:** `history_store.rs` ~1,150, `localization.rs` ~1,090,
    `selection.rs` ~1,050, `main-window.slint` ~1,040.
 3. **One winit event filter per window:** `panel_windows/owned.rs` owns it for
@@ -60,7 +60,7 @@ planner ignores Markdown (#387).
 4. **Per-pixel CPU compositing** on every refresh: the main performance risk
    for big multi-layer images. Fix: ADR 0004 spans + tile cache, then
    dirty-tile redraw (ADR 0013: baseline #407; slice 2 #434; controller
-   cache #479; desktop switch #482).
+   cache #479; desktop switch #488).
 
 ## Task queue
 
@@ -72,7 +72,8 @@ Status lives in GitHub issues (`codex-task` label); this list is the plan.
   always float (#381 = 4a), corner defaults + Reset Layout + Ctrl+Shift+F5–F8
   (#419), remember the layout (#432), 4b Tools (#452), snapped panels follow
   live and free panels stay put (#474), 4c History (#478), 4d Layers (#486),
-  4e Colors (#490). Next: 4f dock geometry; then one generic panel host.
+  4e Colors (#490), 4f dock geometry removed (#495). Next: one generic
+  panel host.
 - **Keyboard and menus (ADR 0011, #11; `docs/MENUS.md`):** done: table,
   routing from every window, hints, F5–F8, Edit/View/Layers menus with their
   keys (#395, #400), tool letters (#404), menu access keys on Windows
@@ -98,10 +99,11 @@ Status lives in GitHub issues (`codex-task` label); this list is the plan.
   selection tools.
 - **TOOL epic #51 (ADR 0003):** New tools (Line/Curve,
   Rounded Rectangle, Text, Gradient #24). Line/Curve (ADR 0015): core
-  geometry (#466) and core live edit (#485) done; next LINE-3 controller tool.
+  geometry (#466), core live edit (#485), controller 3a (#498) and 3b
+  (#501) done; next LINE-4 desktop.
 - **Canvas performance (ADR 0013):** done: baseline (#407), tile signatures +
-  `composite_tile` (#434), controller `CompositeCache` (#479). Next: desktop
-  on the cache + memory cap (#482) → FP32 span → GPU Slint renderer ADR
+  `composite_tile` (#434), controller `CompositeCache` (#479), desktop on
+  the cache + memory cap (#488). Next: FP32 span → GPU Slint renderer ADR
   (femtovg/skia) → wgpu evaluation. #12 needs the owner's reference hardware.
 - **Release (ADR 0014):** done: license gate (#430), TRADEMARKS + DCO (#427).
   Next: tag-driven unsigned release workflow (slice 2) → macOS signing →
