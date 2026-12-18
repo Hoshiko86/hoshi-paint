@@ -1,6 +1,8 @@
 # 0010. Brush engine: hardness, spacing, fill styles, path smoothing
 
-- Status: Accepted (owner, 2026-12-01)
+- Status: Accepted (owner, 2026-12-01); all five slices shipped: hardness
+  (#316), spacing (#323), fill styles (#335), controller settings and
+  smoothing (#366), tool options bar (#377), 2026-12-02
 - Date: 2026-12-01
 - Deciders: owner (approve), Claude (architect)
 - Related: ADR 0003 (tools), ADR 0005 (pen pressure), ADR 0009 (tool options

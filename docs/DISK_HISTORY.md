@@ -5,7 +5,7 @@ entire document session as long as the scratch storage and required working memo
 remain available. This follows Paint.NET's [documented history policy](https://www.getpaint.net/features.html): history length is limited by available disk space.
 There is no configured action-count or history-byte ceiling.
 
-![Docked History after 513 actions](images/disk-history.png)
+![History after 513 actions (screenshot from before panels always floated)](images/disk-history.png)
 
 Each document owns private temporary scratch storage. History records contain
 compressed metadata and references to compressed, checksummed pixel tiles.
@@ -30,7 +30,7 @@ provided their backing data can still be read.
 
 Undo, Redo and selecting a History row restore committed records. Selecting a distant
 row loads the target state directly rather than replaying every intervening edit.
-The floating and docked History panels share a virtualized list; ordinary pointer
+The History panel uses a virtualized list; ordinary pointer
 movement does not rebuild all rows in a long timeline. The panel reports retained
 undo/redo counts and scratch disk usage.
 
@@ -67,5 +67,5 @@ old pixel buffers. Independent expected values validate deep undo/redo of layer
 names/properties, pixels, canvas dimensions and resolution. Scratch failure tests
 preserve the image and active preview, and document-drop tests check cleanup.
 Storage-unit tests cover partial writes, write/sync errors, record checksums and
-transactional archive behavior. UI tests cover long-history row access and sharing
-between floating and docked hosts.
+transactional archive behavior. UI tests cover long-history row access in the
+floating History panel.
