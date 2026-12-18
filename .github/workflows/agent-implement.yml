@@ -255,7 +255,11 @@ jobs:
               `([run](${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId})).\n\n` +
               `## Finish report\n\n${report}`;
             // An owner token makes the PR start the review and CI workflows.
-            const opener = process.env.OWNER_TOKEN ? github.getOctokit(process.env.OWNER_TOKEN) : github;
+            // github-script v8 exposes no getOctokit; `github.constructor` is its Octokit
+            // class (with the retry and log plugins and GitHub's base URL baked in).
+            const opener = process.env.OWNER_TOKEN
+              ? new github.constructor({ auth: process.env.OWNER_TOKEN })
+              : github;
             const { data: pr } = await opener.rest.pulls.create({ owner, repo,
               head: branch, base: 'main', title: issueData.title, body, draft: false });
             core.setOutput('pr', String(pr.number));
