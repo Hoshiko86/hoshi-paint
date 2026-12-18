@@ -61,21 +61,7 @@ impl Axis {
                 .checked_mul((2.0 * support * scale).ceil() as usize + 2)
                 .ok_or(Error::MemoryLimit)?
         };
-        let bytes = (target as u64 + 1) * std::mem::size_of::<usize>() as u64
-            + tap_limit as u64 * std::mem::size_of::<(usize, f64)>() as u64;
-        let memory = MemoryReservation::new(bytes)?;
-        let mut offsets = Vec::new();
-        offsets
-            .try_reserve_exact(target + 1)
-            .map_err(|_| Error::MemoryLimit)?;
-        let mut taps = Vec::new();
-        taps.try_reserve_exact(tap_limit)
-            .map_err(|_| Error::MemoryLimit)?;
-        let mut axis = Self {
-            offsets,
-            taps,
-            _memory: memory,
-        };
+        let mut axis = Self::allocate(target, tap_limit)?;
         for position in 0..target {
             axis.offsets.push(axis.taps.len());
             if source == target {
@@ -120,6 +106,24 @@ impl Axis {
         axis.offsets.push(axis.taps.len());
         Ok(Some(axis))
     }
+    fn allocate(target: usize, tap_limit: usize) -> Result<Self, Error> {
+        let bytes = (target as u64 + 1) * std::mem::size_of::<usize>() as u64
+            + tap_limit as u64 * std::mem::size_of::<(usize, f64)>() as u64;
+        let memory = MemoryReservation::new(bytes)?;
+        let mut offsets = Vec::new();
+        offsets
+            .try_reserve_exact(target + 1)
+            .map_err(|_| Error::MemoryLimit)?;
+        let mut taps = Vec::new();
+        taps.try_reserve_exact(tap_limit)
+            .map_err(|_| Error::MemoryLimit)?;
+        Ok(Self {
+            offsets,
+            taps,
+            _memory: memory,
+        })
+    }
+
     fn weights(&self, position: usize) -> &[(usize, f64)] {
         &self.taps[self.offsets[position]..self.offsets[position + 1]]
     }
@@ -389,6 +393,53 @@ pub(crate) fn resize(
     if source == target {
         return Ok(input.clone());
     }
+
+    let (mut output, uniform) = initial_output(input, source, target, options);
+    if uniform {
+        return Ok(output);
+    }
+    let order = pass_order(source, target, options);
+    let mut regions = collect_regions(input, &order, options)?;
+    if regions.rectangles.is_empty() {
+        return Ok(output);
+    }
+    let (output_bytes, max_row) = output_footprint(&regions.rectangles, order.target)?;
+    // Fail an obviously over-budget enlargement before building filter tables or
+    // entering its pixel loops. Real tiles still reserve their memory as written.
+    drop(MemoryReservation::new(output_bytes)?);
+
+    for spans in regions.source_rows.values_mut() {
+        merge_spans(spans);
+    }
+    let events = row_events(&regions.rectangles)?;
+    let (sw, sh) = order.source;
+    let (dw, dh) = order.target;
+    let axes = Axis::new(sw as usize, dw as usize, options.method)?.zip(Axis::new(
+        sh as usize,
+        dh as usize,
+        options.method,
+    )?);
+    preflight(output_bytes, max_row, dw, axes.is_none())?;
+    let decoded: [f64; 256] = std::array::from_fn(|i| decode(i as u8, options.gamma_correction));
+
+    let filter = Filter {
+        input,
+        order,
+        options,
+        axes,
+        decoded,
+        source_rows: &regions.source_rows,
+    };
+    filter.scan(&regions.rectangles, &events, &mut output)?;
+    Ok(output)
+}
+
+fn initial_output(
+    input: &PixelStore,
+    source: (u32, u32),
+    target: (u32, u32),
+    options: ResizeOptions,
+) -> (PixelStore, bool) {
     // A tiny edited canvas can be logically uniform even if it retains one
     // allocated tile. Recognize that before a very large enlargement.
     if u64::from(source.0) * u64::from(source.1) <= u64::from(crate::TILE_SIZE).pow(2) {
@@ -399,7 +450,7 @@ pub(crate) fn resize(
             } else {
                 Color::TRANSPARENT
             };
-            return Ok(PixelStore::new(target.0, target.1, color));
+            return (PixelStore::new(target.0, target.1, color), true);
         }
     }
     let background = if options.method == Resampling::Nearest || input.background().a != 0 {
@@ -407,19 +458,77 @@ pub(crate) fn resize(
     } else {
         Color::TRANSPARENT
     };
-    let mut output = PixelStore::new(target.0, target.1, background);
-    if input.is_uniform() {
-        return Ok(output);
-    }
+
+    let output = PixelStore::new(target.0, target.1, background);
+    (output, input.is_uniform())
+}
+
+struct PassOrder {
+    source: (u32, u32),
+    target: (u32, u32),
+    transposed: bool,
+}
+
+fn pass_order(source: (u32, u32), target: (u32, u32), options: ResizeOptions) -> PassOrder {
     // Keep the reference implementation's pass ordering, including its rounding
     // behavior, but transpose access instead of building the other full frame.
     let transposed = options.method != Resampling::Nearest
         && u64::from(target.0) * u64::from(source.1) > u64::from(source.0) * u64::from(target.1);
-    let ((sw, sh), (dw, dh)) = if transposed {
+    let (source, target) = if transposed {
         ((source.1, source.0), (target.1, target.0))
     } else {
         (source, target)
     };
+
+    PassOrder {
+        source,
+        target,
+        transposed,
+    }
+}
+
+type Rect = (u32, u32, u32, u32);
+type SourceRows = HashMap<u32, Vec<(u32, u32)>>;
+struct Regions {
+    rectangles: Vec<Rect>,
+    source_rows: SourceRows,
+    _regions_memory: MemoryReservation,
+}
+
+fn changed_bounds(
+    input: &PixelStore,
+    (left, top, right, bottom): Rect,
+    options: ResizeOptions,
+) -> Option<Rect> {
+    // Tighten a partial tile to its changed pixels. Scaling a single pixel
+    // by 512x must not visit the whole 128x128 source tile's 65536² footprint.
+    let (mut x0, mut y0, mut x1, mut y1) = (right, bottom, left, top);
+    for y in top..bottom {
+        for x in left..right {
+            let color = input.get(x, y);
+            if color != input.background()
+                && (options.method == Resampling::Nearest
+                    || color.a != 0
+                    || input.background().a != 0)
+            {
+                x0 = x0.min(x);
+                y0 = y0.min(y);
+                x1 = x1.max(x + 1);
+                y1 = y1.max(y + 1);
+            }
+        }
+    }
+
+    (x0 < x1 && y0 < y1).then_some((x0, y0, x1, y1))
+}
+
+fn collect_regions(
+    input: &PixelStore,
+    order: &PassOrder,
+    options: ResizeOptions,
+) -> Result<Regions, Error> {
+    let (sw, sh) = order.source;
+    let (dw, dh) = order.target;
     let padding_x = source_padding(sw, dw, options.method);
     let padding_y = source_padding(sh, dh, options.method);
     let region_count = input.allocated_rects().count();
@@ -432,30 +541,12 @@ pub(crate) fn resize(
     rectangles
         .try_reserve_exact(region_count)
         .map_err(|_| Error::MemoryLimit)?;
-    for (left, top, right, bottom) in input.allocated_rects() {
-        // Tighten a partial tile to its changed pixels. Scaling a single pixel
-        // by 512x must not visit the whole 128x128 source tile's 65536² footprint.
-        let (mut x0, mut y0, mut x1, mut y1) = (right, bottom, left, top);
-        for y in top..bottom {
-            for x in left..right {
-                let color = input.get(x, y);
-                if color != input.background()
-                    && (options.method == Resampling::Nearest
-                        || color.a != 0
-                        || input.background().a != 0)
-                {
-                    x0 = x0.min(x);
-                    y0 = y0.min(y);
-                    x1 = x1.max(x + 1);
-                    y1 = y1.max(y + 1);
-                }
-            }
-        }
-        if x0 >= x1 || y0 >= y1 {
+
+    for rect in input.allocated_rects() {
+        let Some((left, top, right, bottom)) = changed_bounds(input, rect, options) else {
             continue;
-        }
-        let (left, top, right, bottom) = (x0, y0, x1, y1);
-        let (left, top, right, bottom) = if transposed {
+        };
+        let (left, top, right, bottom) = if order.transposed {
             (top, left, bottom, right)
         } else {
             (left, top, right, bottom)
@@ -469,27 +560,31 @@ pub(crate) fn resize(
             rectangles.push((x0, y0, x1, y1));
         }
     }
-    if rectangles.is_empty() {
-        return Ok(output);
-    }
-    let (output_bytes, max_row) = output_footprint(&rectangles, (dw, dh))?;
-    // Fail an obviously over-budget enlargement before building filter tables or
-    // entering its pixel loops. Real tiles still reserve their memory as written.
-    drop(MemoryReservation::new(output_bytes)?);
-    for spans in source_rows.values_mut() {
-        spans.sort_unstable();
-        let mut merged = 0;
-        for i in 0..spans.len() {
-            let (start, end) = spans[i];
-            if merged > 0 && start <= spans[merged - 1].1 {
-                spans[merged - 1].1 = spans[merged - 1].1.max(end)
-            } else {
-                spans[merged] = (start, end);
-                merged += 1;
-            }
+
+    Ok(Regions {
+        rectangles,
+        source_rows,
+        _regions_memory,
+    })
+}
+
+fn merge_spans(spans: &mut Vec<(u32, u32)>) {
+    spans.sort_unstable();
+    let mut merged = 0;
+    for i in 0..spans.len() {
+        let (start, end) = spans[i];
+        if merged > 0 && start <= spans[merged - 1].1 {
+            spans[merged - 1].1 = spans[merged - 1].1.max(end)
+        } else {
+            spans[merged] = (start, end);
+            merged += 1;
         }
-        spans.truncate(merged);
     }
+    spans.truncate(merged);
+}
+
+type Event = (u32, bool, usize);
+fn row_events(rectangles: &[Rect]) -> Result<Vec<Event>, Error> {
     let mut events = Vec::new();
     events
         .try_reserve_exact(rectangles.len() * 2)
@@ -499,13 +594,13 @@ pub(crate) fn resize(
         events.push((bottom, false, id));
     }
     events.sort_unstable();
-    let axes = Axis::new(sw as usize, dw as usize, options.method)?.zip(Axis::new(
-        sh as usize,
-        dh as usize,
-        options.method,
-    )?);
+
+    Ok(events)
+}
+
+fn preflight(output_bytes: u64, max_row: u32, dw: u32, nearest: bool) -> Result<(), Error> {
     let cache_metadata = (ROW_CACHE_ENTRIES * std::mem::size_of::<Row>()) as u64;
-    let scratch_bytes = if axes.is_none() {
+    let scratch_bytes = if nearest {
         cache_metadata
     } else {
         let row_bytes = u64::from(max_row.min(dw)) * 32;
@@ -520,127 +615,179 @@ pub(crate) fn resize(
             .checked_add(scratch_bytes)
             .ok_or(Error::MemoryLimit)?,
     )?);
-    let decoded: [f64; 256] = std::array::from_fn(|i| decode(i as u8, options.gamma_correction));
-    let mut active = HashSet::new();
-    active
-        .try_reserve(rectangles.len())
-        .map_err(|_| Error::MemoryLimit)?;
-    let mut intervals = Vec::new();
-    intervals
-        .try_reserve_exact(rectangles.len())
-        .map_err(|_| Error::MemoryLimit)?;
-    let _cache_metadata =
-        MemoryReservation::new((ROW_CACHE_ENTRIES * std::mem::size_of::<Row>()) as u64)?;
-    let mut cache: VecDeque<Row> = VecDeque::new();
-    cache
-        .try_reserve_exact(ROW_CACHE_ENTRIES)
-        .map_err(|_| Error::MemoryLimit)?;
-    let mut cache_bytes = 0usize;
-    let mut position = 0;
-    while position < events.len() {
-        let y = events[position].0;
-        while position < events.len() && events[position].0 == y {
-            let (_, add, id) = events[position];
-            if add {
-                active.insert(id);
-            } else {
-                active.remove(&id);
-            }
-            position += 1;
-        }
-        let next_y = events.get(position).map_or(dh, |e| e.0);
-        if active.is_empty() {
-            continue;
-        }
-        intervals.clear();
-        intervals.extend(
-            active
-                .iter()
-                .map(|&id| (rectangles[id].0, rectangles[id].2)),
-        );
-        intervals.sort_unstable();
-        let mut merged = 0;
-        for i in 0..intervals.len() {
-            let (start, end) = intervals[i];
-            if merged > 0 && start <= intervals[merged - 1].1 {
-                intervals[merged - 1].1 = intervals[merged - 1].1.max(end);
-            } else {
-                intervals[merged] = (start, end);
-                merged += 1;
-            }
-        }
-        for dy in y..next_y {
-            for &(start, end) in &intervals[..merged] {
-                let Some((xweights, yweights)) = &axes else {
-                    let sy = (((u64::from(dy) * 2 + 1) * u64::from(sh)) / (u64::from(dh) * 2))
-                        .min(u64::from(sh - 1)) as u32;
-                    for dx in start..end {
-                        let sx = (((u64::from(dx) * 2 + 1) * u64::from(sw)) / (u64::from(dw) * 2))
-                            .min(u64::from(sw - 1)) as u32;
-                        output.set(dx, dy, input.get(sx, sy))?;
-                    }
-                    continue;
-                };
-                let (mut row, _row_memory) = float_row((end - start) as usize)?;
-                let vertical_weights = yweights.weights(dy as usize);
-                let sparse_vertical = vertical_weights.len() > 1024;
-                let base = linear_color(input.background(), &decoded);
-                if sparse_vertical {
-                    row.fill(base);
+
+    Ok(())
+}
+
+struct Filter<'a> {
+    input: &'a PixelStore,
+    order: PassOrder,
+    options: ResizeOptions,
+    axes: Option<(Axis, Axis)>,
+    decoded: [f64; 256],
+    source_rows: &'a SourceRows,
+}
+
+#[derive(Default)]
+struct RowCache {
+    rows: VecDeque<Row>,
+    bytes: usize,
+}
+
+impl Filter<'_> {
+    fn scan(
+        &self,
+        rectangles: &[Rect],
+        events: &[Event],
+        output: &mut PixelStore,
+    ) -> Result<(), Error> {
+        let mut active = HashSet::new();
+        active
+            .try_reserve(rectangles.len())
+            .map_err(|_| Error::MemoryLimit)?;
+        let mut intervals = Vec::new();
+        intervals
+            .try_reserve_exact(rectangles.len())
+            .map_err(|_| Error::MemoryLimit)?;
+        let _cache_metadata =
+            MemoryReservation::new((ROW_CACHE_ENTRIES * std::mem::size_of::<Row>()) as u64)?;
+
+        let mut cache = RowCache::default();
+        cache
+            .rows
+            .try_reserve_exact(ROW_CACHE_ENTRIES)
+            .map_err(|_| Error::MemoryLimit)?;
+        let mut position = 0;
+        while position < events.len() {
+            let y = events[position].0;
+            while position < events.len() && events[position].0 == y {
+                let (_, add, id) = events[position];
+                if add {
+                    active.insert(id);
+                } else {
+                    active.remove(&id);
                 }
-                for &(sy, weight) in vertical_weights {
-                    if sparse_vertical && !source_rows.contains_key(&(sy as u32 / crate::TILE_SIZE))
-                    {
-                        continue;
-                    }
-                    let cached = cache.iter().position(|r| {
-                        r.source_y == sy as u32 && r.start == start && r.pixels.len() == row.len()
-                    });
-                    let index = if let Some(index) = cached {
-                        index
-                    } else {
-                        let bytes = row.len() * 32;
-                        while cache_bytes + bytes > ROW_CACHE_BYTES
-                            || cache.len() >= ROW_CACHE_ENTRIES
-                        {
-                            let Some(old) = cache.pop_front() else {
-                                break;
-                            };
-                            cache_bytes -= old.pixels.len() * 32;
-                        }
-                        let horizontal = horizontal_row(
-                            input,
-                            sy as u32,
-                            (start, end),
-                            transposed,
-                            xweights,
-                            &decoded,
-                            &source_rows,
-                        )?;
-                        cache_bytes += bytes;
-                        cache.push_back(horizontal);
-                        cache.len() - 1
-                    };
-                    for (p, sample) in row.iter_mut().zip(&cache[index].pixels) {
-                        for channel in 0..4 {
-                            let value = if sparse_vertical {
-                                sample[channel] - base[channel]
-                            } else {
-                                sample[channel]
-                            };
-                            p[channel] += value * weight;
-                        }
-                    }
-                }
-                for (offset, p) in row.into_iter().enumerate() {
-                    let dx = start + offset as u32;
-                    let (x, y) = if transposed { (dy, dx) } else { (dx, dy) };
-                    output.set(x, y, filtered_color(p, options.gamma_correction))?;
+                position += 1;
+            }
+            let next_y = events.get(position).map_or(self.order.target.1, |e| e.0);
+            if active.is_empty() {
+                continue;
+            }
+            intervals.clear();
+            intervals.extend(
+                active
+                    .iter()
+                    .map(|&id| (rectangles[id].0, rectangles[id].2)),
+            );
+
+            merge_spans(&mut intervals);
+            for dy in y..next_y {
+                for &span in &intervals {
+                    self.vertical_row(output, dy, span, &mut cache)?;
                 }
             }
         }
+        Ok(())
     }
-    Ok(output)
+
+    fn vertical_row(
+        &self,
+        output: &mut PixelStore,
+        dy: u32,
+        (start, end): (u32, u32),
+        cache: &mut RowCache,
+    ) -> Result<(), Error> {
+        let (sw, sh) = self.order.source;
+        let (dw, dh) = self.order.target;
+        let Some((xweights, yweights)) = &self.axes else {
+            let sy = (((u64::from(dy) * 2 + 1) * u64::from(sh)) / (u64::from(dh) * 2))
+                .min(u64::from(sh - 1)) as u32;
+            for dx in start..end {
+                let sx = (((u64::from(dx) * 2 + 1) * u64::from(sw)) / (u64::from(dw) * 2))
+                    .min(u64::from(sw - 1)) as u32;
+                output.set(dx, dy, self.input.get(sx, sy))?;
+            }
+            return Ok(());
+        };
+        let (mut row, _row_memory) = float_row((end - start) as usize)?;
+        let vertical_weights = yweights.weights(dy as usize);
+        let sparse_vertical = vertical_weights.len() > 1024;
+        let base = linear_color(self.input.background(), &self.decoded);
+        if sparse_vertical {
+            row.fill(base);
+        }
+        for &(sy, weight) in vertical_weights {
+            if sparse_vertical
+                && !self
+                    .source_rows
+                    .contains_key(&(sy as u32 / crate::TILE_SIZE))
+            {
+                continue;
+            }
+
+            let index = self.cached_horizontal(cache, sy, (start, end), row.len(), xweights)?;
+            for (p, sample) in row.iter_mut().zip(&cache.rows[index].pixels) {
+                for channel in 0..4 {
+                    let value = if sparse_vertical {
+                        sample[channel] - base[channel]
+                    } else {
+                        sample[channel]
+                    };
+                    p[channel] += value * weight;
+                }
+            }
+        }
+        for (offset, p) in row.into_iter().enumerate() {
+            let dx = start + offset as u32;
+            let (x, y) = if self.order.transposed {
+                (dy, dx)
+            } else {
+                (dx, dy)
+            };
+            output.set(x, y, filtered_color(p, self.options.gamma_correction))?;
+        }
+
+        Ok(())
+    }
+
+    fn cached_horizontal(
+        &self,
+        cache: &mut RowCache,
+        sy: usize,
+        (start, end): (u32, u32),
+        length: usize,
+        xweights: &Axis,
+    ) -> Result<usize, Error> {
+        let cached = cache
+            .rows
+            .iter()
+            .position(|r| r.source_y == sy as u32 && r.start == start && r.pixels.len() == length);
+        let index = if let Some(index) = cached {
+            index
+        } else {
+            let bytes = length * 32;
+            while cache.bytes + bytes > ROW_CACHE_BYTES || cache.rows.len() >= ROW_CACHE_ENTRIES {
+                let Some(old) = cache.rows.pop_front() else {
+                    break;
+                };
+                cache.bytes -= old.pixels.len() * 32;
+            }
+            let horizontal = horizontal_row(
+                self.input,
+                sy as u32,
+                (start, end),
+                self.order.transposed,
+                xweights,
+                &self.decoded,
+                self.source_rows,
+            )?;
+            cache.bytes += bytes;
+            cache.rows.push_back(horizontal);
+            cache.rows.len() - 1
+        };
+
+        Ok(index)
+    }
 }
 
 #[cfg(test)]
