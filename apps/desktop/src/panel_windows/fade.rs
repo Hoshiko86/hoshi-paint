@@ -102,6 +102,7 @@ where
     // Slint keeps one event filter per window, so a later
     // on_winit_window_event call on the same window replaces this one.
     panel.window().on_winit_window_event(move |_, event| {
+        crate::key_position::capture(event);
         let mut state = interaction.get();
         match event {
             WindowEvent::CursorEntered { .. } => state.hovered = true,

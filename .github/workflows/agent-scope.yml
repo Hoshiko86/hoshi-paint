@@ -1,0 +1,124 @@
+# Claude, as architect, answers one Codex scope question on an issue (called
+# by agent-answer.yml). Posts the answer on the issue; flags the owner when the
+# question needs a decision. Returns the decision so the caller can restart
+# Codex (agent-implement.yml) when it can go on.
+name: Claude (answer a Codex scope question)
+
+on:
+  workflow_call:
+    inputs:
+      issue:
+        type: string
+        required: true
+      question:
+        description: The question text; empty means "the newest Codex comment on the issue".
+        type: string
+        required: false
+        default: ''
+    outputs:
+      decision:
+        value: ${{ jobs.answer.outputs.decision }}
+      comment:
+        value: ${{ jobs.answer.outputs.comment }}
+
+jobs:
+  answer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+      id-token: write
+    outputs:
+      decision: ${{ fromJSON(steps.answer.outputs.structured_output || '{}').decision }}
+      comment: ${{ fromJSON(steps.answer.outputs.structured_output || '{}').comment }}
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 1
+
+      - name: Write the question
+        env:
+          QUESTION: ${{ inputs.question }}
+        run: |
+          if [ -n "$QUESTION" ]; then
+            printf '%s\n' "$QUESTION" > "$RUNNER_TEMP/question.md"
+          else
+            echo "(The question is the newest Codex comment on the issue.)" > "$RUNNER_TEMP/question.md"
+          fi
+
+      - name: Answer
+        id: answer
+        uses: anthropics/claude-code-action@4a461cbbb72e467c61b1e47547fc0d7dacece34a # v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          allowed_bots: chatgpt-codex-connector
+          prompt: |
+            REPO: ${{ github.repository }}
+            ISSUE NUMBER: ${{ inputs.issue }}
+            QUESTION FILE: ${{ runner.temp }}/question.md
+
+            You are the architect for Hoshi Paint (CLAUDE.md, docs/adr). Codex is implementing
+            this issue and stopped to ask a scope question (in the question file, or the newest
+            Codex comment on the issue). Answer it so Codex can carry on. You do not edit files.
+            The working directory is current main.
+
+            1. Read CLAUDE.md (Decisions, the owner decisions in "Task queue", the review
+               checklist) and AGENTS.md. Read the issue and all its comments:
+               `gh issue view ${{ inputs.issue }} --comments`.
+            2. Verify Codex's claims against main: open the files and lines it cites; reproduce
+               the reasoning (for example, a missing field breaking an exhaustive literal). Check
+               the ADRs the issue names.
+            3. Decide:
+               - "approved": the request is the smallest change that makes the issue's own
+                 intent work (compile fallout, a re-export, one import line, a clarification
+                 the issue already implies), it fits the ADRs and CLAUDE.md, and it needs no
+                 owner decision. Limit it precisely: which file, which lines, nothing else.
+               - "answered": a question or a request you decline, where Codex can still finish
+                 within the issue's existing files once it has your answer (say exactly how).
+               - "needs_owner": anything that changes the goal or behavior beyond the issue, an
+                 owner decision, a new dependency, files under `.github/` or `docs/adr/`, more
+                 than about two extra files, or you can't verify the claim.
+               - "not_a_question": Codex isn't waiting on anything (a status note, a report).
+            4. Return structured output. `comment` is the issue comment, unless
+               not_a_question. First line `**Architect: approved.**`,
+               `**Architect: answered.**` or `**Architect: needs the owner.**`. Then short,
+               scannable bullets: the exact files and changes allowed, anything clarified, and
+               that the rest of the issue, including "Do not touch", is unchanged. For approved:
+               "List <files> in the PR body as an approved extension." Never write an
+               @-mention of any kind.
+            Never edit files, push, comment, or change issues yourself; this workflow posts.
+          claude_args: |
+            --max-turns 40
+            --allowedTools "Read,Glob,Grep,Bash(gh issue view:*),Bash(gh api:*),Bash(git log:*)"
+            --json-schema '{"type":"object","properties":{"decision":{"type":"string","enum":["approved","answered","needs_owner","not_a_question"]},"comment":{"type":"string"}},"required":["decision","comment"]}'
+
+      # Always posts something, so a crashed answer never leaves Codex waiting silently.
+      - name: Post the answer and flag the owner
+        if: always()
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        env:
+          ISSUE: ${{ inputs.issue }}
+          RESULT: ${{ steps.answer.outputs.structured_output }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const issue_number = Number(process.env.ISSUE);
+            let result = {};
+            try { result = JSON.parse(process.env.RESULT || '{}'); } catch {}
+            const decision = result.decision;
+            if (decision === 'not_a_question') return core.info('Codex is not waiting: nothing to post.');
+            // Defuse @-mentions in the model's text (ChatGPT's connector answers @codex).
+            const comment = (result.comment || '').replace(/@(?=[A-Za-z0-9])/g, '@\u200b').trim();
+            const body = comment ||
+              `**Architect:** no answer was returned. See the [workflow run](${process.env.RUN_URL}).`;
+            await github.rest.issues.createComment({ owner, repo, issue_number, body: body.slice(0, 60000) });
+            if (decision !== 'approved' && decision !== 'answered') {
+              await github.rest.issues.addLabels({ owner, repo, issue_number, labels: ['needs-owner'] });
+              const why = decision ? 'a scope question needs your decision' : 'the architect returned no answer';
+              await github.rest.issues.createComment({ owner, repo, issue_number,
+                body: `@Hoshiko86 Codex is waiting on this issue (${why}): see the comment above.` });
+            }

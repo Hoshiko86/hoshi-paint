@@ -1,7 +1,8 @@
 //! Native ownership for floating panel windows (ADR 0008).
 //!
-//! Install winit event filters only in `owned.rs` for the main window and
-//! `fade.rs` for panel windows. No other code may call `on_winit_window_event`.
+//! Install only one winit filter per window. Windows and macOS use `owned.rs`
+//! for the main window and `fade.rs` for panels. Linux uses `bind_alpha` here
+//! for the main window. No other code may call `on_winit_window_event`.
 
 use slint::Window;
 #[cfg(not(target_os = "macos"))]
@@ -102,7 +103,15 @@ pub(crate) fn bind_alpha(
     #[cfg(any(target_os = "windows", target_os = "macos"))]
     owned::bind(ui, colors, history, layers, tools);
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]
-    let _ = (ui, colors, history, layers, tools);
+    {
+        use slint::{ComponentHandle, winit_030::EventResult};
+
+        let _ = (colors, history, layers, tools);
+        ui.window().on_winit_window_event(|_, event| {
+            crate::key_position::capture(event);
+            EventResult::Propagate
+        });
+    }
 }
 
 /// Places an owned panel using workspace-relative logical coordinates.
