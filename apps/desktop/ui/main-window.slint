@@ -130,9 +130,15 @@ export component AppWindow inherits Window {
     in property <int> shape-mode;
     in property <float> stroke-width-pixels: 2;
     in property <bool> shape-antialiasing: true;
+    in property <int> line-kind;
+    in property <int> line-start-cap;
+    in property <int> line-end-cap;
     in property <int> line-style;
     in property <int> fill-pattern;
     callback edit-stroke-width-pixels(float);
+    callback select-line-kind(int);
+    callback select-line-start-cap(int);
+    callback select-line-end-cap(int);
     callback select-line-style(int);
     callback select-fill-pattern(int);
     callback toggle-shape-antialiasing(bool);
@@ -548,6 +554,9 @@ export component AppWindow inherits Window {
             edit-shape-bound(field, value, locked) => { root.edit-shape-bound(field, value, locked); }
             bounds-lock-changed(value) => { root.shape-bounds-locked = value; }
             stroke-width-pixels: root.stroke-width-pixels; antialiasing: root.shape-antialiasing;
+            line-kind: root.line-kind;
+            line-start-cap: root.line-start-cap;
+            line-end-cap: root.line-end-cap;
             line-style: root.line-style; fill-pattern: root.fill-pattern;
             picker-sampling: root.picker-sampling; picker-size: root.picker-size; picker-after-click: root.picker-after-click;
             brush-hardness: root.brush-hardness;
@@ -562,6 +571,9 @@ export component AppWindow inherits Window {
             select-shape-kind(value) => { root.select-shape-kind(value); }
             select-shape-mode(value) => { root.select-shape-mode(value); }
             edit-stroke-width-pixels(value) => { root.edit-stroke-width-pixels(value); }
+            select-line-kind(value) => { root.select-line-kind(value); }
+            select-line-start-cap(value) => { root.select-line-start-cap(value); }
+            select-line-end-cap(value) => { root.select-line-end-cap(value); }
             select-line-style(value) => { root.select-line-style(value); }
             select-fill-pattern(value) => { root.select-fill-pattern(value); }
             toggle-shape-antialiasing(value) => { root.toggle-shape-antialiasing(value); }
