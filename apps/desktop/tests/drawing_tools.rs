@@ -201,6 +201,8 @@ fn rail_offers_canvas_color_picker_without_screen_picker() {
     let find = |label: &str| {
         i_slint_backend_testing::ElementHandle::find_by_accessible_label(&ui, label).count()
     };
+    select_line_from_rail(&ui);
+    assert_eq!(state.borrow().tool(), Tool::LineCurve);
     // Icons are not exposed to ElementHandle; the smoke snapshots show them.
     assert_eq!(find("Color Picker"), 1);
     assert_eq!(find("Pick color from screen"), 0);
@@ -210,4 +212,91 @@ fn rail_offers_canvas_color_picker_without_screen_picker() {
         .mock_single_click(PointerEventButton::Left);
     assert_eq!(state.borrow().tool(), Tool::Eyedropper);
     ui.hide().unwrap();
+}
+
+#[test]
+fn line_curve_rail_draw_and_finish_commit_once() {
+    use hoshi_desktop::ControlKind::{LineMove, Nub};
+    use i_slint_backend_testing::ElementHandle;
+    use slint::Model;
+
+    slint::platform::set_platform(Box::new(i_slint_backend_testing::TestingBackend::new(
+        i_slint_backend_testing::TestingBackendOptions {
+            mock_time: true,
+            threading: false,
+            renderer_name: Some("software".into()),
+        },
+    )))
+    .unwrap();
+    let (ui, state) = create_app().unwrap();
+    ui.window().set_size(LogicalSize::new(1120.0, 760.0));
+    ui.show().unwrap();
+    ui.window().take_snapshot().unwrap();
+    ui.invoke_choose_tool("line-curve".into());
+    assert_eq!(state.borrow().tool(), Tool::LineCurve);
+    ui.invoke_close_tools();
+    ui.window().take_snapshot().unwrap();
+    ui.window().dispatch_event(WindowEvent::PointerPressed {
+        position: LogicalPosition::new(ui.get_canvas_left() + 80., ui.get_canvas_top() + 100.),
+        button: PointerEventButton::Left,
+    });
+    let position = LogicalPosition::new(ui.get_canvas_left() + 180., ui.get_canvas_top() + 120.);
+    ui.window()
+        .dispatch_event(WindowEvent::PointerMoved { position });
+    release(&ui, position);
+    ui.window().take_snapshot().unwrap();
+    assert!(state.borrow().document().active_line().is_some());
+    assert!(ui.get_has_shape());
+    assert_eq!(
+        ui.get_control_points()
+            .iter()
+            .map(|p| p.kind)
+            .collect::<Vec<_>>(),
+        [Nub, Nub, Nub, Nub, LineMove]
+    );
+    let nub = ui.get_control_points().row_data(1).unwrap();
+    let mut position =
+        LogicalPosition::new(ui.get_canvas_left() + nub.x, ui.get_canvas_top() + nub.y);
+    ui.window().dispatch_event(WindowEvent::PointerPressed {
+        position,
+        button: PointerEventButton::Left,
+    });
+    position.y += 35.;
+    ui.window()
+        .dispatch_event(WindowEvent::PointerMoved { position });
+    release(&ui, position);
+    assert!(ui.get_control_points().row_data(1).unwrap().y > nub.y);
+    assert_eq!(state.borrow().document().undo_len(), 0);
+    let finish = ElementHandle::find_by_accessible_label(&ui, "Finish shape")
+        .next()
+        .unwrap();
+    assert_eq!(finish.accessible_enabled(), Some(true));
+    finish.mock_single_click(PointerEventButton::Left);
+    assert_eq!(state.borrow().document().undo_len(), 1);
+    assert!(!ui.get_has_shape());
+    assert_eq!(ui.get_control_points().row_count(), 0);
+    ui.hide().unwrap();
+}
+
+fn select_line_from_rail(ui: &AppWindow) {
+    let button = |label: &str| {
+        i_slint_backend_testing::ElementHandle::find_by_accessible_label(ui, label)
+            .next()
+            .unwrap()
+    };
+    let positions = [
+        "Move Pixels",
+        "Line / Curve",
+        "Shapes",
+        "Brush",
+        "Eraser",
+        "Color Picker",
+    ]
+    .map(|label| button(label).absolute_position());
+    for [a, b] in positions.array_windows() {
+        assert!(a.y < b.y || (a.y == b.y && a.x < b.x));
+    }
+    let line = button("Line / Curve");
+    line.mock_single_click(PointerEventButton::Left);
+    assert_eq!(line.accessible_checked(), Some(true));
 }

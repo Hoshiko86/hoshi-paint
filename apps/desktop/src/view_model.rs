@@ -95,7 +95,9 @@ fn refresh_document(ui: &AppWindow, active: Option<&Controller>) {
                     .first()
                     .is_some_and(|layer| !layer.visible() || layer.opacity() != 255)),
     );
-    ui.set_has_shape(active.is_some() && document.active_shape().is_some());
+    ui.set_has_shape(
+        active.is_some() && (document.active_shape().is_some() || document.active_line().is_some()),
+    );
     let has_floating = active.is_some_and(Controller::has_floating);
     ui.set_has_floating(has_floating);
     ui.set_has_selection(active.is_some_and(Controller::has_selection));
@@ -111,10 +113,11 @@ fn refresh_document(ui: &AppWindow, active: Option<&Controller>) {
             x: p.x as f32,
             y: p.y as f32,
             kind: match p.kind {
-                // LINE-4 adds dedicated control kinds for line handles.
-                HandleKind::Nub(_) | HandleKind::Resize(_) => ControlKind::Resize,
+                HandleKind::Nub(_) => ControlKind::Nub,
+                HandleKind::Resize(_) => ControlKind::Resize,
                 HandleKind::Rotate => ControlKind::Rotate,
-                HandleKind::Move | HandleKind::Pivot => ControlKind::Pivot,
+                HandleKind::Move => ControlKind::LineMove,
+                HandleKind::Pivot => ControlKind::Pivot,
             },
         })
         .collect::<Vec<_>>();

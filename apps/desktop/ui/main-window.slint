@@ -97,7 +97,7 @@ export component AppWindow inherits Window {
     in property <int> pixel-resampling;
     callback select-pixel-resampling(int);
     private property <bool> move-pixels-active: root.has-document && root.selected-tool == "move-pixels";
-    private property <bool> show-transform-handles: root.move-pixels-active || (root.has-shape && root.selected-tool == "shapes");
+    private property <bool> show-transform-handles: root.move-pixels-active || (root.has-shape && root.selected-tool == "shapes") || (root.has-shape && root.selected-tool == "line-curve");
     in property <bool> can-undo;
     in property <bool> can-redo;
     in property <string> selected-tool;
