@@ -155,12 +155,12 @@ Docs: [ViewMenu](https://www.getpaint.net/doc/latest/ViewMenu.html),
 
 | Feature | Paint.NET notes | Hoshi status | Issue/notes |
 | --- | --- | --- | --- |
-| View menu | Present | 🟡 | Zoom In/Out, Zoom to Window, Actual Size (#395); Reset Layout (#419). No Pixel Grid, Rulers or Units |
+| View menu | Present | 🟡 | Zoom In/Out, Zoom to Window, Actual Size (#395); Reset Layout (#419). Pixel Grid (#449). No Rulers or Units |
 | Zoom In / Out | Ctrl++ / Ctrl+−, Ctrl+wheel; fixed steps up to 6400% | 🟡 | Buttons, View menu, Ctrl++ (or =) / Ctrl+− (#395), Ctrl+wheel at the pointer; ×1.2 steps, not Paint.NET's fixed steps |
 | Zoom to Window | Ctrl+B (pressing twice restores) | 🟡 | Ctrl+B, View menu, Fit button (#395); pressing twice doesn't restore |
 | Actual Size | Ctrl+0 | ✅ | Ctrl+0, View menu, reset-view button (#395) |
 | Status-bar zoom slider/box | Slider and percent box | 🟡 | Zoom label only |
-| Pixel Grid | View menu and toolbar; shown at ≥200% | ❌ | |
+| Pixel Grid | View menu and toolbar; shown at ≥200% | 🟡 | View menu at ≥4 device pixels per image pixel (#449) |
 | Rulers | Highlights the selection bounds and cursor | ❌ | |
 | Units | Pixels / Inches / Centimeters (View menu or status bar) | 🟡 | Only in the New/Resize dialogs |
 | Keyboard scrolling | PgUp/PgDn, Home/End, Space+arrows | ❌ | |

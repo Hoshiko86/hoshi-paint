@@ -201,6 +201,7 @@ catalog_keys! {
         menu_new => set_menu_new / get_menu_new,
         menu_open => set_menu_open / get_menu_open,
         menu_open_recent => set_menu_open_recent / get_menu_open_recent,
+        menu_pixel_grid => set_menu_pixel_grid / get_menu_pixel_grid,
         menu_redo => set_menu_redo / get_menu_redo,
         menu_reset_layout => set_menu_reset_layout / get_menu_reset_layout,
         menu_resize => set_menu_resize / get_menu_resize,

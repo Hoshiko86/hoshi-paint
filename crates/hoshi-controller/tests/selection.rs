@@ -1,5 +1,6 @@
 use hoshi_controller::{
-    Controller, ControllerError, EditCursor, HistoryLabel, InputModifiers, PointerButton, Tool,
+    Color, Controller, ControllerError, EditCursor, HistoryLabel, InputModifiers, OverlayOptions,
+    PointerButton, Tool,
 };
 use hoshi_core::geometry::{Frame, Point};
 use hoshi_core::{Error, SelectionArea, SelectionMode};
@@ -78,11 +79,81 @@ fn rectangle(x: f64, y: f64, width: f64, height: f64) -> SelectionArea<'static> 
 }
 
 fn overlay(controller: &Controller, phase: u32) -> hoshi_controller::PreviewImage {
-    controller.selection_overlay_into(50, 50, 1., phase)
+    controller.canvas_overlay_into(
+        50,
+        50,
+        1.,
+        OverlayOptions {
+            ants_phase: Some(phase),
+            grid: None,
+        },
+    )
 }
 
 fn overlay_pixel(image: &hoshi_controller::PreviewImage, x: u32, y: u32) -> [u8; 4] {
     image.rgba.as_chunks::<4>().0[(y * image.width + x) as usize]
+}
+
+#[test]
+fn pixel_grid_is_clipped_and_tracks_pan_and_device_scale() {
+    let mut controller = Controller::new(4, 4).unwrap();
+    let options = OverlayOptions {
+        grid: Some(Color::rgba(40, 60, 80, 100)),
+        ants_phase: None,
+    };
+    let grid = |c: &Controller, scale| {
+        c.canvas_overlay_into::<hoshi_controller::PreviewImage>(40, 40, scale, options)
+    };
+    controller.zoom_at(0., 0., 3.).unwrap();
+    assert!(grid(&controller, 1.).rgba.is_empty());
+    controller.reset_view();
+    controller.zoom_at(0., 0., 2.).unwrap();
+    assert_eq!(
+        overlay_pixel(&grid(&controller, 2.), 4, 1),
+        [40, 60, 80, 100]
+    );
+    controller.zoom_at(0., 0., 4.).unwrap();
+    for (dx, dy) in [(0, 0), (3, 5), (-10, -4)] {
+        controller.pan(dx as f64, dy as f64).unwrap();
+        let image = grid(&controller, 1.);
+        for y in 0..40 {
+            for x in 0..40 {
+                let (u, v) = (x - dx, y - dy);
+                let line = (0..32).contains(&u)
+                    && (0..32).contains(&v)
+                    && (matches!(u, 8 | 16 | 24) || matches!(v, 8 | 16 | 24));
+                assert_eq!(
+                    overlay_pixel(&image, x as u32, y as u32),
+                    if line { [40, 60, 80, 100] } else { [0; 4] }
+                );
+            }
+        }
+        controller.pan(-dx as f64, -dy as f64).unwrap();
+    }
+}
+
+#[test]
+fn selection_dashes_cover_grid_lines() {
+    let mut controller = Controller::new(4, 4).unwrap();
+    controller
+        .select(rectangle(1., 1., 2., 2.), SelectionMode::Replace)
+        .unwrap();
+    controller.zoom_at(0., 0., 8.).unwrap();
+    let combined = controller.canvas_overlay_into(
+        50,
+        50,
+        1.,
+        OverlayOptions {
+            ants_phase: Some(0),
+            grid: Some(Color::rgba(40, 60, 80, 100)),
+        },
+    );
+    assert_eq!(overlay_pixel(&combined, 8, 4)[3], 100);
+    assert_eq!(overlay_pixel(&combined, 8, 12)[3], 255);
+    assert_eq!(
+        overlay_pixel(&combined, 8, 12),
+        overlay_pixel(&overlay(&controller, 0), 8, 12)
+    );
 }
 
 #[test]
@@ -141,7 +212,15 @@ fn selection_overlay_tracks_zoom_pan_and_holes() {
     assert_eq!(overlay_pixel(&image, 12, 14)[3], 255);
     assert_eq!(overlay_pixel(&image, 12, 15)[3], 0);
 
-    let hidpi = controller.selection_overlay_into(50, 50, 2., 0);
+    let hidpi = controller.canvas_overlay_into(
+        50,
+        50,
+        2.,
+        OverlayOptions {
+            ants_phase: Some(0),
+            grid: None,
+        },
+    );
     assert_eq!(overlay_pixel(&hidpi, 24, 28)[3], 255);
     assert_eq!(overlay_pixel(&hidpi, 24, 29)[3], 0);
     assert_eq!(overlay_pixel(&hidpi, 24, 27)[3], 0);

@@ -76,6 +76,8 @@ export component AppWindow inherits Window {
     default-font-family: "DejaVu Sans";
     default-font-size: 13px;
     in property <image> canvas-image;
+    in-out property <bool> pixel-grid;
+    callback refresh-pixel-grid();
     in property <image> selection-image;
     in-out property <int> selection-phase;
     callback animate-selection(bool);
@@ -465,6 +467,7 @@ export component AppWindow inherits Window {
             MenuItem { title: Translations.menu-zoom-out; shortcut: @keys(Control + HyphenMinus); enabled: root.has-document && !root.modal-visible; activated => { root.zoom-at(root.canvas-width / 2, root.canvas-height / 2, -1); } }
             MenuItem { title: Translations.menu-zoom-window; shortcut: @keys(Control + B); enabled: root.has-document && !root.modal-visible; activated => { root.fit-canvas(); } }
             MenuItem { title: Translations.menu-actual-size; shortcut: @keys(Control + "0"); enabled: root.has-document && !root.modal-visible; activated => { root.action(4); } }
+            MenuItem { title: Translations.menu-pixel-grid; checkable: true; checked <=> root.pixel-grid; enabled: root.has-document && !root.modal-visible; activated => { root.refresh-pixel-grid(); } }
             MenuSeparator { }
             MenuItem { title: Translations.menu-reset-layout; enabled: !root.modal-visible; activated => { root.reset-layout(); } }
         }
