@@ -773,6 +773,147 @@ fn scan_tile_ids(
 mod tests {
     use super::*;
     use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
+    #[test]
+    fn record_bounds_and_both_encoded_lengths_are_checked() {
+        let state = fixture();
+        let mut store = HistoryStore::new(None).unwrap();
+        let good = store.archive_many(&[&state]).unwrap()[0];
+        for bad in [
+            StateRecord {
+                offset: PACK_MAGIC.len() as u64 - 1,
+                ..good
+            },
+            StateRecord {
+                bytes: HEADER as u64 - 1,
+                ..good
+            },
+            StateRecord {
+                bytes: good.bytes + 1,
+                ..good
+            },
+            StateRecord {
+                offset: u64::MAX,
+                ..good
+            },
+        ] {
+            assert_eq!(store.header(bad), Err(Error::HistoryCorrupt));
+            assert_eq!(store.restore(good).unwrap(), state);
+        }
+        // The first two little-endian words hold raw and compressed lengths.
+        for offset in [0, 8] {
+            let bad = store.archive_many(&[&state]).unwrap()[0];
+            store
+                .file
+                .seek(SeekFrom::Start(bad.offset + offset))
+                .unwrap();
+            store.file.write_all(&0u64.to_le_bytes()).unwrap();
+            assert_eq!(store.header(bad), Err(Error::HistoryCorrupt));
+            assert_eq!(store.restore(bad).err(), Some(Error::HistoryCorrupt));
+            assert_eq!(store.restore(good).unwrap(), state);
+        }
+    }
+
+    #[test]
+    fn floating_selection_round_trip_and_corrupt_manifests() {
+        use crate::{SelectionArea, SelectionMode, geometry::Affine};
+        let mut d = Document::new(8, 8).unwrap();
+        d.add_layer("Ink").unwrap();
+        d.select_layer(1).unwrap();
+        Arc::make_mut(&mut d.state.layers[1].pixels)
+            .set(1, 1, Color::rgba(12, 34, 56, 78))
+            .unwrap();
+        d.select(
+            SelectionArea::Rectangle {
+                x: 1.,
+                y: 1.,
+                width: 3.,
+                height: 4.,
+            },
+            SelectionMode::Replace,
+        )
+        .unwrap();
+        d.transform_pixels(Affine::translate(2., 1.), true).unwrap();
+        let state = &d.state;
+        let mut store = HistoryStore::new(None).unwrap();
+        let good = store.archive_many(&[state]).unwrap()[0];
+        // Round trip must preserve the input geometry, placement and both pixel stores.
+        assert_eq!(&store.restore(good).unwrap(), state);
+        let raw = store.read(good).unwrap().data;
+        // Rectangle: contour count, point count, four pairs of f64.
+        let size = 4 + 4 + 4 * 16;
+        assert_eq!(selection_size(7, state.selection.as_deref()), Ok(7 + size));
+        // Floating tail: flag, layer, copy, six coefficients, tagged origin,
+        // background, tile count and one (x,y,id) record.
+        let floating = raw.len() - (1 + 4 + 1 + 48 + 1 + size + 4 + 4 + 16);
+        let selection = floating - 1 - size;
+        assert_eq!(raw[selection], 1);
+        assert_eq!(raw[floating], 1);
+        let mut trailing = raw.clone();
+        trailing.push(0);
+        reject_manifest(&mut store, good, state, &trailing);
+        for (offset, bytes) in [
+            (0, &[0][..]),
+            (7, b"5"),
+            (selection + 1, &0u32.to_le_bytes()),
+            (selection + 1, &u32::MAX.to_le_bytes()),
+            (selection + 5, &2u32.to_le_bytes()),
+            (selection + 9, &f64::NAN.to_le_bytes()),
+            (selection + 17, &f64::INFINITY.to_le_bytes()),
+            (floating, &[2]),
+            (floating + 1, &2u32.to_le_bytes()),
+            (floating + 5, &[2]),
+            (floating + 6, &[0; 48]),
+            (floating + 54, &[0]),
+            (raw.len() - 16, &1u32.to_le_bytes()),
+            (raw.len() - 12, &1u32.to_le_bytes()),
+            (raw.len() - 8, &0u64.to_le_bytes()),
+        ] {
+            let mut bad = raw.clone();
+            bad[offset..offset + bytes.len()].copy_from_slice(bytes);
+            reject_manifest(&mut store, good, state, &bad);
+        }
+    }
+
+    fn reject_manifest(store: &mut HistoryStore, good: StateRecord, state: &State, raw: &[u8]) {
+        // Repack with a valid checksum so both decoders reach structural validation.
+        let bad = store.append(raw).unwrap();
+        assert_eq!(store.restore(bad).err(), Some(Error::HistoryCorrupt));
+        assert_eq!(manifest_ids(raw), Err(Error::HistoryCorrupt));
+        assert_eq!(&store.restore(good).unwrap(), state);
+    }
+
+    #[test]
+    fn selection_counts_require_space_for_every_triangle_before_visiting_points() {
+        // Two minimum contours need 104 bytes after the five-byte prefix.
+        let mut bytes = vec![1, 2, 0, 0, 0];
+        bytes.resize(109, 0);
+        let mut c = Cursor {
+            bytes: &bytes,
+            position: 0,
+        };
+        assert_eq!(selection_count(&mut c), Ok(2));
+        assert_eq!(c.remaining(), 104);
+        bytes.pop();
+        let mut c = Cursor {
+            bytes: &bytes,
+            position: 0,
+        };
+        assert_eq!(selection_count(&mut c), Err(Error::HistoryCorrupt));
+        bytes[..4].copy_from_slice(&7u32.to_le_bytes());
+        let mut c = Cursor {
+            bytes: &bytes,
+            position: 0,
+        };
+        let mut visits = 0;
+        assert_eq!(
+            scan_contour(&mut c, |_, _| {
+                visits += 1;
+                Ok(())
+            }),
+            Err(Error::HistoryCorrupt)
+        );
+        assert_eq!(visits, 0);
+    }
     #[derive(Default)]
     struct Faults {
         write_remaining: AtomicI64,
