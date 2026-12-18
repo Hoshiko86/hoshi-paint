@@ -139,3 +139,71 @@ fn selection_timer_updates_only_the_overlay_until_deselected() {
     assert_eq!(ui.get_selection_phase(), 0);
     ui.hide().unwrap();
 }
+
+#[test]
+fn pixel_grid_menu_toggles_only_the_overlay_and_remembers_low_zoom() {
+    use hoshi_desktop::Translations;
+    use i_slint_backend_testing::{ElementHandle, mock_elapsed_time};
+    use slint::platform::PointerEventButton;
+    use std::time::Duration;
+
+    slint::platform::set_platform(Box::new(i_slint_backend_testing::TestingBackend::new(
+        i_slint_backend_testing::TestingBackendOptions {
+            mock_time: true,
+            threading: false,
+            renderer_name: Some("software".into()),
+        },
+    )))
+    .unwrap();
+    let (ui, state) = create_app().unwrap();
+    ui.window().set_size(LogicalSize::new(1120., 850.));
+    ui.show().unwrap();
+    ui.window().take_snapshot().unwrap();
+    mock_elapsed_time(Duration::ZERO);
+    ui.invoke_close_tools();
+    let zoom = |factor| {
+        let mut workspace = state.borrow_mut();
+        let controller = workspace.active_mut().unwrap();
+        controller.reset_view();
+        controller.zoom_at(0., 0., factor).unwrap();
+        drop(workspace);
+        refresh_workspace(&ui, &state);
+        ui.window().take_snapshot().unwrap();
+    };
+    let toggle = || {
+        let text = ui.global::<Translations>();
+        for label in [text.get_menu_view(), text.get_menu_pixel_grid()] {
+            ElementHandle::find_by_accessible_label(&ui, &label)
+                .next()
+                .unwrap()
+                .mock_single_click(PointerEventButton::Left);
+            ui.window().take_snapshot().unwrap();
+        }
+    };
+
+    zoom(8.);
+    assert!(!ui.get_pixel_grid());
+    let canvas = ui.get_canvas_image().to_rgba8().unwrap();
+    toggle();
+    assert!(ui.get_pixel_grid());
+    let grid = ui.get_selection_image().to_rgba8().unwrap();
+    assert!(grid.as_slice().iter().any(|p| p.a > 0));
+    assert!(std::ptr::eq(
+        canvas.as_slice(),
+        ui.get_canvas_image().to_rgba8().unwrap().as_slice()
+    ));
+    mock_elapsed_time(Duration::from_millis(150));
+    assert!(std::ptr::eq(
+        grid.as_slice(),
+        ui.get_selection_image().to_rgba8().unwrap().as_slice()
+    ));
+    zoom(3.);
+    assert!(ui.get_pixel_grid());
+    assert_eq!(ui.get_selection_image().size().width, 0);
+    zoom(4.);
+    assert!(ui.get_selection_image().size().width > 0);
+    toggle();
+    assert!(!ui.get_pixel_grid());
+    assert_eq!(ui.get_selection_image().size().width, 0);
+    ui.hide().unwrap();
+}

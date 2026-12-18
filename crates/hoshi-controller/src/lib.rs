@@ -33,7 +33,7 @@ mod viewport;
 use editing::{EditState, Gesture};
 pub use hoshi_core::geometry::ResizeHandle;
 pub use input::{EditCursor, InputModifiers, PointerButton};
-pub use preview::{PreviewBuffer, PreviewImage};
+pub use preview::{OverlayOptions, PreviewBuffer, PreviewImage};
 pub use tool_id::ToolId;
 pub use tools::color_picker::{AfterClick, PickerSampling, PickerSettings, SampleSize};
 pub use tools::line_curve::NubIndex;

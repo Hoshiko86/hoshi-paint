@@ -13,6 +13,15 @@ pub trait PreviewBuffer: Sized {
     fn rgba_mut(&mut self) -> &mut [u8];
 }
 
+/// Independent layers of the viewport overlay. Absent layers are skipped.
+#[derive(Clone, Copy, Default)]
+pub struct OverlayOptions {
+    /// Selection dash offset in device pixels, modulo eight.
+    pub ants_phase: Option<u32>,
+    /// Straight-alpha line color for the pixel grid at sufficient zoom.
+    pub grid: Option<Color>,
+}
+
 impl Controller {
     /// Dense reference composite for tests and smoke examples.
     #[cfg(any(test, feature = "test-support"))]
@@ -198,16 +207,19 @@ impl Controller {
         buffer
     }
 
-    /// Draws the committed selection contours into a transparent viewport texture.
-    /// Returns a zero-sized buffer when there is no selection.
-    pub fn selection_overlay_into<B: PreviewBuffer>(
+    /// Draws selection contours over the grid, returning 0×0 if both are inactive.
+    pub fn canvas_overlay_into<B: PreviewBuffer>(
         &self,
         logical_width: u32,
         logical_height: u32,
         scale_factor: f64,
-        phase: u32,
+        options: OverlayOptions,
     ) -> B {
-        if !self.has_selection() {
+        let ants = options.ants_phase.filter(|_| self.has_selection());
+        let grid = options
+            .grid
+            .filter(|_| self.viewport.zoom * scale_factor >= 4.);
+        if ants.is_none() && grid.is_none() {
             return B::with_size(0, 0);
         }
 
@@ -216,6 +228,38 @@ impl Controller {
         let pixels = buffer.rgba_mut().as_chunks_mut::<4>().0;
         let scale_x = f64::from(width) / f64::from(logical_width.max(1));
         let scale_y = f64::from(height) / f64::from(logical_height.max(1));
+        if let Some(color) = grid {
+            let x = GridAxis::new(
+                self.viewport.offset_x,
+                self.viewport.zoom,
+                scale_x,
+                self.document.width(),
+                width,
+            );
+            let y = GridAxis::new(
+                self.viewport.offset_y,
+                self.viewport.zoom,
+                scale_y,
+                self.document.height(),
+                height,
+            );
+            let rgba = [color.r, color.g, color.b, color.a];
+            let stride = width as usize;
+            for column in x.lines() {
+                for row in y.span.clone() {
+                    if let Some(pixel) = pixels.get_mut(row * stride + column) {
+                        *pixel = rgba;
+                    }
+                }
+            }
+            for row in y.lines() {
+                let base = row * stride;
+                if let Some(line) = pixels.get_mut(base + x.span.start..base + x.span.end) {
+                    line.fill(rgba);
+                }
+            }
+        }
+        let Some(phase) = ants else { return buffer };
         let project = |point: Point| {
             let (x, y) = self.viewport.to_logical(point.x, point.y);
             [(x * scale_x).round() as i64, (y * scale_y).round() as i64]
@@ -232,6 +276,38 @@ impl Controller {
             }
         }
         buffer
+    }
+}
+
+// Clip in image coordinates before iterating so offscreen boundaries cost nothing.
+struct GridAxis {
+    span: std::ops::Range<usize>,
+    origin: f64,
+    step: f64,
+    extent: u32,
+}
+
+impl GridAxis {
+    fn new(offset: f64, zoom: f64, scale: f64, extent: u32, limit: u32) -> Self {
+        let origin = offset * scale;
+        let step = zoom * scale;
+        let clip = |value: f64| value.round().clamp(0., f64::from(limit)) as usize;
+        Self {
+            span: clip(origin)..clip(origin + step * f64::from(extent)),
+            origin,
+            step,
+            extent,
+        }
+    }
+
+    fn lines(&self) -> impl Iterator<Item = usize> {
+        let first = ((-self.origin / self.step).floor() as u32).max(1);
+        let end =
+            (((self.span.end as f64 - self.origin) / self.step).ceil() as u32).min(self.extent);
+        (first..end)
+            .map(|i| (self.origin + f64::from(i) * self.step).round())
+            .filter(|&position| position >= 0. && self.span.contains(&(position as usize)))
+            .map(|position| position as usize)
     }
 }
 

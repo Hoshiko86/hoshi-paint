@@ -27,6 +27,7 @@
     "highlight-background": "#2c4670",
     "hover-background": "#3a3f47",
     "preview-ink": "#c3ccda",
+    "canvas-grid": "#80808080",
     "checker-light": "#e0e0e0",
     "checker-dark": "#c0c0c0",
     "scrim": "#00000088",
