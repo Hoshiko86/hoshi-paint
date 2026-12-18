@@ -198,6 +198,24 @@ pub(super) fn bind_picker(
     let initial = controller.borrow().colors();
     let original = Rc::new(Cell::new(initial.selected()));
     let originals = Rc::new(Cell::new([initial.primary, initial.secondary]));
+    bind_restore(ui, &picker, &original);
+    bind_slots(ui, &picker, &controller, &original, &originals);
+    bind_swap_reset(ui, &picker, &controller);
+    bind_edits(ui, &picker);
+    let request = Rc::new(RefCell::new(None::<crate::screen_pick::ScreenPick>));
+    let timer = Rc::new(slint::Timer::default());
+    bind_visibility(ui, &picker, &controller, &original);
+    bind_color_sync(ui, &picker);
+    bind_show_colors(ui, &picker, &controller, &original, &originals);
+    bind_channels(ui, &picker, &controller, &request, &timer);
+    bind_hex(ui, &picker, &controller, &request, &timer, text);
+    bind_screen_pick(ui, &picker, &controller, &request, &timer, text);
+    bind_picker_close(ui, &picker, &request, &timer);
+    crate::color_library::bind(ui, &picker, controller.clone(), palette_root, text);
+    Ok(picker)
+}
+
+fn bind_restore(ui: &AppWindow, picker: &ColorPickerWindow, original: &Rc<Cell<Color>>) {
     let (weak, reference) = (picker.as_weak(), original.clone());
     picker.on_restore_original(move || {
         if let Some(picker) = weak.upgrade() {
@@ -216,6 +234,15 @@ pub(super) fn bind_picker(
             picker.invoke_restore_original();
         }
     });
+}
+
+fn bind_slots(
+    ui: &AppWindow,
+    picker: &ColorPickerWindow,
+    controller: &SharedController,
+    original: &Rc<Cell<Color>>,
+    originals: &Rc<Cell<[Color; 2]>>,
+) {
     let (main, colors, state, reference) = (
         ui.as_weak(),
         picker.as_weak(),
@@ -261,6 +288,9 @@ pub(super) fn bind_picker(
             ui.invoke_select_color_slot(target);
         }
     });
+}
+
+fn bind_swap_reset(ui: &AppWindow, picker: &ColorPickerWindow, controller: &SharedController) {
     for swap in [true, false] {
         let (main, state) = (ui.as_weak(), controller.clone());
         let action = move || {
@@ -298,6 +328,9 @@ pub(super) fn bind_picker(
             ui.invoke_reset_colors();
         }
     });
+}
+
+fn bind_edits(ui: &AppWindow, picker: &ColorPickerWindow) {
     // Both hosts edit the same controller and use the same panel component.
     let weak = picker.as_weak();
     ui.on_edit_rgba(move |r, g, b, a| {
@@ -317,14 +350,20 @@ pub(super) fn bind_picker(
             p.invoke_set_hex(text);
         }
     });
+}
+
+fn bind_visibility(
+    ui: &AppWindow,
+    picker: &ColorPickerWindow,
+    controller: &SharedController,
+    original: &Cell<Color>,
+) {
     let weak = picker.as_weak();
     ui.on_close_colors(move || {
         if let Some(p) = weak.upgrade() {
             p.invoke_close_picker();
         }
     });
-    let request = Rc::new(RefCell::new(None::<crate::screen_pick::ScreenPick>));
-    let timer = Rc::new(slint::Timer::default());
     let colors = picker.as_weak();
     let main = ui.as_weak();
     ui.window().on_close_requested(move || {
@@ -336,19 +375,22 @@ pub(super) fn bind_picker(
         }
         slint::CloseRequestResponse::HideWindow
     });
-    synchronize(&picker, controller.borrow().colors().selected(), None);
+    synchronize(picker, controller.borrow().colors().selected(), None);
     let has_active_shape = controller
         .borrow()
         .active()
         .is_some_and(|active| active.document().active_shape().is_some());
     picker.set_has_active_shape(has_active_shape);
-    begin_comparison(ui, &picker, &original, original.get());
+    begin_comparison(ui, picker, original, original.get());
     let weak = picker.as_weak();
     ui.on_hide_colors(move || {
         if let Some(p) = weak.upgrade() {
             p.invoke_close_picker();
         }
     });
+}
+
+fn bind_color_sync(ui: &AppWindow, picker: &ColorPickerWindow) {
     let weak = picker.as_weak();
     let main = ui.as_weak();
     ui.on_sync_color(move |r, g, b, a, active| {
@@ -391,6 +433,15 @@ pub(super) fn bind_picker(
             }
         }
     });
+}
+
+fn bind_show_colors(
+    ui: &AppWindow,
+    picker: &Rc<ColorPickerWindow>,
+    controller: &SharedController,
+    original: &Rc<Cell<Color>>,
+    originals: &Rc<Cell<[Color; 2]>>,
+) {
     let (colors, main, state) = (picker.clone(), ui.as_weak(), controller.clone());
     let reference = original.clone();
     let baselines = originals.clone();
@@ -428,6 +479,15 @@ pub(super) fn bind_picker(
             }
         }
     });
+}
+
+fn bind_channels(
+    ui: &AppWindow,
+    picker: &ColorPickerWindow,
+    controller: &SharedController,
+    request: &Rc<RefCell<Option<crate::screen_pick::ScreenPick>>>,
+    timer: &Rc<slint::Timer>,
+) {
     let (main, colors, state) = (ui.as_weak(), picker.as_weak(), controller.clone());
     let (pending, polling) = (request.clone(), timer.clone());
     picker.on_set_rgba(move |r, g, b, a| {
@@ -483,6 +543,16 @@ pub(super) fn bind_picker(
             }
         }
     });
+}
+
+fn bind_hex(
+    ui: &AppWindow,
+    picker: &ColorPickerWindow,
+    controller: &SharedController,
+    request: &Rc<RefCell<Option<crate::screen_pick::ScreenPick>>>,
+    timer: &Rc<slint::Timer>,
+    text: &Localizer,
+) {
     let (main, colors, state) = (ui.as_weak(), picker.as_weak(), controller.clone());
     let (pending, polling) = (request.clone(), timer.clone());
     let words = text.clone();
@@ -512,6 +582,16 @@ pub(super) fn bind_picker(
             }
         }
     });
+}
+
+fn bind_screen_pick(
+    ui: &AppWindow,
+    picker: &ColorPickerWindow,
+    controller: &SharedController,
+    request: &Rc<RefCell<Option<crate::screen_pick::ScreenPick>>>,
+    timer: &Rc<slint::Timer>,
+    text: &Localizer,
+) {
     // Retain the request and polling timer with the picker callbacks.
     let (main, colors, state) = (ui.as_weak(), picker.as_weak(), controller.clone());
     let (pending, polling) = (request.clone(), timer.clone());
@@ -566,6 +646,14 @@ pub(super) fn bind_picker(
             },
         );
     });
+}
+
+fn bind_picker_close(
+    ui: &AppWindow,
+    picker: &ColorPickerWindow,
+    request: &Rc<RefCell<Option<crate::screen_pick::ScreenPick>>>,
+    timer: &Rc<slint::Timer>,
+) {
     let colors = picker.as_weak();
     let weak = picker.as_weak();
     picker.window().on_close_requested(move || {
@@ -575,6 +663,7 @@ pub(super) fn bind_picker(
         slint::CloseRequestResponse::HideWindow
     });
     let main = ui.as_weak();
+    let (request, timer) = (request.clone(), timer.clone());
     picker.on_close_picker(move || {
         if let Some(ui) = main.upgrade() {
             ui.set_colors_visible(false);
@@ -588,8 +677,6 @@ pub(super) fn bind_picker(
             let _ = p.hide();
         }
     });
-    crate::color_library::bind(ui, &picker, controller.clone(), palette_root, text);
-    Ok(picker)
 }
 
 /// What ends a screen pick: the sampler's result, or its worker vanished.
