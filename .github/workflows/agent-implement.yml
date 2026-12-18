@@ -105,7 +105,10 @@ jobs:
             echo "Otherwise, before finishing make sure these pass (see docs/TESTING.md):"
             echo "- cargo xtask test lint"
             echo "- cargo xtask test unit"
-            echo "and end with the AGENTS.md section 4 finish report."
+            echo "If one still fails and you can't fix it within scope, keep your changes, don't"
+            echo "loosen or skip any test, and put the exact failing output in the report: the PR"
+            echo "review loop picks it up from there."
+            echo "End with the AGENTS.md section 4 finish report."
             echo
             if [ -n "$NOTE" ]; then
               echo "Architect's note:"
@@ -272,9 +275,18 @@ jobs:
     permissions:
       issues: write
     steps:
+      # Codex's own report says why it stopped; without it a failure is a bare link.
+      - name: Download report
+        continue-on-error: true
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: codex-implement
+          path: ${{ runner.temp }}/in
+
       - name: Report on the issue
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
         env:
+          REPORT: ${{ runner.temp }}/in/codex-report.md
           ISSUE: ${{ inputs.issue }}
           IMPLEMENT: ${{ needs.implement.result }}
           PUBLISH: ${{ needs.publish.result }}
@@ -297,7 +309,10 @@ jobs:
               const why = process.env.IMPLEMENT !== 'success' ? 'the Codex run failed'
                 : process.env.CHANGED !== 'true' ? 'Codex made no changes'
                 : 'publishing the branch or PR failed (does the branch already exist?)';
-              body = `❌ **Codex** did not open a PR: ${why}. See the ${run}. @Hoshiko86`;
+              let report = '';
+              try { report = require('fs').readFileSync(process.env.REPORT, 'utf8').trim().slice(0, 50000); } catch {}
+              body = `❌ **Codex** did not open a PR: ${why}. See the ${run}. @Hoshiko86` +
+                (report ? `\n\n<details><summary>Codex's report</summary>\n\n${report}\n\n</details>` : '');
               await github.rest.issues.addLabels({ owner, repo, issue_number, labels: ['needs-owner'] });
             }
             await github.rest.issues.createComment({ owner, repo, issue_number, body: body.slice(0, 60000) });
