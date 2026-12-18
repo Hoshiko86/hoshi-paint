@@ -1,8 +1,8 @@
 # 0013. Incremental canvas rendering: a composite tile cache keyed by tile identity
 
 - Status: Accepted (owner, 2026-12-02); slices 1 (#407) and 2 (#434) shipped;
-  slice 3 part 1, the controller `CompositeCache` (#479), shipped 2026-12-17;
-  part 2, the desktop switch and memory cap, is #482
+  slice 3 shipped: the controller `CompositeCache` (#479) and the desktop
+  switch with its memory cap (#482, PR #488), 2026-12-17
 - Date: 2026-12-02
 - Deciders: owner (approve), Claude (architect)
 - Related: ADR 0004 (FP32 compositing, its §4 tile cache and slices 3–4),

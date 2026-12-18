@@ -126,12 +126,13 @@ Feather MIT notices.
   and the fade rule (`overlaps`, `faded`), with no platform code.
 - `ui/tool-options-bar.slint` and `src/tool_options.rs` read and write the tool
   settings through one adapter.
-- `src/panel_layout.rs` calculates dock rectangles with no UI or document
-  dependency: stable panel order, spacing, adaptive horizontal bands and a
-  minimum canvas size.
-- `src/panel_hosts.rs` applies those rectangles to the main view. Dock location
-  and window size determine the layout; document edits don't.
+- `src/panel_hosts.rs` runs the layout pass for the floating hosts. Panels
+  never dock (ADR 0012), so the canvas always fills the workspace
+  (`canvas-layout-*` in `main-window.slint`).
+- `src/layout.rs` holds the saved layout (rects, anchors, Colors expansion),
+  the Paint.NET corner defaults and Reset Layout; `src/snap.rs` decides
+  snapping.
 
-Adding a panel means adding a `PanelId`, a panel description and host bindings,
+Adding a panel means adding a layout `Panel`, a floating host and its bindings,
 not copying pairwise positioning code. Platform window code stays in
 `panel_windows/`; the core and controller stay shared across platforms.

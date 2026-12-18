@@ -2,7 +2,8 @@
 
 - Status: Accepted (owner, 2026-12-01); §3 amended 2026-12-17 and shipped
   (#474); slice 4b shipped (#452), 4c shipped (#478, 2026-12-17), 4d shipped
-  (#486, 2026-12-17), 4e shipped (#490, 2026-12-17)
+  (#486, 2026-12-17), 4e shipped (#490, 2026-12-17),
+  4f shipped (#495, 2026-12-17); late native init no longer resets panels (#497)
 - Date: 2026-12-01
 - Deciders: owner (approve), Claude (architect)
 - Related: ADR 0008 (floating panel windows), ADR 0009 (workspace layout;
