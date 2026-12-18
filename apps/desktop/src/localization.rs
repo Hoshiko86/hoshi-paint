@@ -123,7 +123,9 @@ catalog_keys! {
         fit_canvas => set_fit_canvas,
         gamma_correction => set_gamma_correction,
         gamma_tooltip => set_gamma_tooltip,
+        handle_line_move => set_handle_line_move,
         handle_move_pivot => set_handle_move_pivot,
+        handle_nub => set_handle_nub,
         handle_resize => set_handle_resize,
         handle_rotate => set_handle_rotate,
         height => set_height,
@@ -156,6 +158,7 @@ catalog_keys! {
         layer_properties => set_layer_properties,
         layer_visible => set_layer_visible,
         layers => set_layers,
+        line_curve => set_line_curve,
         line_dash => set_line_dash,
         line_dash_dot => set_line_dash_dot,
         line_dash_dot_dot => set_line_dash_dot_dot,
@@ -787,6 +790,7 @@ fn apply_translations(translations: Translations<'_>, localizer: &Localizer) {
     translations.set_hint_eraser(tool_hint(ToolId::Eraser));
     translations.set_hint_color_picker(tool_hint(ToolId::ColorPicker));
     translations.set_hint_move_pixels(tool_hint(ToolId::MovePixels));
+    translations.set_hint_line_curve(tool_hint(ToolId::LineCurve));
     translations.set_hint_shapes(tool_hint(ToolId::Shapes));
     translations.set_hint_history(hint(Command::TogglePanel(Panel::History)));
     translations.set_hint_layers(hint(Command::TogglePanel(Panel::Layers)));
@@ -945,6 +949,7 @@ mod tests {
             "hint-paintbrush",
             "hint-redo",
             "hint-reset-colors",
+            "hint-line-curve",
             "hint-shapes",
             "hint-swap-colors",
             "hint-tools",

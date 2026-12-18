@@ -635,13 +635,20 @@ mod tests {
             ('e', ToolId::Eraser),
             ('k', ToolId::ColorPicker),
             ('h', ToolId::Pan),
-            ('o', ToolId::Shapes),
+            ('o', ToolId::LineCurve),
         ] {
             let group = implemented_group(letter);
             let (tool, previous) = cycle_tool(&group, None, None, letter, false, now).unwrap();
             assert_eq!(tool, expected);
             let repeated = cycle_tool(&group, Some(previous), Some(tool), letter, false, now);
-            assert_eq!(repeated.unwrap().0, expected);
+            assert_eq!(
+                repeated.unwrap().0,
+                if letter == 'o' {
+                    ToolId::Shapes
+                } else {
+                    expected
+                }
+            );
         }
         for letter in ['s', 'z', 'f', 'g', 'p', 'l', 'r', 't'] {
             let group = implemented_group(letter);

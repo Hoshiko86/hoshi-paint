@@ -6,6 +6,7 @@ use hoshi_controller::{Tool, ToolId};
 pub(crate) fn tool_for(id: ToolId) -> Option<Tool> {
     match id {
         ToolId::MovePixels => Some(Tool::MovePixels),
+        ToolId::LineCurve => Some(Tool::LineCurve),
         ToolId::Shapes => Some(Tool::Rectangle),
         ToolId::Pan => Some(Tool::Pan),
         ToolId::ColorPicker => Some(Tool::Eyedropper),
@@ -52,6 +53,7 @@ mod tests {
         );
         assert!(rail.contains("root.choose-tool(\"move-pixels\")"));
         assert_eq!(tool_for(ToolId::MovePixels), Some(Tool::MovePixels));
+        assert_eq!(tool_for(ToolId::LineCurve), Some(Tool::LineCurve));
         let main = include_str!("../ui/main-window.slint");
         assert!(main.contains("root.choose-tool(\"shapes\")"));
         assert_eq!(tool_for(ToolId::Shapes), Some(Tool::Rectangle));
@@ -61,6 +63,7 @@ mod tests {
     fn supported_tools_round_trip() {
         for tool in [
             Tool::MovePixels,
+            Tool::LineCurve,
             Tool::Rectangle,
             Tool::Pan,
             Tool::Eyedropper,
@@ -76,6 +79,7 @@ mod tests {
             if !matches!(
                 id,
                 ToolId::MovePixels
+                    | ToolId::LineCurve
                     | ToolId::Shapes
                     | ToolId::Pan
                     | ToolId::ColorPicker

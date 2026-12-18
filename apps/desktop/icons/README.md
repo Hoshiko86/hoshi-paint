@@ -11,6 +11,7 @@ Use the same settings when adding icons; keep buttons' accessible labels and
 hover tooltips independent of asset filenames. No font or runtime download is needed.
 Each action gets its own icon: `crosshair.svg` is Reset View, `pipette.svg` is the
 canvas Color Picker tool and `scan-eye.svg` is the Screen Picker action.
+`line-curve.svg` uses Lucide's `spline.svg`.
 
 `eye-dropper-cursor.svg` adapts Lucide's `pipette.svg`: its (2,22) tip becomes
 (3,29) after scaling by 1.2 and translating by (.6,2.6). A white 4.5px halo

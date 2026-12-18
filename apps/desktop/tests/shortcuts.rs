@@ -80,13 +80,14 @@ fn tool_letters_select_from_canvas_and_floating_windows_but_respect_about() {
         ("b", "paintbrush"),
         ("e", "eraser"),
         ("k", "color-picker"),
+        ("o", "line-curve"),
         ("o", "shapes"),
     ] {
         tap(ui, letter);
         assert_eq!(ui.get_selected_tool(), tool);
     }
     layer_chord(ui, "O", &[Key::Shift]);
-    assert_eq!(ui.get_selected_tool(), "shapes");
+    assert_eq!(ui.get_selected_tool(), "line-curve");
 
     app.history.show().unwrap();
     tap(app.history.as_ref(), "h");

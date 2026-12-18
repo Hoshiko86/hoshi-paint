@@ -1,7 +1,7 @@
 // Selection decoration is shared by every shape. Hit testing and transforms
 // belong to the controller, so this component never changes document geometry.
 import { Translations } from "localization.slint";
-export enum ControlKind { resize, rotate, pivot }
+export enum ControlKind { resize, rotate, pivot, nub, line-move }
 export struct ControlPoint { x: float, y: float, kind: ControlKind }
 export component ShapeControls inherits Rectangle {
     in property <[ControlPoint]> points;
@@ -19,16 +19,37 @@ export component ShapeControls inherits Rectangle {
         MoveTo { x: root.points[1].x; y: root.points[1].y; }
         LineTo { x: root.points[8].x; y: root.points[8].y; }
     }
+    // Line handles are four ordered nubs followed by the move handle.
+    for i in (root.points.length == 5 ? 3 : 0): segment := Rectangle {
+        property <float> dx: root.points[i + 1].x - root.points[i].x;
+        property <float> dy: root.points[i + 1].y - root.points[i].y;
+        x: root.points[i].x * 1px; y: root.points[i].y * 1px;
+        width: Math.sqrt(self.dx * self.dx + self.dy * self.dy) * 1px;
+        height: 1px;
+        transform-origin: { x: 0px, y: 0px };
+        transform-rotation: Math.atan2(self.dy, self.dx);
+        for dash in ceil(segment.width / 8px): Rectangle {
+            x: dash * 8px; y: 0px;
+            width: min(4px, parent.width - self.x); height: 1px;
+            background: #315cae;
+        }
+    }
     for point in root.points: Rectangle {
         x: point.x * 1px - 5px; y: point.y * 1px - 5px;
         width: 10px; height: 10px;
         border-width: 1.5px; border-color: #315cae;
         border-radius: point.kind != ControlKind.resize ? 5px : 1px;
-        background: point.kind != ControlKind.resize ? #c8ddff : white;
-        if point.kind == ControlKind.pivot: Text {
-            text: "+"; color: #315cae; font-size: 11px;
+        background: point.kind == ControlKind.resize || point.kind == ControlKind.nub ? white : #c8ddff;
+        if point.kind == ControlKind.pivot || point.kind == ControlKind.line-move: Text {
+            text: point.kind == ControlKind.line-move ? "✥" : "+"; color: #315cae; font-size: 11px;
             horizontal-alignment: center; vertical-alignment: center;
         }
-        Tooltip { text: point.kind == ControlKind.pivot ? Translations.styled(Translations.handle-move-pivot) : point.kind == ControlKind.rotate ? Translations.styled(Translations.handle-rotate) : Translations.styled(Translations.handle-resize); }
+        Tooltip {
+            text: Translations.styled(
+                point.kind == ControlKind.nub ? Translations.handle-nub :
+                point.kind == ControlKind.line-move ? Translations.handle-line-move :
+                point.kind == ControlKind.pivot ? Translations.handle-move-pivot :
+                point.kind == ControlKind.rotate ? Translations.handle-rotate : Translations.handle-resize);
+        }
     }
 }
