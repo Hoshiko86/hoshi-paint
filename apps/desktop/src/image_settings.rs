@@ -136,9 +136,10 @@ fn percent_size(draft: &Draft, text: &str) -> Result<(u32, u32), SettingsError> 
     ))
 }
 
+const DEFAULT_SIZE: (u32, u32) = (512, 512);
+const DEFAULT_RESOLUTION: f64 = 96.0;
+
 pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
-    const DEFAULT_SIZE: (u32, u32) = (512, 512);
-    const DEFAULT_RESOLUTION: f64 = 96.0;
     let draft = Rc::new(RefCell::new(Draft {
         original: DEFAULT_SIZE,
         size: DEFAULT_SIZE,
@@ -149,261 +150,328 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
     let (main, controller, data, words) =
         (ui.as_weak(), state.clone(), draft.clone(), text.clone());
     ui.on_show_image_settings(move |kind| {
-        if let Some(ui) = main.upgrade() {
-            if ui.get_modal_visible()
-                || kind == ImageDialog::Closed
-                || (kind != ImageDialog::NewImage && !controller.borrow().has_document())
-            {
-                return;
-            }
-            {
-                // A drag that cannot finish keeps the canvas as it is; the
-                // dialog simply does not open.
-                if controller.borrow_mut().active_mut().is_some_and(|active| {
-                    active.pointer_up().is_err() || active.set_aspect_lock(false).is_err()
-                }) {
-                    return;
-                }
-            }
-            ui.invoke_clear_navigation_state();
-            crate::panel_hosts::close_adjustment_panels(&ui);
-            let (size, resolution) =
-                controller
-                    .borrow()
-                    .active()
-                    .map_or((DEFAULT_SIZE, DEFAULT_RESOLUTION), |active| {
-                        let document = active.document();
-                        ((document.width(), document.height()), document.resolution())
-                    });
-            *data.borrow_mut() = Draft {
-                original: size,
-                size,
-                resolution,
-                units: 0,
-                ratio: f64::from(size.0) / f64::from(size.1),
-            };
-            ui.set_image_units(0);
-            ui.set_image_aspect(kind != ImageDialog::CanvasSize);
-            ui.set_image_percentage(false);
-            ui.set_image_percent_text("100".into());
-            ui.set_image_anchor(4);
-            ui.set_image_background(0);
-            ui.set_image_resampling(0);
-            ui.set_image_gamma_correction(true);
-            ui.set_image_resolution_text(resolution.to_string().into());
-            ui.set_image_error("".into());
-            data.borrow().sync(&ui, &words);
-            ui.set_image_dialog_kind(kind);
-        }
+        show_image_settings(&main, &controller, &data, &words, kind)
     });
     let (main, data, words) = (ui.as_weak(), draft.clone(), text.clone());
     ui.on_edit_image_setting(move |which, value| {
-        let Some(ui) = main.upgrade() else {
-            return;
-        };
-        if ui.get_image_dialog_kind() == ImageDialog::Closed {
-            return;
-        }
-        match which {
-            ImageField::Width => ui.set_image_width_text(value.clone()),
-            ImageField::Height => ui.set_image_height_text(value.clone()),
-            ImageField::Resolution => ui.set_image_resolution_text(value.clone()),
-            ImageField::Percent => ui.set_image_percent_text(value.clone()),
-        }
-        let mut d = data.borrow_mut();
-        let result = (|| -> Result<(), SettingsError> {
-            match which {
-                ImageField::Width => {
-                    d.size.0 = d.dimension(&value)?;
-                    if ui.get_image_aspect() {
-                        d.size.1 = pixel_count(f64::from(d.size.0) / d.ratio)?;
-                    }
-                }
-                ImageField::Height => {
-                    d.size.1 = d.dimension(&value)?;
-                    if ui.get_image_aspect() {
-                        d.size.0 = pixel_count(f64::from(d.size.1) * d.ratio)?;
-                    }
-                }
-                ImageField::Resolution => {
-                    let resolution = positive(&value)?;
-                    if !(1.0..=100_000.0).contains(&resolution) {
-                        return Err(SettingsError::ResolutionRange);
-                    }
-                    d.resolution = resolution;
-                }
-                ImageField::Percent => {
-                    d.size = percent_size(&d, &value)?;
-                }
-            }
-            let width_text = ui.get_image_width_text();
-            let height_text = ui.get_image_height_text();
-            d.sync(&ui, &words);
-            // Preserve the user's unfinished formatting/caret in the active field.
-            match which {
-                ImageField::Width => ui.set_image_width_text(width_text),
-                ImageField::Height => ui.set_image_height_text(height_text),
-                ImageField::Resolution | ImageField::Percent => {}
-            }
-            Ok(())
-        })();
-        ui.set_image_error(
-            result
-                .err()
-                .map(|error| describe(&words, &error))
-                .unwrap_or_default()
-                .into(),
-        );
+        edit_image_setting(&main, &data, &words, which, value)
     });
     let (main, data, words) = (ui.as_weak(), draft.clone(), text.clone());
-    ui.on_select_image_units(move |units| {
-        if let Some(ui) = main.upgrade() {
-            data.borrow_mut().units = units.clamp(0, 2);
-            ui.set_image_units(units.clamp(0, 2));
-            data.borrow().sync(&ui, &words);
-            ui.set_image_error("".into());
-        }
-    });
+    ui.on_select_image_units(move |units| select_image_units(&main, &data, &words, units));
     let (main, data) = (ui.as_weak(), draft.clone());
-    ui.on_select_image_aspect(move |checked| {
-        if let Some(ui) = main.upgrade() {
-            let mut d = data.borrow_mut();
-            d.ratio = f64::from(d.size.0) / f64::from(d.size.1);
-            ui.set_image_aspect(checked);
-        }
-    });
+    ui.on_select_image_aspect(move |checked| select_image_aspect(&main, &data, checked));
     let (main, data, words) = (ui.as_weak(), draft.clone(), text.clone());
     ui.on_select_image_percentage(move |percentage| {
-        if let Some(ui) = main.upgrade() {
-            ui.set_image_percentage(percentage);
-            if percentage {
-                let result = percent_size(&data.borrow(), &ui.get_image_percent_text());
-                match result {
-                    Ok(size) => data.borrow_mut().size = size,
-                    Err(e) => {
-                        ui.set_image_error(describe(&words, &e).into());
-                        return;
-                    }
-                }
-            }
-            data.borrow().sync(&ui, &words);
-        }
+        select_image_percentage(&main, &data, &words, percentage)
     });
     let (main, controller, data, words) = (ui.as_weak(), state.clone(), draft, text.clone());
-    ui.on_apply_image_settings(move || {
-        let Some(ui) = main.upgrade() else {
-            return;
-        };
-        let kind = match ui.get_image_dialog_kind() {
-            ImageDialog::Closed => return,
-            ImageDialog::NewImage => OpenDialog::NewImage,
-            ImageDialog::Resize => OpenDialog::Resize,
-            ImageDialog::CanvasSize => OpenDialog::CanvasSize,
-        };
-        if kind != OpenDialog::NewImage && controller.borrow().active().is_none() {
-            return;
-        }
-        let result = (|| -> Result<(), SettingsError> {
-            let d = data.borrow();
-            let (width, height) = if ui.get_image_percentage() && kind == OpenDialog::Resize {
-                percent_size(&d, &ui.get_image_percent_text())?
-            } else {
-                (
-                    d.dimension(&ui.get_image_width_text())?,
-                    d.dimension(&ui.get_image_height_text())?,
-                )
-            };
-            let resolution = if kind == OpenDialog::CanvasSize {
-                d.resolution
-            } else {
-                positive(&ui.get_image_resolution_text())?
-            };
-            let mut c = controller.borrow_mut();
-            let secondary = c.secondary_color();
-            let result = match kind {
-                OpenDialog::NewImage => {
-                    if c.tabs().len() >= crate::workspace::MAX_DOCUMENTS {
-                        return Err(SettingsError::DocumentLimit);
-                    }
-                    let background = match ui.get_image_background() {
-                        0 => Color::rgba(255, 255, 255, 255),
-                        1 => Color::rgba(0, 0, 0, 0),
-                        2 => secondary,
-                        _ => return Err(SettingsError::InvalidChoice),
-                    };
-                    c.new_image(width, height, resolution, background)
-                }
-                OpenDialog::Resize => {
-                    let method = match ui.get_image_resampling() {
-                        0 => Resampling::Bicubic,
-                        1 => Resampling::BicubicSmooth,
-                        2 => Resampling::Bilinear,
-                        3 => Resampling::BilinearLowQuality,
-                        4 => Resampling::AdaptiveSharp,
-                        5 => Resampling::Lanczos,
-                        6 => Resampling::Fant,
-                        7 => Resampling::Nearest,
-                        _ => return Err(SettingsError::InvalidChoice),
-                    };
-                    let Some(active) = c.active_mut() else {
-                        return Ok(());
-                    };
-                    active.resize_image(
-                        width,
-                        height,
-                        resolution,
-                        ResizeOptions {
-                            method,
-                            gamma_correction: ui.get_image_gamma_correction(),
-                        },
-                    )
-                }
-                OpenDialog::CanvasSize => {
-                    let anchor = ui.get_image_anchor();
-                    if !(0..=8).contains(&anchor) {
-                        return Err(SettingsError::InvalidChoice);
-                    }
-                    let fill = match ui.get_image_background() {
-                        0 => Color::rgba(0, 0, 0, 0),
-                        1 => secondary,
-                        _ => return Err(SettingsError::InvalidChoice),
-                    };
-                    let Some(active) = c.active_mut() else {
-                        return Ok(());
-                    };
-                    active.resize_canvas(
-                        width,
-                        height,
-                        Anchor {
-                            column: (anchor % 3) as u8,
-                            row: (anchor / 3) as u8,
-                        },
-                        fill,
-                    )
-                }
-            };
-            result.map_err(SettingsError::Apply)?;
-            drop(c);
-            drop(d);
-            ui.invoke_close_image_settings();
-            refresh(&ui, &controller.borrow());
-            Ok(())
-        })();
-        if let Err(error) = result {
-            ui.set_image_error(describe(&words, &error).into());
-        }
-    });
+    ui.on_apply_image_settings(move || apply_image_settings(&main, &controller, &data, &words));
     let (main, controller) = (ui.as_weak(), state);
-    ui.on_image_command(move |command| {
-        update(&main, &controller, |c| match command {
-            0 => c.transform_image(ImageTransform::FlipHorizontal),
-            1 => c.transform_image(ImageTransform::FlipVertical),
-            2 => c.transform_image(ImageTransform::RotateClockwise),
-            3 => c.transform_image(ImageTransform::RotateCounterClockwise),
-            4 => c.transform_image(ImageTransform::Rotate180),
-            5 => c.flatten(),
-            _ => Err(hoshi_controller::ControllerError::InvalidInput),
-        });
+    ui.on_image_command(move |command| image_command(&main, &controller, command));
+}
+
+fn show_image_settings(
+    main: &slint::Weak<AppWindow>,
+    controller: &SharedController,
+    data: &RefCell<Draft>,
+    words: &Localizer,
+    kind: ImageDialog,
+) {
+    if let Some(ui) = main.upgrade() {
+        if ui.get_modal_visible()
+            || kind == ImageDialog::Closed
+            || (kind != ImageDialog::NewImage && !controller.borrow().has_document())
+        {
+            return;
+        }
+        {
+            // A drag that cannot finish keeps the canvas as it is; the
+            // dialog simply does not open.
+            if controller.borrow_mut().active_mut().is_some_and(|active| {
+                active.pointer_up().is_err() || active.set_aspect_lock(false).is_err()
+            }) {
+                return;
+            }
+        }
+        ui.invoke_clear_navigation_state();
+        crate::panel_hosts::close_adjustment_panels(&ui);
+        let (size, resolution) =
+            controller
+                .borrow()
+                .active()
+                .map_or((DEFAULT_SIZE, DEFAULT_RESOLUTION), |active| {
+                    let document = active.document();
+                    ((document.width(), document.height()), document.resolution())
+                });
+        *data.borrow_mut() = Draft {
+            original: size,
+            size,
+            resolution,
+            units: 0,
+            ratio: f64::from(size.0) / f64::from(size.1),
+        };
+        ui.set_image_units(0);
+        ui.set_image_aspect(kind != ImageDialog::CanvasSize);
+        ui.set_image_percentage(false);
+        ui.set_image_percent_text("100".into());
+        ui.set_image_anchor(4);
+        ui.set_image_background(0);
+        ui.set_image_resampling(0);
+        ui.set_image_gamma_correction(true);
+        ui.set_image_resolution_text(resolution.to_string().into());
+        ui.set_image_error("".into());
+        data.borrow().sync(&ui, words);
+        ui.set_image_dialog_kind(kind);
+    }
+}
+
+fn edit_image_setting(
+    main: &slint::Weak<AppWindow>,
+    data: &RefCell<Draft>,
+    words: &Localizer,
+    which: ImageField,
+    value: slint::SharedString,
+) {
+    let Some(ui) = main.upgrade() else {
+        return;
+    };
+    if ui.get_image_dialog_kind() == ImageDialog::Closed {
+        return;
+    }
+    match which {
+        ImageField::Width => ui.set_image_width_text(value.clone()),
+        ImageField::Height => ui.set_image_height_text(value.clone()),
+        ImageField::Resolution => ui.set_image_resolution_text(value.clone()),
+        ImageField::Percent => ui.set_image_percent_text(value.clone()),
+    }
+    let mut d = data.borrow_mut();
+    let result = (|| -> Result<(), SettingsError> {
+        match which {
+            ImageField::Width => {
+                d.size.0 = d.dimension(&value)?;
+                if ui.get_image_aspect() {
+                    d.size.1 = pixel_count(f64::from(d.size.0) / d.ratio)?;
+                }
+            }
+            ImageField::Height => {
+                d.size.1 = d.dimension(&value)?;
+                if ui.get_image_aspect() {
+                    d.size.0 = pixel_count(f64::from(d.size.1) * d.ratio)?;
+                }
+            }
+            ImageField::Resolution => {
+                let resolution = positive(&value)?;
+                if !(1.0..=100_000.0).contains(&resolution) {
+                    return Err(SettingsError::ResolutionRange);
+                }
+                d.resolution = resolution;
+            }
+            ImageField::Percent => {
+                d.size = percent_size(&d, &value)?;
+            }
+        }
+        let width_text = ui.get_image_width_text();
+        let height_text = ui.get_image_height_text();
+        d.sync(&ui, words);
+        // Preserve the user's unfinished formatting/caret in the active field.
+        match which {
+            ImageField::Width => ui.set_image_width_text(width_text),
+            ImageField::Height => ui.set_image_height_text(height_text),
+            ImageField::Resolution | ImageField::Percent => {}
+        }
+        Ok(())
+    })();
+    ui.set_image_error(
+        result
+            .err()
+            .map(|error| describe(words, &error))
+            .unwrap_or_default()
+            .into(),
+    );
+}
+
+fn select_image_units(
+    main: &slint::Weak<AppWindow>,
+    data: &RefCell<Draft>,
+    words: &Localizer,
+    units: i32,
+) {
+    if let Some(ui) = main.upgrade() {
+        data.borrow_mut().units = units.clamp(0, 2);
+        ui.set_image_units(units.clamp(0, 2));
+        data.borrow().sync(&ui, words);
+        ui.set_image_error("".into());
+    }
+}
+
+fn select_image_aspect(main: &slint::Weak<AppWindow>, data: &RefCell<Draft>, checked: bool) {
+    if let Some(ui) = main.upgrade() {
+        let mut d = data.borrow_mut();
+        d.ratio = f64::from(d.size.0) / f64::from(d.size.1);
+        ui.set_image_aspect(checked);
+    }
+}
+
+fn select_image_percentage(
+    main: &slint::Weak<AppWindow>,
+    data: &RefCell<Draft>,
+    words: &Localizer,
+    percentage: bool,
+) {
+    if let Some(ui) = main.upgrade() {
+        ui.set_image_percentage(percentage);
+        if percentage {
+            let result = percent_size(&data.borrow(), &ui.get_image_percent_text());
+            match result {
+                Ok(size) => data.borrow_mut().size = size,
+                Err(e) => {
+                    ui.set_image_error(describe(words, &e).into());
+                    return;
+                }
+            }
+        }
+        data.borrow().sync(&ui, words);
+    }
+}
+
+fn resampling(ui: &AppWindow) -> Result<Resampling, SettingsError> {
+    Ok(match ui.get_image_resampling() {
+        0 => Resampling::Bicubic,
+        1 => Resampling::BicubicSmooth,
+        2 => Resampling::Bilinear,
+        3 => Resampling::BilinearLowQuality,
+        4 => Resampling::AdaptiveSharp,
+        5 => Resampling::Lanczos,
+        6 => Resampling::Fant,
+        7 => Resampling::Nearest,
+        _ => return Err(SettingsError::InvalidChoice),
+    })
+}
+
+fn dimensions(
+    ui: &AppWindow,
+    d: &Draft,
+    kind: OpenDialog,
+) -> Result<(u32, u32, f64), SettingsError> {
+    let (width, height) = if ui.get_image_percentage() && kind == OpenDialog::Resize {
+        percent_size(d, &ui.get_image_percent_text())?
+    } else {
+        (
+            d.dimension(&ui.get_image_width_text())?,
+            d.dimension(&ui.get_image_height_text())?,
+        )
+    };
+    let resolution = if kind == OpenDialog::CanvasSize {
+        d.resolution
+    } else {
+        positive(&ui.get_image_resolution_text())?
+    };
+    Ok((width, height, resolution))
+}
+
+fn apply_dialog(
+    ui: &AppWindow,
+    controller: &SharedController,
+    data: &RefCell<Draft>,
+    kind: OpenDialog,
+) -> Result<(), SettingsError> {
+    let d = data.borrow();
+    let (width, height, resolution) = dimensions(ui, &d, kind)?;
+    let mut c = controller.borrow_mut();
+    let secondary = c.secondary_color();
+    let result = match kind {
+        OpenDialog::NewImage => {
+            if c.tabs().len() >= crate::workspace::MAX_DOCUMENTS {
+                return Err(SettingsError::DocumentLimit);
+            }
+            let background = match ui.get_image_background() {
+                0 => Color::rgba(255, 255, 255, 255),
+                1 => Color::rgba(0, 0, 0, 0),
+                2 => secondary,
+                _ => return Err(SettingsError::InvalidChoice),
+            };
+            c.new_image(width, height, resolution, background)
+        }
+        OpenDialog::Resize => {
+            let method = resampling(ui)?;
+            let Some(active) = c.active_mut() else {
+                return Ok(());
+            };
+            active.resize_image(
+                width,
+                height,
+                resolution,
+                ResizeOptions {
+                    method,
+                    gamma_correction: ui.get_image_gamma_correction(),
+                },
+            )
+        }
+        OpenDialog::CanvasSize => {
+            let anchor = ui.get_image_anchor();
+            if !(0..=8).contains(&anchor) {
+                return Err(SettingsError::InvalidChoice);
+            }
+            let fill = match ui.get_image_background() {
+                0 => Color::rgba(0, 0, 0, 0),
+                1 => secondary,
+                _ => return Err(SettingsError::InvalidChoice),
+            };
+            let Some(active) = c.active_mut() else {
+                return Ok(());
+            };
+            active.resize_canvas(
+                width,
+                height,
+                Anchor {
+                    column: (anchor % 3) as u8,
+                    row: (anchor / 3) as u8,
+                },
+                fill,
+            )
+        }
+    };
+    result.map_err(SettingsError::Apply)?;
+    drop(c);
+    drop(d);
+    ui.invoke_close_image_settings();
+    refresh(ui, &controller.borrow());
+    Ok(())
+}
+
+fn apply_image_settings(
+    main: &slint::Weak<AppWindow>,
+    controller: &SharedController,
+    data: &RefCell<Draft>,
+    words: &Localizer,
+) {
+    let Some(ui) = main.upgrade() else {
+        return;
+    };
+    let kind = match ui.get_image_dialog_kind() {
+        ImageDialog::Closed => return,
+        ImageDialog::NewImage => OpenDialog::NewImage,
+        ImageDialog::Resize => OpenDialog::Resize,
+        ImageDialog::CanvasSize => OpenDialog::CanvasSize,
+    };
+    if kind != OpenDialog::NewImage && controller.borrow().active().is_none() {
+        return;
+    }
+    let result = apply_dialog(&ui, controller, data, kind);
+    if let Err(error) = result {
+        ui.set_image_error(describe(words, &error).into());
+    }
+}
+
+fn image_command(main: &slint::Weak<AppWindow>, controller: &SharedController, command: i32) {
+    update(main, controller, |c| match command {
+        0 => c.transform_image(ImageTransform::FlipHorizontal),
+        1 => c.transform_image(ImageTransform::FlipVertical),
+        2 => c.transform_image(ImageTransform::RotateClockwise),
+        3 => c.transform_image(ImageTransform::RotateCounterClockwise),
+        4 => c.transform_image(ImageTransform::Rotate180),
+        5 => c.flatten(),
+        _ => Err(hoshi_controller::ControllerError::InvalidInput),
     });
 }
 
