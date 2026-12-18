@@ -1,0 +1,702 @@
+#!/usr/bin/env python3
+"""Project health metrics for the dashboard described in docs/HEALTH.md.
+
+    python3 scripts/health.py collect --out site
+    python3 scripts/health.py mutants --out site shard1/outcomes.json ...
+
+`collect` writes site/health.json (today's numbers), appends to
+site/history.json (one point per day) and copies the dashboard page. Each
+metric is collected on its own: one that fails is shown as unavailable with
+its reason, and the others still publish.
+
+GitHub is read through the `gh` CLI (GH_TOKEN in Actions). The OpenAI spend
+metric needs OPENAI_ADMIN_KEY; without it the metric says so. Standard
+library only, so the workflow needs no Python packages.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import io
+import json
+import os
+import re
+import shutil
+import statistics
+import subprocess
+import sys
+import urllib.request
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+REPO = os.environ.get("GITHUB_REPOSITORY", "Hoshiko86/hoshi-paint")
+DASHBOARD = Path(__file__).resolve().parent / "health_dashboard.html"
+WINDOW_DAYS = 30
+ISSUE_WINDOW_DAYS = 90
+HISTORY_LIMIT = 400
+
+
+# ---------------------------------------------------------------- helpers
+
+
+def parse_time(value: str | None) -> dt.datetime | None:
+    if not value:
+        return None
+    return dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+
+def hours_between(start: dt.datetime, end: dt.datetime) -> float:
+    return round((end - start).total_seconds() / 3600, 2)
+
+
+def percentile(values: list[float], fraction: float) -> float | None:
+    if not values:
+        return None
+    ordered = sorted(values)
+    index = min(len(ordered) - 1, max(0, round(fraction * (len(ordered) - 1))))
+    return round(ordered[index], 2)
+
+
+def median(values: list[float]) -> float | None:
+    return round(statistics.median(values), 2) if values else None
+
+
+def ratio(part: int, whole: int) -> float | None:
+    return round(100 * part / whole, 1) if whole else None
+
+
+class GitHub:
+    """Thin `gh api` wrapper; page through lists with per_page=100&page=N."""
+
+    def __init__(self, repo: str = REPO):
+        self.repo = repo
+
+    def get(self, path: str, raw: bool = False):
+        path = path.replace("{repo}", self.repo)
+        command = ["gh", "api", "-X", "GET", path]
+        result = subprocess.run(command, capture_output=True, check=False)
+        if result.returncode != 0:
+            message = result.stderr.decode(errors="replace").strip()
+            raise RuntimeError(f"gh api {path}: {message[:300]}")
+        return result.stdout if raw else json.loads(result.stdout or b"null")
+
+    def pages(self, path: str, key: str | None = None, limit: int = 10, stop=None):
+        separator = "&" if "?" in path else "?"
+        items = []
+        for page in range(1, limit + 1):
+            data = self.get(f"{path}{separator}per_page=100&page={page}")
+            batch = data[key] if key else data
+            items.extend(batch)
+            if len(batch) < 100 or (stop and batch and stop(batch[-1])):
+                break
+        return items
+
+
+def guarded(name: str, collect, *args) -> dict:
+    """Runs one collector; a failure becomes an `ok: false` entry."""
+    try:
+        result = collect(*args)
+        result.setdefault("ok", True)
+        return result
+    except Exception as error:  # noqa: BLE001 - one metric must not sink the rest
+        print(f"health: {name} unavailable: {error}", file=sys.stderr)
+        return {"ok": False, "error": str(error)[:400]}
+
+
+# ------------------------------------------------------------- coverage
+
+
+def parse_floors(source: str) -> list[dict]:
+    """Floors from xtask/src/coverage.rs, so the dashboard shows the same gates."""
+    pattern = re.compile(
+        r'package:\s*"([^"]+)",\s*path:\s*"([^"]+)",(?:\s*//[^\n]*\n)*\s*lines:\s*(\d+)'
+    )
+    return [
+        {"package": p, "path": path, "floor": int(floor)}
+        for p, path, floor in pattern.findall(source)
+    ]
+
+
+def parse_lcov(text: str, floors: list[dict]) -> dict:
+    """Line coverage per floor crate and in total, from an lcov.info report."""
+    found = {f["package"]: 0 for f in floors}
+    hit = dict(found)
+    current = None
+    for line in text.splitlines():
+        if line.startswith("SF:"):
+            path = line[3:].replace("\\", "/")
+            current = next((f["package"] for f in floors if f"/{f['path']}" in path
+                            or path.startswith(f["path"])), None)
+        elif current and line.startswith("LF:"):
+            found[current] += int(line[3:])
+        elif current and line.startswith("LH:"):
+            hit[current] += int(line[3:])
+        elif line == "end_of_record":
+            current = None
+    crates = [
+        {**f, "lines": found[f["package"]], "covered": hit[f["package"]],
+         "percent": round(100 * hit[f["package"]] / found[f["package"]], 2)
+         if found[f["package"]] else None}
+        for f in floors
+    ]
+    total_found, total_hit = sum(found.values()), sum(hit.values())
+    return {
+        "crates": crates,
+        "percent": round(100 * total_hit / total_found, 2) if total_found else None,
+    }
+
+
+def latest_main_artifact(gh: GitHub, name: str) -> tuple[bytes, dict]:
+    runs = gh.get("repos/{repo}/actions/workflows/ci.yml/runs"
+                  "?branch=main&event=push&status=success&per_page=20")["workflow_runs"]
+    for run in runs:
+        artifacts = gh.get(f"repos/{{repo}}/actions/runs/{run['id']}/artifacts")["artifacts"]
+        for artifact in artifacts:
+            if artifact["name"] == name and not artifact["expired"]:
+                data = gh.get(f"repos/{{repo}}/actions/artifacts/{artifact['id']}/zip", raw=True)
+                return data, {"run": run["html_url"], "sha": run["head_sha"][:7],
+                              "date": run["created_at"]}
+    raise RuntimeError(f"no unexpired '{name}' artifact on recent green main runs")
+
+
+def unzip_member(data: bytes, suffix: str) -> str:
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        for member in archive.namelist():
+            if member.endswith(suffix):
+                return archive.read(member).decode()
+    raise RuntimeError(f"{suffix} not in artifact")
+
+
+def collect_coverage(gh: GitHub) -> dict:
+    floors = parse_floors((ROOT / "xtask/src/coverage.rs").read_text())
+    data, source = latest_main_artifact(gh, "coverage")
+    return {**parse_lcov(unzip_member(data, "lcov.info"), floors), "source": source}
+
+
+# ------------------------------------------------------------ test types
+
+TEST_ATTR = re.compile(r"^\s*#\[(?:test|tokio::test)\]", re.MULTILINE)
+
+
+def count_attrs(directory: Path) -> int:
+    if not directory.is_dir():
+        return 0
+    return sum(len(TEST_ATTR.findall(p.read_text(errors="replace")))
+               for p in directory.rglob("*.rs"))
+
+
+def count_test_types(root: Path = ROOT) -> dict:
+    """Tests by kind, counted from the sources (see docs/HEALTH.md)."""
+    domain = ["crates/hoshi-core", "crates/hoshi-controller"]
+    smoke = (root / "xtask/src/smoke.rs").read_text()
+    python = sum(len(re.findall(r"^\s*def test_", p.read_text(), re.MULTILINE))
+                 for p in (root / "scripts").glob("test_*.py"))
+    kinds = [
+        {"kind": "Logic (unit)", "what": "core and controller unit tests in src/",
+         "count": sum(count_attrs(root / d / "src") for d in domain)},
+        {"kind": "Integration", "what": "core and controller tests/ through the public API",
+         "count": sum(count_attrs(root / d / "tests") for d in domain)},
+        {"kind": "UI (headless)", "what": "desktop tests on Slint's testing backend",
+         "count": count_attrs(root / "apps/desktop/src") + count_attrs(root / "apps/desktop/tests")},
+        {"kind": "Native smoke", "what": "real windows on Linux, Windows and macOS",
+         "count": len(re.findall(r'^\s*name:\s*"', smoke, re.MULTILINE))},
+        {"kind": "Tooling", "what": "xtask and scripts/ tests",
+         "count": count_attrs(root / "xtask/src") + python},
+    ]
+    return {"kinds": kinds, "total": sum(k["count"] for k in kinds)}
+
+
+def junit_totals(xml: str) -> dict:
+    match = re.search(r"<testsuites[^>]*\btests=\"(\d+)\"[^>]*\bfailures=\"(\d+)\"", xml)
+    if not match:
+        raise RuntimeError("junit.xml has no <testsuites> totals")
+    time = re.search(r"<testsuites[^>]*\btime=\"([\d.]+)\"", xml)
+    return {"executed": int(match.group(1)), "failures": int(match.group(2)),
+            "seconds": round(float(time.group(1)), 1) if time else None}
+
+
+def collect_test_types(gh: GitHub) -> dict:
+    result = count_test_types()
+    try:
+        data, source = latest_main_artifact(gh, "junit-ubuntu-latest")
+        result["ci"] = {**junit_totals(unzip_member(data, "junit.xml")), "source": source}
+    except Exception as error:  # noqa: BLE001 - static counts still stand
+        result["ci"] = {"error": str(error)[:200]}
+    return result
+
+
+# -------------------------------------------------------- test strength
+
+
+def summarize_mutants(outcome_files: list[dict]) -> dict:
+    """Totals over cargo-mutants outcomes.json files (one per shard)."""
+    totals = {"caught": 0, "missed": 0, "timeout": 0, "unviable": 0}
+    missed = []
+    for data in outcome_files:
+        for outcome in data.get("outcomes", []):
+            summary = outcome.get("summary", "")
+            scenario = outcome.get("scenario")
+            if not isinstance(scenario, dict) or "Mutant" not in scenario:
+                continue
+            key = {"CaughtMutant": "caught", "MissedMutant": "missed",
+                   "Timeout": "timeout", "Unviable": "unviable"}.get(summary)
+            if key:
+                totals[key] += 1
+            if key == "missed" and len(missed) < 25:
+                mutant = scenario["Mutant"]
+                span = mutant.get("span", {}).get("start", {})
+                missed.append({"file": mutant.get("file"), "line": span.get("line"),
+                               "change": f"{mutant.get('function', {}).get('function_name', '')}: "
+                                         f"{mutant.get('replacement', '')}".strip(": ")})
+    tested = totals["caught"] + totals["missed"] + totals["timeout"]
+    return {**totals, "score": ratio(totals["caught"], tested), "sample_missed": missed}
+
+
+def collect_mutants(out: Path) -> dict:
+    path = out / "mutants.json"
+    if not path.exists():
+        raise RuntimeError("no mutation run yet (weekly job, or run the workflow with mutants)")
+    return json.loads(path.read_text())
+
+
+# ------------------------------------------------------------------ parity
+
+STATUS_MARKS = {"✅": "done", "🟡": "partial", "📋": "planned", "❌": "missing"}
+
+
+def parse_parity(markdown: str) -> dict:
+    """Counts PARITY.md rows by status mark, per `## ` area, before the extras."""
+    areas: dict[str, dict] = {}
+    area = None
+    for line in markdown.splitlines():
+        if line.startswith("## "):
+            area = line[3:].strip()
+            if area.lower().startswith(("hoshi-only", "summary")):
+                area = None
+            continue
+        if not area or not line.startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 3:
+            continue
+        status = next((v for k, v in STATUS_MARKS.items() if cells[2].startswith(k)), None)
+        if status:
+            bucket = areas.setdefault(area, {"area": area, "done": 0, "partial": 0,
+                                             "planned": 0, "missing": 0})
+            bucket[status] += 1
+    rows = list(areas.values())
+    totals = {k: sum(r[k] for r in rows) for k in STATUS_MARKS.values()}
+    count = sum(totals.values())
+    as_of = re.search(r"As of \*\*(\d{4}-\d{2}-\d{2})\*\*", markdown)
+    return {"areas": rows, **totals, "rows": count,
+            "percent": round(100 * (totals["done"] + 0.5 * totals["partial"]) / count, 1)
+            if count else None,
+            "done_percent": ratio(totals["done"], count),
+            "as_of": as_of.group(1) if as_of else None}
+
+
+def collect_parity() -> dict:
+    return parse_parity((ROOT / "docs/PARITY.md").read_text())
+
+
+# ------------------------------------------- issue quality and cycle time
+
+CONNECTOR = "chatgpt-codex-connector"
+
+
+def is_scope_question(comment: dict) -> bool:
+    body = comment.get("body") or ""
+    app = (comment.get("performed_via_github_app") or {}).get("slug")
+    if app == CONNECTOR:
+        return "?" in body
+    return body.lstrip().startswith("❓ **Codex** stopped with a scope question")
+
+
+def is_start_signal(comment: dict) -> bool:
+    body = (comment.get("body") or "").lstrip()
+    app = (comment.get("performed_via_github_app") or {}).get("slug")
+    return body.startswith("/codex-implement") or app == CONNECTOR
+
+
+def issue_story(issue: dict, comments: list[dict], timeline: list[dict]) -> dict:
+    """Questions, follow-ups and start/finish times for one codex-task issue."""
+    starts = [parse_time(c["created_at"]) for c in comments if is_start_signal(c)]
+    for event in timeline:
+        source = (event.get("source") or {}).get("issue") or {}
+        # Any pull request that links the issue marks work as started.
+        if event.get("event") == "cross-referenced" and source.get("pull_request"):
+            starts.append(parse_time(source.get("created_at")))
+    starts = [s for s in starts if s]
+    questions = [c for c in comments if is_scope_question(c)]
+    owner_pings = sum(1 for e in timeline if e.get("event") == "labeled"
+                      and (e.get("label") or {}).get("name") == "needs-owner")
+    start = min(starts) if starts else None
+    closed = parse_time(issue.get("closed_at"))
+    completed = issue.get("state_reason") in (None, "completed")
+    return {
+        "number": issue["number"], "title": issue["title"], "url": issue["html_url"],
+        "questions": len(questions), "owner_pings": owner_pings,
+        "started": start.isoformat() if start else None,
+        "closed": closed.isoformat() if closed else None,
+        "cycle_hours": hours_between(start, closed)
+        if start and closed and completed and closed >= start else None,
+    }
+
+
+def summarize_issues(stories: list[dict], now: dt.datetime) -> dict:
+    started = [s for s in stories if s["started"]]
+    with_questions = [s for s in started if s["questions"]]
+    cycle_window = now - dt.timedelta(days=WINDOW_DAYS)
+    cycles = [s["cycle_hours"] for s in started if s["cycle_hours"] is not None
+              and parse_time(s["closed"]) >= cycle_window]
+    in_progress = [s for s in started if not s["closed"]]
+    return {
+        "quality": {
+            "issues": len(started), "with_questions": len(with_questions),
+            "percent_clean": ratio(len(started) - len(with_questions), len(started)),
+            "questions": sum(s["questions"] for s in started),
+            "owner_pings": sum(s["owner_pings"] for s in started),
+            "worst": sorted(with_questions, key=lambda s: -s["questions"])[:6],
+        },
+        "cycle": {
+            "closed": len(cycles), "median_hours": median(cycles),
+            "p85_hours": percentile(cycles, 0.85),
+            "in_progress": [{k: s[k] for k in ("number", "title", "url", "started")}
+                            for s in in_progress][:10],
+            "recent": sorted((s for s in started if s["cycle_hours"] is not None),
+                             key=lambda s: s["closed"])[-30:],
+        },
+    }
+
+
+def collect_issues(gh: GitHub, now: dt.datetime) -> dict:
+    since = (now - dt.timedelta(days=ISSUE_WINDOW_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    issues = gh.pages(f"repos/{{repo}}/issues?labels=codex-task&state=all&since={since}")
+    stories = []
+    for issue in issues:
+        if issue.get("pull_request"):
+            continue
+        number = issue["number"]
+        comments = gh.pages(f"repos/{{repo}}/issues/{number}/comments", limit=3)
+        timeline = gh.pages(f"repos/{{repo}}/issues/{number}/timeline", limit=3)
+        stories.append(issue_story(issue, comments, timeline))
+    return {**summarize_issues(stories, now), "window_days": ISSUE_WINDOW_DAYS}
+
+
+# ------------------------------------------------------- CI health, flakes
+
+
+def classify_rerun(first_conclusion: str | None, final_conclusion: str | None) -> str | None:
+    """A re-run that went green: flaky after a failure, infra after a cancel."""
+    if final_conclusion != "success":
+        return None
+    if first_conclusion == "failure":
+        return "flaky"
+    if first_conclusion in ("cancelled", "startup_failure"):
+        return "infra"
+    return None
+
+
+def job_platform(name: str) -> str:
+    for os_name, label in (("ubuntu", "Linux"), ("windows", "Windows"), ("macos", "macOS")):
+        if os_name in name.lower():
+            return label
+    return name
+
+
+def collect_ci(gh: GitHub, now: dt.datetime) -> dict:
+    since = now - dt.timedelta(days=WINDOW_DAYS)
+    runs = gh.pages("repos/{repo}/actions/workflows/ci.yml/runs?status=completed",
+                    key="workflow_runs", limit=6,
+                    stop=lambda r: parse_time(r["created_at"]) < since)
+    runs = [r for r in runs if parse_time(r["created_at"]) >= since]
+    flaky, infra, reruns = [], 0, 0
+    for run in runs:
+        if run.get("run_attempt", 1) > 1:
+            reruns += 1
+            first = gh.get(f"repos/{{repo}}/actions/runs/{run['id']}/attempts/1")
+            kind = classify_rerun(first.get("conclusion"), run.get("conclusion"))
+            if kind == "flaky":
+                flaky.append({"url": run["html_url"], "branch": run["head_branch"],
+                              "date": run["created_at"]})
+            elif kind == "infra":
+                infra += 1
+    main = [r for r in runs if r["head_branch"] == "main" and r["event"] == "push"]
+    main_green = sum(1 for r in main if r["conclusion"] == "success")
+    main_red = sum(1 for r in main if r["conclusion"] in ("failure", "timed_out"))
+    durations: dict[str, list[float]] = {}
+    for run in main[:15]:
+        jobs = gh.get(f"repos/{{repo}}/actions/runs/{run['id']}/jobs?per_page=100")["jobs"]
+        for job in jobs:
+            start, end = parse_time(job.get("started_at")), parse_time(job.get("completed_at"))
+            if job.get("conclusion") == "success" and start and end:
+                durations.setdefault(job_platform(job["name"]), []).append(
+                    (end - start).total_seconds() / 60)
+    first_attempt_failures = sum(1 for r in runs if r["conclusion"] != "success"
+                                 and r.get("run_attempt", 1) == 1)
+    return {
+        "window_days": WINDOW_DAYS, "runs": len(runs),
+        "flaky": {"count": len(flaky), "percent": ratio(len(flaky), len(runs)),
+                  "infra_reruns": infra, "reruns": reruns, "recent": flaky[:8]},
+        "main": {"runs": len(main), "green": main_green, "red": main_red,
+                 "cancelled": len(main) - main_green - main_red,
+                 "percent": ratio(main_green, main_green + main_red),
+                 "last": main[0]["conclusion"] if main else None},
+        "red_first_try": first_attempt_failures,
+        "minutes": [{"job": k, "median": median(v), "runs": len(v)}
+                    for k, v in sorted(durations.items())],
+    }
+
+
+# ------------------------------------------ reviews, stuck PRs, owner inbox
+
+VERDICT = re.compile(r"\*\*Verdict:\*\*\s*([A-Za-z][A-Za-z ]*)")
+
+
+def verdicts(comments: list[dict]) -> list[tuple[dt.datetime, str]]:
+    found = []
+    for comment in comments:
+        match = VERDICT.search(comment.get("body") or "")
+        if match and comment["user"]["login"].endswith("[bot]"):
+            found.append((parse_time(comment["created_at"]), match.group(1).strip()))
+    return sorted(found)
+
+
+def collect_reviews(gh: GitHub, now: dt.datetime) -> dict:
+    since = now - dt.timedelta(days=ISSUE_WINDOW_DAYS)
+    pulls = gh.pages("repos/{repo}/pulls?state=all&sort=created&direction=desc", limit=4,
+                     stop=lambda p: parse_time(p["created_at"]) < since)
+    codex = [p for p in pulls if p["head"]["ref"].startswith("codex/")
+             and parse_time(p["created_at"]) >= since]
+    first_pass, reviewed, latencies, stuck = 0, 0, [], []
+    for pull in codex:
+        comments = gh.pages(f"repos/{{repo}}/issues/{pull['number']}/comments", limit=2)
+        found = verdicts(comments)
+        if found:
+            reviewed += 1
+            first_pass += found[0][1].lower().startswith("ready")
+        ready = [t for t, v in found if v.lower().startswith("ready")]
+        merged = parse_time(pull.get("merged_at"))
+        if merged and ready:
+            latencies.append((merged - ready[-1]).total_seconds() / 3600)
+        if pull["state"] == "open" and any(l["name"] == "agent-ready" for l in pull["labels"]):
+            waited = (now - ready[-1]).total_seconds() / 3600 if ready else None
+            if waited is None or waited > 1:
+                stuck.append({"number": pull["number"], "title": pull["title"],
+                              "url": pull["html_url"],
+                              "hours": round(waited, 1) if waited is not None else None})
+    return {
+        "first_pass": {"reviewed": reviewed, "ready_first": first_pass,
+                       "percent": ratio(first_pass, reviewed)},
+        "stuck": {"open": stuck, "count": len(stuck),
+                  "median_ready_to_merge_hours": median(latencies),
+                  "merged": len(latencies)},
+    }
+
+
+def collect_owner_inbox(gh: GitHub) -> dict:
+    items = gh.pages("repos/{repo}/issues?labels=needs-owner&state=open", limit=2)
+    return {"count": len(items), "items": [
+        {"number": i["number"], "title": i["title"], "url": i["html_url"],
+         "kind": "PR" if i.get("pull_request") else "issue", "since": i["created_at"]}
+        for i in items]}
+
+
+def collect_defects(gh: GitHub, now: dt.datetime) -> dict:
+    since = now - dt.timedelta(days=ISSUE_WINDOW_DAYS)
+    stamp = since.strftime("%Y-%m-%dT%H:%M:%SZ")
+    bugs = [i for i in gh.pages(f"repos/{{repo}}/issues?labels=bug&state=all&since={stamp}")
+            if not i.get("pull_request") and parse_time(i["created_at"]) >= since]
+    pulls = gh.pages("repos/{repo}/pulls?state=closed&sort=updated&direction=desc", limit=5,
+                     stop=lambda p: parse_time(p["updated_at"]) < since)
+    merged = [p for p in pulls if p.get("merged_at") and parse_time(p["merged_at"]) >= since]
+    return {"window_days": ISSUE_WINDOW_DAYS, "bugs": len(bugs), "merged_prs": len(merged),
+            "per_10_prs": round(10 * len(bugs) / len(merged), 2) if merged else None,
+            "open": [{"number": b["number"], "title": b["title"], "url": b["html_url"]}
+                     for b in bugs if b["state"] == "open"][:8]}
+
+
+# ---------------------------------------------------------------- AI spend
+
+
+def collect_spend(issues: dict, now: dt.datetime) -> dict:
+    """OpenAI cost (Codex) from the organization Costs API, per closed issue."""
+    closed = (issues.get("cycle") or {}).get("closed")
+    result = {"window_days": WINDOW_DAYS, "issues_closed": closed}
+    key = os.environ.get("OPENAI_ADMIN_KEY")
+    if not key:
+        return {**result, "configured": False}
+    since = now - dt.timedelta(days=WINDOW_DAYS)
+    url = ("https://api.openai.com/v1/organization/costs?bucket_width=1d&limit=31"
+           f"&start_time={int(since.timestamp())}")
+    request = urllib.request.Request(url, headers={"Authorization": f"Bearer {key}"})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        buckets = json.load(response).get("data", [])
+    daily = daily_costs(buckets)
+    total = round(sum(d["usd"] for d in daily), 2)
+    return {**result, "configured": True, "usd_30d": total,
+            "usd_7d": round(sum(d["usd"] for d in daily[-7:]), 2), "daily": daily,
+            "usd_per_issue": round(total / closed, 2) if closed else None}
+
+
+def daily_costs(buckets: list[dict]) -> list[dict]:
+    daily = []
+    for bucket in buckets:
+        amount = sum(float((r.get("amount") or {}).get("value") or 0)
+                     for r in bucket.get("results", []))
+        day = dt.datetime.fromtimestamp(bucket["start_time"], dt.timezone.utc).date()
+        daily.append({"date": day.isoformat(), "usd": round(amount, 2)})
+    return daily
+
+
+# ------------------------------------------------------------ dependencies
+
+
+def run_tool(command: list[str]) -> subprocess.CompletedProcess:
+    return subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=False)
+
+
+def parse_cargo_update(stderr: str) -> dict:
+    """`cargo update --dry-run --verbose`: semver-compatible updates and crates
+    held back by a major version ("Unchanged x v1 (available: v2)")."""
+    updates, behind = [], []
+    for line in stderr.splitlines():
+        line = line.strip()
+        if line.startswith("Updating ") and " -> " in line:
+            updates.append(line.removeprefix("Updating ").strip())
+        elif line.startswith("Unchanged ") and "(available:" in line:
+            behind.append(line.removeprefix("Unchanged ").strip())
+    return {"updates": updates, "behind": behind}
+
+
+def collect_dependencies(gh: GitHub) -> dict:
+    result: dict = {}
+    audit = run_tool(["cargo", "audit", "--json"])
+    if audit.stdout.strip().startswith("{"):
+        report = json.loads(audit.stdout)
+        vulns = report.get("vulnerabilities", {}).get("list", [])
+        warnings = report.get("warnings", {})
+        result["advisories"] = {
+            "vulnerabilities": len(vulns),
+            "warnings": sum(len(v) for v in warnings.values()),
+            "items": [{"id": v["advisory"]["id"], "crate": v["package"]["name"],
+                       "title": v["advisory"]["title"]} for v in vulns][:8]}
+    else:
+        result["advisories"] = {"error": (audit.stderr or "cargo audit not installed")[-200:]}
+    update = run_tool(["cargo", "update", "--dry-run", "--verbose"])
+    if update.returncode == 0:
+        parsed = parse_cargo_update(update.stderr)
+        result["updates"] = {"count": len(parsed["updates"]), "items": parsed["updates"][:12],
+                             "behind_major": len(parsed["behind"]),
+                             "behind_items": parsed["behind"][:12]}
+    else:
+        result["updates"] = {"error": update.stderr[-200:]}
+    try:
+        alerts = gh.pages("repos/{repo}/code-scanning/alerts?state=open", limit=3)
+        severities: dict[str, int] = {}
+        for alert in alerts:
+            level = (alert.get("rule") or {}).get("security_severity_level") \
+                or (alert.get("rule") or {}).get("severity") or "unknown"
+            severities[level] = severities.get(level, 0) + 1
+        result["code_scanning"] = {"open": len(alerts), "by_severity": severities}
+    except Exception as error:  # noqa: BLE001
+        result["code_scanning"] = {"error": str(error)[:200]}
+    return result
+
+
+# ------------------------------------------------------------------ output
+
+
+def headline(report: dict) -> dict:
+    """The few numbers kept per day for the trend lines."""
+    m = report["metrics"]
+
+    def pick(name, *path):
+        value = m.get(name, {})
+        for key in path:
+            value = value.get(key) if isinstance(value, dict) else None
+        return value
+
+    return {
+        "date": report["generated"][:10],
+        "coverage": pick("coverage", "percent"),
+        "tests": pick("test_types", "total"),
+        "mutation_score": pick("mutants", "score"),
+        "parity": pick("parity", "percent"),
+        "issues_clean": pick("issues", "quality", "percent_clean"),
+        "cycle_median_hours": pick("issues", "cycle", "median_hours"),
+        "flaky_percent": pick("ci", "flaky", "percent"),
+        "main_green": pick("ci", "main", "percent"),
+        "first_pass": pick("reviews", "first_pass", "percent"),
+        "owner_inbox": pick("owner", "count"),
+        "spend_7d": pick("spend", "usd_7d"),
+    }
+
+
+def merge_history(history: list[dict], point: dict) -> list[dict]:
+    kept = [h for h in history if h.get("date") != point["date"]]
+    return (kept + [point])[-HISTORY_LIMIT:]
+
+
+def collect(out: Path) -> dict:
+    gh = GitHub()
+    now = dt.datetime.now(dt.timezone.utc)
+    sha = run_tool(["git", "rev-parse", "--short", "HEAD"]).stdout.strip()
+    metrics = {
+        "coverage": guarded("coverage", collect_coverage, gh),
+        "test_types": guarded("test types", collect_test_types, gh),
+        "mutants": guarded("mutants", collect_mutants, out),
+        "parity": guarded("parity", collect_parity),
+        "issues": guarded("issues", collect_issues, gh, now),
+        "ci": guarded("ci", collect_ci, gh, now),
+        "reviews": guarded("reviews", collect_reviews, gh, now),
+        "owner": guarded("owner inbox", collect_owner_inbox, gh),
+        "defects": guarded("defects", collect_defects, gh, now),
+        "dependencies": guarded("dependencies", collect_dependencies, gh),
+    }
+    metrics["spend"] = guarded("spend", collect_spend, metrics["issues"], now)
+    report = {"generated": now.isoformat(timespec="seconds"), "repo": REPO, "sha": sha,
+              "metrics": metrics}
+    out.mkdir(parents=True, exist_ok=True)
+    history_path = out / "history.json"
+    history = json.loads(history_path.read_text()) if history_path.exists() else []
+    history = merge_history(history, headline(report))
+    (out / "health.json").write_text(json.dumps(report, indent=1) + "\n")
+    history_path.write_text(json.dumps(history, indent=1) + "\n")
+    shutil.copyfile(DASHBOARD, out / "index.html")
+    (out / ".nojekyll").write_text("")
+    return report
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+    collect_cmd = sub.add_parser("collect", help="gather every metric into OUT")
+    collect_cmd.add_argument("--out", type=Path, required=True)
+    mutants_cmd = sub.add_parser("mutants", help="sum cargo-mutants shards into OUT/mutants.json")
+    mutants_cmd.add_argument("--out", type=Path, required=True)
+    mutants_cmd.add_argument("--sha", default="")
+    mutants_cmd.add_argument("outcomes", type=Path, nargs="+")
+    args = parser.parse_args(argv)
+    if args.command == "collect":
+        report = collect(args.out)
+        failed = [k for k, v in report["metrics"].items() if not v.get("ok")]
+        print(f"health: wrote {args.out}; unavailable: {', '.join(failed) or 'none'}")
+        return 0
+    files = [json.loads(p.read_text()) for p in args.outcomes if p.exists()]
+    if not files:
+        print("health: no mutants outcomes found", file=sys.stderr)
+        return 1
+    summary = {**summarize_mutants(files), "shards": len(files), "sha": args.sha,
+               "date": dt.datetime.now(dt.timezone.utc).date().isoformat(),
+               "packages": ["hoshi-core", "hoshi-controller"]}
+    args.out.mkdir(parents=True, exist_ok=True)
+    (args.out / "mutants.json").write_text(json.dumps(summary, indent=1) + "\n")
+    print(f"health: mutation score {summary['score']}% over {len(files)} shard(s)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

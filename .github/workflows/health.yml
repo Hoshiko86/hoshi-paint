@@ -1,0 +1,114 @@
+name: Project health
+
+# Builds the health dashboard (docs/HEALTH.md) on the `health` branch, which
+# GitHub Pages serves. Every 6 hours it refreshes the numbers; on Sundays it
+# also runs mutation testing first (test strength), sharded across runners.
+
+on:
+  schedule:
+    - cron: "40 */6 * * *"
+    - cron: "0 2 * * 0" # weekly mutation testing
+  workflow_dispatch:
+    inputs:
+      mutants:
+        description: Also run mutation testing (about 1 hour across 8 runners)
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: project-health
+  cancel-in-progress: false
+
+env:
+  MUTANTS_VERSION: "27.1.0" # keep in step with docs/HEALTH.md
+  AUDIT_VERSION: "0.23.0"
+
+jobs:
+  mutants:
+    if: github.event.schedule == '0 2 * * 0' || inputs.mutants
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Install pinned Rust
+        run: rustup show
+      - name: Cache Rust builds
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          key: mutants
+      - name: Install cargo-mutants
+        run: cargo install --locked cargo-mutants --version "$MUTANTS_VERSION"
+      - name: Mutation testing (shard ${{ matrix.shard }}/8)
+        # Exit 2 = some mutants survived and 3 = timeouts: both are results, not failures.
+        run: |
+          set +e
+          cargo mutants --package hoshi-core --package hoshi-controller \
+            --shard "${{ matrix.shard }}/8" --timeout-multiplier 3 --output target/mutants
+          code=$?
+          [ "$code" -le 3 ] || exit "$code"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7, Node 24
+        if: always()
+        with:
+          name: mutants-${{ matrix.shard }}
+          path: target/mutants/mutants.out/outcomes.json
+          if-no-files-found: warn
+          retention-days: 14
+
+  dashboard:
+    needs: mutants
+    if: always() && !cancelled()
+    permissions:
+      contents: write # push the health branch
+      actions: read # CI runs, coverage and JUnit artifacts
+      issues: read
+      pull-requests: read
+      security-events: read # CodeQL alerts
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Check out the health branch into site/
+        run: |
+          if git fetch --depth=1 origin health; then
+            git worktree add site FETCH_HEAD
+          else
+            git worktree add --orphan -b health site
+          fi
+      - name: Install pinned Rust
+        run: rustup show
+      - name: Cache Rust tools
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          key: health
+      - name: Install cargo-audit
+        run: cargo audit --version 2>/dev/null | grep -q "$AUDIT_VERSION" || cargo install --locked cargo-audit --version "$AUDIT_VERSION"
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        if: needs.mutants.result == 'success'
+        with:
+          pattern: mutants-*
+          path: mutants
+      - name: Sum mutation shards
+        if: needs.mutants.result == 'success'
+        run: python3 scripts/health.py mutants --out site --sha "${GITHUB_SHA::7}" mutants/*/outcomes.json
+      - name: Collect metrics
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPENAI_ADMIN_KEY: ${{ secrets.OPENAI_ADMIN_KEY }}
+        run: python3 scripts/health.py collect --out site
+      - name: Publish to the health branch
+        working-directory: site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Health snapshot ${GITHUB_SHA::7}" || exit 0
+          git push origin HEAD:health
+          echo "Dashboard: https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/" >> "$GITHUB_STEP_SUMMARY"
