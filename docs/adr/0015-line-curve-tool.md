@@ -1,7 +1,8 @@
 # 0015. Line/Curve tool: a four-nub curve as its own live edit
 
 - Status: Accepted (owner, 2026-12-10); slice 1 shipped (#466), slice 2
-  shipped (#485, 2026-12-17)
+  shipped (#485, 2026-12-17); slice 3 split: 3a (draw, nubs, move, commit)
+  shipped (#498, 2026-12-17), 3b (rotate, nudge) next
 - Date: 2026-12-08
 - Deciders: owner (approve), Claude (architect)
 - Related: ADR 0003 (tool framework, `ToolId::LineCurve`), ADR 0001 §5
