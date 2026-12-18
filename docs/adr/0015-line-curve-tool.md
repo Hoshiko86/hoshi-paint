@@ -167,7 +167,7 @@ setting), pressure, more than four nubs, and editing a committed line.
 4. **LINE-4 desktop.** The button and O cycling, the options bar controls,
    nub drawing, copy, and the `docs/PARITY.md` row. Split in two because
    each half touches the catalogs: 4a = button, O cycling, nubs, Finish
-   (#507); 4b = options bar (curve type, caps, shared width/dash/fill/AA
+   (issue #507, PR #515); 4b = options bar (curve type, caps, shared width/dash/fill/AA
    bound to `ToolSettings.line`).
 
 ## Parity notes

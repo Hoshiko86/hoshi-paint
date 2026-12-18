@@ -159,7 +159,8 @@ noted as the fallback for platforms that forbid JIT, such as iOS.
    reference adjustments; sparse background fast path tested.
    *Shipped with slice 1 as ADJ-1 (#514), plus Black and White:*
    `effects/mod.rs` has the schema (`ParamKind` Int/Float/Bool/Choice only;
-   the other kinds come with the first effect that needs them), `validate`, `defaults`, `EffectError`
+   the other kinds come with the first effect that needs them), `validate`,
+   `defaults`, `EffectError`
    (`InvalidParameter`, `ParameterCount`) and `PixelOp`, which also carries
    `id`, `category` and `schema` for slice 2's blanket `Effect` impl, plus an
    `adjustments()` registry. `effects/adjust.rs` has Invert Colors, Black and
