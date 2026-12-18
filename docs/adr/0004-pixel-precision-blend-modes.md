@@ -1,6 +1,10 @@
 # 0004. Pixel precision and blend modes
 
-- Status: Accepted (owner, 2026-11-12, #49)
+- Status: Accepted (owner, 2026-11-12, #49); slice 1 shipped (`BlendMode` and
+  formulas, exact against Paint.NET references, #351) with FP32 half-up
+  rounding (#348); slices 2–4 run through ADR 0013 (`composite_tile` #434,
+  composite cache #479, #488); slices 5–8 wait on the owner's 3-layer
+  references (#378)
 - Date: 2026-11-12
 - Related: `hoshi-core::Color::over`, `CompositeSampler`, FILE_FORMAT.md,
   LARGE_IMAGES.md, ADR 0002

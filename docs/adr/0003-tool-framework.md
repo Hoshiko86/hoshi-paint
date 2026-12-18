@@ -1,6 +1,8 @@
 # 0003. Tool framework and stable tool IDs
 
-- Status: Accepted (owner, 2026-11-12, #49)
+- Status: Accepted (owner, 2026-11-12, #49); slices 1–3 and 5–9 shipped
+  (rail `ToolId` keys #147, `HandleKind` #153); slice 4 shipped as Pan only
+  (`tools/pan.rs`), with no Zoom tool yet
 - Date: 2026-11-12
 - Related: #44 (Brush/Eraser), #48 (eyedropper), CLAUDE.md debt 2–3, ADR 0001
 

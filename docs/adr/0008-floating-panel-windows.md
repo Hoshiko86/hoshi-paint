@@ -1,7 +1,9 @@
 # 0008. Floating panels: owned tool windows (Windows/macOS), in-window panels (Linux/iPad)
 
 - Status: Accepted (owner, 2026-11-19); §2 amended (owner, 2026-11-30): attach
-  ownership after creation instead of an attributes hook
+  ownership after creation instead of an attributes hook; amended by ADR 0012
+  (2026-12-01): panels always float, so the docking parts here no longer
+  apply; `panel_windows.rs` is now the `panel_windows/` module
 - Date: 2026-11-19
 - Deciders: owner (approve), Claude (architect)
 - Related: ADR 0006 (Slint), ADR 0007 (theme), ADR 0005 (platform services)

@@ -1,6 +1,8 @@
 # 0014. Release and distribution: free source and nightlies, paid signed builds
 
-- Status: Accepted (owner, 2026-12-02)
+- Status: Accepted (owner, 2026-12-02); slice 1 shipped (license gate, #426,
+  PR #430); slice 2 shipped (unsigned tag-driven release workflow,
+  `.github/workflows/release.yml`, PR #440, 2026-12-08)
 - Date: 2026-12-02
 - Deciders: owner (approve), Claude (architect)
 - Related: ADR 0006 (Slint under GPL-3.0), #13 (release gate), #12 (performance

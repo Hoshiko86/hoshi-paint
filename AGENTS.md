@@ -22,6 +22,10 @@ It installs the pinned toolchain and CI test tools and runs `cargo fetch
 build reports a missing crate or toolchain, the cache is stale: say so in the
 report (the owner resets the environment cache) instead of working around it.
 
+The same task can also run in GitHub Actions: the owner comments
+`/codex-implement` on the issue (`.github/workflows/agent-implement.yml`),
+and that run opens the `codex/N-…` pull request. The rules here apply to both.
+
 ## 1. Workspace layout and ownership
 
 Dependencies point inward only: `apps/desktop` → `hoshi-controller` → `hoshi-core`.
@@ -34,8 +38,10 @@ Dependencies point inward only: `apps/desktop` → `hoshi-controller` → `hoshi
 | `apps/desktop/ui/*.slint` | Presentation only. Colors/sizes come from `theme.slint`; text from `localization.slint` | Editing policy |
 
 - Editing policy lives in core/controller, never in Slint callbacks.
-- Platform `cfg(target_os)` code only inside `screen_pick.rs` (or a new narrow
-  adapter module the task names).
+- Platform `cfg(target_os)` code only in the desktop's narrow adapters:
+  `screen_pick.rs`, `panel_windows/`, and the small platform branches already
+  in `documents.rs` and `error_text.rs` (or a new adapter module the task
+  names). Never in core or controller.
 
 ## 2. Rust guardrails
 
@@ -43,7 +49,6 @@ Dependencies point inward only: `apps/desktop` → `hoshi-controller` → `hoshi
 - Library crates (`hoshi-core`, `hoshi-controller`): typed error enums with
   `thiserror`. Variants carry data (paths, sizes, source errors via `#[source]`/
   `#[from]`), not pre-formatted `String`s.
-- The desktop app (`apps/desktop`) may use `anyhow` only in `main.rs` and `examples/`.
 - **No new `Result<_, String>`** and no `.map_err(|e| e.to_string())`. Convert
   to text only at the UI boundary (status bar / dialog).
 - **No user-facing text in Rust source, in any crate** (core, controller *or*
@@ -58,8 +63,8 @@ Dependencies point inward only: `apps/desktop` → `hoshi-controller` → `hoshi
   are the only allowlisted exception. In `apps/desktop/ui/*.slint`
   the rule is stricter: any literal with two consecutive letters fails unless
   allowlisted (product name, channel symbols); use `Translations.*` properties.
-- Existing English strings may stay until their ticket moves them (#86), but
-  don't add new ones. If a task seems to need one, add the catalog key instead.
+- Don't add English strings. If a task seems to need one, add the catalog
+  key instead.
 
 **Panics**
 - No `.unwrap()`, `.expect()`, `panic!`, `unreachable!`, `todo!` or raw slice
@@ -80,7 +85,7 @@ Dependencies point inward only: `apps/desktop` → `hoshi-controller` → `hoshi
 - Don't add new `Rc<RefCell<…>>`. The existing `SharedController`
   (`Rc<RefCell<Workspace>>`) is legacy: keep `borrow_mut()` scopes short, never
   hold a borrow across a call that may re-enter a Slint callback.
-- No `unsafe` outside `screen_pick.rs` and `panel_windows.rs` (native window ownership, ADR 0008). Every `unsafe` block gets a `// SAFETY:` comment.
+- No `unsafe` outside `screen_pick.rs` and `panel_windows/native_*.rs` (native window ownership, ADR 0008). Every `unsafe` block gets a `// SAFETY:` comment.
 
 **Types**
 - Make invalid states unrepresentable: enums over `i32`/`bool` mode flags,
@@ -150,5 +155,5 @@ say so and skip it.
 
 1. Files changed (should match the task).
 2. One-line summary per change.
-3. Output tail of the three verification commands.
+3. Output tail of each verification command you ran (§3).
 4. Anything you could not do and why.
