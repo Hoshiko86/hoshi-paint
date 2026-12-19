@@ -14,6 +14,16 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "crates/hoshi-core/tests/fixtures/blend"
 
 
+def fake_window(title, handle=None, kind="Window", visible=True, enabled=True):
+    window = Mock(handle=handle)
+    window.element_info.control_type = kind
+    window.window_text.return_value = title
+    window.is_visible.return_value = visible
+    window.is_enabled.return_value = enabled
+    window.descendants.return_value = []
+    return window
+
+
 class DriverTests(unittest.TestCase):
     def setUp(self):
         self.log = StringIO()
@@ -23,6 +33,7 @@ class DriverTests(unittest.TestCase):
         self.addCleanup(capture.stop)
         self.ui = driver.PaintNet(None, FIXTURES, self.log)
         self.ui.app = Mock()
+        self.ui.app.windows.return_value = []
         self.ui.main = Mock()
         self.ui.main.descendants.return_value = []
         self.ui.main_handle = 1
@@ -70,25 +81,85 @@ class DriverTests(unittest.TestCase):
         self.assertIn("tree unavailable", self.log.getvalue())
         self.assertIn("tree depth 3", self.log.getvalue())
 
+    def test_layer_properties_matches_ready_child_by_identity(self):
+        dialog = fake_window("Layer Properties", kind="Dialog")
+        others = [
+            fake_window("Layer Properties", visible=False),
+            fake_window("Layer Properties", enabled=False),
+            fake_window("Layer Properties", kind="MenuItem"),
+            fake_window("Unrelated"),
+        ]
+        self.ui.main.descendants.return_value = [*others, dialog, fake_window("Tools")]
+        self.assertIs(self.ui.find_dialog("Layer Properties.*"), self.ui.main.child_window.return_value)
+        matches = self.ui.main.child_window.call_args.kwargs["predicate_func"]
+        self.assertTrue(matches(dialog.element_info))
+        for other in others:
+            self.assertFalse(matches(other.element_info))
+
+    def test_save_configuration_matches_ready_top_level_window(self):
+        self.ui.app.windows.return_value = [
+            fake_window("Save Configuration", 2, enabled=False),
+            fake_window("Save Configuration", 3, visible=False),
+            fake_window("Save Configuration - PNG", 4),
+        ]
+        self.assertIs(self.ui.find_dialog("Save Configuration.*"), self.ui.app.window.return_value)
+        self.ui.app.window.assert_called_once_with(handle=4)
+
+    def test_wildcard_skips_main_and_floating_tools(self):
+        self.ui.main.descendants.return_value = [fake_window("Colors"), fake_window("Layers")]
+        self.ui.app.windows.return_value = [
+            fake_window("Paint.NET", 1), fake_window("History", 2), fake_window("Tools", 3),
+        ]
+        self.assertIsNone(self.ui.find_dialog(".*"))
+
+    def test_confirmation_logs_all_new_children_once_and_scopes_click(self):
+        old = fake_window("Existing")
+        children = [old]
+        self.ui.main.descendants.return_value = children
+        previous = self.ui.dialog_snapshot()
+        prompt = fake_window("Save layers?")
+        button = Mock()
+        button.window_text.return_value = "Flatten"
+        prompt.descendants.return_value = [button]
+        children.extend([prompt, fake_window("Another dialog", enabled=False)])
+        timings = Mock()
+
+        def poll(timeout, interval, find, op):
+            button.is_enabled.return_value = False
+            self.assertIsNone(find())
+            button.is_enabled.return_value = True
+            return find()
+
+        timings.wait_until.side_effect = poll
+        with patch.dict("sys.modules", {"pywinauto.timings": timings}):
+            self.ui.confirm("Flatten", previous)
+        self.assertNotIn("Existing", self.log.getvalue())
+        for title in ("Save layers?", "Another dialog"):
+            self.assertEqual(self.log.getvalue().count(f"new child dialog title={title!r}"), 1)
+        dialog = self.ui.main.child_window.return_value
+        dialog.child_window.return_value.click_input.assert_called_once()
+
     def test_child_file_dialog_without_top_level_window(self):
-        popup, dialog = Mock(), Mock()
-        popup.descendants.return_value = []
+        popup, dialog = fake_window("Popup"), fake_window("Open")
         filename = Mock()
         filename.element_info.automation_id = "1148"
         dialog.descendants.return_value = [filename]
+        previous = self.ui.dialog_snapshot()
         self.ui.main.descendants.return_value = [popup, dialog]
         self.ui.app.windows.return_value = [Mock(handle=1)]
-        self.assertIs(self.ui.find_file_dialog({1}), self.ui.main.child_window.return_value)
-        self.ui.main.descendants.assert_called_once_with(control_type="Window")
+        found = self.ui.find_dialog(".*", self.ui.has_filename, previous)
+        self.assertIs(found, self.ui.main.child_window.return_value)
+        self.assertEqual(self.ui.main.descendants.call_args_list, [call(), call()])
         dialog.descendants.assert_called_once_with(control_type="ComboBox")
         matches = self.ui.main.child_window.call_args.kwargs["predicate_func"]
         self.assertFalse(matches(popup.element_info))
         self.assertTrue(matches(dialog.element_info))
 
     def test_top_level_file_dialog_requires_new_window_with_visible_filename_combo(self):
-        old, popup, dialog = [Mock(handle=n) for n in (1, 2, 3)]
-        for window in (old, popup, dialog):
-            window.element_info.control_type = "Window"
+        old, popup, dialog = [fake_window("Open", n) for n in (4, 2, 3)]
+        self.ui.app.windows.return_value = [old]
+        previous = self.ui.dialog_snapshot()
+        old.window_text.return_value = "Renamed"
         self.ui.app.windows.return_value = [old, popup, dialog]
         search, filename = Mock(), Mock()
         search.element_info.automation_id = "1149"
@@ -96,9 +167,10 @@ class DriverTests(unittest.TestCase):
         popup.descendants.return_value = [search]
         dialog.descendants.return_value = [filename]
         filename.is_visible.return_value = False
-        self.assertIsNone(self.ui.find_file_dialog({1}))
+        self.assertIsNone(self.ui.find_dialog(".*", self.ui.has_filename, previous))
         filename.is_visible.return_value = True
-        self.assertIs(self.ui.find_file_dialog({1}), self.ui.app.window.return_value)
+        found = self.ui.find_dialog(".*", self.ui.has_filename, previous)
+        self.assertIs(found, self.ui.app.window.return_value)
         old.descendants.assert_not_called()
         dialog.descendants.assert_called_with(control_type="ComboBox")
         self.ui.app.window.assert_called_once_with(handle=3)
@@ -133,7 +205,7 @@ class DriverTests(unittest.TestCase):
                 patch.object(self.ui, "click"):
             path = Path(folder) / "output.png"
             self.ui.save(path)
-            wait.assert_called_once_with({1})
+            wait.assert_called_once_with(set())
             submit.assert_called_once_with(wait.return_value, path, "Save")
 
     def test_import_uses_menu_letters_and_logs_actual_title(self):
@@ -154,7 +226,7 @@ class DriverTests(unittest.TestCase):
         self.assertEqual(keyboard.send_keys.call_args_list, [
             call("{VK_MENU}"), call("a", vk_packet=False), call("b", vk_packet=False),
         ])
-        wait.assert_called_once_with({1})
+        wait.assert_called_once_with(set())
         layers.click_input.assert_not_called()
         self.assertIn("import dialog title='Choose image'", self.log.getvalue())
 
@@ -168,7 +240,7 @@ class DriverTests(unittest.TestCase):
         with patch.dict("sys.modules", {"pywinauto.keyboard": keyboard}), \
                 patch.object(self.ui, "wait_visible", return_value=item), \
                 patch.object(self.ui, "wait_file_dialog", side_effect=TimeoutError), \
-                patch.object(self.ui, "find_file_dialog") as late:
+                patch.object(self.ui, "find_dialog") as late:
             self.assertIs(self.ui.open_import(), late.return_value)
         keyboard.send_keys.assert_called_with("i", vk_packet=False)
         layers.click_input.assert_not_called()
