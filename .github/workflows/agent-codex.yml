@@ -108,6 +108,11 @@ jobs:
       - name: Cache Cargo dependencies
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
 
+      # Codex's :workspace profile has no network: fetch crates first
+      # (same as agent-implement.yml). Without it a Cargo.lock change can't build.
+      - name: Fetch crates
+        run: cargo fetch --locked
+
       - name: Write prompt
         id: prompt
         run: |
