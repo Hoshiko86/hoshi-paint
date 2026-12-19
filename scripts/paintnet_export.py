@@ -350,21 +350,20 @@ class PaintNet:
                     raise LookupError(f"expected one file-name Edit, found {len(edits)}")
                 filename = edits[0]
             expected = str(path)
-            filename.set_edit_text(expected)
+            # The dialog needs keyboard edits to register the new file name.
+            filename.click_input()
+            filename.type_keys("^a")
+            filename.type_keys("{DELETE}")
+            # Quote send_keys metacharacters in literal paths.
+            keys = re.sub(r"[+^%~(){}]", r"{\g<0>}", expected)
+            filename.type_keys(keys, with_spaces=True)
             value = filename.get_value()
             if value != expected:
-                self.write(f"file name after set: {value!r}, retrying with keyboard")
-                filename.set_focus()
-                # Quote send_keys metacharacters in literal paths.
-                keys = re.sub(r"[+^%~(){}]", r"{\g<0>}", expected)
-                filename.type_keys("^a" + keys, with_spaces=True)
-                value = filename.get_value()
-                if value != expected:
-                    raise RuntimeError(f"file name is {value!r}, expected {expected!r}")
-        with self.action(f"click {action}"):
+                raise RuntimeError(f"file name is {value!r}, expected {expected!r}")
+        with self.action(f"press Enter to {action}"):
             title = window.window_text()
             self.write(f"file name before {action}: {value!r}")
-            window.child_window(control_type="Button", auto_id="1").click_input()
+            filename.type_keys("{ENTER}")
             self.wait_closed(title, expected_name=path.name if action == "Save" else None)
 
     @staticmethod
