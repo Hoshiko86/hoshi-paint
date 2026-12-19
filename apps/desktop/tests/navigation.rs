@@ -169,6 +169,27 @@ fn temporary_pan_wheel_navigation_and_text_focus_preserve_editing() {
         position,
         button: Button::Left,
     });
+    let before_keys = state.borrow().viewport();
+    for modifier in [None, Some(Key::Shift), Some(Key::Control)] {
+        if let Some(m) = modifier {
+            key(&ui, m, true);
+        }
+        for k in [Key::Home, Key::End, Key::PageUp, Key::PageDown] {
+            key(&ui, k, true);
+            key(&ui, k, false);
+            assert_eq!(state.borrow().viewport(), before_keys);
+            assert!(!ui.invoke_shortcut(
+                k.into(),
+                modifier == Some(Key::Control),
+                modifier == Some(Key::Shift),
+                false,
+                false
+            ));
+        }
+        if let Some(m) = modifier {
+            key(&ui, m, false);
+        }
+    }
     key(&ui, Key::Space, true);
     assert!(
         ui.get_layer_edit_text().contains(' '),
