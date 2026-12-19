@@ -264,29 +264,54 @@ class DriverTests(unittest.TestCase):
         dialog.descendants.assert_called_with(control_type="ComboBox")
         self.ui.app.window.assert_called_once_with(handle=3)
 
-    def test_file_dialog_uses_filename_edit_or_combo_and_default_button(self):
+    def test_file_dialog_uses_filename_edit_and_default_button(self):
         path = Path("test folder/image (1)+2.png")
-        for action, auto_id, edits in (("Open", "1148", [Mock()]), ("Save", "FileNameControlHost", [])):
+        for action, auto_id in (("Open", "1148"), ("Save", "FileNameControlHost")):
             with self.subTest(action=action):
-                dialog, combo, button = Mock(), Mock(), Mock()
+                dialog = fake_window(action)
+                combo = fake_window("", kind="ComboBox")
                 combo.element_info.automation_id = auto_id
                 dialog.descendants.return_value = [combo]
-                dialog.child_window.return_value = button
-                combo.descendants.return_value = edits
-                dialog.window_text.return_value = action
+                edit = fake_window("", kind="Edit")
+                edit.element_info.automation_id = "1001"
+                combo.descendants.return_value = [edit]
+                if action == "Save":
+                    combo.descendants.return_value.insert(0, fake_window("", kind="Edit"))
+                edit.get_value.return_value = str(path)
                 with patch.object(self.ui, "wait_closed") as closed:
                     self.ui.file_dialog(dialog, path, action)
-                self.assertEqual(dialog.child_window.call_args_list, [
-                    call(control_type="Button", auto_id="1"),
-                ])
+                dialog.child_window.assert_called_once_with(control_type="Button", auto_id="1")
                 combo.descendants.assert_called_once_with(control_type="Edit")
-                if edits:
-                    edits[0].set_edit_text.assert_called_once_with(str(path))
-                else:
+                edit.set_edit_text.assert_called_once_with(str(path))
+                edit.type_keys.assert_not_called()
+                dialog.child_window.return_value.click_input.assert_called_once()
+                expected_name = path.name if action == "Save" else None
+                closed.assert_called_once_with(action, expected_name=expected_name)
+                self.assertIn(f"file name before {action}: {str(path)!r}", self.log.getvalue())
+
+    def test_file_dialog_retries_with_escaped_keys_and_checks_full_path(self):
+        path = Path("/test folder/image (1)+2.png")
+        for action in ("Save", "Open"):
+            for final in (str(path), path.name):
+                with self.subTest(action=action, final=final):
+                    dialog = fake_window(action)
+                    edit = fake_window("", kind="Edit")
+                    edit.element_info.automation_id = "1001"
+                    dialog.descendants.side_effect = [[], [edit]]
+                    edit.get_value.side_effect = ["bottom.png", final]
+                    if final == str(path):
+                        self.ui.file_dialog(dialog, path, action)
+                        dialog.child_window.return_value.click_input.assert_called_once()
+                    else:
+                        with self.assertRaisesRegex(RuntimeError, "file name is .*expected"):
+                            self.ui.file_dialog(dialog, path, action)
+                        dialog.child_window.return_value.click_input.assert_not_called()
                     keys = str(path.with_name("image {(}1{)}{+}2.png"))
-                    combo.type_keys.assert_called_once_with("^a" + keys, with_spaces=True)
-                button.click_input.assert_called_once()
-                closed.assert_called_once_with(action, check_overwrite=action == "Save")
+                    self.assertEqual(edit.method_calls, [
+                        call.is_visible(), call.set_edit_text(str(path)), call.get_value(),
+                        call.set_focus(), call.type_keys("^a" + keys, with_spaces=True),
+                        call.get_value(),
+                    ])
 
     def test_file_dialog_enters_path_in_standalone_edit(self):
         dialog = fake_window("Save As")
@@ -294,6 +319,7 @@ class DriverTests(unittest.TestCase):
         edit.element_info.automation_id = "1001"
         dialog.descendants.side_effect = [[], [edit]]
         path = Path("test folder/image (1)+2.png")
+        edit.get_value.return_value = str(path)
         self.ui.file_dialog(dialog, path, "Save")
         edit.set_edit_text.assert_called_once_with(str(path))
 
@@ -316,8 +342,9 @@ class DriverTests(unittest.TestCase):
                 prompt = fake_window("Confirm Save As", 3, kind="Dialog")
                 no = fake_window("No", kind="Button")
                 yes = fake_window("Yes", kind="Button")
+                message = fake_window("pdn-normal.png already exists.\r\nDo you want to replace it?")
                 prompt.descendants.side_effect = lambda control_type: (
-                    [no, yes] if control_type == "Button" else []
+                    [no, yes] if control_type == "Button" else [message]
                 )
                 # The prompt appears on the second poll. Save As lingers after Yes.
                 top = [save, prompt] if location == "top-level" else [save]
@@ -326,11 +353,29 @@ class DriverTests(unittest.TestCase):
                 self.ui.main.descendants.side_effect = [[], children, [], []]
                 if location == "nested":
                     save.descendants.side_effect = [[], [prompt]]
-                self.ui.wait_closed("Save As", check_overwrite=True)
+                self.ui.wait_closed("Save As", expected_name="pdn-normal.png")
                 self.assertEqual(sleep.call_count, 3)
                 yes.click_input.assert_called_once()
                 no.click_input.assert_not_called()
                 self.assertIn("done click Yes on Confirm Save As", self.log.getvalue())
+
+    def test_save_refuses_wrong_or_missing_overwrite_name(self):
+        for text in ("bottom.png already exists.", "old-pdn-normal.png already exists.",
+                     "pdn-normal.png already exists.txt already exists.", ""):
+            with self.subTest(text=text):
+                save = fake_window("Save As", 2, enabled=False)
+                prompt = fake_window("Confirm Save As", 3, kind="Dialog")
+                no = fake_window("&No", kind="Button")
+                yes = fake_window("&Yes", kind="Button")
+                prompt.descendants.side_effect = lambda control_type: (
+                    [yes, no] if control_type == "Button" else [fake_window(text)]
+                )
+                self.ui.app.windows.return_value = [save, prompt]
+                with self.assertRaisesRegex(RuntimeError, "refused unexpected overwrite"):
+                    self.ui.wait_closed("Save As", expected_name="pdn-normal.png")
+                no.click_input.assert_called_once()
+                yes.click_input.assert_not_called()
+                self.assertIn(f"Confirm Save As: {[text]!r}", self.log.getvalue())
 
     def test_save_as_uses_same_file_dialog_lookup(self):
         for available in ("host", "title", None):
@@ -381,6 +426,9 @@ class DriverTests(unittest.TestCase):
         combo = fake_window("", kind="ComboBox")
         combo.element_info.automation_id = "1148"
         dialog.descendants.return_value = [combo]
+        edit = fake_window("", kind="Edit")
+        edit.get_value.return_value = str(FIXTURES / "top.png")
+        combo.descendants.return_value = [edit]
         with patch.dict("sys.modules", {"pywinauto.keyboard": keyboard}), \
                 patch.object(self.ui, "wait_visible", return_value=item), \
                 patch.object(self.ui, "wait_file_dialog", return_value=dialog) as wait:
