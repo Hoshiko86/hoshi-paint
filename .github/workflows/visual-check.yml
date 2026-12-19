@@ -137,6 +137,7 @@ jobs:
         id: push
         env:
           BRANCH: screenshots/visual-${{ github.run_id }}
+          SCENARIO: ${{ inputs.scenario }}
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p visual
@@ -145,7 +146,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -q --allow-empty -m "Visual check ${{ inputs.scenario }} (run ${{ github.run_id }})"
+          git commit -q --allow-empty -m "Visual check $SCENARIO (run $GITHUB_RUN_ID)"
           git push -q "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/$BRANCH"
           echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
       - name: Comment on the PR
