@@ -286,7 +286,7 @@ class DriverTests(unittest.TestCase):
                     keys = str(path.with_name("image {(}1{)}{+}2.png"))
                     combo.type_keys.assert_called_once_with("^a" + keys, with_spaces=True)
                 button.click_input.assert_called_once()
-                closed.assert_called_once_with(action)
+                closed.assert_called_once_with(action, check_overwrite=action == "Save")
 
     def test_file_dialog_enters_path_in_standalone_edit(self):
         dialog = fake_window("Save As")
@@ -296,6 +296,41 @@ class DriverTests(unittest.TestCase):
         path = Path("test folder/image (1)+2.png")
         self.ui.file_dialog(dialog, path, "Save")
         edit.set_edit_text.assert_called_once_with(str(path))
+
+    def test_save_removes_and_logs_existing_target_before_save_as(self):
+        with tempfile.TemporaryDirectory() as folder, \
+                patch.dict("sys.modules", {"pywinauto.timings": Mock()}):
+            path = Path(folder) / "pdn-normal.png"
+            path.write_bytes(b"previous export")
+            self.ui.main.type_keys.side_effect = TimeoutError("opening Save As")
+            with self.assertRaisesRegex(TimeoutError, "opening Save As"):
+                self.ui.save(path)
+            self.ui.main.type_keys.assert_called_once_with("^+s")
+            self.assertFalse(path.exists())
+            self.assertIn(f"removed existing export {path}", self.log.getvalue())
+
+    def test_save_confirms_delayed_overwrite_then_waits_for_save_as_to_close(self):
+        for location in ("nested", "main", "top-level"):
+            with self.subTest(location=location), patch.object(driver.time, "sleep") as sleep:
+                save = fake_window("Save As", 2, enabled=False)
+                prompt = fake_window("Confirm Save As", 3, kind="Dialog")
+                no = fake_window("No", kind="Button")
+                yes = fake_window("Yes", kind="Button")
+                prompt.descendants.side_effect = lambda control_type: (
+                    [no, yes] if control_type == "Button" else []
+                )
+                # The prompt appears on the second poll. Save As lingers after Yes.
+                top = [save, prompt] if location == "top-level" else [save]
+                children = [prompt] if location == "main" else []
+                self.ui.app.windows.side_effect = [[save], top, [save], []]
+                self.ui.main.descendants.side_effect = [[], children, [], []]
+                if location == "nested":
+                    save.descendants.side_effect = [[], [prompt]]
+                self.ui.wait_closed("Save As", check_overwrite=True)
+                self.assertEqual(sleep.call_count, 3)
+                yes.click_input.assert_called_once()
+                no.click_input.assert_not_called()
+                self.assertIn("done click Yes on Confirm Save As", self.log.getvalue())
 
     def test_save_as_uses_same_file_dialog_lookup(self):
         for available in ("host", "title", None):
