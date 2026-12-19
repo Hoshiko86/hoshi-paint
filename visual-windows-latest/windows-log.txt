@@ -1,0 +1,73 @@
+2026-12-19 04:15:51,025 Running launch on windows with target\debug\hoshi-desktop.exe
+2026-12-19 04:15:51,969 Window rectangle (40, 567, 264, 232)
+2026-12-19 04:15:51,969 Starting ['ffmpeg', '-hide_banner', '-y', '-f', 'gdigrab', '-framerate', '10', '-i', 'desktop', '-r', '10', '-c:v', 'libx264', '-preset', 'ultrafast', '-tune', 'zerolatency', '-pix_fmt', 'yuv420p', '-movflags', 'frag_keyframe+empty_moov', '-flush_packets', '1', 'target\\visual\\windows-launch.mp4']
+[in#0 @ 0000019c01d33900] Capturing whole desktop as 1024x768x32 at (0,0)
+[in#0/gdigrab @ 0000019c01d33900] Stream #0: not enough frames to estimate rate; consider increasing probesize
+Input #0, gdigrab, from 'desktop':
+  Duration: N/A, start: 1797653752.163944, bitrate: 251662 kb/s
+  Stream #0:0: Video: bmp, bgra, 1024x768, 251662 kb/s, 10 fps, 1000k tbr, 1000k tbn, start 1797653752.163944
+Stream mapping:
+  Stream #0:0 -> #0:0 (bmp (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0000019c01d36640] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2 AVX512
+[libx264 @ 0000019c01d36640] profile Constrained Baseline, level 3.1, 4:2:0, 8-bit
+[libx264 @ 0000019c01d36640] 264 - core 165 r3223 0480cb0 - H.264/MPEG-4 AVC codec - Copyleft 2003-2025 - http://www.videolan.org/x264.html - options: cabac=0 ref=1 deblock=0:0:0 analyse=0:0 me=dia subme=0 psy=1 psy_rd=1.00:0.00 mixed_ref=0 me_range=16 chroma_me=1 trellis=0 8x8dct=0 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=0 threads=4 lookahead_threads=4 sliced_threads=1 slices=4 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=0 weightp=0 keyint=250 keyint_min=10 scenecut=0 intra_refresh=0 rc=crf mbtree=0 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=0
+Output #0, mp4, to 'target\visual\windows-launch.mp4':
+  Metadata:
+    encoder         : Lavf63.16.100
+  Stream #0:0: Video: h264 (avc1 / 0x31637661), yuv420p(tv, progressive), 1024x768, q=2-31, 10 fps, 10240 tbn
+    Metadata:
+      encoder         : Lavc63.24.100 libx264
+    Side data:
+      CPB properties: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=    7 fps=0.0 q=11.0 size=       1KiB time=00:00:00.70 bitrate=   8.7kbits/s speed= 1.4x elapsed=0:00:00.50    frame=   12 fps= 12 q=9.0 size=       1KiB time=00:00:01.20 bitrate=   5.1kbits/s speed= 1.2x elapsed=0:00:01.00    2026-12-19 04:15:53,576 Screenshot target\visual\windows-01-launch.png
+
+
+[q] command received. Exiting.
+
+[out#0/mp4 @ 0000019c01ceb3c0] video:129KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 0.809376%
+frame=   17 fps= 11 q=9.0 Lsize=     130KiB time=00:00:01.70 bitrate= 626.6kbits/s speed=1.07x elapsed=0:00:01.59    
+[libx264 @ 0000019c01d36640] frame I:1     Avg QP:20.00  size: 65239
+[libx264 @ 0000019c01d36640] frame P:16    Avg QP:11.56  size:  4139
+[libx264 @ 0000019c01d36640] mb I  I16..4: 100.0%  0.0%  0.0%
+[libx264 @ 0000019c01d36640] mb P  I16..4:  2.3%  0.0%  0.0%  P16..4: 14.8%  0.0%  0.0%  0.0%  0.0%    skip:82.9%
+[libx264 @ 0000019c01d36640] coded y,uvDC,uvAC intra: 37.9% 9.2% 6.6% inter: 9.4% 3.7% 1.6%
+[libx264 @ 0000019c01d36640] i16 v,h,dc,p: 46% 49%  4%  0%
+[libx264 @ 0000019c01d36640] i8c dc,h,v,p: 69% 25%  6%  0%
+[libx264 @ 0000019c01d36640] kb/s:618.68
+2026-12-19 04:15:53,912 Visual check failed
+Traceback (most recent call last):
+  File "D:\a\hoshi-paint\hoshi-paint\scripts\visual_check.py", line 227, in run
+    record(host, scenario, out, video, app, gui, rect, log)
+  File "D:\a\hoshi-paint\hoshi-paint\scripts\visual_check.py", line 192, in record
+    SCENARIOS[scenario](gui, rect, shot)
+  File "D:\a\hoshi-paint\hoshi-paint\scripts\visual_check.py", line 113, in launch
+    shot("launch")
+  File "D:\a\hoshi-paint\hoshi-paint\scripts\visual_check.py", line 180, in shot
+    screenshot(host, out / screenshot_name(host, number, step))
+  File "D:\a\hoshi-paint\hoshi-paint\scripts\visual_check.py", line 150, in screenshot
+    from PIL import ImageGrab
+ModuleNotFoundError: No module named 'PIL'
+2026-12-19 04:15:53,912 Screenshot target\visual\windows-00-failure.png
+2026-12-19 04:15:53,912 Could not save failure screenshot
+Traceback (most recent call last):
+  File "D:\a\hoshi-paint\hoshi-paint\scripts\visual_check.py", line 227, in run
+    record(host, scenario, out, video, app, gui, rect, log)
+  File "D:\a\hoshi-paint\hoshi-paint\scripts\visual_check.py", line 192, in record
+    SCENARIOS[scenario](gui, rect, shot)
+  File "D:\a\hoshi-paint\hoshi-paint\scripts\visual_check.py", line 113, in launch
+    shot("launch")
+  File "D:\a\hoshi-paint\hoshi-paint\scripts\visual_check.py", line 180, in shot
+    screenshot(host, out / screenshot_name(host, number, step))
+  File "D:\a\hoshi-paint\hoshi-paint\scripts\visual_check.py", line 150, in screenshot
+    from PIL import ImageGrab
+ModuleNotFoundError: No module named 'PIL'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\a\hoshi-paint\hoshi-paint\scripts\visual_check.py", line 237, in run
+    screenshot(host, out / screenshot_name(host, 0, "failure"))
+  File "D:\a\hoshi-paint\hoshi-paint\scripts\visual_check.py", line 150, in screenshot
+    from PIL import ImageGrab
+ModuleNotFoundError: No module named 'PIL'

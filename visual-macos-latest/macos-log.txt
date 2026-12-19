@@ -1,0 +1,47 @@
+2026-12-19 04:16:49,892 Running launch on macos with target/debug/hoshi-desktop
+2026-12-19 04:16:51,227 Visual check failed
+Traceback (most recent call last):
+  File "/Users/runner/work/hoshi-paint/hoshi-paint/scripts/visual_check.py", line 225, in run
+    rect = wait_for_window(host, app, gui)
+  File "/Users/runner/work/hoshi-paint/hoshi-paint/scripts/visual_check.py", line 97, in wait_for_window
+    rect = mac_window(app.pid, min(5, remaining))
+  File "/Users/runner/work/hoshi-paint/hoshi-paint/scripts/visual_check.py", line 74, in mac_window
+    result = subprocess.check_output(["osascript", "-e", script], text=True, timeout=timeout)
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 617, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               **kwargs).stdout
+               ^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 722, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command ['osascript', '-e', '\n        tell application "System Events"\n            if not (exists process whose unix id is 10509) then return ""\n            tell (first process whose unix id is 10509)\n                if not (exists window whose name ends with "Hoshi Paint") then return ""\n                set frontmost to true\n                set w to first window whose name ends with "Hoshi Paint"\n                return (position of w) & (size of w)\n            end tell\n        end tell\n    '] returned non-zero exit status 1.
+2026-12-19 04:16:51,249 Check Accessibility, Automation (System Events) and Screen Recording permissions.
+2026-12-19 04:16:51,249 Screenshot target/visual/macos-00-failure.png
+2026-12-19 04:16:51,249 Could not save failure screenshot
+Traceback (most recent call last):
+  File "/Users/runner/work/hoshi-paint/hoshi-paint/scripts/visual_check.py", line 225, in run
+    rect = wait_for_window(host, app, gui)
+  File "/Users/runner/work/hoshi-paint/hoshi-paint/scripts/visual_check.py", line 97, in wait_for_window
+    rect = mac_window(app.pid, min(5, remaining))
+  File "/Users/runner/work/hoshi-paint/hoshi-paint/scripts/visual_check.py", line 74, in mac_window
+    result = subprocess.check_output(["osascript", "-e", script], text=True, timeout=timeout)
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 617, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               **kwargs).stdout
+               ^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 722, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command ['osascript', '-e', '\n        tell application "System Events"\n            if not (exists process whose unix id is 10509) then return ""\n            tell (first process whose unix id is 10509)\n                if not (exists window whose name ends with "Hoshi Paint") then return ""\n                set frontmost to true\n                set w to first window whose name ends with "Hoshi Paint"\n                return (position of w) & (size of w)\n            end tell\n        end tell\n    '] returned non-zero exit status 1.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/runner/work/hoshi-paint/hoshi-paint/scripts/visual_check.py", line 237, in run
+    screenshot(host, out / screenshot_name(host, 0, "failure"))
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/runner/work/hoshi-paint/hoshi-paint/scripts/visual_check.py", line 150, in screenshot
+    from PIL import ImageGrab
+ModuleNotFoundError: No module named 'PIL'
