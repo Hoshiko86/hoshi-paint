@@ -1,0 +1,11 @@
+2026-12-19 05:02:01,719 Running launch on macos with target/debug/hoshi-desktop
+2026-12-19 05:03:02,719 Last osascript error: Command '['osascript', '-e', '\n        tell application "System Events"\n            if not (exists process whose unix id is 11581) then return ""\n            tell (first process whose unix id is 11581)\n                if not (exists window whose name ends with "Hoshi Paint") then return ""\n                set frontmost to true\n                set w to first window whose name ends with "Hoshi Paint"\n                return (position of w) & (size of w)\n            end tell\n        end tell\n    ']' timed out after 0.005070750000072621 seconds
+2026-12-19 05:03:02,721 Visual check failed
+Traceback (most recent call last):
+  File "/Users/runner/work/hoshi-paint/hoshi-paint/scripts/visual_check.py", line 266, in run
+    rect = wait_for_window(host, app, gui)
+  File "/Users/runner/work/hoshi-paint/hoshi-paint/scripts/visual_check.py", line 132, in wait_for_window
+    raise TimeoutError("Hoshi Paint window did not appear within 60 seconds")
+TimeoutError: Hoshi Paint window did not appear within 60 seconds
+2026-12-19 05:03:02,748 Check Accessibility, Automation (System Events) and Screen Recording permissions.
+2026-12-19 05:03:02,748 Screenshot target/visual/macos-00-failure.png

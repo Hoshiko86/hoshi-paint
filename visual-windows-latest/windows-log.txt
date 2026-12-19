@@ -1,0 +1,61 @@
+2026-12-19 05:02:23,117 Running launch on windows with target\debug\hoshi-desktop.exe
+2026-12-19 05:02:25,113 Window rectangle (-8, -8, 1040, 784)
+2026-12-19 05:02:25,113 Starting ['ffmpeg', '-hide_banner', '-y', '-f', 'gdigrab', '-framerate', '10', '-i', 'desktop', '-r', '10', '-c:v', 'libx264', '-preset', 'ultrafast', '-tune', 'zerolatency', '-pix_fmt', 'yuv420p', '-movflags', 'frag_keyframe+empty_moov', '-flush_packets', '1', 'target\\visual\\windows-launch.mp4']
+[in#0 @ 000002394cb03800] Capturing whole desktop as 1024x768x32 at (0,0)
+[in#0/gdigrab @ 000002394cb03800] Stream #0: not enough frames to estimate rate; consider increasing probesize
+Input #0, gdigrab, from 'desktop':
+  Duration: N/A, start: 1797656545.321876, bitrate: 251662 kb/s
+  Stream #0:0: Video: bmp, bgra, 1024x768, 251662 kb/s, 10 fps, 1000k tbr, 1000k tbn, start 1797656545.321876
+Stream mapping:
+  Stream #0:0 -> #0:0 (bmp (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 000002394cb07340] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2 AVX512
+[libx264 @ 000002394cb07340] profile Constrained Baseline, level 3.1, 4:2:0, 8-bit
+[libx264 @ 000002394cb07340] 264 - core 165 r3223 0480cb0 - H.264/MPEG-4 AVC codec - Copyleft 2003-2025 - http://www.videolan.org/x264.html - options: cabac=0 ref=1 deblock=0:0:0 analyse=0:0 me=dia subme=0 psy=1 psy_rd=1.00:0.00 mixed_ref=0 me_range=16 chroma_me=1 trellis=0 8x8dct=0 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=0 threads=4 lookahead_threads=4 sliced_threads=1 slices=4 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=0 weightp=0 keyint=250 keyint_min=10 scenecut=0 intra_refresh=0 rc=crf mbtree=0 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=0
+Output #0, mp4, to 'target\visual\windows-launch.mp4':
+  Metadata:
+    encoder         : Lavf63.16.100
+  Stream #0:0: Video: h264 (avc1 / 0x31637661), yuv420p(tv, progressive), 1024x768, q=2-31, 10 fps, 10240 tbn
+    Metadata:
+      encoder         : Lavc63.24.100 libx264
+    Side data:
+      CPB properties: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=    6 fps=0.0 q=10.0 size=       1KiB time=00:00:00.60 bitrate=  10.2kbits/s speed=1.19x elapsed=0:00:00.50    frame=   11 fps= 11 q=9.0 size=       1KiB time=00:00:01.10 bitrate=   5.5kbits/s speed= 1.1x elapsed=0:00:01.00    2026-12-19 05:02:26,720 Screenshot target\visual\windows-01-launch.png
+frame=   17 fps= 11 q=9.0 size=       1KiB time=00:00:01.70 bitrate=   3.6kbits/s speed=1.13x elapsed=0:00:01.50    frame=   22 fps= 11 q=9.0 size=       1KiB time=00:00:02.20 bitrate=   2.8kbits/s speed=1.09x elapsed=0:00:02.00    
+
+[q] command received. Exiting.
+
+[out#0/mp4 @ 000002394cab9100] video:22KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 5.157580%
+frame=   27 fps= 10 q=9.0 Lsize=      23KiB time=00:00:02.70 bitrate=  68.8kbits/s speed=1.04x elapsed=0:00:02.60    
+[libx264 @ 000002394cb07340] frame I:1     Avg QP:20.00  size: 11906
+[libx264 @ 000002394cb07340] frame P:26    Avg QP: 9.50  size:   368
+[libx264 @ 000002394cb07340] mb I  I16..4: 100.0%  0.0%  0.0%
+[libx264 @ 000002394cb07340] mb P  I16..4:  0.1%  0.0%  0.0%  P16..4:  0.9%  0.0%  0.0%  0.0%  0.0%    skip:98.9%
+[libx264 @ 000002394cb07340] coded y,uvDC,uvAC intra: 5.6% 2.9% 2.0% inter: 0.4% 0.4% 0.2%
+[libx264 @ 000002394cb07340] i16 v,h,dc,p: 84%  8%  8%  0%
+[libx264 @ 000002394cb07340] i8c dc,h,v,p: 93%  5%  2%  0%
+[libx264 @ 000002394cb07340] kb/s:63.63
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'target\visual\windows-launch.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso6iso2avc1mp41
+    encoder         : Lavf63.16.100
+  Duration: 00:00:02.70, start: 0.000000, bitrate: 68 kb/s
+  Stream #0:0[0x1](und): Video: h264 (Constrained Baseline) (avc1 / 0x31637661), yuv420p(progressive), 1024x768, 65 kb/s, 10 fps, 10 tbr, 10240 tbn (default)
+    Metadata:
+      handler_name    : VideoHandler
+      encoder         : Lavc63.24.100 libx264
+Stream mapping:
+  Stream #0:0 -> #0:0 (h264 (native) -> gif (native))
+Press [q] to stop, [?] for help
+Output #0, gif, to 'target\visual\windows-launch.gif':
+  Metadata:
+    encoder         : Lavf63.16.100
+  Stream #0:0(und): Video: gif, bgr8(pc, gbr/unknown/unknown, progressive), 960x720, q=2-31, 200 kb/s, 8 fps, 100 tbn (default)
+    Metadata:
+      encoder         : Lavc63.24.100 gif
+      handler_name    : VideoHandler
+[out#0/gif @ 000001cd42596780] video:41KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 0.048223%
+frame=   22 fps=0.0 q=-0.0 Lsize=      41KiB time=00:00:02.75 bitrate= 120.7kbits/s speed=37.7x elapsed=0:00:00.07    
+2026-12-19 05:02:28,199 Visual check complete
