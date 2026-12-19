@@ -17,14 +17,6 @@
 use std::sync::Arc;
 
 pub const MAX_DIMENSION: u32 = 262_144;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
-    )
-)]
 mod active_edit;
 #[cfg_attr(
     not(test),
@@ -53,14 +45,6 @@ mod flood;
 pub use color::Color;
 mod composite_tile;
 pub use composite_tile::TileSignature;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
-    )
-)]
 pub mod geometry;
 mod layer;
 pub use layer::Layer;

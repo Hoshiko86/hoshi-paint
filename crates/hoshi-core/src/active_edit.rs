@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use crate::convert::saturating_u32;
 use crate::floating::Floating;
 use crate::geometry::Frame;
 use crate::mask::MaskStore;
@@ -52,12 +53,12 @@ fn shape_bounds(shape: Shape, width: u32, height: u32) -> Option<Bounds> {
     if right <= 0. || bottom <= 0. || left >= f64::from(width) || top >= f64::from(height) {
         return None;
     }
-    // Round outward and add one pixel for antialiasing. The casts saturate at zero.
+    // Round outward and add one pixel for antialiasing.
     Some((
-        (left.floor() - 1.) as u32,
-        (top.floor() - 1.) as u32,
-        (right.ceil() + 1.) as u32,
-        (bottom.ceil() + 1.) as u32,
+        saturating_u32(left.floor() - 1.),
+        saturating_u32(top.floor() - 1.),
+        saturating_u32(right.ceil() + 1.),
+        saturating_u32(bottom.ceil() + 1.),
     ))
 }
 
@@ -73,12 +74,12 @@ impl Document {
             ),
             ActiveEdit::Line(active) => {
                 let (x, y, w, h) = active.line.bounds()?;
-                let clamp = |n: i64, limit: u32| n.clamp(0, i64::from(limit)) as u32;
+                let clamp = |n: i64, limit: u32| u32::try_from(n.clamp(0, i64::from(limit))).ok();
                 let bounds = (
-                    clamp(x, self.width()),
-                    clamp(y, self.height()),
-                    clamp(x.saturating_add(i64::from(w)), self.width()),
-                    clamp(y.saturating_add(i64::from(h)), self.height()),
+                    clamp(x, self.width())?,
+                    clamp(y, self.height())?,
+                    clamp(x.saturating_add(i64::from(w)), self.width())?,
+                    clamp(y.saturating_add(i64::from(h)), self.height())?,
                 );
                 (bounds, active.preview_clip.as_ref())
             }
