@@ -31,6 +31,12 @@ pub enum HistoryLabel {
     RotateClockwise,
     RotateCounterClockwise,
     Rotate180,
+    /// Mirrored the active layer left to right.
+    FlipLayerHorizontal,
+    /// Mirrored the active layer top to bottom.
+    FlipLayerVertical,
+    /// Rotated the active layer by half a turn.
+    RotateLayer180,
     Flatten,
     FlattenForSave,
     /// Selected a rectangle.
@@ -65,7 +71,7 @@ pub enum HistoryLabel {
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 35] = [
+    pub const ALL: [Self; 38] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -85,6 +91,9 @@ impl HistoryLabel {
         Self::RotateClockwise,
         Self::RotateCounterClockwise,
         Self::Rotate180,
+        Self::FlipLayerHorizontal,
+        Self::FlipLayerVertical,
+        Self::RotateLayer180,
         Self::Flatten,
         Self::FlattenForSave,
         Self::RectangleSelect,
