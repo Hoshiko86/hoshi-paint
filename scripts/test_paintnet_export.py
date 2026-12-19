@@ -264,7 +264,7 @@ class DriverTests(unittest.TestCase):
         dialog.descendants.assert_called_with(control_type="ComboBox")
         self.ui.app.window.assert_called_once_with(handle=3)
 
-    def test_file_dialog_uses_filename_edit_and_default_button(self):
+    def test_file_dialog_types_in_filename_edit_and_confirms_with_enter(self):
         path = Path("test folder/image (1)+2.png")
         for action, auto_id in (("Open", "1148"), ("Save", "FileNameControlHost")):
             with self.subTest(action=action):
@@ -280,16 +280,20 @@ class DriverTests(unittest.TestCase):
                 edit.get_value.return_value = str(path)
                 with patch.object(self.ui, "wait_closed") as closed:
                     self.ui.file_dialog(dialog, path, action)
-                dialog.child_window.assert_called_once_with(control_type="Button", auto_id="1")
+                dialog.child_window.assert_not_called()
                 combo.descendants.assert_called_once_with(control_type="Edit")
-                edit.set_edit_text.assert_called_once_with(str(path))
-                edit.type_keys.assert_not_called()
-                dialog.child_window.return_value.click_input.assert_called_once()
+                edit.set_edit_text.assert_not_called()
+                keys = str(path.with_name("image {(}1{)}{+}2.png"))
+                self.assertEqual(edit.method_calls, [
+                    call.is_visible(), call.click_input(), call.type_keys("^a"),
+                    call.type_keys("{DELETE}"), call.type_keys(keys, with_spaces=True),
+                    call.get_value(), call.type_keys("{ENTER}"),
+                ])
                 expected_name = path.name if action == "Save" else None
                 closed.assert_called_once_with(action, expected_name=expected_name)
                 self.assertIn(f"file name before {action}: {str(path)!r}", self.log.getvalue())
 
-    def test_file_dialog_retries_with_escaped_keys_and_checks_full_path(self):
+    def test_file_dialog_checks_full_path_before_enter(self):
         path = Path("/test folder/image (1)+2.png")
         for action in ("Save", "Open"):
             for final in (str(path), path.name):
@@ -298,20 +302,21 @@ class DriverTests(unittest.TestCase):
                     edit = fake_window("", kind="Edit")
                     edit.element_info.automation_id = "1001"
                     dialog.descendants.side_effect = [[], [edit]]
-                    edit.get_value.side_effect = ["bottom.png", final]
+                    edit.get_value.return_value = final
+                    keys = str(path.with_name("image {(}1{)}{+}2.png"))
+                    expected = [
+                        call.is_visible(), call.click_input(), call.type_keys("^a"),
+                        call.type_keys("{DELETE}"), call.type_keys(keys, with_spaces=True),
+                        call.get_value(),
+                    ]
                     if final == str(path):
                         self.ui.file_dialog(dialog, path, action)
-                        dialog.child_window.return_value.click_input.assert_called_once()
+                        expected.append(call.type_keys("{ENTER}"))
                     else:
                         with self.assertRaisesRegex(RuntimeError, "file name is .*expected"):
                             self.ui.file_dialog(dialog, path, action)
-                        dialog.child_window.return_value.click_input.assert_not_called()
-                    keys = str(path.with_name("image {(}1{)}{+}2.png"))
-                    self.assertEqual(edit.method_calls, [
-                        call.is_visible(), call.set_edit_text(str(path)), call.get_value(),
-                        call.set_focus(), call.type_keys("^a" + keys, with_spaces=True),
-                        call.get_value(),
-                    ])
+                    dialog.child_window.assert_not_called()
+                    self.assertEqual(edit.method_calls, expected)
 
     def test_file_dialog_enters_path_in_standalone_edit(self):
         dialog = fake_window("Save As")
@@ -321,7 +326,8 @@ class DriverTests(unittest.TestCase):
         path = Path("test folder/image (1)+2.png")
         edit.get_value.return_value = str(path)
         self.ui.file_dialog(dialog, path, "Save")
-        edit.set_edit_text.assert_called_once_with(str(path))
+        keys = str(path.with_name("image {(}1{)}{+}2.png"))
+        edit.type_keys.assert_any_call(keys, with_spaces=True)
 
     def test_save_removes_and_logs_existing_target_before_save_as(self):
         with tempfile.TemporaryDirectory() as folder, \
