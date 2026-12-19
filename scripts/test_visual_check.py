@@ -76,7 +76,8 @@ class VisualCheckTests(unittest.TestCase):
         self.assertEqual(moves[-1].args, (99, 20))
         self.assertEqual(gui.method_calls[-1], call.mouseUp())
 
-    def test_windows_reads_maximized_rectangle(self):
+    @patch("visual_check.time.sleep")
+    def test_windows_reads_maximized_rectangle(self, _sleep):
         gui = Mock()
         window = Mock(title="Hoshi Paint", width=1400, isActive=True)
         gui.getWindowsWithTitle.return_value = [window]

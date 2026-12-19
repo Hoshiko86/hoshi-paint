@@ -116,6 +116,7 @@ def wait_for_window(host, app, gui):
                         if not window.isActive:
                             window.activate()
                         window.maximize()
+                        time.sleep(1)
                         return window.left, window.top, window.width, window.height
         except subprocess.TimeoutExpired as error:
             if host == "macos":
