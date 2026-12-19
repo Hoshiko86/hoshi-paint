@@ -1,5 +1,6 @@
 //! Validated brush styles and sparse, maximum-combined stroke coverage.
 
+use crate::convert::{saturating_u8, saturating_u32, size_u64};
 use crate::{
     Color, Error, FillPattern, MemoryReservation, TILE_SIZE, geometry::Point, mask::MaskStore,
 };
@@ -171,17 +172,20 @@ impl StrokeBlend {
         if coverage == 0 {
             return destination;
         }
+        let scale_alpha = |alpha: u8, factor: u8| {
+            let scaled = (u32::from(alpha) * u32::from(factor) + 127) / 255;
+            saturating_u8(f64::from(scaled))
+        };
         match self {
             Self::Paint(mut source) => {
-                source.a = ((u32::from(source.a) * u32::from(coverage) + 127) / 255) as u8;
+                source.a = scale_alpha(source.a, coverage);
                 if source.a == 0 {
                     return destination;
                 }
                 source.over(destination, 255)
             }
             Self::Erase => {
-                let alpha =
-                    ((u32::from(destination.a) * u32::from(255 - coverage) + 127) / 255) as u8;
+                let alpha = scale_alpha(destination.a, 255 - coverage);
                 if alpha == 0 {
                     Color::TRANSPARENT
                 } else {
@@ -433,7 +437,7 @@ impl CoverageMask {
                 let bytes = additional
                     .checked_mul(std::mem::size_of::<(u32, u32, u8)>())
                     .ok_or(Error::MemoryLimit)?;
-                let reservation = MemoryReservation::new(bytes as u64)?;
+                let reservation = MemoryReservation::new(size_u64(bytes)?)?;
                 pixels
                     .try_reserve_exact(additional)
                     .map_err(|_| Error::MemoryLimit)?;
@@ -516,14 +520,14 @@ fn edge_coverage(distance: f64, radius: f64, antialias: bool, hardness: Hardness
     }
     let outer = radius + 0.5;
     if hardness == Hardness::HARD {
-        return ((outer - distance).clamp(0.0, 1.0) * 255.0).round() as u8;
+        return saturating_u8(((outer - distance).clamp(0.0, 1.0) * 255.0).round());
     }
 
     let inner = (radius * f64::from(hardness.get()) / 100.0)
         .min(radius - 0.5)
         .max(0.0);
     let t = ((outer - distance) / (outer - inner)).clamp(0.0, 1.0);
-    (t * t * (3.0 - 2.0 * t) * 255.0).round() as u8
+    saturating_u8((t * t * (3.0 - 2.0 * t) * 255.0).round())
 }
 
 struct Taper {
@@ -621,16 +625,20 @@ impl Segment {
         mut visitor: impl FnMut(u32, u32, u8) -> Result<(), Error>,
     ) -> Result<(), Error> {
         let reach = self.tip.width / 2.0 + if self.tip.antialias { 0.5 } else { 0.0 };
-        let first = (self.from.y.min(self.to.y) - reach)
-            .floor()
-            .clamp(0.0, f64::from(height)) as u32;
-        let end = (self.from.y.max(self.to.y) + reach)
-            .ceil()
-            .clamp(0.0, f64::from(height)) as u32;
+        let first = saturating_u32(
+            (self.from.y.min(self.to.y) - reach)
+                .floor()
+                .clamp(0.0, f64::from(height)),
+        );
+        let end = saturating_u32(
+            (self.from.y.max(self.to.y) + reach)
+                .ceil()
+                .clamp(0.0, f64::from(height)),
+        );
         for y in first..end {
             let (left, right) = self.row_bounds(f64::from(y) + 0.5, reach);
-            let start = left.floor().clamp(0.0, f64::from(width)) as u32;
-            let end = right.ceil().clamp(0.0, f64::from(width)) as u32;
+            let start = saturating_u32(left.floor().clamp(0.0, f64::from(width)));
+            let end = saturating_u32(right.ceil().clamp(0.0, f64::from(width)));
             for x in start..end {
                 let coverage = self.coverage(x, y);
                 if coverage != 0 {

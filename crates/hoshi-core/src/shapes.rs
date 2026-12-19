@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use crate::active_edit::{ActiveEdit, ActiveShape};
+use crate::convert::saturating_u32;
 use crate::mask::MaskStore;
 use crate::rendering::RasterShape;
 use crate::{
@@ -134,10 +135,10 @@ impl Document {
         let ry = halfw * angle.sin().abs() + halfh * angle.cos().abs();
         let cx = f64::from(shape.x) + halfw;
         let cy = f64::from(shape.y) + halfh;
-        let left = (cx - rx - 1.).max(0.).min(f64::from(self.width())) as u32;
-        let right = (cx + rx + 1.).ceil().max(0.).min(f64::from(self.width())) as u32;
-        let top = (cy - ry - 1.).max(0.).min(f64::from(self.height())) as u32;
-        let bottom = (cy + ry + 1.).ceil().max(0.).min(f64::from(self.height())) as u32;
+        let left = saturating_u32((cx - rx - 1.).max(0.).min(f64::from(self.width())));
+        let right = saturating_u32((cx + rx + 1.).ceil().max(0.).min(f64::from(self.width())));
+        let top = saturating_u32((cy - ry - 1.).max(0.).min(f64::from(self.height())));
+        let bottom = saturating_u32((cy + ry + 1.).ceil().max(0.).min(f64::from(self.height())));
         let mut paint_rects = vec![(left, top, right, bottom)];
         if shape.kind == ShapeKind::Rectangle
             && shape.rotation_degrees.rem_euclid(90) == 0
@@ -150,10 +151,10 @@ impl Document {
             let ih = halfh - width;
             let irx = iw * angle.cos().abs() + ih * angle.sin().abs();
             let iry = iw * angle.sin().abs() + ih * angle.cos().abs();
-            let il = (cx - irx).ceil().max(f64::from(left)).min(f64::from(right)) as u32;
-            let ir = (cx + irx).floor().max(f64::from(il)).min(f64::from(right)) as u32;
-            let it = (cy - iry).ceil().max(f64::from(top)).min(f64::from(bottom)) as u32;
-            let ib = (cy + iry).floor().max(f64::from(it)).min(f64::from(bottom)) as u32;
+            let il = saturating_u32((cx - irx).ceil().max(f64::from(left)).min(f64::from(right)));
+            let ir = saturating_u32((cx + irx).floor().max(f64::from(il)).min(f64::from(right)));
+            let it = saturating_u32((cy - iry).ceil().max(f64::from(top)).min(f64::from(bottom)));
+            let ib = saturating_u32((cy + iry).floor().max(f64::from(it)).min(f64::from(bottom)));
             paint_rects = vec![
                 (left, top, right, it),
                 (left, ib, right, bottom),
