@@ -271,6 +271,7 @@ catalog_keys! {
         pixels_per_inch => set_pixels_per_inch,
         primary_color => set_primary_color,
         rectangle => set_rectangle,
+        rectangle_select => set_rectangle_select,
         redo => set_redo,
         redo_available => set_redo_available,
         resample_adaptive => set_resample_adaptive,
@@ -808,6 +809,7 @@ fn apply_translations(translations: Translations<'_>, localizer: &Localizer) {
     translations.set_hint_eraser(tool_hint(ToolId::Eraser));
     translations.set_hint_color_picker(tool_hint(ToolId::ColorPicker));
     translations.set_hint_move_pixels(tool_hint(ToolId::MovePixels));
+    translations.set_hint_rectangle_select(tool_hint(ToolId::RectangleSelect));
     translations.set_hint_line_curve(tool_hint(ToolId::LineCurve));
     translations.set_hint_shapes(tool_hint(ToolId::Shapes));
     translations.set_hint_history(hint(Command::TogglePanel(Panel::History)));
@@ -964,6 +966,7 @@ mod tests {
             "hint-layer-properties",
             "hint-layers",
             "hint-move-pixels",
+            "hint-rectangle-select",
             "hint-paintbrush",
             "hint-redo",
             "hint-reset-colors",

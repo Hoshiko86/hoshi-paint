@@ -631,6 +631,7 @@ mod tests {
         let now = Instant::now();
         for (letter, expected) in [
             ('m', ToolId::MovePixels),
+            ('s', ToolId::RectangleSelect),
             ('b', ToolId::Paintbrush),
             ('e', ToolId::Eraser),
             ('k', ToolId::ColorPicker),
@@ -650,7 +651,7 @@ mod tests {
                 }
             );
         }
-        for letter in ['s', 'z', 'f', 'g', 'p', 'l', 'r', 't'] {
+        for letter in ['z', 'f', 'g', 'p', 'l', 'r', 't'] {
             let group = implemented_group(letter);
             assert!(cycle_tool(&group, None, None, letter, false, now).is_none());
         }
