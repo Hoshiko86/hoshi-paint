@@ -56,6 +56,8 @@ catalog_keys! {
         antialiasing => set_antialiasing,
         apply_image_settings => set_apply_image_settings,
         background => set_background,
+        background_black => set_background_black,
+        background_primary => set_background_primary,
         background_secondary => set_background_secondary,
         background_transparent => set_background_transparent,
         background_white => set_background_white,

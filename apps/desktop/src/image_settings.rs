@@ -414,7 +414,10 @@ fn apply_dialog(
             }
             let fill = match ui.get_image_background() {
                 0 => Color::rgba(0, 0, 0, 0),
-                1 => secondary,
+                1 => c.colors().primary,
+                2 => secondary,
+                3 => Color::rgba(255, 255, 255, 255),
+                4 => Color::rgba(0, 0, 0, 255),
                 _ => return Err(SettingsError::InvalidChoice),
             };
             let Some(active) = c.active_mut() else {
