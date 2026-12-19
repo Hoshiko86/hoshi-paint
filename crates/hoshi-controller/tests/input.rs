@@ -1,4 +1,4 @@
-use hoshi_controller::{Controller, ControllerError, HandleKind, ResizeHandle, Tool};
+use hoshi_controller::{Controller, ControllerError, HandleKind, ResizeHandle, Tool, ZoomStep};
 use hoshi_core::Color;
 
 fn draw(controller: &mut Controller) {
@@ -51,6 +51,78 @@ fn zoom_is_pointer_anchored_and_physical_scale_is_applied_once() {
         controller.viewport().physical_to_document(1.0, 2.0, 0.0),
         None
     );
+}
+
+#[test]
+fn zoom_steps_follow_presets_and_stop_at_both_limits() {
+    let mut c = Controller::new(100, 100).unwrap();
+    for zoom in [
+        1.5, 2., 3., 4., 5., 6., 8., 10., 12., 14., 16., 20., 24., 28., 32., 40., 48., 56., 64.,
+        64.,
+    ] {
+        c.zoom_step_at(0., 0., ZoomStep::In).unwrap();
+        assert_eq!(c.viewport().zoom, zoom);
+    }
+    c.reset_view();
+    for zoom in [
+        0.67,
+        0.50,
+        0.33,
+        0.25,
+        0.20,
+        0.16,
+        0.12,
+        0.08,
+        0.06,
+        0.05,
+        0.04,
+        0.03,
+        0.02,
+        0.01,
+        0.005,
+        0.0025,
+        0.00125,
+        0.000625,
+        0.0003125,
+        1. / 4096.,
+        1. / 4096.,
+    ] {
+        c.zoom_step_at(0., 0., ZoomStep::Out).unwrap();
+        assert_eq!(c.viewport().zoom, zoom);
+    }
+    c.zoom_step_at(0., 0., ZoomStep::In).unwrap();
+    assert_eq!(c.viewport().zoom, 0.0003125);
+}
+
+#[test]
+fn zoom_steps_from_between_presets_keep_the_anchor_fixed() {
+    for (direction, zoom) in [(ZoomStep::In, 1.5), (ZoomStep::Out, 1.)] {
+        let mut c = Controller::new(100, 100).unwrap();
+        c.pan(23., -7.).unwrap();
+        c.zoom_at(0., 0., 1.3).unwrap();
+        let before = c.viewport().to_document(101., 80.);
+        c.zoom_step_at(101., 80., direction).unwrap();
+        assert_eq!(c.viewport().zoom, zoom);
+        let after = c.viewport().to_document(101., 80.);
+        assert!((before.0 - after.0).abs() < 1e-10);
+        assert!((before.1 - after.1).abs() < 1e-10);
+    }
+}
+
+#[test]
+fn fit_centers_small_images_at_actual_size_and_shrinks_large_images_with_margins() {
+    let mut small = Controller::new(100, 100).unwrap();
+    small.fit_viewport(800., 600.).unwrap();
+    assert_eq!(small.viewport().zoom, 1.);
+    assert_eq!(small.viewport().to_logical(50., 50.), (400., 300.));
+
+    let mut large = Controller::new(4000, 3000).unwrap();
+    large.fit_viewport(800., 600.).unwrap();
+    let view = large.viewport();
+    assert_eq!(view.zoom, 568. / 3000.);
+    assert!(view.offset_x >= 16. && view.offset_y >= 16.);
+    let (right, bottom) = view.to_logical(4000., 3000.);
+    assert!(right <= 784. && bottom <= 584.);
 }
 
 #[test]
@@ -418,7 +490,7 @@ fn huge_finite_view_changes_are_rejected_before_float_conversion_for_ui() {
     );
     assert_eq!(controller.viewport(), view);
     controller.zoom_at(10.0, 10.0, f64::MAX).unwrap();
-    assert_eq!(controller.viewport().zoom, 32.0);
+    assert_eq!(controller.viewport().zoom, 64.0);
     controller.zoom_at(10.0, 10.0, f64::MIN_POSITIVE).unwrap();
     assert_eq!(controller.viewport().zoom, 1.0 / 4096.0);
 }
