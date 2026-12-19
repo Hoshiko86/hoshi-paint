@@ -1,16 +1,138 @@
 """Offline tests for the Paint.NET reference driver."""
 
+from io import StringIO
 from pathlib import Path
 import re
 import tempfile
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 import paintnet_export as driver
 
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "crates/hoshi-core/tests/fixtures/blend"
+
+
+class DriverTests(unittest.TestCase):
+    def setUp(self):
+        self.log = StringIO()
+        self.stdout = StringIO()
+        capture = patch("sys.stdout", self.stdout)
+        capture.start()
+        self.addCleanup(capture.stop)
+        self.ui = driver.PaintNet(None, FIXTURES, self.log)
+        self.ui.app = Mock()
+        self.ui.main = Mock()
+        self.ui.main_handle = 1
+
+    def test_access_letter(self):
+        for key in ("Y", "Alt+y", " ALT + Y "):
+            self.assertEqual(driver.access_letter(key), "y")
+        for key in (None, "", "Alt", "Ctrl+Y", "{ENTER}", "%y"):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                driver.access_letter(key)
+
+    def test_step_timing_in_both_logs(self):
+        with patch.object(driver.time, "monotonic", side_effect=[1, 2.5, 3, 5]):
+            with self.ui.action("open"):
+                pass
+            with self.assertRaises(TimeoutError), self.ui.action("wait"):
+                raise TimeoutError
+        self.assertEqual(self.stdout.getvalue(), self.log.getvalue())
+        self.assertEqual(self.log.getvalue().splitlines(), [
+            "001 start open", "001 done open (1.50s)",
+            "002 start wait", "002 failed wait (2.00s)",
+        ])
+
+    def test_diagnostics_continue_after_tree_error(self):
+        windows = []
+        for handle, visible in ((1, False), (2, True), (3, False)):
+            window = Mock(handle=handle)
+            window.is_visible.return_value = visible
+            window.window_text.return_value = f"title {handle}"
+            window.class_name.return_value = "Dialog"
+            window.element_info.control_type = "Window"
+            windows.append(window)
+        self.ui.app.windows.return_value = windows
+        main, dialog = Mock(), Mock()
+        self.ui.app.window.side_effect = [main, dialog]
+        main.print_control_identifiers.side_effect = RuntimeError("tree unavailable")
+        dialog.print_control_identifiers.side_effect = lambda depth: print(f"tree depth {depth}")
+        self.ui.diagnostics()
+        self.ui.app.windows.assert_called_once_with(visible_only=False)
+        self.assertEqual(self.ui.app.window.call_args_list, [
+            call(handle=1, visible_only=False), call(handle=2, visible_only=False),
+        ])
+        self.assertEqual(self.stdout.getvalue(), self.log.getvalue())
+        self.assertIn("title='title 3' class='Dialog' type='Window' visible=False", self.log.getvalue())
+        self.assertIn("tree unavailable", self.log.getvalue())
+        self.assertIn("tree depth 3", self.log.getvalue())
+
+    def test_import_requires_new_window_with_visible_file_name_edit(self):
+        old, popup, dialog = [Mock(handle=n) for n in (1, 2, 3)]
+        self.ui.app.windows.return_value = [old, popup, dialog]
+        search, filename = Mock(), Mock()
+        search.element_info.name = "Search"
+        filename.element_info.name = "File name:"
+        popup.descendants.return_value = [search]
+        dialog.descendants.return_value = [filename]
+        filename.is_visible.return_value = False
+        self.assertIsNone(self.ui.find_import({1}))
+        filename.is_visible.return_value = True
+        self.assertIs(self.ui.find_import({1}), self.ui.app.window.return_value)
+        old.descendants.assert_not_called()
+        dialog.descendants.assert_called_with(control_type="Edit")
+        self.ui.app.window.assert_called_once_with(handle=3)
+
+    def test_import_uses_menu_letters_and_logs_actual_title(self):
+        keyboard = Mock()
+        self.ui.app.windows.return_value = [Mock(handle=1)]
+        layers = self.ui.main.child_window.return_value
+        layers.element_info.element.CurrentAccessKey = "Alt+A"
+        item = Mock()
+        item.element_info.element.CurrentAccessKey = "B"
+        dialog = Mock()
+        dialog.window_text.return_value = "Choose image"
+        with patch.dict("sys.modules", {"pywinauto.keyboard": keyboard}), \
+                patch.object(self.ui, "wait_visible", return_value=item), \
+                patch.object(self.ui, "wait_import", return_value=dialog) as wait:
+            self.ui.import_layer(driver.Layer("top.png"))
+        self.ui.main.set_focus.assert_called_once()
+        self.assertEqual(keyboard.send_keys.call_args_list, [
+            call("{VK_MENU}"), call("a", vk_packet=False), call("b", vk_packet=False),
+        ])
+        wait.assert_called_once_with({1})
+        layers.click_input.assert_not_called()
+        self.assertIn("import dialog title='Choose image'", self.log.getvalue())
+
+    def test_late_dialog_is_not_dismissed_or_opened_twice(self):
+        keyboard = Mock()
+        self.ui.app.windows.return_value = []
+        layers = self.ui.main.child_window.return_value
+        layers.element_info.element.CurrentAccessKey = "L"
+        item = Mock()
+        item.element_info.element.CurrentAccessKey = "I"
+        with patch.dict("sys.modules", {"pywinauto.keyboard": keyboard}), \
+                patch.object(self.ui, "wait_visible", return_value=item), \
+                patch.object(self.ui, "wait_import", side_effect=TimeoutError), \
+                patch.object(self.ui, "find_import") as late:
+            self.assertIs(self.ui.open_import(), late.return_value)
+        keyboard.send_keys.assert_called_with("i", vk_packet=False)
+        layers.click_input.assert_not_called()
+
+    def test_missing_access_key_falls_back_to_clicks(self):
+        keyboard = Mock()
+        self.ui.app.windows.return_value = []
+        layers = self.ui.main.child_window.return_value
+        layers.element_info.element.CurrentAccessKey = ""
+        with patch.dict("sys.modules", {"pywinauto.keyboard": keyboard}), \
+                patch.object(self.ui, "click") as click, \
+                patch.object(self.ui, "wait_import") as wait:
+            self.assertIs(self.ui.open_import(), wait.return_value)
+        layers.click_input.assert_called_once()
+        click.assert_called_once_with("MenuItem", "Import from File")
+        self.assertIn("Paint.NET top-level windows", self.log.getvalue())
 
 
 class ExportTests(unittest.TestCase):
