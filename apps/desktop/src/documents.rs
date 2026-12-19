@@ -46,8 +46,8 @@ impl FileDialogs for NativeDialogs {
             .add_filter(
                 self.text.text("images_hoshi_projects"),
                 &[
-                    "hoshi", "png", "jpg", "jpeg", "jpe", "jfif", "bmp", "gif", "tif", "tiff",
-                    "tga", "webp", "ico",
+                    "hoshi", "png", "jpg", "jpeg", "jpe", "jfif", "bmp", "dib", "gif", "tif",
+                    "tiff", "tga", "webp", "ico",
                 ],
             )
             .add_filter(self.text.text("all_files"), &["*"])
@@ -62,39 +62,42 @@ impl FileDialogs for NativeDialogs {
             dialog = dialog.set_directory(parent)
         }
         let preferred = FileFormat::for_path(suggested).unwrap_or(FileFormat::Project);
-        let filters = match preferred {
-            FileFormat::Project => vec![
-                (self.text.text("hoshi_layered_project"), vec!["hoshi"]),
-                (self.text.text("png_image"), vec!["png"]),
-                (self.text.text("jpeg_image"), vec!["jpg", "jpeg"]),
-            ],
-            FileFormat::Png => vec![
-                (self.text.text("png_image"), vec!["png"]),
-                (self.text.text("hoshi_layered_project"), vec!["hoshi"]),
-                (self.text.text("jpeg_image"), vec!["jpg", "jpeg"]),
-            ],
-            FileFormat::Jpeg => vec![
-                (self.text.text("jpeg_image"), vec!["jpg", "jpeg"]),
-                (self.text.text("hoshi_layered_project"), vec!["hoshi"]),
-                (self.text.text("png_image"), vec!["png"]),
-            ],
-        };
-        for (name, extensions) in filters {
-            dialog = dialog.add_filter(name, &extensions)
+        let filters = save_filters(preferred);
+        for (_, key, extensions) in &filters {
+            dialog = dialog.add_filter(self.text.text(key), extensions)
         }
-        dialog.save_file().map(|p| {
-            if p.extension().is_none() {
-                p.with_extension(match preferred {
-                    FileFormat::Project => "hoshi",
-                    FileFormat::Png => "png",
-                    FileFormat::Jpeg => "jpg",
-                })
-            } else {
-                p
-            }
-        })
+        let (_, _, extensions) = filters.first()?;
+        dialog
+            .save_file()
+            .map(|path| with_default_extension(path, extensions))
     }
 }
+
+type SaveFilter = (FileFormat, &'static str, &'static [&'static str]);
+
+fn save_filters(preferred: FileFormat) -> [SaveFilter; 7] {
+    let mut filters: [SaveFilter; 7] = [
+        (FileFormat::Project, "hoshi_layered_project", &["hoshi"]),
+        (FileFormat::Png, "png_image", &["png"]),
+        (FileFormat::Jpeg, "jpeg_image", &["jpg", "jpeg"]),
+        (FileFormat::Bmp, "bmp_image", &["bmp", "dib"]),
+        (FileFormat::Tga, "tga_image", &["tga"]),
+        (FileFormat::Tiff, "tiff_image", &["tif", "tiff"]),
+        (FileFormat::WebP, "webp_image", &["webp"]),
+    ];
+    filters.sort_by_key(|(format, _, _)| *format != preferred);
+    filters
+}
+
+fn with_default_extension(mut path: PathBuf, extensions: &[&str]) -> PathBuf {
+    if path.extension().is_none()
+        && let Some(extension) = extensions.first()
+    {
+        path.set_extension(extension);
+    }
+    path
+}
+
 #[derive(Clone, Copy, PartialEq)]
 enum Goal {
     Close,
@@ -636,6 +639,34 @@ fn recent_menu_title(path: &Path, escape_ampersands: bool) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn save_filters_prefer_the_suggested_format_and_preserve_explicit_extensions() {
+        for (format, key, extension) in [
+            (FileFormat::Bmp, "bmp_image", "bmp"),
+            (FileFormat::Tga, "tga_image", "tga"),
+            (FileFormat::Tiff, "tiff_image", "tif"),
+            (FileFormat::WebP, "webp_image", "webp"),
+        ] {
+            let filters = save_filters(format);
+            let (first, label, extensions) = filters[0];
+            assert_eq!((first, label), (format, key));
+            assert_eq!(
+                with_default_extension("art".into(), extensions),
+                Path::new("art").with_extension(extension)
+            );
+            assert_eq!(
+                with_default_extension("art.png".into(), extensions),
+                Path::new("art.png")
+            );
+            for ext in extensions {
+                assert_eq!(
+                    FileFormat::for_path(&Path::new("art").with_extension(ext)).unwrap(),
+                    format
+                );
+            }
+        }
+    }
 
     #[test]
     fn recent_menu_title_escapes_ampersands_only_for_native_access_keys() {
