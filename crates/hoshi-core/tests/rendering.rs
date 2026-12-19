@@ -609,3 +609,144 @@ fn live_edit_bounds_cover_the_cut_origin_when_dragging_off_canvas() {
     assert_eq!(doc.live_edit_bounds(), Some((4, 8, 8, 1)));
     assert_live_edit_bounds(&doc, true);
 }
+
+fn check_shape_preview(mut doc: Document, shape: Shape) {
+    doc.begin_shape(shape).unwrap();
+    // The full composite samples every pixel independently of the shortcuts.
+    // With one normal layer at full opacity it also gives the expected layer.
+    let preview = doc.composite(true);
+    assert_eq!(
+        doc.has_transparency_fast(),
+        preview.iter().any(|p| p.a < 255),
+        "{shape:?}"
+    );
+    doc.commit_shape().unwrap();
+    for (i, expected) in preview.into_iter().enumerate() {
+        let x = i as u32 % doc.width();
+        let y = i as u32 / doc.width();
+        assert_eq!(
+            doc.layers()[0].pixels().get(x, y),
+            expected,
+            "({x},{y}) {shape:?}"
+        );
+    }
+}
+
+#[test]
+fn shape_shortcuts_match_full_preview() {
+    for color in [RED, Color::rgba(240, 30, 20, 128)] {
+        for style in [
+            ShapeStyle::Fill(color),
+            ShapeStyle::Outline { color, width: 1. },
+            ShapeStyle::Outline { color, width: 5. },
+            ShapeStyle::Both {
+                fill: color,
+                outline: color,
+                width: 1.,
+            },
+            ShapeStyle::Both {
+                fill: color,
+                outline: BLUE,
+                width: 1.,
+            },
+        ] {
+            for pattern in [
+                FillPattern::Solid,
+                FillPattern::Horizontal,
+                FillPattern::Vertical,
+                FillPattern::ForwardDiagonal,
+                FillPattern::BackwardDiagonal,
+                FillPattern::Cross,
+                FillPattern::DiagonalCross,
+                FillPattern::Checkerboard,
+            ] {
+                for line in [
+                    LineStyle::Solid,
+                    LineStyle::Dash,
+                    LineStyle::Dot,
+                    LineStyle::DashDot,
+                    LineStyle::DashDotDot,
+                ] {
+                    for angle in [0, 30] {
+                        let mut shape = Shape::new(ShapeKind::Rectangle, 0, 0, 10, 10, style);
+                        shape.rotation_degrees = angle;
+                        shape.rendering.fill_pattern = pattern;
+                        shape.rendering.pattern_color = Color::TRANSPARENT;
+                        shape.rendering.line_style = line;
+                        check_shape_preview(Document::new(10, 10).unwrap(), shape);
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn transparency_without_edit_and_with_clipped_preview_matches_scan() {
+    let mut doc = Document::new(10, 10).unwrap();
+    for width in [9, 10] {
+        assert_eq!(
+            doc.has_transparency_fast(),
+            doc.composite(true).iter().any(|p| p.a < 255)
+        );
+        doc.begin_shape(Shape::new(
+            ShapeKind::Rectangle,
+            0,
+            0,
+            width,
+            10,
+            ShapeStyle::Fill(RED),
+        ))
+        .unwrap();
+        doc.commit_shape().unwrap();
+    }
+    assert_eq!(
+        doc.has_transparency_fast(),
+        doc.composite(true).iter().any(|p| p.a < 255)
+    );
+    let mut doc = Document::new(10, 10).unwrap();
+    doc.select_all().unwrap();
+    doc.select(
+        SelectionArea::Rectangle {
+            x: 3.,
+            y: 3.,
+            width: 4.,
+            height: 4.,
+        },
+        SelectionMode::Subtract,
+    )
+    .unwrap();
+    check_shape_preview(
+        doc,
+        Shape::new(ShapeKind::Rectangle, 0, 0, 10, 10, ShapeStyle::Fill(RED)),
+    );
+}
+
+#[test]
+fn opaque_corners_do_not_guarantee_an_opaque_interior() {
+    let mut shape = Shape::new(
+        ShapeKind::Rectangle,
+        -2,
+        0,
+        16,
+        16,
+        ShapeStyle::Both {
+            fill: RED,
+            outline: BLUE,
+            width: 1.,
+        },
+    );
+    shape.rendering.line_style = LineStyle::Dash;
+    check_shape_preview(Document::new(9, 9).unwrap(), shape);
+}
+
+#[test]
+fn rotated_fill_checks_each_corner() {
+    for x in [-5, -1] {
+        for y in [-5, -1] {
+            let mut shape = Shape::new(ShapeKind::Rectangle, x, y, 16, 16, ShapeStyle::Fill(RED));
+            shape.rotation_degrees = 30;
+            check_shape_preview(Document::new(10, 10).unwrap(), shape);
+        }
+    }
+}

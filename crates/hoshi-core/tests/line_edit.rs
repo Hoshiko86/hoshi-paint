@@ -197,3 +197,42 @@ fn beginning_a_line_finishes_floating_pixels_before_preview() {
     doc.cancel_line();
     assert_eq!(doc.composite_pixel(3, 7, false), Color::TRANSPARENT);
 }
+
+#[test]
+fn line_and_curve_commits_match_full_preview_at_boundaries() {
+    let edge = hoshi_core::TILE_SIZE;
+    for y in [0., 6.] {
+        for kind in [CurveKind::Straight, CurveKind::Bezier] {
+            let mut doc = Document::new(edge + 8, 12).unwrap();
+            let mut curve = LineCurve::straight(
+                Point::new(f64::from(edge) - 8., y),
+                Point::new(f64::from(edge) + 8., y),
+                kind,
+                [LineCap::Flat; 2],
+                2.,
+                INK,
+                RenderOptions::default(),
+            );
+            if kind == CurveKind::Bezier {
+                curve.points[2].y = 11.;
+            }
+            doc.begin_line(curve).unwrap();
+            // The full preview is the expected raster on a single transparent layer.
+            let preview = doc.composite(true);
+            assert_eq!(
+                doc.has_transparency_fast(),
+                preview.iter().any(|p| p.a < 255)
+            );
+            assert!(doc.commit_line().unwrap());
+            for (i, expected) in preview.into_iter().enumerate() {
+                let x = i as u32 % doc.width();
+                let y = i as u32 / doc.width();
+                assert_eq!(
+                    doc.layers()[0].pixels().get(x, y),
+                    expected,
+                    "({x},{y}) {curve:?}"
+                );
+            }
+        }
+    }
+}
