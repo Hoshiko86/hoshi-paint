@@ -1,4 +1,5 @@
 //! Sparse copy-on-write tiles. Uniform canvas regions allocate no pixel buffers.
+use crate::convert::coordinate_u32;
 use crate::{Color, Error, MemoryReservation};
 use std::{
     collections::{HashMap, hash_map::Entry},
@@ -242,8 +243,8 @@ impl PixelStore {
         for (index, color) in pixels.into_iter().enumerate() {
             if color != result.background {
                 result.set(
-                    (index % width as usize) as u32,
-                    (index / width as usize) as u32,
+                    coordinate_u32(index % width as usize),
+                    coordinate_u32(index / width as usize),
                     color,
                 )?;
             }
@@ -276,8 +277,8 @@ impl Index<usize> for PixelStore {
     fn index(&self, index: usize) -> &Color {
         assert!(index < self.len());
         self.pixel_ref(
-            (index % self.width as usize) as u32,
-            (index / self.width as usize) as u32,
+            coordinate_u32(index % self.width as usize),
+            coordinate_u32(index / self.width as usize),
         )
     }
 }

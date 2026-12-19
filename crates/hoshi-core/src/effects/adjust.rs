@@ -1,9 +1,11 @@
 //! Integer formulas from Paint.NET 3.36, the last open-source release.
 //! Comparison with Paint.NET 5.2 output is pending.
 use super::{Color, EffectId, ParamKind, ParamSpec, Params, PixelOp};
+use crate::convert::channel_u8;
 
 fn intensity(c: Color) -> u8 {
-    ((7471 * u32::from(c.b) + 38470 * u32::from(c.g) + 19595 * u32::from(c.r)) >> 16) as u8
+    let weighted = 7471 * u32::from(c.b) + 38470 * u32::from(c.g) + 19595 * u32::from(c.r);
+    channel_u8(weighted >> 16)
 }
 
 /// Complements each visible RGB channel.
@@ -83,7 +85,7 @@ impl PixelOp for BrightnessContrast {
             0 => brightness,
             _ => (i - 127 + brightness) * 100 / (100 - contrast) + 127 - i,
         };
-        let apply = |ch: u8| (i32::from(ch) + shift).clamp(0, 255) as u8;
+        let apply = |ch: u8| channel_u8(i32::from(ch) + shift);
         Color::rgba(apply(c.r), apply(c.g), apply(c.b), c.a)
     }
 }

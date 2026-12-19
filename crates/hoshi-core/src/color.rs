@@ -1,5 +1,7 @@
 //! RGBA8 colors and straight-alpha compositing.
 
+use crate::convert::channel_u8;
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Color {
     pub r: u8,
@@ -38,14 +40,16 @@ impl Color {
             return Self::TRANSPARENT;
         }
         let channel = |source: u8, target: u8| {
-            ((u64::from(source) * alpha * 255 + u64::from(target) * back + denominator / 2)
-                / denominator) as u8
+            let rounded =
+                (u64::from(source) * alpha * 255 + u64::from(target) * back + denominator / 2)
+                    / denominator;
+            channel_u8(rounded)
         };
         Self::rgba(
             channel(self.r, destination.r),
             channel(self.g, destination.g),
             channel(self.b, destination.b),
-            ((denominator + 32_512) / 65_025) as u8,
+            channel_u8((denominator + 32_512) / 65_025),
         )
     }
 }

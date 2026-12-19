@@ -9,6 +9,7 @@
 )]
 
 use crate::Error;
+use crate::convert::{index_f64, saturating_usize};
 use crate::geometry::{Affine, Point};
 use i_overlay::core::{
     fill_rule::FillRule, overlay::Overlay, overlay::ShapeType, overlay_rule::OverlayRule,
@@ -72,7 +73,7 @@ impl PolygonSet {
         // Linear mapping of a unit circle multiplies chord error by at most max(rx, ry).
         // The asin form avoids cancellation in acos(1 - error/r) for large radii.
         let half_step = 2.0 * (CHORD_ERROR / (2.0 * rx.max(ry))).min(1.0).sqrt().asin();
-        let count = ((PI / half_step).ceil().max(4.0) as usize)
+        let count = saturating_usize((PI / half_step).ceil().max(4.0))
             .checked_next_multiple_of(4)
             .ok_or(Error::MemoryLimit)?;
         let bytes = count
@@ -87,7 +88,7 @@ impl PolygonSet {
             .map_err(|_| Error::MemoryLimit)?;
         let (sin, cos) = rotation_deg.rem_euclid(360.0).to_radians().sin_cos();
         for i in 0..count {
-            let (s, c) = (TAU * i as f64 / count as f64).sin_cos();
+            let (s, c) = (TAU * index_f64(i) / index_f64(count)).sin_cos();
             points.push((
                 cx + rx * c * cos - ry * s * sin,
                 cy + rx * c * sin + ry * s * cos,
