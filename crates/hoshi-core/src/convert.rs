@@ -1,0 +1,159 @@
+//! Numeric conversions for pixel values, image axes and allocation sizes.
+
+use crate::Error;
+
+/// Truncates toward zero, saturating to the u8 range and mapping NaN to zero.
+#[inline]
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "float cast intentionally truncates and saturates unsigned channels"
+    )
+)]
+pub(crate) fn saturating_u8(value: f64) -> u8 {
+    value as u8
+}
+
+/// Truncates toward zero, saturating to the u32 range and mapping NaN to zero.
+#[inline]
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "float cast intentionally truncates and saturates unsigned coordinates"
+    )
+)]
+pub(crate) fn saturating_u32(value: f64) -> u32 {
+    value as u32
+}
+
+/// Truncates toward zero, saturating to the usize range and mapping NaN to zero.
+#[inline]
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "float cast intentionally truncates and saturates unsigned indices"
+    )
+)]
+pub(crate) fn saturating_usize(value: f64) -> usize {
+    value as usize
+}
+
+/// Truncates toward zero, saturating to the i64 range and mapping NaN to zero.
+#[inline]
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        reason = "float cast intentionally truncates and saturates signed bounds"
+    )
+)]
+pub(crate) fn saturating_i64(value: f64) -> i64 {
+    value as i64
+}
+
+/// Converts an axis length or index exactly up to MAX_DIMENSION (262,144).
+#[inline]
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_precision_loss,
+        reason = "all image dimensions and axis indices fit in the f64 significand"
+    )
+)]
+pub(crate) fn index_f64(value: usize) -> f64 {
+    value as f64
+}
+
+/// Converts a u32 axis length or coordinate exactly, including MAX_DIMENSION (262,144).
+#[inline]
+pub(crate) fn dimension_f64(value: u32) -> f64 {
+    f64::from(value)
+}
+
+/// Converts a pixel index to a coordinate, saturating at u32::MAX.
+#[inline]
+pub(crate) fn coordinate_u32(value: usize) -> u32 {
+    u32::try_from(value).unwrap_or(u32::MAX)
+}
+
+/// Converts an image coordinate or dimension exactly, failing if it cannot be indexed.
+#[inline]
+pub(crate) fn pixel_index(value: u32) -> Result<usize, Error> {
+    usize::try_from(value).map_err(|_| Error::MemoryLimit)
+}
+
+/// Converts an allocation count or size exactly for memory accounting.
+#[inline]
+pub(crate) fn size_u64(value: usize) -> Result<u64, Error> {
+    u64::try_from(value).map_err(|_| Error::MemoryLimit)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::MAX_DIMENSION;
+
+    #[test]
+    fn channel_truncates_and_saturates() {
+        assert_eq!(saturating_u8(f64::NAN), 0);
+        assert_eq!(saturating_u8(-1.), 0);
+        assert_eq!(saturating_u8(254.9), 254);
+        assert_eq!(saturating_u8(255.), 255);
+        assert_eq!(saturating_u8(256.), 255);
+    }
+
+    #[test]
+    fn coordinate_truncates_and_saturates() {
+        let max = f64::from(u32::MAX);
+        assert_eq!(saturating_u32(f64::NAN), 0);
+        assert_eq!(saturating_u32(-1.), 0);
+        assert_eq!(saturating_u32(1.9), 1);
+        assert_eq!(saturating_u32(max), u32::MAX);
+        assert_eq!(saturating_u32(max + 1.), u32::MAX);
+    }
+
+    #[test]
+    fn index_truncates_and_saturates() {
+        let limit = 2_f64.powi(usize::BITS as i32);
+        assert_eq!(saturating_usize(f64::NAN), 0);
+        assert_eq!(saturating_usize(-1.), 0);
+        assert_eq!(saturating_usize(0.), 0);
+        assert_eq!(saturating_usize(1.9), 1);
+        assert_eq!(saturating_usize(limit), usize::MAX);
+        assert_eq!(saturating_usize(f64::INFINITY), usize::MAX);
+    }
+
+    #[test]
+    fn signed_bound_truncates_and_saturates() {
+        let limit = 2_f64.powi(63);
+        assert_eq!(saturating_i64(f64::NAN), 0);
+        assert_eq!(saturating_i64(-1.9), -1);
+        assert_eq!(saturating_i64(-limit), i64::MIN);
+        assert_eq!(saturating_i64(f64::NEG_INFINITY), i64::MIN);
+        assert_eq!(saturating_i64(limit), i64::MAX);
+    }
+
+    #[test]
+    fn axis_conversions_are_exact_through_max_dimension() {
+        for dimension in [0, 1, MAX_DIMENSION - 1, MAX_DIMENSION] {
+            let index = pixel_index(dimension).unwrap();
+            assert_eq!(dimension_f64(dimension), f64::from(dimension));
+            assert_eq!(index_f64(index), dimension_f64(dimension));
+            assert_eq!(coordinate_u32(index), dimension);
+        }
+    }
+
+    #[test]
+    fn integer_limits_preserve_sizes_and_saturate_coordinates() {
+        assert_eq!(coordinate_u32(pixel_index(u32::MAX).unwrap()), u32::MAX);
+        assert_eq!(coordinate_u32(usize::MAX), u32::MAX);
+        assert_eq!(size_u64(0).unwrap(), 0);
+        assert_eq!(size_u64(usize::MAX).unwrap(), usize::MAX as u64);
+    }
+}

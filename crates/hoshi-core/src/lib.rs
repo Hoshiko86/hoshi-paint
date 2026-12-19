@@ -53,6 +53,7 @@ mod clip;
     )
 )]
 mod color;
+mod convert;
 mod document_history;
 mod document_layers;
 #[cfg_attr(
@@ -334,16 +335,6 @@ mod color_tests;
 )]
 mod canvas;
 pub use canvas::{Anchor, ImageTransform, Resampling, ResizeOptions};
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        clippy::cast_possible_wrap,
-        clippy::cast_precision_loss,
-        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
-    )
-)]
 mod resampling;
 
 #[cfg_attr(
