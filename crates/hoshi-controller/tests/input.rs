@@ -1,4 +1,6 @@
-use hoshi_controller::{Controller, ControllerError, HandleKind, ResizeHandle, Tool, ZoomStep};
+use hoshi_controller::{
+    Controller, ControllerError, HandleKind, ResizeHandle, ScrollAnchor, Tool, ZoomStep,
+};
 use hoshi_core::Color;
 
 fn draw(controller: &mut Controller) {
@@ -650,4 +652,36 @@ fn shift_creation_toggles_live_without_moving_and_click_creates_nothing() {
     c.pointer_up().unwrap();
     assert!(c.document().active_shape().is_none());
     assert_eq!(c.document().undo_len(), 0);
+}
+
+#[test]
+fn scroll_to_places_zoomed_corners_and_rejects_invalid_moves_atomically() {
+    let mut c = Controller::new(80, 20).unwrap();
+    c.zoom_at(0., 0., 2.5).unwrap();
+    c.pan(-23., 42.).unwrap();
+    for (anchor, expected) in [
+        (ScrollAnchor::TopLeft, (0., 0.)),
+        (ScrollAnchor::BottomRight, (-100., 30.)),
+        (ScrollAnchor::TopLeftToCenter, (50., 40.)),
+        (ScrollAnchor::BottomRightToCenter, (-150., -10.)),
+    ] {
+        c.scroll_to(anchor, 100., 80.).unwrap();
+        let view = c.viewport();
+        assert_eq!((view.offset_x, view.offset_y), expected);
+        assert_eq!(view.zoom, 2.5);
+    }
+    let before = c.viewport();
+    for (w, h) in [
+        (0., 80.),
+        (100., -1.),
+        (f64::NAN, 80.),
+        (100., f64::INFINITY),
+        (100., 2e9),
+    ] {
+        assert!(matches!(
+            c.scroll_to(ScrollAnchor::BottomRight, w, h),
+            Err(ControllerError::InvalidInput)
+        ));
+        assert_eq!(c.viewport(), before);
+    }
 }
