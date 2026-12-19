@@ -383,4 +383,135 @@ mod tests {
         assert_eq!(imported.background(), white);
         assert_eq!(imported.allocated_bytes(), 128 * 4);
     }
+
+    #[test]
+    fn empty_requires_at_least_one_zero_dimension() {
+        // A rectangle has zero area exactly when either side is zero.
+        for (w, h) in [(0, 0), (0, 1), (1, 0)] {
+            assert!(PixelStore::new(w, h, Color::TRANSPARENT).is_empty());
+        }
+        assert!(!PixelStore::new(1, 1, Color::TRANSPARENT).is_empty());
+    }
+
+    #[test]
+    fn equality_compares_visible_pixels_in_partial_tiles() {
+        let clear = Color::TRANSPARENT;
+        let ink = Color::rgba(1, 2, 3, 255);
+        let sparse = PixelStore::new(130, 131, clear);
+        assert_ne!(sparse, PixelStore::new(131, 130, clear));
+        assert_ne!(sparse, PixelStore::new(130, 131, ink));
+
+        // Only the bottom-right pixel differs. Restoring it leaves a 2x3 tile.
+        let mut painted = sparse.clone();
+        painted.set(129, 130, ink).unwrap();
+        assert_ne!(painted, sparse);
+        assert_ne!(sparse, painted);
+        painted.set(129, 130, clear).unwrap();
+        assert_eq!(painted.allocated_bytes(), 2 * 3 * 4);
+        assert!(sparse.is_uniform());
+        assert_eq!(painted, sparse);
+        assert_eq!(sparse, painted);
+
+        // A fully covered background contributes no visible pixels.
+        let mut covered = PixelStore::new(1, 1, ink);
+        covered.set(0, 0, clear).unwrap();
+        assert_eq!(covered, PixelStore::new(1, 1, clear));
+    }
+
+    #[test]
+    fn dense_equality_requires_matching_length_and_every_pixel() {
+        let clear = Color::TRANSPARENT;
+        let ink = Color::rgba(1, 2, 3, 255);
+        let mut store = PixelStore::new(2, 1, clear);
+        store.set(1, 0, ink).unwrap();
+        // Hand-written row, followed by a changed pixel and matching prefixes.
+        let row = vec![clear, ink];
+        assert_eq!(store, row);
+        assert_eq!(&store, row);
+        for wrong in [vec![clear, clear], vec![clear], vec![clear, ink, clear]] {
+            assert_ne!(store, wrong);
+            assert_ne!(&store, wrong);
+        }
+    }
+
+    #[test]
+    fn dense_round_trip_and_edge_writes_match_row_major_offsets() {
+        let clear = Color::TRANSPARENT;
+        let ink = Color::rgba(1, 2, 3, 255);
+        // Dense reference uses y * width + x independently of tile boundaries.
+        let mut pixels = vec![clear; 130 * 131];
+        pixels[0] = ink;
+        pixels[130 * 130 + 129] = ink;
+        let mut store = PixelStore::from_vec(130, 131, pixels.clone()).unwrap();
+        assert_eq!(store.background(), clear);
+        assert_eq!(store.try_to_vec().unwrap(), pixels);
+        store.set(129, 2, ink).unwrap();
+        store.set(3, 130, ink).unwrap();
+        pixels[2 * 130 + 129] = ink;
+        pixels[130 * 130 + 3] = ink;
+        for (x, y) in [(130, 130), (129, 131)] {
+            assert!(matches!(
+                store.set(x, y, ink),
+                Err(Error::InvalidDimensions)
+            ));
+        }
+        assert_eq!(store.try_to_vec().unwrap(), pixels);
+        for (w, data) in [(0, vec![]), (1, vec![]), (1, vec![clear, ink])] {
+            assert!(matches!(
+                PixelStore::from_vec(w, 1, data),
+                Err(Error::InvalidDimensions)
+            ));
+        }
+    }
+
+    #[test]
+    fn archived_tiles_validate_shape_and_preserve_identity_and_rgba() {
+        // Two RGBA pixels occupy exactly eight bytes in channel order.
+        let bytes = [1, 2, 3, 4, 5, 6, 7, 8];
+        let tile = Tile::from_archived(42, 2, 1, &bytes).unwrap();
+        assert_eq!(tile.id(), 42);
+        assert_eq!(
+            tile.colors(),
+            &[Color::rgba(1, 2, 3, 4), Color::rgba(5, 6, 7, 8)]
+        );
+        for (id, w, h, len) in [
+            (42, 2, 1, 7),
+            (42, 2, 1, 9),
+            (0, 2, 1, 8),
+            (42, 0, 1, 0),
+            (42, 1, 0, 0),
+            (42, 129, 1, 516),
+            (42, 1, 129, 516),
+        ] {
+            assert!(matches!(
+                Tile::from_archived(id, w, h, &vec![0; len]),
+                Err(Error::HistoryCorrupt)
+            ));
+        }
+        assert!(Tile::from_archived(42, 128, 128, &vec![0; 128 * 128 * 4]).is_ok());
+    }
+
+    #[test]
+    fn shared_tile_insertion_checks_bounds_shape_and_ownership() {
+        // After one full tile along each axis the remaining corner is 2x3.
+        let mut store = PixelStore::new(130, 131, Color::TRANSPARENT);
+        let ink = Color::rgba(1, 2, 3, 255);
+        let tile = Arc::new(Tile::filled(ink, 2, 3).unwrap());
+        for (x, y) in [(2, 1), (1, 2), (0, 1), (1, 0)] {
+            assert!(matches!(
+                store.insert_shared_tile(x, y, Arc::clone(&tile)),
+                Err(Error::HistoryCorrupt)
+            ));
+        }
+        assert!(store.is_uniform());
+        store.insert_shared_tile(1, 1, Arc::clone(&tile)).unwrap();
+        assert!(matches!(
+            store.insert_shared_tile(1, 1, Arc::clone(&tile)),
+            Err(Error::HistoryCorrupt)
+        ));
+        let (x, y, stored) = store.shared_tiles().next().unwrap();
+        assert_eq!((x, y), (1, 1));
+        assert!(Arc::ptr_eq(stored, &tile));
+        assert_eq!(store.get(129, 130), ink);
+    }
 }
