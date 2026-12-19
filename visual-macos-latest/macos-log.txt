@@ -1,0 +1,11 @@
+2026-12-19 05:01:02,514 Running line-curve on macos with target/debug/hoshi-desktop
+2026-12-19 05:02:04,519 Last osascript error: Command '['osascript', '-e', '\n        tell application "System Events"\n            if not (exists process whose unix id is 8479) then return ""\n            tell (first process whose unix id is 8479)\n                if not (exists window whose name ends with "Hoshi Paint") then return ""\n                set frontmost to true\n                set w to first window whose name ends with "Hoshi Paint"\n                return (position of w) & (size of w)\n            end tell\n        end tell\n    ']' timed out after 0.0027836250000063956 seconds
+2026-12-19 05:02:04,521 Visual check failed
+Traceback (most recent call last):
+  File "/Users/runner/work/hoshi-paint/hoshi-paint/scripts/visual_check.py", line 266, in run
+    rect = wait_for_window(host, app, gui)
+  File "/Users/runner/work/hoshi-paint/hoshi-paint/scripts/visual_check.py", line 132, in wait_for_window
+    raise TimeoutError("Hoshi Paint window did not appear within 60 seconds")
+TimeoutError: Hoshi Paint window did not appear within 60 seconds
+2026-12-19 05:02:04,548 Check Accessibility, Automation (System Events) and Screen Recording permissions.
+2026-12-19 05:02:04,548 Screenshot target/visual/macos-00-failure.png
