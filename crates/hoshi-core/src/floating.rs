@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use crate::active_edit::ActiveEdit;
 use crate::clip::clip_color;
+use crate::convert::{saturating_i64, saturating_u8, saturating_u32};
 use crate::geometry::{Affine, Point};
 use crate::mask::MaskStore;
 use crate::pixels::next_tile_id;
@@ -201,8 +202,11 @@ impl Floating {
             .inverse
             .apply(Point::new(f64::from(x) + 0.5, f64::from(y) + 0.5));
         let color = if self.integer_translation || resampling == Resampling::Nearest {
-            self.sample_source(source.x.floor() as i64, source.y.floor() as i64)
-                .0
+            self.sample_source(
+                saturating_i64(source.x.floor()),
+                saturating_i64(source.y.floor()),
+            )
+            .0
         } else {
             let (sx, sy) = (source.x - 0.5, source.y - 0.5);
             let (ix, iy) = (sx.floor(), sy.floor());
@@ -217,7 +221,12 @@ impl Floating {
                     cubic(2. - f, 0., 0.5),
                 ],
             };
-            self.interpolate(ix as i64, iy as i64, weights(sx - ix), weights(sy - iy))
+            self.interpolate(
+                saturating_i64(ix),
+                saturating_i64(iy),
+                weights(sx - ix),
+                weights(sy - iy),
+            )
         };
         clip_color(Color::TRANSPARENT, color, coverage)
     }
@@ -243,10 +252,10 @@ impl Floating {
             return Color::TRANSPARENT;
         }
         Color::rgba(
-            (red / alpha).round() as u8,
-            (green / alpha).round() as u8,
-            (blue / alpha).round() as u8,
-            (alpha / total).round() as u8,
+            saturating_u8((red / alpha).round()),
+            saturating_u8((green / alpha).round()),
+            saturating_u8((blue / alpha).round()),
+            saturating_u8((alpha / total).round()),
         )
     }
 
@@ -315,10 +324,10 @@ impl Floating {
                         ),
                     );
                     let bounds = (
-                        (left.floor() as u32).max(min_x),
-                        (top.floor() as u32).max(min_y),
-                        (right.ceil() as u32).min(max_x),
-                        (bottom.ceil() as u32).min(max_y),
+                        saturating_u32(left.floor()).max(min_x),
+                        saturating_u32(top.floor()).max(min_y),
+                        saturating_u32(right.ceil()).min(max_x),
+                        saturating_u32(bottom.ceil()).min(max_y),
                     );
                     self.write_rect(layer, &mut pixels, bounds, resampling)?;
                 }
@@ -451,10 +460,10 @@ impl Document {
         let (left, top, right, bottom) =
             transformed_rect(&floating.transform, (left, top, right, bottom));
         Some((
-            left.floor() as i64,
-            top.floor() as i64,
-            (right.ceil() - left.floor()) as u32,
-            (bottom.ceil() - top.floor()) as u32,
+            saturating_i64(left.floor()),
+            saturating_i64(top.floor()),
+            saturating_u32(right.ceil() - left.floor()),
+            saturating_u32(bottom.ceil() - top.floor()),
         ))
     }
 

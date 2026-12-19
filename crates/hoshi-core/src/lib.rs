@@ -56,14 +56,6 @@ mod color;
 mod convert;
 mod document_history;
 mod document_layers;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
-    )
-)]
 mod floating;
 mod flood;
 pub use color::Color;
