@@ -155,6 +155,13 @@ fn discover(
 // Signed coordinates leave space for a one-pixel border even at u32::MAX.
 type Point = (i64, i64);
 
+/// Converts a pixel-edge coordinate (0..=MAX_DIMENSION) to `f64` without loss.
+fn edge_coordinate(value: i64) -> Result<f64, crate::Error> {
+    i32::try_from(value)
+        .map(f64::from)
+        .map_err(|_| crate::Error::InvalidDimensions)
+}
+
 fn inside(mask: &MaskStore, x: i64, y: i64) -> bool {
     match (u32::try_from(x), u32::try_from(y)) {
         (Ok(x), Ok(y)) => mask.get(x, y) != 0,
@@ -242,7 +249,7 @@ fn walk(
         contour
             .try_reserve(1)
             .map_err(|_| crate::Error::MemoryLimit)?;
-        contour.push((x as f64, y as f64));
+        contour.push((edge_coordinate(x)?, edge_coordinate(y)?));
         if dx == 1 {
             visited
                 .try_reserve(1)
