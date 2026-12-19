@@ -50,8 +50,8 @@ use tools::{
 pub use viewport::{Viewport, ZoomStep};
 
 pub use hoshi_core::{
-    Anchor, Color, FillPattern, HistoryLabel, HistoryStep, ImageTransform, LineStyle,
-    RenderOptions, Resampling, ResizeOptions, ShapeStyle,
+    Anchor, Color, FillPattern, HistoryLabel, HistoryStep, ImageTransform, LayerTransform,
+    LineStyle, RenderOptions, Resampling, ResizeOptions, ShapeStyle,
 };
 use hoshi_core::{Document, Error, Shape, ShapeKind};
 
@@ -763,6 +763,13 @@ impl Controller {
         self.finish_edit()?;
         self.document.transform_image(transform)?;
         self.composite_cache.get_mut().sync_size(&self.document);
+        Ok(())
+    }
+    /// Finish pending edits before transforming the active layer.
+    pub fn transform_layer(&mut self, transform: LayerTransform) -> Result<(), ControllerError> {
+        self.pointer_up()?;
+        self.finish_edit()?;
+        self.document.transform_layer(transform)?;
         Ok(())
     }
     pub fn flatten(&mut self) -> Result<(), ControllerError> {

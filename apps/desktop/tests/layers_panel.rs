@@ -594,3 +594,76 @@ fn floating_rows_select_on_click_and_reorder_on_drag() {
     assert!(ui.get_layers_rows().row_data(0).unwrap().selected);
     assert_eq!(app.controller.borrow().document().undo_len(), before + 1);
 }
+
+#[test]
+fn layer_menu_access_keys_are_unique_in_each_catalog() {
+    for catalog in [
+        include_str!("../i18n/en-US.json"),
+        include_str!("../i18n/es-ES.json"),
+    ] {
+        let entries: std::collections::BTreeMap<String, String> =
+            serde_json::from_str(catalog).unwrap();
+        let mut used = std::collections::HashSet::new();
+        for (key, title) in entries
+            .iter()
+            .filter(|(key, _)| key.starts_with("menu_layer_"))
+        {
+            let letter = title.split_once('&').unwrap().1.chars().next().unwrap();
+            assert!(used.insert(letter.to_ascii_lowercase()), "{key}: {title}");
+        }
+    }
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn layers_menu_transforms_the_active_layer() {
+    use hoshi_controller::HistoryLabel;
+
+    let app = app();
+    let ui = &app.ui;
+    ui.invoke_layer_add();
+    let view = app.controller.borrow().viewport();
+    let x = (view.offset_x + 32. * view.zoom) as f32;
+    let y = (view.offset_y + 32. * view.zoom) as f32;
+    ui.invoke_pointer_down(x, y);
+    let extent = (64. * view.zoom) as f32;
+    ui.invoke_pointer_move(x + extent, y + extent);
+    ui.invoke_pointer_up(x + extent, y + extent);
+    ui.invoke_action(2);
+    let before = app.controller.borrow().document().undo_len();
+    let translations = ui.global::<Translations>();
+    for (title, label) in [
+        (
+            translations.get_menu_layer_flip_horizontal(),
+            HistoryLabel::FlipLayerHorizontal,
+        ),
+        (
+            translations.get_menu_layer_flip_vertical(),
+            HistoryLabel::FlipLayerVertical,
+        ),
+        (
+            translations.get_menu_layer_rotate_180(),
+            HistoryLabel::RotateLayer180,
+        ),
+    ] {
+        for item in [translations.get_menu_layers(), title] {
+            ui.window().take_snapshot().unwrap();
+            ElementHandle::find_by_accessible_label(ui, &item)
+                .next()
+                .unwrap()
+                .mock_single_click(PointerEventButton::Left);
+        }
+        assert_eq!(
+            app.controller
+                .borrow()
+                .document()
+                .history_steps()
+                .last()
+                .unwrap()
+                .label,
+            label
+        );
+        undo(&app, before);
+    }
+    ui.hide().unwrap();
+}

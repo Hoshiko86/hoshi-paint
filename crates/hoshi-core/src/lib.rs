@@ -328,7 +328,7 @@ mod color_tests;
     )
 )]
 mod canvas;
-pub use canvas::{Anchor, ImageTransform, Resampling, ResizeOptions};
+pub use canvas::{Anchor, ImageTransform, LayerTransform, Resampling, ResizeOptions};
 mod resampling;
 
 #[cfg_attr(

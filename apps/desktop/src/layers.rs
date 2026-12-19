@@ -2,7 +2,7 @@
 use crate::{
     AppWindow, LayerRow, LayersWindow, SharedController, localization, update, workspace::Workspace,
 };
-use hoshi_controller::{Controller, ControllerError, PreviewBuffer};
+use hoshi_controller::{Controller, ControllerError, LayerTransform, PreviewBuffer};
 use slint::{ComponentHandle, Image, Model, Rgba8Pixel, SharedPixelBuffer, VecModel};
 use std::rc::Rc;
 
@@ -187,6 +187,24 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &localization:
     ui.on_layer_delete(move || command(&main, &controller, Controller::delete_layer));
     let (main, controller) = (ui.as_weak(), state.clone());
     ui.on_layer_merge(move || command(&main, &controller, |c| c.merge_layer_down().map(|_| ())));
+    let (main, controller) = (ui.as_weak(), state.clone());
+    ui.on_layer_flip_horizontal(move || {
+        command(&main, &controller, |c| {
+            c.transform_layer(LayerTransform::FlipHorizontal)
+        })
+    });
+    let (main, controller) = (ui.as_weak(), state.clone());
+    ui.on_layer_flip_vertical(move || {
+        command(&main, &controller, |c| {
+            c.transform_layer(LayerTransform::FlipVertical)
+        })
+    });
+    let (main, controller) = (ui.as_weak(), state.clone());
+    ui.on_layer_rotate_180(move || {
+        command(&main, &controller, |c| {
+            c.transform_layer(LayerTransform::Rotate180)
+        })
+    });
     let (main, controller) = (ui.as_weak(), state.clone());
     ui.on_layer_select_top(move || command(&main, &controller, Controller::select_top_layer));
     let (main, controller) = (ui.as_weak(), state.clone());

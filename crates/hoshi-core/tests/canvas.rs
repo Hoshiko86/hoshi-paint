@@ -293,3 +293,84 @@ fn flatten_bakes_opacity_and_excludes_hidden_pixels() {
     assert_eq!(d.layers()[0].opacity(), 255);
     assert_eq!(d.layers()[0].pixels()[1], Color::rgba(255, 0, 0, 100));
 }
+
+#[test]
+fn layer_transforms_keep_selection_and_neighbors_and_undo_in_one_step() {
+    use hoshi_core::{HistoryLabel, LayerTransform, SelectionArea, SelectionMode};
+
+    let mut d = Document::new(2, 3).unwrap();
+    pixel(&mut d, 1, 0, Color::rgba(0, 0, 255, 255));
+    d.add_layer("Ink").unwrap();
+    for i in 0..6 {
+        pixel(&mut d, i % 2, i / 2, Color::rgba((i + 1) as u8, 0, 0, 255));
+    }
+    d.add_layer("Overlay").unwrap();
+    pixel(&mut d, 0, 2, Color::rgba(0, 255, 0, 128));
+    d.select_layer(1).unwrap();
+    d.select(
+        SelectionArea::Rectangle {
+            x: 0.,
+            y: 0.,
+            width: 1.,
+            height: 2.,
+        },
+        SelectionMode::Replace,
+    )
+    .unwrap();
+    let original = d.layers().to_vec();
+    let selection = d.selection_contours();
+    assert!(!selection.is_empty());
+    let before = d.undo_len();
+
+    for (transform, label, expected) in [
+        (
+            LayerTransform::FlipHorizontal,
+            HistoryLabel::FlipLayerHorizontal,
+            [2, 1, 4, 3, 6, 5],
+        ),
+        (
+            LayerTransform::FlipVertical,
+            HistoryLabel::FlipLayerVertical,
+            [5, 6, 3, 4, 1, 2],
+        ),
+        (
+            LayerTransform::Rotate180,
+            HistoryLabel::RotateLayer180,
+            [6, 5, 4, 3, 2, 1],
+        ),
+    ] {
+        d.transform_layer(transform).unwrap();
+        assert_eq!(d.undo_len(), before + 1);
+        assert_eq!(d.history_steps().last().unwrap().label, label);
+        assert_eq!((d.width(), d.height()), (2, 3));
+        assert_eq!(d.selected_layer(), 1);
+        assert_eq!(d.selection_contours(), selection);
+        assert_eq!(d.layers()[0], original[0]);
+        assert_eq!(d.layers()[2], original[2]);
+        assert_eq!(
+            d.layers()[1].pixels().to_vec(),
+            expected.map(|r| Color::rgba(r, 0, 0, 255))
+        );
+
+        d.undo().unwrap();
+        assert_eq!(d.layers(), original);
+        assert_eq!(d.selection_contours(), selection);
+        assert_eq!(d.undo_len(), before);
+    }
+}
+
+#[test]
+fn flipping_a_sparse_layer_preserves_its_tile_budget() {
+    let mut d = Document::new(262_144, 262_144).unwrap();
+    d.add_layer("Ink").unwrap();
+    let ink = Color::rgba(10, 20, 30, 255);
+    pixel(&mut d, 3, 7, ink);
+    let bytes = d.layers()[1].pixels().allocated_bytes();
+    d.transform_layer(hoshi_core::LayerTransform::FlipHorizontal)
+        .unwrap();
+    let pixels = d.layers()[1].pixels();
+    assert_eq!(pixels.get(262_140, 7), ink);
+    assert_eq!(pixels.get(3, 7), Color::TRANSPARENT);
+    assert_eq!(pixels.allocated_bytes(), bytes);
+    assert_eq!(d.layers()[0].pixels().allocated_bytes(), 0);
+}
