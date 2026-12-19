@@ -254,19 +254,45 @@ class PaintNet:
                               lambda: self.find_dialog(pattern, required, previous, seen),
                               op=lambda item, _: item is not None)
 
-    def wait_closed(self, title):
+    def _overwrite_button(self, dialogs, save_as):
+        prompts = [window for _, _, window, title in dialogs if title == "Confirm Save As"]
+        # A top-level Save As can own a prompt outside the main window's tree.
+        if not prompts:
+            for _, _, window, title in dialogs:
+                if title == save_as:
+                    prompts.extend(child for child in window.descendants()
+                                   if child.element_info.control_type in ("Window", "Dialog")
+                                   and child.window_text() == "Confirm Save As")
+        for prompt in prompts:
+            if not prompt.is_visible() or not prompt.is_enabled():
+                continue
+            for button in prompt.descendants(control_type="Button"):
+                if (button.window_text() in ("Yes", "&Yes")
+                        and button.is_visible() and button.is_enabled()):
+                    text = [item.window_text() for item in prompt.descendants(control_type="Text")]
+                    self.write(f"Confirm Save As: {text!r}")
+                    return button
+        return None
+
+    def wait_closed(self, title, *, check_overwrite=False):
         """Poll by literal title without retaining the dismissed UIA element."""
-        pattern = re.escape(title) + r"\Z"
+        pattern = re.compile(re.escape(title), re.I)
         deadline = time.monotonic() + TIMEOUT
         while True:
             try:
-                if self.find_dialog(pattern, enabled_only=False) is None:
+                dialogs = list(self.dialogs())
+                if not any(pattern.fullmatch(name) for _, _, _, name in dialogs):
                     return
+                yes = self._overwrite_button(dialogs, title) if check_overwrite else None
             except Exception as error:
                 # Windows-only UIA exceptions can occur mid-enumeration.
                 if type(error).__name__ in ("COMError", "ElementNotAvailable", "ElementNotFoundError"):
                     return
                 raise
+            if yes is not None:
+                with self.action("click Yes on Confirm Save As"):
+                    yes.click_input()
+                check_overwrite = False
             if time.monotonic() >= deadline:
                 raise TimeoutError(f"dialog still visible: {title!r}")
             time.sleep(0.2)
@@ -318,7 +344,7 @@ class PaintNet:
         with self.action(f"click {action}"):
             title = window.window_text()
             window.child_window(control_type="Button", auto_id="1").click_input()
-            self.wait_closed(title)
+            self.wait_closed(title, check_overwrite=action == "Save")
 
     @staticmethod
     def _filename_control(window):
@@ -419,8 +445,12 @@ class PaintNet:
     def save(self, path):
         from pywinauto.timings import wait_until
 
-        if path.exists():
-            raise FileExistsError(path)
+        try:
+            path.unlink()
+        except FileNotFoundError:
+            pass
+        else:
+            self.write(f"removed existing export {path}")
         previous = self.dialog_snapshot()
         with self.action(f"Save As PNG {path.name}"):
             self.main.type_keys("^+s")
