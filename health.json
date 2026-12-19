@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-19T12:45:53+00:00",
+ "generated": "2026-12-19T21:40:48+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "003e49c",
  "metrics": {
@@ -396,9 +396,9 @@
     ]
    },
    "cycle": {
-    "closed": 159,
+    "closed": 157,
     "median_hours": 0.53,
-    "p85_hours": 16.89,
+    "p85_hours": 17.02,
     "in_progress": [],
     "recent": [
      {
@@ -1067,7 +1067,7 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 159,
+   "issues_closed": 157,
    "configured": false,
    "ok": true
   }
