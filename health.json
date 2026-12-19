@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-19T05:43:34+00:00",
+ "generated": "2026-12-19T12:45:53+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "5afdcd7",
+ "sha": "003e49c",
  "metrics": {
   "coverage": {
    "crates": [
@@ -43,17 +43,17 @@
     {
      "kind": "Logic (unit)",
      "what": "core and controller unit tests in src/",
-     "count": 178
+     "count": 182
     },
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 350
+     "count": 360
     },
     {
      "kind": "UI (headless)",
      "what": "desktop tests on Slint's testing backend",
-     "count": 311
+     "count": 320
     },
     {
      "kind": "Native smoke",
@@ -63,10 +63,10 @@
     {
      "kind": "Tooling",
      "what": "xtask and scripts/ tests",
-     "count": 104
+     "count": 121
     }
    ],
-   "total": 957,
+   "total": 997,
    "ci": {
     "executed": 852,
     "failures": 0,
@@ -327,10 +327,10 @@
   },
   "issues": {
    "quality": {
-    "issues": 208,
-    "with_questions": 19,
-    "percent_clean": 90.9,
-    "questions": 27,
+    "issues": 225,
+    "with_questions": 22,
+    "percent_clean": 90.2,
+    "questions": 30,
     "owner_pings": 15,
     "worst": [
      {
@@ -340,8 +340,8 @@
       "questions": 3,
       "owner_pings": 1,
       "started": "2026-12-19T04:46:06+00:00",
-      "closed": null,
-      "cycle_hours": null
+      "closed": "2026-12-19T05:56:16+00:00",
+      "cycle_hours": 1.17
      },
      {
       "number": 449,
@@ -360,8 +360,8 @@
       "questions": 2,
       "owner_pings": 1,
       "started": "2026-12-19T05:27:41+00:00",
-      "closed": null,
-      "cycle_hours": null
+      "closed": "2026-12-19T06:38:36+00:00",
+      "cycle_hours": 1.18
      },
      {
       "number": 507,
@@ -396,246 +396,11 @@
     ]
    },
    "cycle": {
-    "closed": 138,
-    "median_hours": 0.56,
-    "p85_hours": 17.58,
-    "in_progress": [
-     {
-      "number": 608,
-      "title": "[CAST-3] Make shapes.rs and stroke.rs cast-free (CLEAN-5 ratchet)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/608",
-      "started": "2026-12-19T04:53:15+00:00"
-     },
-     {
-      "number": 585,
-      "title": "[LAYER-2] Flip and Rotate 180\u00b0 for the active layer",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/585",
-      "started": "2026-12-19T05:27:41+00:00"
-     },
-     {
-      "number": 581,
-      "title": "[VIEW-1] Paint.NET zoom steps and Zoom to Window that doesn't enlarge",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/581",
-      "started": "2026-12-19T04:46:06+00:00"
-     },
-     {
-      "number": 580,
-      "title": "[PENCIL-1] Pencil tool in the controller",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/580",
-      "started": "2026-12-19T05:27:41+00:00"
-     }
-    ],
+    "closed": 159,
+    "median_hours": 0.53,
+    "p85_hours": 16.89,
+    "in_progress": [],
     "recent": [
-     {
-      "number": 520,
-      "title": "[CLEAN-2] Split the Image menu dialog binder (image_settings bind, ~270 lines)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/520",
-      "questions": 0,
-      "owner_pings": 1,
-      "started": "2026-12-18T05:58:05+00:00",
-      "closed": "2026-12-18T23:19:23+00:00",
-      "cycle_hours": 17.36
-     },
-     {
-      "number": 521,
-      "title": "[CLEAN-3] Split the palette library binder (color_library bind, ~180 lines)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/521",
-      "questions": 1,
-      "owner_pings": 1,
-      "started": "2026-12-18T05:58:06+00:00",
-      "closed": "2026-12-18T23:32:59+00:00",
-      "cycle_hours": 17.58
-     },
-     {
-      "number": 530,
-      "title": "[TEST-3] Test Frame handle math (resize, contains, rotate) in core",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/530",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-18T23:14:51+00:00",
-      "closed": "2026-12-18T23:38:50+00:00",
-      "cycle_hours": 0.4
-     },
-     {
-      "number": 522,
-      "title": "[CLEAN-4] Split core image resizing (resampling::resize, ~260 lines) without changing pixels",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/522",
-      "questions": 1,
-      "owner_pings": 1,
-      "started": "2026-12-18T05:54:04+00:00",
-      "closed": "2026-12-18T23:41:41+00:00",
-      "cycle_hours": 17.79
-     },
-     {
-      "number": 531,
-      "title": "[TEST-4] Test corrupt history files and .hoshi save/load decisions",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/531",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-18T23:14:51+00:00",
-      "closed": "2026-12-18T23:48:38+00:00",
-      "cycle_hours": 0.56
-     },
-     {
-      "number": 534,
-      "title": "[TEST-7] Test Move Pixels commit and interpolation pixels",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/534",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-18T23:36:29+00:00",
-      "closed": "2026-12-19T00:02:42+00:00",
-      "cycle_hours": 0.44
-     },
-     {
-      "number": 533,
-      "title": "[TEST-6] Test tile storage equality and edge cases",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/533",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-18T23:36:28+00:00",
-      "closed": "2026-12-19T00:08:12+00:00",
-      "cycle_hours": 0.53
-     },
-     {
-      "number": 532,
-      "title": "[TEST-5] Test Line/Curve caps, dashes and flattening in core",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/532",
-      "questions": 1,
-      "owner_pings": 0,
-      "started": "2026-12-18T23:36:28+00:00",
-      "closed": "2026-12-19T00:10:43+00:00",
-      "cycle_hours": 0.57
-     },
-     {
-      "number": 537,
-      "title": "[TEST-10] Test canvas resize anchors and image size limits",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/537",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-19T00:02:41+00:00",
-      "closed": "2026-12-19T00:24:21+00:00",
-      "cycle_hours": 0.36
-     },
-     {
-      "number": 536,
-      "title": "[TEST-9] Test polygon hit-testing and ellipse outlines",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/536",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-19T00:02:40+00:00",
-      "closed": "2026-12-19T00:27:32+00:00",
-      "cycle_hours": 0.41
-     },
-     {
-      "number": 535,
-      "title": "[TEST-8] Test brush strokes clipped at the canvas edge",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/535",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-19T00:02:40+00:00",
-      "closed": "2026-12-19T00:33:16+00:00",
-      "cycle_hours": 0.51
-     },
-     {
-      "number": 553,
-      "title": "[FIX-1] Dashed fill+outline shapes wrongly report no transparency",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/553",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-18T23:06:29+00:00",
-      "closed": "2026-12-19T00:33:27+00:00",
-      "cycle_hours": 1.45
-     },
-     {
-      "number": 529,
-      "title": "[TEST-2] Check shape, line and transparency shortcuts against the full rendering",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/529",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-18T22:53:48+00:00",
-      "closed": "2026-12-19T01:14:53+00:00",
-      "cycle_hours": 2.35
-     },
-     {
-      "number": 525,
-      "title": "[CLEAN-5] Deny numeric-cast lints in hoshi-core, with a per-module expect ratchet",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/525",
-      "questions": 0,
-      "owner_pings": 1,
-      "started": "2026-12-18T06:00:08+00:00",
-      "closed": "2026-12-19T03:29:18+00:00",
-      "cycle_hours": 21.49
-     },
-     {
-      "number": 527,
-      "title": "[SEC-1] Update serde_json to 1.0.157 (RUSTSEC-2026-0649, -0650, -0659)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/527",
-      "questions": 1,
-      "owner_pings": 1,
-      "started": "2026-12-18T21:59:10+00:00",
-      "closed": "2026-12-19T03:29:27+00:00",
-      "cycle_hours": 5.5
-     },
-     {
-      "number": 579,
-      "title": "[PEN-1] Pressure-scaled brush width in core strokes",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/579",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-19T03:20:53+00:00",
-      "closed": "2026-12-19T03:45:40+00:00",
-      "cycle_hours": 0.41
-     },
-     {
-      "number": 577,
-      "title": "[ADJ-2] Effect trait and SourceView: apply an adjustment to a layer's pixels",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/577",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-19T03:20:52+00:00",
-      "closed": "2026-12-19T03:48:03+00:00",
-      "cycle_hours": 0.45
-     },
-     {
-      "number": 589,
-      "title": "[VIS-1] Visual check driver: record scripted scenarios on Windows, macOS and Linux",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/589",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-19T03:20:56+00:00",
-      "closed": "2026-12-19T03:48:49+00:00",
-      "cycle_hours": 0.46
-     },
-     {
-      "number": 590,
-      "title": "[REF-1] Paint.NET references driver: self-checked blend exports on a Windows runner",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/590",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-19T03:20:56+00:00",
-      "closed": "2026-12-19T03:49:55+00:00",
-      "cycle_hours": 0.48
-     },
-     {
-      "number": 595,
-      "title": "[CAST-1] Conversion helpers in hoshi-core and a cast-free resampling.rs (CLEAN-5 ratchet)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/595",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-19T03:39:25+00:00",
-      "closed": "2026-12-19T04:07:43+00:00",
-      "cycle_hours": 0.47
-     },
-     {
-      "number": 578,
-      "title": "[CLIP-1] Desktop platform module and clipboard port",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/578",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-19T04:02:48+00:00",
-      "closed": "2026-12-19T04:25:35+00:00",
-      "cycle_hours": 0.38
-     },
      {
       "number": 586,
       "title": "[FILE-3] Save as BMP, TGA, TIFF and WebP",
@@ -725,6 +490,216 @@
       "started": "2026-12-19T05:05:22+00:00",
       "closed": "2026-12-19T05:20:12+00:00",
       "cycle_hours": 0.25
+     },
+     {
+      "number": 581,
+      "title": "[VIEW-1] Paint.NET zoom steps and Zoom to Window that doesn't enlarge",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/581",
+      "questions": 3,
+      "owner_pings": 1,
+      "started": "2026-12-19T04:46:06+00:00",
+      "closed": "2026-12-19T05:56:16+00:00",
+      "cycle_hours": 1.17
+     },
+     {
+      "number": 585,
+      "title": "[LAYER-2] Flip and Rotate 180\u00b0 for the active layer",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/585",
+      "questions": 1,
+      "owner_pings": 0,
+      "started": "2026-12-19T05:27:41+00:00",
+      "closed": "2026-12-19T05:59:35+00:00",
+      "cycle_hours": 0.53
+     },
+     {
+      "number": 619,
+      "title": "[VIS-4] Visual check driver: macOS screenshots with screencapture",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/619",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-19T05:55:27+00:00",
+      "closed": "2026-12-19T06:07:06+00:00",
+      "cycle_hours": 0.19
+     },
+     {
+      "number": 620,
+      "title": "[REF-4] Paint.NET driver: one dialog finder for child dialogs (Layer Properties, Save As)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/620",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-19T05:55:28+00:00",
+      "closed": "2026-12-19T06:09:07+00:00",
+      "cycle_hours": 0.23
+     },
+     {
+      "number": 608,
+      "title": "[CAST-3] Make shapes.rs and stroke.rs cast-free (CLEAN-5 ratchet)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/608",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-19T04:53:15+00:00",
+      "closed": "2026-12-19T06:24:54+00:00",
+      "cycle_hours": 1.53
+     },
+     {
+      "number": 580,
+      "title": "[PENCIL-1] Pencil tool in the controller",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/580",
+      "questions": 2,
+      "owner_pings": 1,
+      "started": "2026-12-19T05:27:41+00:00",
+      "closed": "2026-12-19T06:38:36+00:00",
+      "cycle_hours": 1.18
+     },
+     {
+      "number": 582,
+      "title": "[VIEW-2] Keyboard scrolling and Ctrl+PgUp/PgDn image switching",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/582",
+      "questions": 1,
+      "owner_pings": 0,
+      "started": "2026-12-19T06:14:08+00:00",
+      "closed": "2026-12-19T06:40:15+00:00",
+      "cycle_hours": 0.44
+     },
+     {
+      "number": 628,
+      "title": "[REF-5] Paint.NET driver: accept imported layer names like \"top: Background\"",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/628",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-19T07:02:27+00:00",
+      "closed": "2026-12-19T07:13:05+00:00",
+      "cycle_hours": 0.18
+     },
+     {
+      "number": 626,
+      "title": "[CAST-4] Make selection.rs and clip.rs cast-free (CLEAN-5 ratchet)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/626",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-19T06:53:18+00:00",
+      "closed": "2026-12-19T07:16:43+00:00",
+      "cycle_hours": 0.39
+     },
+     {
+      "number": 627,
+      "title": "[CAST-5] Make the rendering module cast-free (CLEAN-5 ratchet)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/627",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-19T06:53:19+00:00",
+      "closed": "2026-12-19T07:17:44+00:00",
+      "cycle_hours": 0.41
+     },
+     {
+      "number": 584,
+      "title": "[IMG-2] Canvas Size: Primary, White and Black fills",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/584",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-19T07:01:11+00:00",
+      "closed": "2026-12-19T07:23:04+00:00",
+      "cycle_hours": 0.36
+     },
+     {
+      "number": 587,
+      "title": "[COLOR-1] C key switches the active color slot",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/587",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-19T07:01:12+00:00",
+      "closed": "2026-12-19T07:30:21+00:00",
+      "cycle_hours": 0.49
+     },
+     {
+      "number": 634,
+      "title": "[REF-6] Paint.NET driver: treat a vanished dialog as closed",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/634",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-19T07:36:20+00:00",
+      "closed": "2026-12-19T07:50:21+00:00",
+      "cycle_hours": 0.23
+     },
+     {
+      "number": 583,
+      "title": "[IMG-1] Ctrl+H and Ctrl+G rotate the image",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/583",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-19T06:14:08+00:00",
+      "closed": "2026-12-19T07:57:44+00:00",
+      "cycle_hours": 1.73
+     },
+     {
+      "number": 636,
+      "title": "[CAST-6] Make line_curve.rs and canvas.rs cast-free (CLEAN-5 ratchet)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/636",
+      "questions": 1,
+      "owner_pings": 0,
+      "started": "2026-12-19T07:55:01+00:00",
+      "closed": "2026-12-19T08:19:27+00:00",
+      "cycle_hours": 0.41
+     },
+     {
+      "number": 640,
+      "title": "[REF-7] Paint.NET driver: support the Explorer-style Save As dialog",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/640",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-19T08:16:00+00:00",
+      "closed": "2026-12-19T08:26:54+00:00",
+      "cycle_hours": 0.18
+     },
+     {
+      "number": 642,
+      "title": "[REF-8] Paint.NET driver: handle the overwrite prompt on Save As",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/642",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-19T08:55:11+00:00",
+      "closed": "2026-12-19T09:09:12+00:00",
+      "cycle_hours": 0.23
+     },
+     {
+      "number": 637,
+      "title": "[CAST-7] Make active_edit.rs and geometry.rs cast-free (CLEAN-5 ratchet)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/637",
+      "questions": 1,
+      "owner_pings": 0,
+      "started": "2026-12-19T07:55:02+00:00",
+      "closed": "2026-12-19T09:11:22+00:00",
+      "cycle_hours": 1.27
+     },
+     {
+      "number": 645,
+      "title": "[REF-9] Paint.NET driver: verify the typed file name and guard the overwrite prompt",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/645",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-19T09:34:32+00:00",
+      "closed": "2026-12-19T09:48:16+00:00",
+      "cycle_hours": 0.23
+     },
+     {
+      "number": 644,
+      "title": "[CAST-8] Finish the hoshi-core cast ratchet: the last six fenced modules",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/644",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-19T09:34:00+00:00",
+      "closed": "2026-12-19T09:57:31+00:00",
+      "cycle_hours": 0.39
+     },
+     {
+      "number": 648,
+      "title": "[REF-10] Paint.NET driver: type the file name with real keystrokes and confirm with Enter",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/648",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-19T10:12:43+00:00",
+      "closed": "2026-12-19T10:25:24+00:00",
+      "cycle_hours": 0.21
      }
     ]
    },
@@ -735,10 +710,10 @@
    "window_days": 30,
    "runs": 600,
    "flaky": {
-    "count": 15,
-    "percent": 2.5,
+    "count": 14,
+    "percent": 2.3,
     "infra_reruns": 0,
-    "reruns": 21,
+    "reruns": 20,
     "recent": [
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50407245333",
@@ -783,14 +758,14 @@
     ]
    },
    "main": {
-    "runs": 84,
-    "green": 68,
+    "runs": 72,
+    "green": 57,
     "red": 7,
-    "cancelled": 9,
-    "percent": 90.7,
+    "cancelled": 8,
+    "percent": 89.1,
     "last": "success"
    },
-   "red_first_try": 179,
+   "red_first_try": 183,
    "minutes": [
     {
      "job": "Linux",
@@ -827,28 +802,21 @@
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 138,
-    "ready_first": 122,
-    "percent": 88.4
+    "reviewed": 156,
+    "ready_first": 140,
+    "percent": 89.7
    },
    "stuck": {
     "open": [],
     "count": 0,
-    "median_ready_to_merge_hours": 0.18,
-    "merged": 131
+    "median_ready_to_merge_hours": 0.17,
+    "merged": 152
    },
    "ok": true
   },
   "owner": {
-   "count": 5,
+   "count": 3,
    "items": [
-    {
-     "number": 614,
-     "title": "[CAST-3] Make shapes.rs and stroke.rs cast-free (CLEAN-5 ratchet)",
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/614",
-     "kind": "PR",
-     "since": "2026-12-19T05:08:24Z"
-    },
     {
      "number": 606,
      "title": "Codex implement: unique artifact name per call so publish works after a scope answer",
@@ -864,13 +832,6 @@
      "since": "2026-12-19T03:47:35Z"
     },
     {
-     "number": 580,
-     "title": "[PENCIL-1] Pencil tool in the controller",
-     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/580",
-     "kind": "issue",
-     "since": "2026-12-19T03:18:30Z"
-    },
-    {
      "number": 12,
      "title": "[PERF-1] Reference hardware, budgets, bounded tile/delta history",
      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/12",
@@ -882,9 +843,9 @@
   },
   "defects": {
    "window_days": 90,
-   "bugs": 9,
-   "merged_prs": 341,
-   "per_10_prs": 0.26,
+   "bugs": 17,
+   "merged_prs": 362,
+   "per_10_prs": 0.47,
    "open": [],
    "ok": true
   },
@@ -895,7 +856,7 @@
     "items": []
    },
    "updates": {
-    "count": 62,
+    "count": 63,
     "items": [
      "ab_glyph v0.2.32 -> v0.2.33",
      "ahash v0.8.13 -> v0.8.17",
@@ -938,12 +899,12 @@
    "watchers": 0,
    "outside_issues_prs": 0,
    "configured": true,
-   "views_14d": 26,
-   "visitors_14d": 10,
-   "clones_14d": 1660,
-   "cloners_14d": 303,
-   "views_30d": 26,
-   "days_archived": 15,
+   "views_14d": 47,
+   "visitors_14d": 13,
+   "clones_14d": 2778,
+   "cloners_14d": 423,
+   "views_30d": 47,
+   "days_archived": 16,
    "daily": [
     {
      "date": "2026-12-03",
@@ -1049,6 +1010,13 @@
      "views_unique": 1,
      "clones": 768,
      "clones_unique": 143
+    },
+    {
+     "date": "2026-12-18",
+     "views": 21,
+     "views_unique": 4,
+     "clones": 1121,
+     "clones_unique": 189
     }
    ],
    "referrers": [
@@ -1066,13 +1034,18 @@
    "paths": [
     {
      "path": "/Hoshiko86/hoshi-paint/pulls",
-     "count": 11,
+     "count": 14,
+     "uniques": 2
+    },
+    {
+     "path": "/Hoshiko86/hoshi-paint/actions",
+     "count": 10,
      "uniques": 2
     },
     {
      "path": "/Hoshiko86/hoshi-paint",
-     "count": 4,
-     "uniques": 4
+     "count": 6,
+     "uniques": 5
     },
     {
      "path": "/Hoshiko86/hoshi-paint/blob/main/docs/ARCHITECTURE.md",
@@ -1080,17 +1053,12 @@
      "uniques": 2
     },
     {
-     "path": "/Hoshiko86/hoshi-paint/actions",
+     "path": "/Hoshiko86/hoshi-paint/actions/runs/47985660412",
      "count": 1,
      "uniques": 1
     },
     {
      "path": "/Hoshiko86/hoshi-paint/discussions",
-     "count": 1,
-     "uniques": 1
-    },
-    {
-     "path": "/Hoshiko86/hoshi-paint/issues",
      "count": 1,
      "uniques": 1
     }
@@ -1099,7 +1067,7 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 138,
+   "issues_closed": 159,
    "configured": false,
    "ok": true
   }
