@@ -1,12 +1,17 @@
-//! Brush and eraser stroke preview input; commit policy belongs to the controller.
+//! Brush, pencil and eraser stroke preview input; commit policy belongs to the controller.
 use super::{ControllerError, PointerInput, ToolBehavior, ToolCx};
-use hoshi_core::{Document, Error, StrokeStyle, geometry::Point};
+use hoshi_core::{BrushTip, Color, Document, Error, StrokeBlend, StrokeStyle, geometry::Point};
 
-/// Fixed style and path sampling for one brush or eraser stroke.
+/// Fixed style and path sampling for one freehand stroke.
 pub(crate) struct BrushTool {
     style: StrokeStyle,
-    smoothing: bool,
-    path: Option<SmoothedPath>,
+    path: Path,
+}
+
+enum Path {
+    Direct,
+    Smooth(Option<SmoothedPath>),
+    Pencil(Pixel),
 }
 
 impl BrushTool {
@@ -14,15 +19,29 @@ impl BrushTool {
     pub(crate) fn new(style: StrokeStyle, smoothing: bool) -> Self {
         Self {
             style,
-            smoothing,
-            path: None,
+            path: if smoothing {
+                Path::Smooth(None)
+            } else {
+                Path::Direct
+            },
         }
+    }
+
+    /// Captures the first pixel and a hard, solid tip independent of brush settings.
+    pub(crate) fn pencil(color: Color, start: Point) -> Result<Self, Error> {
+        Ok(Self {
+            style: StrokeStyle {
+                tip: BrushTip::new(1., false)?,
+                blend: StrokeBlend::Paint(color),
+            },
+            path: Path::Pencil(Pixel::at(start)),
+        })
     }
 
     /// Paints the final straight segment before a smoothed stroke commits.
     pub(crate) fn finish_path(&self, document: &mut Document) -> Result<(), Error> {
         if document.has_active_stroke()
-            && let Some(SmoothedPath::Window([_, _, last])) = self.path
+            && let Path::Smooth(Some(SmoothedPath::Window([_, _, last]))) = self.path
         {
             document.extend_stroke(last)?;
         }
@@ -38,8 +57,15 @@ impl ToolBehavior for BrushTool {
     ) -> Result<(), ControllerError> {
         let (x, y) = cx.viewport.to_document(p.x, p.y);
         let point = Point::new(x, y);
-        cx.document.begin_stroke(self.style, point)?;
-        self.path = self.smoothing.then_some(SmoothedPath::Start(point));
+        if let Path::Pencil(pixel) = self.path {
+            cx.document
+                .begin_pencil_stroke(self.style, pixel.center())?;
+        } else {
+            cx.document.begin_stroke(self.style, point)?;
+            if let Path::Smooth(path) = &mut self.path {
+                *path = Some(SmoothedPath::Start(point));
+            }
+        }
         Ok(())
     }
 
@@ -50,15 +76,64 @@ impl ToolBehavior for BrushTool {
     ) -> Result<(), ControllerError> {
         let (x, y) = cx.viewport.to_document(p.x, p.y);
         let point = Point::new(x, y);
-        if let Some(path) = self.path {
-            self.path = Some(path.extend(cx.document, point)?);
-        } else {
-            cx.document.extend_stroke(point)?;
+        match &mut self.path {
+            Path::Pencil(last) => last.extend(cx.document, Pixel::at(point))?,
+            Path::Smooth(Some(path)) => *path = path.extend(cx.document, point)?,
+            Path::Direct | Path::Smooth(None) => cx.document.extend_stroke(point)?,
         }
         Ok(())
     }
 
     fn pointer_up(&mut self, _cx: &mut ToolCx<'_>) {}
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct Pixel {
+    x: i32,
+    y: i32,
+}
+
+impl Pixel {
+    fn at(point: Point) -> Self {
+        // Bound off-canvas work and keep doubled Bresenham errors in i32 range.
+        let limit = 2. * f64::from(hoshi_core::MAX_DIMENSION);
+        let pixel = |v: f64| v.floor().clamp(-limit, limit) as i32;
+        Self {
+            x: pixel(point.x),
+            y: pixel(point.y),
+        }
+    }
+
+    fn center(self) -> Point {
+        Point::new(f64::from(self.x) + 0.5, f64::from(self.y) + 0.5)
+    }
+
+    // A one-pixel capsule covers just its endpoints for each 8-connected step.
+    fn extend(&mut self, document: &mut Document, end: Self) -> Result<(), Error> {
+        let mut current = *self;
+        let dx = (end.x - current.x).abs();
+        let dy = -(end.y - current.y).abs();
+        let sx = (end.x - current.x).signum();
+        let sy = (end.y - current.y).signum();
+        let mut error = dx + dy;
+        while current != end {
+            let twice = 2 * error;
+            if twice >= dy {
+                error += dy;
+                current.x += sx;
+            }
+            if twice <= dx {
+                error += dx;
+                current.y += sy;
+            }
+            if let Err(error) = document.extend_stroke(current.center()) {
+                document.cancel_stroke();
+                return Err(error);
+            }
+        }
+        *self = end;
+        Ok(())
+    }
 }
 
 #[derive(Clone, Copy)]

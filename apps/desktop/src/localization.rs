@@ -408,6 +408,7 @@ catalog_keys! {
         history_line_curve,
         history_move_pixels,
         history_oldest,
+        history_pencil,
         history_rectangle,
         history_rectangle_select,
         history_rename_layer,
