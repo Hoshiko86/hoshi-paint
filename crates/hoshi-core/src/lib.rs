@@ -6,37 +6,128 @@
         clippy::unwrap_used,
         clippy::expect_used,
         clippy::panic,
-        clippy::unreachable
+        clippy::unreachable,
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        clippy::cast_possible_wrap,
+        clippy::cast_precision_loss
     )
 )]
 
 use std::sync::Arc;
 
 pub const MAX_DIMENSION: u32 = 262_144;
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
+    )
+)]
 mod active_edit;
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
+    )
+)]
 mod blend;
 pub use blend::{BlendMode, blend_pixel};
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
+    )
+)]
 mod clip;
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
+    )
+)]
 mod color;
 mod document_history;
 mod document_layers;
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
+    )
+)]
 mod floating;
 pub use color::Color;
 mod composite_tile;
 pub use composite_tile::TileSignature;
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
+    )
+)]
 pub mod geometry;
 mod layer;
 pub use layer::Layer;
 mod mask;
 mod memory;
 mod painting;
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
+    )
+)]
 mod pixels;
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        clippy::cast_precision_loss,
+        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
+    )
+)]
 mod polygon;
 mod sampler;
 pub use sampler::CompositeSampler;
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
+    )
+)]
 mod selection;
 mod selection_api;
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
+    )
+)]
 mod shapes;
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
+    )
+)]
 mod stroke;
 pub use memory::{MemoryReservation, configure_memory_budget, memory_budget, memory_usage};
 pub use pixels::{PixelStore, TILE_SIZE};
@@ -51,10 +142,35 @@ pub use selection_api::{SelectionArea, SelectionMode};
 /// Defensive bound for project and history readers; the memory budget limits editing.
 pub const MAX_LAYERS: usize = 65_535;
 
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_precision_loss,
+        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
+    )
+)]
 mod line_curve;
 mod lines;
 pub use line_curve::{CurveKind, LineCap, LineCurve};
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
+    )
+)]
 pub mod effects;
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        clippy::cast_precision_loss,
+        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
+    )
+)]
 pub mod rendering;
 pub use rendering::{FillPattern, LineStyle, RenderOptions, Shape, ShapeKind, ShapeStyle};
 
@@ -208,9 +324,34 @@ fn default_document_uses_valid_dimensions() {
 #[cfg(test)]
 mod color_tests;
 
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
+    )
+)]
 mod canvas;
 pub use canvas::{Anchor, ImageTransform, Resampling, ResizeOptions};
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        clippy::cast_possible_wrap,
+        clippy::cast_precision_loss,
+        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
+    )
+)]
 mod resampling;
 
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
+    )
+)]
 mod project;
 pub use project::{DocumentSnapshot, ProjectError};
