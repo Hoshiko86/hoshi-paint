@@ -112,23 +112,7 @@ pub use sampler::CompositeSampler;
 )]
 mod selection;
 mod selection_api;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
-    )
-)]
 mod shapes;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
-    )
-)]
 mod stroke;
 pub use memory::{MemoryReservation, configure_memory_budget, memory_budget, memory_usage};
 pub use pixels::{PixelStore, TILE_SIZE};
