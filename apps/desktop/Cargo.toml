@@ -13,6 +13,7 @@ autoexamples = false
 test-support = []
 
 [dependencies]
+arboard = { version = "=3.7.0", default-features = false, features = ["image-data"] }
 hoshi-controller = { path = "../../crates/hoshi-controller" }
 hoshi-core = { path = "../../crates/hoshi-core" }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp", "gif", "tiff", "tga", "webp", "ico"] }
