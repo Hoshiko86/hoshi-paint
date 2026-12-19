@@ -183,6 +183,10 @@ fn layer_name_keeps_text_input_and_escape_does_not_commit() {
     tap(ui, "q");
     assert_eq!(ui.get_layer_edit_text().as_str(), "q");
     assert!(!ui.get_has_selection());
+    let slot = ui.get_color_slot();
+    tap(ui, "c");
+    assert_eq!(ui.get_layer_edit_text().as_str(), "qc");
+    assert_eq!(ui.get_color_slot(), slot);
 
     let action = Rc::new(Cell::new(None));
     let observed = action.clone();
@@ -297,6 +301,11 @@ fn floating_colors_swaps_colors_and_keeps_hex_text_input() {
         .next()
         .unwrap()
         .mock_single_click(PointerEventButton::Left);
+    let slot = colors.get_color_slot();
+    assert!(!colors.get_hex_value().contains('c'));
+    tap(colors, "c");
+    assert!(colors.get_hex_value().contains('c'));
+    assert_eq!(colors.get_color_slot(), slot);
     assert!(!colors.get_hex_value().contains('x'));
     tap(colors, "x");
     assert!(colors.get_hex_value().contains('x'));
@@ -424,6 +433,8 @@ fn color_shortcuts_appear_in_the_hovered_tooltips() {
     colors.window().take_snapshot().unwrap();
     let translations = colors.global::<Translations>();
     for (label, hint) in [
+        (translations.get_primary_color(), "C"),
+        (translations.get_secondary_color(), "C"),
         (translations.get_swap_colors_label(), "X"),
         (translations.get_reset_colors_label(), "D"),
     ] {
@@ -438,10 +449,19 @@ fn color_shortcuts_appear_in_the_hovered_tooltips() {
         mock_elapsed_time(Duration::ZERO);
         mock_elapsed_time(Duration::from_millis(1000));
         colors.window().take_snapshot().unwrap();
+        let expected = if hint == "C" {
+            format!(
+                "{label} · {hint}\n{}",
+                button.accessible_description().unwrap()
+            )
+        } else {
+            format!("{label} · {hint}")
+        };
         assert!(
-            ElementHandle::find_by_accessible_label(colors, &format!("{label} · {hint}"))
+            ElementHandle::find_by_accessible_label(colors, &expected)
                 .next()
-                .is_some()
+                .is_some(),
+            "missing tooltip {expected}"
         );
     }
     colors.hide().unwrap();

@@ -809,6 +809,7 @@ fn apply_translations(translations: Translations<'_>, localizer: &Localizer) {
     translations.set_hint_undo(hint(Command::Undo));
     translations.set_hint_redo(hint(Command::Redo));
     translations.set_hint_commit(hint(Command::Commit { deselect: true }));
+    translations.set_hint_switch_color_slot(hint(Command::SwitchColorSlot));
     translations.set_hint_swap_colors(hint(Command::SwapColors));
     translations.set_hint_reset_colors(hint(Command::ResetColors));
     translations.set_hint_tools(hint(Command::TogglePanel(Panel::Tools)));
@@ -994,6 +995,7 @@ mod tests {
             "hint-line-curve",
             "hint-shapes",
             "hint-swap-colors",
+            "hint-switch-color-slot",
             "hint-tools",
             "hint-undo",
             "hint-zoom-in",

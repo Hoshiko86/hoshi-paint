@@ -76,7 +76,7 @@ export component ColorSwatch inherits Rectangle {
     }
     Rectangle { border-width: root.selected ? 2px : 0px; border-color: #315cae; background: transparent; }
     // The label heads the tooltip; the description carries only color data.
-    Tooltip { SwatchDetails { text: root.label + "\n" + root.description; } }
+    Tooltip { SwatchDetails { text: Translations.hinted(root.label, Translations.hint-switch-color-slot) + "\n" + root.description; } }
 }
 export component WorkspaceColors inherits HorizontalLayout {
     in property <color> primary;
