@@ -45,6 +45,12 @@ class DriverTests(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 driver.access_letter(key)
 
+    def test_layer_name_matches(self):
+        for name in ("top: Background", "top", "top.png"):
+            self.assertTrue(driver.layer_name_matches(name, "top.png"), name)
+        for name in ("bottom: Background", "topper: X"):
+            self.assertFalse(driver.layer_name_matches(name, "top.png"), name)
+
     def test_step_timing_in_both_logs(self):
         with patch.object(driver.time, "monotonic", side_effect=[1, 2.5, 3, 5]):
             with self.ui.action("open"):
