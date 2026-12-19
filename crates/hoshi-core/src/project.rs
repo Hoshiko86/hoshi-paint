@@ -166,8 +166,8 @@ impl Document {
             self.width(),
             self.height(),
             self.state.resolution,
-            self.state.selected as u32,
-            self.state.layers.len() as u32,
+            u32::try_from(self.state.selected).map_err(|_| ProjectError::InvalidDocument)?,
+            u32::try_from(self.state.layers.len()).map_err(|_| ProjectError::InvalidDocument)?,
         ] {
             w.number(value)?;
         }
@@ -177,7 +177,7 @@ impl Document {
             if layer.name.trim().is_empty() || name.len() > NAME_LIMIT {
                 return Err(ProjectError::InvalidDocument);
             }
-            w.number(name.len() as u32)?;
+            w.number(u32::try_from(name.len()).map_err(|_| ProjectError::InvalidDocument)?)?;
             w.bytes(name)?;
             w.bytes(&[u8::from(layer.visible), layer.opacity])?;
             let c = pixels.background();

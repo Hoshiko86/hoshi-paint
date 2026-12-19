@@ -18,24 +18,9 @@ use std::sync::Arc;
 
 pub const MAX_DIMENSION: u32 = 262_144;
 mod active_edit;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
-    )
-)]
 mod blend;
 pub use blend::{BlendMode, blend_pixel};
 mod clip;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
-    )
-)]
 mod color;
 mod convert;
 mod document_history;
@@ -51,23 +36,7 @@ pub use layer::Layer;
 mod mask;
 mod memory;
 mod painting;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
-    )
-)]
 mod pixels;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        clippy::cast_precision_loss,
-        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
-    )
-)]
 mod polygon;
 mod sampler;
 pub use sampler::CompositeSampler;
@@ -92,14 +61,6 @@ pub const MAX_LAYERS: usize = 65_535;
 mod line_curve;
 mod lines;
 pub use line_curve::{CurveKind, LineCap, LineCurve};
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
-    )
-)]
 pub mod effects;
 pub mod rendering;
 pub use rendering::{FillPattern, LineStyle, RenderOptions, Shape, ShapeKind, ShapeStyle};
@@ -258,12 +219,5 @@ mod canvas;
 pub use canvas::{Anchor, ImageTransform, LayerTransform, Resampling, ResizeOptions};
 mod resampling;
 
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
-    )
-)]
 mod project;
 pub use project::{DocumentSnapshot, ProjectError};

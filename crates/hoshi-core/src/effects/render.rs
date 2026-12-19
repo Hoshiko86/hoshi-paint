@@ -1,5 +1,6 @@
 //! Row-major rendering from an immutable layer into a fresh sparse store.
 use super::{Effect, EffectError, Params, check_values};
+use crate::convert::clamped_coordinate;
 use crate::{Color, MemoryReservation, PixelStore, TILE_SIZE};
 
 /// Read-only canvas samples for one output tile of a nonempty layer.
@@ -22,9 +23,10 @@ impl SourceView<'_> {
 
     /// Samples absolute canvas coordinates, extending the nearest edge pixel.
     pub fn get(&self, x: i64, y: i64) -> Color {
-        let x = x.clamp(0, i64::from(self.source.width()) - 1);
-        let y = y.clamp(0, i64::from(self.source.height()) - 1);
-        self.source.get(x as u32, y as u32)
+        self.source.get(
+            clamped_coordinate(x, self.source.width() - 1),
+            clamped_coordinate(y, self.source.height() - 1),
+        )
     }
 }
 
