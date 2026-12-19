@@ -4,7 +4,8 @@
   shipped (#485, 2026-12-17); slice 3 split: 3a (draw, nubs, move, commit)
   shipped (#498, 2026-12-17), 3b (rotate, nudge) shipped (#501,
   2026-12-18); slice 4 split: 4a (button, O cycling, nubs, Finish)
-  shipped (#515, 2026-12-18), 4b (options bar) next
+  shipped (#515, 2026-12-18), 4b (options bar) shipped (#540,
+  2026-12-18). All slices shipped; blend mode waits on ADR 0004
 - Date: 2026-12-08
 - Deciders: owner (approve), Claude (architect)
 - Related: ADR 0003 (tool framework, `ToolId::LineCurve`), ADR 0001 §5
