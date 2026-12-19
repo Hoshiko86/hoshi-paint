@@ -1,0 +1,78 @@
+# Produces Paint.NET reference exports on a Windows runner, so blend-mode
+# references (docs/BLEND_REFERENCE.md) need no hands-on session.
+# The UI driver is scripts/paintnet_export.py. It first re-exports the
+# two-layer references already committed under
+# crates/hoshi-core/tests/fixtures/blend/paintnet/ and fails unless every
+# pixel matches; only then are the new exports trusted.
+#
+# Paint.NET's Classic release is free for use in any environment
+# (https://paint.net/license.html); this workflow only installs and runs it.
+# Its outputs are an artifact; a person or Claude commits them in a PR.
+name: Paint.NET references
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Paint.NET version prefix (the newest matching release is used)
+        required: true
+        default: "5.2"
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Download and install Paint.NET
+        shell: pwsh
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:VERSION -notmatch '^\d+(\.\d+){0,3}$') { throw "version must look like 5.2: $env:VERSION" }
+          $releases = gh api 'repos/paintdotnet/release/releases?per_page=50' | ConvertFrom-Json
+          $release = $releases | Where-Object { -not $_.prerelease -and $_.tag_name -match ('^v?' + [regex]::Escape($env:VERSION) + '(\.|$)') } | Select-Object -First 1
+          if (-not $release) { throw "no Paint.NET release matches $env:VERSION" }
+          "Release $($release.tag_name); assets:" ; $release.assets.name
+          $asset = $release.assets | Where-Object { $_.name -match 'install\.x64\.zip$' } | Select-Object -First 1
+          if (-not $asset) { throw 'no *install.x64.zip asset; see the asset list above' }
+          New-Item -ItemType Directory -Force pdn | Out-Null
+          Invoke-WebRequest $asset.browser_download_url -OutFile "pdn/$($asset.name)"
+          $hash = (Get-FileHash "pdn/$($asset.name)" -Algorithm SHA256).Hash
+          "Paint.NET $($release.tag_name): $($asset.name) SHA-256 $hash" | Tee-Object -Append $env:GITHUB_STEP_SUMMARY
+          Expand-Archive "pdn/$($asset.name)" -DestinationPath pdn/setup
+          $setup = Get-ChildItem pdn/setup -Filter *.exe | Select-Object -First 1
+          $p = Start-Process $setup.FullName -ArgumentList '/auto', 'CHECKFORUPDATES=0' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "installer exit code $($p.ExitCode)" }
+          $exe = Get-ChildItem "$env:ProgramFiles\Paint.NET" -Filter paintdotnet.exe -Recurse | Select-Object -First 1
+          if (-not $exe) { throw 'paintdotnet.exe not found after install' }
+          "PDN_EXE=$($exe.FullName)" >> $env:GITHUB_ENV
+      - name: UI driver and image tools (pinned)
+        run: python -m pip install pywinauto==0.6.9 pillow==11.3.0
+      - name: ffmpeg for the screen recording
+        shell: pwsh
+        run: if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { choco install ffmpeg -y --no-progress }
+      - name: Export the references (recorded)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force target/paintnet | Out-Null
+          $rec = Start-Process ffmpeg -ArgumentList '-y', '-loglevel', 'error', '-f', 'gdigrab', '-framerate', '10', '-i', 'desktop', '-pix_fmt', 'yuv420p', '-movflags', 'frag_keyframe+empty_moov', 'target/paintnet/run.mp4' -PassThru
+          try {
+            python scripts/paintnet_export.py --pdn "$env:PDN_EXE" --fixtures crates/hoshi-core/tests/fixtures/blend --out target/paintnet
+            $code = $LASTEXITCODE
+          } finally {
+            # A fragmented MP4 stays playable when ffmpeg is stopped hard.
+            Start-Sleep -Seconds 1
+            Stop-Process -Id $rec.Id -ErrorAction SilentlyContinue
+          }
+          exit $code
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7, Node 24
+        with:
+          name: paintnet-references
+          path: target/paintnet/
+          if-no-files-found: warn
+          retention-days: 30
