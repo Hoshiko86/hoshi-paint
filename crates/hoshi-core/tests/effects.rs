@@ -1,5 +1,11 @@
 use ParamValue::*;
-use hoshi_core::{Color, effects::*};
+use hoshi_core::{
+    Color, PixelStore,
+    effects::{
+        self, Category, EffectError, EffectId, ParamKind, ParamSpec, ParamValue, Params,
+        SourceView, TileBuf, adjustments, defaults, render_layer, validate,
+    },
+};
 
 const SCHEMA: &[ParamSpec] = &[
     ParamSpec {
@@ -170,4 +176,108 @@ fn brightness_contrast() {
         let p = validate(op.schema(), &[Int(brightness), Int(contrast)]).unwrap();
         assert_eq!(op.apply(&p, c), Color::rgba(r, g, b, 83));
     }
+}
+
+#[test]
+fn rendered_adjustments_match_individual_pixels() {
+    let mut source = PixelStore::new(259, 131, Color::rgba(15, 96, 213, 100));
+    for y in 0..source.height() {
+        for x in 120..135 {
+            source
+                .set(x, y, Color::rgba(x as u8, y as u8, 31, (x + y) as u8))
+                .unwrap();
+        }
+    }
+    source.set(258, 130, Color::rgba(1, 2, 3, 0)).unwrap();
+    for &op in adjustments() {
+        let effect: &dyn effects::Effect = &op;
+        assert_eq!(effect.id(), op.id());
+        assert_eq!(effect.category(), op.category());
+        let params = if op.schema().is_empty() {
+            defaults(op.schema())
+        } else {
+            validate(op.schema(), &[Int(17), Int(-30)]).unwrap()
+        };
+        assert_eq!(effect.halo(&params), 0);
+        let output = render_layer(effect, &params, &source).unwrap();
+        assert_eq!(output.background(), op.apply(&params, source.background()));
+        for y in 0..source.height() {
+            for x in 0..source.width() {
+                assert_eq!(output.get(x, y), op.apply(&params, source.get(x, y)));
+            }
+        }
+    }
+}
+
+#[test]
+fn huge_adjusted_layer_stays_sparse() {
+    let mut source = PixelStore::new(262_144, 262_144, Color::TRANSPARENT);
+    let op = adjustments()[2];
+    let params = defaults(op.schema());
+    let empty = render_layer(&op, &params, &source).unwrap();
+    assert!(empty.is_uniform());
+    assert_eq!(empty.background(), Color::TRANSPARENT);
+    let edge = 262_143;
+    source.set(edge, edge, Color::rgba(1, 2, 3, 4)).unwrap();
+    let output = render_layer(&op, &params, &source).unwrap();
+    assert_eq!(output.tile_positions().count(), 1);
+    assert_eq!(output.get(edge, edge), Color::rgba(254, 253, 252, 4));
+    source.set(edge, edge, Color::TRANSPARENT).unwrap();
+    assert!(render_layer(&op, &params, &source).unwrap().is_uniform());
+}
+
+struct Shift;
+
+impl effects::Effect for Shift {
+    fn id(&self) -> EffectId {
+        EffectId("test.shift")
+    }
+    fn category(&self) -> Category {
+        Category::Adjustment
+    }
+    fn schema(&self) -> &'static [ParamSpec] {
+        &[]
+    }
+    fn halo(&self, _: &Params) -> u32 {
+        2
+    }
+    fn render(
+        &self,
+        _: &Params,
+        src: &SourceView<'_>,
+        out: &mut TileBuf,
+    ) -> Result<(), EffectError> {
+        assert_eq!(src.halo(), 2);
+        let (left, top, right, bottom) = src.tile_rect();
+        for (x, y, pixel) in out.pixels_mut() {
+            assert!((left..right).contains(&x) && (top..bottom).contains(&y));
+            *pixel = src.get(i64::from(x) - 2, i64::from(y) + 2);
+        }
+        Ok(())
+    }
+}
+
+#[test]
+fn halo_crosses_seams_and_clamps_at_canvas_edges() {
+    let mut source = PixelStore::new(131, 131, Color::TRANSPARENT);
+    let color = Color::rgba(10, 20, 30, 40);
+    source.set(0, 130, color).unwrap();
+    source.set(127, 128, color).unwrap();
+    let output = render_layer(&Shift, &defaults(&[]), &source).unwrap();
+    assert_eq!(output.get(0, 130), color);
+    assert_eq!(output.get(129, 126), color);
+    assert_eq!(output.get(127, 128), Color::TRANSPARENT);
+}
+
+#[test]
+fn parameters_from_another_schema_are_checked_before_rendering() {
+    let source = PixelStore::new(1, 1, Color::TRANSPARENT);
+    let params = validate(SCHEMA, &[Int(1), Float(0.5), Bool(true), Choice(1)]).unwrap();
+    assert!(matches!(
+        render_layer(&Shift, &params, &source),
+        Err(EffectError::ParameterCount {
+            expected: 0,
+            found: 4
+        })
+    ));
 }
