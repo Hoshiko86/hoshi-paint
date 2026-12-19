@@ -98,7 +98,7 @@ enum also has `Pan`, which has no button.
 | [Color Picker](https://www.getpaint.net/doc/latest/ColorPicker.html) | Layer/Image sampling (Ctrl = Image, 5.2); six sampling sizes; after click: stay / previous tool / Pencil | 🟡 | Left = Primary, right = Secondary; Layer/Image sampling with Ctrl = Image; region sizes; after click stay / previous tool (#166); Screen source (Hoshi extra). K key (#404). Missing: after-click → Pencil |
 | [Clone Stamp](https://www.getpaint.net/doc/latest/CloneStamp.html) | Ctrl+click source; size, pressure, hardness, spacing, smoothing, AA, blend mode | ❌ | Not in an issue |
 | [Recolor](https://www.getpaint.net/doc/latest/RecolorTool.html) | Replaces Secondary with Primary; tolerance, sampling, brush options | ❌ | Not in an issue |
-| [Text](https://www.getpaint.net/doc/latest/TextTool.html) | Font, size (points or Fixed 96 DPI), Bold/Italic/Underline/Strikeout, rendering mode, justification, AA; movable until commit | ❌ | Roadmap 0.7.0 |
+| [Text](https://www.getpaint.net/doc/latest/TextTool.html) | Font, size (points or Fixed 96 DPI), Bold/Italic/Underline/Strikeout, rendering mode, justification, AA; movable until commit | ❌ | Roadmap 0.6.0; tracker #567 |
 | [Line/Curve](https://www.getpaint.net/doc/latest/LineCurveTool.html) | Straight (5.0) / Cubic Spline / Bézier; start/end caps; line and fill styles; AA; blend; right-drag rotate | 🟡 | Tool button and O key; draw, reshape, rotate, nudge (#494, #500, #507); options bar: curve type, start/end caps, width, dash, fill, AA (#524). Blend mode waits on layer blend modes (ADR 0004) |
 | [Shapes](https://www.getpaint.net/doc/latest/ShapeTools.html) | Presets: rectangle, rounded rectangle, ellipse, diamond, trapezoid, parallelogram, triangles, polygons/stars, arrows, callouts, symbols (lightning, check, multiply, gear, heart); A / Shift+A cycle | 🟡 | Rectangle and Ellipse in the tool options bar (#249). Rounded rect and line: #8. Others: roadmap 0.2.0 |
 | Shape: draw mode | Outline / Fill / Outline+Fill, Primary/Secondary roles | ✅ | Roles follow the mouse button |
@@ -226,7 +226,7 @@ Docs: [AdjustmentsMenu](https://www.getpaint.net/doc/latest/AdjustmentsMenu.html
 [Curves](https://www.getpaint.net/doc/latest/Curves.html),
 [Levels](https://www.getpaint.net/doc/latest/Levels.html).
 
-Hoshi has no Adjustments menu and no shared live preview yet. Core has the
+Hoshi has no Adjustments menu and no shared live preview yet (tracker #561). Core has the
 parameter schema and the first pixel adjustments (ADJ-1, #511, ADR 0002); the
 preview, the controller job runner and the dialog are the next ADR 0002 slices.
 
@@ -251,8 +251,8 @@ preview, the controller job runner and the dialog are the next ADR 0002 slices.
 
 Docs: [EffectsMenu](https://www.getpaint.net/doc/latest/EffectsMenu.html): nine
 submenus (Artistic, Blurs, Color, Distort, Noise, Object, Photo, Render,
-Stylize). **Hoshi has no effects.** Blur and sharpen are scoped for roadmap
-0.3.0, and external effects through Wasm for 0.4.0. None has an issue yet.
+Stylize). **Hoshi has no effects.** All built-in effects are scoped for roadmap
+0.4.0 (tracker #562) and external effects through Wasm for 0.7.0.
 
 | Feature | Paint.NET notes | Hoshi status | Issue/notes |
 | --- | --- | --- | --- |
@@ -281,7 +281,7 @@ Doc: [EffectsBlursMenu](https://www.getpaint.net/doc/latest/EffectsBlursMenu.htm
 | --- | --- | --- | --- |
 | Bokeh Blur (5.0) | Radius, gamma, quality | ❌ | |
 | Fragment Blur | | ❌ | |
-| Gaussian Blur | Radius in 0.1 px steps; gamma boost; quality 1–4 | ❌ | Roadmap 0.3.0 |
+| Gaussian Blur | Radius in 0.1 px steps; gamma boost; quality 1–4 | ❌ | Roadmap 0.4.0 |
 | Median Blur (5.1) | Formerly Noise → Median | ❌ | |
 | Motion Blur | Gaussian kernel (5.1) | ❌ | |
 | Radial Blur | | ❌ | |
@@ -342,7 +342,7 @@ Doc: [EffectsPhotoMenu](https://www.getpaint.net/doc/latest/EffectsPhotoMenu.htm
 | --- | --- | --- | --- |
 | Glow | | ❌ | |
 | Red Eye Removal | | ❌ | |
-| Sharpen | Threshold (5.0) | ❌ | Roadmap 0.3.0 |
+| Sharpen | Threshold (5.0) | ❌ | Roadmap 0.4.0 |
 | Soften Portrait | | ❌ | |
 | Straighten (5.0) | ±45°, auto-scale, sampling | ❌ | |
 | Vignette | | ❌ | |
@@ -464,7 +464,7 @@ Docs: [SettingsDialog](https://www.getpaint.net/doc/latest/SettingsDialog.html),
 | Brush width `[` `]` | Ctrl = ±5 | ✅ | Shared brush and shape outline width |
 | Help | F1 opens the online docs | ❌ | About dialog only |
 | Global shortcut routing | Shortcuts work app-wide | ✅ | From every Hoshi window, outside text fields and dialogs (ADR 0011; #347, #355); hints in tooltips and menus (#367) |
-| Effect plugins | .dll in Documents\Paint.NET App Files\Effects; GPU system (5.0); classic system deprecated (5.2) | ❌ | Not binary compatible. Wasm effect API: roadmap 0.4.0 |
+| Effect plugins | .dll in Documents\Paint.NET App Files\Effects; GPU system (5.0); classic system deprecated (5.2) | ❌ | Not binary compatible. Wasm effect API: roadmap 0.7.0 |
 | FileType plugins | New versioned system (5.2); legacy system being deprecated | ❌ | No format plugin plan yet |
 | Shape plugins | App Files\Shapes folder | ❌ | |
 | Plugin SDK | Paint.NET.Plugin.SDK on NuGet (5.2) | ❌ | |
@@ -487,7 +487,7 @@ Sources: [GitHub releases](https://github.com/paintdotnet/release/releases),
 | Max canvas | 262,144 px per axis ([LARGE_IMAGES.md](LARGE_IMAGES.md) source) | ✅ | Sparse tiles |
 | Performance budgets | | 📋 | #12 |
 | Dirty tracking / prompts | Asterisk and unsaved prompt | 🟡 | Done; keyboard routing: #11 |
-| iPad / iOS | Not offered | ❌ | Roadmap 0.5.0, after desktop parity |
+| iPad / iOS | Not offered | ❌ | Roadmap 1.x, after desktop parity; tracker #572, toolkit gate #4 |
 | Accessibility | High-contrast canvas border (5.1) | 🟡 | Accessible names and labels; full review is roadmap 0.8.0 |
 
 ---
@@ -529,7 +529,7 @@ Counts are per table row in each area. Hoshi-only extras are not counted.
 
 The largest gaps (2026-12-18), in the order planned:
 1. **Selections in the UI** (#52): Rectangle Select in the desktop (the controller tool is done, #468), then Erase/Fill/Crop to Selection, Move Selection, the clipboard and the other selection tools. Move Pixels, marching ants and the Edit menu's selection commands have shipped (#469, #453, #484).
-2. **Missing tools**: Paint Bucket and Magic Wand (shared flood fill), Text, Gradient (#24), Pencil, Clone Stamp, Recolor; Line/Curve needs its options bar (LINE-4b).
+2. **Missing tools**: Paint Bucket and Magic Wand (shared flood fill), Text, Gradient (#24), Pencil, Clone Stamp, Recolor (tracker #565). Line/Curve has shipped except its blend mode.
 3. **Layer blend modes on real layers** (ADR 0004 formulas done, #351): FP32 multi-layer compositing via ADR 0013's tile cache, the blend property, `.hoshi` V3; also Rotate / Zoom.
 4. **Adjustments and effects** (ADR 0002): core has the parameter schema and three adjustments (#511); next the preview/commit path, the job runner, the dialog and the Adjustments menu.
 5. **View polish**: Pixel Grid done (#449, View menu only); next Rulers, Units, keyboard scrolling, zoom steps, and a Pixel Grid toolbar toggle.
