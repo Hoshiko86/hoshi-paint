@@ -132,10 +132,10 @@ fn temporary_pan_wheel_navigation_and_text_focus_preserve_editing() {
     assert_eq!(horizontal.offset_y, after_wheel.offset_y);
     let anchor = horizontal.to_document(250.0, 200.0);
     key(&ui, Key::Control, true);
-    wheel(&ui, 250.0, 200.0, 0.0, 120.0);
+    wheel(&ui, 250.0, 200.0, 0.0, 240.0);
     key(&ui, Key::Control, false);
     let zoomed = state.borrow().viewport();
-    assert!(zoomed.zoom > horizontal.zoom);
+    assert!((zoomed.zoom - horizontal.zoom * 1.2_f64.powi(2)).abs() < 1e-10);
     let new_anchor = zoomed.to_document(250.0, 200.0);
     assert!((anchor.0 - new_anchor.0).abs() < 1e-10 && (anchor.1 - new_anchor.1).abs() < 1e-10);
     assert_eq!(state.borrow().document().active_shape(), Some(shape));

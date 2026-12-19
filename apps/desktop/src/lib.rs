@@ -10,7 +10,7 @@
     )
 )]
 
-use hoshi_controller::{Controller, ControllerError, ShapeMode, ToolId};
+use hoshi_controller::{Controller, ControllerError, ShapeMode, ToolId, ZoomStep};
 use slint::ComponentHandle;
 use std::{cell::RefCell, rc::Rc};
 use tool_keys::{tool_for, tool_key};
@@ -376,6 +376,13 @@ fn create_panels(
         update_workspace(&weak, &state, |w| w.edit_tool(|c| c.set_shape_mode(mode)));
     });
 
+    let (weak, state) = (ui.as_weak(), controller.clone());
+    ui.on_zoom_step(move |x, y, zoom_in| {
+        let direction = if zoom_in { ZoomStep::In } else { ZoomStep::Out };
+        update(&weak, &state, |c| {
+            c.zoom_step_at(x.into(), y.into(), direction)
+        })
+    });
     let (weak, state) = (ui.as_weak(), controller.clone());
     ui.on_zoom_at(move |x, y, delta| {
         update(&weak, &state, |c| {

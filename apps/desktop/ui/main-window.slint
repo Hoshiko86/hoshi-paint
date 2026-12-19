@@ -331,6 +331,7 @@ export component AppWindow inherits Window {
     callback sync-color(int, int, int, int, bool);
     callback choose-color(int);
     callback rename(string);
+    callback zoom-step(float, float, bool);
     callback zoom-at(float, float, float);
     in property <bool> tools-visible;
     callback show-tools();
@@ -470,8 +471,8 @@ export component AppWindow inherits Window {
             MenuItem { title: Translations.menu-invert-selection; shortcut: @keys(Control + I); enabled: root.has-document && !root.modal-visible; activated => { root.selection-command(SelectionCommand.invert); } }
         }
         Menu { title: Translations.menu-view;
-            MenuItem { title: Translations.menu-zoom-in; shortcut: @keys(Control + Plus); enabled: root.has-document && !root.modal-visible; activated => { root.zoom-at(root.canvas-width / 2, root.canvas-height / 2, 1); } }
-            MenuItem { title: Translations.menu-zoom-out; shortcut: @keys(Control + HyphenMinus); enabled: root.has-document && !root.modal-visible; activated => { root.zoom-at(root.canvas-width / 2, root.canvas-height / 2, -1); } }
+            MenuItem { title: Translations.menu-zoom-in; shortcut: @keys(Control + Plus); enabled: root.has-document && !root.modal-visible; activated => { root.zoom-step(root.canvas-width / 2, root.canvas-height / 2, true); } }
+            MenuItem { title: Translations.menu-zoom-out; shortcut: @keys(Control + HyphenMinus); enabled: root.has-document && !root.modal-visible; activated => { root.zoom-step(root.canvas-width / 2, root.canvas-height / 2, false); } }
             MenuItem { title: Translations.menu-zoom-window; shortcut: @keys(Control + B); enabled: root.has-document && !root.modal-visible; activated => { root.fit-canvas(); } }
             MenuItem { title: Translations.menu-actual-size; shortcut: @keys(Control + "0"); enabled: root.has-document && !root.modal-visible; activated => { root.action(4); } }
             MenuItem { title: Translations.menu-pixel-grid; checkable: true; checked <=> root.pixel-grid; enabled: root.has-document && !root.modal-visible; activated => { root.refresh-pixel-grid(); } }
@@ -535,7 +536,7 @@ export component AppWindow inherits Window {
             toggle-tools => { if root.tools-visible { root.close-tools(); } else { root.show-tools(); } }
             toggle-layers => { if root.layers-visible { root.close-layers(); } else { root.show-layers(); } }
             toggle-history => { if root.history-visible { root.close-history(); } else { root.show-history(); } }
-            zoom(delta) => { root.zoom-at(root.canvas-width / 2, root.canvas-height / 2, delta); }
+            zoom(delta) => { root.zoom-step(root.canvas-width / 2, root.canvas-height / 2, delta > 0); }
             fit-canvas => { root.fit-canvas(); }
         }
         DocumentTabs {
