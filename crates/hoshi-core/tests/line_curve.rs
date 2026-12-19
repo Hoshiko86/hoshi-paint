@@ -247,3 +247,165 @@ fn coincident_nubs_allow_round_caps_without_a_segment_direction() {
     assert_eq!(line.color_at(2, 0), Some(INK));
     assert_eq!(line.color_at(2, 2), None);
 }
+
+#[test]
+fn caps_cover_distinct_pixels_at_either_end() {
+    for diagonal in [false, true] {
+        let dy = if diagonal { 24 } else { 0 };
+        for cap in CAPS {
+            for start in [false, true] {
+                let flat = LineCap::Flat;
+                let line = LineCurve::straight(
+                    Point::new(0.5, 0.5),
+                    Point::new(24.5, dy as f64 + 0.5),
+                    CurveKind::Straight,
+                    if start { [cap, flat] } else { [flat, cap] },
+                    3.,
+                    INK,
+                    horizontal(CurveKind::Straight, 3.).rendering,
+                );
+                let check = |x: i64, y: i64, hit: bool| {
+                    let (px, py) = if start { (-x, -y) } else { (24 + x, dy + y) };
+                    assert_eq!(
+                        line.color_at(px, py),
+                        hit.then_some(INK),
+                        "{cap:?} at {px},{py}"
+                    );
+                    let opposite = if start { (24 + x, dy + y) } else { (-x, -y) };
+                    assert_eq!(line.color_at(opposite.0, opposite.1), None);
+                };
+                // Radius 1.5, triangle length 11 and half-base 5.5.
+                // Diagonal axial/transverse distances are (x ± y)/sqrt(2).
+                let filled = cap == LineCap::FilledArrow;
+                let arrow = filled || cap == LineCap::Arrow;
+                let slope = i64::from(diagonal);
+                check(1, slope, filled || cap == LineCap::Rounded);
+                check(2, 2 * slope, filled);
+                if diagonal {
+                    check(5, 0, arrow);
+                    check(0, 5, arrow);
+                    check(7, -2, false);
+                    check(7, 7, arrow);
+                    check(8, 8, cap == LineCap::Arrow);
+                    check(9, 9, false);
+                } else {
+                    check(2, 4, arrow);
+                    check(2, -4, arrow);
+                    check(2, 7, false);
+                    check(10, 0, arrow);
+                    check(12, 0, cap == LineCap::Arrow);
+                    check(13, 0, false);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn dash_and_stroke_edges_have_exact_alpha() {
+    for width in [1_i64, 3] {
+        for aa in [false, true] {
+            for style in [LineStyle::Solid, LineStyle::Dash] {
+                let mut line = horizontal(CurveKind::Straight, width as f64);
+                line.rendering.antialias = aa;
+                line.rendering.line_style = style;
+                let alpha = |x, y| line.color_at(x, y).map(|c| c.a);
+                // Dash paints three widths then skips one.
+                assert_eq!(alpha(1, 0), Some(255));
+                assert_eq!(
+                    alpha(3 * width, 0),
+                    (style == LineStyle::Solid).then_some(255)
+                );
+                assert_eq!(alpha(4 * width, 0), Some(255));
+                // Move down a quarter pixel. Three sample rows remain in
+                // the upper edge pixel and one enters the lower neighbor.
+                for p in &mut line.points {
+                    p.y += 0.25;
+                }
+                let edge = width / 2;
+                let alpha = |x, y| line.color_at(x, y).map(|c| c.a);
+                assert_eq!(alpha(1, -edge), Some(if aa { 191 } else { 255 }));
+                assert_eq!(alpha(1, edge + 1), aa.then_some(64));
+                assert_eq!(alpha(1, edge + 2), None);
+                if style == LineStyle::Dash {
+                    assert_eq!(alpha(3 * width, -edge), None);
+                    // Shift the dash boundary halfway across the pixel.
+                    for p in &mut line.points {
+                        p.x += 0.5;
+                    }
+                    assert_eq!(
+                        line.color_at(3 * width, -edge).map(|c| c.a),
+                        aa.then_some(96)
+                    );
+                }
+            }
+        }
+    }
+}
+
+fn reference_arch(kind: CurveKind) -> Vec<Point> {
+    // Relative controls (0,0), (8,16), (16,16), (24,0).
+    // Uniform x spacing makes x linear. Expand Bernstein and Catmull–Rom
+    // polynomials directly, mirroring the outer neighbors for the spline.
+    (0..=3072)
+        .map(|i| {
+            let t = f64::from(i) / 1024.;
+            let y = match kind {
+                CurveKind::Bezier => 48. * (t / 3.) * (1. - t / 3.),
+                CurveKind::Spline if (1. ..=2.).contains(&t) => 16. + 8. * (t - 1.) * (2. - t),
+                CurveKind::Spline => {
+                    let u = t.min(3. - t);
+                    16. * u + 8. * u * u * (1. - u)
+                }
+                CurveKind::Straight => unreachable!(),
+            };
+            Point::new(8. * t + 0.5, y + 0.5)
+        })
+        .collect()
+}
+
+#[test]
+fn flattened_arch_tracks_reference_and_has_tight_bounds() {
+    for kind in [CurveKind::Bezier, CurveKind::Spline] {
+        let mut line = horizontal(kind, 1.);
+        line.points = [
+            Point::new(0.5, 0.5),
+            Point::new(8.5, 16.5),
+            Point::new(16.5, 16.5),
+            Point::new(24.5, 0.5),
+        ];
+        let reference = reference_arch(kind);
+        assert_eq!(line.color_at(0, 0), Some(INK));
+        assert_eq!(line.color_at(24, 0), Some(INK));
+        let mut covered = Vec::new();
+        // Scan beyond the analytic extrema independently of bounds().
+        for x in -3..=27 {
+            for y in -3..=21 {
+                let center = Point::new(x as f64 + 0.5, y as f64 + 0.5);
+                let distance = reference
+                    .iter()
+                    .map(|p| center.distance(*p))
+                    .fold(f64::INFINITY, f64::min);
+                let paint = line.color_at(x, y);
+                // Half-pixel radius ± 0.1 flatness. Reference samples are
+                // under 0.021 apart, so nearest-sample error is below 0.011.
+                if distance < 0.4 {
+                    assert_eq!(paint, Some(INK), "{kind:?} {x},{y}");
+                }
+                if paint.is_some() {
+                    assert!(distance <= 0.611, "{kind:?} {x},{y}: {distance}");
+                    covered.push((x, y));
+                }
+            }
+        }
+        // Both peaks occur at the midpoint (12 and 18 pixels high).
+        let peak = if kind == CurveKind::Bezier { 12 } else { 18 };
+        assert!(covered.contains(&(12, peak)));
+        assert!(
+            covered
+                .iter()
+                .all(|&(x, y)| (0..=24).contains(&x) && (0..=peak).contains(&y))
+        );
+        assert_eq!(line.bounds(), Some((-1, -1, 27, peak as u32 + 3)));
+    }
+}
