@@ -285,6 +285,9 @@ fn image_rotation_shortcuts_turn_pixels_once_per_press_in_every_window() {
     ui.hide().unwrap();
 }
 
+// macOS shows the menu bar natively, so its items aren't in Slint's element
+// tree there (the other menu-display tests run on Linux only for the same reason).
+#[cfg(not(target_os = "macos"))]
 #[test]
 fn image_menu_shows_rotation_shortcuts() {
     let app = app();
