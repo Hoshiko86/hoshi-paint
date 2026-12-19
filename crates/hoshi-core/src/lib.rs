@@ -141,15 +141,6 @@ pub use line_curve::{CurveKind, LineCap, LineCurve};
     )
 )]
 pub mod effects;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        clippy::cast_precision_loss,
-        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
-    )
-)]
 pub mod rendering;
 pub use rendering::{FillPattern, LineStyle, RenderOptions, Shape, ShapeKind, ShapeStyle};
 
