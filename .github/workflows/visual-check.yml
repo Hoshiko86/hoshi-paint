@@ -1,0 +1,184 @@
+# Records a scripted scenario of the desktop app on Windows, macOS and Linux
+# runners (screen video, GIF and screenshots) and posts it on the PR, so
+# behaviour can be checked from a tablet or phone without installing a build.
+# The scenarios and the input driver are in scripts/visual_check.py.
+#
+# Start it from the Actions tab: Run workflow, pick the PR's branch under
+# "Use workflow from", and give the PR number (for the comment) and a
+# scenario. The branch must contain this workflow (merge main if it doesn't).
+# The run's own ref is what gets built, so a PR's code never runs in the
+# default branch's context (cache scope).
+name: Visual check
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: PR number to comment on (must be the branch picked above; blank = no comment)
+        required: false
+      scenario:
+        description: Scenario name (python scripts/visual_check.py --list)
+        required: true
+        default: line-curve
+      os:
+        description: Runners
+        type: choice
+        options: [all, windows-latest, macos-latest, ubuntu-latest]
+        default: all
+permissions:
+  contents: read
+concurrency:
+  group: visual-check-${{ inputs.pr || github.ref }}-${{ inputs.scenario }}
+  cancel-in-progress: true
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.target.outputs.sha }}
+      matrix: ${{ steps.target.outputs.matrix }}
+    steps:
+      - id: target
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        env:
+          PR: ${{ inputs.pr }}
+          SCENARIO: ${{ inputs.scenario }}
+          OS: ${{ inputs.os }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            if (!/^[a-z0-9-]+$/.test(process.env.SCENARIO)) {
+              return core.setFailed(`scenario must be lowercase letters, digits and hyphens: ${process.env.SCENARIO}`);
+            }
+            const sha = context.sha;
+            const branch = context.ref.replace(/^refs\/heads\//, '');
+            if (process.env.PR) {
+              const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: Number(process.env.PR) });
+              if (pr.head.repo?.full_name !== `${owner}/${repo}` || pr.head.ref !== branch) {
+                return core.setFailed(`PR #${pr.number} is not on ${branch}: pick its branch under "Use workflow from"`);
+              }
+            }
+            const all = ['windows-latest', 'macos-latest', 'ubuntu-latest'];
+            const os = process.env.OS === 'all' ? all : [process.env.OS];
+            core.setOutput('sha', sha);
+            core.setOutput('matrix', JSON.stringify({ os }));
+  record:
+    needs: setup
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    runs-on: ${{ matrix.os }}
+    env:
+      CARGO_PROFILE_DEV_DEBUG: line-tables-only
+      # The Ubuntu image's Python is externally managed (PEP 668).
+      PIP_BREAK_SYSTEM_PACKAGES: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Linux prerequisites (desktop, Xvfb, ffmpeg, xdotool)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libfontconfig-dev libxkbcommon-x11-0 libxfixes3 dbus xvfb ffmpeg xdotool python3-tk python3-dev
+      - name: macOS prerequisites (ffmpeg)
+        if: runner.os == 'macOS'
+        run: command -v ffmpeg || brew install ffmpeg
+      - name: Windows prerequisites (ffmpeg)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { choco install ffmpeg -y --no-progress }
+      - name: Input driver (pinned)
+        shell: bash
+        run: |
+          py=python3; if [ "$RUNNER_OS" = Windows ]; then py=python; fi
+          echo "PY=$py" >> "$GITHUB_ENV"
+          "$py" -m pip install pyautogui==0.9.54
+      - name: Install pinned Rust
+        run: rustup show
+      - name: Link with rust-lld on Windows (faster than link.exe)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: '"CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER=rust-lld.exe" >> $env:GITHUB_ENV'
+      # No Rust cache: runs on PR branches would only fill the shared cache.
+      - name: Build the desktop app
+        run: cargo build -p hoshi-desktop --locked
+      - name: Record the scenario
+        shell: bash
+        env:
+          SCENARIO: ${{ inputs.scenario }}
+        run: |
+          app=target/debug/hoshi-desktop
+          [ "$RUNNER_OS" = Windows ] && app="$app.exe"
+          cmd=("$PY" scripts/visual_check.py --scenario "$SCENARIO" --app "$app" --out target/visual)
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a -s "-screen 0 1600x1000x24" "${cmd[@]}"
+          else
+            "${cmd[@]}"
+          fi
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7, Node 24
+        with:
+          name: visual-${{ matrix.os }}
+          path: target/visual/
+          if-no-files-found: warn
+          retention-days: 14
+  # Puts the recordings on a screenshots/ branch (kept by branch-cleanup.yml)
+  # so they open in a browser, and links them from one PR comment.
+  publish:
+    needs: [setup, record]
+    if: always() && needs.setup.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          pattern: visual-*
+          path: visual
+      - name: Push to a screenshots branch
+        id: push
+        env:
+          BRANCH: screenshots/visual-${{ github.run_id }}
+          SCENARIO: ${{ inputs.scenario }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p visual
+          cd visual
+          git init -q -b "$BRANCH"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q --allow-empty -m "Visual check $SCENARIO (run $GITHUB_RUN_ID)"
+          git push -q "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/$BRANCH"
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+      - name: Comment on the PR
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        env:
+          PR: ${{ inputs.pr }}
+          BRANCH: ${{ steps.push.outputs.branch }}
+          SCENARIO: ${{ inputs.scenario }}
+          SHA: ${{ needs.setup.outputs.sha }}
+          RECORD: ${{ needs.record.result }}
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const { owner, repo } = context.repo;
+            const run = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            const raw = f => `https://raw.githubusercontent.com/${owner}/${repo}/${process.env.BRANCH}/${f.split(path.sep).join('/')}`;
+            const lines = [`### Visual check: \`${process.env.SCENARIO}\` at ${process.env.SHA.slice(0, 7)}`, '',
+              `Recording: ${process.env.RECORD} · [workflow run](${run})`];
+            const dirs = fs.existsSync('visual') ? fs.readdirSync('visual').filter(d => d.startsWith('visual-')).sort() : [];
+            for (const dir of dirs) {
+              const files = fs.readdirSync(path.join('visual', dir)).sort();
+              lines.push('', `#### ${dir.replace('visual-', '')}`);
+              for (const f of files) {
+                const rel = path.join(dir, f);
+                if (/\.(png|gif)$/i.test(f)) lines.push(`${f}<br><img src="${raw(rel)}" width="640">`);
+                else if (/\.mp4$/i.test(f)) lines.push(`[${f} (video)](${raw(rel)})`);
+              }
+            }
+            if (!dirs.length) lines.push('', 'No recordings were produced; see the workflow run.');
+            lines.push('', '---', '_Generated by the Visual check workflow_');
+            const body = lines.join('\n');
+            await core.summary.addRaw(body).write();
+            if (process.env.PR) {
+              await github.rest.issues.createComment({ owner, repo, issue_number: Number(process.env.PR), body });
+            }
