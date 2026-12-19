@@ -4,7 +4,7 @@
 use crate::active_edit::ActiveEdit;
 use crate::geometry::Point;
 use crate::mask::MaskStore;
-use crate::stroke::{CoverageMask, StrokeBlend, StrokeStyle};
+use crate::stroke::{CoverageMask, Pressure, StrokeBlend, StrokeStyle};
 use crate::{Color, Document, Error, HistoryLabel};
 use std::sync::Arc;
 
@@ -14,6 +14,7 @@ pub(crate) struct ActiveStroke {
     layer: usize,
     style: StrokeStyle,
     last: Point,
+    pressure: Pressure,
     carry: f64,
     mask: CoverageMask,
     preview_clip: Option<MaskStore>,
@@ -48,17 +49,28 @@ impl Document {
     /// shape is committed first; if the dab cannot be stamped (for example
     /// over the memory budget) the shape stays editable and nothing changes.
     pub fn begin_stroke(&mut self, style: StrokeStyle, at: Point) -> Result<(), Error> {
+        self.begin_stroke_with_pressure(style, at, Pressure::FULL)
+    }
+
+    /// Starts a stroke with the initial dab scaled by the supplied pressure.
+    pub fn begin_stroke_with_pressure(
+        &mut self,
+        style: StrokeStyle,
+        at: Point,
+        pressure: Pressure,
+    ) -> Result<(), Error> {
         if !(at.x.is_finite() && at.y.is_finite()) {
             return Err(Error::InvalidStroke);
         }
         self.reject_active_stroke()?;
         let mut mask = CoverageMask::new(self.width(), self.height());
-        mask.stamp_segment(at, at, style.tip)?;
+        mask.stamp_segment(at, at, style.tip.scaled(pressure))?;
         let preview_clip = self.prepare_preview()?;
         self.active = Some(ActiveEdit::Stroke(ActiveStroke {
             layer: self.state.selected,
             style,
             last: at,
+            pressure,
             carry: 0.,
             mask,
             preview_clip,
@@ -69,10 +81,25 @@ impl Document {
     /// Extends the active stroke with a segment from its last point to `to`.
     /// Points may lie outside the canvas; coverage is clipped.
     pub fn extend_stroke(&mut self, to: Point) -> Result<(), Error> {
+        self.extend_stroke_with_pressure(to, Pressure::FULL)
+    }
+
+    /// Interpolates pressure from the last accepted point to this one.
+    pub fn extend_stroke_with_pressure(
+        &mut self,
+        to: Point,
+        pressure: Pressure,
+    ) -> Result<(), Error> {
         let stroke = self.active_stroke_mut().ok_or(Error::NoActiveStroke)?;
-        stroke.carry = stroke
-            .mask
-            .extend(stroke.last, to, stroke.style.tip, stroke.carry)?;
+        stroke.carry = stroke.mask.extend_with_pressure(
+            stroke.last,
+            to,
+            stroke.style.tip,
+            stroke.carry,
+            stroke.pressure,
+            pressure,
+        )?;
+        stroke.pressure = pressure;
         stroke.last = to;
         Ok(())
     }

@@ -4,6 +4,23 @@ use crate::{
     Color, Error, FillPattern, MemoryReservation, TILE_SIZE, geometry::Point, mask::MaskStore,
 };
 
+/// Finite pen pressure in the inclusive range 0–1.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Pressure(f32);
+
+impl Pressure {
+    /// Uses the full configured brush width.
+    pub const FULL: Self = Self(1.0);
+
+    /// Rejects nonfinite or out-of-range samples.
+    pub fn new(value: f32) -> Result<Self, Error> {
+        if !(0.0..=1.0).contains(&value) {
+            return Err(Error::InvalidStroke);
+        }
+        Ok(Self(value))
+    }
+}
+
 /// A validated brush hardness percentage in the inclusive range 0–100.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Hardness(u8);
@@ -93,6 +110,14 @@ impl BrushTip {
             antialias,
             ..Self::DEFAULT
         })
+    }
+
+    /// Scales only the diameter, preserving at least a one-pixel tip.
+    pub(crate) fn scaled(self, pressure: Pressure) -> Self {
+        Self {
+            width: (self.width * f64::from(pressure.0)).max(Self::MIN_WIDTH),
+            ..self
+        }
     }
 
     /// Returns the validated diameter in document pixels.
@@ -218,6 +243,130 @@ impl CoverageMask {
         })
     }
 
+    /// Returns the remaining distance to the next dab at the ending pressure.
+    pub(crate) fn extend_with_pressure(
+        &mut self,
+        from: Point,
+        to: Point,
+        tip: BrushTip,
+        carry: f64,
+        start: Pressure,
+        end: Pressure,
+    ) -> Result<f64, Error> {
+        let initial = tip.scaled(start);
+        let final_tip = tip.scaled(end);
+        if initial.width == final_tip.width {
+            return self.extend(from, to, initial, carry);
+        }
+        let dx = to.x - from.x;
+        let dy = to.y - from.y;
+        let length = dx.hypot(dy);
+        if !length.is_finite() {
+            return Err(Error::InvalidStroke);
+        }
+        if length == 0. {
+            self.stamp_segment(to, to, final_tip)?;
+            return Ok(carry * (final_tip.width / initial.width));
+        }
+        let mut taper = Taper {
+            first: tip.width * f64::from(start.0),
+            last: tip.width * f64::from(end.0),
+            length,
+        };
+        if tip.spacing.get() <= 50 {
+            // As for a fixed capsule, dense dabs form a continuous stroke.
+            let widest = if initial.width > final_tip.width {
+                initial
+            } else {
+                final_tip
+            };
+            let mut segment = Segment::new(from, to, widest)?;
+            if segment.from != from {
+                std::mem::swap(&mut taper.first, &mut taper.last);
+            }
+            segment.taper = Some(taper);
+            self.stamp(tip.fill, |w, h, record| {
+                segment.visit(w, h, &mut *record)?;
+                // The trailing half of a growing dab can overlap the narrower ramp.
+                if final_tip.width > initial.width {
+                    Segment::new(to, to, final_tip)?.visit(w, h, record)?;
+                }
+                Ok(())
+            })?;
+            return Ok(0.);
+        }
+        let unit = Point::new(dx / length, dy / length);
+        self.stamp_spaced(from, unit, tip, carry, taper)
+    }
+
+    fn stamp_spaced(
+        &mut self,
+        from: Point,
+        unit: Point,
+        tip: BrushTip,
+        carry: f64,
+        taper: Taper,
+    ) -> Result<f64, Error> {
+        let Taper {
+            first,
+            last,
+            length,
+        } = taper;
+        let spacing = f64::from(tip.spacing.get()) / 100.;
+        // Count dabs by integrating 1 / spacing along the linear width ramp.
+        // This preserves fractional spacing across samples and lets us skip
+        // off-canvas dabs without iterating over an unbounded segment.
+        let base = dab_phase(first);
+        let span = dab_phase(last) - base;
+        let count = length * (span / (last - first) / spacing);
+        if !count.is_finite() {
+            return Err(Error::InvalidStroke);
+        }
+        let next = if carry == 0. {
+            1.
+        } else {
+            carry / (spacing * first.max(BrushTip::MIN_WIDTH))
+        };
+        if count < next {
+            return Ok((next - count) * spacing * last.max(BrushTip::MIN_WIDTH));
+        }
+        self.stamp(tip.fill, |w, h, record| {
+            let Some((a, b)) = dab_interval(from, unit, length, w, h, tip.width / 2. + 0.5) else {
+                return Ok(());
+            };
+            let phase =
+                |d| (dab_phase(first + (last - first) * (d / length)) - base) / span * count;
+            let begin = (phase(a) - next).ceil().max(0.);
+            let finish = (phase(b) - next).floor();
+            let mut index = begin;
+            while index <= finish {
+                let t = (next + index) / count;
+                let value = base + span * t;
+                let width = if value <= 0. {
+                    BrushTip::MIN_WIDTH * (1. + value)
+                } else {
+                    BrushTip::MIN_WIDTH * value.exp()
+                };
+                let distance = (width - first) / (last - first) * length;
+                let center = Point::new(
+                    unit.x.mul_add(distance, from.x),
+                    unit.y.mul_add(distance, from.y),
+                );
+                let dab = BrushTip {
+                    width: width.max(BrushTip::MIN_WIDTH),
+                    ..tip
+                };
+                Segment::new(center, center, dab)?.visit(w, h, &mut *record)?;
+                if index + 1. == index {
+                    break;
+                }
+                index += 1.;
+            }
+            Ok(())
+        })?;
+        Ok((1. - (count - next).rem_euclid(1.)) * spacing * last.max(BrushTip::MIN_WIDTH))
+    }
+
     /// Stamps one pointer segment, returning the distance to the next dab.
     pub(crate) fn extend(
         &mut self,
@@ -327,6 +476,12 @@ impl CoverageMask {
     }
 }
 
+// Antiderivative of 1 / max(width, MIN_WIDTH), continuous at the clamp.
+fn dab_phase(width: f64) -> f64 {
+    let ratio = width / BrushTip::MIN_WIDTH;
+    if ratio <= 1. { ratio - 1. } else { ratio.ln() }
+}
+
 // Restrict the dab walk to centers whose coverage can reach the canvas.
 fn dab_interval(
     from: Point,
@@ -371,11 +526,18 @@ fn edge_coverage(distance: f64, radius: f64, antialias: bool, hardness: Hardness
     (t * t * (3.0 - 2.0 * t) * 255.0).round() as u8
 }
 
+struct Taper {
+    first: f64,
+    last: f64,
+    length: f64,
+}
+
 struct Segment {
     from: Point,
     to: Point,
     unit: Point,
     offset: f64,
+    taper: Option<Taper>,
     tip: BrushTip,
 }
 
@@ -420,6 +582,7 @@ impl Segment {
             to,
             unit,
             offset,
+            taper: None,
             tip,
         })
     }
@@ -437,8 +600,17 @@ impl Segment {
     }
 
     fn coverage(&self, x: u32, y: u32) -> u8 {
-        let distance = self.distance(Point::new(f64::from(x) + 0.5, f64::from(y) + 0.5));
-        let radius = self.tip.width / 2.0;
+        let point = Point::new(f64::from(x) + 0.5, f64::from(y) + 0.5);
+        let distance = self.distance(point);
+        let width = if let Some(taper) = &self.taper {
+            let along =
+                (point.x - self.from.x) * self.unit.x + (point.y - self.from.y) * self.unit.y;
+            (taper.first + (taper.last - taper.first) * (along / taper.length).clamp(0., 1.))
+                .max(BrushTip::MIN_WIDTH)
+        } else {
+            self.tip.width
+        };
+        let radius = width / 2.0;
         edge_coverage(distance, radius, self.tip.antialias, self.tip.hardness)
     }
 
