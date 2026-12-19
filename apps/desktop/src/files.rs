@@ -47,7 +47,7 @@ pub enum FileError {
     /// The save target has a `.pdn` extension.
     #[error("pdn save unsupported")]
     PdnUnsupported,
-    /// The save target's extension is not .hoshi, .png or .jpg.
+    /// The save target's extension has no encoder.
     #[error("unsupported save extension")]
     UnsupportedFormat,
     /// The path to open or save has no existing parent folder.
@@ -98,6 +98,18 @@ pub enum FileError {
     /// JPEG cannot store the document's width or height.
     #[error("jpeg dimensions too large")]
     JpegDimensionsTooLarge,
+    /// BMP cannot store the document's RGBA8 image at this size.
+    #[error("bmp dimensions too large")]
+    BmpDimensionsTooLarge,
+    /// TGA cannot store the document's RGBA8 image at this size.
+    #[error("tga dimensions too large")]
+    TgaDimensionsTooLarge,
+    /// TIFF cannot store the document's RGBA8 image at this size.
+    #[error("tiff dimensions too large")]
+    TiffDimensionsTooLarge,
+    /// WEBP cannot store the document's RGBA8 image at this size.
+    #[error("webp dimensions too large")]
+    WebPDimensionsTooLarge,
     /// JPEG save was attempted before flattening transparency.
     #[error("jpeg transparency not flattened")]
     JpegTransparency,
@@ -113,6 +125,14 @@ pub enum FileFormat {
     Project,
     Png,
     Jpeg,
+    /// 32-bit bitmap with alpha.
+    Bmp,
+    /// True-color Targa with alpha.
+    Tga,
+    /// Classic TIFF with uncompressed RGBA strips.
+    Tiff,
+    /// Lossless WebP with alpha.
+    WebP,
 }
 impl FileFormat {
     pub fn for_path(path: &Path) -> Result<Self, FileError> {
@@ -126,8 +146,33 @@ impl FileFormat {
             "hoshi" => Ok(Self::Project),
             "png" => Ok(Self::Png),
             "jpg" | "jpeg" | "jpe" | "jfif" => Ok(Self::Jpeg),
+            "bmp" | "dib" => Ok(Self::Bmp),
+            "tga" => Ok(Self::Tga),
+            "tif" | "tiff" => Ok(Self::Tiff),
+            "webp" => Ok(Self::WebP),
             "pdn" => Err(FileError::PdnUnsupported),
             _ => Err(FileError::UnsupportedFormat),
+        }
+    }
+
+    /// Reject unrepresentable RGBA exports before flattening or creating a file.
+    pub(crate) fn check_rgba_size(self, width: u32, height: u32) -> Result<(), FileError> {
+        let side = width.max(height);
+        let bytes = u64::from(width) * u64::from(height) * 4;
+        let limit = u64::from(u32::MAX);
+        match self {
+            // The BMP decoder caps each side at 65535. Include both file and V4 headers.
+            Self::Bmp if side > u32::from(u16::MAX) || bytes + 14 + 108 > limit => {
+                Err(FileError::BmpDimensionsTooLarge)
+            }
+            Self::Tga if side > u32::from(u16::MAX) => Err(FileError::TgaDimensionsTooLarge),
+            // Classic TIFF has 32-bit offsets. Allow for the header and directory
+            // plus an offset and byte count per strip (at least 1 MB except the last).
+            Self::Tiff if bytes + 256 + 8 * bytes.div_ceil(1_000_000) > limit => {
+                Err(FileError::TiffDimensionsTooLarge)
+            }
+            Self::WebP if side > 16_383 => Err(FileError::WebPDimensionsTooLarge),
+            _ => Ok(()),
         }
     }
 }
@@ -484,6 +529,48 @@ impl image::GenericImageView for JpegView<'_> {
         image::Rgb([c.r, c.g, c.b])
     }
 }
+fn write_rgba(
+    output: &mut (impl Write + Seek),
+    document: &Document,
+    format: image::ImageFormat,
+) -> Result<(), FileError> {
+    let (width, height) = (document.width(), document.height());
+    let bytes = u64::from(width) * u64::from(height) * 4;
+    // TGA swaps channels in a copy. Lossless WebP also buffers the encoded frame.
+    let scratch = match format {
+        image::ImageFormat::Tga => bytes,
+        image::ImageFormat::WebP => 3 * bytes + MIB,
+        _ => MIB,
+    };
+    let _reservation = reserve(bytes + scratch)?;
+    let mut rgba = Vec::new();
+    rgba.try_reserve_exact(bytes as usize)
+        .map_err(|_| FileError::MemoryLimit)?;
+    // Like PNG, preserve RGB under zero alpha on an already flat layer.
+    let direct = match document.layers() {
+        [layer] if layer.visible() && layer.opacity() == 255 && !document.has_floating() => {
+            Some(layer.pixels())
+        }
+        _ => None,
+    };
+    let sampler = document.sampler(false);
+    for y in 0..height {
+        for x in 0..width {
+            let c = direct.map_or_else(|| sampler.pixel(x, y), |pixels| pixels.get(x, y));
+            rgba.extend_from_slice(&[c.r, c.g, c.b, c.a]);
+        }
+    }
+    image::write_buffer_with_format(
+        output,
+        &rgba,
+        width,
+        height,
+        image::ColorType::Rgba8,
+        format,
+    )?;
+    Ok(())
+}
+
 pub fn save_atomic(
     path: &Path,
     document: &Document,
@@ -493,6 +580,7 @@ pub fn save_atomic(
     if document.active_shape().is_some() {
         return Err(FileError::ActiveShape);
     }
+    format.check_rgba_size(document.width(), document.height())?;
     if format == FileFormat::Jpeg {
         if document.resolution().round() > 65535. {
             return Err(FileError::JpegDensityTooHigh);
@@ -520,6 +608,10 @@ pub fn save_atomic(
         let mut output = BufWriter::new(temporary.as_file_mut());
         match format {
             FileFormat::Project => document.write_project(&mut output)?,
+            FileFormat::Bmp => write_rgba(&mut output, document, image::ImageFormat::Bmp)?,
+            FileFormat::Tga => write_rgba(&mut output, document, image::ImageFormat::Tga)?,
+            FileFormat::Tiff => write_rgba(&mut output, document, image::ImageFormat::Tiff)?,
+            FileFormat::WebP => write_rgba(&mut output, document, image::ImageFormat::WebP)?,
             FileFormat::Png => {
                 let _scratch = reserve(u64::from(document.width()) * 4 * 8 + MIB)?;
                 let mut encoder =
