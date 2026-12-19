@@ -143,6 +143,7 @@ pub(crate) enum Command {
     Resize,
     CanvasSize,
     Flatten,
+    SwitchColorSlot,
     SwapColors,
     ResetColors,
     /// Commits a live edit; with `deselect` (Enter, like Paint.NET) it then
@@ -245,6 +246,7 @@ const TABLE: &[(Chord, Command)] = &[
     (Chord::ctrl('r'), Command::Resize),
     (Chord::ctrl_shift('r'), Command::CanvasSize),
     (Chord::ctrl_shift('f'), Command::Flatten),
+    (Chord::plain('c'), Command::SwitchColorSlot),
     (Chord::plain('x'), Command::SwapColors),
     (Chord::plain('d'), Command::ResetColors),
     (Chord::plain(RETURN), Command::Commit { deselect: true }),
@@ -573,6 +575,7 @@ fn run(
             ui.invoke_show_image_settings(dialog);
         }
         Command::Flatten => ui.invoke_image_command(5),
+        Command::SwitchColorSlot => ui.invoke_select_color_slot(1 - ui.get_color_slot()),
         Command::SwapColors => ui.invoke_swap_colors(),
         Command::ResetColors => ui.invoke_reset_colors(),
         Command::TogglePanel(panel) => toggle_panel(ui, panel),
@@ -875,6 +878,7 @@ mod tests {
                 "⌘Tab",
             ),
             (Command::Commit { deselect: true }, "Enter", "Enter"),
+            (Command::SwitchColorSlot, "C", "C"),
             (Command::SwapColors, "X", "X"),
             (
                 Command::Tool {
@@ -1169,6 +1173,7 @@ mod tests {
             ("r", true, false, false, Command::Resize),
             ("R", true, true, false, Command::CanvasSize),
             ("F", true, true, false, Command::Flatten),
+            ("c", false, false, false, Command::SwitchColorSlot),
             ("x", false, false, false, Command::SwapColors),
             ("D", false, false, false, Command::ResetColors),
             (
@@ -1229,6 +1234,9 @@ mod tests {
             ('z', true, true, false),
             ('o', true, true, false),
             ('y', true, true, false),
+            ('c', true, false, false),
+            ('c', false, true, false),
+            ('c', false, false, true),
             ('x', true, false, false),
             ('x', false, true, false),
             ('d', false, false, true),
@@ -1244,7 +1252,7 @@ mod tests {
             let chord = Chord::from_event(&key.to_string(), ctrl, shift, alt, false).unwrap();
             assert_eq!(command(chord), None, "{chord:?}");
         }
-        for key in ('a'..='z').filter(|key| !matches!(key, 'x' | 'd')) {
+        for key in ('a'..='z').filter(|key| !matches!(key, 'c' | 'x' | 'd')) {
             for reverse in [false, true] {
                 let chord = Chord {
                     shift: reverse,
