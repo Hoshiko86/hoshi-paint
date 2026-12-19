@@ -5,7 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, call, patch
 
 import visual_check as driver
 
@@ -44,6 +44,76 @@ class VisualCheckTests(unittest.TestCase):
                     ("-movflags", "frag_keyframe+empty_moov"),
                 ]:
                     self.assertEqual(args[args.index(flag) + 1], value)
+
+    def test_single_frame_uses_video_input(self):
+        for host in ("windows", "macos", "linux"):
+            with self.subTest(host=host):
+                video = driver.capture_args(host, "video.mp4", ":99")
+                args = driver.screenshot_args(host, Path("one frame.png"), ":99")
+                self.assertEqual(args, video[:video.index("-i") + 2] + [
+                    "-frames:v", "1", "-update", "1", "one frame.png",
+                ])
+
+    def test_clamp_point(self):
+        screen = (1024, 768)
+        self.assertEqual(driver.clamp_point(-8, 900, screen), (0, 767))
+        self.assertEqual(driver.clamp_point(1024, -8, screen), (1023, 0))
+        self.assertEqual(driver.clamp_point(412, 315, screen), (412, 315))
+
+    @patch("visual_check.time.sleep")
+    def test_drag_moves_in_steps_inside_screen(self, _sleep):
+        gui = Mock()
+        gui.size.return_value = (100, 80)
+        driver.drag(gui, (-5, 60), (200, 20))
+        self.assertEqual(gui.method_calls[:3], [
+            call.size(), call.moveTo(0, 60, duration=0.5), call.mouseDown(0, 60),
+        ])
+        moves = gui.method_calls[3:-1]
+        self.assertGreater(len(moves), 1)
+        for move in moves:
+            x, y = move.args
+            self.assertTrue(0 <= x < 100 and 20 <= y <= 60)
+        self.assertEqual(moves[-1].args, (99, 20))
+        self.assertEqual(gui.method_calls[-1], call.mouseUp())
+
+    @patch("visual_check.time.sleep")
+    def test_windows_reads_maximized_rectangle(self, _sleep):
+        gui = Mock()
+        window = Mock(title="Hoshi Paint", width=1400, isActive=True)
+        gui.getWindowsWithTitle.return_value = [window]
+
+        def maximize():
+            window.left, window.top, window.width, window.height = (-8, -8, 1040, 784)
+
+        window.maximize.side_effect = maximize
+        rect = driver.wait_for_window("windows", Mock(**{"poll.return_value": None}), gui)
+        self.assertEqual(rect, (-8, -8, 1040, 784))
+
+    @patch("visual_check.time.sleep")
+    @patch("visual_check.subprocess.check_output")
+    def test_mac_retries_until_system_events_finds_process(self, runner, _sleep):
+        app = Mock(pid=42)
+        app.poll.return_value = None
+        runner.side_effect = [
+            subprocess.CalledProcessError(1, "osascript", stderr="process missing (-1728)"),
+            "10, 20, 800, 600",
+        ]
+        self.assertEqual(driver.wait_for_window("macos", app, None), (10, 20, 800, 600))
+        self.assertEqual(runner.call_count, 2)
+
+    @patch("visual_check.time.monotonic", side_effect=[0, 0, 30, 60])
+    @patch("visual_check.time.sleep")
+    @patch("visual_check.subprocess.check_output")
+    def test_mac_logs_last_error_at_timeout(self, runner, _sleep, _clock):
+        app = Mock(pid=42)
+        app.poll.return_value = None
+        runner.side_effect = [
+            subprocess.CalledProcessError(1, "osascript", stderr=message)
+            for message in ("process missing", "window missing")
+        ]
+        with self.assertLogs(level="ERROR") as logs, self.assertRaises(TimeoutError):
+            driver.wait_for_window("macos", app, None)
+        self.assertIn("window missing", logs.output[-1])
 
     def test_gif(self):
         args = driver.gif_args("launch.mp4", "launch.gif")
