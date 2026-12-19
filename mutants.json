@@ -1,0 +1,141 @@
+{
+ "caught": 4771,
+ "missed": 920,
+ "timeout": 49,
+ "unviable": 310,
+ "score": 83.1,
+ "sample_missed": [
+  {
+   "file": "crates/hoshi-controller/src/lib.rs",
+   "line": 113,
+   "change": "<impl std::fmt::Display for ControllerError>::fmt: Ok(Default::default())"
+  },
+  {
+   "file": "crates/hoshi-controller/src/lib.rs",
+   "line": 114,
+   "change": "<impl std::fmt::Display for ControllerError>::fmt"
+  },
+  {
+   "file": "crates/hoshi-controller/src/lib.rs",
+   "line": 247,
+   "change": "Controller::document_point: &&"
+  },
+  {
+   "file": "crates/hoshi-controller/src/lib.rs",
+   "line": 251,
+   "change": "Controller::document_point: &&"
+  },
+  {
+   "file": "crates/hoshi-controller/src/lib.rs",
+   "line": 357,
+   "change": "Controller::end_temporary_pan: Ok(())"
+  },
+  {
+   "file": "crates/hoshi-controller/src/lib.rs",
+   "line": 699,
+   "change": "Controller::flatten_for_export: Ok(())"
+  },
+  {
+   "file": "crates/hoshi-controller/src/lib.rs",
+   "line": 752,
+   "change": "Controller::resize_canvas: =="
+  },
+  {
+   "file": "crates/hoshi-controller/src/lib.rs",
+   "line": 752,
+   "change": "Controller::resize_canvas: >="
+  },
+  {
+   "file": "crates/hoshi-controller/src/lib.rs",
+   "line": 752,
+   "change": "Controller::resize_canvas: >="
+  },
+  {
+   "file": "crates/hoshi-controller/src/lib.rs",
+   "line": 769,
+   "change": "Controller::flatten: Ok(())"
+  },
+  {
+   "file": "crates/hoshi-controller/src/lib.rs",
+   "line": 770,
+   "change": "Controller::flatten: ||"
+  },
+  {
+   "file": "crates/hoshi-controller/src/lib.rs",
+   "line": 770,
+   "change": "Controller::flatten: ||"
+  },
+  {
+   "file": "crates/hoshi-controller/src/bounds.rs",
+   "line": 15,
+   "change": "Controller::set_numeric_aspect_lock: ()"
+  },
+  {
+   "file": "crates/hoshi-controller/src/bounds.rs",
+   "line": 69,
+   "change": "Controller::edit_shape_bound: %"
+  },
+  {
+   "file": "crates/hoshi-controller/src/color.rs",
+   "line": 51,
+   "change": "color_from_hsv: &&"
+  },
+  {
+   "file": "crates/hoshi-controller/src/color.rs",
+   "line": 50,
+   "change": "color_from_hsv: &&"
+  },
+  {
+   "file": "crates/hoshi-controller/src/composite_cache.rs",
+   "line": 33,
+   "change": "CompositeCache::sync_size: ()"
+  },
+  {
+   "file": "crates/hoshi-controller/src/composite_cache.rs",
+   "line": 34,
+   "change": "CompositeCache::sync_size: =="
+  },
+  {
+   "file": "crates/hoshi-controller/src/composite_cache.rs",
+   "line": 82,
+   "change": "CompositeCache::tile: +"
+  },
+  {
+   "file": "crates/hoshi-controller/src/composite_cache.rs",
+   "line": 82,
+   "change": "CompositeCache::tile: /"
+  },
+  {
+   "file": "crates/hoshi-controller/src/editing.rs",
+   "line": 32,
+   "change": "Controller::aspect_lock: false"
+  },
+  {
+   "file": "crates/hoshi-controller/src/editing.rs",
+   "line": 159,
+   "change": "Controller::hit_handle: +"
+  },
+  {
+   "file": "crates/hoshi-controller/src/editing.rs",
+   "line": 159,
+   "change": "Controller::hit_handle: /"
+  },
+  {
+   "file": "crates/hoshi-controller/src/editing.rs",
+   "line": 160,
+   "change": "Controller::hit_handle: +"
+  },
+  {
+   "file": "crates/hoshi-controller/src/editing.rs",
+   "line": 160,
+   "change": "Controller::hit_handle: /"
+  }
+ ],
+ "shards": 8,
+ "sha": "cffa544",
+ "date": "2026-12-19",
+ "packages": [
+  "hoshi-core",
+  "hoshi-controller"
+ ]
+}
