@@ -1,5 +1,7 @@
 """Driver contract tests. No desktop, ffmpeg, or third-party modules required."""
 
+import ctypes
+from ctypes import wintypes
 from pathlib import Path
 import subprocess
 import sys
@@ -76,44 +78,78 @@ class VisualCheckTests(unittest.TestCase):
         self.assertEqual(moves[-1].args, (99, 20))
         self.assertEqual(gui.method_calls[-1], call.mouseUp())
 
+    @patch("ctypes.WINFUNCTYPE", ctypes.CFUNCTYPE, create=True)
+    @patch("ctypes.windll", create=True)
     @patch("visual_check.time.sleep")
-    def test_windows_reads_maximized_rectangle(self, _sleep):
-        gui = Mock()
-        window = Mock(title="Hoshi Paint", width=1400, isActive=True)
-        gui.getWindowsWithTitle.return_value = [window]
+    def test_windows_reads_maximized_rectangle(self, _sleep, windll):
+        user32 = windll.user32
+        panel, hidden, foreign, main = 1, 2, 3, 0x100000004 if ctypes.sizeof(ctypes.c_void_p) == 8 else 4
 
-        def maximize():
-            window.left, window.top, window.width, window.height = (-8, -8, 1040, 784)
+        def enumerate_windows(callback, param):
+            for hwnd in (panel, hidden, foreign, main):
+                if not callback(hwnd, param):
+                    break
+            return True
 
-        window.maximize.side_effect = maximize
-        rect = driver.wait_for_window("windows", Mock(**{"poll.return_value": None}), gui)
+        def read_pid(hwnd, pid):
+            ctypes.cast(pid, ctypes.POINTER(wintypes.DWORD))[0] = 99 if hwnd == foreign else 42
+
+        def read_rect(hwnd, bounds):
+            user32.ShowWindow.assert_called_once_with(main, 3)
+            self.assertEqual(hwnd, main)
+            ctypes.cast(bounds, ctypes.POINTER(wintypes.RECT))[0] = wintypes.RECT(-8, -8, 1032, 776)
+            return True
+
+        user32.EnumWindows.side_effect = enumerate_windows
+        user32.IsWindowVisible.side_effect = lambda hwnd: hwnd != hidden
+        user32.GetWindowThreadProcessId.side_effect = read_pid
+        user32.GetWindow.side_effect = lambda hwnd, flag: main if hwnd == panel and flag == 4 else 0
+        user32.GetWindowRect.side_effect = read_rect
+        app = Mock(pid=42, **{"poll.return_value": None})
+        rect = driver.wait_for_window("windows", app, None)
         self.assertEqual(rect, (-8, -8, 1040, 784))
 
+    def fake_quartz(self):
+        return Mock(kCGWindowOwnerPID="pid", kCGWindowLayer="layer", kCGWindowBounds="bounds",
+                    kCGWindowListOptionOnScreenOnly=1, kCGNullWindowID=0)
+
     @patch("visual_check.time.sleep")
-    @patch("visual_check.subprocess.check_output")
-    def test_mac_retries_until_system_events_finds_process(self, runner, _sleep):
-        app = Mock(pid=42)
-        app.poll.return_value = None
-        runner.side_effect = [
-            subprocess.CalledProcessError(1, "osascript", stderr="process missing (-1728)"),
-            "10, 20, 800, 600",
-        ]
-        self.assertEqual(driver.wait_for_window("macos", app, None), (10, 20, 800, 600))
-        self.assertEqual(runner.call_count, 2)
+    def test_mac_retries_until_largest_layer_zero_window_of_pid_is_visible(self, _sleep):
+        def window(pid, layer, width, height):
+            return {"pid": pid, "layer": layer,
+                    "bounds": {"X": 10, "Y": 20, "Width": width, "Height": height}}
+
+        quartz = self.fake_quartz()
+        quartz.CGWindowListCopyWindowInfo.side_effect = [[], [
+            window(99, 0, 1200, 900), window(42, 1, 1000, 800),
+            window(42, 0, 900, 100), window(42, 0, 800, 600), window(42, 0, 200, 700),
+        ]]
+        app = Mock(pid=42, **{"poll.return_value": None})
+        gui = Mock()
+        with patch.dict(sys.modules, Quartz=quartz):
+            self.assertEqual(driver.wait_for_window("macos", app, gui), (10, 20, 800, 600))
+        self.assertEqual(quartz.CGWindowListCopyWindowInfo.call_args_list, [call(1, 0)] * 2)
+        gui.click.assert_called_once_with(410, 35)
 
     @patch("visual_check.time.monotonic", side_effect=[0, 0, 30, 60])
     @patch("visual_check.time.sleep")
+    def test_mac_logs_missing_window_at_timeout(self, _sleep, _clock):
+        app = Mock(pid=42, **{"poll.return_value": None})
+        quartz = self.fake_quartz()
+        quartz.CGWindowListCopyWindowInfo.return_value = []
+        with patch.dict(sys.modules, Quartz=quartz), self.assertLogs(level="ERROR") as logs:
+            with self.assertRaises(TimeoutError):
+                driver.wait_for_window("macos", app, None)
+        self.assertIn("PID 42", logs.output[-1])
+
+    @patch("visual_check.time.monotonic", side_effect=[0, 59.997, 60])
     @patch("visual_check.subprocess.check_output")
-    def test_mac_logs_last_error_at_timeout(self, runner, _sleep, _clock):
-        app = Mock(pid=42)
-        app.poll.return_value = None
-        runner.side_effect = [
-            subprocess.CalledProcessError(1, "osascript", stderr=message)
-            for message in ("process missing", "window missing")
-        ]
-        with self.assertLogs(level="ERROR") as logs, self.assertRaises(TimeoutError):
-            driver.wait_for_window("macos", app, None)
-        self.assertIn("window missing", logs.output[-1])
+    def test_window_search_timeout_is_at_least_two_seconds_near_deadline(self, runner, _clock):
+        app = Mock(pid=42, **{"poll.return_value": None})
+        runner.side_effect = subprocess.TimeoutExpired("xdotool", 2)
+        with self.assertLogs(level="ERROR"), self.assertRaises(TimeoutError):
+            driver.wait_for_window("linux", app, None)
+        self.assertGreaterEqual(runner.call_args.kwargs["timeout"], 2)
 
     def test_gif(self):
         args = driver.gif_args("launch.mp4", "launch.gif")
