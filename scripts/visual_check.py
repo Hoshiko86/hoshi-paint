@@ -32,6 +32,9 @@ def capture_input(host, display):
 
 
 def screenshot_args(host, path, display=None):
+    if host == "macos":
+        # A second AVFoundation capture can stall while ffmpeg records the screen.
+        return ["screencapture", "-x", str(path)]
     return [
         "ffmpeg", "-hide_banner", "-y", *capture_input(host, display),
         "-frames:v", "1", "-update", "1", str(path),
@@ -229,7 +232,7 @@ SCENARIOS = {"launch": launch, "line-curve": line_curve, "panel-drag": panel_dra
 def screenshot(host, path):
     logging.info("Screenshot %s", path)
     subprocess.run(screenshot_args(host, path, os.environ.get("DISPLAY")),
-                   timeout=30, check=True)
+                   timeout=15, check=True)
 
 
 def terminate(process):
