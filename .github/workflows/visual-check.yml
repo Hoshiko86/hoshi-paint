@@ -3,15 +3,17 @@
 # behaviour can be checked from a tablet or phone without installing a build.
 # The scenarios and the input driver are in scripts/visual_check.py.
 #
-# Start it from the Actions tab (Run workflow) with a PR number and a
-# scenario. Only PRs from branches of this repository are recorded: the PR's
-# code runs here, and the publish job holds a write token.
+# Start it from the Actions tab: Run workflow, pick the PR's branch under
+# "Use workflow from", and give the PR number (for the comment) and a
+# scenario. The branch must contain this workflow (merge main if it doesn't).
+# The run's own ref is what gets built, so a PR's code never runs in the
+# default branch's context (cache scope).
 name: Visual check
 on:
   workflow_dispatch:
     inputs:
       pr:
-        description: PR number to record (blank = the branch picked above)
+        description: PR number to comment on (must be the branch picked above; blank = no comment)
         required: false
       scenario:
         description: Scenario name (python scripts/visual_check.py --list)
@@ -46,13 +48,13 @@ jobs:
             if (!/^[a-z0-9-]+$/.test(process.env.SCENARIO)) {
               return core.setFailed(`scenario must be lowercase letters, digits and hyphens: ${process.env.SCENARIO}`);
             }
-            let sha = context.sha;
+            const sha = context.sha;
+            const branch = context.ref.replace(/^refs\/heads\//, '');
             if (process.env.PR) {
               const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: Number(process.env.PR) });
-              if (pr.head.repo?.full_name !== `${owner}/${repo}`) {
-                return core.setFailed(`PR #${pr.number} comes from a fork; only this repository's branches are recorded`);
+              if (pr.head.repo?.full_name !== `${owner}/${repo}` || pr.head.ref !== branch) {
+                return core.setFailed(`PR #${pr.number} is not on ${branch}: pick its branch under "Use workflow from"`);
               }
-              sha = pr.head.sha;
             }
             const all = ['windows-latest', 'macos-latest', 'ubuntu-latest'];
             const os = process.env.OS === 'all' ? all : [process.env.OS];
@@ -71,8 +73,6 @@ jobs:
       PIP_BREAK_SYSTEM_PACKAGES: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ needs.setup.outputs.sha }}
       - name: Linux prerequisites (desktop, Xvfb, ffmpeg, xdotool)
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libfontconfig-dev libxkbcommon-x11-0 libxfixes3 dbus xvfb ffmpeg xdotool python3-tk python3-dev
@@ -95,8 +95,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: '"CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER=rust-lld.exe" >> $env:GITHUB_ENV'
-      # No Rust cache: this job runs a PR's code, and a cache step after that
-      # checkout could poison caches the default branch later restores.
+      # No Rust cache: runs on PR branches would only fill the shared cache.
       - name: Build the desktop app
         run: cargo build -p hoshi-desktop --locked
       - name: Record the scenario
