@@ -31,6 +31,12 @@ pub enum HistoryLabel {
     RotateClockwise,
     RotateCounterClockwise,
     Rotate180,
+    /// Mirrored the active layer left to right.
+    FlipLayerHorizontal,
+    /// Mirrored the active layer top to bottom.
+    FlipLayerVertical,
+    /// Rotated the active layer by half a turn.
+    RotateLayer180,
     Flatten,
     FlattenForSave,
     /// Selected a rectangle.
@@ -45,6 +51,14 @@ pub enum HistoryLabel {
     DeselectAll,
     /// Selected the canvas complement.
     InvertSelection,
+    /// Cleared selected pixels to transparent black.
+    EraseSelection,
+    /// Replaced selected pixels with a color.
+    FillSelection,
+    /// Cleared cut pixels to transparent white.
+    Cut,
+    /// Cropped every layer to the selection.
+    CropToSelection,
     /// Lifted or translated floating pixels.
     MovePixels,
     /// Committed the floating pixels to their layer.
@@ -57,7 +71,7 @@ pub enum HistoryLabel {
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 31] = [
+    pub const ALL: [Self; 38] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -77,6 +91,9 @@ impl HistoryLabel {
         Self::RotateClockwise,
         Self::RotateCounterClockwise,
         Self::Rotate180,
+        Self::FlipLayerHorizontal,
+        Self::FlipLayerVertical,
+        Self::RotateLayer180,
         Self::Flatten,
         Self::FlattenForSave,
         Self::RectangleSelect,
@@ -85,6 +102,10 @@ impl HistoryLabel {
         Self::SelectAll,
         Self::DeselectAll,
         Self::InvertSelection,
+        Self::EraseSelection,
+        Self::FillSelection,
+        Self::Cut,
+        Self::CropToSelection,
         Self::MovePixels,
         Self::FinishPixels,
         Self::MergeLayerDown,

@@ -201,12 +201,15 @@ catalog_keys! {
         menu_layer_bottom => set_menu_layer_bottom / get_menu_layer_bottom,
         menu_layer_delete => set_menu_layer_delete / get_menu_layer_delete,
         menu_layer_duplicate => set_menu_layer_duplicate / get_menu_layer_duplicate,
+        menu_layer_flip_horizontal => set_menu_layer_flip_horizontal / get_menu_layer_flip_horizontal,
+        menu_layer_flip_vertical => set_menu_layer_flip_vertical / get_menu_layer_flip_vertical,
         menu_layer_merge => set_menu_layer_merge / get_menu_layer_merge,
         menu_layer_move_bottom => set_menu_layer_move_bottom / get_menu_layer_move_bottom,
         menu_layer_move_down => set_menu_layer_move_down / get_menu_layer_move_down,
         menu_layer_move_top => set_menu_layer_move_top / get_menu_layer_move_top,
         menu_layer_move_up => set_menu_layer_move_up / get_menu_layer_move_up,
         menu_layer_properties => set_menu_layer_properties / get_menu_layer_properties,
+        menu_layer_rotate_180 => set_menu_layer_rotate_180 / get_menu_layer_rotate_180,
         menu_layer_top => set_menu_layer_top / get_menu_layer_top,
         menu_layer_visibility => set_menu_layer_visibility / get_menu_layer_visibility,
         menu_layers => set_menu_layers / get_menu_layers,
@@ -271,6 +274,7 @@ catalog_keys! {
         pixels_per_inch => set_pixels_per_inch,
         primary_color => set_primary_color,
         rectangle => set_rectangle,
+        rectangle_select => set_rectangle_select,
         redo => set_redo,
         redo_available => set_redo_available,
         resample_adaptive => set_resample_adaptive,
@@ -381,16 +385,22 @@ catalog_keys! {
         history_add_layer,
         history_brush,
         history_canvas_size,
+        history_crop_to_selection,
+        history_cut,
         history_delete_layer,
         history_deselect_all,
         history_duplicate_layer,
         history_ellipse,
         history_ellipse_select,
+        history_erase_selection,
         history_eraser,
+        history_fill_selection,
         history_finish_pixels,
         history_flatten,
         history_flatten_for_save,
         history_flip_horizontal,
+        history_flip_layer_horizontal,
+        history_flip_layer_vertical,
         history_flip_vertical,
         history_invert_selection,
         history_lasso_select,
@@ -407,6 +417,7 @@ catalog_keys! {
         history_rotate_180,
         history_rotate_clockwise,
         history_rotate_counter_clockwise,
+        history_rotate_layer_180,
         history_select_all,
         history_status,
         history_status_cleanup,
@@ -808,6 +819,7 @@ fn apply_translations(translations: Translations<'_>, localizer: &Localizer) {
     translations.set_hint_eraser(tool_hint(ToolId::Eraser));
     translations.set_hint_color_picker(tool_hint(ToolId::ColorPicker));
     translations.set_hint_move_pixels(tool_hint(ToolId::MovePixels));
+    translations.set_hint_rectangle_select(tool_hint(ToolId::RectangleSelect));
     translations.set_hint_line_curve(tool_hint(ToolId::LineCurve));
     translations.set_hint_shapes(tool_hint(ToolId::Shapes));
     translations.set_hint_history(hint(Command::TogglePanel(Panel::History)));
@@ -882,7 +894,15 @@ mod tests {
                     let mut marker = None;
                     while let Some(ch) = chars.next() {
                         if ch == '&' && chars.next_if_eq(&'&').is_none() {
-                            let letter = chars.next().filter(|letter| letter.is_alphabetic());
+                            let letter = chars.next().filter(|letter| {
+                                if locale == SupportedLocale::EnglishUnitedStates
+                                    && key == "menu_layer_rotate_180"
+                                {
+                                    *letter == '1'
+                                } else {
+                                    letter.is_alphabetic()
+                                }
+                            });
                             assert!(letter.is_some() && marker.is_none(), "{locale:?}: {key}");
                             marker = letter;
                         }
@@ -964,6 +984,7 @@ mod tests {
             "hint-layer-properties",
             "hint-layers",
             "hint-move-pixels",
+            "hint-rectangle-select",
             "hint-paintbrush",
             "hint-redo",
             "hint-reset-colors",

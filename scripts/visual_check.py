@@ -22,13 +22,27 @@ def screenshot_name(host, number, step):
     return f"{host}-{number:02d}-{step}.png"
 
 
-def capture_args(host, video, display=None):
-    source = {
+def capture_input(host, display):
+    return {
         "windows": ["-f", "gdigrab", "-framerate", "10", "-i", "desktop"],
         "macos": ["-f", "avfoundation", "-framerate", "10", "-capture_cursor", "1",
                   "-i", "Capture screen 0:none"],
         "linux": ["-f", "x11grab", "-framerate", "10", "-i", display],
     }[host]
+
+
+def screenshot_args(host, path, display=None):
+    if host == "macos":
+        # A second AVFoundation capture can stall while ffmpeg records the screen.
+        return ["screencapture", "-x", str(path)]
+    return [
+        "ffmpeg", "-hide_banner", "-y", *capture_input(host, display),
+        "-frames:v", "1", "-update", "1", str(path),
+    ]
+
+
+def capture_args(host, video, display=None):
+    source = capture_input(host, display)
     return [
         "ffmpeg", "-hide_banner", "-y", *source, "-r", "10", "-c:v", "libx264",
         "-preset", "ultrafast", "-tune", "zerolatency", "-pix_fmt", "yuv420p",
@@ -59,21 +73,67 @@ def check_mac_permissions():
         raise RuntimeError("Capture blocked. Grant Screen Recording permission to the runner.")
 
 
-def mac_window(pid, timeout):
-    script = f'''
-        tell application "System Events"
-            if not (exists process whose unix id is {pid}) then return ""
-            tell (first process whose unix id is {pid})
-                if not (exists window whose name ends with "Hoshi Paint") then return ""
-                set frontmost to true
-                set w to first window whose name ends with "Hoshi Paint"
-                return (position of w) & (size of w)
-            end tell
-        end tell
-    '''
-    result = subprocess.check_output(["osascript", "-e", script], text=True, timeout=timeout)
-    if result.strip():
-        return tuple(map(int, result.split(",")))
+def windows_window(pid):
+    import ctypes
+    from ctypes import wintypes as win
+
+    user32 = ctypes.windll.user32
+    callback = ctypes.WINFUNCTYPE(win.BOOL, win.HWND, win.LPARAM)
+    user32.EnumWindows.argtypes = (callback, win.LPARAM)
+    user32.IsWindowVisible.argtypes = (win.HWND,)
+    user32.GetWindowThreadProcessId.argtypes = (win.HWND, ctypes.POINTER(win.DWORD))
+    user32.GetWindow.argtypes = (win.HWND, win.UINT)
+    user32.GetWindow.restype = win.HWND
+    user32.ShowWindow.argtypes = (win.HWND, ctypes.c_int)
+    user32.SetForegroundWindow.argtypes = (win.HWND,)
+    user32.GetWindowRect.argtypes = (win.HWND, ctypes.POINTER(win.RECT))
+    user32.GetWindowTextW.argtypes = (win.HWND, win.LPWSTR, ctypes.c_int)
+    GW_OWNER, SW_MAXIMIZE = 4, 3
+    handles = []
+
+    @callback
+    def collect(hwnd, _):
+        handles.append(hwnd)
+        return True
+
+    if not user32.EnumWindows(collect, 0):
+        raise ctypes.WinError()
+    for hwnd in handles:
+        if not user32.IsWindowVisible(hwnd):
+            continue
+        owner_pid = win.DWORD()
+        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(owner_pid))
+        if owner_pid.value != pid or user32.GetWindow(hwnd, GW_OWNER):
+            continue
+        user32.ShowWindow(hwnd, SW_MAXIMIZE)
+        user32.SetForegroundWindow(hwnd)
+        time.sleep(1)
+        bounds = win.RECT()
+        if not user32.GetWindowRect(hwnd, ctypes.byref(bounds)):
+            continue
+        rect = (bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top)
+        title = ctypes.create_unicode_buffer(512)
+        user32.GetWindowTextW(hwnd, title, len(title))
+        logging.info("Window handle=%#x title=%r rectangle=%s", hwnd, title.value, rect)
+        if rect[2] > 0 and rect[3] > 0:
+            return rect
+
+
+def mac_window(pid):
+    import Quartz
+
+    windows = Quartz.CGWindowListCopyWindowInfo(
+        Quartz.kCGWindowListOptionOnScreenOnly, Quartz.kCGNullWindowID,
+    )
+    candidates = []
+    for window in windows or ():
+        if window[Quartz.kCGWindowOwnerPID] != pid or window[Quartz.kCGWindowLayer] != 0:
+            continue
+        bounds = window[Quartz.kCGWindowBounds]
+        rect = tuple(int(bounds[key]) for key in ("X", "Y", "Width", "Height"))
+        if rect[2] > 0 and rect[3] > 0:
+            candidates.append(rect)
+    return max(candidates, key=lambda rect: rect[2] * rect[3], default=None)
 
 
 def linux_window(timeout):
@@ -90,27 +150,56 @@ def wait_for_window(host, app, gui):
     deadline = time.monotonic() + 60
     while (remaining := deadline - time.monotonic()) > 0:
         check_running(app, "app")
-        try:
-            if host == "linux":
-                return linux_window(min(1, remaining))
-            if host == "macos":
-                rect = mac_window(app.pid, min(5, remaining))
-                if rect:
-                    return rect
-            else:
-                for window in gui.getWindowsWithTitle("Hoshi Paint"):
-                    if window.title.endswith("Hoshi Paint") and window.width > 0:
-                        if not window.isActive:
-                            window.activate()
-                        return window.left, window.top, window.width, window.height
-        except subprocess.TimeoutExpired:
-            continue
+        if host == "linux":
+            try:
+                return linux_window(timeout=2)
+            except subprocess.TimeoutExpired:
+                continue
+        if host == "macos":
+            rect = mac_window(app.pid)
+            if rect:
+                # Focus the app with a click in the center of its title bar.
+                left, top, width, _ = rect
+                gui.click(left + width // 2, top + 15)
+                return rect
+        else:
+            rect = windows_window(app.pid)
+            if rect:
+                return rect
         time.sleep(min(0.2, remaining))
+    logging.error("No main window found on %s for PID %s", host, app.pid)
     raise TimeoutError("Hoshi Paint window did not appear within 60 seconds")
 
 
 def launch(gui, rect, shot):
     shot("launch")
+
+
+def clamp_point(x, y, screen):
+    width, height = screen
+    return max(0, min(x, width - 1)), max(0, min(y, height - 1))
+
+
+def drag(gui, start, end):
+    screen = gui.size()
+    x, y = clamp_point(*start, screen)
+    end_x, end_y = clamp_point(*end, screen)
+    logging.info("moveTo (%d, %d)", x, y)
+    gui.moveTo(x, y, duration=0.5)
+    logging.info("mouseDown (%d, %d)", x, y)
+    gui.mouseDown(x, y)
+    position = (x, y)
+    try:
+        for step in range(1, 9):
+            px = x + round((end_x - x) * step / 8)
+            py = y + round((end_y - y) * step / 8)
+            logging.info("moveTo (%d, %d)", px, py)
+            gui.moveTo(px, py, _pause=False)
+            position = (px, py)
+            time.sleep(0.1)
+    finally:
+        logging.info("mouseUp %s", position)
+        gui.mouseUp()
 
 
 def line_curve(gui, rect, shot):
@@ -120,12 +209,10 @@ def line_curve(gui, rect, shot):
     start = x - 3 * third // 2
     gui.press("o")
     time.sleep(0.5)
-    gui.moveTo(start, y, duration=0.5)
-    gui.dragTo(start + 3 * third, y, duration=1)
+    drag(gui, (start, y), (start + 3 * third, y))
     time.sleep(0.5)
     # The inner nubs are at one and two thirds, not at the midpoint.
-    gui.moveTo(start + third, y, duration=0.5)
-    gui.dragTo(start + third, y - height // 7, duration=0.6)
+    drag(gui, (start + third, y), (start + third, y - height // 7))
     shot("bent")
     gui.press("enter")
     shot("committed")
@@ -135,9 +222,7 @@ def panel_drag(gui, rect, shot):
     left, top, width, _ = rect
     x, y = left + width // 2, top + 15
     shot("before")
-    gui.moveTo(x, y, duration=0.5)
-    # dragTo interpolates small steps and emits native drag events on macOS.
-    gui.dragTo(x + 200, y + 100, duration=2)
+    drag(gui, (x, y), (x + 200, y + 100))
     shot("after")
 
 
@@ -146,13 +231,8 @@ SCENARIOS = {"launch": launch, "line-curve": line_curve, "panel-drag": panel_dra
 
 def screenshot(host, path):
     logging.info("Screenshot %s", path)
-    # Pillow can capture Xvfb directly without a desktop session or scrot.
-    from PIL import ImageGrab
-
-    if host == "linux":
-        ImageGrab.grab(xdisplay=os.environ["DISPLAY"]).save(path)
-    else:
-        ImageGrab.grab().save(path)
+    subprocess.run(screenshot_args(host, path, os.environ.get("DISPLAY")),
+                   timeout=15, check=True)
 
 
 def terminate(process):
@@ -232,7 +312,7 @@ def run(host, scenario, app_path, out):
         except Exception:
             logging.exception("Visual check failed")
             if host == "macos":
-                logging.error("Check Accessibility, Automation (System Events) and Screen Recording permissions.")
+                logging.error("Check Accessibility and Screen Recording permissions.")
             try:
                 screenshot(host, out / screenshot_name(host, 0, "failure"))
             except Exception:

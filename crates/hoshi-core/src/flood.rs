@@ -1,0 +1,481 @@
+//! Shared binary coverage and pixel-edge geometry for selection and filling.
+#![cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "wand and bucket integration follows this private slice"
+    )
+)]
+
+use crate::{
+    Color, MemoryReservation, TILE_SIZE,
+    mask::{MaskStore, TileView},
+    polygon::PolygonSet,
+};
+use std::collections::HashSet;
+
+/// Which matching pixels belong to the fill.
+#[derive(Clone, Copy)]
+pub(crate) enum FloodMode {
+    Contiguous,
+    Global,
+}
+
+/// Premultiplication scales RGB by each pixel's own alpha before comparison.
+#[derive(Clone, Copy)]
+pub(crate) enum ToleranceAlpha {
+    Premultiplied,
+    Straight,
+}
+
+/// Inclusive percentage of the maximum RGBA channel difference.
+#[derive(Clone, Copy)]
+pub(crate) struct Tolerance(u8);
+
+impl Tolerance {
+    /// Rejects percentages above 100.
+    pub(crate) fn new(percent: u8) -> Result<Self, Error> {
+        if percent > 100 {
+            return Err(Error::InvalidTolerance(percent));
+        }
+        Ok(Self(percent))
+    }
+
+    fn matches(self, seed: Color, pixel: Color, alpha: ToleranceAlpha) -> bool {
+        if self.0 == 0 {
+            return seed == pixel;
+        }
+        // Keep products exact, including when alpha is very small.
+        let scale = |c: Color| match alpha {
+            ToleranceAlpha::Premultiplied => u32::from(c.a),
+            ToleranceAlpha::Straight => 255,
+        };
+        let delta =
+            |a: u8, b: u8| (u32::from(a) * scale(seed)).abs_diff(u32::from(b) * scale(pixel));
+        let distance = delta(seed.r, pixel.r)
+            .max(delta(seed.g, pixel.g))
+            .max(delta(seed.b, pixel.b))
+            .max(u32::from(seed.a.abs_diff(pixel.a)) * 255);
+        distance * 100 <= u32::from(self.0) * 255 * 255
+    }
+}
+
+/// Invalid flood inputs or a failure in the underlying core storage.
+#[derive(Debug, thiserror::Error, PartialEq, Eq)]
+pub(crate) enum Error {
+    #[error("seed outside canvas ({x}, {y})")]
+    SeedOutsideCanvas { x: u32, y: u32 },
+    #[error("invalid tolerance {0}")]
+    InvalidTolerance(u8),
+    #[error(transparent)]
+    Core(#[from] crate::Error),
+}
+
+/// Samples only canvas coordinates, comparing every candidate to the original seed.
+pub(crate) fn flood_mask(
+    sample: impl Fn(u32, u32) -> Color,
+    width: u32,
+    height: u32,
+    seed: (u32, u32),
+    tolerance: Tolerance,
+    mode: FloodMode,
+    alpha: ToleranceAlpha,
+) -> Result<MaskStore, Error> {
+    let (x, y) = seed;
+    if x >= width || y >= height {
+        return Err(Error::SeedOutsideCanvas { x, y });
+    }
+    if tolerance.0 == 100 {
+        return Ok(MaskStore::new(width, height, 255));
+    }
+    let color = sample(x, y);
+    let matches = |x, y| tolerance.matches(color, sample(x, y), alpha);
+    let mut mask = MaskStore::new(width, height, 0);
+    match mode {
+        FloodMode::Global => {
+            for y in 0..height {
+                for x in 0..width {
+                    if matches(x, y) {
+                        mask.set_max(x, y, 255)?;
+                    }
+                }
+            }
+        }
+        FloodMode::Contiguous => {
+            let mut pending = Vec::new();
+            discover(&mut mask, x, y, width, &matches, &mut pending)?;
+            while let Some((left, end, row)) = pending.pop() {
+                for next in [row.checked_sub(1), (row + 1 < height).then_some(row + 1)]
+                    .into_iter()
+                    .flatten()
+                {
+                    let mut col = left;
+                    while col < end {
+                        col = discover(&mut mask, col, next, width, &matches, &mut pending)?;
+                    }
+                }
+            }
+        }
+    }
+    Ok(mask)
+}
+
+// Mark a whole run when discovered. The mask doubles as the visited set.
+// Return the next column to inspect on this scanline.
+fn discover(
+    mask: &mut MaskStore,
+    x: u32,
+    y: u32,
+    width: u32,
+    matches: &impl Fn(u32, u32) -> bool,
+    pending: &mut Vec<(u32, u32, u32)>,
+) -> Result<u32, crate::Error> {
+    let available = |x| mask.get(x, y) == 0 && matches(x, y);
+    if !available(x) {
+        return Ok(x + 1);
+    }
+    let mut left = x;
+    while left > 0 && available(left - 1) {
+        left -= 1;
+    }
+    let mut end = x + 1;
+    while end < width && available(end) {
+        end += 1;
+    }
+    for col in left..end {
+        mask.set_max(col, y, 255)?;
+    }
+    pending
+        .try_reserve(1)
+        .map_err(|_| crate::Error::MemoryLimit)?;
+    pending.push((left, end, y));
+    Ok(end)
+}
+
+// Signed coordinates leave space for a one-pixel border even at u32::MAX.
+type Point = (i64, i64);
+
+/// Converts a pixel-edge coordinate (0..=MAX_DIMENSION) to `f64` without loss.
+fn edge_coordinate(value: i64) -> Result<f64, crate::Error> {
+    i32::try_from(value)
+        .map(f64::from)
+        .map_err(|_| crate::Error::InvalidDimensions)
+}
+
+fn inside(mask: &MaskStore, x: i64, y: i64) -> bool {
+    match (u32::try_from(x), u32::try_from(y)) {
+        (Ok(x), Ok(y)) => mask.get(x, y) != 0,
+        _ => false,
+    }
+}
+
+/// Traces nonzero pixels with opposite winding around holes.
+pub(crate) fn trace(mask: &MaskStore) -> Result<PolygonSet, Error> {
+    let Some((left, top, right, bottom)) = mask.covered_bounds() else {
+        return Ok(PolygonSet::from_canonical_contours(Vec::new())?);
+    };
+    // Skip unstored zero tiles between distant islands, in deterministic order.
+    let pixels = || {
+        (top / TILE_SIZE..bottom.div_ceil(TILE_SIZE))
+            .flat_map(move |ty| {
+                (left / TILE_SIZE..right.div_ceil(TILE_SIZE)).filter_map(move |tx| {
+                    let tile = mask.tile(tx, ty);
+                    (!matches!(tile, TileView::Background(0))).then_some((
+                        tx * TILE_SIZE,
+                        ty * TILE_SIZE,
+                        tile,
+                    ))
+                })
+            })
+            .flat_map(move |(ox, oy, tile)| {
+                (0..(bottom - oy).min(TILE_SIZE)).flat_map(move |y| {
+                    (0..(right - ox).min(TILE_SIZE)).filter_map(move |x| {
+                        (tile.get(x, y) != 0).then_some((i64::from(ox + x), i64::from(oy + y)))
+                    })
+                })
+            })
+    };
+    let mut edges = 0u64;
+    for (x, y) in pixels() {
+        for (a, b) in [(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)] {
+            if !inside(mask, a, b) {
+                edges = edges.checked_add(1).ok_or(crate::Error::MemoryLimit)?;
+            }
+        }
+    }
+    let _reservation =
+        MemoryReservation::new(edges.checked_mul(16).ok_or(crate::Error::MemoryLimit)?)?;
+    let mut visited = HashSet::new();
+    let mut contours = Vec::new();
+    for (x, y) in pixels() {
+        // Every loop has an eastbound segment. Only its first vertex is a start.
+        if inside(mask, x, y - 1)
+            || (inside(mask, x - 1, y) && !inside(mask, x - 1, y - 1))
+            || visited.contains(&(x, y))
+        {
+            continue;
+        }
+        contours
+            .try_reserve(1)
+            .map_err(|_| crate::Error::MemoryLimit)?;
+        contours.push(walk(mask, (x, y), &mut visited)?);
+    }
+    Ok(PolygonSet::from_canonical_contours(contours)?)
+}
+
+// Follow directed edges with the filled pixel on the right. At diagonal
+// contacts turn right first so four-connected islands stay separate.
+fn walk(
+    mask: &MaskStore,
+    start: Point,
+    visited: &mut HashSet<Point>,
+) -> Result<Vec<(f64, f64)>, crate::Error> {
+    let mut contour = Vec::new();
+    let (mut x, mut y) = start;
+    let (mut dx, mut dy) = (1, 0);
+    loop {
+        x += dx;
+        y += dy;
+        // Pixel to the right of the next straight edge, then its left neighbour.
+        let col = x + (dx - dy - 1) / 2;
+        let row = y + (dy + dx - 1) / 2;
+        if !inside(mask, col, row) {
+            (dx, dy) = (-dy, dx);
+        } else if inside(mask, col + dy, row - dx) {
+            (dx, dy) = (dy, -dx);
+        } else {
+            continue;
+        }
+        contour
+            .try_reserve(1)
+            .map_err(|_| crate::Error::MemoryLimit)?;
+        contour.push((edge_coordinate(x)?, edge_coordinate(y)?));
+        if dx == 1 {
+            visited
+                .try_reserve(1)
+                .map_err(|_| crate::Error::MemoryLimit)?;
+            visited.insert((x, y));
+            if (x, y) == start {
+                break;
+            }
+        }
+    }
+    Ok(contour)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use FloodMode::{Contiguous, Global};
+    use ToleranceAlpha::{Premultiplied, Straight};
+
+    const BLACK: Color = Color::rgba(0, 0, 0, 255);
+    const WHITE: Color = Color::rgba(255, 255, 255, 255);
+
+    #[test]
+    fn checkerboard_and_barrier() {
+        let rows = ["1010010", "0100101", "1110010", "0100101"];
+        let connected = ["0000000", "0100000", "1110000", "0100000"];
+        for (mode, expected) in [(Contiguous, connected), (Global, rows)] {
+            let mask = flood_mask(
+                |x, y| {
+                    if rows[y as usize].as_bytes()[x as usize] == b'1' {
+                        BLACK
+                    } else {
+                        WHITE
+                    }
+                },
+                7,
+                4,
+                (1, 2),
+                Tolerance::new(0).unwrap(),
+                mode,
+                Straight,
+            )
+            .unwrap();
+            for y in 0..4 {
+                for x in 0..7 {
+                    let selected = expected[y as usize].as_bytes()[x as usize] == b'1';
+                    assert_eq!(mask.get(x, y), if selected { 255 } else { 0 });
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn inclusive_channel_limits_and_alpha() {
+        let pixels = [
+            BLACK,
+            Color::rgba(127, 0, 0, 255),
+            Color::rgba(0, 128, 0, 255),
+            WHITE,
+            Color::rgba(0, 0, 0, 127),
+        ];
+        let select = |pixels: &[Color], percent, alpha| {
+            let n = pixels.len() as u32;
+            let mask = flood_mask(
+                |x, _| pixels[x as usize],
+                n,
+                1,
+                (0, 0),
+                Tolerance::new(percent).unwrap(),
+                Global,
+                alpha,
+            )
+            .unwrap();
+            (0..n).map(|x| mask.get(x, 0)).collect::<Vec<_>>()
+        };
+        assert_eq!(select(&pixels, 0, Straight), [255, 0, 0, 0, 0]);
+        assert_eq!(select(&pixels, 50, Straight), [255, 255, 0, 0, 0]);
+        assert_eq!(select(&pixels, 100, Straight), [255; 5]);
+        // 51/255 is exactly 20%.
+        let boundary = [
+            BLACK,
+            Color::rgba(0, 0, 51, 255),
+            Color::rgba(0, 0, 52, 255),
+        ];
+        assert_eq!(select(&boundary, 20, Straight), [255, 255, 0]);
+        let translucent = [Color::rgba(0, 0, 0, 64), Color::rgba(255, 0, 0, 64)];
+        assert_eq!(select(&translucent, 50, Straight), [255, 0]);
+        assert_eq!(select(&translucent, 50, Premultiplied), [255, 255]);
+        assert_eq!(
+            select(
+                &[Color::TRANSPARENT, Color::rgba(1, 0, 0, 0)],
+                0,
+                Premultiplied
+            ),
+            [255, 0]
+        );
+        assert!(matches!(
+            Tolerance::new(101),
+            Err(Error::InvalidTolerance(101))
+        ));
+    }
+
+    #[test]
+    fn invalid_seed_never_samples() {
+        for (x, y) in [(2, 0), (0, 2)] {
+            let result = flood_mask(
+                |_, _| panic!(),
+                2,
+                2,
+                (x, y),
+                Tolerance::new(0).unwrap(),
+                Contiguous,
+                Straight,
+            );
+            assert_eq!(result.err(), Some(Error::SeedOutsideCanvas { x, y }));
+        }
+    }
+
+    #[test]
+    fn every_three_by_three_mask_round_trips_including_rings_and_diagonals() {
+        for bits in 0u16..512 {
+            let mut mask = MaskStore::new(3, 3, 0);
+            for i in 0..9 {
+                if bits & (1 << i) != 0 {
+                    mask.set_max(i % 3, i / 3, 255).unwrap();
+                }
+            }
+            let shape = trace(&mask).unwrap();
+            if bits == 0b111_101_111 || bits == 0b100_010_000 {
+                assert_eq!(shape.contours().count(), 2);
+            }
+            for y in 0..3 {
+                for x in 0..3 {
+                    assert_eq!(
+                        shape.contains(f64::from(x) + 0.5, f64::from(y) + 0.5),
+                        mask.get(x, y) != 0,
+                        "{bits:09b} at {x},{y}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn sparse_islands_and_a_run_across_tile_boundaries() {
+        let end = 4 * TILE_SIZE;
+        let mask = flood_mask(
+            |x, y| {
+                if (x.abs_diff(TILE_SIZE) <= 1 && y.abs_diff(TILE_SIZE) <= 1)
+                    || (x, y) == (end, end)
+                {
+                    BLACK
+                } else {
+                    WHITE
+                }
+            },
+            end + 1,
+            end + 1,
+            (end, end),
+            Tolerance::new(0).unwrap(),
+            Global,
+            Straight,
+        )
+        .unwrap();
+        assert_eq!(mask.stored_tile_count(), 5);
+        let shape = trace(&mask).unwrap();
+        assert_eq!(shape.contours().count(), 2);
+        for i in [TILE_SIZE - 1, TILE_SIZE, TILE_SIZE + 1, end] {
+            let centre = f64::from(i) + 0.5;
+            assert!(shape.contains(centre, centre));
+        }
+        assert!(!shape.contains(f64::from(end - 1), f64::from(end - 1)));
+    }
+
+    #[test]
+    fn uniform_layer_fits_mask_budget() {
+        // Isolate the process-wide budget from concurrent tests.
+        const CHILD: &str = "HOSHI_FLOOD_BUDGET_TEST";
+        if std::env::var_os(CHILD).is_none() {
+            let output = std::process::Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "flood::tests::uniform_layer_fits_mask_budget",
+                    "--nocapture",
+                ])
+                .env(CHILD, "1")
+                .output()
+                .unwrap();
+            let stdout = String::from_utf8_lossy(&output.stdout);
+            let stderr = String::from_utf8_lossy(&output.stderr);
+            assert!(
+                output.status.success() && stdout.contains("running 1 test"),
+                "{stdout}\n{stderr}"
+            );
+            return;
+        }
+        const N: u32 = 16_384;
+        let bytes = u64::from(N) * u64::from(N);
+        crate::configure_memory_budget(bytes).unwrap();
+        let layer = crate::PixelStore::new(N, N, WHITE);
+        let mask = flood_mask(
+            |x, y| layer.get(x, y),
+            N,
+            N,
+            (N / 2, N / 2),
+            Tolerance::new(0).unwrap(),
+            Contiguous,
+            Premultiplied,
+        )
+        .unwrap();
+        assert_eq!(mask.covered_bounds(), Some((0, 0, N, N)));
+        assert_eq!(
+            crate::memory_usage(),
+            mask.stored_tile_count() as u64 * u64::from(crate::TILE_SIZE).pow(2)
+        );
+        drop(mask);
+        assert_eq!(crate::memory_usage(), 0);
+
+        let solid = MaskStore::new(3, 2, 255);
+        crate::configure_memory_budget(10 * 16 - 1).unwrap();
+        assert_eq!(
+            trace(&solid).err(),
+            Some(Error::Core(crate::Error::MemoryLimit))
+        );
+        crate::configure_memory_budget(10 * 16).unwrap();
+        assert_eq!(trace(&solid).unwrap().contours().count(), 1);
+        assert_eq!(crate::memory_usage(), 0);
+    }
+}

@@ -56,15 +56,8 @@ mod color;
 mod convert;
 mod document_history;
 mod document_layers;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
-    )
-)]
 mod floating;
+mod flood;
 pub use color::Color;
 mod composite_tile;
 pub use composite_tile::TileSignature;
@@ -112,6 +105,7 @@ pub use sampler::CompositeSampler;
 )]
 mod selection;
 mod selection_api;
+mod selection_edit;
 mod shapes;
 mod stroke;
 pub use memory::{MemoryReservation, configure_memory_budget, memory_budget, memory_usage};
@@ -318,7 +312,7 @@ mod color_tests;
     )
 )]
 mod canvas;
-pub use canvas::{Anchor, ImageTransform, Resampling, ResizeOptions};
+pub use canvas::{Anchor, ImageTransform, LayerTransform, Resampling, ResizeOptions};
 mod resampling;
 
 #[cfg_attr(

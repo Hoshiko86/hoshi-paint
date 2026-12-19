@@ -33,6 +33,7 @@ mod panel_chrome;
 mod panel_lifecycle;
 mod panel_rail;
 mod rectangle_editing;
+mod rectangle_select;
 mod resampling;
 mod save_failures;
 mod shape_rendering;

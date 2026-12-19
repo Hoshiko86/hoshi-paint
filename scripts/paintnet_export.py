@@ -196,11 +196,67 @@ class PaintNet:
             self.main_handle = main.handle
             self.main = self.app.window(handle=self.main_handle)
 
-    def dialog(self, title):
-        window = self.app.window(title_re=title)
-        with self.action(f"wait for {title}"):
-            window.wait("ready", timeout=TIMEOUT)
-        return window
+    def dialogs(self):
+        # UIA normally reports dialogs as Window, even when the tree says Dialog.
+        for child, windows in ((True, self.main.descendants()),
+                               (False, self.app.windows(visible_only=True))):
+            for window in windows:
+                if window.element_info.control_type not in ("Window", "Dialog"):
+                    continue
+                if not child and window.handle == self.main_handle:
+                    continue
+                if window.is_visible():
+                    title = window.window_text()
+                    # A child can lack an HWND. Top-level handles survive title changes.
+                    key = (window.handle, title) if child else window.handle
+                    yield key, child, window, title
+
+    def dialog_snapshot(self):
+        return {key for key, _, _, _ in self.dialogs()}
+
+    def find_dialog(self, pattern, required=None, previous=(), seen=None):
+        match = None
+        for key, child, window, title in self.dialogs():
+            if key in previous:
+                continue
+            if seen is not None and key not in seen:
+                seen.add(key)
+                location = "child" if child else "top-level"
+                self.write(f"new {location} dialog title={title!r}")
+            if match is not None or title in ("Colors", "Layers", "History", "Tools"):
+                continue
+            if not re.match(pattern, title, re.I) or not window.is_enabled():
+                continue
+            if required is not None and not required(window):
+                continue
+            if child:
+                # Scope later actions to this exact UIA element, even without an HWND.
+                match = self.main.child_window(
+                    control_type=window.element_info.control_type,
+                    predicate_func=lambda info, target=window.element_info: info == target,
+                )
+            else:
+                match = self.app.window(handle=window.handle)
+        return match
+
+    def wait_dialog(self, pattern, required=None, previous=(), description=None):
+        from pywinauto.timings import wait_until
+
+        seen = set() if required is not None else None
+        with self.action(f"wait for {description or pattern}"):
+            return wait_until(TIMEOUT, 0.2,
+                              lambda: self.find_dialog(pattern, required, previous, seen),
+                              op=lambda item, _: item is not None)
+
+    def confirm(self, button, previous):
+        def has_button(window):
+            return any(re.match(button, control.window_text(), re.I)
+                       and control.is_visible() and control.is_enabled()
+                       for control in window.descendants(control_type="Button"))
+
+        dialog = self.wait_dialog(".*", has_button, previous, f"dialog with {button}")
+        with self.action(f"click Button {button}"):
+            dialog.child_window(control_type="Button", title_re=f"(?i){button}").click_input()
 
     def find_visible(self, kind, pattern):
         # Menus and combo popups may be separate top-level windows.
@@ -223,26 +279,27 @@ class PaintNet:
 
     def file_dialog(self, window, path, action):
         with self.action(f"enter file name {path}"):
-            window.child_window(control_type="Edit", title_re="File name.*").set_edit_text(str(path))
+            filename = window.child_window(control_type="ComboBox", auto_id="1148")
+            edits = filename.descendants(control_type="Edit")
+            if edits:
+                edits[0].set_edit_text(str(path))
+            else:
+                # Quote send_keys metacharacters in literal paths.
+                keys = re.sub(r"[+^%~(){}]", r"{\g<0>}", str(path))
+                filename.type_keys("^a" + keys, with_spaces=True)
         with self.action(f"click {action}"):
-            window.child_window(control_type="Button", title=action).click_input()
+            window.child_window(control_type="Button", auto_id="1").click_input()
             window.wait_not("visible", timeout=TIMEOUT)
 
-    def find_import(self, previous):
-        for window in self.app.windows(visible_only=True):
-            if window.handle in previous:
-                continue
-            for edit in window.descendants(control_type="Edit"):
-                if edit.is_visible() and edit.element_info.name.startswith("File name"):
-                    return self.app.window(handle=window.handle)
-        return None
+    @staticmethod
+    def has_filename(window):
+        return any(
+            combo.element_info.automation_id == "1148" and combo.is_visible()
+            for combo in window.descendants(control_type="ComboBox")
+        )
 
-    def wait_import(self, previous):
-        from pywinauto.timings import wait_until
-
-        with self.action("wait for new file-name dialog"):
-            return wait_until(TIMEOUT, 0.2, lambda: self.find_import(previous),
-                              op=lambda item, _: item is not None)
+    def wait_file_dialog(self, previous):
+        return self.wait_dialog(".*", self.has_filename, previous, "new file-name dialog")
 
     def open_import(self):
         from pywinauto.keyboard import send_keys
@@ -250,7 +307,7 @@ class PaintNet:
         with self.action("focus Paint.NET"):
             self.main.wait("ready", timeout=TIMEOUT)
             self.main.set_focus()
-        previous = {window.handle for window in self.app.windows(visible_only=True)}
+        previous = self.dialog_snapshot()
         layers = self.main.child_window(title="Layers", control_type="MenuItem")
         try:
             with self.action("activate menu with Alt"):
@@ -264,12 +321,12 @@ class PaintNet:
                 key = access_letter(item.element_info.element.CurrentAccessKey)
             with self.action(f"Import from File via {key}"):
                 send_keys(key, vk_packet=False)
-            return self.wait_import(previous)
+            return self.wait_file_dialog(previous)
         except Exception:
             self.write(traceback.format_exc())
             self.diagnostics()
             # A slow dialog may have appeared during diagnostics.
-            dialog = self.find_import(previous)
+            dialog = self.find_dialog(".*", self.has_filename, previous, set())
             if dialog is not None:
                 return dialog
         with self.action("dismiss menu before click fallback"):
@@ -277,7 +334,7 @@ class PaintNet:
         with self.action("click Layers"):
             layers.click_input()
         self.click("MenuItem", r"Import from File")
-        return self.wait_import(previous)
+        return self.wait_file_dialog(previous)
 
     def import_layer(self, layer):
         dialog = self.open_import()
@@ -291,7 +348,7 @@ class PaintNet:
     def properties(self, layer):
         with self.action(f"F4 on {layer.source}"):
             self.main.type_keys("{F4}")
-        dialog = self.dialog("Layer Properties.*")
+        dialog = self.wait_dialog("Layer Properties.*")
         with self.action("check selected layer"):
             edits = [(edit, edit.get_value()) for edit in dialog.descendants(control_type="Edit")]
             if not any(name in (layer.source, Path(layer.source).stem) for _, name in edits):
@@ -312,20 +369,22 @@ class PaintNet:
 
         if path.exists():
             raise FileExistsError(path)
+        previous = self.dialog_snapshot()
         with self.action(f"Save As PNG {path.name}"):
             self.main.type_keys("^+s")
-        dialog = self.dialog("Save As")
+        dialog = self.wait_file_dialog(previous)
         with self.action("expand file types"):
             dialog.child_window(control_type="ComboBox", title_re="Save as type.*").expand()
         self.click("ListItem", r".*\*\.png\b")
         self.file_dialog(dialog, path, "Save")
-        config = self.dialog("Save Configuration.*")
+        config = self.wait_dialog("Save Configuration.*")
         with self.action("accept default PNG configuration"):
             ok = config.child_window(title="OK", control_type="Button")
             ok.wait("ready", timeout=TIMEOUT)
+            previous = self.dialog_snapshot()
             ok.click_input()
             config.wait_not("visible", timeout=TIMEOUT)
-        self.click("Button", "Flatten")
+        self.confirm("Flatten", previous)
         with self.action("wait for flattened PNG"):
             wait_until(TIMEOUT, 0.2, lambda: path.is_file() and path.name in self.main.window_text())
             self.main.wait("ready", timeout=TIMEOUT)
@@ -353,9 +412,10 @@ class PaintNet:
     def close(self):
         if self.app is None:
             return
+        previous = self.dialog_snapshot()
         with self.action("close Paint.NET without saving"):
             self.main.type_keys("%{F4}")
-        self.click("Button", r"Don['’]t Save|Discard")
+        self.confirm(r"Don['’]t Save|Discard", previous)
         with self.action("wait for Paint.NET exit"):
             self.app.wait_for_process_exit(timeout=TIMEOUT)
         self.app = None

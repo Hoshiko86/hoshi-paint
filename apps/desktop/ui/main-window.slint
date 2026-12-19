@@ -331,6 +331,7 @@ export component AppWindow inherits Window {
     callback sync-color(int, int, int, int, bool);
     callback choose-color(int);
     callback rename(string);
+    callback zoom-step(float, float, bool);
     callback zoom-at(float, float, float);
     in property <bool> tools-visible;
     callback show-tools();
@@ -366,6 +367,9 @@ export component AppWindow inherits Window {
     callback layer-duplicate();
     callback layer-delete();
     callback layer-merge();
+    callback layer-flip-horizontal();
+    callback layer-flip-vertical();
+    callback layer-rotate-180();
     callback layer-select-top();
     callback layer-select-bottom();
     callback layer-move-top();
@@ -470,8 +474,8 @@ export component AppWindow inherits Window {
             MenuItem { title: Translations.menu-invert-selection; shortcut: @keys(Control + I); enabled: root.has-document && !root.modal-visible; activated => { root.selection-command(SelectionCommand.invert); } }
         }
         Menu { title: Translations.menu-view;
-            MenuItem { title: Translations.menu-zoom-in; shortcut: @keys(Control + Plus); enabled: root.has-document && !root.modal-visible; activated => { root.zoom-at(root.canvas-width / 2, root.canvas-height / 2, 1); } }
-            MenuItem { title: Translations.menu-zoom-out; shortcut: @keys(Control + HyphenMinus); enabled: root.has-document && !root.modal-visible; activated => { root.zoom-at(root.canvas-width / 2, root.canvas-height / 2, -1); } }
+            MenuItem { title: Translations.menu-zoom-in; shortcut: @keys(Control + Plus); enabled: root.has-document && !root.modal-visible; activated => { root.zoom-step(root.canvas-width / 2, root.canvas-height / 2, true); } }
+            MenuItem { title: Translations.menu-zoom-out; shortcut: @keys(Control + HyphenMinus); enabled: root.has-document && !root.modal-visible; activated => { root.zoom-step(root.canvas-width / 2, root.canvas-height / 2, false); } }
             MenuItem { title: Translations.menu-zoom-window; shortcut: @keys(Control + B); enabled: root.has-document && !root.modal-visible; activated => { root.fit-canvas(); } }
             MenuItem { title: Translations.menu-actual-size; shortcut: @keys(Control + "0"); enabled: root.has-document && !root.modal-visible; activated => { root.action(4); } }
             MenuItem { title: Translations.menu-pixel-grid; checkable: true; checked <=> root.pixel-grid; enabled: root.has-document && !root.modal-visible; activated => { root.refresh-pixel-grid(); } }
@@ -498,6 +502,10 @@ export component AppWindow inherits Window {
             MenuItem { title: Translations.menu-layer-duplicate; shortcut: @keys(Control + Shift + D); enabled: root.layer-menu-enabled && root.layers-can-add; activated => { root.shortcut("d", true, true, false, false); } }
             MenuItem { title: Translations.menu-layer-merge; shortcut: @keys(Control + M); enabled: root.layer-menu-enabled && root.layers-can-merge; activated => { root.shortcut("m", true, false, false, false); } }
             MenuItem { title: Translations.menu-layer-visibility; shortcut: @keys(Control + Comma); enabled: root.layer-menu-enabled; activated => { root.shortcut(",", true, false, false, false); } }
+            MenuSeparator { }
+            MenuItem { title: Translations.menu-layer-flip-horizontal; enabled: root.layer-menu-enabled; activated => { root.layer-flip-horizontal(); } }
+            MenuItem { title: Translations.menu-layer-flip-vertical; enabled: root.layer-menu-enabled; activated => { root.layer-flip-vertical(); } }
+            MenuItem { title: Translations.menu-layer-rotate-180; enabled: root.layer-menu-enabled; activated => { root.layer-rotate-180(); } }
             MenuSeparator { }
             MenuItem { title: Translations.menu-layer-top; shortcut: @keys(Control + Alt + PageUp); enabled: root.layer-menu-enabled && root.layers-can-up; activated => { root.shortcut(Key.PageUp, true, false, true, false); } }
             MenuItem { title: Translations.menu-layer-above; shortcut: @keys(Alt + PageUp); enabled: root.layer-menu-enabled && root.layers-can-up; activated => { root.shortcut(Key.PageUp, false, false, true, false); } }
@@ -535,7 +543,7 @@ export component AppWindow inherits Window {
             toggle-tools => { if root.tools-visible { root.close-tools(); } else { root.show-tools(); } }
             toggle-layers => { if root.layers-visible { root.close-layers(); } else { root.show-layers(); } }
             toggle-history => { if root.history-visible { root.close-history(); } else { root.show-history(); } }
-            zoom(delta) => { root.zoom-at(root.canvas-width / 2, root.canvas-height / 2, delta); }
+            zoom(delta) => { root.zoom-step(root.canvas-width / 2, root.canvas-height / 2, delta > 0); }
             fit-canvas => { root.fit-canvas(); }
         }
         DocumentTabs {
