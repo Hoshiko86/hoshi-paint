@@ -206,3 +206,90 @@ fn applications_name_new_layers_and_flatten_keeps_the_bottom_name() {
         .unwrap();
     assert_eq!(d.layers()[0].name(), "Paper");
 }
+
+#[test]
+fn odd_canvas_changes_place_each_layer_at_the_requested_anchor() {
+    let paper = Color::rgba(10, 20, 30, 255);
+    let fill = Color::rgba(40, 50, 60, 128);
+    let mark = Color::rgba(255, 0, 0, 255);
+    let ink = Color::rgba(0, 0, 255, 255);
+    // Hand-count leading padding for three extra columns and five extra rows.
+    // The trailing side takes the unmatched pixel when centered.
+    for (column, left) in [(0, 0), (1, 1), (2, 3)] {
+        for (row, top) in [(0, 0), (1, 2), (2, 5)] {
+            let anchor = Anchor { column, row };
+            let mut d = Document::new_with_background(2, 2, 123.456, paper).unwrap();
+            assert_eq!(d.resolution(), 123.456);
+            assert_eq!(d.undo_len(), 0);
+            pixel(&mut d, 0, 0, mark);
+            d.add_layer("Ink").unwrap();
+            pixel(&mut d, 1, 1, ink);
+
+            d.resize_canvas(5, 7, anchor, fill).unwrap();
+            let mut bottom = [fill; 35];
+            let mut upper = [Color::TRANSPARENT; 35];
+            let start = top * 5 + left;
+            bottom[start] = mark;
+            for offset in [1, 5, 6] {
+                bottom[start + offset] = paper;
+            }
+            upper[start + 6] = ink;
+            assert_eq!(d.layers()[0].pixels().to_vec(), bottom, "{anchor:?}");
+            assert_eq!(d.layers()[1].pixels().to_vec(), upper, "{anchor:?}");
+
+            // Cropping with the same anchor must remove exactly the padding.
+            d.resize_canvas(2, 2, anchor, fill).unwrap();
+            assert_eq!(d.layers()[0].pixels().to_vec(), [mark, paper, paper, paper]);
+            assert_eq!(d.layers()[1].pixels()[3], ink);
+        }
+    }
+}
+
+#[test]
+fn image_size_limits_include_the_last_representable_canvas() {
+    use hoshi_core::MAX_DIMENSION as MAX;
+    for (w, h) in [(MAX, 1), (1, MAX)] {
+        assert_eq!(Document::validate_image_size(w, h), Ok(()));
+    }
+    for (w, h) in [(0, 1), (1, 0), (MAX + 1, 1), (1, MAX + 1)] {
+        assert_eq!(
+            Document::validate_image_size(w, h),
+            Err(Error::InvalidDimensions)
+        );
+    }
+    // On 64-bit targets both axes hit their limits before RGBA byte capacity.
+    #[cfg(target_pointer_width = "64")]
+    assert_eq!(Document::validate_image_size(MAX, MAX), Ok(()));
+    // On 32-bit targets (2^15 - 1)(2^15 + 1) = 2^30 - 1 RGBA pixels.
+    #[cfg(target_pointer_width = "32")]
+    {
+        assert_eq!(Document::validate_image_size(32767, 32769), Ok(()));
+        assert_eq!(
+            Document::validate_image_size(32768, 32768),
+            Err(Error::InvalidDimensions)
+        );
+    }
+}
+
+#[test]
+fn flatten_bakes_opacity_and_excludes_hidden_pixels() {
+    let red = Color::rgba(255, 0, 0, 255);
+    let blue = Color::rgba(0, 0, 255, 255);
+    let mut d = Document::new_with_background(2, 1, 96., red).unwrap();
+    d.add_layer("Ink").unwrap();
+    pixel(&mut d, 0, 0, blue);
+    d.set_layer_properties(1, true, 128).unwrap();
+    d.add_layer("Hidden").unwrap();
+    pixel(&mut d, 1, 0, blue);
+    d.set_layer_properties(2, false, 255).unwrap();
+    d.flatten().unwrap();
+    // Blue contributes 128/255, leaving 127/255 of the opaque red.
+    let blended = Color::rgba(127, 0, 128, 255);
+    assert_eq!(d.layers()[0].pixels().to_vec(), [blended, red]);
+
+    // A lone translucent layer still needs its opacity baked into alpha.
+    d.set_layer_properties(0, true, 100).unwrap();
+    d.flatten().unwrap();
+    assert_eq!(d.layers()[0].opacity(), 255);
+    assert_eq!(d.layers()[0].pixels()[1], Color::rgba(255, 0, 0, 100));
+}

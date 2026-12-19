@@ -400,6 +400,210 @@ impl<R: Read> CheckedReader<R> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn flatten_skips_only_an_unchanged_visible_opaque_single_layer() {
+        let clear = Color::TRANSPARENT;
+        let matte = Color::rgba(10, 20, 30, 255);
+        // Transparent pixels isolate each metadata condition. Only a matte changes RGBA.
+        for (extra, visible, opacity, background, changes) in [
+            (false, true, 255, None, false),
+            (true, true, 255, None, true),
+            (false, false, 255, None, true),
+            (false, true, 254, None, true),
+            (false, true, 255, Some(matte), true),
+        ] {
+            let mut d = Document::new_with_background(1, 1, 96., clear).unwrap();
+            d.rename_layer(0, "Base").unwrap();
+            d.set_layer_properties(0, visible, opacity).unwrap();
+            if extra {
+                d.add_layer("Top").unwrap();
+            }
+            let before = d.snapshot();
+            let steps = d.undo_len();
+            d.flatten_for_save(background).unwrap();
+            assert_eq!(d.undo_len(), steps + usize::from(changes));
+            assert_eq!(d.layers().len(), 1);
+            assert_eq!(d.selected_layer(), 0);
+            let layer = &d.layers()[0];
+            assert_eq!(layer.name, "Base");
+            assert!(layer.visible);
+            assert_eq!(layer.opacity, 255);
+            assert_eq!(layer.pixels.get(0, 0), background.unwrap_or(clear));
+            if changes {
+                d.undo().unwrap();
+                assert_eq!(before, d.snapshot());
+            } else {
+                assert!(before.same_storage_as(&d));
+            }
+        }
+    }
+
+    #[test]
+    fn layered_stream_preserves_every_sample_and_composites_visible_colors() {
+        let red = Color::rgba(255, 0, 0, 255);
+        let blue = Color::rgba(0, 0, 255, 255);
+        let white = Color::rgba(255, 255, 255, 255);
+        let inputs = [
+            ("Base", true, 255, [red, blue]),
+            ("Hidden", false, 93, [white, Color::rgba(9, 8, 7, 0)]),
+            ("星", true, 128, [blue, red]),
+        ];
+        let mut d = Document::new_with_background(2, 1, 144.125, Color::TRANSPARENT).unwrap();
+        for (i, (name, visible, opacity, colors)) in inputs.into_iter().enumerate() {
+            if i == 0 {
+                d.rename_layer(0, name).unwrap();
+            } else {
+                d.add_layer(name).unwrap();
+            }
+            d.set_layer_properties(i, visible, opacity).unwrap();
+            d.state.layers[i].pixels =
+                Arc::new(PixelStore::from_vec(2, 1, colors.to_vec()).unwrap());
+        }
+        d.select_layer(1).unwrap();
+        let bytes = d.encode_project().unwrap();
+        let loaded = Document::read_project(bytes.as_slice()).unwrap();
+        assert_eq!(
+            (loaded.width(), loaded.height(), loaded.state.resolution),
+            (2, 1, 144125)
+        );
+        assert_eq!(loaded.selected_layer(), 1);
+        assert_eq!(loaded.layers().len(), inputs.len());
+        for (layer, (name, visible, opacity, colors)) in loaded.layers().iter().zip(inputs) {
+            assert_eq!(
+                (layer.name.as_str(), layer.visible, layer.opacity),
+                (name, visible, opacity)
+            );
+            assert_eq!([layer.pixels.get(0, 0), layer.pixels.get(1, 0)], colors);
+        }
+        // Over opaque pixels, the top contributes 128/255 and the base 127/255.
+        let snapshot = loaded.snapshot();
+        assert_eq!(
+            snapshot.composite_pixel(0, 0, None),
+            Color::rgba(127, 0, 128, 255)
+        );
+        assert_eq!(
+            snapshot.composite_pixel(1, 0, None),
+            Color::rgba(128, 0, 127, 255)
+        );
+    }
+
+    #[test]
+    fn snapshot_comparisons_detect_each_independent_change() {
+        // Start each comparison with shared storage and vary just one field.
+        fn check(change: fn(&mut State)) {
+            let mut d = Document::new(2, 3).unwrap();
+            let saved = d.snapshot();
+            change(&mut d.state);
+            assert!(!saved.same_storage_as(&d));
+            assert_ne!(saved, d.snapshot());
+        }
+        check(|s| s.width += 1);
+        check(|s| s.height += 1);
+        check(|s| s.resolution += 1);
+        check(|s| s.layers.push(s.layers[0].clone()));
+        check(|s| s.layers[0].name.push('x'));
+        check(|s| s.layers[0].visible = false);
+        check(|s| s.layers[0].opacity = 254);
+        check(|s| {
+            Arc::make_mut(&mut s.layers[0].pixels)
+                .set(1, 2, Color::rgba(1, 2, 3, 4))
+                .unwrap()
+        });
+        let mut d = Document::new(2, 3).unwrap();
+        d.transform_pixels(crate::geometry::Affine::translate(1., 0.), true)
+            .unwrap();
+        let floating = d.snapshot();
+        assert!(floating.same_storage_as(&d));
+        d.state.floating = None;
+        assert!(!floating.same_storage_as(&d));
+        assert_ne!(floating, d.snapshot());
+        // Separate allocations with identical pixels compare equal by content only.
+        let saved = d.snapshot();
+        Arc::make_mut(&mut d.state.layers[0].pixels);
+        assert_eq!(saved, d.snapshot());
+        assert!(!saved.same_storage_as(&d));
+    }
+
+    #[test]
+    fn v2_reader_reports_the_specific_invalid_field() {
+        let mut d = Document::new(1, 1).unwrap();
+        d.rename_layer(0, "A").unwrap();
+        Arc::make_mut(&mut d.state.layers[0].pixels)
+            .set(0, 0, Color::rgba(1, 2, 3, 4))
+            .unwrap();
+        let original = d.encode_project().unwrap();
+        for end in 0..original.len() {
+            assert!(
+                matches!(
+                    Document::read_project(&original[..end]),
+                    Err(ProjectError::InvalidData)
+                ),
+                "end {end}"
+            );
+        }
+        // V2 header: magic, version, dimensions, resolution, selected index and count.
+        for (offset, value) in [
+            (12, 0u32),
+            (16, 0),
+            (20, 0),
+            (24, 1),
+            (28, 0),
+            (28, MAX_LAYERS as u32 + 1),
+        ] {
+            let mut bytes = original.clone();
+            bytes[offset..offset + 4].copy_from_slice(&value.to_le_bytes());
+            checksum(&mut bytes);
+            assert!(
+                matches!(
+                    Document::read_project(bytes.as_slice()),
+                    Err(ProjectError::InvalidDocument)
+                ),
+                "offset {offset}"
+            );
+        }
+        // One-byte name puts visibility at 37, tile count at 43 and x/y at 47/51.
+        for (offset, value) in [
+            (0, 0),
+            (32, 0),
+            (36, b' '),
+            (36, 255),
+            (37, 2),
+            (43, 2),
+            (47, 1),
+            (51, 1),
+        ] {
+            let mut bytes = original.clone();
+            bytes[offset] = value;
+            checksum(&mut bytes);
+            assert!(
+                matches!(
+                    Document::read_project(bytes.as_slice()),
+                    Err(ProjectError::InvalidData)
+                ),
+                "offset {offset}"
+            );
+        }
+        let mut trailing = original;
+        trailing.push(0);
+        assert!(matches!(
+            Document::read_project(trailing.as_slice()),
+            Err(ProjectError::InvalidData)
+        ));
+        for name in [" ".to_owned(), "x".repeat(NAME_LIMIT + 1)] {
+            d.state.layers[0].name = name;
+            assert!(matches!(
+                d.encode_project(),
+                Err(ProjectError::InvalidDocument)
+            ));
+        }
+        d.state.layers[0].name = "x".repeat(NAME_LIMIT);
+        let bytes = d.encode_project().unwrap();
+        assert_eq!(
+            Document::read_project(bytes.as_slice()).unwrap().snapshot(),
+            d.snapshot()
+        );
+    }
     struct FailingReader(std::io::ErrorKind);
     impl Read for FailingReader {
         fn read(&mut self, _: &mut [u8]) -> std::io::Result<usize> {

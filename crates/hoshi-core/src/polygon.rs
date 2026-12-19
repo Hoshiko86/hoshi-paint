@@ -276,6 +276,97 @@ mod tests {
     use super::*;
 
     #[test]
+    fn rectangle_extent_contract_applies_to_both_axes() {
+        // Zero collapses the rectangle to a line. Negative extents are invalid.
+        for (w, h) in [(0., 3.), (3., 0.), (0., 0.)] {
+            assert_eq!(PolygonSet::rect(1., 2., w, h).unwrap().bounds(), None);
+        }
+        for (w, h) in [(-1., 3.), (3., -1.), (-1., -1.)] {
+            assert!(matches!(
+                PolygonSet::rect(1., 2., w, h),
+                Err(Error::InvalidShape)
+            ));
+        }
+    }
+
+    #[test]
+    fn closed_boundaries_and_crossings_survive_reflection() {
+        let square = PolygonSet::rect(0., 0., 8., 8.).unwrap();
+        let notch =
+            PolygonSet::polygon(&[(0., 0.), (8., 0.), (8., 3.), (3., 3.), (3., 8.), (0., 8.)])
+                .unwrap();
+        let hole = square.boolean(
+            &PolygonSet::rect(2., 2., 4., 4.).unwrap(),
+            BoolOp::Difference,
+        );
+        let pair = square.boolean(&PolygonSet::rect(10., 2., 4., 4.).unwrap(), BoolOp::Union);
+
+        // Hand-derived closed intervals. Sample both sides of every edge and
+        // extend each vertex's scanline across gaps and the entire other contour.
+        let samples = [0., 2., 3., 4., 6., 8., 9., 10., 12., 14.]
+            .into_iter()
+            .flat_map(|v| [v - 0.001, v, v + 0.001]);
+        for (index, shape) in [&square, &notch, &hole, &pair].into_iter().enumerate() {
+            let mirror = shape.transformed(&Affine::scale(-1., 1.)).unwrap();
+            for x in samples.clone() {
+                for y in samples.clone() {
+                    let inside = (0.0..=8.).contains(&x) && (0.0..=8.).contains(&y);
+                    let expected = [
+                        inside,
+                        inside && (x <= 3. || y <= 3.),
+                        inside && !(2. < x && x < 6. && 2. < y && y < 6.),
+                        inside || ((10.0..=14.).contains(&x) && (2.0..=6.).contains(&y)),
+                    ][index];
+                    assert_eq!(shape.contains(x, y), expected, "{index} at {x},{y}");
+                    assert_eq!(
+                        mirror.contains(-x, y),
+                        expected,
+                        "mirror {index} at {x},{y}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn circle_and_thin_ellipse_follow_their_analytic_outlines() {
+        for (rx, ry, degrees) in [(12., 12., 0.), (40., 2., 45.)] {
+            let shape = PolygonSet::ellipse(3., -5., rx, ry, degrees).unwrap();
+            assert_eq!(shape.contours().count(), 1);
+            let path = shape.contours().next().unwrap();
+            let (sin, cos) = degrees.to_radians().sin_cos();
+            // Undo rotation and scale. Radial projection onto the unit circle
+            // moves a point by at most rx times its radius error in pixels.
+            let local = |x: f64, y: f64| ((x * cos + y * sin) / rx, (y * cos - x * sin) / ry);
+            for (&(x, y), &(u, v)) in path.iter().zip(path.iter().cycle().skip(1)) {
+                for (a, b) in [(x, y), ((x + u) / 2., (y + v) / 2.)] {
+                    let (p, q) = local(a - 3., b + 5.);
+                    assert!((p.hypot(q) - 1.).abs() * rx <= 0.1);
+                }
+            }
+            // At 45 degrees both box half-extents equal the RMS of the radii.
+            let extent = rx.hypot(ry) / 2_f64.sqrt();
+            let (left, top, right, bottom) = shape.bounds().unwrap();
+            for d in [3. - left, -5. - top, right - 3., bottom + 5.] {
+                assert!((d - extent).abs() <= 0.1);
+            }
+            for x in [-extent, extent] {
+                for y in [-extent, extent] {
+                    assert!(!shape.contains(3. + x, -5. + y));
+                }
+            }
+            // The ellipse equation classifies axis and diagonal samples
+            // chosen away from the approximation band.
+            for d in [-13., -8., -2., 0., 2., 8., 13.] {
+                for (x, y) in [(d, 0.), (0., d), (d, d), (d, -d)] {
+                    let (p, q) = local(x, y);
+                    assert_eq!(shape.contains(3. + x, -5. + y), p.hypot(q) < 1.);
+                }
+            }
+        }
+    }
+
+    #[test]
     fn canonical_contours_reject_fewer_than_three_points() {
         let contours = vec![vec![(0.0, 0.0), (1.0, 0.0)]];
         assert!(matches!(
