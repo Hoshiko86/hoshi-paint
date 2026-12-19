@@ -9,6 +9,46 @@ pub enum ImageTransform {
     RotateCounterClockwise,
     Rotate180,
 }
+
+/// Transforms that preserve the active layer's dimensions.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LayerTransform {
+    /// Mirror left to right.
+    FlipHorizontal,
+    /// Mirror top to bottom.
+    FlipVertical,
+    /// Turn the layer upside down around its center.
+    Rotate180,
+}
+
+fn transform_pixels(
+    source: &PixelStore,
+    transform: ImageTransform,
+    width: u32,
+    height: u32,
+) -> Result<PixelStore, Error> {
+    let mut pixels = PixelStore::new(width, height, source.background());
+    for (left, top, right, bottom) in source.allocated_rects() {
+        for y in top..bottom {
+            for x in left..right {
+                let color = source.get(x, y);
+                if color == pixels.background() {
+                    continue;
+                }
+                let (nx, ny) = match transform {
+                    ImageTransform::FlipHorizontal => (source.width() - 1 - x, y),
+                    ImageTransform::FlipVertical => (x, source.height() - 1 - y),
+                    ImageTransform::RotateClockwise => (source.height() - 1 - y, x),
+                    ImageTransform::RotateCounterClockwise => (y, source.width() - 1 - x),
+                    ImageTransform::Rotate180 => (source.width() - 1 - x, source.height() - 1 - y),
+                };
+                pixels.set(nx, ny, color)?;
+            }
+        }
+    }
+    Ok(pixels)
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Resampling {
     Nearest,
@@ -205,27 +245,7 @@ impl Document {
         };
         let mut layers = before.layers.clone();
         for layer in &mut layers {
-            let mut pixels = PixelStore::new(width, height, layer.pixels.background());
-            for (left, top, right, bottom) in layer.pixels.allocated_rects() {
-                for y in top..bottom {
-                    for x in left..right {
-                        let color = layer.pixels.get(x, y);
-                        if color == pixels.background() {
-                            continue;
-                        }
-                        let (nx, ny) = match transform {
-                            ImageTransform::FlipHorizontal => (before.width - 1 - x, y),
-                            ImageTransform::FlipVertical => (x, before.height - 1 - y),
-                            ImageTransform::RotateClockwise => (before.height - 1 - y, x),
-                            ImageTransform::RotateCounterClockwise => (y, before.width - 1 - x),
-                            ImageTransform::Rotate180 => {
-                                (before.width - 1 - x, before.height - 1 - y)
-                            }
-                        };
-                        pixels.set(nx, ny, color)?;
-                    }
-                }
-            }
+            let pixels = transform_pixels(&layer.pixels, transform, width, height)?;
             layer.pixels = Arc::new(pixels);
         }
         self.state.layers = layers;
@@ -244,6 +264,36 @@ impl Document {
         )?;
         Ok(())
     }
+
+    /// Transform the entire active layer in one edit, keeping the selection in place.
+    pub fn transform_layer(&mut self, transform: LayerTransform) -> Result<(), Error> {
+        self.image_editable()?;
+        let (mapping, label) = match transform {
+            LayerTransform::FlipHorizontal => (
+                ImageTransform::FlipHorizontal,
+                HistoryLabel::FlipLayerHorizontal,
+            ),
+            LayerTransform::FlipVertical => (
+                ImageTransform::FlipVertical,
+                HistoryLabel::FlipLayerVertical,
+            ),
+            LayerTransform::Rotate180 => (ImageTransform::Rotate180, HistoryLabel::RotateLayer180),
+        };
+        let before = self.state.clone();
+        let layer = self
+            .state
+            .layers
+            .get_mut(before.selected)
+            .ok_or(Error::InvalidLayer)?;
+        layer.pixels = Arc::new(transform_pixels(
+            &layer.pixels,
+            mapping,
+            before.width,
+            before.height,
+        )?);
+        self.checkpoint(before, label)
+    }
+
     pub fn flatten(&mut self) -> Result<(), Error> {
         self.image_editable()?;
         if self.state.layers.len() == 1
