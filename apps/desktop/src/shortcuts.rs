@@ -142,6 +142,9 @@ pub(crate) enum Command {
     Selection(SelectionCommand),
     Resize,
     CanvasSize,
+    Rotate {
+        clockwise: bool,
+    },
     Flatten,
     SwitchColorSlot,
     SwapColors,
@@ -245,6 +248,8 @@ const TABLE: &[(Chord, Command)] = &[
     (Chord::ctrl('0'), Command::Zoom(Zoom::Actual)),
     (Chord::ctrl('r'), Command::Resize),
     (Chord::ctrl_shift('r'), Command::CanvasSize),
+    (Chord::ctrl('h'), Command::Rotate { clockwise: true }),
+    (Chord::ctrl('g'), Command::Rotate { clockwise: false }),
     (Chord::ctrl_shift('f'), Command::Flatten),
     (Chord::plain('c'), Command::SwitchColorSlot),
     (Chord::plain('x'), Command::SwapColors),
@@ -573,6 +578,12 @@ fn run(
                 ImageDialog::CanvasSize
             };
             ui.invoke_show_image_settings(dialog);
+        }
+        Command::Rotate { clockwise } => {
+            if !ui.get_has_document() {
+                return false;
+            }
+            ui.invoke_image_command(if clockwise { 2 } else { 3 });
         }
         Command::Flatten => ui.invoke_image_command(5),
         Command::SwitchColorSlot => ui.invoke_select_color_slot(1 - ui.get_color_slot()),
@@ -958,6 +969,11 @@ mod tests {
             ("menu-actual-size", Command::Zoom(Zoom::Actual)),
             ("menu-resize", Command::Resize),
             ("menu-canvas-size", Command::CanvasSize),
+            ("menu-rotate-clockwise", Command::Rotate { clockwise: true }),
+            (
+                "menu-rotate-counter-clockwise",
+                Command::Rotate { clockwise: false },
+            ),
             ("menu-flatten", Command::Flatten),
             ("menu-layer-add", Command::Layer(LayerCommand::Add)),
             ("menu-layer-delete", Command::Layer(LayerCommand::Delete)),
@@ -1172,6 +1188,14 @@ mod tests {
             ("0", true, false, false, Command::Zoom(Zoom::Actual)),
             ("r", true, false, false, Command::Resize),
             ("R", true, true, false, Command::CanvasSize),
+            ("h", true, false, false, Command::Rotate { clockwise: true }),
+            (
+                "g",
+                true,
+                false,
+                false,
+                Command::Rotate { clockwise: false },
+            ),
             ("F", true, true, false, Command::Flatten),
             ("c", false, false, false, Command::SwitchColorSlot),
             ("x", false, false, false, Command::SwapColors),
