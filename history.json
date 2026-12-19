@@ -678,17 +678,17 @@
  {
   "date": "2026-12-19",
   "coverage": 93.41,
-  "tests": 957,
+  "tests": 997,
   "mutation_score": 83.1,
   "parity": 33.3,
-  "issues_clean": 90.9,
-  "cycle_median_hours": 0.56,
-  "flaky_percent": 2.5,
-  "main_green": 90.7,
-  "first_pass": 88.4,
-  "owner_inbox": 5,
+  "issues_clean": 90.2,
+  "cycle_median_hours": 0.53,
+  "flaky_percent": 2.3,
+  "main_green": 89.1,
+  "first_pass": 89.7,
+  "owner_inbox": 3,
   "spend_7d": null,
-  "visitors_14d": 10,
+  "visitors_14d": 13,
   "stars": 0
  }
 ]
