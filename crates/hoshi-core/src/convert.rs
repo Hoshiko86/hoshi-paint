@@ -16,6 +16,18 @@ pub(crate) fn saturating_u8(value: f64) -> u8 {
     value as u8
 }
 
+/// Clamps an integer channel to the inclusive RGBA8 range.
+#[inline]
+pub(crate) fn channel_u8(value: impl Into<i128>) -> u8 {
+    u8::try_from(value.into().max(0)).unwrap_or(u8::MAX)
+}
+
+/// Clips a signed sample coordinate to the inclusive range from zero to max.
+#[inline]
+pub(crate) fn clamped_coordinate(value: i64, max: u32) -> u32 {
+    u32::try_from(value.max(0)).unwrap_or(u32::MAX).min(max)
+}
+
 /// Truncates toward zero, saturating to the u32 range and mapping NaN to zero.
 #[inline]
 #[cfg_attr(
@@ -145,6 +157,25 @@ mod tests {
         assert_eq!(saturating_u8(254.9), 254);
         assert_eq!(saturating_u8(255.), 255);
         assert_eq!(saturating_u8(256.), 255);
+    }
+
+    #[test]
+    fn integer_channels_saturate_at_both_limits() {
+        assert_eq!(channel_u8(i32::MIN), 0);
+        assert_eq!(channel_u8(0_i32), 0);
+        assert_eq!(channel_u8(254_u32), 254);
+        assert_eq!(channel_u8(255_u64), 255);
+        assert_eq!(channel_u8(256_u32), 255);
+        assert_eq!(channel_u8(u64::MAX), 255);
+    }
+
+    #[test]
+    fn signed_samples_clip_to_both_edges() {
+        assert_eq!(clamped_coordinate(i64::MIN, 12), 0);
+        assert_eq!(clamped_coordinate(7, 12), 7);
+        assert_eq!(clamped_coordinate(13, 12), 12);
+        assert_eq!(clamped_coordinate(i64::MAX, u32::MAX), u32::MAX);
+        assert_eq!(clamped_coordinate(1, 0), 0);
     }
 
     #[test]

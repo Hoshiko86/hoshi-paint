@@ -1,6 +1,7 @@
 //! Layer blend functions in straight RGBA8, evaluated in FP32 (ADR 0004).
 
 use crate::Color;
+use crate::convert::saturating_u8;
 
 /// Paint.NET's layer blend modes. The file-format codes are append-only.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -112,7 +113,7 @@ fn unit(value: u8) -> f32 {
 }
 
 fn quantize(value: f32) -> u8 {
-    (value * 255.0 + 0.5).floor().clamp(0.0, 255.0) as u8
+    saturating_u8(f64::from((value * 255.0 + 0.5).floor().clamp(0.0, 255.0)))
 }
 
 #[cfg(test)]
