@@ -254,7 +254,7 @@ class PaintNet:
                               lambda: self.find_dialog(pattern, required, previous, seen),
                               op=lambda item, _: item is not None)
 
-    def _overwrite_button(self, dialogs, save_as):
+    def _overwrite_button(self, dialogs, save_as, expected_name):
         prompts = [window for _, _, window, title in dialogs if title == "Confirm Save As"]
         # A top-level Save As can own a prompt outside the main window's tree.
         if not prompts:
@@ -266,15 +266,18 @@ class PaintNet:
         for prompt in prompts:
             if not prompt.is_visible() or not prompt.is_enabled():
                 continue
+            text = [item.window_text() for item in prompt.descendants(control_type="Text")]
+            self.write(f"Confirm Save As: {text!r}")
+            message = " ".join(text).strip()
+            matches = re.match(rf"{re.escape(expected_name)} already exists(?:[.…])?(?:\s|$)", message)
+            answer = "Yes" if matches else "No"
             for button in prompt.descendants(control_type="Button"):
-                if (button.window_text() in ("Yes", "&Yes")
+                if (button.window_text() in (answer, "&" + answer)
                         and button.is_visible() and button.is_enabled()):
-                    text = [item.window_text() for item in prompt.descendants(control_type="Text")]
-                    self.write(f"Confirm Save As: {text!r}")
-                    return button
+                    return answer, button
         return None
 
-    def wait_closed(self, title, *, check_overwrite=False):
+    def wait_closed(self, title, *, expected_name=None):
         """Poll by literal title without retaining the dismissed UIA element."""
         pattern = re.compile(re.escape(title), re.I)
         deadline = time.monotonic() + TIMEOUT
@@ -283,16 +286,21 @@ class PaintNet:
                 dialogs = list(self.dialogs())
                 if not any(pattern.fullmatch(name) for _, _, _, name in dialogs):
                     return
-                yes = self._overwrite_button(dialogs, title) if check_overwrite else None
+                choice = None
+                if expected_name:
+                    choice = self._overwrite_button(dialogs, title, expected_name)
             except Exception as error:
                 # Windows-only UIA exceptions can occur mid-enumeration.
                 if type(error).__name__ in ("COMError", "ElementNotAvailable", "ElementNotFoundError"):
                     return
                 raise
-            if yes is not None:
-                with self.action("click Yes on Confirm Save As"):
-                    yes.click_input()
-                check_overwrite = False
+            if choice is not None:
+                answer, button = choice
+                with self.action(f"click {answer} on Confirm Save As"):
+                    button.click_input()
+                if answer == "No":
+                    raise RuntimeError(f"refused unexpected overwrite, expected {expected_name!r}")
+                expected_name = None
             if time.monotonic() >= deadline:
                 raise TimeoutError(f"dialog still visible: {title!r}")
             time.sleep(0.2)
@@ -333,18 +341,31 @@ class PaintNet:
             filename = self._filename_control(window)
             if filename is None:
                 raise LookupError("file-name control disappeared")
-            if filename.element_info.control_type == "Edit":
-                filename.set_edit_text(str(path))
-            elif edits := filename.descendants(control_type="Edit"):
-                edits[0].set_edit_text(str(path))
-            else:
+            if filename.element_info.control_type != "Edit":
+                edits = [edit for edit in filename.descendants(control_type="Edit")
+                         if edit.is_visible()]
+                if filename.element_info.automation_id == "FileNameControlHost":
+                    edits = [edit for edit in edits if edit.element_info.automation_id == "1001"]
+                if len(edits) != 1:
+                    raise LookupError(f"expected one file-name Edit, found {len(edits)}")
+                filename = edits[0]
+            expected = str(path)
+            filename.set_edit_text(expected)
+            value = filename.get_value()
+            if value != expected:
+                self.write(f"file name after set: {value!r}, retrying with keyboard")
+                filename.set_focus()
                 # Quote send_keys metacharacters in literal paths.
-                keys = re.sub(r"[+^%~(){}]", r"{\g<0>}", str(path))
+                keys = re.sub(r"[+^%~(){}]", r"{\g<0>}", expected)
                 filename.type_keys("^a" + keys, with_spaces=True)
+                value = filename.get_value()
+                if value != expected:
+                    raise RuntimeError(f"file name is {value!r}, expected {expected!r}")
         with self.action(f"click {action}"):
             title = window.window_text()
+            self.write(f"file name before {action}: {value!r}")
             window.child_window(control_type="Button", auto_id="1").click_input()
-            self.wait_closed(title, check_overwrite=action == "Save")
+            self.wait_closed(title, expected_name=path.name if action == "Save" else None)
 
     @staticmethod
     def _filename_control(window):
