@@ -22,6 +22,8 @@ pub enum HistoryLabel {
     Rectangle,
     Ellipse,
     Brush,
+    /// Painted a one-pixel pencil stroke.
+    Pencil,
     Eraser,
     Resolution,
     CanvasSize,
@@ -71,7 +73,7 @@ pub enum HistoryLabel {
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 38] = [
+    pub const ALL: [Self; 39] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -82,6 +84,7 @@ impl HistoryLabel {
         Self::Rectangle,
         Self::Ellipse,
         Self::Brush,
+        Self::Pencil,
         Self::Eraser,
         Self::Resolution,
         Self::CanvasSize,
