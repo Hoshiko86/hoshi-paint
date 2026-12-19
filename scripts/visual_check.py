@@ -70,22 +70,67 @@ def check_mac_permissions():
         raise RuntimeError("Capture blocked. Grant Screen Recording permission to the runner.")
 
 
-def mac_window(pid, timeout):
-    script = f'''
-        tell application "System Events"
-            if not (exists process whose unix id is {pid}) then return ""
-            tell (first process whose unix id is {pid})
-                if not (exists window whose name ends with "Hoshi Paint") then return ""
-                set frontmost to true
-                set w to first window whose name ends with "Hoshi Paint"
-                return (position of w) & (size of w)
-            end tell
-        end tell
-    '''
-    result = subprocess.check_output(["osascript", "-e", script], text=True,
-                                     stderr=subprocess.PIPE, timeout=timeout)
-    if result.strip():
-        return tuple(map(int, result.split(",")))
+def windows_window(pid):
+    import ctypes
+    from ctypes import wintypes as win
+
+    user32 = ctypes.windll.user32
+    callback = ctypes.WINFUNCTYPE(win.BOOL, win.HWND, win.LPARAM)
+    user32.EnumWindows.argtypes = (callback, win.LPARAM)
+    user32.IsWindowVisible.argtypes = (win.HWND,)
+    user32.GetWindowThreadProcessId.argtypes = (win.HWND, ctypes.POINTER(win.DWORD))
+    user32.GetWindow.argtypes = (win.HWND, win.UINT)
+    user32.GetWindow.restype = win.HWND
+    user32.ShowWindow.argtypes = (win.HWND, ctypes.c_int)
+    user32.SetForegroundWindow.argtypes = (win.HWND,)
+    user32.GetWindowRect.argtypes = (win.HWND, ctypes.POINTER(win.RECT))
+    user32.GetWindowTextW.argtypes = (win.HWND, win.LPWSTR, ctypes.c_int)
+    GW_OWNER, SW_MAXIMIZE = 4, 3
+    handles = []
+
+    @callback
+    def collect(hwnd, _):
+        handles.append(hwnd)
+        return True
+
+    if not user32.EnumWindows(collect, 0):
+        raise ctypes.WinError()
+    for hwnd in handles:
+        if not user32.IsWindowVisible(hwnd):
+            continue
+        owner_pid = win.DWORD()
+        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(owner_pid))
+        if owner_pid.value != pid or user32.GetWindow(hwnd, GW_OWNER):
+            continue
+        user32.ShowWindow(hwnd, SW_MAXIMIZE)
+        user32.SetForegroundWindow(hwnd)
+        time.sleep(1)
+        bounds = win.RECT()
+        if not user32.GetWindowRect(hwnd, ctypes.byref(bounds)):
+            continue
+        rect = (bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top)
+        title = ctypes.create_unicode_buffer(512)
+        user32.GetWindowTextW(hwnd, title, len(title))
+        logging.info("Window handle=%#x title=%r rectangle=%s", hwnd, title.value, rect)
+        if rect[2] > 0 and rect[3] > 0:
+            return rect
+
+
+def mac_window(pid):
+    import Quartz
+
+    windows = Quartz.CGWindowListCopyWindowInfo(
+        Quartz.kCGWindowListOptionOnScreenOnly, Quartz.kCGNullWindowID,
+    )
+    candidates = []
+    for window in windows or ():
+        if window[Quartz.kCGWindowOwnerPID] != pid or window[Quartz.kCGWindowLayer] != 0:
+            continue
+        bounds = window[Quartz.kCGWindowBounds]
+        rect = tuple(int(bounds[key]) for key in ("X", "Y", "Width", "Height"))
+        if rect[2] > 0 and rect[3] > 0:
+            candidates.append(rect)
+    return max(candidates, key=lambda rect: rect[2] * rect[3], default=None)
 
 
 def linux_window(timeout):
@@ -100,35 +145,26 @@ def linux_window(timeout):
 
 def wait_for_window(host, app, gui):
     deadline = time.monotonic() + 60
-    last_error = None
     while (remaining := deadline - time.monotonic()) > 0:
         check_running(app, "app")
-        try:
-            if host == "linux":
-                return linux_window(min(1, remaining))
-            if host == "macos":
-                rect = mac_window(app.pid, min(5, remaining))
-                if rect:
-                    return rect
-            else:
-                for window in gui.getWindowsWithTitle("Hoshi Paint"):
-                    if window.title.endswith("Hoshi Paint") and window.width > 0:
-                        if not window.isActive:
-                            window.activate()
-                        window.maximize()
-                        time.sleep(1)
-                        return window.left, window.top, window.width, window.height
-        except subprocess.TimeoutExpired as error:
-            if host == "macos":
-                last_error = str(error)
-            continue
-        except subprocess.CalledProcessError as error:
-            if host != "macos":
-                raise
-            last_error = error.stderr or str(error)
+        if host == "linux":
+            try:
+                return linux_window(timeout=2)
+            except subprocess.TimeoutExpired:
+                continue
+        if host == "macos":
+            rect = mac_window(app.pid)
+            if rect:
+                # Focus the app with a click in the center of its title bar.
+                left, top, width, _ = rect
+                gui.click(left + width // 2, top + 15)
+                return rect
+        else:
+            rect = windows_window(app.pid)
+            if rect:
+                return rect
         time.sleep(min(0.2, remaining))
-    if last_error:
-        logging.error("Last osascript error: %s", last_error)
+    logging.error("No main window found on %s for PID %s", host, app.pid)
     raise TimeoutError("Hoshi Paint window did not appear within 60 seconds")
 
 
@@ -273,7 +309,7 @@ def run(host, scenario, app_path, out):
         except Exception:
             logging.exception("Visual check failed")
             if host == "macos":
-                logging.error("Check Accessibility, Automation (System Events) and Screen Recording permissions.")
+                logging.error("Check Accessibility and Screen Recording permissions.")
             try:
                 screenshot(host, out / screenshot_name(host, 0, "failure"))
             except Exception:
