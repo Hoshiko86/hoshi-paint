@@ -1,4 +1,5 @@
 //! Four-nub curves and their document-space pixel coverage.
+use crate::convert::{saturating_i64, saturating_i128, signed_f64};
 use crate::{Color, LineStyle, RenderOptions, geometry::Point};
 
 const FLATNESS: f64 = 0.1;
@@ -296,11 +297,11 @@ fn pixel_bounds(vertices: &[Point], padding: f64) -> Option<(i64, i64, u32, u32)
     let axis = |lo: f64, hi: f64| {
         let lo = (lo - padding).floor();
         let hi = (hi + padding).ceil();
-        if lo < i64::MIN as f64 || hi > -(i64::MIN as f64) {
+        if lo < signed_f64(i64::MIN) || hi > -signed_f64(i64::MIN) {
             return None;
         }
-        let length = u32::try_from(hi as i128 - lo as i128).ok()?;
-        (length != 0).then_some((lo as i64, length))
+        let length = u32::try_from(saturating_i128(hi) - saturating_i128(lo)).ok()?;
+        (length != 0).then_some((saturating_i64(lo), length))
     };
     let (x, w) = axis(min.x, max.x)?;
     let (y, h) = axis(min.y, max.y)?;
@@ -446,13 +447,13 @@ impl PreparedLine<'_> {
         let rendering = self.line.rendering;
         let mut color = if rendering
             .fill_pattern
-            .foreground(x.rem_euclid(8) as f64, y.rem_euclid(8) as f64)
+            .foreground(signed_f64(x.rem_euclid(8)), signed_f64(y.rem_euclid(8)))
         {
             self.line.color
         } else {
             rendering.pattern_color
         };
-        let origin = Point::new(x as f64, y as f64);
+        let origin = Point::new(signed_f64(x), signed_f64(y));
         let (covered, boundary) = self.sample(origin.translated(0.5, 0.5));
         let edge_band = std::f64::consts::FRAC_1_SQRT_2;
         if !rendering.antialias
@@ -471,7 +472,7 @@ impl PreparedLine<'_> {
                 hits += u32::from(self.sample(p).0);
             }
         }
-        color.a = ((u32::from(color.a) * hits + 8) / 16) as u8;
+        color.a = u8::try_from((u32::from(color.a) * hits + 8) / 16).ok()?;
         (color.a > 0).then_some(color)
     }
 }
