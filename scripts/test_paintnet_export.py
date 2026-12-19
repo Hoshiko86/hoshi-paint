@@ -24,6 +24,7 @@ class DriverTests(unittest.TestCase):
         self.ui = driver.PaintNet(None, FIXTURES, self.log)
         self.ui.app = Mock()
         self.ui.main = Mock()
+        self.ui.main.descendants.return_value = []
         self.ui.main_handle = 1
 
     def test_access_letter(self):
@@ -69,21 +70,71 @@ class DriverTests(unittest.TestCase):
         self.assertIn("tree unavailable", self.log.getvalue())
         self.assertIn("tree depth 3", self.log.getvalue())
 
-    def test_import_requires_new_window_with_visible_file_name_edit(self):
+    def test_child_file_dialog_without_top_level_window(self):
+        popup, dialog = Mock(), Mock()
+        popup.descendants.return_value = []
+        filename = Mock()
+        filename.element_info.automation_id = "1148"
+        dialog.descendants.return_value = [filename]
+        self.ui.main.descendants.return_value = [popup, dialog]
+        self.ui.app.windows.return_value = [Mock(handle=1)]
+        self.assertIs(self.ui.find_file_dialog({1}), self.ui.main.child_window.return_value)
+        self.ui.main.descendants.assert_called_once_with(control_type="Window")
+        dialog.descendants.assert_called_once_with(control_type="ComboBox")
+        matches = self.ui.main.child_window.call_args.kwargs["predicate_func"]
+        self.assertFalse(matches(popup.element_info))
+        self.assertTrue(matches(dialog.element_info))
+
+    def test_top_level_file_dialog_requires_new_window_with_visible_filename_combo(self):
         old, popup, dialog = [Mock(handle=n) for n in (1, 2, 3)]
+        for window in (old, popup, dialog):
+            window.element_info.control_type = "Window"
         self.ui.app.windows.return_value = [old, popup, dialog]
         search, filename = Mock(), Mock()
-        search.element_info.name = "Search"
-        filename.element_info.name = "File name:"
+        search.element_info.automation_id = "1149"
+        filename.element_info.automation_id = "1148"
         popup.descendants.return_value = [search]
         dialog.descendants.return_value = [filename]
         filename.is_visible.return_value = False
-        self.assertIsNone(self.ui.find_import({1}))
+        self.assertIsNone(self.ui.find_file_dialog({1}))
         filename.is_visible.return_value = True
-        self.assertIs(self.ui.find_import({1}), self.ui.app.window.return_value)
+        self.assertIs(self.ui.find_file_dialog({1}), self.ui.app.window.return_value)
         old.descendants.assert_not_called()
-        dialog.descendants.assert_called_with(control_type="Edit")
+        dialog.descendants.assert_called_with(control_type="ComboBox")
         self.ui.app.window.assert_called_once_with(handle=3)
+
+    def test_file_dialog_uses_filename_edit_or_combo_and_default_button(self):
+        path = Path("test folder/image (1)+2.png")
+        for action, edits in (("Open", [Mock()]), ("Save", [])):
+            with self.subTest(action=action):
+                dialog, combo, button = Mock(), Mock(), Mock()
+                dialog.child_window.side_effect = [combo, button]
+                combo.descendants.return_value = edits
+                self.ui.file_dialog(dialog, path, action)
+                self.assertEqual(dialog.child_window.call_args_list, [
+                    call(control_type="ComboBox", auto_id="1148"),
+                    call(control_type="Button", auto_id="1"),
+                ])
+                combo.descendants.assert_called_once_with(control_type="Edit")
+                if edits:
+                    edits[0].set_edit_text.assert_called_once_with(str(path))
+                else:
+                    keys = str(path.with_name("image {(}1{)}{+}2.png"))
+                    combo.type_keys.assert_called_once_with("^a" + keys, with_spaces=True)
+                button.click_input.assert_called_once()
+                dialog.wait_not.assert_called_once_with("visible", timeout=driver.TIMEOUT)
+
+    def test_save_as_uses_same_file_dialog_lookup(self):
+        self.ui.app.windows.return_value = [Mock(handle=1)]
+        with tempfile.TemporaryDirectory() as folder, \
+                patch.dict("sys.modules", {"pywinauto.timings": Mock()}), \
+                patch.object(self.ui, "wait_file_dialog") as wait, \
+                patch.object(self.ui, "file_dialog") as submit, \
+                patch.object(self.ui, "click"):
+            path = Path(folder) / "output.png"
+            self.ui.save(path)
+            wait.assert_called_once_with({1})
+            submit.assert_called_once_with(wait.return_value, path, "Save")
 
     def test_import_uses_menu_letters_and_logs_actual_title(self):
         keyboard = Mock()
@@ -94,9 +145,10 @@ class DriverTests(unittest.TestCase):
         item.element_info.element.CurrentAccessKey = "B"
         dialog = Mock()
         dialog.window_text.return_value = "Choose image"
+        dialog.child_window.return_value.descendants.return_value = []
         with patch.dict("sys.modules", {"pywinauto.keyboard": keyboard}), \
                 patch.object(self.ui, "wait_visible", return_value=item), \
-                patch.object(self.ui, "wait_import", return_value=dialog) as wait:
+                patch.object(self.ui, "wait_file_dialog", return_value=dialog) as wait:
             self.ui.import_layer(driver.Layer("top.png"))
         self.ui.main.set_focus.assert_called_once()
         self.assertEqual(keyboard.send_keys.call_args_list, [
@@ -115,8 +167,8 @@ class DriverTests(unittest.TestCase):
         item.element_info.element.CurrentAccessKey = "I"
         with patch.dict("sys.modules", {"pywinauto.keyboard": keyboard}), \
                 patch.object(self.ui, "wait_visible", return_value=item), \
-                patch.object(self.ui, "wait_import", side_effect=TimeoutError), \
-                patch.object(self.ui, "find_import") as late:
+                patch.object(self.ui, "wait_file_dialog", side_effect=TimeoutError), \
+                patch.object(self.ui, "find_file_dialog") as late:
             self.assertIs(self.ui.open_import(), late.return_value)
         keyboard.send_keys.assert_called_with("i", vk_packet=False)
         layers.click_input.assert_not_called()
@@ -128,7 +180,7 @@ class DriverTests(unittest.TestCase):
         layers.element_info.element.CurrentAccessKey = ""
         with patch.dict("sys.modules", {"pywinauto.keyboard": keyboard}), \
                 patch.object(self.ui, "click") as click, \
-                patch.object(self.ui, "wait_import") as wait:
+                patch.object(self.ui, "wait_file_dialog") as wait:
             self.assertIs(self.ui.open_import(), wait.return_value)
         layers.click_input.assert_called_once()
         click.assert_called_once_with("MenuItem", "Import from File")
