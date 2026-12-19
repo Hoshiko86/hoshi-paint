@@ -113,6 +113,7 @@ pub use sampler::CompositeSampler;
 )]
 mod selection;
 mod selection_api;
+mod selection_edit;
 #[cfg_attr(
     not(test),
     expect(
