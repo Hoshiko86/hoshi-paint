@@ -73,6 +73,12 @@ track it. Milestones per release; issues for reviewable deliverables. Fields:
 Status, Priority, Area, Platform, Target version. Statuses: Backlog, Ready, In
 progress, In review, Done. Link PRs to issues and include validation evidence.
 
+Each area with unfiled work has a tracker epic listing its slices and rough size
+(2026-12-19): #561 Adjustments, #562 Effects, #563 layer blend modes, #564
+clipboard, #565 painting tools, #566 shape presets, #567 Text, #568 pen pressure,
+#569 View and Image polish, #570 file formats, #571 Settings, #572 iPadOS.
+Selections stay in #52 and the tool framework in #51.
+
 Labels in use: `codex-task`, `tech-debt`, `area:core`, `area:controller`,
 `area:desktop`. Open tech-debt work lives in the
 `Polish:` issues per area (#226 controller, #227 desktop), labelled `tech-debt`.
