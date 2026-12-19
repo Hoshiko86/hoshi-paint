@@ -1,4 +1,6 @@
 //! Procedural line and fill paints in shape-local coordinates.
+use crate::convert::saturating_i64;
+
 /// Stroke patterns use lengths measured in multiples of the outline width.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum LineStyle {
@@ -52,8 +54,8 @@ pub enum FillPattern {
 }
 impl FillPattern {
     pub(crate) fn foreground(self, x: f64, y: f64) -> bool {
-        let x = x.floor() as i64;
-        let y = y.floor() as i64;
+        let x = saturating_i64(x.floor());
+        let y = saturating_i64(y.floor());
         let horizontal = y.rem_euclid(8) == 0;
         let vertical = x.rem_euclid(8) == 0;
         let forward = (x + y).rem_euclid(8) == 0;
