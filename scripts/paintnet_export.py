@@ -1,0 +1,402 @@
+"""Drive English Paint.NET 5.2 on Windows and verify its blend exports."""
+
+import argparse
+from contextlib import contextmanager, redirect_stdout
+from io import BytesIO, TextIOWrapper
+from pathlib import Path
+import re
+import struct
+import subprocess
+import sys
+import time
+import traceback
+from typing import NamedTuple
+
+
+class Layer(NamedTuple):
+    source: str
+    mode: str = "Normal"
+    opacity: int = 255
+
+
+class Job(NamedTuple):
+    filename: str
+    layers: tuple[Layer, ...]  # bottom to top
+
+
+def jobs():
+    modes = (
+        "Normal", "Multiply", "Additive", "Color Burn", "Color Dodge", "Reflect",
+        "Glow", "Overlay", "Difference", "Negation", "Lighten", "Darken",
+        "Screen", "Xor",
+    )
+    pairs = (("Normal", "Normal"), ("Multiply", "Screen"), ("Overlay", "Difference"))
+    bottom = Layer("bottom.png")
+    exports = []
+    half_modes = ("Normal", "Multiply", "Screen", "Overlay")
+    for opacity, suffix, group in ((255, "", modes), (128, "-o128", half_modes)):
+        for mode in group:
+            slug = mode.lower().replace(" ", "-")
+            exports.append(Job(f"pdn-{slug}{suffix}.png",
+                               (bottom, Layer("top.png", mode, opacity))))
+    for opacity, suffix in ((255, ""), (128, "-o128")):
+        for middle, top in pairs:
+            exports.append(Job(
+                f"pdn3-{middle.lower()}-{top.lower()}{suffix}.png",
+                (bottom, Layer("middle.png", middle, opacity), Layer("top.png", top, opacity)),
+            ))
+    return exports
+
+
+def compare_rgba(expected, actual):
+    """Return the number of different pixels and the largest absolute channel delta."""
+    if len(expected) != len(actual) or len(expected) % 4:
+        raise ValueError("expected equal numbers of complete RGBA pixels")
+    count = largest = 0
+    for left, right in zip(struct.iter_unpack("4B", expected), struct.iter_unpack("4B", actual)):
+        if left != right:
+            count += 1
+            largest = max(largest, max(abs(a - b) for a, b in zip(left, right)))
+    return count, largest
+
+
+def report(rows):
+    lines = [
+        "| File | Mismatching pixels | Largest channel difference |",
+        "| --- | ---: | ---: |",
+    ]
+    lines.extend(f"| `{name}` | {count} | {delta} |" for name, count, delta in rows)
+    return "\n".join(lines) + "\n"
+
+
+def check_png(reference, exported):
+    from PIL import Image, ImageChops
+
+    with Image.open(reference) as original, Image.open(exported) as saved:
+        expected = original.convert("RGBA")
+        actual = saved.convert("RGBA")
+    if expected.size != actual.size:
+        raise ValueError(f"{exported}: expected {expected.size}, got {actual.size}")
+    result = compare_rgba(expected.tobytes(), actual.tobytes())
+    if result[0]:
+        # Show alpha-only changes and differences in RGB under transparent pixels.
+        red, green, blue, alpha = ImageChops.difference(expected, actual).split()
+        diff = ImageChops.lighter(ImageChops.lighter(red, green), ImageChops.lighter(blue, alpha))
+        diff.point(lambda value: value * 255 / result[1]).save(exported.with_suffix(".diff.png"))
+    return result
+
+
+def run(driver, fixtures, out):
+    checks = out / "selfcheck"
+    checks.mkdir(exist_ok=True)
+    exports = jobs()
+    rows = []
+    for job in exports:
+        if len(job.layers) == 2:
+            path = checks / job.filename
+            driver.export(job, path)
+            driver.step(f"compare {job.filename}")
+            rows.append((job.filename, *check_png(fixtures / "paintnet" / job.filename, path)))
+            (out / "selfcheck.md").write_text(report(rows), encoding="utf-8")
+    if any(count for _, count, _ in rows):
+        driver.step("self-check failed")
+        return 1
+    driver.step("self-check passed")
+    for job in exports:
+        if len(job.layers) == 3:
+            driver.export(job, out / job.filename)
+    return 0
+
+
+TIMEOUT = 20
+
+
+def access_letter(key):
+    """Accept UI Automation mnemonics, never arbitrary send_keys syntax."""
+    match = re.fullmatch(r"(?:alt\s*\+\s*)?([a-z])", (key or "").strip(), re.I | re.ASCII)
+    if not match:
+        raise ValueError(f"no usable menu access key in {key!r}")
+    return match.group(1).lower()
+
+
+class PaintNet:
+    def __init__(self, exe, fixtures, log):
+        self.exe = exe
+        self.fixtures = fixtures
+        self.log = log
+        self.number = 0
+        self.app = None
+        self.sources = ()
+        self.main_handle = None
+
+    def write(self, message):
+        print(message, flush=True)
+        print(message, file=self.log, flush=True)
+
+    def step(self, message):
+        self.number += 1
+        self.write(f"{self.number:03} {message}")
+
+    @contextmanager
+    def action(self, message):
+        self.step(f"start {message}")
+        number = self.number
+        start = time.monotonic()
+        status = "failed"
+        try:
+            yield
+            status = "done"
+        finally:
+            self.write(f"{number:03} {status} {message} ({time.monotonic() - start:.2f}s)")
+
+    def diagnostics(self):
+        if self.app is None:
+            return
+        try:
+            windows = self.app.windows(visible_only=False)
+        except Exception:
+            self.write(traceback.format_exc())
+            return
+        self.write(f"Paint.NET top-level windows: {len(windows)}")
+        trees = []
+        for window in windows:
+            try:
+                visible = window.is_visible()
+                self.write(f"handle={window.handle} title={window.window_text()!r} "
+                           f"class={window.class_name()!r} type={window.element_info.control_type!r} "
+                           f"visible={visible}")
+                if visible or window.handle == self.main_handle:
+                    trees.append(window.handle)
+            except Exception:
+                self.write(traceback.format_exc())
+        for handle in trees:
+            self.write(f"UI tree for handle={handle}")
+            # Give pywinauto a stdout with a real encoding, including on Windows.
+            with TextIOWrapper(BytesIO(), encoding="utf-8") as tree:
+                try:
+                    with redirect_stdout(tree):
+                        spec = self.app.window(handle=handle, visible_only=False)
+                        spec.print_control_identifiers(depth=3)
+                except Exception:
+                    traceback.print_exc(file=tree)
+                tree.seek(0)
+                self.write(tree.read())
+
+    def open(self, bottom):
+        from pywinauto import Application
+
+        command = subprocess.list2cmdline([str(self.exe), str(self.fixtures / bottom.source)])
+        self.app = Application(backend="uia")
+        with self.action(f"open {bottom.source}"):
+            self.app.start(command, timeout=TIMEOUT)
+        with self.action("wait for main window"):
+            main = self.app.window(title_re=r"(?i).*bottom\.png.*paint\.net.*")
+            main.wait("ready", timeout=TIMEOUT)
+            # Save As changes the title.
+            self.main_handle = main.handle
+            self.main = self.app.window(handle=self.main_handle)
+
+    def dialog(self, title):
+        window = self.app.window(title_re=title)
+        with self.action(f"wait for {title}"):
+            window.wait("ready", timeout=TIMEOUT)
+        return window
+
+    def find_visible(self, kind, pattern):
+        # Menus and combo popups may be separate top-level windows.
+        for window in self.app.windows():
+            for control in window.descendants(control_type=kind):
+                if (re.match(pattern, control.window_text(), re.I)
+                        and control.is_visible() and control.is_enabled()):
+                    return control
+        return None
+
+    def wait_visible(self, kind, pattern):
+        from pywinauto.timings import wait_until
+
+        return wait_until(TIMEOUT, 0.2, lambda: self.find_visible(kind, pattern),
+                          op=lambda item, _: item is not None)
+
+    def click(self, kind, pattern):
+        with self.action(f"click {kind} {pattern}"):
+            self.wait_visible(kind, pattern).click_input()
+
+    def file_dialog(self, window, path, action):
+        with self.action(f"enter file name {path}"):
+            window.child_window(control_type="Edit", title_re="File name.*").set_edit_text(str(path))
+        with self.action(f"click {action}"):
+            window.child_window(control_type="Button", title=action).click_input()
+            window.wait_not("visible", timeout=TIMEOUT)
+
+    def find_import(self, previous):
+        for window in self.app.windows(visible_only=True):
+            if window.handle in previous:
+                continue
+            for edit in window.descendants(control_type="Edit"):
+                if edit.is_visible() and edit.element_info.name.startswith("File name"):
+                    return self.app.window(handle=window.handle)
+        return None
+
+    def wait_import(self, previous):
+        from pywinauto.timings import wait_until
+
+        with self.action("wait for new file-name dialog"):
+            return wait_until(TIMEOUT, 0.2, lambda: self.find_import(previous),
+                              op=lambda item, _: item is not None)
+
+    def open_import(self):
+        from pywinauto.keyboard import send_keys
+
+        with self.action("focus Paint.NET"):
+            self.main.wait("ready", timeout=TIMEOUT)
+            self.main.set_focus()
+        previous = {window.handle for window in self.app.windows(visible_only=True)}
+        layers = self.main.child_window(title="Layers", control_type="MenuItem")
+        try:
+            with self.action("activate menu with Alt"):
+                send_keys("{VK_MENU}")
+            with self.action("read Layers access key"):
+                key = access_letter(layers.element_info.element.CurrentAccessKey)
+            with self.action(f"Layers via {key}"):
+                send_keys(key, vk_packet=False)
+            with self.action("read Import from File access key"):
+                item = self.wait_visible("MenuItem", r"Import from File")
+                key = access_letter(item.element_info.element.CurrentAccessKey)
+            with self.action(f"Import from File via {key}"):
+                send_keys(key, vk_packet=False)
+            return self.wait_import(previous)
+        except Exception:
+            self.write(traceback.format_exc())
+            self.diagnostics()
+            # A slow dialog may have appeared during diagnostics.
+            dialog = self.find_import(previous)
+            if dialog is not None:
+                return dialog
+        with self.action("dismiss menu before click fallback"):
+            send_keys("{ESC}{ESC}")
+        with self.action("click Layers"):
+            layers.click_input()
+        self.click("MenuItem", r"Import from File")
+        return self.wait_import(previous)
+
+    def import_layer(self, layer):
+        dialog = self.open_import()
+        self.step(f"import dialog title={dialog.window_text()!r}")
+        with self.action("wait for import dialog ready"):
+            dialog.wait("ready", timeout=TIMEOUT)
+        self.file_dialog(dialog, self.fixtures / layer.source, "Open")
+        with self.action(f"wait for {layer.source} import"):
+            self.main.wait("ready", timeout=TIMEOUT)
+
+    def properties(self, layer):
+        with self.action(f"F4 on {layer.source}"):
+            self.main.type_keys("{F4}")
+        dialog = self.dialog("Layer Properties.*")
+        with self.action("check selected layer"):
+            edits = [(edit, edit.get_value()) for edit in dialog.descendants(control_type="Edit")]
+            if not any(name in (layer.source, Path(layer.source).stem) for _, name in edits):
+                raise RuntimeError(f"expected {layer.source}, found {[value for _, value in edits]}")
+            opacity, = (edit for edit, value in edits if value.isdigit())
+        with self.action(f"blend mode {layer.mode}"):
+            dialog.child_window(control_type="ComboBox").select(layer.mode)
+        with self.action(f"opacity {layer.opacity}"):
+            opacity.type_keys("^a" + str(layer.opacity))
+            if opacity.get_value() != str(layer.opacity):
+                raise RuntimeError(f"opacity is {opacity.get_value()}, expected {layer.opacity}")
+        with self.action("confirm layer properties"):
+            dialog.child_window(title="OK", control_type="Button").click_input()
+            dialog.wait_not("visible", timeout=TIMEOUT)
+
+    def save(self, path):
+        from pywinauto.timings import wait_until
+
+        if path.exists():
+            raise FileExistsError(path)
+        with self.action(f"Save As PNG {path.name}"):
+            self.main.type_keys("^+s")
+        dialog = self.dialog("Save As")
+        with self.action("expand file types"):
+            dialog.child_window(control_type="ComboBox", title_re="Save as type.*").expand()
+        self.click("ListItem", r".*\*\.png\b")
+        self.file_dialog(dialog, path, "Save")
+        config = self.dialog("Save Configuration.*")
+        with self.action("accept default PNG configuration"):
+            ok = config.child_window(title="OK", control_type="Button")
+            ok.wait("ready", timeout=TIMEOUT)
+            ok.click_input()
+            config.wait_not("visible", timeout=TIMEOUT)
+        self.click("Button", "Flatten")
+        with self.action("wait for flattened PNG"):
+            wait_until(TIMEOUT, 0.2, lambda: path.is_file() and path.name in self.main.window_text())
+            self.main.wait("ready", timeout=TIMEOUT)
+        with self.action("Ctrl+Z to undo flatten"):
+            self.main.type_keys("^z")
+
+    def export(self, job, path):
+        sources = tuple(layer.source for layer in job.layers)
+        if self.sources != sources:
+            self.close()
+            self.open(job.layers[0])
+            for layer in job.layers[1:]:
+                self.import_layer(layer)
+            self.sources = sources
+        # Import and undo-flatten both leave the top layer selected.
+        if len(job.layers) == 3:
+            with self.action("select middle layer (Alt+Page Down)"):
+                self.main.type_keys("%{PGDN}")
+            self.properties(job.layers[1])
+            with self.action("select top layer (Alt+Page Up)"):
+                self.main.type_keys("%{PGUP}")
+        self.properties(job.layers[-1])
+        self.save(path)
+
+    def close(self):
+        if self.app is None:
+            return
+        with self.action("close Paint.NET without saving"):
+            self.main.type_keys("%{F4}")
+        self.click("Button", r"Don['’]t Save|Discard")
+        with self.action("wait for Paint.NET exit"):
+            self.app.wait_for_process_exit(timeout=TIMEOUT)
+        self.app = None
+        self.main_handle = None
+        self.sources = ()
+
+
+def main():
+    # Redirected Windows output can otherwise reject characters in UI titles.
+    if isinstance(sys.stdout, TextIOWrapper):
+        sys.stdout.reconfigure(errors="backslashreplace")
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("pdn", "fixtures", "out"):
+        parser.add_argument("--" + name, required=True, type=Path)
+    args = parser.parse_args()
+    out = args.out.resolve()
+    fixtures = args.fixtures.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    with (out / "log.txt").open("w", encoding="utf-8") as log:
+        driver = PaintNet(args.pdn, fixtures, log)
+        try:
+            result = run(driver, fixtures, out)
+            driver.close()
+            return result
+        except Exception:
+            driver.write(traceback.format_exc())
+            driver.diagnostics()
+            try:
+                from PIL import ImageGrab
+
+                ImageGrab.grab(all_screens=True).save(out / f"error-{driver.number:03}.png")
+            except Exception:
+                driver.write(traceback.format_exc())
+            try:
+                if driver.app is not None and driver.app.is_process_running():
+                    with driver.action("terminate failed Paint.NET session without saving"):
+                        driver.app.kill()
+            except Exception:
+                driver.write(traceback.format_exc())
+            raise
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

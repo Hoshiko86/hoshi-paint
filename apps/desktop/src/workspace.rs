@@ -483,6 +483,7 @@ impl Workspace {
         if self.requires_flatten(format) && !allow_flatten {
             return Err(WorkspaceError::FlattenRequired);
         }
+        format.check_rgba_size(document.width(), document.height())?;
         if format == FileFormat::Jpeg && document.resolution().round() > 65535. {
             return Err(WorkspaceError::JpegDensityTooHigh);
         }

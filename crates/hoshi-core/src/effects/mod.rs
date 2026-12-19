@@ -1,6 +1,8 @@
 //! Parameter schemas and per-pixel adjustments.
 mod adjust;
+mod render;
 use crate::Color;
+pub use render::{SourceView, TileBuf, render_layer};
 
 /// Stable, locale-independent identifier.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -94,9 +96,15 @@ impl Params {
     }
 }
 
-/// Failure to match an operation's schema.
+/// Parameter validation or rendering failure.
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
 pub enum EffectError {
+    /// Scratch storage could not be reserved.
+    #[error("memory limit")]
+    MemoryLimit,
+    /// Failure while writing the output layer.
+    #[error(transparent)]
+    Core(#[from] crate::Error),
     /// First mismatched or out-of-range parameter.
     #[error("invalid parameter {param}")]
     InvalidParameter { param: &'static str },
@@ -110,6 +118,11 @@ pub fn validate(
     schema: &'static [ParamSpec],
     values: &[ParamValue],
 ) -> Result<Params, EffectError> {
+    check_values(schema, values)?;
+    Ok(Params(values.to_vec()))
+}
+
+fn check_values(schema: &[ParamSpec], values: &[ParamValue]) -> Result<(), EffectError> {
     if schema.len() != values.len() {
         return Err(EffectError::ParameterCount {
             expected: schema.len(),
@@ -130,7 +143,7 @@ pub fn validate(
             return Err(EffectError::InvalidParameter { param: spec.id });
         }
     }
-    Ok(Params(values.to_vec()))
+    Ok(())
 }
 
 /// Builds the defaults declared by a trusted static schema.
@@ -169,4 +182,65 @@ pub fn adjustments() -> &'static [&'static dyn PixelOp] {
         &adjust::BrightnessContrast,
         &adjust::InvertColors,
     ]
+}
+
+/// A deterministic tile transformation over an immutable layer.
+pub trait Effect: Sync {
+    /// Stable operation id.
+    fn id(&self) -> EffectId;
+    /// Menu group.
+    fn category(&self) -> Category;
+    /// Parameter order and constraints.
+    fn schema(&self) -> &'static [ParamSpec];
+    /// Source margin in pixels. Zero promises a position-independent pixel mapping.
+    fn halo(&self, params: &Params) -> u32;
+    /// Writes every output pixel using parameters validated against this schema.
+    fn render(
+        &self,
+        params: &Params,
+        src: &SourceView<'_>,
+        out: &mut TileBuf,
+    ) -> Result<(), EffectError>;
+}
+
+// Registry references need a sized receiver for coercion to &dyn Effect.
+impl PixelOp for &dyn PixelOp {
+    fn id(&self) -> EffectId {
+        (**self).id()
+    }
+    fn category(&self) -> Category {
+        (**self).category()
+    }
+    fn schema(&self) -> &'static [ParamSpec] {
+        (**self).schema()
+    }
+    fn apply(&self, params: &Params, c: Color) -> Color {
+        (**self).apply(params, c)
+    }
+}
+
+impl<T: PixelOp> Effect for T {
+    fn id(&self) -> EffectId {
+        PixelOp::id(self)
+    }
+    fn category(&self) -> Category {
+        PixelOp::category(self)
+    }
+    fn schema(&self) -> &'static [ParamSpec] {
+        PixelOp::schema(self)
+    }
+    fn halo(&self, _: &Params) -> u32 {
+        0
+    }
+    fn render(
+        &self,
+        params: &Params,
+        src: &SourceView<'_>,
+        out: &mut TileBuf,
+    ) -> Result<(), EffectError> {
+        for (x, y, pixel) in out.pixels_mut() {
+            *pixel = self.apply(params, src.get(x.into(), y.into()));
+        }
+        Ok(())
+    }
 }

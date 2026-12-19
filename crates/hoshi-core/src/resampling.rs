@@ -1,4 +1,8 @@
 //! Separable resampling in premultiplied RGBA, with optional sRGB linearization.
+use crate::convert::{
+    coordinate_u32, dimension_f64, index_f64, pixel_index, saturating_i64, saturating_u8,
+    saturating_u32, saturating_usize, size_u64,
+};
 use crate::{Color, Error, MemoryReservation, PixelStore, Resampling, ResizeOptions};
 use std::collections::{HashMap, HashSet, VecDeque};
 
@@ -35,7 +39,7 @@ struct Axis {
 }
 impl Axis {
     fn new(source: usize, target: usize, method: Resampling) -> Result<Option<Self>, Error> {
-        let ratio = source as f64 / target as f64;
+        let ratio = index_f64(source) / index_f64(target);
         let Some(kernel) = Kernel::select(method, ratio) else {
             return Ok(None);
         };
@@ -58,7 +62,7 @@ impl Axis {
             source.checked_add(target).ok_or(Error::MemoryLimit)?
         } else {
             target
-                .checked_mul((2.0 * support * scale).ceil() as usize + 2)
+                .checked_mul(saturating_usize((2.0 * support * scale).ceil()) + 2)
                 .ok_or(Error::MemoryLimit)?
         };
         let mut axis = Self::allocate(target, tap_limit)?;
@@ -69,21 +73,25 @@ impl Axis {
                 continue;
             }
             if matches!(kernel, Kernel::Area) {
-                let left = position as f64 * ratio;
-                let right = (position + 1) as f64 * ratio;
-                for index in (left.floor() as usize)..(right.ceil() as usize).min(source) {
-                    let overlap = right.min((index + 1) as f64) - left.max(index as f64);
+                let left = index_f64(position) * ratio;
+                let right = index_f64(position + 1) * ratio;
+                for index in
+                    saturating_usize(left.floor())..saturating_usize(right.ceil()).min(source)
+                {
+                    let overlap = right.min(index_f64(index + 1)) - left.max(index_f64(index));
                     if overlap > 0.0 {
                         axis.taps.push((index, overlap / ratio));
                     }
                 }
             } else {
-                let center = (position as f64 + 0.5) * ratio - 0.5;
-                let start = ((center - support * scale).ceil() as i64).max(0) as usize;
-                let end =
-                    ((center + support * scale).floor() as i64).min(source as i64 - 1) as usize;
+                let center = (index_f64(position) + 0.5) * ratio - 0.5;
+                let start = saturating_i64((center - support * scale).ceil()).max(0);
+                let last = i64::try_from(source).map_err(|_| Error::MemoryLimit)? - 1;
+                let end = saturating_i64((center + support * scale).floor()).min(last);
+                let start = usize::try_from(start).map_err(|_| Error::MemoryLimit)?;
+                let end = usize::try_from(end).map_err(|_| Error::MemoryLimit)?;
                 for index in start..=end {
-                    let distance = (index as f64 - center).abs() / scale;
+                    let distance = (index_f64(index) - center).abs() / scale;
                     let weight = match kernel {
                         Kernel::Triangle => (1.0 - distance).max(0.0),
                         Kernel::Catrom => cubic(distance, 0.0, 0.5),
@@ -107,8 +115,8 @@ impl Axis {
         Ok(Some(axis))
     }
     fn allocate(target: usize, tap_limit: usize) -> Result<Self, Error> {
-        let bytes = (target as u64 + 1) * std::mem::size_of::<usize>() as u64
-            + tap_limit as u64 * std::mem::size_of::<(usize, f64)>() as u64;
+        let bytes = (size_u64(target)? + 1) * size_u64(std::mem::size_of::<usize>())?
+            + size_u64(tap_limit)? * size_u64(std::mem::size_of::<(usize, f64)>())?;
         let memory = MemoryReservation::new(bytes)?;
         let mut offsets = Vec::new();
         offsets
@@ -172,7 +180,7 @@ fn encode(value: f64, gamma: bool) -> u8 {
     } else {
         1.055 * x.powf(1.0 / 2.4) - 0.055
     };
-    (x * 255.0).round() as u8
+    saturating_u8((x * 255.0).round())
 }
 const ROW_CACHE_BYTES: usize = 8 * 1024 * 1024;
 const ROW_CACHE_ENTRIES: usize = 64;
@@ -183,7 +191,7 @@ struct Row {
     _memory: MemoryReservation,
 }
 fn float_row(length: usize) -> Result<(Vec<[f64; 4]>, MemoryReservation), Error> {
-    let memory = MemoryReservation::new(length as u64 * 32)?;
+    let memory = MemoryReservation::new(size_u64(length)? * 32)?;
     let mut row = Vec::new();
     row.try_reserve_exact(length)
         .map_err(|_| Error::MemoryLimit)?;
@@ -193,9 +201,9 @@ fn float_row(length: usize) -> Result<(Vec<[f64; 4]>, MemoryReservation), Error>
 fn linear_color(c: Color, decoded: &[f64; 256]) -> [f64; 4] {
     let alpha = f64::from(c.a) / 255.;
     [
-        decoded[c.r as usize] * alpha,
-        decoded[c.g as usize] * alpha,
-        decoded[c.b as usize] * alpha,
+        decoded[usize::from(c.r)] * alpha,
+        decoded[usize::from(c.g)] * alpha,
+        decoded[usize::from(c.b)] * alpha,
         alpha,
     ]
 }
@@ -209,7 +217,7 @@ fn horizontal_row(
     source_rows: &HashMap<u32, Vec<(u32, u32)>>,
 ) -> Result<Row, Error> {
     let (start, end) = range;
-    let (mut pixels, memory) = float_row((end - start) as usize)?;
+    let (mut pixels, memory) = float_row(pixel_index(end - start)?)?;
     let base = linear_color(input.background(), decoded);
     let Some(spans) = source_rows.get(&(source_y / crate::TILE_SIZE)) else {
         pixels.fill(base);
@@ -221,19 +229,21 @@ fn horizontal_row(
         });
     };
     for (offset, p) in pixels.iter_mut().enumerate() {
-        let weights = weights.weights(start as usize + offset);
+        let weights = weights.weights(pixel_index(start)? + offset);
         if weights.len() > 1024 {
             // Wide filters are background plus the weighted deviation of
             // allocated tiles, rather than a scan through implicit pixels.
             *p = base;
             for &(left, right) in spans {
-                let lo = weights.partition_point(|&(x, _)| x < left as usize);
-                let hi = weights.partition_point(|&(x, _)| x < right as usize);
+                let left = pixel_index(left)?;
+                let right = pixel_index(right)?;
+                let lo = weights.partition_point(|&(x, _)| x < left);
+                let hi = weights.partition_point(|&(x, _)| x < right);
                 for &(source_x, weight) in &weights[lo..hi] {
                     let c = if transposed {
-                        input.get(source_y, source_x as u32)
+                        input.get(source_y, coordinate_u32(source_x))
                     } else {
-                        input.get(source_x as u32, source_y)
+                        input.get(coordinate_u32(source_x), source_y)
                     };
                     let sample = linear_color(c, decoded);
                     for channel in 0..4 {
@@ -244,9 +254,9 @@ fn horizontal_row(
         } else {
             for &(source_x, weight) in weights {
                 let c = if transposed {
-                    input.get(source_y, source_x as u32)
+                    input.get(source_y, coordinate_u32(source_x))
                 } else {
-                    input.get(source_x as u32, source_y)
+                    input.get(coordinate_u32(source_x), source_y)
                 };
                 let sample = linear_color(c, decoded);
                 for channel in 0..4 {
@@ -264,7 +274,7 @@ fn horizontal_row(
 }
 fn filtered_color(p: [f64; 4], gamma: bool) -> Color {
     let alpha = p[3].clamp(0.0, 1.0);
-    let a = (alpha * 255.0).round() as u8;
+    let a = saturating_u8((alpha * 255.0).round());
     if a == 0 {
         return Color::TRANSPARENT;
     }
@@ -282,7 +292,7 @@ fn source_padding(source: u32, target: u32, method: Resampling) -> f64 {
     if source == target || method == Resampling::Nearest {
         return 0.;
     }
-    let ratio = f64::from(source) / f64::from(target);
+    let ratio = dimension_f64(source) / dimension_f64(target);
     match method {
         Resampling::BilinearLowQuality => 1.,
         Resampling::Bilinear => ratio.max(1.),
@@ -294,12 +304,12 @@ fn source_padding(source: u32, target: u32, method: Resampling) -> f64 {
     }
 }
 fn affected_axis(left: u32, right: u32, source: u32, target: u32, padding: f64) -> (u32, u32) {
-    let scale = f64::from(target) / f64::from(source);
-    let start = ((f64::from(left) - padding) * scale).floor() - 2.;
-    let end = ((f64::from(right) + padding) * scale).ceil() + 2.;
+    let scale = dimension_f64(target) / dimension_f64(source);
+    let start = ((dimension_f64(left) - padding) * scale).floor() - 2.;
+    let end = ((dimension_f64(right) + padding) * scale).ceil() + 2.;
     (
-        start.clamp(0., f64::from(target)) as u32,
-        end.clamp(0., f64::from(target)) as u32,
+        saturating_u32(start.clamp(0., dimension_f64(target))),
+        saturating_u32(end.clamp(0., dimension_f64(target))),
     )
 }
 
@@ -376,7 +386,7 @@ fn output_footprint(
             .ok_or(Error::MemoryLimit)?;
     }
     let bytes = pixels
-        .checked_mul(std::mem::size_of::<Color>() as u64)
+        .checked_mul(size_u64(std::mem::size_of::<Color>())?)
         .ok_or(Error::MemoryLimit)?;
     Ok((bytes, max_row))
 }
@@ -414,13 +424,16 @@ pub(crate) fn resize(
     let events = row_events(&regions.rectangles)?;
     let (sw, sh) = order.source;
     let (dw, dh) = order.target;
-    let axes = Axis::new(sw as usize, dw as usize, options.method)?.zip(Axis::new(
-        sh as usize,
-        dh as usize,
+    let axes = Axis::new(pixel_index(sw)?, pixel_index(dw)?, options.method)?.zip(Axis::new(
+        pixel_index(sh)?,
+        pixel_index(dh)?,
         options.method,
     )?);
     preflight(output_bytes, max_row, dw, axes.is_none())?;
-    let decoded: [f64; 256] = std::array::from_fn(|i| decode(i as u8, options.gamma_correction));
+    let mut decoded = [0.; 256];
+    for (entry, value) in decoded.iter_mut().zip(0..=u8::MAX) {
+        *entry = decode(value, options.gamma_correction);
+    }
 
     let filter = Filter {
         input,
@@ -532,7 +545,7 @@ fn collect_regions(
     let padding_x = source_padding(sw, dw, options.method);
     let padding_y = source_padding(sh, dh, options.method);
     let region_count = input.allocated_rects().count();
-    let _regions_memory = MemoryReservation::new(region_count as u64 * 256)?;
+    let _regions_memory = MemoryReservation::new(size_u64(region_count)? * 256)?;
     let mut source_rows: HashMap<u32, Vec<(u32, u32)>> = HashMap::new();
     source_rows
         .try_reserve(region_count)
@@ -599,13 +612,13 @@ fn row_events(rectangles: &[Rect]) -> Result<Vec<Event>, Error> {
 }
 
 fn preflight(output_bytes: u64, max_row: u32, dw: u32, nearest: bool) -> Result<(), Error> {
-    let cache_metadata = (ROW_CACHE_ENTRIES * std::mem::size_of::<Row>()) as u64;
+    let cache_metadata = size_u64(ROW_CACHE_ENTRIES * std::mem::size_of::<Row>())?;
     let scratch_bytes = if nearest {
         cache_metadata
     } else {
         let row_bytes = u64::from(max_row.min(dw)) * 32;
         row_bytes
-            + (ROW_CACHE_BYTES as u64).min(row_bytes * ROW_CACHE_ENTRIES as u64)
+            + (size_u64(ROW_CACHE_BYTES)?).min(row_bytes * size_u64(ROW_CACHE_ENTRIES)?)
             + cache_metadata
     };
     // Axis tables are now live, so this includes their cost together with all
@@ -650,7 +663,7 @@ impl Filter<'_> {
             .try_reserve_exact(rectangles.len())
             .map_err(|_| Error::MemoryLimit)?;
         let _cache_metadata =
-            MemoryReservation::new((ROW_CACHE_ENTRIES * std::mem::size_of::<Row>()) as u64)?;
+            MemoryReservation::new(size_u64(ROW_CACHE_ENTRIES * std::mem::size_of::<Row>())?)?;
 
         let mut cache = RowCache::default();
         cache
@@ -701,27 +714,26 @@ impl Filter<'_> {
         let (dw, dh) = self.order.target;
         let Some((xweights, yweights)) = &self.axes else {
             let sy = (((u64::from(dy) * 2 + 1) * u64::from(sh)) / (u64::from(dh) * 2))
-                .min(u64::from(sh - 1)) as u32;
+                .min(u64::from(sh - 1));
+            let sy = u32::try_from(sy).map_err(|_| Error::MemoryLimit)?;
             for dx in start..end {
                 let sx = (((u64::from(dx) * 2 + 1) * u64::from(sw)) / (u64::from(dw) * 2))
-                    .min(u64::from(sw - 1)) as u32;
+                    .min(u64::from(sw - 1));
+                let sx = u32::try_from(sx).map_err(|_| Error::MemoryLimit)?;
                 output.set(dx, dy, self.input.get(sx, sy))?;
             }
             return Ok(());
         };
-        let (mut row, _row_memory) = float_row((end - start) as usize)?;
-        let vertical_weights = yweights.weights(dy as usize);
+        let (mut row, _row_memory) = float_row(pixel_index(end - start)?)?;
+        let vertical_weights = yweights.weights(pixel_index(dy)?);
         let sparse_vertical = vertical_weights.len() > 1024;
         let base = linear_color(self.input.background(), &self.decoded);
         if sparse_vertical {
             row.fill(base);
         }
         for &(sy, weight) in vertical_weights {
-            if sparse_vertical
-                && !self
-                    .source_rows
-                    .contains_key(&(sy as u32 / crate::TILE_SIZE))
-            {
+            let sy = coordinate_u32(sy);
+            if sparse_vertical && !self.source_rows.contains_key(&(sy / crate::TILE_SIZE)) {
                 continue;
             }
 
@@ -738,7 +750,7 @@ impl Filter<'_> {
             }
         }
         for (offset, p) in row.into_iter().enumerate() {
-            let dx = start + offset as u32;
+            let dx = start + coordinate_u32(offset);
             let (x, y) = if self.order.transposed {
                 (dy, dx)
             } else {
@@ -753,7 +765,7 @@ impl Filter<'_> {
     fn cached_horizontal(
         &self,
         cache: &mut RowCache,
-        sy: usize,
+        sy: u32,
         (start, end): (u32, u32),
         length: usize,
         xweights: &Axis,
@@ -761,7 +773,7 @@ impl Filter<'_> {
         let cached = cache
             .rows
             .iter()
-            .position(|r| r.source_y == sy as u32 && r.start == start && r.pixels.len() == length);
+            .position(|r| r.source_y == sy && r.start == start && r.pixels.len() == length);
         let index = if let Some(index) = cached {
             index
         } else {
@@ -774,7 +786,7 @@ impl Filter<'_> {
             }
             let horizontal = horizontal_row(
                 self.input,
-                sy as u32,
+                sy,
                 (start, end),
                 self.order.transposed,
                 xweights,

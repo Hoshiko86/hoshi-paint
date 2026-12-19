@@ -333,11 +333,13 @@ catalog_keys! {
     }
     rust {
         all_files,
+        bmp_image,
         bounds_error_position,
         bounds_error_size,
         cli_usage,
         color_error_hex,
         error_action_unavailable,
+        error_bmp_dimensions,
         error_commit_shape_before_save,
         error_document_limit,
         error_document_missing,
@@ -373,6 +375,9 @@ catalog_keys! {
         error_project_invalid_data,
         error_project_invalid_document,
         error_project_version,
+        error_tga_dimensions,
+        error_tiff_dimensions,
+        error_webp_dimensions,
         history_add_layer,
         history_brush,
         history_canvas_size,
@@ -475,8 +480,11 @@ catalog_keys! {
         status_no_image,
         status_shape,
         tab_unsaved,
+        tga_image,
+        tiff_image,
         untitled,
         untitled_numbered,
+        webp_image,
         window_title,
     }
 }

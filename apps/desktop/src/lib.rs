@@ -36,6 +36,7 @@ mod localization;
 pub mod palette_store;
 mod panel_hosts;
 mod panel_windows;
+mod platform;
 mod resources;
 /// Native screen sampling (public so every platform build sees its full error type).
 pub mod screen_pick;

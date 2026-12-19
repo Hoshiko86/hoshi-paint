@@ -3,8 +3,8 @@
 
 use hoshi_core::geometry::Point;
 use hoshi_core::{
-    Anchor, BrushTip, Color, Document, Error, HistoryLabel, Shape, ShapeKind, ShapeStyle,
-    StrokeBlend, StrokeStyle,
+    Anchor, BrushTip, Color, Document, Error, HistoryLabel, Pressure, Shape, ShapeKind, ShapeStyle,
+    Spacing, StrokeBlend, StrokeStyle,
 };
 
 const RED: Color = Color::rgba(255, 0, 0, 255);
@@ -159,4 +159,114 @@ fn invalid_points_and_missing_strokes_are_rejected() {
         Err(Error::InvalidStroke)
     );
     assert!(doc.has_active_stroke());
+}
+
+#[test]
+fn pressure_rejects_invalid_samples() {
+    for value in [f32::NAN, f32::NEG_INFINITY, f32::INFINITY, -0.01, 1.01] {
+        assert_eq!(Pressure::new(value), Err(Error::InvalidStroke));
+    }
+    assert_eq!(Pressure::new(1.).unwrap(), Pressure::FULL);
+}
+
+#[test]
+fn pressure_tapers_linearly_and_commits_as_one_edit() {
+    let mut doc = Document::new(128, 32).unwrap();
+    let style = StrokeStyle {
+        tip: BrushTip::new(24., false).unwrap(),
+        ..brush(RED)
+    };
+    doc.begin_stroke_with_pressure(style, Point::new(16.5, 16.), Pressure::FULL)
+        .unwrap();
+    doc.extend_stroke_with_pressure(Point::new(112.5, 16.), Pressure::new(0.25).unwrap())
+        .unwrap();
+    let preview = doc.composite(true);
+    let mut previous = 24;
+    for x in 16..=112 {
+        let height = preview
+            .as_chunks::<128>()
+            .0
+            .iter()
+            .filter(|row| row[x] == RED)
+            .count();
+        let expected = 24. - 18. * (x - 16) as f64 / 96.;
+        assert!(
+            (height as f64 - expected).abs() <= 1.,
+            "x={x}, height={height}"
+        );
+        assert!(height <= previous);
+        previous = height;
+    }
+    assert!(doc.commit_stroke().unwrap());
+    assert_eq!(doc.undo_len(), 1);
+    assert_eq!(doc.composite(false), preview);
+    assert!(doc.undo().unwrap());
+    assert!(
+        doc.composite(false)
+            .iter()
+            .all(|p| *p == Color::TRANSPARENT)
+    );
+}
+
+#[test]
+fn zero_pressure_erases_at_minimum_width() {
+    let mut doc = Document::new_with_background(16, 16, 96., WHITE).unwrap();
+    let zero = Pressure::new(0.).unwrap();
+    doc.begin_stroke_with_pressure(eraser(), Point::new(3.5, 8.5), zero)
+        .unwrap();
+    doc.extend_stroke_with_pressure(Point::new(12.5, 8.5), zero)
+        .unwrap();
+    assert!(doc.commit_stroke().unwrap());
+    for (i, pixel) in doc.composite(false).iter().enumerate() {
+        let erased = i / 16 == 8 && (3..=12).contains(&(i % 16));
+        assert_eq!(*pixel, if erased { Color::TRANSPARENT } else { WHITE });
+    }
+}
+
+#[test]
+fn spaced_pressure_dabs_get_closer_and_preserve_phase_across_samples() {
+    let draw = |split| {
+        let mut doc = Document::new(128, 24).unwrap();
+        let style = StrokeStyle {
+            tip: BrushTip::new(16., false)
+                .unwrap()
+                .with_spacing(Spacing::new(150).unwrap()),
+            ..brush(RED)
+        };
+        doc.begin_stroke(style, Point::new(12.5, 12.5)).unwrap();
+        if split {
+            doc.extend_stroke_with_pressure(Point::new(60.5, 12.5), Pressure::new(0.625).unwrap())
+                .unwrap();
+        }
+        doc.extend_stroke_with_pressure(Point::new(108.5, 12.5), Pressure::new(0.25).unwrap())
+            .unwrap();
+        doc.composite(true)
+    };
+    let pixels = draw(false);
+    assert_eq!(pixels, draw(true));
+    let starts: Vec<_> = (12..=108)
+        .filter(|&x| {
+            let row = &pixels[12 * 128..];
+            row[x] == RED && row[x - 1] != RED
+        })
+        .collect();
+    assert!(starts.len() >= 5);
+    assert!(starts[1] - starts[0] > starts[4] - starts[3]);
+}
+
+#[test]
+fn increasing_pressure_preserves_the_entire_final_dab_in_reverse() {
+    let style = StrokeStyle {
+        tip: BrushTip::new(12., true).unwrap(),
+        ..brush(RED)
+    };
+    let mut doc = Document::new(32, 32).unwrap();
+    let center = Point::new(16.5, 16.5);
+    doc.begin_stroke_with_pressure(style, Point::new(18.5, 16.5), Pressure::new(0.).unwrap())
+        .unwrap();
+    doc.extend_stroke(center).unwrap();
+    let preview = doc.composite(true);
+    doc.cancel_stroke();
+    doc.begin_stroke(style, center).unwrap();
+    assert_eq!(preview, doc.composite(true));
 }
