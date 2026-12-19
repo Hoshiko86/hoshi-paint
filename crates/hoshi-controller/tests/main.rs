@@ -17,6 +17,7 @@ mod move_pixels;
 mod named_colors;
 mod painting;
 mod palette;
+mod pencil;
 mod rendering;
 mod selection;
 mod settings;

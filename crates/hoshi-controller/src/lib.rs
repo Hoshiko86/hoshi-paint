@@ -92,6 +92,8 @@ pub enum Tool {
     Eyedropper,
     /// Paint a circular brush stroke.
     Brush,
+    /// Draw a hard, aliased one-pixel line.
+    Pencil,
     /// Erase alpha with a circular brush stroke.
     Eraser,
     /// Transform selected pixels or the whole active layer.

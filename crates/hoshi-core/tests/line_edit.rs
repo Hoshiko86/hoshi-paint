@@ -63,7 +63,7 @@ fn curve_matches_raster_on_selected_layer_and_undo_restores_it() {
         }
     }
     assert_eq!(doc.undo_len(), 2);
-    assert_eq!(HistoryLabel::ALL.len(), 38);
+    assert_eq!(HistoryLabel::ALL.len(), 39);
     assert_eq!(
         doc.history_step(doc.history_position()).unwrap().label,
         HistoryLabel::LineCurve
