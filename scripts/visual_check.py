@@ -22,13 +22,24 @@ def screenshot_name(host, number, step):
     return f"{host}-{number:02d}-{step}.png"
 
 
-def capture_args(host, video, display=None):
-    source = {
+def capture_input(host, display):
+    return {
         "windows": ["-f", "gdigrab", "-framerate", "10", "-i", "desktop"],
         "macos": ["-f", "avfoundation", "-framerate", "10", "-capture_cursor", "1",
                   "-i", "Capture screen 0:none"],
         "linux": ["-f", "x11grab", "-framerate", "10", "-i", display],
     }[host]
+
+
+def screenshot_args(host, path, display=None):
+    return [
+        "ffmpeg", "-hide_banner", "-y", *capture_input(host, display),
+        "-frames:v", "1", "-update", "1", str(path),
+    ]
+
+
+def capture_args(host, video, display=None):
+    source = capture_input(host, display)
     return [
         "ffmpeg", "-hide_banner", "-y", *source, "-r", "10", "-c:v", "libx264",
         "-preset", "ultrafast", "-tune", "zerolatency", "-pix_fmt", "yuv420p",
@@ -71,7 +82,8 @@ def mac_window(pid, timeout):
             end tell
         end tell
     '''
-    result = subprocess.check_output(["osascript", "-e", script], text=True, timeout=timeout)
+    result = subprocess.check_output(["osascript", "-e", script], text=True,
+                                     stderr=subprocess.PIPE, timeout=timeout)
     if result.strip():
         return tuple(map(int, result.split(",")))
 
@@ -88,6 +100,7 @@ def linux_window(timeout):
 
 def wait_for_window(host, app, gui):
     deadline = time.monotonic() + 60
+    last_error = None
     while (remaining := deadline - time.monotonic()) > 0:
         check_running(app, "app")
         try:
@@ -102,15 +115,52 @@ def wait_for_window(host, app, gui):
                     if window.title.endswith("Hoshi Paint") and window.width > 0:
                         if not window.isActive:
                             window.activate()
+                        window.maximize()
+                        time.sleep(1)
                         return window.left, window.top, window.width, window.height
-        except subprocess.TimeoutExpired:
+        except subprocess.TimeoutExpired as error:
+            if host == "macos":
+                last_error = str(error)
             continue
+        except subprocess.CalledProcessError as error:
+            if host != "macos":
+                raise
+            last_error = error.stderr or str(error)
         time.sleep(min(0.2, remaining))
+    if last_error:
+        logging.error("Last osascript error: %s", last_error)
     raise TimeoutError("Hoshi Paint window did not appear within 60 seconds")
 
 
 def launch(gui, rect, shot):
     shot("launch")
+
+
+def clamp_point(x, y, screen):
+    width, height = screen
+    return max(0, min(x, width - 1)), max(0, min(y, height - 1))
+
+
+def drag(gui, start, end):
+    screen = gui.size()
+    x, y = clamp_point(*start, screen)
+    end_x, end_y = clamp_point(*end, screen)
+    logging.info("moveTo (%d, %d)", x, y)
+    gui.moveTo(x, y, duration=0.5)
+    logging.info("mouseDown (%d, %d)", x, y)
+    gui.mouseDown(x, y)
+    position = (x, y)
+    try:
+        for step in range(1, 9):
+            px = x + round((end_x - x) * step / 8)
+            py = y + round((end_y - y) * step / 8)
+            logging.info("moveTo (%d, %d)", px, py)
+            gui.moveTo(px, py, _pause=False)
+            position = (px, py)
+            time.sleep(0.1)
+    finally:
+        logging.info("mouseUp %s", position)
+        gui.mouseUp()
 
 
 def line_curve(gui, rect, shot):
@@ -120,12 +170,10 @@ def line_curve(gui, rect, shot):
     start = x - 3 * third // 2
     gui.press("o")
     time.sleep(0.5)
-    gui.moveTo(start, y, duration=0.5)
-    gui.dragTo(start + 3 * third, y, duration=1)
+    drag(gui, (start, y), (start + 3 * third, y))
     time.sleep(0.5)
     # The inner nubs are at one and two thirds, not at the midpoint.
-    gui.moveTo(start + third, y, duration=0.5)
-    gui.dragTo(start + third, y - height // 7, duration=0.6)
+    drag(gui, (start + third, y), (start + third, y - height // 7))
     shot("bent")
     gui.press("enter")
     shot("committed")
@@ -135,9 +183,7 @@ def panel_drag(gui, rect, shot):
     left, top, width, _ = rect
     x, y = left + width // 2, top + 15
     shot("before")
-    gui.moveTo(x, y, duration=0.5)
-    # dragTo interpolates small steps and emits native drag events on macOS.
-    gui.dragTo(x + 200, y + 100, duration=2)
+    drag(gui, (x, y), (x + 200, y + 100))
     shot("after")
 
 
@@ -146,13 +192,8 @@ SCENARIOS = {"launch": launch, "line-curve": line_curve, "panel-drag": panel_dra
 
 def screenshot(host, path):
     logging.info("Screenshot %s", path)
-    # Pillow can capture Xvfb directly without a desktop session or scrot.
-    from PIL import ImageGrab
-
-    if host == "linux":
-        ImageGrab.grab(xdisplay=os.environ["DISPLAY"]).save(path)
-    else:
-        ImageGrab.grab().save(path)
+    subprocess.run(screenshot_args(host, path, os.environ.get("DISPLAY")),
+                   timeout=30, check=True)
 
 
 def terminate(process):
