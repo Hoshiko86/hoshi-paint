@@ -107,8 +107,8 @@ Status lives in GitHub issues (`codex-task` label); this list is the plan.
 - **TOOL epic #51 (ADR 0003):** New tools (Line/Curve,
   Rounded Rectangle, Text, Gradient #24). Line/Curve (ADR 0015): core
   geometry (#466), core live edit (#485), controller 3a (#498) and 3b
-  (#501), desktop 4a (button, O, nubs, Finish; #515) done; next LINE-4b
-  options bar.
+  (#501), desktop 4a (button, O, nubs, Finish; #515) and 4b (options bar;
+  #540) done; only blend mode is left (waits on ADR 0004).
 - **Effects and adjustments (ADR 0002):** done: param schema, `PixelOp`,
   Invert Colors, Black and White, Brightness/Contrast in core (ADJ-1,
   #514). Next: slice 2 (Effect trait + SourceView + layer apply) → preview
