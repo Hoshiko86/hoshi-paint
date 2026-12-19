@@ -19,4 +19,5 @@ mod line_edit;
 mod rendering;
 mod selection;
 mod selection_clip;
+mod selection_edit;
 mod strokes;
