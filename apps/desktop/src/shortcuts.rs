@@ -3,7 +3,7 @@
 use crate::layout::{self, Panel};
 use crate::tool_keys::tool_for;
 use crate::{AppWindow, FileAction, ImageDialog, SelectionCommand, SharedController};
-use hoshi_controller::ToolId;
+use hoshi_controller::{ScrollAnchor, ToolId};
 use slint::{ComponentHandle, Model, SharedString};
 use std::cell::Cell;
 use std::time::{Duration, Instant};
@@ -39,12 +39,23 @@ impl Chord {
         })
     }
 
+    fn canvas_navigation(self) -> bool {
+        !self.alt && matches!(self.key, HOME | END | PAGE_UP | PAGE_DOWN)
+    }
+
     const fn plain(key: char) -> Self {
         Self {
             key,
             ctrl: false,
             shift: false,
             alt: false,
+        }
+    }
+
+    const fn shift(key: char) -> Self {
+        Self {
+            shift: true,
+            ..Self::plain(key)
         }
     }
 
@@ -85,6 +96,19 @@ pub(crate) enum Zoom {
     Out,
     Window,
     Actual,
+}
+
+/// Page steps and absolute image corner placements.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Scroll {
+    Up,
+    Down,
+    Left,
+    Right,
+    TopLeft,
+    BottomRight,
+    TopLeftToCenter,
+    BottomRightToCenter,
 }
 
 /// A command on the current document’s layers.
@@ -130,6 +154,7 @@ pub(crate) enum Command {
     ResetLayout,
     ResetPanel(Panel),
     Zoom(Zoom),
+    Scroll(Scroll),
     Layer(LayerCommand),
     Tool {
         letter: char,
@@ -146,6 +171,8 @@ const TAB: char = '\t';
 const RETURN: char = '\n';
 const ESCAPE: char = '\u{001b}';
 const DELETE: char = '\u{007F}';
+const HOME: char = '\u{F729}';
+const END: char = '\u{F72B}';
 const PAGE_UP: char = '\u{F72C}';
 const PAGE_DOWN: char = '\u{F72D}';
 const F4: char = '\u{F707}';
@@ -173,6 +200,27 @@ const TABLE: &[(Chord, Command)] = &[
     (
         Chord::ctrl_shift(TAB),
         Command::CycleDocument { backward: true },
+    ),
+    (
+        Chord::ctrl(PAGE_DOWN),
+        Command::CycleDocument { backward: false },
+    ),
+    (
+        Chord::ctrl(PAGE_UP),
+        Command::CycleDocument { backward: true },
+    ),
+    (Chord::plain(PAGE_UP), Command::Scroll(Scroll::Up)),
+    (Chord::plain(PAGE_DOWN), Command::Scroll(Scroll::Down)),
+    (Chord::shift(PAGE_UP), Command::Scroll(Scroll::Left)),
+    (Chord::shift(PAGE_DOWN), Command::Scroll(Scroll::Right)),
+    (Chord::plain(HOME), Command::Scroll(Scroll::Left)),
+    (Chord::plain(END), Command::Scroll(Scroll::Right)),
+    (Chord::shift(HOME), Command::Scroll(Scroll::TopLeft)),
+    (Chord::shift(END), Command::Scroll(Scroll::BottomRight)),
+    (Chord::ctrl(HOME), Command::Scroll(Scroll::TopLeftToCenter)),
+    (
+        Chord::ctrl(END),
+        Command::Scroll(Scroll::BottomRightToCenter),
     ),
     (Chord::ctrl('z'), Command::Undo),
     (Chord::ctrl('y'), Command::Redo),
@@ -286,6 +334,21 @@ pub(crate) fn chord_for(command: Command) -> Option<Chord> {
     bindings().find_map(|(chord, bound)| (bound == command).then_some(chord))
 }
 
+const REPEAT_TIMEOUT: Duration = Duration::from_secs(1);
+
+fn repeated_corner(chord: Chord, previous: &Cell<Option<(char, Instant)>>, now: Instant) -> Chord {
+    let last = previous.take();
+    if chord == Chord::plain(HOME) || chord == Chord::plain(END) {
+        if last
+            .is_some_and(|(key, at)| key == chord.key && now.duration_since(at) <= REPEAT_TIMEOUT)
+        {
+            return Chord::shift(chord.key);
+        }
+        previous.set(Some((chord.key, now)));
+    }
+    chord
+}
+
 #[derive(Clone, Copy)]
 struct ToolCycle {
     letter: char,
@@ -303,9 +366,7 @@ fn cycle_tool(
 ) -> Option<(ToolId, ToolCycle)> {
     let last = group.len().checked_sub(1)?;
     let active_index = previous
-        .filter(|press| {
-            press.letter == letter && now.duration_since(press.at) <= Duration::from_secs(1)
-        })
+        .filter(|press| press.letter == letter && now.duration_since(press.at) <= REPEAT_TIMEOUT)
         .and_then(|press| {
             let active = active?;
             if group.get(press.index) == Some(&active) {
@@ -399,6 +460,7 @@ fn format_label(chord: Chord, names: &KeyNames<'_>, macos: bool) -> String {
 /// Sends an unhandled main-window key through the shortcut table.
 pub(crate) fn bind(ui: &AppWindow, controller: SharedController) {
     let weak = ui.as_weak();
+    let navigation = controller.clone();
     ui.on_selection_command(move |command| {
         let Some(ui) = weak.upgrade() else {
             return;
@@ -421,21 +483,37 @@ pub(crate) fn bind(ui: &AppWindow, controller: SharedController) {
         crate::update(&weak, &controller, |_| result);
     });
     let weak = ui.as_weak();
+    let state = navigation.clone();
     ui.on_reset_layout(move || {
-        if let Some(ui) = weak.upgrade() {
-            run(&ui, Command::ResetLayout, &Cell::new(None));
+        if let Some(ui) = weak.upgrade()
+            && !ui.get_modal_visible()
+        {
+            run(&ui, Command::ResetLayout, &Cell::new(None), &state);
         }
     });
     let weak = ui.as_weak();
     let cycle = Cell::new(None);
+    let corner = Cell::new(None);
     ui.on_shortcut(move |text, control, shift, alt, meta| {
         let Some(ui) = weak.upgrade() else {
             return false;
         };
         let text = crate::key_position::resolve(&text, crate::key_position::take_last_position());
-        Chord::from_event(&text, control, shift, alt, meta)
-            .and_then(command)
-            .is_some_and(|command| run(&ui, command, &cycle))
+        let Some(chord) = Chord::from_event(&text, control, shift, alt, meta) else {
+            corner.set(None);
+            return false;
+        };
+        // Slint lets Home and End bubble out of text inputs on macOS.
+        if ui.get_modal_visible()
+            || (chord.canvas_navigation()
+                && slint::private_unstable_api::re_exports::WindowInner::from_pub(ui.window())
+                    .text_input_focused())
+        {
+            corner.set(None);
+            return false;
+        }
+        command(repeated_corner(chord, &corner, Instant::now()))
+            .is_some_and(|command| run(&ui, command, &cycle, &navigation))
     });
 }
 
@@ -444,15 +522,21 @@ pub(crate) fn forward(
     main: slint::Weak<AppWindow>,
 ) -> impl Fn(SharedString, bool, bool, bool, bool) -> bool + 'static {
     move |text, control, shift, alt, meta| {
+        if Chord::from_event(&text, control, shift, alt, meta).is_some_and(Chord::canvas_navigation)
+        {
+            return false;
+        }
         main.upgrade()
             .is_some_and(|ui| ui.invoke_shortcut(text, control, shift, alt, meta))
     }
 }
 
-fn run(ui: &AppWindow, command: Command, cycle: &Cell<Option<ToolCycle>>) -> bool {
-    if ui.get_modal_visible() {
-        return false;
-    }
+fn run(
+    ui: &AppWindow,
+    command: Command,
+    cycle: &Cell<Option<ToolCycle>>,
+    controller: &SharedController,
+) -> bool {
     match command {
         Command::Tool { letter, reverse } => {
             return run_tool(ui, cycle, letter, reverse, Instant::now());
@@ -495,6 +579,7 @@ fn run(ui: &AppWindow, command: Command, cycle: &Cell<Option<ToolCycle>>) -> boo
         Command::ResetLayout => layout::reset(ui, None),
         Command::ResetPanel(panel) => layout::reset(ui, Some(panel)),
         Command::Layer(layer) => return run_layer(ui, layer),
+        Command::Scroll(scroll) => return run_scroll(ui, controller, scroll),
         Command::Zoom(zoom) => {
             if !ui.get_has_document() {
                 return false;
@@ -510,6 +595,28 @@ fn run(ui: &AppWindow, command: Command, cycle: &Cell<Option<ToolCycle>>) -> boo
             }
         }
     }
+    true
+}
+
+fn run_scroll(ui: &AppWindow, controller: &SharedController, scroll: Scroll) -> bool {
+    if !ui.get_has_document() {
+        return false;
+    }
+    let w = f64::from(ui.get_canvas_width());
+    let h = f64::from(ui.get_canvas_height());
+    crate::update(&ui.as_weak(), controller, |c| {
+        let anchor = match scroll {
+            Scroll::Up => return c.pan(0., 0.9 * h),
+            Scroll::Down => return c.pan(0., -0.9 * h),
+            Scroll::Left => return c.pan(0.9 * w, 0.),
+            Scroll::Right => return c.pan(-0.9 * w, 0.),
+            Scroll::TopLeft => ScrollAnchor::TopLeft,
+            Scroll::BottomRight => ScrollAnchor::BottomRight,
+            Scroll::TopLeftToCenter => ScrollAnchor::TopLeftToCenter,
+            Scroll::BottomRightToCenter => ScrollAnchor::BottomRightToCenter,
+        };
+        c.scroll_to(anchor, w, h)
+    });
     true
 }
 
@@ -655,6 +762,22 @@ mod tests {
             let group = implemented_group(letter);
             assert!(cycle_tool(&group, None, None, letter, false, now).is_none());
         }
+    }
+
+    #[test]
+    fn only_consecutive_matching_corner_keys_within_the_timeout_align() {
+        let last = Cell::new(None);
+        let now = Instant::now();
+        let home = Chord::plain(HOME);
+        let end = Chord::plain(END);
+        assert_eq!(repeated_corner(home, &last, now), home);
+        assert_eq!(repeated_corner(end, &last, now), end);
+        let late = now + REPEAT_TIMEOUT + Duration::from_millis(1);
+        assert_eq!(repeated_corner(end, &last, late), end);
+        assert_eq!(
+            repeated_corner(end, &last, late + REPEAT_TIMEOUT),
+            Chord::shift(END)
+        );
     }
 
     #[test]
@@ -932,6 +1055,10 @@ mod tests {
     #[test]
     fn every_existing_shortcut_maps_to_its_command() {
         let tab = String::from(char::from(Key::Tab));
+        let page_up = char::from(Key::PageUp).to_string();
+        let page_down = char::from(Key::PageDown).to_string();
+        let home = char::from(Key::Home).to_string();
+        let end = char::from(Key::End).to_string();
         let enter = String::from(char::from(Key::Return));
         let escape = String::from(char::from(Key::Escape));
         let bindings = [
@@ -955,6 +1082,60 @@ mod tests {
                 true,
                 false,
                 Command::CycleDocument { backward: true },
+            ),
+            (
+                &page_down,
+                true,
+                false,
+                false,
+                Command::CycleDocument { backward: false },
+            ),
+            (
+                &page_up,
+                true,
+                false,
+                false,
+                Command::CycleDocument { backward: true },
+            ),
+            (&page_up, false, false, false, Command::Scroll(Scroll::Up)),
+            (
+                &page_down,
+                false,
+                false,
+                false,
+                Command::Scroll(Scroll::Down),
+            ),
+            (&page_up, false, true, false, Command::Scroll(Scroll::Left)),
+            (
+                &page_down,
+                false,
+                true,
+                false,
+                Command::Scroll(Scroll::Right),
+            ),
+            (&home, false, false, false, Command::Scroll(Scroll::Left)),
+            (&end, false, false, false, Command::Scroll(Scroll::Right)),
+            (&home, false, true, false, Command::Scroll(Scroll::TopLeft)),
+            (
+                &end,
+                false,
+                true,
+                false,
+                Command::Scroll(Scroll::BottomRight),
+            ),
+            (
+                &home,
+                true,
+                false,
+                false,
+                Command::Scroll(Scroll::TopLeftToCenter),
+            ),
+            (
+                &end,
+                true,
+                false,
+                false,
+                Command::Scroll(Scroll::BottomRightToCenter),
             ),
             ("z", true, false, false, Command::Undo),
             ("Y", true, false, false, Command::Redo),

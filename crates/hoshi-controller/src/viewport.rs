@@ -48,6 +48,19 @@ const ZOOM_STEPS: &[f64] = &[
     MAX_ZOOM,
 ];
 
+/// Placement of an image corner within the logical canvas view.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ScrollAnchor {
+    /// Align the top-left corners.
+    TopLeft,
+    /// Align the bottom-right corners.
+    BottomRight,
+    /// Center the image's top-left corner.
+    TopLeftToCenter,
+    /// Center the image's bottom-right corner.
+    BottomRightToCenter,
+}
+
 /// Direction of a single step between zoom presets.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ZoomStep {
@@ -77,8 +90,10 @@ impl Default for Viewport {
 impl Viewport {
     /// Apply a logical-pixel offset only when both resulting coordinates are valid.
     pub(crate) fn pan_by(&mut self, dx: f64, dy: f64) -> Result<(), ControllerError> {
-        let x = self.offset_x + dx;
-        let y = self.offset_y + dy;
+        self.set_offset(self.offset_x + dx, self.offset_y + dy)
+    }
+
+    fn set_offset(&mut self, x: f64, y: f64) -> Result<(), ControllerError> {
         if !x.is_finite()
             || !y.is_finite()
             || x.abs() > MAX_VIEW_OFFSET
@@ -131,6 +146,33 @@ impl Controller {
 
     pub fn pan(&mut self, dx: f64, dy: f64) -> Result<(), ControllerError> {
         self.viewport.pan_by(dx, dy)
+    }
+
+    /// Place an image corner at the current zoom, leaving invalid moves unapplied.
+    pub fn scroll_to(
+        &mut self,
+        anchor: ScrollAnchor,
+        view_width: f64,
+        view_height: f64,
+    ) -> Result<(), ControllerError> {
+        if !view_width.is_finite()
+            || !view_height.is_finite()
+            || view_width <= 0.
+            || view_height <= 0.
+        {
+            return Err(ControllerError::InvalidInput);
+        }
+        let width = f64::from(self.document.width()) * self.viewport.zoom;
+        let height = f64::from(self.document.height()) * self.viewport.zoom;
+        let (x, y) = match anchor {
+            ScrollAnchor::TopLeft => (0., 0.),
+            ScrollAnchor::BottomRight => (view_width - width, view_height - height),
+            ScrollAnchor::TopLeftToCenter => (view_width / 2., view_height / 2.),
+            ScrollAnchor::BottomRightToCenter => {
+                (view_width / 2. - width, view_height / 2. - height)
+            }
+        };
+        self.viewport.set_offset(x, y)
     }
 
     /// Keeps the document coordinate beneath a logical pointer fixed.

@@ -1131,3 +1131,85 @@ fn cyrillic_meta_s_dispatches_save_once() {
     assert_eq!(calls.get(), 1);
     ui.hide().unwrap();
 }
+
+#[test]
+fn canvas_page_steps_and_corner_shortcuts_use_the_visible_view() {
+    let app = app();
+    let ui = &app.ui;
+    ui.invoke_focus_canvas();
+    ui.invoke_zoom_step(0., 0., true);
+    let w = f64::from(ui.get_canvas_width());
+    let h = f64::from(ui.get_canvas_height());
+    let view = || app.controller.borrow().viewport();
+    let zoom = view().zoom;
+    let width = f64::from(app.controller.borrow().document().width()) * zoom;
+    let height = f64::from(app.controller.borrow().document().height()) * zoom;
+    let check = |x: f64, y: f64| {
+        let v = view();
+        assert_eq!(v.zoom, zoom);
+        assert!((v.offset_x - x).abs() < 1e-8, "{v:?}, expected x {x}");
+        assert!((v.offset_y - y).abs() < 1e-8, "{v:?}, expected y {y}");
+    };
+
+    layer_chord(ui, Key::Home, &[Key::Control]);
+    check(w / 2., h / 2.);
+    tap(ui, Key::PageUp);
+    check(w / 2., 1.4 * h);
+    tap(ui, Key::PageDown);
+    check(w / 2., h / 2.);
+    layer_chord(ui, Key::PageUp, &[Key::Shift]);
+    check(1.4 * w, h / 2.);
+    layer_chord(ui, Key::PageDown, &[Key::Shift]);
+    check(w / 2., h / 2.);
+    tap(ui, Key::Home);
+    check(1.4 * w, h / 2.);
+    tap(ui, Key::Home);
+    check(0., 0.);
+    tap(ui, Key::End);
+    check(-0.9 * w, 0.);
+    tap(ui, Key::End);
+    check(w - width, h - height);
+    layer_chord(ui, Key::Home, &[Key::Shift]);
+    check(0., 0.);
+    layer_chord(ui, Key::End, &[Key::Shift]);
+    check(w - width, h - height);
+    layer_chord(ui, Key::End, &[Key::Control]);
+    check(w / 2. - width, h / 2. - height);
+    ui.hide().unwrap();
+}
+
+#[test]
+fn control_page_keys_cycle_like_tab_and_modal_dialogs_block_navigation() {
+    let app = app();
+    let ui = &app.ui;
+    let active = || app.controller.borrow().active_id();
+    let first = active();
+    for size in [8, 16] {
+        app.controller
+            .borrow_mut()
+            .new_image(size, size, 96., hoshi_controller::Color::TRANSPARENT)
+            .unwrap();
+    }
+    refresh_workspace(ui, &app.controller);
+    ui.invoke_focus_canvas();
+    let last = active();
+    layer_chord(ui, Key::PageDown, &[Key::Control]);
+    assert_eq!(active(), first);
+    layer_chord(ui, Key::PageUp, &[Key::Control]);
+    assert_eq!(active(), last);
+    layer_chord(ui, Key::Tab, &[Key::Control]);
+    assert_eq!(active(), first);
+    layer_chord(ui, Key::Tab, &[Key::Control, Key::Shift]);
+    assert_eq!(active(), last);
+
+    ui.invoke_show_about();
+    let before = app.controller.borrow().viewport();
+    for key in [Key::PageUp, Key::PageDown, Key::Home, Key::End] {
+        for (ctrl, shift) in [(false, false), (true, false), (false, true)] {
+            assert!(!ui.invoke_shortcut(key.into(), ctrl, shift, false, false));
+            assert_eq!(active(), last);
+            assert_eq!(app.controller.borrow().viewport(), before);
+        }
+    }
+    ui.hide().unwrap();
+}
