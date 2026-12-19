@@ -57,6 +57,19 @@ pub(crate) fn saturating_i64(value: f64) -> i64 {
     value as i64
 }
 
+/// Truncates toward zero, saturating to the i32 range and mapping NaN to zero.
+#[inline]
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        reason = "float cast intentionally truncates and saturates signed shape values"
+    )
+)]
+pub(crate) fn saturating_i32(value: f64) -> i32 {
+    value as i32
+}
+
 /// Converts an axis length or index exactly up to MAX_DIMENSION (262,144).
 #[inline]
 #[cfg_attr(

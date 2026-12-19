@@ -2,6 +2,7 @@
 //!
 //! A frame describes where a shape's local bounds appear on the canvas. It does
 //! not know whether those bounds contain a rectangle, ellipse, line or polygon.
+use crate::convert::{saturating_i32, saturating_u32};
 use crate::{MAX_DIMENSION, Shape};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -211,11 +212,11 @@ impl Frame {
     }
     /// Quantization belongs at the raster-model boundary, not in gesture math.
     pub fn apply_to(self, mut shape: Shape) -> Shape {
-        shape.width = self.width.round().clamp(1., f64::from(MAX_DIMENSION)) as u32;
-        shape.height = self.height.round().clamp(1., f64::from(MAX_DIMENSION)) as u32;
-        shape.x = (self.center.x - f64::from(shape.width) / 2.).round() as i32;
-        shape.y = (self.center.y - f64::from(shape.height) / 2.).round() as i32;
-        shape.rotation_degrees = (self.angle_degrees.round() as i32).rem_euclid(360);
+        shape.width = saturating_u32(self.width.round().clamp(1., f64::from(MAX_DIMENSION)));
+        shape.height = saturating_u32(self.height.round().clamp(1., f64::from(MAX_DIMENSION)));
+        shape.x = saturating_i32((self.center.x - f64::from(shape.width) / 2.).round());
+        shape.y = saturating_i32((self.center.y - f64::from(shape.height) / 2.).round());
+        shape.rotation_degrees = saturating_i32(self.angle_degrees.round()).rem_euclid(360);
         shape.flip_horizontal = self.flip_horizontal;
         shape.flip_vertical = self.flip_vertical;
         shape
