@@ -87,7 +87,7 @@ class DriverTests(unittest.TestCase):
         self.assertIn("tree unavailable", self.log.getvalue())
         self.assertIn("tree depth 3", self.log.getvalue())
 
-    def test_layer_properties_matches_ready_child_by_identity(self):
+    def test_layer_properties_matches_ready_child_by_title_and_parent(self):
         dialog = fake_window("Layer Properties", kind="Dialog")
         others = [
             fake_window("Layer Properties", visible=False),
@@ -97,10 +97,51 @@ class DriverTests(unittest.TestCase):
         ]
         self.ui.main.descendants.return_value = [*others, dialog, fake_window("Tools")]
         self.assertIs(self.ui.find_dialog("Layer Properties.*"), self.ui.main.child_window.return_value)
-        matches = self.ui.main.child_window.call_args.kwargs["predicate_func"]
-        self.assertTrue(matches(dialog.element_info))
-        for other in others:
-            self.assertFalse(matches(other.element_info))
+        self.ui.main.child_window.assert_called_once_with(
+            title="Layer Properties", control_type="Dialog", visible_only=True, enabled_only=True,
+        )
+
+    def test_layer_properties_can_vanish_on_click(self):
+        dialog = fake_window("Layer Properties")
+        name, opacity = Mock(), Mock()
+        name.get_value.return_value = "top: Background"
+        opacity.get_value.return_value = "255"
+        dialog.descendants.return_value = [name, opacity]
+
+        def dismiss():
+            dialog.window_text.side_effect = AssertionError("stale dialog")
+            self.ui.main.descendants.side_effect = type("COMError", (Exception,), {})
+
+        dialog.child_window.return_value.click_input.side_effect = dismiss
+        with patch.object(self.ui, "wait_dialog", return_value=dialog):
+            self.ui.properties(driver.Layer("top.png"))
+        dialog.child_window.return_value.click_input.assert_called_once()
+        self.ui.main.descendants.assert_called_once()
+
+    def test_wait_closed_polls_until_exact_title_disappears(self):
+        prompt = fake_window("Save layers?")
+        other = fake_window("Save layers? Copy")
+        self.ui.main.descendants.side_effect = [[prompt], [other]]
+        with patch.object(driver.time, "sleep") as sleep:
+            self.ui.wait_closed("Save layers?")
+        sleep.assert_called_once()
+
+    def test_wait_closed_accepts_vanished_elements_only(self):
+        for name in ("COMError", "ElementNotAvailable", "ElementNotFoundError"):
+            with self.subTest(name=name):
+                self.ui.main.descendants.side_effect = type(name, (Exception,), {})
+                self.ui.wait_closed("Layer Properties")
+        self.ui.main.descendants.side_effect = RuntimeError("unexpected")
+        with self.assertRaisesRegex(RuntimeError, "unexpected"):
+            self.ui.wait_closed("Layer Properties")
+
+    def test_wait_closed_times_out_while_visible_even_if_disabled(self):
+        self.ui.main.descendants.return_value = [fake_window("Save As", enabled=False)]
+        with patch.object(driver.time, "monotonic", side_effect=[0, 1, driver.TIMEOUT]), \
+                patch.object(driver.time, "sleep"), \
+                self.assertRaisesRegex(TimeoutError, "Save As"):
+            self.ui.wait_closed("Save As")
+        self.assertEqual(self.ui.main.descendants.call_count, 2)
 
     def test_save_configuration_matches_ready_top_level_window(self):
         self.ui.app.windows.return_value = [
@@ -137,12 +178,15 @@ class DriverTests(unittest.TestCase):
             return find()
 
         timings.wait_until.side_effect = poll
-        with patch.dict("sys.modules", {"pywinauto.timings": timings}):
+        dialog = self.ui.main.child_window.return_value
+        dialog.window_text.return_value = "Save layers?"
+        with patch.dict("sys.modules", {"pywinauto.timings": timings}), \
+                patch.object(self.ui, "wait_closed") as closed:
             self.ui.confirm("Flatten", previous)
         self.assertNotIn("Existing", self.log.getvalue())
         for title in ("Save layers?", "Another dialog"):
             self.assertEqual(self.log.getvalue().count(f"new child dialog title={title!r}"), 1)
-        dialog = self.ui.main.child_window.return_value
+        closed.assert_called_once_with("Save layers?")
         dialog.child_window.return_value.click_input.assert_called_once()
 
     def test_child_file_dialog_without_top_level_window(self):
@@ -157,9 +201,9 @@ class DriverTests(unittest.TestCase):
         self.assertIs(found, self.ui.main.child_window.return_value)
         self.assertEqual(self.ui.main.descendants.call_args_list, [call(), call()])
         dialog.descendants.assert_called_once_with(control_type="ComboBox")
-        matches = self.ui.main.child_window.call_args.kwargs["predicate_func"]
-        self.assertFalse(matches(popup.element_info))
-        self.assertTrue(matches(dialog.element_info))
+        self.ui.main.child_window.assert_called_once_with(
+            title="Open", control_type="Window", visible_only=True, enabled_only=True,
+        )
 
     def test_top_level_file_dialog_requires_new_window_with_visible_filename_combo(self):
         old, popup, dialog = [fake_window("Open", n) for n in (4, 2, 3)]
@@ -188,7 +232,9 @@ class DriverTests(unittest.TestCase):
                 dialog, combo, button = Mock(), Mock(), Mock()
                 dialog.child_window.side_effect = [combo, button]
                 combo.descendants.return_value = edits
-                self.ui.file_dialog(dialog, path, action)
+                dialog.window_text.return_value = action
+                with patch.object(self.ui, "wait_closed") as closed:
+                    self.ui.file_dialog(dialog, path, action)
                 self.assertEqual(dialog.child_window.call_args_list, [
                     call(control_type="ComboBox", auto_id="1148"),
                     call(control_type="Button", auto_id="1"),
@@ -200,19 +246,24 @@ class DriverTests(unittest.TestCase):
                     keys = str(path.with_name("image {(}1{)}{+}2.png"))
                     combo.type_keys.assert_called_once_with("^a" + keys, with_spaces=True)
                 button.click_input.assert_called_once()
-                dialog.wait_not.assert_called_once_with("visible", timeout=driver.TIMEOUT)
+                closed.assert_called_once_with(action)
 
     def test_save_as_uses_same_file_dialog_lookup(self):
         self.ui.app.windows.return_value = [Mock(handle=1)]
         with tempfile.TemporaryDirectory() as folder, \
                 patch.dict("sys.modules", {"pywinauto.timings": Mock()}), \
+                patch.object(self.ui, "wait_dialog") as config, \
                 patch.object(self.ui, "wait_file_dialog") as wait, \
                 patch.object(self.ui, "file_dialog") as submit, \
+                patch.object(self.ui, "wait_closed") as closed, \
+                patch.object(self.ui, "confirm"), \
                 patch.object(self.ui, "click"):
+            config.return_value.window_text.return_value = "Save Configuration - PNG"
             path = Path(folder) / "output.png"
             self.ui.save(path)
             wait.assert_called_once_with(set())
             submit.assert_called_once_with(wait.return_value, path, "Save")
+            closed.assert_called_once_with("Save Configuration - PNG")
 
     def test_import_uses_menu_letters_and_logs_actual_title(self):
         keyboard = Mock()

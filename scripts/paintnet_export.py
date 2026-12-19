@@ -219,7 +219,7 @@ class PaintNet:
     def dialog_snapshot(self):
         return {key for key, _, _, _ in self.dialogs()}
 
-    def find_dialog(self, pattern, required=None, previous=(), seen=None):
+    def find_dialog(self, pattern, required=None, previous=(), seen=None, *, enabled_only=True):
         match = None
         for key, child, window, title in self.dialogs():
             if key in previous:
@@ -230,15 +230,14 @@ class PaintNet:
                 self.write(f"new {location} dialog title={title!r}")
             if match is not None or title in ("Colors", "Layers", "History", "Tools"):
                 continue
-            if not re.match(pattern, title, re.I) or not window.is_enabled():
+            if not re.match(pattern, title, re.I) or (enabled_only and not window.is_enabled()):
                 continue
             if required is not None and not required(window):
                 continue
             if child:
-                # Scope later actions to this exact UIA element, even without an HWND.
                 match = self.main.child_window(
-                    control_type=window.element_info.control_type,
-                    predicate_func=lambda info, target=window.element_info: info == target,
+                    title=title, control_type=window.element_info.control_type,
+                    visible_only=True, enabled_only=enabled_only,
                 )
             else:
                 match = self.app.window(handle=window.handle)
@@ -253,6 +252,23 @@ class PaintNet:
                               lambda: self.find_dialog(pattern, required, previous, seen),
                               op=lambda item, _: item is not None)
 
+    def wait_closed(self, title):
+        """Poll by literal title without retaining the dismissed UIA element."""
+        pattern = re.escape(title) + r"\Z"
+        deadline = time.monotonic() + TIMEOUT
+        while True:
+            try:
+                if self.find_dialog(pattern, enabled_only=False) is None:
+                    return
+            except Exception as error:
+                # Windows-only UIA exceptions can occur mid-enumeration.
+                if type(error).__name__ in ("COMError", "ElementNotAvailable", "ElementNotFoundError"):
+                    return
+                raise
+            if time.monotonic() >= deadline:
+                raise TimeoutError(f"dialog still visible: {title!r}")
+            time.sleep(0.2)
+
     def confirm(self, button, previous):
         def has_button(window):
             return any(re.match(button, control.window_text(), re.I)
@@ -261,7 +277,9 @@ class PaintNet:
 
         dialog = self.wait_dialog(".*", has_button, previous, f"dialog with {button}")
         with self.action(f"click Button {button}"):
+            title = dialog.window_text()
             dialog.child_window(control_type="Button", title_re=f"(?i){button}").click_input()
+            self.wait_closed(title)
 
     def find_visible(self, kind, pattern):
         # Menus and combo popups may be separate top-level windows.
@@ -293,8 +311,9 @@ class PaintNet:
                 keys = re.sub(r"[+^%~(){}]", r"{\g<0>}", str(path))
                 filename.type_keys("^a" + keys, with_spaces=True)
         with self.action(f"click {action}"):
+            title = window.window_text()
             window.child_window(control_type="Button", auto_id="1").click_input()
-            window.wait_not("visible", timeout=TIMEOUT)
+            self.wait_closed(title)
 
     @staticmethod
     def has_filename(window):
@@ -366,8 +385,9 @@ class PaintNet:
             if opacity.get_value() != str(layer.opacity):
                 raise RuntimeError(f"opacity is {opacity.get_value()}, expected {layer.opacity}")
         with self.action("confirm layer properties"):
+            title = dialog.window_text()
             dialog.child_window(title="OK", control_type="Button").click_input()
-            dialog.wait_not("visible", timeout=TIMEOUT)
+            self.wait_closed(title)
 
     def save(self, path):
         from pywinauto.timings import wait_until
@@ -387,8 +407,9 @@ class PaintNet:
             ok = config.child_window(title="OK", control_type="Button")
             ok.wait("ready", timeout=TIMEOUT)
             previous = self.dialog_snapshot()
+            title = config.window_text()
             ok.click_input()
-            config.wait_not("visible", timeout=TIMEOUT)
+            self.wait_closed(title)
         self.confirm("Flatten", previous)
         with self.action("wait for flattened PNG"):
             wait_until(TIMEOUT, 0.2, lambda: path.is_file() and path.name in self.main.window_text())
