@@ -189,6 +189,45 @@ class DriverTests(unittest.TestCase):
         closed.assert_called_once_with("Save layers?")
         dialog.child_window.return_value.click_input.assert_called_once()
 
+    def test_has_filename_requires_visible_matching_type_and_id(self):
+        for kind, auto_id, matches in (
+            ("ComboBox", "1148", True),
+            ("ComboBox", "FileNameControlHost", True),
+            ("Edit", "1001", True),
+            ("Edit", "1148", False),
+            ("ComboBox", "1001", False),
+            ("ComboBox", "FileTypeControlHost", False),
+            ("Edit", "other", False),
+        ):
+            with self.subTest(kind=kind, auto_id=auto_id):
+                dialog = fake_window("Save As")
+                control = fake_window("", kind=kind)
+                control.element_info.automation_id = auto_id
+                dialog.descendants.side_effect = lambda control_type: (
+                    [control] if control_type == kind else []
+                )
+                self.assertEqual(self.ui.has_filename(dialog), matches)
+                control.is_visible.return_value = False
+                self.assertFalse(self.ui.has_filename(dialog))
+
+    def test_file_dialog_timeout_prints_new_dialog_at_full_depth(self):
+        old = fake_window("Existing")
+        self.ui.main.descendants.return_value = [old]
+        previous = self.ui.dialog_snapshot()
+        self.ui.main.descendants.return_value = [old, fake_window("Save As", kind="Dialog")]
+        spec = self.ui.main.child_window.return_value
+        spec.print_control_identifiers.side_effect = lambda: print("deep control")
+        timings = Mock(TimeoutError=TimeoutError)
+        timings.wait_until.side_effect = TimeoutError("lookup failed")
+        with patch.dict("sys.modules", {"pywinauto.timings": timings}), \
+                self.assertRaisesRegex(TimeoutError, "lookup failed"):
+            self.ui.wait_file_dialog(previous)
+        self.ui.main.child_window.assert_called_once_with(
+            title="Save As", control_type="Dialog", visible_only=True, enabled_only=False,
+        )
+        spec.print_control_identifiers.assert_called_once_with()
+        self.assertIn("deep control", self.stdout.getvalue())
+
     def test_child_file_dialog_without_top_level_window(self):
         popup, dialog = fake_window("Popup"), fake_window("Open")
         filename = Mock()
@@ -227,16 +266,17 @@ class DriverTests(unittest.TestCase):
 
     def test_file_dialog_uses_filename_edit_or_combo_and_default_button(self):
         path = Path("test folder/image (1)+2.png")
-        for action, edits in (("Open", [Mock()]), ("Save", [])):
+        for action, auto_id, edits in (("Open", "1148", [Mock()]), ("Save", "FileNameControlHost", [])):
             with self.subTest(action=action):
                 dialog, combo, button = Mock(), Mock(), Mock()
-                dialog.child_window.side_effect = [combo, button]
+                combo.element_info.automation_id = auto_id
+                dialog.descendants.return_value = [combo]
+                dialog.child_window.return_value = button
                 combo.descendants.return_value = edits
                 dialog.window_text.return_value = action
                 with patch.object(self.ui, "wait_closed") as closed:
                     self.ui.file_dialog(dialog, path, action)
                 self.assertEqual(dialog.child_window.call_args_list, [
-                    call(control_type="ComboBox", auto_id="1148"),
                     call(control_type="Button", auto_id="1"),
                 ])
                 combo.descendants.assert_called_once_with(control_type="Edit")
@@ -248,7 +288,21 @@ class DriverTests(unittest.TestCase):
                 button.click_input.assert_called_once()
                 closed.assert_called_once_with(action)
 
+    def test_file_dialog_enters_path_in_standalone_edit(self):
+        dialog = fake_window("Save As")
+        edit = fake_window("", kind="Edit")
+        edit.element_info.automation_id = "1001"
+        dialog.descendants.side_effect = [[], [edit]]
+        path = Path("test folder/image (1)+2.png")
+        self.ui.file_dialog(dialog, path, "Save")
+        edit.set_edit_text.assert_called_once_with(str(path))
+
     def test_save_as_uses_same_file_dialog_lookup(self):
+        for available in ("host", "title", None):
+            with self.subTest(available=available):
+                self._check_save_as(available)
+
+    def _check_save_as(self, available):
         self.ui.app.windows.return_value = [Mock(handle=1)]
         with tempfile.TemporaryDirectory() as folder, \
                 patch.dict("sys.modules", {"pywinauto.timings": Mock()}), \
@@ -257,13 +311,28 @@ class DriverTests(unittest.TestCase):
                 patch.object(self.ui, "file_dialog") as submit, \
                 patch.object(self.ui, "wait_closed") as closed, \
                 patch.object(self.ui, "confirm"), \
-                patch.object(self.ui, "click"):
+                patch.object(self.ui, "click") as click:
             config.return_value.window_text.return_value = "Save Configuration - PNG"
             path = Path(folder) / "output.png"
+            host, title = Mock(), Mock()
+            host.exists.return_value = available == "host"
+            title.exists.return_value = available == "title"
+            dialog = wait.return_value
+            dialog.child_window.side_effect = [host, title]
             self.ui.save(path)
             wait.assert_called_once_with(set())
-            submit.assert_called_once_with(wait.return_value, path, "Save")
+            submit.assert_called_once_with(dialog, path, "Save")
             closed.assert_called_once_with("Save Configuration - PNG")
+            lookups = [call(control_type="ComboBox", auto_id="FileTypeControlHost")]
+            if available != "host":
+                lookups.append(call(control_type="ComboBox", title_re="Save as type.*"))
+            self.assertEqual(dialog.child_window.call_args_list, lookups)
+            if available:
+                (host if available == "host" else title).expand.assert_called_once()
+                click.assert_called_once_with("ListItem", r".*\*\.png\b")
+            else:
+                click.assert_not_called()
+                self.assertIn("file type not set", self.log.getvalue())
 
     def test_import_uses_menu_letters_and_logs_actual_title(self):
         keyboard = Mock()
@@ -274,7 +343,9 @@ class DriverTests(unittest.TestCase):
         item.element_info.element.CurrentAccessKey = "B"
         dialog = Mock()
         dialog.window_text.return_value = "Choose image"
-        dialog.child_window.return_value.descendants.return_value = []
+        combo = fake_window("", kind="ComboBox")
+        combo.element_info.automation_id = "1148"
+        dialog.descendants.return_value = [combo]
         with patch.dict("sys.modules", {"pywinauto.keyboard": keyboard}), \
                 patch.object(self.ui, "wait_visible", return_value=item), \
                 patch.object(self.ui, "wait_file_dialog", return_value=dialog) as wait:

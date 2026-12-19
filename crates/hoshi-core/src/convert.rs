@@ -70,6 +70,19 @@ pub(crate) fn saturating_i32(value: f64) -> i32 {
     value as i32
 }
 
+/// Truncates toward zero, saturating to the i128 range and mapping NaN to zero.
+#[inline]
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        reason = "float cast intentionally truncates and saturates signed bounds"
+    )
+)]
+pub(crate) fn saturating_i128(value: f64) -> i128 {
+    value as i128
+}
+
 /// Converts an axis length or index exactly up to MAX_DIMENSION (262,144).
 #[inline]
 #[cfg_attr(
@@ -80,6 +93,19 @@ pub(crate) fn saturating_i32(value: f64) -> i32 {
     )
 )]
 pub(crate) fn index_f64(value: usize) -> f64 {
+    value as f64
+}
+
+/// Converts a signed coordinate exactly through magnitude 2^53, rounding beyond it.
+#[inline]
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_precision_loss,
+        reason = "large signed coordinates intentionally round to the nearest representable f64"
+    )
+)]
+pub(crate) fn signed_f64(value: i64) -> f64 {
     value as f64
 }
 
@@ -150,6 +176,22 @@ mod tests {
         assert_eq!(saturating_i64(-limit), i64::MIN);
         assert_eq!(saturating_i64(f64::NEG_INFINITY), i64::MIN);
         assert_eq!(saturating_i64(limit), i64::MAX);
+    }
+
+    #[test]
+    fn wide_bound_truncates_and_saturates() {
+        assert_eq!(saturating_i128(f64::NAN), 0);
+        assert_eq!(saturating_i128(-1.9), -1);
+        assert_eq!(saturating_i128(1.9), 1);
+        assert_eq!(saturating_i128(f64::NEG_INFINITY), i128::MIN);
+        assert_eq!(saturating_i128(f64::INFINITY), i128::MAX);
+    }
+
+    #[test]
+    fn signed_coordinates_round_at_the_precision_limit() {
+        assert_eq!(signed_f64(i64::MIN), -2_f64.powi(63));
+        assert_eq!(signed_f64((1_i64 << 53) + 1), 2_f64.powi(53));
+        assert_eq!(signed_f64(-7), -7.);
     }
 
     #[test]
