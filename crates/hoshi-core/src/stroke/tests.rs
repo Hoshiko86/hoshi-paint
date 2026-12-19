@@ -586,3 +586,117 @@ fn checkerboard_eraser_masks_the_spaced_dabs() {
         }
     }
 }
+
+#[test]
+fn clipped_spaced_dabs_match_a_crop_of_the_full_dab_walk() {
+    let tip = BrushTip::new(4., true)
+        .unwrap()
+        .with_spacing(Spacing::new(125).unwrap());
+    for (a, b) in [
+        ((-19., 4.), (12., 4.)),
+        ((37., 8.), (4., 8.)),
+        ((6., -17.), (6., 10.)),
+        ((10., 31.), (10., 2.)),
+        ((-14., -10.), (26., 20.)),
+        ((-10., 7.5), (10., -7.5)),
+        ((-17., -1.), (33., -1.)),
+        ((17., -17.), (17., 31.)),
+    ] {
+        for ((x, y), (u, v)) in [(a, b), (b, a)] {
+            let from = Point::new(x, y);
+            let to = Point::new(u, v);
+            let mut clipped = CoverageMask::new(16, 12);
+            clipped.stamp_segment(from, from, tip).unwrap();
+            clipped.extend(from, to, tip, 0.).unwrap();
+
+            // Walk every center at 125% of width (5 px), without interval clipping.
+            // The 24 px border fits even the outermost dab.
+            let mut full = CoverageMask::new(64, 60);
+            let length = from.distance(to);
+            for i in 0..=(length / 5.).floor() as u32 {
+                let t = f64::from(i) * 5. / length;
+                let center = Point::new(x + 24. + (u - x) * t, y + 24. + (v - y) * t);
+                full.stamp_segment(center, center, tip).unwrap();
+            }
+            assert!(!clipped.is_empty(), "{from:?} -> {to:?}");
+            for row in 0..12 {
+                for col in 0..16 {
+                    assert_eq!(
+                        clipped.coverage(col, row),
+                        full.coverage(col + 24, row + 24),
+                        "{from:?} -> {to:?} at ({col},{row})"
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn growing_cross_preserves_coverage_and_reports_only_occupied_tiles() {
+    let n = TILE_SIZE;
+    let (width, height) = (2 * n + 9, 2 * n + 7);
+    let c = n + n / 2;
+    let point = |x, y| Point::new(f64::from(x) + 0.5, f64::from(y) + 0.5);
+    let center = point(c, c);
+    let tip = BrushTip::new(4., false).unwrap();
+    let mut mask = CoverageMask::new(width, height);
+    mask.stamp_segment(center, center, tip).unwrap();
+    for end in [
+        point(0, c),
+        point(width - 1, c),
+        point(c, 0),
+        point(c, height - 1),
+    ] {
+        mask.extend(center, end, tip, 0.).unwrap();
+    }
+    // The arms span the middle tile row and column, including partial end tiles.
+    let mut rects: Vec<_> = mask.covered_rects().collect();
+    rects.sort_unstable();
+    assert_eq!(
+        rects,
+        [
+            (0, n, n, 2 * n),
+            (n, 0, 2 * n, n),
+            (n, n, 2 * n, 2 * n),
+            (n, 2 * n, 2 * n, height),
+            (2 * n, n, width, 2 * n)
+        ]
+    );
+    for y in 0..height {
+        for x in 0..width {
+            // Distance to the nearer axis determines the binary radius-two footprint.
+            let inside = x.abs_diff(c).min(y.abs_diff(c)) <= 2;
+            assert_eq!(
+                mask.coverage(x, y),
+                if inside { 255 } else { 0 },
+                "({x},{y})"
+            );
+            if inside {
+                assert!(
+                    rects
+                        .iter()
+                        .any(|&(l, t, r, b)| l <= x && x < r && t <= y && y < b)
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn hard_and_soft_dab_alpha_across_a_pixel_boundary() {
+    let center = Point::new(3., 2.5);
+    // At distance 1.5 (radius), hard alpha is round(255 * 0.5).
+    // The soft ramp spans 0.75 to 2, so t = 0.4 and 255 * (3t² - 2t³) ≈ 90.
+    for (hardness, middle) in [(100, 128), (50, 90)] {
+        let tip = BrushTip::new(3., true)
+            .unwrap()
+            .with_hardness(Hardness::new(hardness).unwrap());
+        let mut mask = CoverageMask::new(6, 5);
+        mask.stamp_segment(center, center, tip).unwrap();
+        assert_eq!(
+            std::array::from_fn(|x| mask.coverage(x as u32, 2)),
+            [0, middle, 255, 255, middle, 0]
+        );
+    }
+}
