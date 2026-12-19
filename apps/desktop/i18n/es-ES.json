@@ -19,6 +19,7 @@
   "shapes": "Formas",
   "finish_shape": "Finalizar forma",
   "finish_pixels": "Finalizar píxeles",
+  "rectangle_select": "Selección rectangular",
   "move_pixels": "Mover píxeles",
   "undo": "Deshacer",
   "menu_undo": "&Deshacer",
