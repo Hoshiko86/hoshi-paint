@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-19T01:07:26+00:00",
+ "generated": "2026-12-19T01:12:17+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "cffa544",
+ "sha": "0962c2d",
  "metrics": {
   "coverage": {
    "crates": [
@@ -727,7 +727,7 @@
   },
   "ci": {
    "window_days": 30,
-   "runs": 582,
+   "runs": 583,
    "flaky": {
     "count": 15,
     "percent": 2.6,
@@ -836,12 +836,12 @@
     ],
     "count": 1,
     "median_ready_to_merge_hours": 0.18,
-    "merged": 114
+    "merged": 115
    },
    "ok": true
   },
   "owner": {
-   "count": 5,
+   "count": 4,
    "items": [
     {
      "number": 549,
@@ -849,13 +849,6 @@
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/549",
      "kind": "PR",
      "since": "2026-12-18T23:36:53Z"
-    },
-    {
-     "number": 545,
-     "title": "[TEST-2] Check shape, line and transparency shortcuts against the full rendering",
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/545",
-     "kind": "PR",
-     "since": "2026-12-18T23:06:29Z"
     },
     {
      "number": 527,
@@ -884,7 +877,7 @@
   "defects": {
    "window_days": 90,
    "bugs": 5,
-   "merged_prs": 317,
+   "merged_prs": 318,
    "per_10_prs": 0.16,
    "open": [],
    "ok": true
