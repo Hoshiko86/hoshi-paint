@@ -98,7 +98,7 @@ impl Document {
             || height == 0
             || width > MAX_DIMENSION
             || height > MAX_DIMENSION
-            || (u64::from(width) * u64::from(height)) > usize::MAX as u64 / 4
+            || (u64::from(width) * u64::from(height)) > convert::size_u64(usize::MAX)? / 4
         {
             Err(Error::InvalidDimensions)
         } else {
@@ -119,7 +119,7 @@ impl Document {
         Self::validate_resolution(resolution)?;
         self.image_editable()?;
         let before = self.state.clone();
-        self.state.resolution = (resolution * 1000.0).round() as u32;
+        self.state.resolution = convert::saturating_u32((resolution * 1000.0).round());
         self.checkpoint(before, HistoryLabel::Resolution)?;
         Ok(())
     }
@@ -132,7 +132,7 @@ impl Document {
     ) -> Result<Self, Error> {
         Self::validate_resolution(resolution)?;
         let mut document = Self::new(width, height)?;
-        document.state.resolution = (resolution * 1000.0).round() as u32;
+        document.state.resolution = convert::saturating_u32((resolution * 1000.0).round());
         document.state.layers[0].pixels = Arc::new(PixelStore::new(width, height, color));
         Ok(document)
     }
@@ -184,10 +184,13 @@ impl Document {
                     for x in left..right {
                         let nx = i64::from(x) + dx;
                         let ny = i64::from(y) + dy;
-                        if nx >= 0 && ny >= 0 && nx < i64::from(width) && ny < i64::from(height) {
+                        let (Ok(nx), Ok(ny)) = (u32::try_from(nx), u32::try_from(ny)) else {
+                            continue;
+                        };
+                        if nx < width && ny < height {
                             let color = layer.pixels.get(x, y);
                             if color != background {
-                                pixels.set(nx as u32, ny as u32, color)?;
+                                pixels.set(nx, ny, color)?;
                             }
                         }
                     }
@@ -229,7 +232,7 @@ impl Document {
         }
         self.state.width = width;
         self.state.height = height;
-        self.state.resolution = (resolution * 1000.0).round() as u32;
+        self.state.resolution = convert::saturating_u32((resolution * 1000.0).round());
         self.state.selection = None;
         self.checkpoint(before, HistoryLabel::Resize)?;
         Ok(())
