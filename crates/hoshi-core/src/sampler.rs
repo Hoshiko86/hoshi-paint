@@ -89,7 +89,11 @@ impl Document {
                         && shape.rendering.line_style == LineStyle::Solid
                         && width * 2. >= f64::from(shape.width.min(shape.height))
                 }
-                ShapeStyle::Both { fill, outline, .. } => fill.a == 255 && outline.a == 255,
+                ShapeStyle::Both { fill, outline, .. } => {
+                    fill.a == 255
+                        && outline.a == 255
+                        && shape.rendering.line_style == LineStyle::Solid
+                }
             };
             let layer = &self.state.layers[self.state.selected];
             // A filled rectangle/ellipse is convex. Opaque global corners imply
@@ -266,5 +270,31 @@ impl<'a> CompositeSampler<'a> {
             output = color.over(output, layer.opacity);
         }
         output
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::{Color, Document, LineStyle, Shape, ShapeKind, ShapeStyle};
+
+    #[test]
+    fn dashed_outline_exposes_transparency_despite_opaque_fill_and_corners() {
+        let mut doc = Document::new(16, 16).unwrap();
+        let style = ShapeStyle::Both {
+            fill: Color::rgba(255, 0, 0, 255),
+            outline: Color::rgba(0, 0, 255, 255),
+            width: 2.,
+        };
+        let mut shape = Shape::new(ShapeKind::Rectangle, -2, 0, 20, 20, style);
+        shape.rendering.line_style = LineStyle::Dash;
+        doc.begin_shape(shape).unwrap();
+        for (x, y) in [(0, 0), (15, 0), (0, 15), (15, 15)] {
+            assert_eq!(doc.composite_pixel(x, y, true).a, 255);
+        }
+        assert!(doc.has_transparency_fast());
+
+        shape.rendering.line_style = LineStyle::Solid;
+        doc.adjust_shape(shape).unwrap();
+        assert!(!doc.has_transparency_fast());
     }
 }
