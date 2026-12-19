@@ -56,6 +56,8 @@ catalog_keys! {
         antialiasing => set_antialiasing,
         apply_image_settings => set_apply_image_settings,
         background => set_background,
+        background_black => set_background_black,
+        background_primary => set_background_primary,
         background_secondary => set_background_secondary,
         background_transparent => set_background_transparent,
         background_white => set_background_white,
@@ -408,6 +410,7 @@ catalog_keys! {
         history_line_curve,
         history_move_pixels,
         history_oldest,
+        history_pencil,
         history_rectangle,
         history_rectangle_select,
         history_rename_layer,
@@ -806,6 +809,7 @@ fn apply_translations(translations: Translations<'_>, localizer: &Localizer) {
     translations.set_hint_undo(hint(Command::Undo));
     translations.set_hint_redo(hint(Command::Redo));
     translations.set_hint_commit(hint(Command::Commit { deselect: true }));
+    translations.set_hint_switch_color_slot(hint(Command::SwitchColorSlot));
     translations.set_hint_swap_colors(hint(Command::SwapColors));
     translations.set_hint_reset_colors(hint(Command::ResetColors));
     translations.set_hint_tools(hint(Command::TogglePanel(Panel::Tools)));
@@ -991,6 +995,7 @@ mod tests {
             "hint-line-curve",
             "hint-shapes",
             "hint-swap-colors",
+            "hint-switch-color-slot",
             "hint-tools",
             "hint-undo",
             "hint-zoom-in",

@@ -36,14 +36,6 @@ mod active_edit;
 )]
 mod blend;
 pub use blend::{BlendMode, blend_pixel};
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
-    )
-)]
 mod clip;
 #[cfg_attr(
     not(test),
@@ -95,34 +87,10 @@ mod pixels;
 mod polygon;
 mod sampler;
 pub use sampler::CompositeSampler;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
-    )
-)]
 mod selection;
 mod selection_api;
 mod selection_edit;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
-    )
-)]
 mod shapes;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
-    )
-)]
 mod stroke;
 pub use memory::{MemoryReservation, configure_memory_budget, memory_budget, memory_usage};
 pub use pixels::{PixelStore, TILE_SIZE};
@@ -157,15 +125,6 @@ pub use line_curve::{CurveKind, LineCap, LineCurve};
     )
 )]
 pub mod effects;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        clippy::cast_precision_loss,
-        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
-    )
-)]
 pub mod rendering;
 pub use rendering::{FillPattern, LineStyle, RenderOptions, Shape, ShapeKind, ShapeStyle};
 

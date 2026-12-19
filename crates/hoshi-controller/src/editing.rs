@@ -4,6 +4,7 @@
 //! native pointer/key events are translated by the UI adapter.
 use super::tools::{
     PointerInput, ToolState,
+    brush::BrushTool,
     line_curve::LineCurveTool,
     move_pixels::{self, CENTER, MovePixelsTool, PixelGesture},
     select::RectangleSelectTool,
@@ -379,6 +380,15 @@ impl Controller {
                     PointerInput { x, y },
                     false,
                 )?;
+            }
+            Tool::Pencil => {
+                self.commit()?;
+                let color = match button {
+                    PointerButton::Primary => self.colors.primary,
+                    PointerButton::Secondary => self.colors.secondary,
+                };
+                let tool = BrushTool::pencil(color, point)?;
+                self.begin_tool(ToolState::Brush(tool), PointerInput { x, y }, false)?;
             }
             Tool::Brush | Tool::Eraser => self.begin_paint(PointerInput { x, y }, button)?,
             Tool::Rectangle => {

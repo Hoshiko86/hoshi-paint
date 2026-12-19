@@ -34,14 +34,23 @@ fn workspace_shortcuts_preserve_slot_selection_and_do_not_intercept_text_input()
             .dispatch_event(WindowEvent::KeyReleased { text: text.into() });
     };
     picker.invoke_set_rgba(220, 30, 40, 128);
-    ui.invoke_select_color_slot(1);
-    picker.invoke_set_rgba(20, 70, 240, 200);
-    let primary = state.borrow().primary_color();
-    let secondary = state.borrow().secondary_color();
     click(LogicalPosition::new(
         ui.get_canvas_left() + 300.,
         ui.get_canvas_top() + 300.,
     ));
+    assert_eq!(state.borrow().color_slot(), ColorSlot::Primary);
+    key("c");
+    assert_eq!(state.borrow().color_slot(), ColorSlot::Secondary);
+    assert_eq!(picker.get_color_slot(), 1);
+    picker.invoke_set_rgba(20, 70, 240, 200);
+    let primary = state.borrow().primary_color();
+    let secondary = state.borrow().secondary_color();
+    key("c");
+    assert_eq!(state.borrow().color_slot(), ColorSlot::Primary);
+    assert_eq!(picker.get_color_slot(), 0);
+    key("c");
+    assert_eq!(state.borrow().color_slot(), ColorSlot::Secondary);
+    assert_eq!(picker.get_color_slot(), 1);
     key("x");
     assert_eq!(state.borrow().primary_color(), secondary);
     assert_eq!(state.borrow().secondary_color(), primary);

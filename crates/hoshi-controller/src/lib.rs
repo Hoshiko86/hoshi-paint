@@ -47,7 +47,7 @@ use tools::{
     pan::PanTool,
     shapes::{ShapeGesture, ShapeTool},
 };
-pub use viewport::{Viewport, ZoomStep};
+pub use viewport::{ScrollAnchor, Viewport, ZoomStep};
 
 pub use hoshi_core::{
     Anchor, Color, FillPattern, HistoryLabel, HistoryStep, ImageTransform, LayerTransform,
@@ -92,6 +92,8 @@ pub enum Tool {
     Eyedropper,
     /// Paint a circular brush stroke.
     Brush,
+    /// Draw a hard, aliased one-pixel line.
+    Pencil,
     /// Erase alpha with a circular brush stroke.
     Eraser,
     /// Transform selected pixels or the whole active layer.

@@ -13,6 +13,7 @@ use std::sync::Arc;
 pub(crate) struct ActiveStroke {
     layer: usize,
     style: StrokeStyle,
+    label: HistoryLabel,
     last: Point,
     pressure: Pressure,
     carry: f64,
@@ -59,6 +60,25 @@ impl Document {
         at: Point,
         pressure: Pressure,
     ) -> Result<(), Error> {
+        let label = match style.blend {
+            StrokeBlend::Paint(_) => HistoryLabel::Brush,
+            StrokeBlend::Erase => HistoryLabel::Eraser,
+        };
+        self.start_stroke(style, at, pressure, label)
+    }
+
+    /// Starts a full-pressure stroke recorded as Pencil on commit.
+    pub fn begin_pencil_stroke(&mut self, style: StrokeStyle, at: Point) -> Result<(), Error> {
+        self.start_stroke(style, at, Pressure::FULL, HistoryLabel::Pencil)
+    }
+
+    fn start_stroke(
+        &mut self,
+        style: StrokeStyle,
+        at: Point,
+        pressure: Pressure,
+        label: HistoryLabel,
+    ) -> Result<(), Error> {
         if !(at.x.is_finite() && at.y.is_finite()) {
             return Err(Error::InvalidStroke);
         }
@@ -69,6 +89,7 @@ impl Document {
         self.active = Some(ActiveEdit::Stroke(ActiveStroke {
             layer: self.state.selected,
             style,
+            label,
             last: at,
             pressure,
             carry: 0.,
@@ -104,8 +125,8 @@ impl Document {
         Ok(())
     }
 
-    /// Writes the stroke into its layer as exactly one history entry labelled
-    /// `HistoryLabel::Brush` or `Eraser`. Returns whether pixels changed; a no-op adds no
+    /// Writes the stroke into its layer as one history entry with its original
+    /// tool label. Returns whether pixels changed; a no-op adds no
     /// entry. On error the layer and history are unchanged and the stroke
     /// stays active so the caller can retry or cancel.
     pub fn commit_stroke(&mut self) -> Result<bool, Error> {
@@ -115,10 +136,6 @@ impl Document {
         if stroke.mask.is_empty() {
             return Ok(false);
         }
-        let label = match stroke.style.blend {
-            StrokeBlend::Paint(_) => HistoryLabel::Brush,
-            StrokeBlend::Erase => HistoryLabel::Eraser,
-        };
         let Some(layer) = self.state.layers.get(stroke.layer) else {
             self.active = Some(ActiveEdit::Stroke(stroke));
             return Err(Error::InvalidLayer);
@@ -158,7 +175,7 @@ impl Document {
         }
         let before = self.state.clone();
         self.state.layers[stroke.layer].pixels = Arc::new(pixels);
-        if let Err(error) = self.checkpoint(before, label) {
+        if let Err(error) = self.checkpoint(before, stroke.label) {
             self.active = Some(ActiveEdit::Stroke(stroke));
             return Err(error);
         }

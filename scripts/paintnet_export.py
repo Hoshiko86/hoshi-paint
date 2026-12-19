@@ -119,6 +119,11 @@ def access_letter(key):
     return match.group(1).lower()
 
 
+def layer_name_matches(name, source):
+    stem = Path(source).stem
+    return name in (source, stem) or name.startswith(f"{stem}:")
+
+
 class PaintNet:
     def __init__(self, exe, fixtures, log):
         self.exe = exe
@@ -351,7 +356,7 @@ class PaintNet:
         dialog = self.wait_dialog("Layer Properties.*")
         with self.action("check selected layer"):
             edits = [(edit, edit.get_value()) for edit in dialog.descendants(control_type="Edit")]
-            if not any(name in (layer.source, Path(layer.source).stem) for _, name in edits):
+            if not any(layer_name_matches(name, layer.source) for _, name in edits):
                 raise RuntimeError(f"expected {layer.source}, found {[value for _, value in edits]}")
             opacity, = (edit for edit, value in edits if value.isdigit())
         with self.action(f"blend mode {layer.mode}"):

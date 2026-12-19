@@ -2,6 +2,7 @@
 use super::{FillPattern, LineStyle, Shape, ShapeKind, ShapeStyle};
 use crate::{
     Color,
+    convert::{index_f64, saturating_u8, saturating_usize},
     geometry::{Frame, Point, PreparedTransform},
 };
 const ARC_STEPS: usize = 128;
@@ -33,7 +34,7 @@ impl RasterShape {
         if shape.kind == ShapeKind::Ellipse && shape.rendering.line_style != LineStyle::Solid {
             let mut previous = Point::new(0., -ry);
             for (i, length) in arc_lengths.iter_mut().enumerate().skip(1) {
-                let angle = i as f64 * std::f64::consts::TAU / ARC_STEPS as f64;
+                let angle = index_f64(i) * std::f64::consts::TAU / index_f64(ARC_STEPS);
                 let point = Point::new(rx * angle.sin(), -ry * angle.cos());
                 *length = previous.distance(point);
                 previous = point;
@@ -118,11 +119,11 @@ impl RasterShape {
                 let angle = (p.x / rx)
                     .atan2(-p.y / ry)
                     .rem_euclid(std::f64::consts::TAU);
-                let position = angle * ARC_STEPS as f64 / std::f64::consts::TAU;
-                let index = (position.floor() as usize).min(ARC_STEPS - 1);
+                let position = angle * index_f64(ARC_STEPS) / std::f64::consts::TAU;
+                let index = saturating_usize(position.floor()).min(ARC_STEPS - 1);
                 self.arc_lengths[index]
                     + (self.arc_lengths[index + 1] - self.arc_lengths[index])
-                        * (position - index as f64)
+                        * (position - index_f64(index))
             }
         }
     }
@@ -258,13 +259,14 @@ impl RasterShape {
             return None;
         }
         let channel = |a: u8, b: u8| {
-            ((f64::from(a) * weights[0] + f64::from(b) * weights[1]) / alpha).round() as u8
+            let weighted = f64::from(a) * weights[0] + f64::from(b) * weights[1];
+            saturating_u8((weighted / alpha).round())
         };
         Some(Color::rgba(
             channel(first.r, second.r),
             channel(first.g, second.g),
             channel(first.b, second.b),
-            alpha.round() as u8,
+            saturating_u8(alpha.round()),
         ))
     }
 
@@ -326,7 +328,7 @@ impl RasterShape {
         if a == 0 {
             return None;
         }
-        let [r, g, b] = channels.map(|sum| ((sum + alpha / 2) / alpha) as u8);
-        Some(Color::rgba(r, g, b, a as u8))
+        let [r, g, b] = channels.map(|sum| u8::try_from((sum + alpha / 2) / alpha).ok());
+        Some(Color::rgba(r?, g?, b?, u8::try_from(a).ok()?))
     }
 }
