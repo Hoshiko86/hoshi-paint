@@ -94,6 +94,32 @@ fn edit(w: &mut Workspace, name: &str) {
     w.rename_layer(name).unwrap();
 }
 #[test]
+fn lossless_exports_confirm_flattening_and_round_trip_the_composite() {
+    i_slint_backend_testing::init_no_event_loop();
+    let (ui, state) = create_app_with_dialogs(Rc::new(Dialogs::default())).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let document = crate::support::layered();
+    let expected = document.composite(false);
+    assert!(expected.iter().any(|c| (1..255).contains(&c.a)));
+    let project = dir.path().join("layers.hoshi");
+    files::save_atomic(&project, &document, FileFormat::Project, 95).unwrap();
+    for ext in ["bmp", "DIB", "tga", "tif", "TIFF", "webp"] {
+        state.borrow_mut().open_path(&project).unwrap();
+        refresh_workspace(&ui, &state);
+        assert_eq!(state.borrow().document().layers().len(), 3);
+        let path = dir.path().join(format!("export.{ext}"));
+        ui.invoke_save_document_as(path.to_string_lossy().as_ref().into());
+        assert!(ui.get_save_config_visible());
+        assert!(!ui.get_save_config_jpeg());
+        assert!(!path.exists());
+        ui.invoke_confirm_save_configuration(true);
+        assert_eq!(state.borrow().document().layers().len(), 1);
+        let loaded = files::load(&path, "Background").unwrap();
+        assert_eq!(loaded.layers()[0].pixels(), expected, "{ext}");
+    }
+}
+
+#[test]
 fn codecs_tabs_savepoints_and_failed_writes_preserve_documents() {
     let dir = tempfile::tempdir().unwrap();
     let pixels = vec![Color::rgba(27, 83, 141, 0), Color::rgba(31, 85, 203, 127)];

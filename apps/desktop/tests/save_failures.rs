@@ -109,6 +109,10 @@ fn read_only_destination_is_reported_and_left_unchanged() {
         ("hoshi", FileFormat::Project),
         ("png", FileFormat::Png),
         ("jpg", FileFormat::Jpeg),
+        ("bmp", FileFormat::Bmp),
+        ("tga", FileFormat::Tga),
+        ("tiff", FileFormat::Tiff),
+        ("webp", FileFormat::WebP),
     ] {
         let path = dir.path().join(format!("existing.{extension}"));
         fs::write(&path, b"original").unwrap();
@@ -217,4 +221,39 @@ fn project_read_over_the_memory_budget_fails_cleanly() {
             );
         },
     );
+}
+
+#[test]
+fn oversized_exports_fail_before_flattening_or_creating_files() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("large.webp");
+    let mut workspace = Workspace::default();
+    workspace
+        .new_image(1, 16_384, 96., Color::TRANSPARENT)
+        .unwrap();
+    workspace.add_layer("Second").unwrap();
+    assert!(matches!(
+        workspace.save_to(&path, 95, true),
+        Err(WorkspaceError::File(FileError::WebPDimensionsTooLarge))
+    ));
+    assert_eq!(workspace.document().layers().len(), 2);
+    let wide = Document::new(65_536, 1).unwrap();
+    assert!(matches!(
+        files::save_atomic(&path, &wide, FileFormat::WebP, 95),
+        Err(FileError::WebPDimensionsTooLarge)
+    ));
+    assert!(matches!(
+        files::save_atomic(&path.with_extension("tga"), &wide, FileFormat::Tga, 95),
+        Err(FileError::TgaDimensionsTooLarge)
+    ));
+    let large = Document::new(32_768, 32_768).unwrap();
+    assert!(matches!(
+        files::save_atomic(&path.with_extension("bmp"), &large, FileFormat::Bmp, 95),
+        Err(FileError::BmpDimensionsTooLarge)
+    ));
+    assert!(matches!(
+        files::save_atomic(&path.with_extension("tif"), &large, FileFormat::Tiff, 95),
+        Err(FileError::TiffDimensionsTooLarge)
+    ));
+    assert!(entries(dir.path()).is_empty());
 }
