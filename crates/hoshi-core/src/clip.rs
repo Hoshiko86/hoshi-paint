@@ -1,3 +1,4 @@
+use crate::convert::saturating_u8;
 use crate::mask::{MaskStore, TileView};
 use crate::selection::{ClipQuality, Selection};
 use crate::{Color, Document, Error, PixelStore, TILE_SIZE};
@@ -16,14 +17,14 @@ pub(crate) fn clip_color(before: Color, edited: Color, coverage: u8) -> Color {
         return Color::TRANSPARENT;
     }
     let channel = |before: u8, edited: u8| {
-        ((f32::from(before) * before_alpha + f32::from(edited) * edited_alpha) / alpha).round()
-            as u8
+        let value = (f32::from(before) * before_alpha + f32::from(edited) * edited_alpha) / alpha;
+        saturating_u8(f64::from(value.round()))
     };
     Color::rgba(
         channel(before.r, edited.r),
         channel(before.g, edited.g),
         channel(before.b, edited.b),
-        (alpha / 255.).round() as u8,
+        saturating_u8(f64::from((alpha / 255.).round())),
     )
 }
 

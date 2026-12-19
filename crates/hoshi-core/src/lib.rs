@@ -36,14 +36,6 @@ mod active_edit;
 )]
 mod blend;
 pub use blend::{BlendMode, blend_pixel};
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
-    )
-)]
 mod clip;
 #[cfg_attr(
     not(test),
@@ -95,14 +87,6 @@ mod pixels;
 mod polygon;
 mod sampler;
 pub use sampler::CompositeSampler;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
-    )
-)]
 mod selection;
 mod selection_api;
 mod selection_edit;

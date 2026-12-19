@@ -4,6 +4,7 @@
     expect(dead_code, reason = "ADR 0001 slice 4 wires Selection into State")
 )]
 
+use crate::convert::{pixel_index, saturating_u8, saturating_u32};
 use crate::geometry::{Affine, Frame};
 use crate::mask::MaskStore;
 use crate::polygon::{BoolOp, PolygonSet};
@@ -156,10 +157,10 @@ impl Selection {
         Ok(Some(Self {
             geometry,
             bounds: (
-                left.floor().clamp(0.0, f64::from(canvas.0)) as u32,
-                top.floor().clamp(0.0, f64::from(canvas.1)) as u32,
-                right.ceil().clamp(0.0, f64::from(canvas.0)) as u32,
-                bottom.ceil().clamp(0.0, f64::from(canvas.1)) as u32,
+                saturating_u32(left.floor().clamp(0.0, f64::from(canvas.0))),
+                saturating_u32(top.floor().clamp(0.0, f64::from(canvas.1))),
+                saturating_u32(right.ceil().clamp(0.0, f64::from(canvas.0))),
+                saturating_u32(bottom.ceil().clamp(0.0, f64::from(canvas.1))),
             ),
             canvas,
             _reservation: reservation,
@@ -204,7 +205,7 @@ impl Selection {
             ClipQuality::Antialiased => 4,
         };
         let edges = self.edges().filter(|(a, b)| a.1 != b.1).count();
-        let width = (right - left) as usize;
+        let width = pixel_index(right - left)?;
         let bytes = [
             std::mem::size_of::<EdgeEntry>(),
             std::mem::size_of::<ActiveEntry<'_>>(),
@@ -239,7 +240,8 @@ impl Selection {
             for (x, &count) in (left..right).zip(&counts) {
                 if count != 0 {
                     let total = samples * samples;
-                    mask.set_max(x, y, ((u32::from(count) * 255 + total / 2) / total) as u8)?;
+                    let coverage = (u32::from(count) * 255 + total / 2) / total;
+                    mask.set_max(x, y, saturating_u8(f64::from(coverage)))?;
                 }
             }
         }
@@ -312,15 +314,21 @@ fn count_spans(crossings: &[(f64, i64)], samples: u32, left: u32, right: u32, co
     let mut start = 0.0;
     for &(end, sign) in crossings {
         if winding != 0 {
-            let first = (start * f64::from(samples) - 0.5)
-                .ceil()
-                .max(f64::from(left) * f64::from(samples)) as u64;
-            let last = (end * f64::from(samples) - 0.5)
-                .ceil()
-                .min(f64::from(right) * f64::from(samples)) as u64;
+            // In-bounds sample indices are below MAX_DIMENSION * 4.
+            let first = saturating_u32(
+                (start * f64::from(samples) - 0.5)
+                    .ceil()
+                    .max(f64::from(left) * f64::from(samples)),
+            );
+            let last = saturating_u32(
+                (end * f64::from(samples) - 0.5)
+                    .ceil()
+                    .min(f64::from(right) * f64::from(samples)),
+            );
             for sample in first..last {
-                if let Some(count) =
-                    counts.get_mut((sample / u64::from(samples) - u64::from(left)) as usize)
+                if let Some(count) = pixel_index(sample / samples - left)
+                    .ok()
+                    .and_then(|index| counts.get_mut(index))
                 {
                     *count += 1;
                 }
