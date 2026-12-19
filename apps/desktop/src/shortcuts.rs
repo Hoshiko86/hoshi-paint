@@ -500,10 +500,10 @@ fn run(ui: &AppWindow, command: Command, cycle: &Cell<Option<ToolCycle>>) -> boo
                 return false;
             }
             match zoom {
-                Zoom::In | Zoom::Out => ui.invoke_zoom_at(
+                Zoom::In | Zoom::Out => ui.invoke_zoom_step(
                     ui.get_canvas_width() / 2.,
                     ui.get_canvas_height() / 2.,
-                    if zoom == Zoom::In { 1. } else { -1. },
+                    zoom == Zoom::In,
                 ),
                 Zoom::Window => ui.invoke_fit_canvas(),
                 Zoom::Actual => ui.invoke_action(4),

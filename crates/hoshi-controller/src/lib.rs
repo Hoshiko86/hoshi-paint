@@ -47,7 +47,7 @@ use tools::{
     pan::PanTool,
     shapes::{ShapeGesture, ShapeTool},
 };
-pub use viewport::Viewport;
+pub use viewport::{Viewport, ZoomStep};
 
 pub use hoshi_core::{
     Anchor, Color, FillPattern, HistoryLabel, HistoryStep, ImageTransform, LineStyle,

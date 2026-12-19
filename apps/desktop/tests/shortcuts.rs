@@ -565,16 +565,12 @@ fn zoom_accelerators_match_the_view_actions_once_per_press() {
     let center = (ui.get_canvas_width() / 2., ui.get_canvas_height() / 2.);
 
     key(ui, Key::Control, true);
-    for (text, shift, delta) in [
-        ("=", false, 1.),
-        ("+", false, 1.),
-        ("+", true, 1.),
-        ("-", false, -1.),
+    for (text, shift, expected) in [
+        ("=", false, 1.5),
+        ("+", false, 1.5),
+        ("+", true, 1.5),
+        ("-", false, 0.67),
     ] {
-        ui.invoke_action(4);
-        ui.invoke_zoom_at(center.0, center.1, delta);
-        let expected = ui.get_zoom();
-        assert_ne!(expected, 1.);
         ui.invoke_action(4);
         if shift {
             key(ui, Key::Shift, true);
@@ -588,10 +584,11 @@ fn zoom_accelerators_match_the_view_actions_once_per_press() {
 
     ui.invoke_fit_canvas();
     let fitted = ui.get_zoom();
-    assert_ne!(fitted, 1.);
-    ui.invoke_action(4);
+    assert!(fitted <= 1.);
+    ui.invoke_zoom_step(center.0, center.1, true);
     tap(ui, "b");
     assert_eq!(ui.get_zoom(), fitted);
+    ui.invoke_zoom_step(center.0, center.1, true);
     tap(ui, "0");
     assert_eq!(ui.get_zoom(), 1.);
     key(ui, Key::Control, false);
@@ -1108,7 +1105,7 @@ fn physical_shortcuts_save_once_and_reset_zoom_but_preserve_altgr() {
     key(ui, Key::Alt, false);
     assert_eq!(calls.get(), 1);
 
-    ui.invoke_fit_canvas();
+    ui.invoke_zoom_step(0., 0., true);
     assert_ne!(ui.get_zoom(), 1.);
     simulate_press(KeyCode::Digit0);
     tap(ui, "à");
