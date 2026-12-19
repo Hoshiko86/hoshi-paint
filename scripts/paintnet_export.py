@@ -223,25 +223,42 @@ class PaintNet:
 
     def file_dialog(self, window, path, action):
         with self.action(f"enter file name {path}"):
-            window.child_window(control_type="Edit", title_re="File name.*").set_edit_text(str(path))
+            filename = window.child_window(control_type="ComboBox", auto_id="1148")
+            edits = filename.descendants(control_type="Edit")
+            if edits:
+                edits[0].set_edit_text(str(path))
+            else:
+                # Quote send_keys metacharacters in literal paths.
+                keys = re.sub(r"[+^%~(){}]", r"{\g<0>}", str(path))
+                filename.type_keys("^a" + keys, with_spaces=True)
         with self.action(f"click {action}"):
-            window.child_window(control_type="Button", title=action).click_input()
+            window.child_window(control_type="Button", auto_id="1").click_input()
             window.wait_not("visible", timeout=TIMEOUT)
 
-    def find_import(self, previous):
+    def find_file_dialog(self, previous):
+        def has_filename(window):
+            return window.is_visible() and any(
+                combo.element_info.automation_id == "1148" and combo.is_visible()
+                for combo in window.descendants(control_type="ComboBox")
+            )
+
+        for window in self.main.descendants(control_type="Window"):
+            if has_filename(window):
+                # Keep the specification scoped to the matching child, even without an HWND.
+                return self.main.child_window(
+                    control_type="Window", predicate_func=lambda info: info == window.element_info
+                )
         for window in self.app.windows(visible_only=True):
-            if window.handle in previous:
-                continue
-            for edit in window.descendants(control_type="Edit"):
-                if edit.is_visible() and edit.element_info.name.startswith("File name"):
-                    return self.app.window(handle=window.handle)
+            if (window.handle not in previous and window.element_info.control_type == "Window"
+                    and has_filename(window)):
+                return self.app.window(handle=window.handle)
         return None
 
-    def wait_import(self, previous):
+    def wait_file_dialog(self, previous):
         from pywinauto.timings import wait_until
 
         with self.action("wait for new file-name dialog"):
-            return wait_until(TIMEOUT, 0.2, lambda: self.find_import(previous),
+            return wait_until(TIMEOUT, 0.2, lambda: self.find_file_dialog(previous),
                               op=lambda item, _: item is not None)
 
     def open_import(self):
@@ -264,12 +281,12 @@ class PaintNet:
                 key = access_letter(item.element_info.element.CurrentAccessKey)
             with self.action(f"Import from File via {key}"):
                 send_keys(key, vk_packet=False)
-            return self.wait_import(previous)
+            return self.wait_file_dialog(previous)
         except Exception:
             self.write(traceback.format_exc())
             self.diagnostics()
             # A slow dialog may have appeared during diagnostics.
-            dialog = self.find_import(previous)
+            dialog = self.find_file_dialog(previous)
             if dialog is not None:
                 return dialog
         with self.action("dismiss menu before click fallback"):
@@ -277,7 +294,7 @@ class PaintNet:
         with self.action("click Layers"):
             layers.click_input()
         self.click("MenuItem", r"Import from File")
-        return self.wait_import(previous)
+        return self.wait_file_dialog(previous)
 
     def import_layer(self, layer):
         dialog = self.open_import()
@@ -312,9 +329,10 @@ class PaintNet:
 
         if path.exists():
             raise FileExistsError(path)
+        previous = {window.handle for window in self.app.windows(visible_only=True)}
         with self.action(f"Save As PNG {path.name}"):
             self.main.type_keys("^+s")
-        dialog = self.dialog("Save As")
+        dialog = self.wait_file_dialog(previous)
         with self.action("expand file types"):
             dialog.child_window(control_type="ComboBox", title_re="Save as type.*").expand()
         self.click("ListItem", r".*\*\.png\b")
