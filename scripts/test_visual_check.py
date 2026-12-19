@@ -47,8 +47,15 @@ class VisualCheckTests(unittest.TestCase):
                 ]:
                     self.assertEqual(args[args.index(flag) + 1], value)
 
+    @patch("visual_check.subprocess.run")
+    def test_macos_screenshot_uses_screencapture(self, runner):
+        driver.screenshot("macos", Path("one frame.png"))
+        runner.assert_called_once_with(
+            ["screencapture", "-x", "one frame.png"], timeout=15, check=True,
+        )
+
     def test_single_frame_uses_video_input(self):
-        for host in ("windows", "macos", "linux"):
+        for host in ("windows", "linux"):
             with self.subTest(host=host):
                 video = driver.capture_args(host, "video.mp4", ":99")
                 args = driver.screenshot_args(host, Path("one frame.png"), ":99")
