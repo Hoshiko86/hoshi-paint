@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       mutants:
-        description: Also run mutation testing (about 1 hour across 8 runners)
+        description: Also run mutation testing (about 2 hours across 16 runners)
         type: boolean
         default: false
       backfill_days:
@@ -37,7 +37,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
@@ -50,7 +50,7 @@ jobs:
           key: mutants
       - name: Install cargo-mutants
         run: cargo install --locked cargo-mutants --version "$MUTANTS_VERSION"
-      - name: Mutation testing (shard ${{ matrix.shard }}/8)
+      - name: Mutation testing (shard ${{ matrix.shard }}/16)
         # Exit 2 = some mutants survived and 3 = timeouts: both are results.
         # 1 is a usage error and 4 a failing baseline: real failures.
         env:
@@ -60,7 +60,7 @@ jobs:
           mkdir -p target/mutants
           set +e
           cargo mutants --package hoshi-core --package hoshi-controller \
-            --shard "${{ matrix.shard }}/8" --timeout-multiplier 3 --output target/mutants
+            --shard "${{ matrix.shard }}/16" --timeout-multiplier 3 --output target/mutants
           code=$?
           case "$code" in 0|2|3) ;; *) exit "$code" ;; esac
           test -f target/mutants/mutants.out/outcomes.json

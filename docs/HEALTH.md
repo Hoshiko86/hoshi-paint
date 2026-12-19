@@ -19,7 +19,7 @@ Run the workflow once by hand (Actions → Project health → Run workflow, tick
 | --- | --- | --- | --- |
 | Test coverage | Line coverage of core, controller and desktop, against the floors in `xtask/src/coverage.rs` | `coverage` artifact (lcov) of the latest green `main` CI run | latest |
 | Tests by type | `#[test]` count by layer: logic (core/controller `src/`), integration (core/controller `tests/`), UI (desktop, Slint testing backend), native smoke (`xtask/src/smoke.rs` entries), tooling (xtask + `scripts/test_*.py`); plus cases run on Linux CI from JUnit | sources + `junit-ubuntu-latest` | latest |
-| Test strength | Mutation score: caught ÷ (caught + survived + timeout), unviable excluded | weekly `cargo mutants` on hoshi-core and hoshi-controller, 8 shards | weekly |
+| Test strength | Mutation score: caught ÷ (caught + survived + timeout), unviable excluded | weekly `cargo mutants` on hoshi-core and hoshi-controller, 16 shards | weekly |
 | Paint.NET parity | (done + ½ partial) ÷ rows in `docs/PARITY.md` tables, Hoshi-only extras excluded; only as fresh as that file | `docs/PARITY.md` | latest |
 | Issue quality | Share of started `codex-task` issues with no Codex scope question (connector comment with a question, or the "❓ Codex stopped with a scope question" report) | issue comments | 90 days |
 | Cycle time | Start = first of `/codex-implement`, a Codex connector comment, or a linked PR; end = closed as completed. Median and 85th percentile | issue comments + timeline | closed in 30 days |
