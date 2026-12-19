@@ -490,8 +490,8 @@ export component AppWindow inherits Window {
             MenuSeparator { }
             MenuItem { title: Translations.menu-flip-horizontal; enabled: root.has-document && !root.modal-visible; activated => { root.image-command(0); } }
             MenuItem { title: Translations.menu-flip-vertical; enabled: root.has-document && !root.modal-visible; activated => { root.image-command(1); } }
-            MenuItem { title: Translations.menu-rotate-clockwise; enabled: root.has-document && !root.modal-visible; activated => { root.image-command(2); } }
-            MenuItem { title: Translations.menu-rotate-counter-clockwise; enabled: root.has-document && !root.modal-visible; activated => { root.image-command(3); } }
+            MenuItem { title: Translations.menu-rotate-clockwise; shortcut: @keys(Control + H); enabled: root.has-document && !root.modal-visible; activated => { root.image-command(2); } }
+            MenuItem { title: Translations.menu-rotate-counter-clockwise; shortcut: @keys(Control + G); enabled: root.has-document && !root.modal-visible; activated => { root.image-command(3); } }
             MenuItem { title: Translations.menu-rotate-180; enabled: root.has-document && !root.modal-visible; activated => { root.image-command(4); } }
             MenuSeparator { }
             MenuItem { title: Translations.menu-flatten; shortcut: @keys(Control + Shift + F); enabled: root.has-document && !root.modal-visible && root.can-flatten; activated => { root.image-command(5); } }

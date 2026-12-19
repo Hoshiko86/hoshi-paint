@@ -1,3 +1,4 @@
+use hoshi_core::{Color, Document};
 use hoshi_desktop::key_position::simulate_press;
 use hoshi_desktop::{AppPanels, AppWindow, ImageDialog, Translations, refresh_workspace};
 use i_slint_backend_testing::{
@@ -229,12 +230,80 @@ fn unmatched_chords_and_resize_without_a_document_are_rejected() {
     app.controller.borrow_mut().close_discard(id).unwrap();
     refresh_workspace(ui, &app.controller);
     assert!(!ui.get_has_document());
-    for key in ["a", "d", "i"] {
+    for key in ["a", "d", "i", "h", "g"] {
         assert!(!ui.invoke_shortcut(key.into(), true, false, false, false));
     }
     assert!(!ui.invoke_shortcut("r".into(), true, false, false, false));
     assert!(!ui.invoke_shortcut("R".into(), true, true, false, false));
     assert_eq!(ui.get_image_dialog_kind(), ImageDialog::Closed);
+    ui.hide().unwrap();
+}
+
+#[test]
+fn image_rotation_shortcuts_turn_pixels_once_per_press_in_every_window() {
+    let app = app();
+    let ui = &app.ui;
+    let original = [1, 2, 3, 4, 5, 6];
+    let color = |red| Color::rgba(red, 0, 0, 255);
+    let document = Document::from_rgba(3, 2, 96., original.map(color).to_vec()).unwrap();
+    app.controller.borrow_mut().replace_document(document);
+    refresh_workspace(ui, &app.controller);
+
+    let check = |size, pixels: [u8; 6], steps| {
+        let state = app.controller.borrow();
+        let doc = state.document();
+        assert_eq!((doc.width(), doc.height()), size);
+        assert_eq!(state.composite(), pixels.map(color));
+        assert_eq!(doc.undo_len(), steps);
+    };
+    let clockwise = [4, 1, 5, 2, 6, 3];
+    layer_chord(ui, "h", &[Key::Control]);
+    check((2, 3), clockwise, 1);
+    layer_chord(ui, "h", &[Key::Control]);
+    check((3, 2), [6, 5, 4, 3, 2, 1], 2);
+    ui.invoke_action(0);
+    check((2, 3), clockwise, 1);
+    ui.invoke_action(0);
+    check((3, 2), original, 0);
+    layer_chord(ui, "g", &[Key::Control]);
+    check((2, 3), [3, 6, 2, 5, 1, 4], 1);
+    ui.invoke_action(0);
+
+    fn rotate_from(panel: &impl ComponentHandle, app: &AppPanels) {
+        panel.show().unwrap();
+        layer_chord(panel, "h", &[Key::Control]);
+        assert_eq!(app.controller.borrow().document().width(), 2);
+        layer_chord(panel, "g", &[Key::Control]);
+        assert_eq!(app.controller.borrow().document().width(), 3);
+        panel.hide().unwrap();
+    }
+    rotate_from(app.history.as_ref(), &app);
+    rotate_from(app.colors.as_ref(), &app);
+    rotate_from(app.layers.as_ref(), &app);
+    rotate_from(app.tools.as_ref(), &app);
+    check((3, 2), original, 8);
+    ui.hide().unwrap();
+}
+
+// macOS shows the menu bar natively, so its items aren't in Slint's element
+// tree there (the other menu-display tests run on Linux only for the same reason).
+#[cfg(not(target_os = "macos"))]
+#[test]
+fn image_menu_shows_rotation_shortcuts() {
+    let app = app();
+    let ui = &app.ui;
+    let image = ui.global::<Translations>().get_menu_image();
+    ElementHandle::find_by_accessible_label(ui, &image)
+        .next()
+        .unwrap()
+        .mock_single_click(PointerEventButton::Left);
+    ui.window().take_snapshot().unwrap();
+    for hint in ["Ctrl+H", "Ctrl+G"] {
+        let item = ElementHandle::find_by_accessible_label(ui, hint)
+            .next()
+            .unwrap();
+        assert!(item.size().width > 0.);
+    }
     ui.hide().unwrap();
 }
 
