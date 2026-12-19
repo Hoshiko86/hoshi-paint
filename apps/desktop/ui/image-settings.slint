@@ -90,7 +90,11 @@ export component ImageSettings inherits Rectangle {
         }
         if root.kind != ImageDialog.resize: HorizontalLayout {
             Text { text: root.kind == ImageDialog.new-image ? Translations.background : Translations.fill-new-area; width: 100px; color: DesktopTheme.text; vertical-alignment: center; }
-            ComboBox { model: root.kind == ImageDialog.new-image ? [Translations.background-white, Translations.background-transparent, Translations.background-secondary] : [Translations.background-transparent, Translations.background-secondary];
+            ComboBox {
+                model: root.kind == ImageDialog.new-image
+                    ? [Translations.background-white, Translations.background-transparent, Translations.background-secondary]
+                    : [Translations.background-transparent, Translations.background-primary,
+                       Translations.background-secondary, Translations.background-white, Translations.background-black];
                 current-index <=> root.background-choice; accessible-label: Translations.image-background; }
         }
         Text { text: root.summary; wrap: word-wrap; color: DesktopTheme.muted-text; }

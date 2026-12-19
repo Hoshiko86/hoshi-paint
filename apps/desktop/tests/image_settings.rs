@@ -219,3 +219,68 @@ fn image_dialog_shortcuts_select_enum_variants_and_cancel_closes() {
     }
     ui.hide().unwrap();
 }
+
+#[test]
+fn canvas_size_fills_only_the_new_background_area() {
+    use hoshi_desktop::{ImageDialog, ImageField};
+
+    i_slint_backend_testing::init_no_event_loop();
+    let (ui, state) = create_app().unwrap();
+    state.borrow_mut().add_layer("overlay").unwrap();
+    let mut colors = state.borrow().colors();
+    colors.primary = Color::rgba(12, 34, 56, 78);
+    colors.secondary = Color::rgba(90, 87, 65, 43);
+    state.borrow_mut().set_colors(colors).unwrap();
+
+    for (choice, expected) in [
+        (0, Color::TRANSPARENT),
+        (1, colors.primary),
+        (2, colors.secondary),
+        (3, Color::rgba(255, 255, 255, 255)),
+        (4, Color::rgba(0, 0, 0, 255)),
+    ] {
+        let width = state.borrow().document().width();
+        let original = state.borrow().document().layers()[0].pixels().get(0, 0);
+        ui.invoke_show_image_settings(ImageDialog::CanvasSize);
+        assert_eq!(ui.get_image_background(), 0);
+        ui.set_image_anchor(0);
+        ui.invoke_edit_image_setting(ImageField::Width, (width + 1).to_string().into());
+        ui.set_image_background(choice);
+        ui.invoke_apply_image_settings();
+        assert_eq!(ui.get_image_dialog_kind(), ImageDialog::Closed);
+        let workspace = state.borrow();
+        let document = workspace.document();
+        assert_eq!(document.width(), width + 1);
+        let layers = document.layers();
+        assert_eq!(layers[0].pixels().get(0, 0), original);
+        assert_eq!(layers[0].pixels().get(width, 0), expected);
+        assert_eq!(layers[1].pixels().get(width, 0), Color::TRANSPARENT);
+    }
+}
+
+#[test]
+fn canvas_size_rejects_an_out_of_range_fill_choice() {
+    use hoshi_desktop::{ImageDialog, ImageField};
+
+    i_slint_backend_testing::init_no_event_loop();
+    let (ui, state) = create_app().unwrap();
+    let width = state.borrow().document().width();
+    ui.invoke_show_image_settings(ImageDialog::CanvasSize);
+    ui.invoke_edit_image_setting(ImageField::Width, (width + 1).to_string().into());
+    ui.set_image_background(5);
+    ui.invoke_apply_image_settings();
+    assert_eq!(ui.get_image_dialog_kind(), ImageDialog::CanvasSize);
+    assert_eq!(state.borrow().document().width(), width);
+    let error = ui.get_image_error();
+    assert!(
+        [
+            include_str!("../i18n/en-US.json"),
+            include_str!("../i18n/es-ES.json"),
+        ]
+        .iter()
+        .any(|catalog| {
+            let entries: serde_json::Value = serde_json::from_str(catalog).unwrap();
+            entries["image_error_invalid_choice"] == error.as_str()
+        })
+    );
+}
