@@ -219,6 +219,14 @@ class PaintNet:
     def dialog_snapshot(self):
         return {key for key, _, _, _ in self.dialogs()}
 
+    def _dialog_spec(self, child, window, title, enabled_only):
+        if child:
+            return self.main.child_window(
+                title=title, control_type=window.element_info.control_type,
+                visible_only=True, enabled_only=enabled_only,
+            )
+        return self.app.window(handle=window.handle)
+
     def find_dialog(self, pattern, required=None, previous=(), seen=None, *, enabled_only=True):
         match = None
         for key, child, window, title in self.dialogs():
@@ -234,13 +242,7 @@ class PaintNet:
                 continue
             if required is not None and not required(window):
                 continue
-            if child:
-                match = self.main.child_window(
-                    title=title, control_type=window.element_info.control_type,
-                    visible_only=True, enabled_only=enabled_only,
-                )
-            else:
-                match = self.app.window(handle=window.handle)
+            match = self._dialog_spec(child, window, title, enabled_only)
         return match
 
     def wait_dialog(self, pattern, required=None, previous=(), description=None):
@@ -302,9 +304,12 @@ class PaintNet:
 
     def file_dialog(self, window, path, action):
         with self.action(f"enter file name {path}"):
-            filename = window.child_window(control_type="ComboBox", auto_id="1148")
-            edits = filename.descendants(control_type="Edit")
-            if edits:
+            filename = self._filename_control(window)
+            if filename is None:
+                raise LookupError("file-name control disappeared")
+            if filename.element_info.control_type == "Edit":
+                filename.set_edit_text(str(path))
+            elif edits := filename.descendants(control_type="Edit"):
                 edits[0].set_edit_text(str(path))
             else:
                 # Quote send_keys metacharacters in literal paths.
@@ -316,14 +321,36 @@ class PaintNet:
             self.wait_closed(title)
 
     @staticmethod
+    def _filename_control(window):
+        for kind, ids in (("ComboBox", ("1148", "FileNameControlHost")), ("Edit", ("1001",))):
+            for control in window.descendants(control_type=kind):
+                if control.element_info.automation_id in ids and control.is_visible():
+                    return control
+        return None
+
+    @staticmethod
     def has_filename(window):
-        return any(
-            combo.element_info.automation_id == "1148" and combo.is_visible()
-            for combo in window.descendants(control_type="ComboBox")
-        )
+        return PaintNet._filename_control(window) is not None
 
     def wait_file_dialog(self, previous):
-        return self.wait_dialog(".*", self.has_filename, previous, "new file-name dialog")
+        from pywinauto.timings import TimeoutError as UIATimeoutError
+
+        try:
+            return self.wait_dialog(".*", self.has_filename, previous, "new file-name dialog")
+        except (TimeoutError, UIATimeoutError):
+            try:
+                candidates = list(self.dialogs())
+            except Exception:
+                self.write(traceback.format_exc())
+                candidates = []
+            for key, child, window, title in candidates:
+                if key in previous:
+                    continue
+                try:
+                    self._dialog_spec(child, window, title, False).print_control_identifiers()
+                except Exception:
+                    self.write(traceback.format_exc())
+            raise
 
     def open_import(self):
         from pywinauto.keyboard import send_keys
@@ -399,8 +426,14 @@ class PaintNet:
             self.main.type_keys("^+s")
         dialog = self.wait_file_dialog(previous)
         with self.action("expand file types"):
-            dialog.child_window(control_type="ComboBox", title_re="Save as type.*").expand()
-        self.click("ListItem", r".*\*\.png\b")
+            for lookup in ({"auto_id": "FileTypeControlHost"}, {"title_re": "Save as type.*"}):
+                file_type = dialog.child_window(control_type="ComboBox", **lookup)
+                if file_type.exists(timeout=0):
+                    file_type.expand()
+                    self.click("ListItem", r".*\*\.png\b")
+                    break
+            else:
+                self.write("file type not set: no type box found, using full .png path")
         self.file_dialog(dialog, path, "Save")
         config = self.wait_dialog("Save Configuration.*")
         with self.action("accept default PNG configuration"):
