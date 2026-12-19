@@ -148,6 +148,11 @@ jobs:
         uses: openai/codex-action@306c6a196a99dcc6582530c396a19d2672d5e9ec # v1
         with:
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          # Pinned (owner, 2026-12-19) so a CLI release can't change the model or
+          # its cost unnoticed. Change all three on purpose, in both workflows.
+          model: gpt-6.3-astra
+          effort: medium
+          codex-version: 0.179.0
           permission-profile: ":workspace"
           prompt-file: ${{ runner.temp }}/codex-prompt.md
           output-file: ${{ runner.temp }}/out/codex-report.md
@@ -399,6 +404,7 @@ jobs:
     permissions:
       pull-requests: write
       issues: write
+      actions: read
     steps:
       - name: Download report
         continue-on-error: true
@@ -424,6 +430,29 @@ jobs:
             const fs = require('fs');
             const { owner, repo } = context.repo;
             const issue_number = Number(process.env.PR);
+            // Codex prints "tokens used" then the count when it ends. Read it from the
+            // finished Codex job's log in this run, for spend tracking (owner,
+            // 2026-12-19). Best effort: never fails the reply.
+            async function codexTokens(self, target) {
+              try {
+                const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun,
+                  { owner, repo, run_id: context.runId, filter: 'latest', per_page: 100 });
+                const me = jobs.find(j => j.status === 'in_progress' &&
+                  (j.name === self || j.name.endsWith(` / ${self}`)));
+                if (!me) return '';
+                const name = me.name.slice(0, me.name.length - self.length) + target;
+                const job = jobs.find(j => j.name === name && j.status === 'completed');
+                if (!job) return '';
+                const { data } = await github.rest.actions.downloadJobLogsForWorkflowRun({ owner, repo, job_id: job.id });
+                const counts = [...String(data).matchAll(/tokens used[^\n]*\n\S+\s+([\d,]+)\s*$/gm)]
+                  .map(m => Number(m[1].replace(/,/g, '')));
+                if (!counts.length) return '';
+                return `\n\n<sub>Codex tokens used: ${counts.reduce((a, b) => a + b, 0).toLocaleString('en-US')}</sub>`;
+              } catch (e) {
+                core.warning(`token count unavailable: ${e.message}`);
+                return '';
+              }
+            }
             let report = '';
             try { report = fs.readFileSync(process.env.REPORT, 'utf8').slice(0, 60000); } catch {}
             const failed = process.env.IMPLEMENT !== 'success' ||
@@ -441,4 +470,4 @@ jobs:
               head = `✅ **${process.env.AGENT}** finished with no changes to push.`;
             }
             await github.rest.issues.createComment({ owner, repo, issue_number,
-              body: `${head}\n\n${report}`.trim() });
+              body: `${head}\n\n${report}`.trim() + await codexTokens('reply', 'implement') });
