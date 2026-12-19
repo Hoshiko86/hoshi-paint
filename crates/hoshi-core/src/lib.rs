@@ -105,14 +105,6 @@ pub use selection_api::{SelectionArea, SelectionMode};
 /// Defensive bound for project and history readers; the memory budget limits editing.
 pub const MAX_LAYERS: usize = 65_535;
 
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_precision_loss,
-        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
-    )
-)]
 mod line_curve;
 mod lines;
 pub use line_curve::{CurveKind, LineCap, LineCurve};
@@ -278,14 +270,6 @@ fn default_document_uses_valid_dimensions() {
 #[cfg(test)]
 mod color_tests;
 
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "cast ratchet: fixed module by module (CLEAN-5 follow-ups)"
-    )
-)]
 mod canvas;
 pub use canvas::{Anchor, ImageTransform, LayerTransform, Resampling, ResizeOptions};
 mod resampling;
