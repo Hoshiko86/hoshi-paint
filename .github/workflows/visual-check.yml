@@ -95,10 +95,8 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: '"CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER=rust-lld.exe" >> $env:GITHUB_ENV'
-      - name: Cache Rust builds
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-        with:
-          save-if: false
+      # No Rust cache: this job runs a PR's code, and a cache step after that
+      # checkout could poison caches the default branch later restores.
       - name: Build the desktop app
         run: cargo build -p hoshi-desktop --locked
       - name: Record the scenario
