@@ -149,8 +149,10 @@
 13. **L12 Translation fixes guide** — `CONTRIBUTING.md` · L1 · how to
     correct a string, run the checks, and what makes a catalog verified.
 14. **Waves, one locale per task** (catalog + table row), after L2–L5:
-    - Wave 1: de-DE, fr-FR, it-IT, pt-BR, ru-RU, pl-PL, nl-NL, uk-UA, tr-TR.
-    - Wave 2 (after L9): ja-JP, zh-CN, zh-TW, ko-KR, th-TH, hi-IN.
+    - Wave 1 (owner, 2026-12-20; en-US and es-ES already ship): de-DE,
+      fr-FR, ru-RU after L2–L5; ja-JP and zh-CN (Simplified) after L9.
+    - Wave 2: zh-TW, ko-KR, it-IT, pt-BR, pl-PL, nl-NL, uk-UA, tr-TR,
+      th-TH, hi-IN.
     - Wave 3: be, bg, ca, co, cs, da, el, fi, hu, kk, lt, lv, nb, pt-PT,
       ro, sk, sl, sv, uz.
     - Wave 4 (after L10): he-IL, fa-IR.
@@ -165,8 +167,7 @@
 
 1. **Human review:** use Hosted Weblate (free libre plan for GPL projects
    *(unverified)*) or CrowdIn for Open Source? Either needs an owner account.
-2. **Wave 1 order:** is there a language the owner wants first?
-3. Verify Slint passes the locale to `fontique` fallback for Han glyphs
+2. Verify Slint passes the locale to `fontique` fallback for Han glyphs
    (L9), and that the macOS native menu bar updates live (L8a).
 
 [pdn]: https://www.getpaint.net/doc/latest/Translations.html
