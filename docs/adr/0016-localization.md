@@ -42,8 +42,8 @@
    fallback. A sibling `i18n/context.json` gives translators a note per
    key (where it shows, noun or verb, rough width budget).
 2. **One locale table.** `SupportedLocale` becomes data: tag, endonym
-   ("Deutsch", "日本語"), catalog, direction, `Review` (`Machine` or
-   `Native { date }`). Adding a language is a catalog plus one row.
+   ("Deutsch", "日本語"), catalog, direction, `Review` (`Unverified` or
+   `Verified { date }`). Adding a language is a catalog plus one row.
    Matching follows BCP 47 with script defaults (`zh-TW`/`zh-HK` →
    Traditional, `zh`/`zh-SG` → Simplified, `pt` → `pt-BR`, `nb`/`no` →
    Norwegian).
@@ -54,7 +54,8 @@
    Dates are not needed yet.
 4. **Language setting:** Settings → User Interface → Language (#571), a
    drop-down of "System default (<endonym>)" and every shipped locale by
-   its endonym, with "machine translation" next to unreviewed ones. Stored
+   its endonym, with "unverified" next to languages no native speaker has
+   reviewed yet. Stored
    as `language` (BCP 47 tag or `system`) in the versioned settings file.
    Startup order: `HOSHI_LOCALE` → setting → OS locales → en-US.
 5. **Live switching, a Hoshi extra over Paint.NET.** Picking a language
@@ -63,10 +64,14 @@
    tooltips with key hints). No restart. Until the live slice lands, the
    setting applies at next launch and says so.
 6. **Translations are drafted by AI and checked by machines, then by
-   people.** Each new-language task drafts the whole catalog from en-US plus
-   `context.json`, ships as `Review::Machine`, and must pass the checks
-   below. Native-speaker review comes later through a hosted translation
-   platform (open question 1); a reviewed catalog flips to `Native`.
+   people** (owner, 2026-12-20). Each new-language task drafts the whole
+   catalog from en-US plus `context.json`, ships to users as
+   `Review::Unverified`, and must pass the checks below. Anyone may correct
+   an unverified catalog with a normal PR; a correction does not verify it.
+   A native-speaker review of the whole catalog (directly or through a
+   hosted translation platform, open question 1) flips it to `Verified`,
+   recorded with the date in the locale table. `CONTRIBUTING.md` explains
+   how to send a fix.
 7. **Checks** (`cargo xtask test`, every catalog): same keys as en-US;
    same placeholders per key; every CLDR plural category the locale needs;
    menu keys have exactly one `&`, unique within their menu (CJK uses the
@@ -109,8 +114,8 @@
 ## Consequences
 
 - Adding a language becomes a data task Codex can do in one PR.
-- Machine-drafted catalogs will have mistakes; the picker labels them
-  honestly, and checks catch structure but not meaning.
+- AI-drafted catalogs will have mistakes; the picker labels them
+  "unverified", and checks catch structure but not meaning.
 - Every Rust-made string needs a refresh path for live switching; new
   binders must register one (review checklist item).
 - RTL users wait for the mirroring slice.
@@ -141,7 +146,9 @@
     per-script font family; owner checks screenshots on 3 OSes.
 11. **L10 RTL mirroring** — split when filed · L6 · `Locale.rtl` shell.
 12. **L11 Apple localizations** — release workflow (owner merge) · L1.
-13. **Waves, one locale per task** (catalog + table row), after L2–L5:
+13. **L12 Translation fixes guide** — `CONTRIBUTING.md` · L1 · how to
+    correct a string, run the checks, and what makes a catalog verified.
+14. **Waves, one locale per task** (catalog + table row), after L2–L5:
     - Wave 1: de-DE, fr-FR, it-IT, pt-BR, ru-RU, pl-PL, nl-NL, uk-UA, tr-TR.
     - Wave 2 (after L9): ja-JP, zh-CN, zh-TW, ko-KR, th-TH, hi-IN.
     - Wave 3: be, bg, ca, co, cs, da, el, fi, hu, kk, lt, lv, nb, pt-PT,
@@ -151,17 +158,15 @@
 ## Parity notes
 
 - All 37 Paint.NET languages after wave 4. Deliberate differences: live
-  switching instead of a restart, and an honest "machine translation" tag.
+  switching instead of a restart, and an honest "unverified" tag.
 - Third-party language packs (Paint.NET forum) are out of scope.
 
 ## Open questions
 
 1. **Human review:** use Hosted Weblate (free libre plan for GPL projects
    *(unverified)*) or CrowdIn for Open Source? Either needs an owner account.
-2. **Ship unreviewed languages at all**, or keep `Machine` catalogs behind
-   `HOSHI_LOCALE` until a native speaker signs off?
-3. **Wave 1 order:** is there a language the owner wants first?
-4. Verify Slint passes the locale to `fontique` fallback for Han glyphs
+2. **Wave 1 order:** is there a language the owner wants first?
+3. Verify Slint passes the locale to `fontique` fallback for Han glyphs
    (L9), and that the macOS native menu bar updates live (L8a).
 
 [pdn]: https://www.getpaint.net/doc/latest/Translations.html
