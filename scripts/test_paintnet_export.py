@@ -143,13 +143,18 @@ class DriverTests(unittest.TestCase):
             self.ui.wait_closed("Save As")
         self.assertEqual(self.ui.main.descendants.call_count, 2)
 
+    def test_save_options_title(self):
+        for title in ("Save Options", "Save Configuration"):
+            self.assertRegex(title, driver.SAVE_OPTIONS_TITLE)
+        self.assertNotRegex("Save As", driver.SAVE_OPTIONS_TITLE)
+
     def test_save_configuration_matches_ready_top_level_window(self):
         self.ui.app.windows.return_value = [
             fake_window("Save Configuration", 2, enabled=False),
             fake_window("Save Configuration", 3, visible=False),
             fake_window("Save Configuration - PNG", 4),
         ]
-        self.assertIs(self.ui.find_dialog("Save Configuration.*"), self.ui.app.window.return_value)
+        self.assertIs(self.ui.find_dialog(driver.SAVE_OPTIONS_TITLE), self.ui.app.window.return_value)
         self.ui.app.window.assert_called_once_with(handle=4)
 
     def test_wildcard_skips_main_and_floating_tools(self):
@@ -168,10 +173,17 @@ class DriverTests(unittest.TestCase):
         button = Mock()
         button.window_text.return_value = "Flatten"
         prompt.descendants.return_value = [button]
+        flatten = fake_window("Flatten image?")
+        flatten.descendants.return_value = [button]
         children.extend([prompt, fake_window("Another dialog", enabled=False)])
         timings = Mock()
 
         def poll(timeout, interval, find, op):
+            self.assertIsNone(find())
+            children.append(flatten)
+            button.window_text.return_value = "Flatten selection"
+            self.assertIsNone(find())
+            button.window_text.return_value = "Flatten"
             button.is_enabled.return_value = False
             self.assertIsNone(find())
             button.is_enabled.return_value = True
@@ -179,14 +191,14 @@ class DriverTests(unittest.TestCase):
 
         timings.wait_until.side_effect = poll
         dialog = self.ui.main.child_window.return_value
-        dialog.window_text.return_value = "Save layers?"
+        dialog.window_text.return_value = "Flatten image?"
         with patch.dict("sys.modules", {"pywinauto.timings": timings}), \
                 patch.object(self.ui, "wait_closed") as closed:
             self.ui.confirm("Flatten", previous)
         self.assertNotIn("Existing", self.log.getvalue())
-        for title in ("Save layers?", "Another dialog"):
+        for title in ("Save layers?", "Another dialog", "Flatten image?"):
             self.assertEqual(self.log.getvalue().count(f"new child dialog title={title!r}"), 1)
-        closed.assert_called_once_with("Save layers?")
+        closed.assert_called_once_with("Flatten image?")
         dialog.child_window.return_value.click_input.assert_called_once()
 
     def test_has_filename_requires_visible_matching_type_and_id(self):
@@ -408,6 +420,7 @@ class DriverTests(unittest.TestCase):
             self.ui.save(path)
             wait.assert_called_once_with(set())
             submit.assert_called_once_with(dialog, path, "Save")
+            config.assert_called_once_with(driver.SAVE_OPTIONS_TITLE)
             closed.assert_called_once_with("Save Configuration - PNG")
             lookups = [call(control_type="ComboBox", auto_id="FileTypeControlHost")]
             if available != "host":
