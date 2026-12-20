@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-19T21:40:48+00:00",
+ "generated": "2026-12-20T05:39:09+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "003e49c",
  "metrics": {
@@ -856,7 +856,7 @@
     "items": []
    },
    "updates": {
-    "count": 63,
+    "count": 64,
     "items": [
      "ab_glyph v0.2.32 -> v0.2.33",
      "ahash v0.8.13 -> v0.8.17",
