@@ -31,6 +31,15 @@ on:
         type: string
         required: false
         default: ''
+      attempt:
+        description: >-
+          Which call this is in the run (1, or 2 after a scope answer). It makes
+          the artifact name unique: download-artifact lists only the newest
+          artifact per name, so a second upload under the same name hides the
+          first call's id and publish fails with "artifact IDs were not found".
+        type: string
+        required: false
+        default: '1'
     outputs:
       pr:
         value: ${{ jobs.publish.outputs.pr }}
@@ -196,7 +205,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7, Node 24
         with:
-          name: codex-implement
+          name: codex-implement-${{ inputs.attempt }}
           path: ${{ runner.temp }}/out/
           if-no-files-found: ignore
           retention-days: 7
