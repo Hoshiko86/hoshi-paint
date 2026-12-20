@@ -68,8 +68,8 @@
    catalog from en-US plus `context.json`, ships to users as
    `Review::Unverified`, and must pass the checks below. Anyone may correct
    an unverified catalog with a normal PR; a correction does not verify it.
-   A native-speaker review of the whole catalog (directly or through a
-   hosted translation platform, open question 1) flips it to `Verified`,
+   A native-speaker review of the whole catalog (directly or on Weblate,
+   §11) flips it to `Verified`,
    recorded with the date in the locale table. `CONTRIBUTING.md` explains
    how to send a fix.
 7. **Checks** (`cargo xtask test`, every catalog): same keys as en-US;
@@ -95,6 +95,16 @@
     them. On iPadOS the Language row opens the system Settings page for
     Hoshi instead of an in-app list *(Apple guidance; unverified with our
     Slint iOS build)*.
+
+11. **Human review runs on Weblate** (owner, 2026-12-20): Hosted Weblate's
+    free Libre plan for public libre projects (160,000 hosted strings;
+    Hoshi needs ~17,000 today, ~60,000 at parity, estimate). Before
+    applying, the owner asks Weblate whether paid signed builds (ADR 0014)
+    are allowed on Libre; if not, use a paid Hosted plan or self-host
+    Weblate (free software). Weblate reads `i18n/*.json` as i18next v4
+    JSON, shows `context.json` notes, and sends changes as PRs, so every
+    translation still passes CI and review. CrowdIn lost: its free
+    open-source licence requires no related commercial products.
 
 ## Alternatives considered
 
@@ -146,9 +156,11 @@
     per-script font family; owner checks screenshots on 3 OSes.
 11. **L10 RTL mirroring** — split when filed · L6 · `Locale.rtl` shell.
 12. **L11 Apple localizations** — release workflow (owner merge) · L1.
-13. **L12 Translation fixes guide** — `CONTRIBUTING.md` · L1 · how to
+13. **L12 Weblate setup** — Weblate component settings + docs · L2, L5,
+    owner's Weblate account · Weblate opens PRs that pass L2.
+14. **L13 Translation fixes guide** — `CONTRIBUTING.md` · L1 · how to
     correct a string, run the checks, and what makes a catalog verified.
-14. **Waves, one locale per task** (catalog + table row), after L2–L5:
+15. **Waves, one locale per task** (catalog + table row), after L2–L5:
     - Wave 1 (owner, 2026-12-20; en-US and es-ES already ship): de-DE,
       fr-FR, ru-RU after L2–L5; ja-JP and zh-CN (Simplified) after L9.
     - Wave 2: zh-TW, ko-KR, it-IT, pt-BR, pl-PL, nl-NL, uk-UA, tr-TR,
@@ -165,8 +177,8 @@
 
 ## Open questions
 
-1. **Human review:** use Hosted Weblate (free libre plan for GPL projects
-   *(unverified)*) or CrowdIn for Open Source? Either needs an owner account.
+1. Weblate: paid signed builds on the Libre plan? Placeholder check for
+   `{name}` (not i18next's `{{name}}`) configured *(unverified)*.
 2. Verify Slint passes the locale to `fontique` fallback for Han glyphs
    (L9), and that the macOS native menu bar updates live (L8a).
 
