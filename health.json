@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-20T12:52:09+00:00",
+ "generated": "2026-12-20T21:55:19+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "003e49c",
  "metrics": {
@@ -396,9 +396,9 @@
     ]
    },
    "cycle": {
-    "closed": 157,
+    "closed": 155,
     "median_hours": 0.53,
-    "p85_hours": 17.02,
+    "p85_hours": 14.51,
     "in_progress": [],
     "recent": [
      {
@@ -856,7 +856,7 @@
     "items": []
    },
    "updates": {
-    "count": 64,
+    "count": 65,
     "items": [
      "ab_glyph v0.2.32 -> v0.2.33",
      "ahash v0.8.13 -> v0.8.17",
@@ -1074,7 +1074,7 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 157,
+   "issues_closed": 155,
    "configured": false,
    "ok": true
   }
