@@ -127,6 +127,7 @@ jobs:
       issue: ${{ github.event.issue.number }}
       branch: ${{ needs.gate.outputs.branch }}
       note: ${{ needs.answer2.outputs.comment }}
+      attempt: '2'
     secrets: inherit
 
   # Two questions in a row: stop and ask the owner.
