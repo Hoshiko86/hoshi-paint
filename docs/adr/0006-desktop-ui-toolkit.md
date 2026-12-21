@@ -47,6 +47,11 @@ commercial license. Hoshi Paint is `GPL-3.0-only` (workspace `Cargo.toml`).
 5. **The version stays pinned (`slint = "=1.18.1"`).** An upgrade is its own PR.
    It must pass the full suite and smoke runs on all three OSes, and record any
    behavior changes.
+   It also re-checks every `slint::private_unstable_api` use, which can change
+   without notice: `WindowInner::text_input_focused` (desktop shortcuts, so
+   Home/End that bubble out of a macOS text field don't scroll the canvas) and
+   the test-only color-scheme setter in `apps/desktop/tests/icon_buttons.rs`.
+   Switch each to a public API when the new version has one.
 6. **Rendering:** the software renderer stays for now. Canvas performance work
    follows #137: render into Slint's buffer, then dirty tiles. A GPU renderer
    (femtovg or Skia) or a wgpu texture path needs its own ADR with
