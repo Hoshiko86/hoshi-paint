@@ -18,7 +18,16 @@
 # Merges made with GITHUB_TOKEN start no workflows, so after merging this
 # dispatches the full CI run on main itself.
 # It also deletes the merged codex/* branch: the repo's delete-on-merge setting
-# doesn't apply to GITHUB_TOKEN merges.
+# doesn't apply to GITHUB_TOKEN merges, and starts the Codex dispatcher, since
+# a merge frees a slot and can unblock queued tasks.
+#
+# Fast re-check (owner, 2026-12-21): a PR's CI tested it against the main of
+# its last push. If main has moved since, two green PRs can still break main
+# together (PRs 759 and 766 fixed two such races). So when the head is behind
+# main, the `recheck` job merges current main into it and runs
+# `cargo xtask test lint` (fmt, clippy -D warnings, the English and
+# accessibility checks) before merging. It runs the PR's code with a
+# read-only token. A failure blocks the merge and asks the owner.
 name: Agent auto-merge
 
 on:
@@ -41,26 +50,24 @@ on:
 permissions: {}
 
 jobs:
-  merge:
+  gate:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     # Up to 60 minutes waiting for CI and ~40 for code scanning, plus margin.
     timeout-minutes: 110
-    # Keyed by commit on both paths, so the review's merge and the CI
-    # workflow_run merge for one commit queue instead of both merging and
-    # posting "Auto-merged" twice.
-    concurrency:
-      group: agent-merge-${{ inputs.sha || github.event.workflow_run.head_sha }}
-      cancel-in-progress: false
     permissions:
-      contents: write
+      contents: read
       pull-requests: write
       issues: write
-      actions: write
       checks: read
       statuses: write
+    outputs:
+      number: ${{ steps.gate.outputs.number }}
+      sha: ${{ steps.gate.outputs.sha }}
+      behind: ${{ steps.gate.outputs.behind }}
     steps:
-      - name: Mark ready and merge when green
+      - name: Mark ready and wait until green
+        id: gate
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
         env:
           PR_INPUT: ${{ inputs.pr }}
@@ -205,11 +212,124 @@ jobs:
               return skip('conflicts');
             }
 
+            // Behind main: CI tested an older main, so re-check before merging.
+            const { data: cmp } = await github.rest.repos.compareCommitsWithBasehead({
+              owner, repo, basehead: `${sha}...main` });
+            core.info(`#${number}: green and ready; main is ${cmp.ahead_by} commit(s) ahead of the head.`);
+            core.setOutput('number', String(number));
+            core.setOutput('sha', sha);
+            core.setOutput('behind', String(cmp.ahead_by > 0));
+
+  # Runs the PR's code, so it gets a read-only token and no secrets.
+  recheck:
+    needs: gate
+    if: needs.gate.outputs.behind == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      log: ${{ steps.lint.outputs.log }}
+    env:
+      # Same as ci.yml's core job, so main's Rust cache matches.
+      CARGO_PROFILE_DEV_DEBUG: line-tables-only
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.gate.outputs.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Merge current main into the PR head
+        run: |
+          git -c user.name=recheck -c user.email=recheck@users.noreply.github.com \
+            merge --no-edit origin/main
+      - name: Linux desktop prerequisites
+        run: sudo apt-get update && sudo apt-get install -y libfontconfig-dev libxkbcommon-x11-0 libxfixes3 dbus xvfb
+      - name: Install pinned Rust
+        run: rustup show
+      # Restores main's cache from ci.yml's `core` job; never saves.
+      - name: Cache Rust builds
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          shared-key: core
+          save-if: false
+      - name: Fast checks against current main
+        id: lint
+        run: |
+          set -o pipefail
+          status=0
+          cargo xtask test lint 2>&1 | tee "$RUNNER_TEMP/lint.log" || status=$?
+          delimiter="log_$(openssl rand -hex 16)"
+          { echo "log<<$delimiter"; tail -n 40 "$RUNNER_TEMP/lint.log"; echo "$delimiter"; } >> "$GITHUB_OUTPUT"
+          exit "$status"
+
+  merge:
+    needs: [gate, recheck]
+    # The gate passed, and the re-check passed, failed (reported below) or
+    # wasn't needed. A cancelled or timed-out re-check merges nothing.
+    if: >-
+      always() && needs.gate.result == 'success' && needs.gate.outputs.number != '' &&
+      contains(fromJSON('["success","skipped","failure"]'), needs.recheck.result)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Keyed by commit on both paths, so the review's merge and the CI
+    # workflow_run merge for one commit queue instead of both merging and
+    # posting "Auto-merged" twice.
+    concurrency:
+      group: agent-merge-${{ needs.gate.outputs.sha }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: write
+      statuses: read
+    steps:
+      - name: Merge
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        env:
+          NUMBER: ${{ needs.gate.outputs.number }}
+          SHA: ${{ needs.gate.outputs.sha }}
+          RECHECK: ${{ needs.recheck.result }}
+          RECHECK_LOG: ${{ needs.recheck.outputs.log }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const number = Number(process.env.NUMBER);
+            const sha = process.env.SHA;
+            const skip = (why) => core.info(`#${number} not merged: ${why}`);
+
+            // Re-read: the head, labels or verdict may have changed meanwhile,
+            // and the other trigger's run may have merged it already.
+            const { data: fresh } = await github.rest.pulls.get({ owner, repo, pull_number: number });
+            if (fresh.state !== 'open') return skip('closed or merged already');
+            if (fresh.head.sha !== sha) return skip('head moved');
+            if (fresh.labels.some(l => ['hold', 'needs-owner'].includes(l.name))) return skip('held or needs the owner');
+            const { data: statuses } = await github.rest.repos.getCombinedStatusForRef({ owner, repo, ref: sha });
+            const review = statuses.statuses.find(s => s.context === 'agent-review');
+            if (review && review.state !== 'success') return skip('Claude withdrew ready');
+
+            if (process.env.RECHECK === 'failure') {
+              const fence = '`'.repeat(3);
+              const log = (process.env.RECHECK_LOG || '(no output; see the run)').split(fence).join("'''");
+              await github.rest.issues.createComment({ owner, repo, issue_number: number,
+                body: `⚠️ @Hoshiko86 ready and green, but with current main merged in, \`cargo xtask test lint\` fails ([run](${process.env.RUN_URL})). Not merged, since it would break main.\n\n${fence}\n${log}\n${fence}\n\nFix: merge main into this branch and fix it, or comment \`/codex-fix\`.` });
+              await github.rest.issues.addLabels({ owner, repo, issue_number: number, labels: ['needs-owner'] });
+              return skip('fails against current main');
+            }
+
             await github.rest.pulls.merge({ owner, repo, pull_number: number, merge_method: 'squash', sha });
             await github.rest.issues.createComment({ owner, repo, issue_number: number,
               body: `✅ Auto-merged: Claude marked it ready and CI is green on ${sha.slice(0, 7)}.` });
-            // GITHUB_TOKEN merges start no workflows: run the full CI on main.
+            // GITHUB_TOKEN merges start no workflows: run the full CI on main,
+            // and let the dispatcher fill the freed Codex slot.
             await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: 'ci.yml', ref: 'main' });
+            try {
+              await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: 'codex-dispatch.yml', ref: 'main' });
+            } catch (e) {
+              core.warning(`Could not start the Codex dispatcher: ${e.message}`);
+            }
 
             // GitHub did not close the issues these merges name (#241, #268, …
             // stayed open), so close each `Closes/Fixes/Resolves #N` issue here.

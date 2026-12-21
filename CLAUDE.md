@@ -167,6 +167,14 @@ Status lives in GitHub issues (`codex-task` label); this list is the plan.
   `@codex` on issues, so Codex Cloud can't be resumed automatically. PRs are
   opened with the owner's `CODEX_TRIGGER_TOKEN` when set, so review and CI
   start; otherwise the owner comments `@claude review`.
+- Dispatcher (owner, 2026-12-21; `codex-dispatch.yml`,
+  `scripts/codex_dispatch.py`): label a ready issue `codex-queue`
+  (`codex-queue-first` jumps the line) and it gets `/codex-implement` as soon
+  as fewer than `CODEX_MAX_RUNS` (default 4) Codex runs are going and its
+  Files list shares no file with an open codex/* PR or a `codex-running`
+  issue. It runs after every auto-merge, Codex run and queue label, and every
+  15 min; it starts nothing while main's CI is red or
+  `CODEX_DISPATCH_PAUSED` is `true`. Issues need a `## Files` section.
 - **Codex hand-off text (owner, 2026-12-10):** whenever Claude gives the
   owner work for Codex, it gives `/codex-implement` to comment on the
   issue first; for Codex Cloud it repeats the full copyable block for each item,
@@ -227,7 +235,9 @@ Nits are fixed in the PR, not filed (owner, 2026-11-18):
   status, so it needs a new review: on a `codex/*` PR whose last verdict was
   Ready, `recheck-gate` starts it automatically two minutes after the last
   push; otherwise comment `@claude review`. After merging it closes the issues the PR
-  body names (`Closes #N`; GitHub didn't). Never auto-merged: other branches, PRs touching
+  body names (`Closes #N`; GitHub didn't). If main moved since the PR's CI,
+  it first merges current main into a scratch copy and runs `cargo xtask test
+  lint`; a failure blocks the merge and adds `needs-owner`. Never auto-merged: other branches, PRs touching
   `.github/` or `docs/adr/`, PRs labelled `hold`, or conflicts. Everything
   else still merges only on the owner's ask.
 - Independent auditor (owner, 2026-12-21; `agent-second-opinion.yml`, ADR
