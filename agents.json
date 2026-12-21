@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-21T01:16:58+00:00",
+ "generated": "2026-12-21T01:18:08+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 3,
- "active": 5,
+ "active": 4,
  "rows": [
   {
    "issue": 674,
@@ -57,24 +57,6 @@
    "finished": null,
    "run_started": "2026-12-21T01:16:18Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50706348012"
-  },
-  {
-   "issue": 684,
-   "title": "[TEST-11] Test rectangle and ellipse edge coverage and dashed/patterned outlines",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/684",
-   "pr": 691,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/691",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "started": "2026-12-21T00:54:36+00:00",
-   "finished": null,
-   "run_started": "2026-12-21T01:05:45Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50705148291"
   },
   {
    "issue": 685,
@@ -291,6 +273,24 @@
    "finished": "2026-12-21T00:49:04+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/688"
+  },
+  {
+   "issue": 684,
+   "title": "[TEST-11] Test rectangle and ellipse edge coverage and dashed/patterned outlines",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/684",
+   "pr": 691,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/691",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "started": "2026-12-21T00:54:36+00:00",
+   "finished": "2026-12-21T01:17:44+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/691"
   }
  ]
 }
