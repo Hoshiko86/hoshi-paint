@@ -396,3 +396,26 @@ class PriceTrackingTests(unittest.TestCase):
         self.assertEqual(changed["anthropic"], {"usd": 200.0, "since": "2027-07-01"})
         self.assertFalse(health.price_status(changed, "anthropic", day2)["price_stale"])
         self.assertEqual(health.price_status({}, "anthropic", day2), {})
+
+
+class TopupTests(unittest.TestCase):
+    def test_parse_and_window(self):
+        text = "# Title\n\nFormat: `- YYYY-MM-DD $amount`\n\n- 2026-11 $40 (exact day unknown)\n- 2026-12-20 $100\n* 2026-12-21 12.50 extra\n- soon $5\n- 2026-02-30 $5\n"
+        parsed = health.parse_topups(text)
+        self.assertEqual([i["date"] for i in parsed["items"]], ["2026-11-01", "2026-12-20", "2026-12-21"])
+        self.assertTrue(parsed["items"][0]["approximate"])
+        self.assertEqual(parsed["items"][2], {"date": "2026-12-21", "usd": 12.5, "approximate": False, "note": "extra"})
+        self.assertEqual(parsed["bad"], ["soon $5", "2026-02-30 $5"])
+        summary = health.topup_summary(parsed, dt.date(2026, 11, 21))
+        self.assertEqual((summary["usd_30d"], summary["usd_all"], summary["count_all"]), (112.5, 152.5, 3))
+
+    def test_credits_add_to_anthropic(self):
+        topups = {"usd_30d": 100.0, "usd_all": 140.0, "count_all": 2, "recent": [], "bad": []}
+        out = health.build_spend({}, None, 0, 21.52, None, topups)
+        self.assertEqual(out["providers"]["anthropic"]["usd"], 121.52)
+        self.assertEqual(out["providers"]["anthropic"]["credits_usd"], 100.0)
+        self.assertEqual(out["usd_30d"], 121.52)
+
+    def test_repo_file_parses(self):
+        parsed = health.parse_topups(health.TOPUPS_FILE.read_text(encoding="utf-8"))
+        self.assertEqual(parsed["bad"], [])
