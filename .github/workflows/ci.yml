@@ -15,7 +15,7 @@ concurrency:
 jobs:
   # Decides what the change needs (xtask/src/changed.rs, docs/TESTING.md).
   # Pull requests run only that; pushes to main and manual runs run everything.
-  # No check is required by the branch rules, so a job with nothing to do is
+  # The branch rules require only `ci-ok` (below), so a job with nothing to do is
   # skipped whole (`core` on docs-only changes) instead of booting a runner.
   plan:
     runs-on: ubuntu-latest
@@ -211,3 +211,18 @@ jobs:
           path: target/coverage/
           if-no-files-found: warn
           retention-days: 14
+  # One always-present check for the branch rules: it passes when every job
+  # above succeeded or was skipped by the plan, and fails otherwise. Require
+  # this name, not the per-OS jobs, because docs-only PRs skip `core` whole.
+  ci-ok:
+    needs: [plan, project-sync-tests, core, coverage]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: $RESULTS"
+          for r in $RESULTS; do
+            case "$r" in success|skipped) ;; *) echo "::error::A CI job ended as $r"; exit 1 ;; esac
+          done
