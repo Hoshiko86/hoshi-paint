@@ -28,6 +28,49 @@ fn selecting_all_commits_the_live_rectangle_first() {
 }
 
 #[test]
+fn selection_edits_leave_an_unselected_layer_untouched() {
+    let mut controller = Controller::new(16, 16).unwrap();
+    controller.fill_selection().unwrap();
+    controller.erase_selection().unwrap();
+    controller.crop_to_selection().unwrap();
+    assert_eq!(controller.document().undo_len(), 0);
+    assert_eq!(
+        controller.document().layers()[0].pixels().get(0, 0),
+        Color::TRANSPARENT
+    );
+}
+
+#[test]
+fn selection_edits_commit_the_live_shape_as_a_separate_step() {
+    for (command, label) in [
+        (
+            Controller::erase_selection as fn(&mut Controller) -> _,
+            HistoryLabel::EraseSelection,
+        ),
+        (Controller::fill_selection, HistoryLabel::FillSelection),
+        (Controller::crop_to_selection, HistoryLabel::CropToSelection),
+    ] {
+        let mut controller = Controller::new(16, 16).unwrap();
+        controller
+            .select(rectangle(1., 2., 12., 12.), SelectionMode::Replace)
+            .unwrap();
+        controller.pointer_down(2., 3.).unwrap();
+        controller.pointer_move(10., 12.).unwrap();
+        controller.pointer_up().unwrap();
+        assert!(controller.document().active_shape().is_some());
+        let before = controller.document().undo_len();
+        command(&mut controller).unwrap();
+        assert!(controller.document().active_shape().is_none());
+        assert_eq!(controller.document().undo_len(), before + 2);
+        assert_eq!(
+            controller.history_steps()[before + 1].label,
+            HistoryLabel::Rectangle
+        );
+        assert_eq!(controller.history_steps()[before + 2].label, label);
+    }
+}
+
+#[test]
 fn invalid_selection_area_preserves_the_live_rectangle() {
     let mut controller = controller_with_live_rectangle();
     let area = SelectionArea::Rectangle {

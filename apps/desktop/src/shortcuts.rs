@@ -39,8 +39,10 @@ impl Chord {
         })
     }
 
-    fn canvas_navigation(self) -> bool {
-        !self.alt && matches!(self.key, HOME | END | PAGE_UP | PAGE_DOWN)
+    fn canvas_only(self) -> bool {
+        self == Self::plain(DELETE)
+            || self == Self::plain(BACKSPACE)
+            || (!self.alt && matches!(self.key, HOME | END | PAGE_UP | PAGE_DOWN))
     }
 
     const fn plain(key: char) -> Self {
@@ -175,6 +177,7 @@ const TAB: char = '\t';
 const RETURN: char = '\n';
 const ESCAPE: char = '\u{001b}';
 const DELETE: char = '\u{007F}';
+const BACKSPACE: char = '\u{0008}';
 const HOME: char = '\u{F729}';
 const END: char = '\u{F72B}';
 const PAGE_UP: char = '\u{F72C}';
@@ -239,6 +242,18 @@ const TABLE: &[(Chord, Command)] = &[
     (
         Chord::ctrl('i'),
         Command::Selection(SelectionCommand::Invert),
+    ),
+    (
+        Chord::plain(DELETE),
+        Command::Selection(SelectionCommand::Erase),
+    ),
+    (
+        Chord::plain(BACKSPACE),
+        Command::Selection(SelectionCommand::Fill),
+    ),
+    (
+        Chord::ctrl_shift('x'),
+        Command::Selection(SelectionCommand::Crop),
     ),
     (Chord::ctrl('+'), Command::Zoom(Zoom::In)),
     (Chord::ctrl('='), Command::Zoom(Zoom::In)),
@@ -414,6 +429,7 @@ pub(crate) struct KeyNames<'a> {
     pub(crate) escape: &'a str,
     pub(crate) tab: &'a str,
     pub(crate) delete: &'a str,
+    pub(crate) backspace: &'a str,
     pub(crate) page_up: &'a str,
     pub(crate) page_down: &'a str,
 }
@@ -429,6 +445,7 @@ fn format_label(chord: Chord, names: &KeyNames<'_>, macos: bool) -> String {
         ESCAPE => names.escape.to_owned(),
         TAB => names.tab.to_owned(),
         DELETE => names.delete.to_owned(),
+        BACKSPACE => names.backspace.to_owned(),
         PAGE_UP => names.page_up.to_owned(),
         PAGE_DOWN => names.page_down.to_owned(),
         F4 => "F4".to_owned(),
@@ -485,6 +502,9 @@ pub(crate) fn bind(ui: &AppWindow, controller: SharedController) {
                 SelectionCommand::SelectAll => active.select_all(),
                 SelectionCommand::Deselect => active.deselect_all(),
                 SelectionCommand::Invert => active.invert_selection(),
+                SelectionCommand::Erase => active.erase_selection(),
+                SelectionCommand::Fill => active.fill_selection(),
+                SelectionCommand::Crop => active.crop_to_selection(),
             }
         };
         crate::update(&weak, &controller, |_| result);
@@ -512,7 +532,7 @@ pub(crate) fn bind(ui: &AppWindow, controller: SharedController) {
         };
         // Slint lets Home and End bubble out of text inputs on macOS.
         if ui.get_modal_visible()
-            || (chord.canvas_navigation()
+            || (chord.canvas_only()
                 && slint::private_unstable_api::re_exports::WindowInner::from_pub(ui.window())
                     .text_input_focused())
         {
@@ -529,8 +549,7 @@ pub(crate) fn forward(
     main: slint::Weak<AppWindow>,
 ) -> impl Fn(SharedString, bool, bool, bool, bool) -> bool + 'static {
     move |text, control, shift, alt, meta| {
-        if Chord::from_event(&text, control, shift, alt, meta).is_some_and(Chord::canvas_navigation)
-        {
+        if Chord::from_event(&text, control, shift, alt, meta).is_some_and(Chord::canvas_only) {
             return false;
         }
         main.upgrade()
@@ -554,7 +573,11 @@ fn run(
         Command::Redo => ui.invoke_action(1),
         Command::Selection(selection) => {
             if !ui.get_has_document()
-                || (selection == SelectionCommand::Deselect && !ui.get_has_selection())
+                || (!ui.get_has_selection()
+                    && !matches!(
+                        selection,
+                        SelectionCommand::SelectAll | SelectionCommand::Invert
+                    ))
             {
                 return false;
             }
@@ -743,6 +766,7 @@ mod tests {
         escape: "Esc",
         tab: "Tab",
         delete: "Del",
+        backspace: "Backspace",
         page_up: "PgUp",
         page_down: "PgDn",
     };
@@ -852,6 +876,17 @@ mod tests {
                 "⌘D",
             ),
             (Command::Selection(SelectionCommand::Invert), "Ctrl+I", "⌘I"),
+            (Command::Selection(SelectionCommand::Erase), "Del", "Del"),
+            (
+                Command::Selection(SelectionCommand::Fill),
+                "Backspace",
+                "Backspace",
+            ),
+            (
+                Command::Selection(SelectionCommand::Crop),
+                "Ctrl+Shift+X",
+                "⇧⌘X",
+            ),
             (Command::Layer(LayerCommand::Add), "Ctrl+Shift+N", "⇧⌘N"),
             (
                 Command::Layer(LayerCommand::MoveUp),
@@ -963,6 +998,18 @@ mod tests {
                 "menu-invert-selection",
                 Command::Selection(SelectionCommand::Invert),
             ),
+            (
+                "menu-erase-selection",
+                Command::Selection(SelectionCommand::Erase),
+            ),
+            (
+                "menu-fill-selection",
+                Command::Selection(SelectionCommand::Fill),
+            ),
+            (
+                "menu-crop-to-selection",
+                Command::Selection(SelectionCommand::Crop),
+            ),
             ("menu-zoom-in", Command::Zoom(Zoom::In)),
             ("menu-zoom-out", Command::Zoom(Zoom::Out)),
             ("menu-zoom-window", Command::Zoom(Zoom::Window)),
@@ -1027,7 +1074,7 @@ mod tests {
         let menus: Vec<_> = ui
             .split("MenuItem {")
             .filter_map(|item| {
-                let (item, keys) = item.split_once("shortcut: @keys(")?;
+                let (item, keys) = item.split_once("@keys(")?;
                 let title = item
                     .split_once("title: Translations.")
                     .unwrap()
@@ -1043,6 +1090,7 @@ mod tests {
                     "HyphenMinus" => "-",
                     "Comma" => ",",
                     "Delete" => &char::from(Key::Delete).to_string(),
+                    "Backspace" => &char::from(Key::Backspace).to_string(),
                     "PageUp" => &char::from(Key::PageUp).to_string(),
                     "PageDown" => &char::from(Key::PageDown).to_string(),
                     "F4" => &char::from(Key::F4).to_string(),
@@ -1074,6 +1122,8 @@ mod tests {
 
     #[test]
     fn every_existing_shortcut_maps_to_its_command() {
+        let delete = char::from(Key::Delete).to_string();
+        let backspace = char::from(Key::Backspace).to_string();
         let tab = String::from(char::from(Key::Tab));
         let page_up = char::from(Key::PageUp).to_string();
         let page_down = char::from(Key::PageDown).to_string();
@@ -1179,6 +1229,27 @@ mod tests {
                 false,
                 false,
                 Command::Selection(SelectionCommand::Invert),
+            ),
+            (
+                &delete,
+                false,
+                false,
+                false,
+                Command::Selection(SelectionCommand::Erase),
+            ),
+            (
+                &backspace,
+                false,
+                false,
+                false,
+                Command::Selection(SelectionCommand::Fill),
+            ),
+            (
+                "X",
+                true,
+                true,
+                false,
+                Command::Selection(SelectionCommand::Crop),
             ),
             ("+", true, false, false, Command::Zoom(Zoom::In)),
             ("=", true, false, false, Command::Zoom(Zoom::In)),
