@@ -380,3 +380,19 @@ class SpendTests(unittest.TestCase):
         self.assertFalse(out["complete"])
         self.assertIsNone(out["usd_30d"])
         self.assertIsNone(out["usd_per_issue"])
+
+
+class PriceTrackingTests(unittest.TestCase):
+    def test_first_seen_date_survives_and_resets_on_change(self):
+        day1, day2 = dt.date(2026, 12, 21), dt.date(2027, 7, 1)
+        tracked = health.track_prices({}, {"anthropic": 100.0, "google": None}, day1)
+        self.assertEqual(tracked, {"anthropic": {"usd": 100.0, "since": "2026-12-21"}})
+        same = health.track_prices(tracked, {"anthropic": 100.0}, day2)
+        self.assertEqual(same["anthropic"]["since"], "2026-12-21")
+        status = health.price_status(same, "anthropic", day2)
+        self.assertEqual(status["price_age_days"], 192)
+        self.assertTrue(status["price_stale"])
+        changed = health.track_prices(same, {"anthropic": 200.0}, day2)
+        self.assertEqual(changed["anthropic"], {"usd": 200.0, "since": "2027-07-01"})
+        self.assertFalse(health.price_status(changed, "anthropic", day2)["price_stale"])
+        self.assertEqual(health.price_status({}, "anthropic", day2), {})
