@@ -36,6 +36,15 @@ PR comment, and every 15 minutes, so the page is a minute or two behind
 (plus GitHub Pages' publish time). The page re-checks every 30 seconds and
 ticks its timers live.
 
+## History page
+
+`history.html` covers the whole project, rebuilt from GitHub on every 6-hour
+refresh (`metrics.throughput` in `health.json`): PRs merged per week split by
+who did the work (branch `codex/` = Codex, `claude/` = Claude, anything else =
+the owner), merges per day, Codex issues closed per week with their median
+cycle time and Q&A rounds, the three best and quietest full weeks, and the
+trend lines from `history.json`.
+
 ## What each number means
 
 | KPI | Measured as | Source | Window |

@@ -286,3 +286,46 @@ class AgentsTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ThroughputTests(unittest.TestCase):
+    def pull(self, branch, merged):
+        return {"head": {"ref": branch}, "merged_at": merged}
+
+    def test_author_by_branch(self):
+        self.assertEqual(health.pr_author("codex/12-x"), "codex")
+        self.assertEqual(health.pr_author("claude/project-thread"), "claude")
+        self.assertEqual(health.pr_author("fix-readme"), "owner")
+
+    def test_weeks_days_and_rankings(self):
+        merged = [
+            self.pull("codex/1-a", "2026-11-02T10:00:00Z"),   # Monday, week 11-02
+            self.pull("codex/2-b", "2026-11-03T10:00:00Z"),
+            self.pull("claude/x", "2026-11-04T10:00:00Z"),
+            self.pull("main-fix", "2026-11-10T10:00:00Z"),    # week 11-09
+            self.pull("codex/3-c", "2026-11-17T10:00:00Z"),   # current, partial
+        ]
+        stories = [
+            {"closed": "2026-11-03T12:00:00Z", "cycle_hours": 4.0, "questions": 1},
+            {"closed": "2026-11-04T12:00:00Z", "cycle_hours": 8.0, "questions": 0},
+            {"closed": "2026-11-05T12:00:00Z", "cycle_hours": None, "questions": 3},
+        ]
+        out = health.summarize_throughput(merged, stories, dt.date(2026, 11, 18))
+        weeks = {w["week"]: w for w in out["weeks"]}
+        self.assertEqual(list(weeks), ["2026-11-02", "2026-11-09", "2026-11-16"])
+        first = weeks["2026-11-02"]
+        self.assertEqual((first["codex"], first["claude"], first["owner"], first["merged"]), (2, 1, 0, 3))
+        self.assertEqual((first["issues_closed"], first["median_cycle_hours"], first["questions"]), (2, 6.0, 1))
+        self.assertIsNone(weeks["2026-11-09"]["median_cycle_hours"])
+        self.assertTrue(weeks["2026-11-16"]["partial"])
+        self.assertEqual(out["best_weeks"], ["2026-11-02", "2026-11-09"])
+        self.assertEqual(out["slowest_weeks"], ["2026-11-09", "2026-11-02"])
+        self.assertEqual(len(out["days"]), 17)
+        self.assertEqual(out["days"][0], {"date": "2026-11-02", "merged": 1})
+        self.assertEqual(out["totals"]["active_days"], 5)
+        self.assertEqual(out["totals"]["per_active_day"], 1.0)
+
+    def test_empty(self):
+        out = health.summarize_throughput([], [], dt.date(2026, 11, 18))
+        self.assertEqual(out["totals"]["merged"], 0)
+        self.assertEqual(out["best_weeks"], [])
