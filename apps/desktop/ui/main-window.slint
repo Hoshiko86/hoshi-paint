@@ -121,8 +121,8 @@ export component AppWindow inherits Window {
     in-out property <bool> shape-bounds-locked;
     callback bounds-lock-changed(bool);
     changed shape-bounds-locked => { root.bounds-lock-changed(root.shape-bounds-locked); }
-    in property <ShapeKindChoice> shape-kind;
-    callback select-shape-kind(ShapeKindChoice);
+    in property <ShapeKindChoice> shape-kind; in property <float> corner-radius;
+    callback select-shape-kind(ShapeKindChoice); callback edit-corner-radius(string);
     in property <PickerSamplingChoice> picker-sampling;
     in property <PickerSizeChoice> picker-size;
     in property <PickerAfterClickChoice> picker-after-click;
@@ -565,7 +565,7 @@ export component AppWindow inherits Window {
             selected-tool: root.selected-tool; has-document: root.has-document; has-shape: root.has-shape;
             has-floating: root.has-floating; pixel-resampling: root.pixel-resampling;
             select-pixel-resampling(index) => { root.select-pixel-resampling(index); }
-            shape-kind: root.shape-kind; shape-mode: root.shape-mode;
+            shape-kind: root.shape-kind; corner-radius: root.corner-radius; shape-mode: root.shape-mode;
             shape-x-text: root.shape-x-text; shape-y-text: root.shape-y-text;
             shape-width-text: root.shape-width-text; shape-height-text: root.shape-height-text;
             bounds-locked: root.shape-bounds-locked;
@@ -586,7 +586,7 @@ export component AppWindow inherits Window {
             brush-smoothing: root.brush-smoothing;
             toggle-brush-smoothing(value) => { root.toggle-brush-smoothing(value); }
             edit-brush-width(value) => { root.edit-brush-width(value); }
-            select-shape-kind(value) => { root.select-shape-kind(value); }
+            select-shape-kind(value) => { root.select-shape-kind(value); } edit-corner-radius(value) => { root.edit-corner-radius(value); }
             select-shape-mode(value) => { root.select-shape-mode(value); }
             edit-stroke-width-pixels(value) => { root.edit-stroke-width-pixels(value); }
             select-line-kind(value) => { root.select-line-kind(value); }
