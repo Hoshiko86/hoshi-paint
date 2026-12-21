@@ -74,6 +74,7 @@ impl Document {
         let before = self.state.clone();
         let label = match shape.kind {
             ShapeKind::Rectangle => HistoryLabel::Rectangle,
+            ShapeKind::RoundedRectangle => HistoryLabel::RoundedRectangle,
             ShapeKind::Ellipse => HistoryLabel::Ellipse,
         };
         let raster = RasterShape::new(shape);

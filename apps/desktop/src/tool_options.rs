@@ -156,6 +156,8 @@ fn shape(value: ShapeKindChoice) -> ShapeKind {
 fn shape_choice(value: ShapeKind) -> ShapeKindChoice {
     match value {
         ShapeKind::Rectangle => ShapeKindChoice::Rectangle,
+        // RRECT-3 adds a dedicated rounded rectangle choice.
+        ShapeKind::RoundedRectangle => ShapeKindChoice::Rectangle,
         ShapeKind::Ellipse => ShapeKindChoice::Ellipse,
     }
 }

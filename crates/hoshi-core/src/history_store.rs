@@ -1045,6 +1045,7 @@ mod tests {
             y: 0,
             width: 2,
             height: 2,
+            corner_radius: 0.0,
             rotation_degrees: 0,
             flip_horizontal: false,
             flip_vertical: false,

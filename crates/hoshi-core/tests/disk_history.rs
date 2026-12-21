@@ -7,6 +7,7 @@ fn rectangle(color: Color) -> Shape {
         y: 1,
         width: 1,
         height: 1,
+        corner_radius: 0.0,
         rotation_degrees: 0,
         flip_horizontal: false,
         flip_vertical: false,

@@ -24,6 +24,10 @@ pub(crate) struct RasterShape {
 }
 impl RasterShape {
     pub(crate) fn new(mut shape: Shape) -> Self {
+        // Preserve exact polygon coverage for square corners, even after rotation.
+        if shape.kind == ShapeKind::RoundedRectangle && shape.corner_radius == 0.0 {
+            shape.kind = ShapeKind::Rectangle;
+        }
         shape.rendering = shape.rendering.for_style(shape.style);
         let width = outline_width(shape.style).unwrap_or(0.);
         let (rx, ry) = (
@@ -75,6 +79,17 @@ impl RasterShape {
         }
         let distance = match self.shape.kind {
             ShapeKind::Rectangle => (p.x.abs() - rx).abs().min((p.y.abs() - ry).abs()),
+            ShapeKind::RoundedRectangle => {
+                let radius = self.shape.inset_radius(inset);
+                let dx = p.x.abs() - (rx - radius);
+                let dy = p.y.abs() - (ry - radius);
+                // In the corner region measure to the arc, elsewhere to the nearest side.
+                if dx > 0. && dy > 0. {
+                    (dx.hypot(dy) - radius).abs()
+                } else {
+                    (dx.max(dy) - radius).abs()
+                }
+            }
             ShapeKind::Ellipse => ((p.x / rx).hypot(p.y / ry) - 1.).abs() * rx.min(ry),
         };
         distance <= std::f64::consts::FRAC_1_SQRT_2 + 1e-9
@@ -86,7 +101,7 @@ impl RasterShape {
 
     fn perimeter_distance(&self, p: Point, width: f64) -> f64 {
         match self.shape.kind {
-            ShapeKind::Rectangle => {
+            ShapeKind::Rectangle | ShapeKind::RoundedRectangle => {
                 // Project onto the closest centerline edge, running clockwise
                 // from the top-left. Width is inset, preserving existing bounds.
                 let (rx, ry) = (

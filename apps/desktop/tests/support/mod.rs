@@ -76,6 +76,7 @@ pub fn layered() -> Document {
         y: 9,
         width: 31,
         height: 23,
+        corner_radius: 0.0,
         rotation_degrees: 27,
         flip_horizontal: false,
         flip_vertical: false,
