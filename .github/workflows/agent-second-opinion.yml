@@ -24,7 +24,7 @@ name: Independent auditor
 
 on:
   pull_request:
-    types: [opened, ready_for_review, labeled]
+    types: [opened, ready_for_review, labeled, synchronize]
   workflow_dispatch:
     inputs:
       focus:
@@ -39,7 +39,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  audit:
+  # Unique check name: agent-merge and the Claude review ignore this advisory
+  # check, so an auditor failure never blocks or flags a PR.
+  independent-audit:
+    name: independent-audit
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (!github.event.pull_request.draft &&
@@ -68,8 +71,16 @@ jobs:
           else
             files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[].filename')
             # Guarded paths: ADRs, the native format, history, memory, saving.
-            if printf '%s\n' "$files" | grep -qE '^docs/adr/|^crates/hoshi-core/src/(project|history|history_store|document_history|memory)\.rs$|^apps/desktop/src/(files|workspace)\.rs$'; then
+            if printf '%s\n' "$files" | grep -qE '^docs/adr/|^crates/hoshi-core/src/(project|history|history_store|document_history|memory)\.rs$|^apps/desktop/src/(files|workspace|documents)\.rs$'; then
               go=true
+            fi
+            # On a push, audit only if this PR has never had an audit: a PR that
+            # gains a guarded path later still gets one, without re-auditing
+            # every push (ask for a fresh one with the `second-opinion` label).
+            if [ "$go" = true ] && [ "$ACTION" = synchronize ]; then
+              audits=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+                --jq '[.[] | select(.body | startswith("<!-- second-opinion-audit"))] | length' | awk '{s+=$1} END {print s+0}')
+              [ "$audits" -gt 0 ] && go=false
             fi
           fi
           echo "go=$go" >> "$GITHUB_OUTPUT"
@@ -178,7 +189,8 @@ jobs:
 
       - name: Post the audit
         id: post
-        if: steps.gate.outputs.go == 'true'
+        # always(): a failed checkout or brief is recorded as "not evaluated" too.
+        if: always() && steps.gate.outputs.go == 'true'
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
         env:
           OUT: ${{ runner.temp }}/out/audit.md
@@ -196,7 +208,7 @@ jobs:
             const sha = process.env.SHA;
             const record = { provider: process.env.PROVIDER, model: process.env.MODEL, commit: sha,
               policy: process.env.POLICY, result: evaluated ? 'evaluated' : 'not_evaluated', run: process.env.RUN_URL };
-            const meta = `Auditor: ${record.provider} \`${record.model}\` · commit \`${sha.slice(0, 7)}\` · policy ${record.policy}`;
+            const meta = `Auditor: ${record.provider} \`${record.model}\` · commit \`${sha.slice(0, 7)}\` · policy ${record.policy} · [run](${record.run})`;
             const marker = `<!-- second-opinion-audit ${JSON.stringify(record)} -->`;
             const body = evaluated
               ? `${marker}\n**Independent audit (advisory)**\n${meta}\n\n${text}`
@@ -214,6 +226,10 @@ jobs:
                 body: `${body}\n\n---\nAdvisory. The architect answers each finding before any work is filed.`.slice(0, 60000),
                 labels: ['second-opinion'] });
             } else {
+              // A failed manual audit is recorded too, so the evaluation sees it.
+              await github.rest.issues.create({ ...context.repo,
+                title: `Independent architecture audit ${new Date().toISOString().slice(0, 10)}: not evaluated`,
+                body: body.slice(0, 60000), labels: ['second-opinion'] });
               core.setFailed('The whole-repository audit was not evaluated.');
             }
             core.setOutput('evaluated', evaluated ? 'true' : 'false');
@@ -239,7 +255,8 @@ jobs:
             - resolved: the risk is already addressed; cite the file:line that addresses it.
             - declined: the advice is not taken; say why. The risk stays open and is recorded.
             - deferred: right, but later; give the issue number to file or reference
-              (use 0 if one still needs filing).
+              (use 0 if one still needs filing: it is counted as "deferred, issue not
+              filed yet" until an issue exists).
             Also record, once and honestly, whether each finding was new to you (`novelty`):
             - new_valid: you had not identified it, and checking the code shows it is real.
             - new_invalid: you had not identified it, and it is wrong (cite why).
@@ -284,6 +301,7 @@ jobs:
             const tally = { commit: process.env.SHA, audit: process.env.AUDIT_URL || null,
               accepted: count('accepted'), resolved: count('resolved'),
               declined: count('declined'), deferred: count('deferred'),
+              deferred_unfiled: findings.filter(f => f.disposition === 'deferred' && !(f.issue > 0)).length,
               novelty: { self_reported: true, new_valid: novel('new_valid'), new_invalid: novel('new_invalid'),
                 already_known: novel('already_known'), unclear: novel('unclear') }, findings };
             let body = `<!-- second-opinion-dispositions ${JSON.stringify(tally)} -->\n${result.comment.trim()}`;
