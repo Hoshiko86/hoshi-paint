@@ -102,6 +102,17 @@ def queue_order(issues):
     return sorted(ready, key=lambda i: (FIRST not in labels(i), i["number"]))
 
 
+def stale_running(issues, pulls, runs):
+    """`codex-running` issues with neither a Codex run in flight nor an open codex/N PR."""
+    branches = [pr["head"]["ref"] for pr in pulls]
+    # Issue-comment runs are titled with the issue's title.
+    titles = {run.get("display_title") for run in runs}
+    return [issue for issue in issues
+            if RUNNING in labels(issue) and "pull_request" not in issue
+            and issue["title"] not in titles
+            and not any(b.startswith(f"codex/{issue['number']}-") for b in branches)]
+
+
 def choose(queue, busy_files, free_slots):
     """Issues to start now, in order, each disjoint from the busy files and each other."""
     started, busy = [], set(busy_files)
@@ -162,29 +173,35 @@ def main():
     if finished and finished[0]["conclusion"] == "failure":
         print(f"Main is red ({finished[0]['html_url']}): not starting anything.")
         return 0
-    if not owner_token and not dry_run:
-        print("::warning::CODEX_TRIGGER_TOKEN is not set: the issue workflow ignores non-owner commands.")
-        return 1
-
-    running = 0
+    runs = []
     for status in ("in_progress", "queued"):
-        running += len(paged(f"repos/{repo}/actions/workflows/{ISSUE_WORKFLOW}/runs?status={status}", token))
-    free = max_runs - running
-    print(f"Codex runs in flight: {running} of {max_runs}.")
+        runs += paged(f"repos/{repo}/actions/workflows/{ISSUE_WORKFLOW}/runs?status={status}", token)
+    # Counts every run of the issue workflow, architect answers included:
+    # conservative, it can only leave a slot empty for a minute.
+    free = max_runs - len(runs)
+    print(f"Codex runs in flight: {len(runs)} of {max_runs}.")
 
     issues = paged(f"repos/{repo}/issues?state=open", token)
-    busy = set()
-    for issue in issues:
-        if RUNNING in labels(issue) and "pull_request" not in issue:
-            busy |= issue_files(issue.get("body"))
-    for pr in paged(f"repos/{repo}/pulls?state=open", token):
-        if pr["head"]["ref"].startswith("codex/"):
-            busy |= {f["filename"] for f in paged(f"repos/{repo}/pulls/{pr['number']}/files", token)}
-
     queue = queue_order(issues)
     if free <= 0 or not queue:
         print(f"Nothing to start: {max(free, 0)} free slots, {len(queue)} queued.")
         return 0
+    if not owner_token and not dry_run:
+        print("::warning::CODEX_TRIGGER_TOKEN is not set: the issue workflow ignores non-owner commands.")
+        return 1
+
+    busy = set()
+    pulls = [pr for pr in paged(f"repos/{repo}/pulls?state=open", token)
+             if pr["head"]["ref"].startswith("codex/")]
+    for pr in pulls:
+        busy |= {f["filename"] for f in paged(f"repos/{repo}/pulls/{pr['number']}/files", token)}
+    for issue in stale_running(issues, pulls, runs):
+        print(f"::warning::#{issue['number']} is labelled {RUNNING} but has no Codex run or open PR "
+              f"(failed run or closed PR?): its files are free again. Relabel it {QUEUE} to retry.")
+    stale = {i["number"] for i in stale_running(issues, pulls, runs)}
+    for issue in issues:
+        if RUNNING in labels(issue) and "pull_request" not in issue and issue["number"] not in stale:
+            busy |= issue_files(issue.get("body"))
     started, skipped = choose(queue, busy, free)
     for number, reason in skipped.items():
         print(f"#{number} waits: {reason}")

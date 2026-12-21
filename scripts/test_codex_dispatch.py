@@ -62,5 +62,16 @@ class QueueOrderTests(unittest.TestCase):
         self.assertEqual([i["number"] for i in d.queue_order(issues)], [12, 3, 9])
 
 
+class StaleRunningTests(unittest.TestCase):
+    def test_running_issue_without_run_or_pr_is_stale(self):
+        issues = [issue(1, "- `a/b`", ["codex-running"], title="one"),
+                  issue(2, "- `a/c`", ["codex-running"], title="two"),
+                  issue(3, "- `a/d`", ["codex-running"], title="three"),
+                  issue(4, "- `a/e`", title="four")]
+        pulls = [{"head": {"ref": "codex/2-two"}}]
+        runs = [{"display_title": "three"}]
+        self.assertEqual([i["number"] for i in d.stale_running(issues, pulls, runs)], [1])
+
+
 if __name__ == "__main__":
     unittest.main()
