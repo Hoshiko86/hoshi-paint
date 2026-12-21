@@ -133,6 +133,55 @@ def layer_row_center(rect, index_from_top, count, row_height=None):
     return rect.width() // 2, int((index_from_top + 0.5) * height)
 
 
+def choose_blend_mode(dialog, mode):
+    """Verify the committed selection, falling back to a bounded keyboard search."""
+    combo = dialog.child_window(control_type="ComboBox")
+
+    def is_com_error(error):
+        return type(error).__name__ == "COMError"
+
+    def close_dropdown():
+        try:
+            state = combo.get_expand_state()
+        except Exception as error:
+            if not is_com_error(error):
+                raise
+            return  # Assume the list collapsed and verify the selection.
+        if state == 1:  # UIA ExpandCollapseState_Expanded
+            combo.type_keys("{ESC}")
+
+    def selected_text():
+        try:
+            return combo.selected_text()
+        except Exception as error:
+            if not is_com_error(error):
+                raise
+        return combo.selected_text()
+
+    try:
+        combo.select(mode)
+    except Exception as error:
+        # UIA can fail while collapsing the list after a successful selection.
+        if not is_com_error(error):
+            raise
+    close_dropdown()
+    selected = selected_text()
+    if selected == mode:
+        return
+
+    seen = [selected]
+    count = combo.item_count()
+    close_dropdown()
+    combo.set_focus()
+    for step in range(count + 1):
+        combo.type_keys("{HOME}" if step == 0 else "{DOWN}")
+        selected = selected_text()
+        seen.append(selected)
+        if selected == mode:
+            return
+    raise RuntimeError(f"expected blend mode {mode!r}, saw {seen!r}")
+
+
 class PaintNet:
     def __init__(self, exe, fixtures, log):
         self.exe = exe
@@ -482,7 +531,7 @@ class PaintNet:
                 raise RuntimeError(message)
             opacity, = (edit for edit, value in edits if value.isdigit())
         with self.action(f"blend mode {layer.mode}"):
-            dialog.child_window(control_type="ComboBox").select(layer.mode)
+            choose_blend_mode(dialog, layer.mode)
         with self.action(f"opacity {layer.opacity}"):
             opacity.type_keys("^a" + str(layer.opacity))
             if opacity.get_value() != str(layer.opacity):
