@@ -230,15 +230,20 @@ Nits are fixed in the PR, not filed (owner, 2026-11-18):
   body names (`Closes #N`; GitHub didn't). Never auto-merged: other branches, PRs touching
   `.github/` or `docs/adr/`, PRs labelled `hold`, or conflicts. Everything
   else still merges only on the owner's ask.
-- Independent review (owner, 2026-12-21; `agent-second-opinion.yml`): PRs
-  that change `docs/adr/` or the saving, history or memory paths, or get the
-  `second-opinion` label, get an advisory guest review (repo variable
-  `SECOND_OPINION_PROVIDER`: `openai` default, `gemini`, or `rotate` weekly;
-  models in `SECOND_OPINION_MODEL` / `SECOND_OPINION_GEMINI_MODEL`); Claude then answers each point (agree/partly/disagree with
-  evidence). A point Claude agrees is a real defect withdraws `agent-review`
-  and adds `needs-owner`. agent-merge waits for the pending `second-opinion`
-  status. "Run workflow" on it posts a whole-repository review as an issue.
-  Take the reviewer seriously: don't defend a design by reflex.
+- Independent auditor (owner, 2026-12-21; `agent-second-opinion.yml`, ADR
+  0018): PRs that change `docs/adr/` or the saving, history or memory paths,
+  or get the `second-opinion` label, get an advisory audit from a guest
+  provider (repo variable `SECOND_OPINION_PROVIDER`: `openai` default,
+  `gemini`, or `rotate` weekly; models in `SECOND_OPINION_MODEL` /
+  `SECOND_OPINION_GEMINI_MODEL`, effort in `SECOND_OPINION_EFFORT`). It never
+  falls back to Claude; a failed run is "not evaluated". Each audit records
+  provider, model, commit and policy version. Claude answers every finding:
+  accepted, resolved (cite the fix), declined (risk stays open) or deferred
+  (issue). Take the auditor seriously: don't defend a design by reflex.
+  Advisory only: no status, label or merge gate without the owner's explicit
+  approval after an evaluation. The mandate in
+  `.github/second-opinion/POLICY.md` is owner-controlled: never change it
+  without the owner's approval.
 - Owner inbox: the `needs-owner` label (issues and PRs). Bots add it, with an
   @-mention, on "Needs the owner", a failed Codex run or merge conflicts;
   "ready" removes it. Claude adds it to any issue waiting on an owner
