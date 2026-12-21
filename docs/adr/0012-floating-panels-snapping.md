@@ -94,7 +94,7 @@ ADR 0008 §5):
   around the image stays opaque, and nothing fades with no document open.
 - **Opaque only while in use:** a panel is opaque while the pointer is over it
   or while it's being moved or resized. Keyboard focus no longer keeps it
-  opaque. When the pointer leaves, or the drag ends, it fades at once (the
+  opaque (amended by ADR 0017 §5: a keyboard-focused panel stays opaque). When the pointer leaves, or the drag ends, it fades at once (the
   150 ms animation stays).
 
 ## Alternatives considered

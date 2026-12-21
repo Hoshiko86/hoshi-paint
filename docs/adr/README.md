@@ -23,7 +23,8 @@ those documents disagree, the quality gate wins and the ADR must be amended.
 | [0014](0014-release-distribution.md) | Release and distribution: free source and nightlies, paid signed builds | Accepted | Official signed builds for sale; GPL compliance; trademark policy |
 | [0015](0015-line-curve-tool.md) | Line/Curve tool: a four-nub curve as its own live edit | Accepted | Straight/Spline/Bézier lines with caps and dashes, Paint.NET parity |
 | [0016](0016-localization.md) | Localization: a language setting, more languages, live switching | Accepted | Language picker, plurals and number formats, Paint.NET's 37 languages (#32) |
-| [0018](0018-independent-auditor.md) | Independent auditor: an advisory second provider on high-risk changes | Proposed | Outside review of ADRs and persistence changes without copy and paste |
+| [0017](0017-accessibility.md) | Accessibility and universal design: seams built in from v0.0.0 | Proposed | Screen readers, keyboard-only use, UI scale, reduced motion, high contrast |
+| [0018](0018-independent-auditor.md) | Independent auditor: an advisory second provider on high-risk changes | Accepted | Outside review of ADRs and persistence changes without copy and paste |
 
 Suggested order of work: 0003 (unblocks DRAW-1 cleanly) → 0001 → 0004 → 0002 →
 0005. 0001 and 0004 both touch `Layer`/`State`/history serialization; land

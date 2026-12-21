@@ -1,6 +1,6 @@
 # 0018. Independent auditor: an advisory second provider on high-risk changes
 
-- Status: Proposed
+- Status: Accepted (PR 737, 2026-12-21)
 - Date: 2026-12-21
 - Deciders: owner (approve), Claude (architect)
 - Related: `.github/workflows/agent-second-opinion.yml`,

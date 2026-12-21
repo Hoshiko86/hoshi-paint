@@ -488,7 +488,7 @@ Sources: [GitHub releases](https://github.com/paintdotnet/release/releases),
 | Performance budgets | | 📋 | #12 |
 | Dirty tracking / prompts | Asterisk and unsaved prompt | 🟡 | Done; keyboard routing: #11 |
 | iPad / iOS | Not offered | ❌ | Roadmap 1.x, after desktop parity; tracker #572, toolkit gate #4 |
-| Accessibility | High-contrast canvas border (5.1) | 🟡 | Accessible names and labels; full review is roadmap 0.8.0 |
+| Accessibility | High-contrast canvas border (5.1) | 🟡 | Accessible names and labels; ADR 0017: semantics, size tokens, hit tolerance and reduced motion in v0.0.0; keyboard canvas, High Contrast theme and canvas text in 0.1.0 |
 
 ---
 
