@@ -35,7 +35,7 @@ pub(super) fn refresh(ui: &AppWindow, state: &Workspace) {
     );
     ui.set_brush_smoothing(brush.smoothing);
     ui.set_shape_kind(shape_choice(state.shape_kind()));
-    ui.set_corner_radius(state.corner_radius() as f32);
+    ui.set_corner_radius(hoshi_controller::convert::unit_f32(state.corner_radius()));
     let picker = settings.picker;
     ui.set_picker_sampling(if ui.get_picker_screen_sampling() {
         PickerSamplingChoice::Screen
