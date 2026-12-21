@@ -999,6 +999,7 @@ def main(argv: list[str] | None = None) -> int:
     mutants_cmd = sub.add_parser("mutants", help="sum cargo-mutants shards into OUT/mutants.json")
     mutants_cmd.add_argument("--out", type=Path, required=True)
     mutants_cmd.add_argument("--sha", default="")
+    mutants_cmd.add_argument("--expected", type=int, default=0, help="shards the run started")
     mutants_cmd.add_argument("outcomes", type=Path, nargs="+")
     args = parser.parse_args(argv)
     if args.command == "collect":
@@ -1030,7 +1031,8 @@ def main(argv: list[str] | None = None) -> int:
     if not files:
         print("health: no mutants outcomes found", file=sys.stderr)
         return 1
-    summary = {**summarize_mutants(files), "shards": len(files), "sha": args.sha,
+    summary = {**summarize_mutants(files), "shards": len(files),
+               "expected_shards": max(args.expected, len(files)), "sha": args.sha,
                "date": dt.datetime.now(dt.timezone.utc).date().isoformat(),
                "packages": ["hoshi-core", "hoshi-controller"]}
     args.out.mkdir(parents=True, exist_ok=True)
