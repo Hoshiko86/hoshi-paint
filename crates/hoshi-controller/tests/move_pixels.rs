@@ -277,3 +277,134 @@ fn resampling_updates_the_composite_and_applies_to_replaced_documents() {
     c.new_image(20, 20, 96., Color::TRANSPARENT).unwrap();
     assert_eq!(c.document().pixel_resampling(), Resampling::Nearest);
 }
+
+#[test]
+fn pixel_resize_cursors_follow_both_axes_of_a_rotated_selection() {
+    use EditCursor::{
+        ResizeDiagonalBackward as Back, ResizeDiagonalForward as Forward,
+        ResizeHorizontal as Horizontal, ResizeVertical as Vertical,
+    };
+    let mut c = selected_pixels();
+    // Starting at top left, opposite handles share a cursor. The diagonal
+    // bisects the axes regardless of side lengths, switching only after 22.5°.
+    for (angle, cursors) in [
+        (0, [Back, Vertical, Forward, Horizontal]),
+        (15, [Back, Vertical, Forward, Horizontal]),
+        (30, [Vertical, Forward, Horizontal, Back]),
+    ] {
+        if angle != 0 {
+            c.set_aspect_lock(true).unwrap();
+            c.keyboard_transform(0, 1, true, false).unwrap();
+        }
+        for (i, kind) in ResizeHandle::ALL.into_iter().enumerate() {
+            let (x, y) = resize(&c, kind);
+            assert_eq!(c.hover_cursor(x, y), cursors[i % 4], "{kind:?} at {angle}°");
+        }
+    }
+}
+
+#[test]
+fn pixel_rotation_and_pivot_cursors_persist_during_the_drag() {
+    let mut c = selected_pixels();
+    // The frame spans (30,30)..(70,54). Just outside a corner, pixels
+    // require the secondary button to rotate, unlike editable shapes.
+    assert_eq!(c.hover_cursor(40., 42.), EditCursor::Move);
+    assert_eq!(c.hover_cursor(50., 42.), EditCursor::Pivot);
+    assert_eq!(c.hover_cursor(79., 63.), EditCursor::Draw);
+    c.pointer_down_with_button(79., 63., PointerButton::Secondary)
+        .unwrap();
+    assert_eq!(c.hover_cursor(40., 42.), EditCursor::Rotate);
+    c.pointer_up().unwrap();
+    c.pointer_down(50., 42.).unwrap();
+    assert_eq!(c.hover_cursor(70., 54.), EditCursor::Pivot);
+    c.pointer_up().unwrap();
+    assert_eq!(c.hover_cursor(70., 54.), EditCursor::ResizeDiagonalBackward);
+}
+
+#[test]
+fn each_pixel_handle_reflects_past_its_opposite_with_and_without_shift() {
+    use ResizeHandle::*;
+    // Hand-computed (origin x, origin y, signed width, signed height).
+    // Drag 16 beyond the opposite x and 48 beyond the opposite y. Shift
+    // projects (16,48) onto the 2:1 diagonal, giving (32,16). An edge
+    // instead determines the scale alone and pins the opposite midpoint.
+    for (kind, [tx, ty], free, locked) in [
+        (
+            TopLeft,
+            [112, 112],
+            [112, 112, -16, -48],
+            [128, 80, -32, -16],
+        ),
+        (Top, [72, 112], [32, 112, 64, -48], [16, 112, 96, -48]),
+        (TopRight, [16, 112], [32, 112, -16, -48], [32, 80, -32, -16]),
+        (Right, [16, 56], [32, 32, -16, 32], [32, 44, -16, 8]),
+        (
+            BottomRight,
+            [16, -16],
+            [32, 32, -16, -48],
+            [32, 32, -32, -16],
+        ),
+        (Bottom, [72, -16], [32, 32, 64, -48], [16, 32, 96, -48]),
+        (
+            BottomLeft,
+            [112, -16],
+            [112, 32, -16, -48],
+            [128, 32, -32, -16],
+        ),
+        (Left, [112, 56], [112, 32, -16, 32], [112, 44, -16, 8]),
+    ] {
+        for (shift, [x, y, w, h]) in [(false, free), (true, locked)] {
+            let mut c = selected_pixels();
+            c.select(
+                SelectionArea::Rectangle {
+                    x: 32.,
+                    y: 32.,
+                    width: 64.,
+                    height: 32.,
+                },
+                SelectionMode::Replace,
+            )
+            .unwrap();
+            c.set_aspect_lock(shift).unwrap();
+            let start = resize(&c, kind);
+            move_drag(&mut c, start, (f64::from(tx), f64::from(ty)));
+            assert_eq!(
+                c.document().floating_frame().unwrap().coefficients(),
+                [w, 0, 0, h, x, y].map(f64::from),
+                "{kind:?} shift={shift}"
+            );
+        }
+    }
+}
+
+#[test]
+fn pixel_arrows_translate_the_raster_in_document_units() {
+    let original = selected_pixels();
+    let before = original.document().sampler(true);
+    for (shift, control, step) in [(false, false, 1), (true, false, 1), (false, true, 10)] {
+        let mut c = selected_pixels();
+        c.zoom_at(0., 0., 4.).unwrap();
+        c.set_aspect_lock(shift).unwrap();
+        c.keyboard_transform(0, 0, false, control).unwrap();
+        assert!(!c.has_floating());
+        // Compare the translated patch to the original, including its transparent
+        // border. Only Ctrl changes the one-pixel step to ten.
+        c.keyboard_transform(0, -1, false, control).unwrap();
+        assert_eq!(
+            c.document().floating_bounds(),
+            Some((30, 30 - step, 40, 24))
+        );
+        c.keyboard_transform(1, 0, false, control).unwrap();
+        assert_eq!(
+            c.document().floating_bounds(),
+            Some((30 + step, 30 - step, 40, 24))
+        );
+        let after = c.document().sampler(true);
+        let step = u32::try_from(step).unwrap();
+        for y in 30..54 {
+            for x in 30..70 {
+                assert_eq!(after.pixel(x + step, y - step), before.pixel(x, y));
+            }
+        }
+    }
+}
