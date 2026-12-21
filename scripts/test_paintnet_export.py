@@ -51,6 +51,53 @@ class DriverTests(unittest.TestCase):
         for name in ("bottom: Background", "topper: X"):
             self.assertFalse(driver.layer_name_matches(name, "top.png"), name)
 
+    def test_layer_row_centers_from_strip(self):
+        rect = Mock()
+        rect.width.return_value = 160
+        rect.height.return_value = 120
+        for count, expected in ((2, [(80, 30), (80, 90)]),
+                                (3, [(80, 20), (80, 60), (80, 100)])):
+            with self.subTest(count=count):
+                self.assertEqual([driver.layer_row_center(rect, i, count)
+                                  for i in range(count)], expected)
+
+    def test_reused_document_selects_rows_before_properties_and_after_undo(self):
+        panel = fake_window("Layers", 2)
+        panel.element_info.automation_id = "LayersForm"
+        self.ui.app.windows.return_value = [panel]
+        strip = Mock()
+        strip.element_info.automation_id = "layersStrip"
+        panel.descendants.return_value = [strip]
+        strip.rectangle.return_value.width.return_value = 160
+        strip.rectangle.return_value.height.return_value = 180
+        row = Mock()
+        row.rectangle.return_value.height.return_value = 40
+        strip.children.return_value = [row]
+        actions = Mock()
+        strip.click_input = actions.click
+        self.ui.properties = actions.properties
+        self.ui.save = actions.save
+        job = driver.jobs()[-1]
+        self.ui.sources = tuple(layer.source for layer in job.layers)
+        self.ui.export(job, job.filename)
+        self.assertEqual(actions.mock_calls, [
+            call.click(coords=(80, 60)), call.properties(job.layers[1]),
+            call.click(coords=(80, 20)), call.properties(job.layers[2]),
+            call.save(job.filename), call.click(coords=(80, 20)),
+        ])
+
+    def test_wrong_layer_is_logged_and_dismissed_without_editing(self):
+        dialog = fake_window("Layer Properties")
+        name = Mock()
+        name.get_value.return_value = "Background"
+        dialog.descendants.return_value = [name]
+        with patch.object(self.ui, "wait_dialog", return_value=dialog), \
+                self.assertRaisesRegex(RuntimeError, "expected top.png, found"):
+            self.ui.properties(driver.Layer("top.png"))
+        dialog.type_keys.assert_called_once_with("{ESC}")
+        dialog.child_window.assert_not_called()
+        self.assertIn("Background", self.log.getvalue())
+
     def test_step_timing_in_both_logs(self):
         with patch.object(driver.time, "monotonic", side_effect=[1, 2.5, 3, 5]):
             with self.ui.action("open"):
