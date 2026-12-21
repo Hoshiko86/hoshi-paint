@@ -16,7 +16,7 @@ use super::{
 };
 use crate::tools::color_picker::ColorPick;
 use hoshi_core::geometry::{Affine, Frame, Point, ResizeHandle};
-use hoshi_core::{Shape, ShapeKind};
+use hoshi_core::{Pressure, Shape, ShapeKind};
 #[derive(Clone, Copy, Default)]
 pub(super) struct EditState {
     pub pivot: Option<Point>,
@@ -315,6 +315,18 @@ impl Controller {
         y: f64,
         button: PointerButton,
     ) -> Result<(), ControllerError> {
+        self.pointer_down_with_pressure(x, y, button, Pressure::FULL)
+    }
+
+    /// Starts a logical pointer gesture with pressure for Brush and Eraser.
+    pub fn pointer_down_with_pressure(
+        &mut self,
+        x: f64,
+        y: f64,
+        button: PointerButton,
+        pressure: Pressure,
+    ) -> Result<(), ControllerError> {
+        let input = PointerInput { x, y, pressure };
         let p = self.document_point(x, y)?;
         let point = Point::new(p.0, p.1);
         self.last_pointer = Some((x, y));
@@ -357,7 +369,7 @@ impl Controller {
         match self.tool {
             Tool::LineCurve => {
                 let hit = self.hit_handle(x, y).map(|h| h.kind);
-                self.begin_line_drag(point, PointerInput { x, y }, button, hit)?;
+                self.begin_line_drag(point, input, button, hit)?;
             }
             Tool::MovePixels => {
                 self.end_move_pixels_drag()?;
@@ -370,16 +382,12 @@ impl Controller {
                         _ => PixelGesture::Move,
                     }
                 };
-                self.begin_move_pixels(PointerInput { x, y }, gesture)?;
+                self.begin_move_pixels(input, gesture)?;
             }
             Tool::RectangleSelect => {
                 self.finish_edit()?;
                 let tool = RectangleSelectTool::new(button, self.modifiers);
-                self.begin_tool(
-                    ToolState::RectangleSelect(tool),
-                    PointerInput { x, y },
-                    false,
-                )?;
+                self.begin_tool(ToolState::RectangleSelect(tool), input, false)?;
             }
             Tool::Pencil => {
                 self.commit()?;
@@ -388,9 +396,9 @@ impl Controller {
                     PointerButton::Secondary => self.colors.secondary,
                 };
                 let tool = BrushTool::pencil(color, point)?;
-                self.begin_tool(ToolState::Brush(tool), PointerInput { x, y }, false)?;
+                self.begin_tool(ToolState::Brush(tool), input, false)?;
             }
-            Tool::Brush | Tool::Eraser => self.begin_paint(PointerInput { x, y }, button)?,
+            Tool::Brush | Tool::Eraser => self.begin_paint(input, button)?,
             Tool::Rectangle => {
                 self.commit()?;
                 if point.x < 0.
@@ -406,7 +414,7 @@ impl Controller {
                     anchor: self.clip_point((point.x, point.y)),
                 });
             }
-            Tool::Pan => self.begin_pan(PointerInput { x, y }, false)?,
+            Tool::Pan => self.begin_pan(input, false)?,
             Tool::Eyedropper => {
                 self.pick = Some(ColorPick::new(
                     &self.document,
@@ -421,12 +429,22 @@ impl Controller {
         Ok(())
     }
     pub fn pointer_move(&mut self, x: f64, y: f64) -> Result<(), ControllerError> {
+        self.pointer_move_with_pressure(x, y, Pressure::FULL)
+    }
+
+    /// Updates a logical pointer gesture with pressure for Brush and Eraser.
+    pub fn pointer_move_with_pressure(
+        &mut self,
+        x: f64,
+        y: f64,
+        pressure: Pressure,
+    ) -> Result<(), ControllerError> {
         let p = self.document_point(x, y)?;
         self.last_pointer = Some((x, y));
         if let Some(mut drag) = self.drag.take() {
             let result = match &mut drag {
                 ActiveDrag::Tool { state, .. } => {
-                    state.pointer_move(&mut self.tool_cx(), PointerInput { x, y })
+                    state.pointer_move(&mut self.tool_cx(), PointerInput { x, y, pressure })
                 }
                 ActiveDrag::Gesture(Gesture::Sample) => self.sample_color(p),
             };
@@ -459,7 +477,14 @@ impl Controller {
         self.document.transform_pixels(transform, false)?;
         self.edit_state.pixel_pivot = self.edit_state.pixel_pivot.map(|p| transform.apply(p));
         if let (Some(gesture), Some((x, y))) = (gesture, self.last_pointer) {
-            self.begin_move_pixels(PointerInput { x, y }, gesture)?;
+            self.begin_move_pixels(
+                PointerInput {
+                    x,
+                    y,
+                    pressure: Pressure::FULL,
+                },
+                gesture,
+            )?;
         }
         Ok(())
     }
