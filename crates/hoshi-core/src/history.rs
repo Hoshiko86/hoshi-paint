@@ -71,11 +71,13 @@ pub enum HistoryLabel {
     LineCurve,
     /// Committed a rounded rectangle.
     RoundedRectangle,
+    /// Selected pixels matching a seed color.
+    MagicWand,
 }
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 40] = [
+    pub const ALL: [Self; 41] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -116,6 +118,7 @@ impl HistoryLabel {
         Self::MergeLayerDown,
         Self::LineCurve,
         Self::RoundedRectangle,
+        Self::MagicWand,
     ];
 }
 
@@ -364,6 +367,7 @@ mod tests {
             HistoryLabel::MergeLayerDown => 37,
             HistoryLabel::LineCurve => 38,
             HistoryLabel::RoundedRectangle => 39,
+            HistoryLabel::MagicWand => 40,
         }
     }
 

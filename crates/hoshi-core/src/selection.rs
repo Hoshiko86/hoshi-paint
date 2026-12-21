@@ -38,11 +38,12 @@ pub(crate) enum SelectionShape<'a> {
     },
     Ellipse(Frame),
     Lasso(&'a [(f64, f64)]),
+    Traced(&'a PolygonSet),
 }
 
 impl SelectionShape<'_> {
-    fn geometry(self) -> Result<PolygonSet, Error> {
-        match self {
+    fn clipped_geometry(self, canvas: &PolygonSet) -> Result<PolygonSet, Error> {
+        let geometry = match self {
             Self::Rect {
                 x,
                 y,
@@ -57,7 +58,9 @@ impl SelectionShape<'_> {
                 frame.angle_degrees,
             ),
             Self::Lasso(points) => PolygonSet::polygon(points),
-        }
+            Self::Traced(set) => return Ok(set.boolean(canvas, BoolOp::Intersect)),
+        }?;
+        Ok(geometry.boolean(canvas, BoolOp::Intersect))
     }
 }
 
@@ -103,10 +106,8 @@ impl Selection {
             return Err(Error::InvalidShape);
         }
         // i_overlay's transient allocations are not charged to the memory budget.
-        let clipped = shape.geometry()?.boolean(
-            &PolygonSet::rect(0.0, 0.0, f64::from(canvas.0), f64::from(canvas.1))?,
-            BoolOp::Intersect,
-        );
+        let bounds = PolygonSet::rect(0.0, 0.0, f64::from(canvas.0), f64::from(canvas.1))?;
+        let clipped = shape.clipped_geometry(&bounds)?;
         let geometry = match (mode, prev) {
             (CombineMode::Replace, _) => clipped,
             (CombineMode::Union | CombineMode::Xor, None) => clipped,

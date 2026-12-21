@@ -1,8 +1,18 @@
 use std::sync::Arc;
 
+use crate::flood::{self, FloodMode, Tolerance, ToleranceAlpha};
 use crate::geometry::{Frame, Point};
 use crate::selection::{CombineMode, Selection, SelectionShape};
 use crate::{Document, Error, HistoryLabel};
+
+/// Source of the seed and candidate colors for a flood selection.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FloodSampling {
+    /// Raw pixels of the selected layer.
+    Layer,
+    /// Composite of visible layers without previews.
+    Image,
+}
 
 /// How a new area combines with the current selection.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -122,6 +132,46 @@ impl Document {
         let mut coordinates = Vec::new();
         let (shape, label) = area.shape_and_label(&mut coordinates)?;
         self.combine_selection(shape, mode.into(), label)
+    }
+
+    /// Combines pixels matching the seed with the selection in one history step
+    /// if it changes. An out-of-canvas seed leaves the selection untouched.
+    pub fn select_flood(
+        &mut self,
+        seed: (u32, u32),
+        tolerance: Tolerance,
+        mode: FloodMode,
+        alpha: ToleranceAlpha,
+        sampling: FloodSampling,
+        combine: SelectionMode,
+    ) -> Result<(), flood::Error> {
+        self.editable(self.selected_layer())?;
+        let layer = self
+            .layers()
+            .get(self.selected_layer())
+            .ok_or(Error::InvalidLayer)?;
+        let image = self.sampler(false);
+        let sample = |x, y| match sampling {
+            FloodSampling::Layer => layer.pixels.get(x, y),
+            FloodSampling::Image => image.pixel(x, y),
+        };
+        let mask = flood::flood_mask(
+            sample,
+            self.width(),
+            self.height(),
+            seed,
+            tolerance,
+            mode,
+            alpha,
+        )?;
+        let traced = flood::trace(&mask)?;
+        drop(mask);
+        self.combine_selection(
+            SelectionShape::Traced(&traced),
+            combine.into(),
+            HistoryLabel::MagicWand,
+        )?;
+        Ok(())
     }
 
     /// Selects the whole canvas in one history step if it changes.

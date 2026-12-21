@@ -61,6 +61,7 @@ fn label_key(label: HistoryLabel) -> &'static str {
         HistoryLabel::RectangleSelect => "history_rectangle_select",
         HistoryLabel::EllipseSelect => "history_ellipse_select",
         HistoryLabel::LassoSelect => "history_lasso_select",
+        HistoryLabel::MagicWand => "history_magic_wand",
         HistoryLabel::SelectAll => "history_select_all",
         HistoryLabel::DeselectAll => "history_deselect_all",
         HistoryLabel::InvertSelection => "history_invert_selection",
