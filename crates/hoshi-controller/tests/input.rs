@@ -685,3 +685,172 @@ fn scroll_to_places_zoomed_corners_and_rejects_invalid_moves_atomically() {
         assert_eq!(c.viewport(), before);
     }
 }
+
+#[test]
+fn fit_viewport_centers_with_adaptive_margins_and_zoom_limits() {
+    // Hand-computed: 16 px per side leaves 512 x 256 in the large workspace.
+    // The small workspaces reserve 8 per side (a quarter of the shorter side).
+    // The long strip reaches minimum zoom at 64 px wide, even if that crops it.
+    for (image, workspace, zoom, offsets) in [
+        ((1024, 128), (544., 288.), 0.5, (16., 112.)),
+        ((128, 1024), (544., 288.), 0.25, (256., 16.)),
+        ((5, 7), (544., 288.), 1., (269.5, 140.5)),
+        ((262144, 8), (544., 288.), 1. / 512., (16., 143.9921875)),
+        ((1024, 128), (48., 32.), 1. / 32., (8., 14.)),
+        ((128, 1024), (32., 48.), 1. / 32., (14., 8.)),
+        ((5, 7), (48., 32.), 1., (21.5, 12.5)),
+        ((262144, 8), (48., 32.), 1. / 4096., (-8., 15.9990234375)),
+    ] {
+        let mut c = Controller::new(image.0, image.1).unwrap();
+        c.fit_viewport(workspace.0, workspace.1).unwrap();
+        let v = c.viewport();
+        assert_eq!((v.zoom, (v.offset_x, v.offset_y)), (zoom, offsets));
+    }
+}
+
+#[test]
+fn center_viewport_splits_spare_space_or_overflow_at_current_zoom() {
+    // Hand-computed half-differences, retaining fractional pixels on each axis.
+    for (image, workspace, zoom, offsets) in [
+        ((80, 40), (201., 101.), 0.5, (80.5, 40.5)),
+        ((81, 41), (200., 100.), 1., (59.5, 29.5)),
+        ((81, 41), (100., 80.), 1.5, (-10.75, 9.25)),
+        ((80, 40), (100., 60.), 2., (-30., -10.)),
+    ] {
+        let mut c = Controller::new(image.0, image.1).unwrap();
+        c.zoom_at(0., 0., zoom).unwrap();
+        c.center_viewport(workspace.0, workspace.1).unwrap();
+        let v = c.viewport();
+        assert_eq!((v.zoom, (v.offset_x, v.offset_y)), (zoom, offsets));
+    }
+}
+
+#[test]
+fn invalid_workspace_dimensions_leave_the_view_unchanged() {
+    let mut c = Controller::new(80, 40).unwrap();
+    c.zoom_at(12., 17., 2.).unwrap();
+    let before = c.viewport();
+    for bad in [0., -1., f64::NAN, f64::INFINITY, f64::NEG_INFINITY, 3e9] {
+        for (w, h) in [(bad, 100.), (200., bad)] {
+            assert!(matches!(
+                c.fit_viewport(w, h),
+                Err(ControllerError::InvalidInput)
+            ));
+            assert_eq!(c.viewport(), before);
+            assert!(matches!(
+                c.center_viewport(w, h),
+                Err(ControllerError::InvalidInput)
+            ));
+            assert_eq!(c.viewport(), before);
+            assert!(matches!(
+                c.scroll_to(ScrollAnchor::BottomRight, w, h),
+                Err(ControllerError::InvalidInput)
+            ));
+            assert_eq!(c.viewport(), before);
+        }
+    }
+}
+
+#[test]
+fn zoom_keeps_on_and_off_image_points_under_the_cursor() {
+    // Property: the same document point projects back to the cursor after
+    // each zoom. Binary fractions keep the round trip exact even at the caps.
+    for (x, y) in [(17.5, 6.), (-30., 12.), (300., 240.)] {
+        let mut c = Controller::new(80, 40).unwrap();
+        c.pan(10., -4.).unwrap();
+        let point = c.viewport().to_document(x, y);
+        for (factor, zoom) in [(2., 2.), (0.25, 0.5), (256., 64.), (1e-9, 1. / 4096.)] {
+            c.zoom_at(x, y, factor).unwrap();
+            assert_eq!(c.viewport().zoom, zoom);
+            assert_eq!(c.viewport().to_logical(point.0, point.1), (x, y));
+        }
+    }
+}
+
+#[test]
+fn physical_pixels_round_trip_through_logical_coordinates() {
+    let mut c = Controller::new(80, 40).unwrap();
+    c.zoom_at(0., 0., 1.5).unwrap();
+    c.pan(-12., 7.).unwrap();
+    let v = c.viewport();
+    // Document to physical is the logical projection scaled once by the adapter.
+    for point in [(3.5, 19.), (-8., 70.25)] {
+        let (x, y) = v.to_logical(point.0, point.1);
+        for scale in [1.5, 2.] {
+            assert_eq!(
+                v.physical_to_document(x * scale, y * scale, scale),
+                Some(point)
+            );
+        }
+    }
+    for scale in [-1., f64::INFINITY, f64::NAN] {
+        assert_eq!(v.physical_to_document(1., 2., scale), None);
+    }
+    // A finite physical coordinate can overflow on either axis during conversion.
+    assert_eq!(v.physical_to_document(f64::MAX, 2., 0.5), None);
+    assert_eq!(v.physical_to_document(1., f64::MAX, 0.5), None);
+}
+
+#[test]
+fn viewport_operations_accept_exact_offset_limits_and_reject_overflow() {
+    const LIMIT: f64 = 1_000_000_000.;
+    let mut c = Controller::new(80, 40).unwrap();
+    // At 1x, an extra two billion pixels leave exactly LIMIT on each side.
+    let (w, h) = (2. * LIMIT + 80., 2. * LIMIT + 40.);
+    c.fit_viewport(w, h).unwrap();
+    assert_eq!(
+        (c.viewport().offset_x, c.viewport().offset_y),
+        (LIMIT, LIMIT)
+    );
+    c.reset_view();
+    c.center_viewport(w, h).unwrap();
+    assert_eq!(
+        (c.viewport().offset_x, c.viewport().offset_y),
+        (LIMIT, LIMIT)
+    );
+    c.reset_view();
+
+    for factor in [0., -1., f64::INFINITY] {
+        let before = c.viewport();
+        assert!(matches!(
+            c.zoom_at(12., 17., factor),
+            Err(ControllerError::InvalidInput)
+        ));
+        assert_eq!(c.viewport(), before);
+    }
+    // At 2x from the default view the offsets are the negated cursor coordinates.
+    for (x, y) in [(LIMIT + 1., 0.), (0., -LIMIT - 1.)] {
+        let before = c.viewport();
+        assert!(matches!(
+            c.zoom_at(x, y, 2.),
+            Err(ControllerError::InvalidInput)
+        ));
+        assert_eq!(c.viewport(), before);
+    }
+    c.zoom_at(-LIMIT, LIMIT, 2.).unwrap();
+    assert_eq!(
+        (c.viewport().offset_x, c.viewport().offset_y),
+        (LIMIT, -LIMIT)
+    );
+
+    c.pan(-2. * LIMIT, 2. * LIMIT).unwrap();
+    let before = c.viewport();
+    assert_eq!((before.offset_x, before.offset_y), (-LIMIT, LIMIT));
+    for (dx, dy) in [(-1., -1.), (1., 1.), (1., f64::NAN)] {
+        assert!(matches!(c.pan(dx, dy), Err(ControllerError::InvalidInput)));
+        assert_eq!(c.viewport(), before);
+    }
+
+    // Centering the top-left corner halves each workspace dimension.
+    let anchor = ScrollAnchor::TopLeftToCenter;
+    c.scroll_to(anchor, 2. * LIMIT, 2. * LIMIT).unwrap();
+    let before = c.viewport();
+    assert_eq!((before.offset_x, before.offset_y), (LIMIT, LIMIT));
+    for (w, h) in [(2. * LIMIT + 2., 80.), (100., 2. * LIMIT + 2.)] {
+        assert!(matches!(
+            c.scroll_to(anchor, w, h),
+            Err(ControllerError::InvalidInput)
+        ));
+        assert_eq!(c.viewport(), before);
+    }
+}
