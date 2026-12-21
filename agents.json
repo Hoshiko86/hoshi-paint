@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-21T19:31:50+00:00",
+ "generated": "2026-12-21T19:32:49+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
  "active": 5,
@@ -10,17 +10,17 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/669",
    "pr": null,
    "pr_url": null,
-   "phase": "answering",
-   "label": "Claude is answering Codex's question",
+   "phase": "owner",
+   "label": "Waiting on you",
    "agent": false,
    "questions": 1,
-   "answers": 0,
+   "answers": 1,
    "attempts": 1,
    "fix_rounds": 0,
    "started": "2026-12-21T19:29:58+00:00",
    "finished": null,
-   "run_started": "2026-12-21T19:30:01Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50881007762"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/669"
   },
   {
    "issue": 743,
@@ -39,24 +39,6 @@
    "finished": null,
    "run_started": "2026-12-21T19:30:02Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50881009309"
-  },
-  {
-   "issue": 670,
-   "title": "[SEL-12] Edit and Image menus: Erase Selection, Fill Selection, Crop to Selection",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/670",
-   "pr": 751,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/751",
-   "phase": "review",
-   "label": "Claude is reviewing",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "started": "2026-12-21T19:07:55+00:00",
-   "finished": null,
-   "run_started": "2026-12-21T19:31:11Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50881239171"
   },
   {
    "issue": 726,
@@ -93,6 +75,24 @@
    "finished": null,
    "run_started": "2026-12-21T19:11:22Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50877535349"
+  },
+  {
+   "issue": 670,
+   "title": "[SEL-12] Edit and Image menus: Erase Selection, Fill Selection, Crop to Selection",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/670",
+   "pr": 751,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/751",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "started": "2026-12-21T19:07:55+00:00",
+   "finished": null,
+   "run_started": "2026-12-21T19:31:11Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50881239171"
   },
   {
    "issue": 650,
