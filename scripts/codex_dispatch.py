@@ -102,6 +102,15 @@ def queue_order(issues):
     return sorted(ready, key=lambda i: (FIRST not in labels(i), i["number"]))
 
 
+def main_is_red(jobs):
+    """A failed CI run counts as red only if a real job failed.
+
+    The `ci-ok` summary job fails whenever another job was cancelled, and
+    macOS jobs are cancelled when no runner picks them up (no steps run).
+    """
+    return any(job["conclusion"] in ("failure", "timed_out") and job["name"] != "ci-ok" for job in jobs)
+
+
 def stale_running(issues, pulls, runs):
     """`codex-running` issues with neither a Codex run in flight nor an open codex/N PR."""
     branches = [pr["head"]["ref"] for pr in pulls]
@@ -171,8 +180,12 @@ def main():
     recent = gh([f"repos/{repo}/actions/workflows/{CI_WORKFLOW}/runs?branch=main&status=completed&per_page=10"], token)
     finished = [r for r in recent["workflow_runs"] if r["conclusion"] in ("success", "failure")]
     if finished and finished[0]["conclusion"] == "failure":
-        print(f"Main is red ({finished[0]['html_url']}): not starting anything.")
-        return 0
+        jobs = gh([f"repos/{repo}/actions/runs/{finished[0]['id']}/jobs?per_page=100"], token)["jobs"]
+        if main_is_red(jobs):
+            print(f"Main is red ({finished[0]['html_url']}): not starting anything.")
+            return 0
+        print(f"Main's last CI ({finished[0]['html_url']}) failed only on cancelled jobs "
+              "(a macOS runner that never started): not treated as red.")
     runs = []
     for status in ("in_progress", "queued"):
         runs += paged(f"repos/{repo}/actions/workflows/{ISSUE_WORKFLOW}/runs?status={status}", token)

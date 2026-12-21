@@ -73,5 +73,18 @@ class StaleRunningTests(unittest.TestCase):
         self.assertEqual([i["number"] for i in d.stale_running(issues, pulls, runs)], [1])
 
 
+class MainIsRedTests(unittest.TestCase):
+    def test_cancelled_runner_is_not_red(self):
+        jobs = [{"name": "core (macos-latest)", "conclusion": "cancelled"},
+                {"name": "core (ubuntu-latest)", "conclusion": "success"},
+                {"name": "ci-ok", "conclusion": "failure"}]
+        self.assertFalse(d.main_is_red(jobs))
+
+    def test_real_failure_is_red(self):
+        jobs = [{"name": "core (ubuntu-latest)", "conclusion": "failure"},
+                {"name": "ci-ok", "conclusion": "failure"}]
+        self.assertTrue(d.main_is_red(jobs))
+
+
 if __name__ == "__main__":
     unittest.main()
