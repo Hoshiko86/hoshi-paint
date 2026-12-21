@@ -1,5 +1,6 @@
 use hoshi_core::{
-    Color, Document, Error, HistoryLabel, MemoryReservation, SelectionArea, SelectionMode,
+    Color, CopySource, Document, Error, HistoryLabel, MemoryReservation, SelectionArea,
+    SelectionMode,
     geometry::{Frame, Point},
     memory_budget, memory_usage,
 };
@@ -206,6 +207,9 @@ fn memory_failure_preserves_pixels_selection_and_redo() {
     let selection = doc.selection_contours();
     let history = doc.history_steps();
     let reservation = MemoryReservation::new(memory_budget() - memory_usage()).unwrap();
+    for source in [CopySource::Layer, CopySource::Flattened] {
+        assert_eq!(doc.copy_pixels(source), Err(Error::MemoryLimit));
+    }
     for (command, ..) in COMMANDS {
         assert_eq!(command(&mut doc), Err(Error::MemoryLimit));
     }
@@ -253,4 +257,67 @@ fn crop_uses_the_finished_placement_and_undo_can_return_to_floating_pixels() {
     assert_eq!(doc.layers()[1].pixels().get(24, 24), RED);
     assert!(doc.undo().unwrap());
     assert_eq!(doc.snapshot(), before);
+}
+
+#[test]
+fn copy_crops_layer_and_composite_to_the_same_rectangle() {
+    let mut doc = layers();
+    doc.select(
+        SelectionArea::Rectangle {
+            x: 12.,
+            y: 9.,
+            width: 2.,
+            height: 3.,
+        },
+        SelectionMode::Replace,
+    )
+    .unwrap();
+    doc.fill_selection(Color::rgba(0, 255, 0, 128)).unwrap();
+    doc.deselect_all().unwrap();
+    assert_eq!(
+        &doc.copy_pixels(CopySource::Layer).unwrap(),
+        doc.layers()[1].pixels()
+    );
+
+    doc.select(
+        SelectionArea::Rectangle {
+            x: 11.,
+            y: 8.,
+            width: 5.,
+            height: 4.,
+        },
+        SelectionMode::Replace,
+    )
+    .unwrap();
+    let history = doc.history_steps();
+    let layer = doc.copy_pixels(CopySource::Layer).unwrap();
+    let flattened = doc.copy_pixels(CopySource::Flattened).unwrap();
+    assert_eq!((layer.width(), layer.height()), (5, 4));
+    assert_eq!((flattened.width(), flattened.height()), (5, 4));
+    for y in 0..4 {
+        for x in 0..5 {
+            assert_eq!(layer.get(x, y), doc.layers()[1].pixels().get(x + 11, y + 8));
+            assert_eq!(
+                flattened.get(x, y),
+                doc.composite_pixel(x + 11, y + 8, false)
+            );
+        }
+    }
+    assert_ne!(layer.get(1, 1), flattened.get(1, 1));
+    assert_eq!(doc.history_steps(), history);
+}
+
+#[test]
+fn ellipse_copy_scales_only_alpha_by_antialiased_coverage() {
+    let ink = Color::rgba(31, 82, 203, 173);
+    let mut doc = Document::new_with_background(64, 64, 144., ink).unwrap();
+    doc.select(ELLIPSE, SelectionMode::Replace).unwrap();
+    for source in [CopySource::Layer, CopySource::Flattened] {
+        let pixels = doc.copy_pixels(source).unwrap();
+        assert_eq!((pixels.width(), pixels.height()), (32, 33));
+        assert_eq!(pixels.get(0, 0).a, 0);
+        assert_eq!(pixels.get(31, 32).a, 0);
+        assert_eq!(pixels.get(16, 0), Color { a: 87, ..ink });
+        assert_eq!(pixels.get(16, 16), ink);
+    }
 }

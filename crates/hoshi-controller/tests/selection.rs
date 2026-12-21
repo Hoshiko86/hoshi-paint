@@ -735,3 +735,37 @@ fn failed_rectangle_select_commit_keeps_document_and_preview_available_for_retry
     drop(controller);
     std::fs::remove_dir(&directory).unwrap();
 }
+
+#[test]
+fn clipboard_commands_finish_live_edits_and_only_cut_adds_history() {
+    let mut controller = controller_with_live_rectangle();
+    let whole = controller.copy().unwrap();
+    assert!(controller.document().active_shape().is_none());
+    assert_eq!(controller.document().undo_len(), 1);
+    assert_eq!(&whole, controller.document().layers()[0].pixels());
+
+    controller
+        .select(rectangle(1., 2., 10., 11.), SelectionMode::Replace)
+        .unwrap();
+    let before = controller.document().undo_len();
+    let copied = controller.copy().unwrap();
+    assert!(copied.iter().any(|pixel| pixel.a > 0));
+    assert_eq!(controller.copy_flattened().unwrap(), copied);
+    assert_eq!(controller.document().undo_len(), before);
+    assert_eq!(controller.cut().unwrap(), copied);
+    assert_eq!(controller.document().undo_len(), before + 1);
+    assert_eq!(
+        controller.history_steps()[before + 1].label,
+        HistoryLabel::Cut
+    );
+    assert!(!controller.has_selection());
+    let layer = controller.document().layers()[0].pixels();
+    for y in 2..13 {
+        for x in 1..11 {
+            assert_eq!(layer.get(x, y), Color::rgba(255, 255, 255, 0));
+        }
+    }
+    assert_eq!(layer.get(0, 0), whole.get(0, 0));
+    assert!(controller.undo().unwrap());
+    assert_eq!(controller.copy().unwrap(), copied);
+}

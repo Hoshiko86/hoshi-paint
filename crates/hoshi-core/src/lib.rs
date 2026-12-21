@@ -23,6 +23,8 @@ pub use blend::{BlendMode, blend_pixel};
 mod clip;
 mod color;
 pub mod convert;
+mod copy;
+pub use copy::CopySource;
 mod document_history;
 mod document_layers;
 mod floating;
