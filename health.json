@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-21T16:13:24+00:00",
+ "generated": "2026-12-21T17:56:12+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "4aa2d23",
+ "sha": "da7f793",
  "metrics": {
   "coverage": {
    "crates": [
@@ -63,10 +63,10 @@
     {
      "kind": "Tooling",
      "what": "xtask and scripts/ tests",
-     "count": 152
+     "count": 155
     }
    ],
-   "total": 1088,
+   "total": 1091,
    "ci": {
     "executed": 978,
     "failures": 0,
@@ -327,10 +327,10 @@
   },
   "issues": {
    "quality": {
-    "issues": 253,
-    "with_questions": 25,
-    "percent_clean": 90.1,
-    "questions": 34,
+    "issues": 256,
+    "with_questions": 27,
+    "percent_clean": 89.5,
+    "questions": 36,
     "owner_pings": 16,
     "worst": [
      {
@@ -399,7 +399,26 @@
     "closed": 183,
     "median_hours": 0.49,
     "p85_hours": 5.5,
-    "in_progress": [],
+    "in_progress": [
+     {
+      "number": 725,
+      "title": "[RRECT-1] Rounded Rectangle shape in the core",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/725",
+      "started": "2026-12-21T17:41:58+00:00"
+     },
+     {
+      "number": 673,
+      "title": "[CLIP-2] Copy, Copy Flattened and Cut in core and the controller",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/673",
+      "started": "2026-12-21T17:40:03+00:00"
+     },
+     {
+      "number": 667,
+      "title": "[DCAST-3] Make layers.rs and history.rs cast-free (cast ratchet)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/667",
+      "started": "2026-12-21T17:40:04+00:00"
+     }
+    ],
     "recent": [
      {
       "number": 644,
@@ -758,14 +777,14 @@
     ]
    },
    "main": {
-    "runs": 66,
+    "runs": 65,
     "green": 52,
-    "red": 4,
+    "red": 3,
     "cancelled": 10,
-    "percent": 92.9,
+    "percent": 94.5,
     "last": "success"
    },
-   "red_first_try": 187,
+   "red_first_try": 185,
    "minutes": [
     {
      "job": "Linux",
@@ -815,8 +834,15 @@
    "ok": true
   },
   "owner": {
-   "count": 1,
+   "count": 2,
    "items": [
+    {
+     "number": 724,
+     "title": "Auto-merge hardening, required ci-ok check, independent auditor, rule 4, docs drift",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/724",
+     "kind": "PR",
+     "since": "2026-12-21T17:40:20Z"
+    },
     {
      "number": 12,
      "title": "[PERF-1] Reference hardware, budgets, bounded tile/delta history",
@@ -829,10 +855,21 @@
   },
   "defects": {
    "window_days": 90,
-   "bugs": 22,
-   "merged_prs": 400,
-   "per_10_prs": 0.55,
-   "open": [],
+   "bugs": 24,
+   "merged_prs": 402,
+   "per_10_prs": 0.6,
+   "open": [
+    {
+     "number": 730,
+     "title": "[CORE-NAME-1] Enforce saveable layer names in the core",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/730"
+    },
+    {
+     "number": 729,
+     "title": "[SAVE-1] Undo the export flatten when a save fails",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/729"
+    }
+   ],
    "ok": true
   },
   "dependencies": {
@@ -1070,12 +1107,28 @@
      "usd": null,
      "connected": false,
      "line_items": [],
-     "runs": 142
+     "runs": 145
     },
     "anthropic": {
      "billing": "subscription",
      "usd": null,
-     "runs": 369
+     "plan_usd": null,
+     "topups": {
+      "usd_30d": 100.0,
+      "usd_all": 140.0,
+      "count_all": 2,
+      "recent": [
+       {
+        "date": "2026-12-20",
+        "usd": 100.0,
+        "approximate": false,
+        "note": ""
+       }
+      ],
+      "bad": []
+     },
+     "credits_usd": 100.0,
+     "runs": 376
     },
     "google": {
      "billing": "free tier",
@@ -1088,8 +1141,8 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 115,
-     "tokens": 3185430,
+     "runs": 118,
+     "tokens": 3268483,
      "usd": null
     },
     {
@@ -1112,7 +1165,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 333,
+     "runs": 338,
      "tokens": null,
      "usd": null
     },
@@ -1128,7 +1181,7 @@
      "provider": "anthropic",
      "role": "scope",
      "label": "Claude: answer a Codex question",
-     "runs": 19,
+     "runs": 21,
      "tokens": null,
      "usd": null
     },
@@ -1146,7 +1199,7 @@
    "usd_30d": null,
    "usd_7d": null,
    "usd_per_issue": null,
-   "openai_tokens": 3272335,
+   "openai_tokens": 3355388,
    "ok": true
   },
   "throughput": {
@@ -1243,11 +1296,11 @@
     {
      "week": "2026-12-21",
      "codex": 27,
-     "claude": 9,
+     "claude": 11,
      "owner": 0,
      "issues_closed": 27,
      "questions": 4,
-     "merged": 36,
+     "merged": 38,
      "median_cycle_hours": 0.4,
      "partial": true
     }
@@ -1459,7 +1512,7 @@
     },
     {
      "date": "2026-12-21",
-     "merged": 36
+     "merged": 38
     }
    ],
    "best_weeks": [
@@ -1473,12 +1526,12 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 400,
+    "merged": 402,
     "codex": 242,
-    "claude": 138,
+    "claude": 140,
     "owner": 20,
     "issues_closed": 251,
-    "per_active_day": 14.3,
+    "per_active_day": 14.4,
     "active_days": 28,
     "days": 52
    },

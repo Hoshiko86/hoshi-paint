@@ -269,7 +269,10 @@ function render(report, history) {
     const pv = sp.providers;
     const usd = (v) => v == null ? "?" : "$" + fmt(v, 2);
     const names = { anthropic: "Anthropic (Claude)", openai: "OpenAI (Codex)", google: "Google (Gemini)" };
-    const line = (k) => `${names[k]} ${usd(pv[k].usd)}${k === "openai" ? "" : k === "anthropic" ? " / mo, flat" : " (free tier)"}`;
+    const credits = pv.anthropic.credits_usd || 0;
+    const line = (k) => k === "anthropic" && credits
+      ? `${names[k]} ${usd(pv[k].usd)} (${usd(pv[k].plan_usd)} plan + ${usd(credits)} credits)`
+      : `${names[k]} ${usd(pv[k].usd)}${k === "openai" ? "" : k === "anthropic" ? " / mo, flat" : " (free tier)"}`;
     const stale = ["anthropic", "google"].some((k) => pv[k].price_stale);
     tiles.push(tile({ label: "AI spend (30 days)", value: sp.usd_30d == null ? "Partial" : `${usd(sp.usd_30d)}${sp.complete ? "" : "<small>+ unknown</small>"}`,
       status: stale ? "warning" : "info", statusText: stale ? "Check price" : sp.usd_per_issue == null ? "Spend" : `${usd(sp.usd_per_issue)} / issue`,
@@ -284,14 +287,17 @@ function render(report, history) {
     if (pv.anthropic.usd == null) setup.push("Set the repository variable <code>AI_ANTHROPIC_MONTHLY_USD</code> to your Claude plan's monthly price.");
     for (const k of ["anthropic", "google"]) {
       const p = pv[k];
-      if (p.price_stale) setup.push(`⚠️ ${names[k]} price ${usd(p.usd)} was set on ${esc(p.price_since)} (${fmt(p.price_age_days / 30.4, 0)} months ago). Check it is still right; changing <code>AI_${k.toUpperCase()}_MONTHLY_USD</code> resets the clock.`);
+      if (p.price_stale) setup.push(`⚠️ ${names[k]} price ${usd(p.plan_usd ?? p.usd)} was set on ${esc(p.price_since)} (${fmt(p.price_age_days / 30.4, 0)} months ago). Check it is still right; changing <code>AI_${k.toUpperCase()}_MONTHLY_USD</code> resets the clock.`);
       else if (p.price_since && k === "anthropic") setup.push(`Claude plan price set on ${esc(p.price_since)}; flagged for a check after six months.`);
     }
+    const tu = pv.anthropic.topups;
+    const topupNote = tu && (tu.count_all || tu.bad.length) ? `<p class="muted">Anthropic credit top-ups (<a href="${repoUrl}/blob/main/docs/AI_TOPUPS.md">docs/AI_TOPUPS.md</a>): ${usd(tu.usd_30d)} in the last 30 days, ${usd(tu.usd_all)} in all (${fmt(tu.count_all, 0)}).${tu.recent.map((i) => ` ${esc(i.date)}: ${usd(i.usd)}${i.approximate ? " (approx. date)" : ""}.`).join("")}${tu.bad.length ? ` ⚠️ Couldn't read: ${tu.bad.map(esc).join("; ")}.` : ""}</p>` : "";
     panels.push(`<div class="panel"><h3>AI spend by provider and agent (30 days)</h3>
       ${stackBar(["anthropic", "openai", "google"].map((k) => ({ label: names[k] + " runs", value: pv[k].runs, color: provColors[k] })))}
       <table style="margin-top:8px"><tr><th>Agent</th><th class="num">Runs</th><th class="num">Codex tokens</th><th class="num">Cost</th></tr>${roleRows}</table>
       <p class="muted">Claude runs on a flat subscription and Gemini on the free tier, so only Codex has a per-run cost. Codex dollars are the real OpenAI bill, shared between implement and fix runs by tokens (only runs since Dec 18 report tokens).</p>
       ${items ? `<p class="muted">OpenAI bill by line item:</p><ul class="items">${items}</ul>` : ""}
+      ${topupNote}
       ${setup.length ? `<p class="muted">${setup.join(" ")}</p>` : ""}</div>`);
   }
 
