@@ -1,13 +1,13 @@
 {
- "generated": "2026-12-21T19:08:33+00:00",
+ "generated": "2026-12-21T19:12:41+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
  "active": 5,
  "rows": [
   {
-   "issue": 729,
-   "title": "[SAVE-1] Undo the export flatten when a save fails",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/729",
+   "issue": 670,
+   "title": "[SEL-12] Edit and Image menus: Erase Selection, Fill Selection, Crop to Selection",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/670",
    "pr": null,
    "pr_url": null,
    "phase": "coding",
@@ -17,10 +17,10 @@
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
-   "started": "2026-12-21T18:46:43+00:00",
+   "started": "2026-12-21T19:07:55+00:00",
    "finished": null,
-   "run_started": "2026-12-21T18:46:46Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50872946249"
+   "run_started": "2026-12-21T19:07:57Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50876898074"
   },
   {
    "issue": 728,
@@ -59,6 +59,24 @@
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50872291774"
   },
   {
+   "issue": 729,
+   "title": "[SAVE-1] Undo the export flatten when a save fails",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/729",
+   "pr": 750,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/750",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "started": "2026-12-21T18:46:43+00:00",
+   "finished": null,
+   "run_started": "2026-12-21T19:11:22Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50877535349"
+  },
+  {
    "issue": 668,
    "title": "[DCAST-4] Make view_model, files and documents cast-free (cast ratchet)",
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/668",
@@ -75,24 +93,6 @@
    "finished": null,
    "run_started": "2026-12-21T19:07:21Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50876787453"
-  },
-  {
-   "issue": 670,
-   "title": "[SEL-12] Edit and Image menus: Erase Selection, Fill Selection, Crop to Selection",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/670",
-   "pr": null,
-   "pr_url": null,
-   "phase": "idle",
-   "label": "Started, nothing running",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "started": "2026-12-21T19:07:55+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/670"
   },
   {
    "issue": 650,
