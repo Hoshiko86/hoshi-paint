@@ -741,15 +741,48 @@ def build_spend(roles: dict, openai_buckets: list[dict] | None, closed: int | No
     }
 
 
-def collect_spend(gh: GitHub, issues: dict, now: dt.datetime) -> dict:
+PRICE_STALE_DAYS = 182
+
+
+def track_prices(archive: dict, prices: dict[str, float | None], today: dt.date) -> dict:
+    """Remembers the first day each flat price was seen, so nobody has to record it.
+
+    A new value restarts the clock; a removed one drops out."""
+    tracked = {}
+    for name, usd in prices.items():
+        if usd is None:
+            continue
+        seen = archive.get(name) or {}
+        tracked[name] = seen if seen.get("usd") == usd else {"usd": usd, "since": today.isoformat()}
+    return tracked
+
+
+def price_status(tracked: dict, name: str, today: dt.date) -> dict:
+    entry = tracked.get(name)
+    if not entry:
+        return {}
+    age = (today - dt.date.fromisoformat(entry["since"])).days
+    return {"price_since": entry["since"], "price_age_days": age, "price_stale": age > PRICE_STALE_DAYS}
+
+
+def collect_spend(gh: GitHub, issues: dict, now: dt.datetime, out: Path | None = None) -> dict:
     """AI spend by provider (Anthropic, OpenAI, Google) and agent role, last 30 days."""
     since = now - dt.timedelta(days=WINDOW_DAYS)
     roles = summarize_agent_runs(fetch_agent_comments(gh, since))
     key = os.environ.get("OPENAI_ADMIN_KEY")
     buckets = openai_costs(key, since) if key else None
     closed = (issues.get("cycle") or {}).get("closed") if isinstance(issues, dict) else None
-    return build_spend(roles, buckets, closed, flat_fee("ANTHROPIC_MONTHLY_USD"),
-                       flat_fee("GOOGLE_MONTHLY_USD"))
+    prices = {"anthropic": flat_fee("ANTHROPIC_MONTHLY_USD"), "google": flat_fee("GOOGLE_MONTHLY_USD")}
+    result = build_spend(roles, buckets, closed, prices["anthropic"], prices["google"])
+    if out is not None:
+        path = out / "prices.json"
+        archive = json.loads(path.read_text()) if path.exists() else {}
+        tracked = track_prices(archive, prices, now.date())
+        out.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(tracked, indent=1) + "\n")
+        for name in prices:
+            result["providers"][name].update(price_status(tracked, name, now.date()))
+    return result
 
 
 def daily_costs(buckets: list[dict]) -> list[dict]:
@@ -937,7 +970,7 @@ def collect(out: Path) -> dict:
         "dependencies": guarded("dependencies", collect_dependencies, gh),
         "traffic": guarded("traffic", collect_traffic, gh, out, now),
     }
-    metrics["spend"] = guarded("spend", collect_spend, gh, metrics["issues"], now)
+    metrics["spend"] = guarded("spend", collect_spend, gh, metrics["issues"], now, out)
     metrics["throughput"] = guarded("throughput", collect_throughput, gh, now, stories)
     report = {"generated": now.isoformat(timespec="seconds"), "repo": REPO, "sha": sha,
               "metrics": metrics}
