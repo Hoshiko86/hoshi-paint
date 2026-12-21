@@ -1,5 +1,5 @@
 //! Color entry conversions. HSV uses degrees and percentages; alpha is independent.
-use crate::Color;
+use crate::{Color, convert};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Hsv {
@@ -59,7 +59,7 @@ pub fn color_from_hsv(
     let v = value / 100.0;
     let c = v * saturation / 100.0;
     let x = c * (1.0 - (h % 2.0 - 1.0).abs());
-    let (r, g, b) = match h as u8 {
+    let (r, g, b) = match convert::saturating_u8(h) {
         0 => (c, x, 0.0),
         1 => (x, c, 0.0),
         2 => (0.0, c, x),
@@ -67,7 +67,7 @@ pub fn color_from_hsv(
         4 => (x, 0.0, c),
         _ => (c, 0.0, x),
     };
-    let channel = |n: f64| ((n + v - c) * 255.0).round() as u8;
+    let channel = |n: f64| convert::saturating_u8(((n + v - c) * 255.0).round());
     Ok(Color::rgba(channel(r), channel(g), channel(b), alpha))
 }
 

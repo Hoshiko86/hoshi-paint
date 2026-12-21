@@ -11,9 +11,10 @@ pub struct NamedColor {
 }
 
 const fn opaque(name: &'static str, rgb: u32) -> NamedColor {
+    let [_, r, g, b] = rgb.to_be_bytes();
     NamedColor {
         name,
-        color: Color::rgba((rgb >> 16) as u8, (rgb >> 8) as u8, rgb as u8, 255),
+        color: Color::rgba(r, g, b, 255),
     }
 }
 
