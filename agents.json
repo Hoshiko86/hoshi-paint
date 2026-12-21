@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-21T01:04:04+00:00",
+ "generated": "2026-12-21T01:06:33+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 3,
+ "agents_working": 2,
  "active": 4,
  "rows": [
   {
@@ -10,35 +10,17 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/674",
    "pr": null,
    "pr_url": null,
-   "phase": "owner",
-   "label": "Waiting on you",
+   "phase": "question",
+   "label": "Codex asked a question",
    "agent": false,
    "questions": 2,
-   "answers": 1,
+   "answers": 2,
    "attempts": 1,
    "fix_rounds": 0,
    "started": "2026-12-21T00:54:37+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/issues/674"
-  },
-  {
-   "issue": 684,
-   "title": "[TEST-11] Test rectangle and ellipse edge coverage and dashed/patterned outlines",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/684",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "started": "2026-12-21T00:54:36+00:00",
-   "finished": null,
-   "run_started": "2026-12-21T00:54:39Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50703937592"
   },
   {
    "issue": 685,
@@ -75,6 +57,24 @@
    "finished": null,
    "run_started": "2026-12-21T01:03:52Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50704938119"
+  },
+  {
+   "issue": 684,
+   "title": "[TEST-11] Test rectangle and ellipse edge coverage and dashed/patterned outlines",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/684",
+   "pr": 691,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/691",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "started": "2026-12-21T00:54:36+00:00",
+   "finished": null,
+   "run_started": "2026-12-21T01:05:45Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50705148291"
   },
   {
    "issue": 650,
