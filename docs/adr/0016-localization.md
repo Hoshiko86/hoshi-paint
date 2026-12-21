@@ -1,6 +1,6 @@
 # 0016. Localization: a language setting, more languages, live switching
 
-- Status: Proposed
+- Status: Accepted (owner, 2026-12-21)
 - Date: 2026-12-19
 - Deciders: owner (approve), Claude (architect)
 - Related: #32 (localization migration), #571 (SETTINGS epic), #567 (TEXT,
