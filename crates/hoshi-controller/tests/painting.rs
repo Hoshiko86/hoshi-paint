@@ -1,7 +1,7 @@
 use hoshi_controller::{
     Color, Controller, EditCursor, FillPattern, HistoryLabel, PointerButton, Tool,
 };
-use hoshi_core::{BrushTip, StrokeBlend, StrokeStyle, TipShape, geometry::Point};
+use hoshi_core::{BrushTip, Pressure, StrokeBlend, StrokeStyle, TipShape, geometry::Point};
 
 fn painter(tool: Tool) -> Controller {
     let mut c = Controller::new(32, 32).unwrap();
@@ -413,4 +413,110 @@ fn smoothing_flushes_a_pending_endpoint_on_capture_loss() {
     );
     assert_eq!(c.document().undo_len(), 1);
     assert!(!c.is_dragging());
+}
+
+fn horizontal_stroke(tool: Tool, smoothing: bool, pressures: Option<[f32; 4]>) -> Vec<Color> {
+    let mut c = Controller::new(128, 48).unwrap();
+    if tool == Tool::Eraser {
+        c.new_image(128, 48, 96., Color::rgba(255, 255, 255, 255))
+            .unwrap();
+    }
+    c.set_tool(tool).unwrap();
+    c.set_antialiasing(false).unwrap();
+    c.set_brush_hardness(100).unwrap();
+    c.set_brush_width(24.).unwrap();
+    c.set_path_smoothing(smoothing);
+    if let Some([first, a, b, last]) = pressures {
+        c.pointer_down_with_pressure(
+            16.5,
+            24.,
+            PointerButton::Primary,
+            Pressure::new(first).unwrap(),
+        )
+        .unwrap();
+        for (x, pressure) in [(48.5, a), (80.5, b), (112.5, last)] {
+            c.pointer_move_with_pressure(x, 24., Pressure::new(pressure).unwrap())
+                .unwrap();
+        }
+    } else {
+        c.pointer_down(16.5, 24.).unwrap();
+        for x in [48.5, 80.5, 112.5] {
+            c.pointer_move(x, 24.).unwrap();
+        }
+    }
+    c.pointer_up().unwrap();
+    c.document().composite(false)
+}
+
+#[test]
+fn brush_and_eraser_taper_with_and_without_smoothing() {
+    for tool in [Tool::Brush, Tool::Eraser] {
+        for smoothing in [false, true] {
+            let pixels = horizontal_stroke(tool, smoothing, Some([1., 0.75, 0.5, 0.25]));
+            let height = |x: usize| {
+                pixels
+                    .as_chunks::<128>()
+                    .0
+                    .iter()
+                    .filter(|row| row[x] != pixels[0])
+                    .count()
+            };
+            for (x, expected) in [(16, 24), (48, 18), (64, 15), (80, 12), (112, 6)] {
+                assert!(
+                    height(x).abs_diff(expected) <= 1,
+                    "{tool:?} smoothing={smoothing} x={x} height={}",
+                    height(x)
+                );
+            }
+            assert_eq!(
+                horizontal_stroke(tool, smoothing, None),
+                horizontal_stroke(tool, smoothing, Some([1.; 4]))
+            );
+        }
+    }
+}
+
+#[test]
+fn smoothing_interpolates_pressure_using_neighboring_samples() {
+    // With equally spaced points the spline dips below the two middle samples.
+    let pixels = horizontal_stroke(Tool::Brush, true, Some([1., 0.25, 0.25, 1.]));
+    let height = pixels
+        .as_chunks::<128>()
+        .0
+        .iter()
+        .filter(|row| row[64].a != 0)
+        .count();
+    assert_eq!(height, 4);
+}
+
+#[test]
+fn pencil_ignores_pressure_on_down_and_move() {
+    let pixels = horizontal_stroke(Tool::Pencil, true, Some([0., 1., 0.5, 0.25]));
+    assert_eq!(pixels, horizontal_stroke(Tool::Pencil, true, None));
+    assert_eq!(pixels.iter().filter(|pixel| pixel.a != 0).count(), 97);
+}
+
+#[test]
+fn initial_dab_uses_pointer_down_pressure() {
+    let mut c = painter(Tool::Brush);
+    c.set_brush_width(12.).unwrap();
+    c.set_brush_hardness(100).unwrap();
+    c.pointer_down_with_pressure(
+        16.5,
+        16.5,
+        PointerButton::Secondary,
+        Pressure::new(0.25).unwrap(),
+    )
+    .unwrap();
+    let pixels = c.composite();
+    assert_eq!(pixels[16 * 32 + 16], c.secondary_color());
+    assert_eq!(
+        pixels
+            .as_chunks::<32>()
+            .0
+            .iter()
+            .filter(|row| row[16].a != 0)
+            .count(),
+        3
+    );
 }

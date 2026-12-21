@@ -105,7 +105,7 @@ pub use hoshi_core::{
     Anchor, Color, FillPattern, HistoryLabel, HistoryStep, ImageTransform, LayerTransform,
     LineStyle, RenderOptions, Resampling, ResizeOptions, ShapeStyle,
 };
-use hoshi_core::{Document, Error, Shape, ShapeKind};
+use hoshi_core::{Document, Error, Pressure, Shape, ShapeKind};
 
 pub const MAX_LAYER_NAME_CHARS: usize = 128;
 const MAX_VIEW_OFFSET: f64 = 1_000_000_000.0;
@@ -403,7 +403,14 @@ impl Controller {
         self.pointer_up()?;
         self.modifiers = InputModifiers::default();
         self.last_pointer = Some((x, y));
-        self.begin_pan(PointerInput { x, y }, true)?;
+        self.begin_pan(
+            PointerInput {
+                x,
+                y,
+                pressure: Pressure::FULL,
+            },
+            true,
+        )?;
         Ok(())
     }
 

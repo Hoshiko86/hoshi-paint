@@ -13,6 +13,12 @@ impl Pressure {
     /// Uses the full configured brush width.
     pub const FULL: Self = Self(1.0);
 
+    /// The pressure as a value in 0–1.
+    #[must_use]
+    pub const fn get(self) -> f32 {
+        self.0
+    }
+
     /// Rejects nonfinite or out-of-range samples.
     pub fn new(value: f32) -> Result<Self, Error> {
         if !(0.0..=1.0).contains(&value) {

@@ -1,6 +1,8 @@
 //! Brush, pencil and eraser stroke preview input; commit policy belongs to the controller.
 use super::{ControllerError, PointerInput, ToolBehavior, ToolCx};
-use hoshi_core::{BrushTip, Color, Document, Error, StrokeBlend, StrokeStyle, geometry::Point};
+use hoshi_core::{
+    BrushTip, Color, Document, Error, Pressure, StrokeBlend, StrokeStyle, geometry::Point,
+};
 
 /// Fixed style and path sampling for one freehand stroke.
 pub(crate) struct BrushTool {
@@ -43,7 +45,7 @@ impl BrushTool {
         if document.has_active_stroke()
             && let Path::Smooth(Some(SmoothedPath::Window([_, _, last]))) = self.path
         {
-            document.extend_stroke(last)?;
+            last.paint(document)?;
         }
         Ok(())
     }
@@ -55,15 +57,15 @@ impl ToolBehavior for BrushTool {
         cx: &mut ToolCx<'_>,
         p: PointerInput,
     ) -> Result<(), ControllerError> {
-        let (x, y) = cx.viewport.to_document(p.x, p.y);
-        let point = Point::new(x, y);
+        let sample = Sample::from_input(cx, p);
         if let Path::Pencil(pixel) = self.path {
             cx.document
                 .begin_pencil_stroke(self.style, pixel.center())?;
         } else {
-            cx.document.begin_stroke(self.style, point)?;
+            cx.document
+                .begin_stroke_with_pressure(self.style, sample.point, sample.pressure)?;
             if let Path::Smooth(path) = &mut self.path {
-                *path = Some(SmoothedPath::Start(point));
+                *path = Some(SmoothedPath::Start(sample));
             }
         }
         Ok(())
@@ -74,12 +76,11 @@ impl ToolBehavior for BrushTool {
         cx: &mut ToolCx<'_>,
         p: PointerInput,
     ) -> Result<(), ControllerError> {
-        let (x, y) = cx.viewport.to_document(p.x, p.y);
-        let point = Point::new(x, y);
+        let sample = Sample::from_input(cx, p);
         match &mut self.path {
-            Path::Pencil(last) => last.extend(cx.document, Pixel::at(point))?,
-            Path::Smooth(Some(path)) => *path = path.extend(cx.document, point)?,
-            Path::Direct | Path::Smooth(None) => cx.document.extend_stroke(point)?,
+            Path::Pencil(last) => last.extend(cx.document, Pixel::at(sample.point))?,
+            Path::Smooth(Some(path)) => *path = path.extend(cx.document, sample)?,
+            Path::Direct | Path::Smooth(None) => sample.paint(cx.document)?,
         }
         Ok(())
     }
@@ -136,28 +137,48 @@ impl Pixel {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Sample {
+    point: Point,
+    pressure: Pressure,
+}
+
+impl Sample {
+    fn from_input(cx: &ToolCx<'_>, input: PointerInput) -> Self {
+        let (x, y) = cx.viewport.to_document(input.x, input.y);
+        Self {
+            point: Point::new(x, y),
+            pressure: input.pressure,
+        }
+    }
+
+    fn paint(self, document: &mut Document) -> Result<(), Error> {
+        document.extend_stroke_with_pressure(self.point, self.pressure)
+    }
+}
+
 #[derive(Clone, Copy)]
 enum SmoothedPath {
-    Start(Point),
+    Start(Sample),
     // The first segment is straight. Later segments wait for a lookahead sample.
-    FirstSegment(Point, Point),
-    Window([Point; 3]),
+    FirstSegment(Sample, Sample),
+    Window([Sample; 3]),
 }
 
 impl SmoothedPath {
-    fn extend(self, document: &mut Document, point: Point) -> Result<Self, Error> {
-        if !point.x.is_finite() || !point.y.is_finite() {
+    fn extend(self, document: &mut Document, next: Sample) -> Result<Self, Error> {
+        if !next.point.x.is_finite() || !next.point.y.is_finite() {
             return Err(Error::InvalidStroke);
         }
         match self {
             Self::Start(start) => {
-                document.extend_stroke(point)?;
-                Ok(Self::FirstSegment(start, point))
+                next.paint(document)?;
+                Ok(Self::FirstSegment(start, next))
             }
-            Self::FirstSegment(start, middle) => Ok(Self::Window([start, middle, point])),
+            Self::FirstSegment(start, middle) => Ok(Self::Window([start, middle, next])),
             Self::Window([previous, start, end]) => {
-                for (index, sample) in smooth_segment([previous, start, end, point]).enumerate() {
-                    if let Err(error) = document.extend_stroke(sample) {
+                for (index, sample) in smooth_segment([previous, start, end, next]).enumerate() {
+                    if let Err(error) = sample.paint(document) {
                         // Each core segment is atomic; discard a partially emitted curve.
                         if index > 0 {
                             document.cancel_stroke();
@@ -165,24 +186,21 @@ impl SmoothedPath {
                         return Err(error);
                     }
                 }
-                Ok(Self::Window([start, end, point]))
+                Ok(Self::Window([start, end, next]))
             }
         }
     }
 }
 
-fn interpolate(a: Point, b: Point, fraction: f64) -> Point {
-    Point::new(
-        a.x * (1.0 - fraction) + b.x * fraction,
-        a.y * (1.0 - fraction) + b.y * fraction,
-    )
-}
-
 // Emit the segment end exactly and leave its start to the preceding segment.
-fn smooth_segment([previous, start, end, next]: [Point; 4]) -> impl Iterator<Item = Point> {
-    let length = start.distance(end);
-    let [before, span, after] =
-        [previous.distance(start), length, end.distance(next)].map(f64::sqrt);
+fn smooth_segment([previous, start, end, next]: [Sample; 4]) -> impl Iterator<Item = Sample> {
+    let length = start.point.distance(end.point);
+    let [before, span, after] = [
+        previous.point.distance(start.point),
+        length,
+        end.point.distance(next.point),
+    ]
+    .map(f64::sqrt);
     let steps = if [before, span, after]
         .into_iter()
         .all(|gap| gap.is_finite() && gap > 0.0)
@@ -198,16 +216,28 @@ fn smooth_segment([previous, start, end, next]: [Point; 4]) -> impl Iterator<Ite
         let fraction = f64::from(step) / f64::from(steps);
         let t = fraction * span;
         // Barry–Goldman evaluation with knot intervals proportional to √distance.
-        let a = interpolate(previous, start, 1.0 + t / before);
-        let b = interpolate(start, end, fraction);
-        let c = interpolate(end, next, (t - span) / after);
-        let left = interpolate(a, b, (before + t) / (before + span));
-        let right = interpolate(b, c, t / (span + after));
-        let point = interpolate(left, right, fraction);
-        if point.x.is_finite() && point.y.is_finite() {
-            point
+        let curve = |value: fn(Sample) -> f64| {
+            let interpolate = |a: f64, b: f64, f: f64| a * (1.0 - f) + b * f;
+            let [p, s, e, n] = [previous, start, end, next].map(value);
+            let a = interpolate(p, s, 1.0 + t / before);
+            let b = interpolate(s, e, fraction);
+            let c = interpolate(e, n, (t - span) / after);
+            let left = interpolate(a, b, (before + t) / (before + span));
+            let right = interpolate(b, c, t / (span + after));
+            (interpolate(left, right, fraction), b)
+        };
+        let (x, linear_x) = curve(|s| s.point.x);
+        let (y, linear_y) = curve(|s| s.point.y);
+        let (pressure, linear_pressure) = curve(|s| f64::from(s.pressure.get()));
+        let (point, pressure) = if x.is_finite() && y.is_finite() && pressure.is_finite() {
+            (Point::new(x, y), pressure)
         } else {
-            b
+            (Point::new(linear_x, linear_y), linear_pressure)
+        };
+        // The spline may overshoot even when every input is in range.
+        Sample {
+            point,
+            pressure: Pressure::new(pressure.clamp(0., 1.) as f32).unwrap_or(start.pressure),
         }
     })
 }
@@ -228,14 +258,21 @@ mod tests {
         )
     }
 
+    fn sample(x: f64, y: f64) -> Sample {
+        Sample {
+            point: Point::new(x, y),
+            pressure: Pressure::FULL,
+        }
+    }
+
     #[test]
     fn smoothed_segments_interpolate_original_samples() {
         let samples = [
-            Point::new(0., 0.),
-            Point::new(6., 6.),
-            Point::new(12., 6.),
-            Point::new(18., 0.),
-            Point::new(27., 6.),
+            sample(0., 0.),
+            sample(6., 6.),
+            sample(12., 6.),
+            sample(18., 0.),
+            sample(27., 6.),
         ];
         for (window, expected_end) in [
             ([samples[0], samples[1], samples[2], samples[3]], samples[2]),
@@ -246,14 +283,14 @@ mod tests {
         let curve: Vec<_> =
             smooth_segment([samples[0], samples[1], samples[2], samples[3]]).collect();
         assert_eq!(curve.len(), 3);
-        assert!(curve[0].y > 6.);
+        assert!(curve[0].point.y > 6.);
     }
 
     #[test]
     fn repeated_samples_produce_finite_curve_points() {
-        let a = Point::new(0., 0.);
-        let b = Point::new(8., 6.);
-        let c = Point::new(12., 0.);
+        let a = sample(0., 0.);
+        let b = sample(8., 6.);
+        let c = sample(12., 0.);
         for (window, endpoint) in [
             ([a, a, b, c], b),
             ([a, b, b, c], b),
@@ -262,7 +299,11 @@ mod tests {
         ] {
             let points: Vec<_> = smooth_segment(window).collect();
             assert_eq!(points.last(), Some(&endpoint));
-            assert!(points.iter().all(|p| p.x.is_finite() && p.y.is_finite()));
+            assert!(
+                points
+                    .iter()
+                    .all(|p| p.point.x.is_finite() && p.point.y.is_finite())
+            );
         }
     }
 
@@ -277,10 +318,24 @@ mod tests {
         let mut tool = brush();
         let mut pivot = None;
         let mut cx = ToolCx::for_test(&mut document, &mut viewport, &mut pivot);
-        tool.pointer_down(&mut cx, PointerInput { x: 19.0, y: 29.0 })
-            .unwrap();
-        tool.pointer_move(&mut cx, PointerInput { x: 27.0, y: 29.0 })
-            .unwrap();
+        tool.pointer_down(
+            &mut cx,
+            PointerInput {
+                x: 19.0,
+                y: 29.0,
+                pressure: Pressure::FULL,
+            },
+        )
+        .unwrap();
+        tool.pointer_move(
+            &mut cx,
+            PointerInput {
+                x: 27.0,
+                y: 29.0,
+                pressure: Pressure::FULL,
+            },
+        )
+        .unwrap();
         let color = Color::rgba(200, 40, 60, 255);
         assert_eq!(cx.document.composite_pixel(4, 4, true), color);
         assert_eq!(cx.document.composite_pixel(8, 4, true), color);
@@ -299,18 +354,39 @@ mod tests {
         let mut tool = brush();
         let mut pivot = None;
         let mut cx = ToolCx::for_test(&mut document, &mut viewport, &mut pivot);
-        tool.pointer_down(&mut cx, PointerInput { x: 4.5, y: 4.5 })
-            .unwrap();
+        tool.pointer_down(
+            &mut cx,
+            PointerInput {
+                x: 4.5,
+                y: 4.5,
+                pressure: Pressure::FULL,
+            },
+        )
+        .unwrap();
         let before = cx.document.composite(true);
         for x in [f64::NAN, f64::INFINITY] {
             assert_eq!(
-                tool.pointer_move(&mut cx, PointerInput { x, y: 4.5 }),
+                tool.pointer_move(
+                    &mut cx,
+                    PointerInput {
+                        x,
+                        y: 4.5,
+                        pressure: Pressure::FULL
+                    }
+                ),
                 Err(ControllerError::Core(Error::InvalidStroke))
             );
             assert_eq!(cx.document.composite(true), before);
         }
-        tool.pointer_move(&mut cx, PointerInput { x: 8.5, y: 4.5 })
-            .unwrap();
+        tool.pointer_move(
+            &mut cx,
+            PointerInput {
+                x: 8.5,
+                y: 4.5,
+                pressure: Pressure::FULL,
+            },
+        )
+        .unwrap();
         assert_ne!(cx.document.composite(true), before);
     }
 }

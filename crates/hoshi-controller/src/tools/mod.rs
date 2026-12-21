@@ -2,13 +2,15 @@
 pub(crate) mod color_picker;
 pub(crate) mod settings;
 use super::{ControllerError, InputModifiers, Viewport};
-use hoshi_core::{Document, Shape, geometry::Point};
+use hoshi_core::{Document, Pressure, Shape, geometry::Point};
 
 /// Pointer position in logical view pixels (same units as Controller::pointer_move).
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct PointerInput {
     pub x: f64,
     pub y: f64,
+    /// Full pressure for input devices without pressure samples.
+    pub pressure: Pressure,
 }
 
 /// Narrow capabilities a tool may touch (ADR 0003 §2).
