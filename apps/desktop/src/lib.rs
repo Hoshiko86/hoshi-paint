@@ -49,16 +49,6 @@ mod error_text;
 )]
 pub mod files;
 mod floating_hosts;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        clippy::cast_possible_wrap,
-        clippy::cast_precision_loss,
-        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
-    )
-)]
 mod history;
 #[cfg_attr(
     not(test),
@@ -76,15 +66,6 @@ mod key_position;
 #[doc(hidden)]
 pub mod key_position;
 mod layer_properties;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        clippy::cast_possible_wrap,
-        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
-    )
-)]
 mod layers;
 #[cfg_attr(
     not(test),
