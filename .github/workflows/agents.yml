@@ -1,0 +1,58 @@
+name: Agents view
+
+# Refreshes agents.json on the `health` branch (the dashboard's Agents page,
+# docs/HEALTH.md) whenever an agent or CI workflow starts or ends, or anyone
+# comments on an issue or PR, so the page is a minute or two behind at most.
+# workflow_run and issue_comment always run this file from main.
+
+on:
+  workflow_run:
+    workflows:
+      - Claude and Codex (issues)
+      - Claude (architect and reviewer)
+      - Codex (PR fixes)
+      - Agent auto-merge
+      - Desktop canvas and core
+    types: [requested, completed]
+  issue_comment:
+    types: [created]
+  schedule:
+    - cron: "*/15 * * * *" # catches manual merges and anything missed
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: agents-view
+  cancel-in-progress: true # only the newest snapshot matters
+
+jobs:
+  refresh:
+    permissions:
+      contents: write # push agents.json to the health branch
+      actions: read
+      issues: read
+      pull-requests: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Check out the health branch into site/
+        run: |
+          git fetch --depth=1 origin health
+          git worktree add site FETCH_HEAD
+      - name: Collect live agent work
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/health.py agents --out site
+      - name: Publish to the health branch
+        working-directory: site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add agents.json agents.html
+          git commit -q -m "Agents snapshot" || exit 0
+          for attempt in 1 2 3 4; do
+            git push origin HEAD:health && break
+            git pull -q --rebase origin health
+          done

@@ -3,6 +3,7 @@
 
     python3 scripts/health.py collect --out site
     python3 scripts/health.py mutants --out site shard1/outcomes.json ...
+    python3 scripts/health.py agents --out site   (scripts/health_agents.py)
     python3 scripts/health.py backfill --out site --days 60   (scripts/health_backfill.py)
 
 `collect` writes site/health.json (today's numbers), appends to
@@ -389,9 +390,81 @@ def fetch_issue_stories(gh: GitHub, since: dt.datetime) -> list[dict]:
     return stories
 
 
-def collect_issues(gh: GitHub, now: dt.datetime) -> dict:
-    stories = fetch_issue_stories(gh, now - dt.timedelta(days=ISSUE_WINDOW_DAYS))
-    return {**summarize_issues(stories, now), "window_days": ISSUE_WINDOW_DAYS}
+def collect_issues(gh: GitHub, now: dt.datetime, stories: list[dict] | None = None) -> dict:
+    since = now - dt.timedelta(days=ISSUE_WINDOW_DAYS)
+    if stories is None:
+        stories = fetch_issue_stories(gh, since)
+    recent = [s for s in stories if not s["started"] or parse_time(s["started"]) >= since
+              or not s["closed"]]
+    return {**summarize_issues(recent, now), "window_days": ISSUE_WINDOW_DAYS}
+
+
+# ------------------------------------------------------ project throughput
+
+AUTHORS = (("codex/", "codex"), ("claude/", "claude"))
+
+
+def pr_author(branch: str) -> str:
+    """Who did the work, by branch: every PR is opened with the owner's token."""
+    return next((who for prefix, who in AUTHORS if branch.startswith(prefix)), "owner")
+
+
+def week_start(day: dt.date) -> dt.date:
+    return day - dt.timedelta(days=day.weekday())
+
+
+def summarize_throughput(merged: list[dict], stories: list[dict], today: dt.date) -> dict:
+    """Weekly and daily output over the project's life, with its best and worst weeks."""
+    weeks: dict[dt.date, dict] = {}
+    days: dict[str, int] = {}
+    first = min([parse_time(p["merged_at"]).date() for p in merged] or [today])
+    cursor = week_start(first)
+    while cursor <= today:
+        weeks[cursor] = {"week": cursor.isoformat(), "codex": 0, "claude": 0, "owner": 0,
+                         "issues_closed": 0, "cycles": [], "questions": 0}
+        cursor += dt.timedelta(days=7)
+    for pull in merged:
+        day = parse_time(pull["merged_at"]).date()
+        weeks[week_start(day)][pr_author(pull["head"]["ref"])] += 1
+        days[day.isoformat()] = days.get(day.isoformat(), 0) + 1
+    for story in stories:
+        if story["cycle_hours"] is None:
+            continue
+        week = weeks.get(week_start(parse_time(story["closed"]).date()))
+        if week:
+            week["issues_closed"] += 1
+            week["cycles"].append(story["cycle_hours"])
+            week["questions"] += story["questions"]
+    rows = []
+    for week in weeks.values():
+        cycles = week.pop("cycles")
+        week["merged"] = week["codex"] + week["claude"] + week["owner"]
+        week["median_cycle_hours"] = median(cycles)
+        week["partial"] = week_start(today).isoformat() == week["week"]
+        rows.append(week)
+    full = [w for w in rows if not w["partial"]]
+    ranked = sorted(full, key=lambda w: w["merged"])
+    span = (today - first).days + 1
+    return {
+        "since": first.isoformat(), "weeks": rows,
+        "days": [{"date": (first + dt.timedelta(days=i)).isoformat(),
+                  "merged": days.get((first + dt.timedelta(days=i)).isoformat(), 0)}
+                 for i in range(span)],
+        "best_weeks": [w["week"] for w in ranked[::-1][:3]],
+        "slowest_weeks": [w["week"] for w in ranked[:3]],
+        "totals": {"merged": len(merged),
+                   "codex": sum(w["codex"] for w in rows), "claude": sum(w["claude"] for w in rows),
+                   "owner": sum(w["owner"] for w in rows),
+                   "issues_closed": sum(w["issues_closed"] for w in rows),
+                   "per_active_day": round(len(merged) / max(1, len(days)), 1),
+                   "active_days": len(days), "days": span},
+    }
+
+
+def collect_throughput(gh: GitHub, now: dt.datetime, stories: list[dict] | None) -> dict:
+    pulls = gh.pages("repos/{repo}/pulls?state=closed&sort=created&direction=asc", limit=30)
+    merged = [p for p in pulls if p.get("merged_at")]
+    return summarize_throughput(merged, stories or [], now.date())
 
 
 # ------------------------------------------------------- CI health, flakes
@@ -706,6 +779,7 @@ def headline(report: dict) -> dict:
         "owner_inbox": pick("owner", "count"),
         "spend_7d": pick("spend", "usd_7d"),
         "visitors_14d": pick("traffic", "visitors_14d"),
+        "merged_week": (pick("throughput", "weeks") or [{}])[-1].get("merged"),
         "stars": pick("traffic", "stars"),
     }
 
@@ -730,12 +804,18 @@ def collect(out: Path) -> dict:
     gh = GitHub()
     now = dt.datetime.now(dt.timezone.utc)
     sha = run_tool(["git", "rev-parse", "--short", "HEAD"]).stdout.strip()
+    try:  # every codex-task issue since the project began, shared by two metrics
+        created = parse_time(gh.get("repos/{repo}")["created_at"])
+        stories = fetch_issue_stories(gh, created)
+    except Exception as error:  # noqa: BLE001 - both metrics then report their own failure
+        print(f"health: issue history unavailable: {error}", file=sys.stderr)
+        stories = None
     metrics = {
         "coverage": guarded("coverage", collect_coverage, gh),
         "test_types": guarded("test types", collect_test_types, gh),
         "mutants": guarded("mutants", collect_mutants, out),
         "parity": guarded("parity", collect_parity),
-        "issues": guarded("issues", collect_issues, gh, now),
+        "issues": guarded("issues", collect_issues, gh, now, stories),
         "ci": guarded("ci", collect_ci, gh, now),
         "reviews": guarded("reviews", collect_reviews, gh, now),
         "owner": guarded("owner inbox", collect_owner_inbox, gh),
@@ -744,6 +824,7 @@ def collect(out: Path) -> dict:
         "traffic": guarded("traffic", collect_traffic, gh, out, now),
     }
     metrics["spend"] = guarded("spend", collect_spend, metrics["issues"], now)
+    metrics["throughput"] = guarded("throughput", collect_throughput, gh, now, stories)
     report = {"generated": now.isoformat(timespec="seconds"), "repo": REPO, "sha": sha,
               "metrics": metrics}
     out.mkdir(parents=True, exist_ok=True)
@@ -753,6 +834,7 @@ def collect(out: Path) -> dict:
     (out / "health.json").write_text(json.dumps(report, indent=1) + "\n")
     history_path.write_text(json.dumps(history, indent=1) + "\n")
     shutil.copyfile(DASHBOARD, out / "index.html")
+    shutil.copyfile(DASHBOARD.with_name("health_history.html"), out / "history.html")
     (out / ".nojekyll").write_text("")
     return report
 
@@ -762,6 +844,8 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     collect_cmd = sub.add_parser("collect", help="gather every metric into OUT")
     collect_cmd.add_argument("--out", type=Path, required=True)
+    agents_cmd = sub.add_parser("agents", help="write OUT/agents.json (live Codex work)")
+    agents_cmd.add_argument("--out", type=Path, required=True)
     backfill_cmd = sub.add_parser("backfill", help="rebuild past days of OUT/history.json")
     backfill_cmd.add_argument("--out", type=Path, required=True)
     backfill_cmd.add_argument("--days", type=int, default=60)
@@ -774,6 +858,16 @@ def main(argv: list[str] | None = None) -> int:
         report = collect(args.out)
         failed = [k for k, v in report["metrics"].items() if not v.get("ok")]
         print(f"health: wrote {args.out}; unavailable: {', '.join(failed) or 'none'}")
+        return 0
+    if args.command == "agents":
+        import health_agents  # noqa: PLC0415 - only this command needs it
+
+        view = health_agents.collect_agents(GitHub(), dt.datetime.now(dt.timezone.utc))
+        args.out.mkdir(parents=True, exist_ok=True)
+        (args.out / "agents.json").write_text(json.dumps(view, indent=1) + "\n")
+        shutil.copyfile(Path(__file__).resolve().parent / "health_agents.html",
+                        args.out / "agents.html")
+        print(f"health: {view['active']} active, {view['agents_working']} agents working")
         return 0
     if args.command == "backfill":
         import health_backfill  # noqa: PLC0415 - only this command needs it

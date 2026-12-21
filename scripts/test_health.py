@@ -3,6 +3,7 @@ import unittest
 
 import health
 import health_backfill
+import health_agents
 
 NOW = dt.datetime(2026, 12, 18, 12, tzinfo=dt.timezone.utc)
 FLOORS = [
@@ -228,5 +229,103 @@ class BackfillTests(unittest.TestCase):
         self.assertEqual(health_backfill.first_pass_as_of(pulls, when), 0.0)
 
 
+class AgentsTests(unittest.TestCase):
+    def test_phase_from_running_jobs(self):
+        self.assertEqual(health_agents.phase_for("Claude and Codex (issues)", ["implement / implement"])[0], "coding")
+        self.assertEqual(health_agents.phase_for("Claude and Codex (issues)", ["answer"])[0], "answering")
+        self.assertEqual(health_agents.phase_for("Claude (architect and reviewer)", ["round1"])[0], "fixing")
+        self.assertEqual(health_agents.phase_for("Claude (architect and reviewer)", ["review"])[0], "review")
+        self.assertIsNone(health_agents.phase_for("CodeQL weekly", []))
+
+    def rows(self, comments, runs=(), pull=None, issue_extra=None):
+        issue = {"number": 7, "title": "Seven", "html_url": "i7", "labels": [], "closed_at": None,
+                 **(issue_extra or {})}
+        def c(body, at, login="Hoshiko86", app=None, number=7):
+            return {**comment(body, at, login, app), "issue_url": f"https://api/issues/{number}"}
+        built = [c(*args) for args in comments]
+        return health_agents.build_rows([issue], [pull] if pull else [], built, list(runs), NOW)
+
+    def test_not_started_issue_is_skipped(self):
+        self.assertEqual(self.rows([]), [])
+
+    def test_running_codex_and_question_counts(self):
+        runs = [{"name": "Claude and Codex (issues)", "display_title": "Seven", "pull_requests": [],
+                 "job_names": ["implement / implement"], "html_url": "run1",
+                 "run_started_at": "2026-12-18T11:00:00Z"}]
+        rows = self.rows([("/codex-implement codex/7-x", "2026-12-18T10:00:00Z"),
+                          ("❓ **Codex** stopped with a scope question", "2026-12-18T10:30:00Z",
+                           "github-actions[bot]"),
+                          ("**Architect: approved.**", "2026-12-18T10:31:00Z", "github-actions[bot]")],
+                         runs)
+        row = rows[0]
+        self.assertEqual((row["phase"], row["questions"], row["answers"], row["link"]),
+                         ("coding", 1, 1, "run1"))
+        self.assertTrue(row["agent"])
+        self.assertEqual(row["started"], "2026-12-18T10:00:00+00:00")
+
+    def test_unanswered_question_without_a_run(self):
+        rows = self.rows([("/codex-implement", "2026-12-18T10:00:00Z"),
+                          ("May I add a file?", "2026-12-18T10:30:00Z", "Hoshiko86", health.CONNECTOR)])
+        self.assertEqual(rows[0]["phase"], "question")
+
+    def test_pr_fix_rounds_and_merge(self):
+        pull = {"number": 9, "title": "PR", "html_url": "p9", "labels": [],
+                "head": {"ref": "codex/7-x"}, "created_at": "2026-12-18T09:00:00Z",
+                "merged_at": "2026-12-18T11:00:00Z"}
+        comments = [("**Verdict:** Needs fixes", "2026-12-18T10:00:00Z", "github-actions[bot]", None, 9),
+                    ("**Verdict:** Ready", "2026-12-18T10:30:00Z", "github-actions[bot]", None, 9)]
+        row = self.rows(comments, pull=pull)[0]
+        self.assertEqual((row["phase"], row["fix_rounds"], row["pr"]), ("merged", 1, 9))
+        self.assertEqual(row["finished"], "2026-12-18T11:00:00+00:00")
+
+    def test_old_finished_work_drops_off(self):
+        rows = self.rows([("/codex-implement", "2026-12-10T10:00:00Z")],
+                         issue_extra={"closed_at": "2026-12-11T10:00:00Z"})
+        self.assertEqual(rows, [])
+
+
 if __name__ == "__main__":
     unittest.main()
+
+
+class ThroughputTests(unittest.TestCase):
+    def pull(self, branch, merged):
+        return {"head": {"ref": branch}, "merged_at": merged}
+
+    def test_author_by_branch(self):
+        self.assertEqual(health.pr_author("codex/12-x"), "codex")
+        self.assertEqual(health.pr_author("claude/project-thread"), "claude")
+        self.assertEqual(health.pr_author("fix-readme"), "owner")
+
+    def test_weeks_days_and_rankings(self):
+        merged = [
+            self.pull("codex/1-a", "2026-11-02T10:00:00Z"),   # Monday, week 11-02
+            self.pull("codex/2-b", "2026-11-03T10:00:00Z"),
+            self.pull("claude/x", "2026-11-04T10:00:00Z"),
+            self.pull("main-fix", "2026-11-10T10:00:00Z"),    # week 11-09
+            self.pull("codex/3-c", "2026-11-17T10:00:00Z"),   # current, partial
+        ]
+        stories = [
+            {"closed": "2026-11-03T12:00:00Z", "cycle_hours": 4.0, "questions": 1},
+            {"closed": "2026-11-04T12:00:00Z", "cycle_hours": 8.0, "questions": 0},
+            {"closed": "2026-11-05T12:00:00Z", "cycle_hours": None, "questions": 3},
+        ]
+        out = health.summarize_throughput(merged, stories, dt.date(2026, 11, 18))
+        weeks = {w["week"]: w for w in out["weeks"]}
+        self.assertEqual(list(weeks), ["2026-11-02", "2026-11-09", "2026-11-16"])
+        first = weeks["2026-11-02"]
+        self.assertEqual((first["codex"], first["claude"], first["owner"], first["merged"]), (2, 1, 0, 3))
+        self.assertEqual((first["issues_closed"], first["median_cycle_hours"], first["questions"]), (2, 6.0, 1))
+        self.assertIsNone(weeks["2026-11-09"]["median_cycle_hours"])
+        self.assertTrue(weeks["2026-11-16"]["partial"])
+        self.assertEqual(out["best_weeks"], ["2026-11-02", "2026-11-09"])
+        self.assertEqual(out["slowest_weeks"], ["2026-11-09", "2026-11-02"])
+        self.assertEqual(len(out["days"]), 17)
+        self.assertEqual(out["days"][0], {"date": "2026-11-02", "merged": 1})
+        self.assertEqual(out["totals"]["active_days"], 5)
+        self.assertEqual(out["totals"]["per_active_day"], 1.0)
+
+    def test_empty(self):
+        out = health.summarize_throughput([], [], dt.date(2026, 11, 18))
+        self.assertEqual(out["totals"]["merged"], 0)
+        self.assertEqual(out["best_weeks"], [])
