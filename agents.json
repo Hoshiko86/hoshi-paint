@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-21T01:55:23+00:00",
+ "generated": "2026-12-21T01:55:45+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 4,
- "active": 6,
+ "active": 5,
  "rows": [
   {
    "issue": 675,
@@ -75,24 +75,6 @@
    "finished": null,
    "run_started": "2026-12-21T01:54:40Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50710582219"
-  },
-  {
-   "issue": 695,
-   "title": "[L10N-2] Catalog file checks: orphans, empty values, menu access keys (ADR 0016 L2)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/695",
-   "pr": 700,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/700",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "started": "2026-12-21T01:32:48+00:00",
-   "finished": null,
-   "run_started": "2026-12-21T01:43:48Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50709397107"
   },
   {
    "issue": 696,
@@ -399,6 +381,24 @@
    "finished": "2026-12-21T01:51:08+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/699"
+  },
+  {
+   "issue": 695,
+   "title": "[L10N-2] Catalog file checks: orphans, empty values, menu access keys (ADR 0016 L2)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/695",
+   "pr": 700,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/700",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "started": "2026-12-21T01:32:48+00:00",
+   "finished": "2026-12-21T01:55:26+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/700"
   }
  ]
 }
