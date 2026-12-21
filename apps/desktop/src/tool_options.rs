@@ -30,7 +30,8 @@ pub(super) fn refresh(ui: &AppWindow, state: &Workspace) {
         FILLS
             .iter()
             .position(|&fill| fill == brush.fill)
-            .unwrap_or(0) as i32,
+            .and_then(|index| i32::try_from(index).ok())
+            .unwrap_or(0),
     );
     ui.set_brush_smoothing(brush.smoothing);
     ui.set_shape_kind(shape_choice(state.shape_kind()));

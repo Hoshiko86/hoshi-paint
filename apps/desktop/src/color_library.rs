@@ -56,13 +56,13 @@ impl Library {
                 .current()
                 .colors()
                 .iter()
-                .enumerate()
-                .map(|(index, &color)| PaletteSwatch {
+                .zip(0..)
+                .map(|(&color, index)| PaletteSwatch {
                     red: color.r.into(),
                     green: color.g.into(),
                     blue: color.b.into(),
                     alpha: color.a.into(),
-                    index: index as i32,
+                    index,
                     label: hoshi_controller::color::format_hex(color).into(),
                     description: crate::colors::describe_swatch(
                         color,
