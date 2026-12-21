@@ -302,8 +302,23 @@ def parse_parity(markdown: str) -> dict:
             "as_of": as_of.group(1) if as_of else None}
 
 
-def collect_parity() -> dict:
-    return parse_parity((ROOT / "docs/PARITY.md").read_text())
+def collect_parity(gh: GitHub | None = None) -> dict:
+    result = parse_parity((ROOT / "docs/PARITY.md").read_text())
+    if gh is not None:
+        result.update(parity_freshness(gh))
+    return result
+
+
+def parity_freshness(gh: GitHub) -> dict:
+    """When PARITY.md last changed and how many PRs merged since: the score only
+    moves when someone updates the doc, so a long gap means it is behind."""
+    commits = gh.get("repos/{repo}/commits?path=docs/PARITY.md&per_page=1")
+    if not commits:
+        return {}
+    changed = commits[0]["commit"]["committer"]["date"]
+    found = gh.get("search/issues?q=" + urllib.parse.quote(
+        f"repo:{gh.repo} is:pr is:merged merged:>{changed}"))
+    return {"doc_changed": changed, "merged_since": found.get("total_count", 0)}
 
 
 # ------------------------------------------- issue quality and cycle time
@@ -1049,7 +1064,7 @@ def collect(out: Path) -> dict:
         "coverage": guarded("coverage", collect_coverage, gh),
         "test_types": guarded("test types", collect_test_types, gh),
         "mutants": guarded("mutants", collect_mutants, out),
-        "parity": guarded("parity", collect_parity),
+        "parity": guarded("parity", collect_parity, gh),
         "issues": guarded("issues", collect_issues, gh, now, stories),
         "ci": guarded("ci", collect_ci, gh, now),
         "reviews": guarded("reviews", collect_reviews, gh, now),
