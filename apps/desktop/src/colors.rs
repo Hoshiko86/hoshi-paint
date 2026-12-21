@@ -1,10 +1,11 @@
 use crate::{
-    AppWindow, ColorPickerWindow, SharedController, localization::Localizer, refresh,
-    screen_pick::PickResult, update, workspace::WorkspaceError,
+    AppWindow, ColorPickerWindow, SharedController, color_wheel::narrow_f32,
+    localization::Localizer, refresh, screen_pick::PickResult, update, workspace::WorkspaceError,
 };
 use hoshi_controller::{
     Color, ColorState,
     color::{self, Hsv},
+    convert,
 };
 use slint::ComponentHandle;
 use std::{
@@ -58,21 +59,21 @@ fn synchronize(picker: &ColorPickerWindow, value: Color, override_hsv: Option<Hs
     if let Some(image) = wheel_image(
         &picker.get_wheel_image(),
         picker.get_brightness(),
-        hsv.value as f32,
+        narrow_f32(hsv.value),
         picker.get_wheel_size(),
     ) {
         picker.set_wheel_image(image);
     }
     let (x, y) = crate::color_wheel::marker(hsv.hue, hsv.saturation, 1.0);
-    picker.set_wheel_marker_x(x as f32);
-    picker.set_wheel_marker_y(y as f32);
+    picker.set_wheel_marker_x(narrow_f32(x));
+    picker.set_wheel_marker_y(narrow_f32(y));
     picker.set_red(value.r.into());
     picker.set_green(value.g.into());
     picker.set_blue(value.b.into());
     picker.set_alpha(value.a.into());
-    picker.set_hue(hsv.hue as f32);
-    picker.set_saturation(hsv.saturation as f32);
-    picker.set_brightness(hsv.value as f32);
+    picker.set_hue(narrow_f32(hsv.hue));
+    picker.set_saturation(narrow_f32(hsv.saturation));
+    picker.set_brightness(narrow_f32(hsv.value));
     picker.set_hex_value(color::format_hex(value).into());
     picker.set_current_description(describe_swatch(value, None).into());
     picker.set_current_color(slint::Color::from_argb_u8(
@@ -88,7 +89,7 @@ fn wheel_image(
     value: f32,
     displayed: f32,
 ) -> Option<slint::Image> {
-    let size = displayed.clamp(0.0, 256.0).ceil() as u32;
+    let size = convert::saturating_u32(f64::from(displayed.clamp(0.0, 256.0).ceil()));
     if size == 0 || (previous.size().width == size && old_value == value) {
         return None;
     }
@@ -111,9 +112,9 @@ fn bind_wheel(ui: &AppWindow, picker: &ColorPickerWindow) {
             let hue = if saturation == 0.0 {
                 p.get_hue()
             } else {
-                hue as f32
+                narrow_f32(hue)
             };
-            p.invoke_set_hsv(hue, saturation as f32, p.get_brightness());
+            p.invoke_set_hsv(hue, narrow_f32(saturation), p.get_brightness());
         }
     });
     let weak = picker.as_weak();
@@ -423,11 +424,9 @@ fn bind_color_sync(ui: &AppWindow, picker: &ColorPickerWindow) {
                 saturation: picker.get_saturation().into(),
                 value: picker.get_brightness().into(),
             });
-            synchronize(
-                &picker,
-                Color::rgba(r as u8, g as u8, b as u8, a as u8),
-                hsv,
-            );
+            // Sync keeps the low byte of each channel, even for out-of-range inputs.
+            let [r, g, b, a] = [r, g, b, a].map(|channel| convert::channel_u8(channel & 0xff));
+            synchronize(&picker, Color::rgba(r, g, b, a), hsv);
             if let Some(ui) = main.upgrade() {
                 sync_in_window(&ui, &picker);
             }
@@ -497,10 +496,10 @@ fn bind_channels(
             p.set_screen_picking(false);
         }
         let value = Color::rgba(
-            r.clamp(0, 255) as u8,
-            g.clamp(0, 255) as u8,
-            b.clamp(0, 255) as u8,
-            a.clamp(0, 255) as u8,
+            convert::channel_u8(r),
+            convert::channel_u8(g),
+            convert::channel_u8(b),
+            convert::channel_u8(a),
         );
         update_colors(&main, &state, true, |colors| colors.set_selected(value));
         if let Some(picker) = colors.upgrade() {
