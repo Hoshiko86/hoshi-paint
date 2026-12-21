@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-21T20:00:53+00:00",
+ "generated": "2026-12-21T21:19:30+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "d20f847",
+ "sha": "3087f5a",
  "metrics": {
   "coverage": {
    "crates": [
@@ -9,32 +9,32 @@
      "package": "hoshi-core",
      "path": "crates/hoshi-core/",
      "floor": 96,
-     "lines": 9161,
-     "covered": 8905,
-     "percent": 97.21
+     "lines": 9177,
+     "covered": 8920,
+     "percent": 97.2
     },
     {
      "package": "hoshi-controller",
      "path": "crates/hoshi-controller/",
      "floor": 97,
-     "lines": 3918,
-     "covered": 3840,
+     "lines": 3965,
+     "covered": 3886,
      "percent": 98.01
     },
     {
      "package": "hoshi-desktop",
      "path": "apps/desktop/",
      "floor": 82,
-     "lines": 10033,
-     "covered": 8939,
-     "percent": 89.1
+     "lines": 10102,
+     "covered": 9011,
+     "percent": 89.2
     }
    ],
-   "percent": 93.82,
+   "percent": 93.86,
    "source": {
-    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50874175494",
-    "sha": "cbe8394",
-    "date": "2026-12-21T18:53:29Z"
+    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50896077137",
+    "sha": "898af8b",
+    "date": "2026-12-21T20:50:28Z"
    },
    "ok": true
   },
@@ -48,12 +48,12 @@
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 420
+     "count": 423
     },
     {
      "kind": "UI (headless)",
      "what": "desktop tests on Slint's testing backend",
-     "count": 344
+     "count": 347
     },
     {
      "kind": "Native smoke",
@@ -63,18 +63,18 @@
     {
      "kind": "Tooling",
      "what": "xtask and scripts/ tests",
-     "count": 167
+     "count": 178
     }
    ],
-   "total": 1131,
+   "total": 1148,
    "ci": {
-    "executed": 987,
+    "executed": 1014,
     "failures": 0,
-    "seconds": 25.2,
+    "seconds": 24.0,
     "source": {
-     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50874175494",
-     "sha": "cbe8394",
-     "date": "2026-12-21T18:53:29Z"
+     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50896077137",
+     "sha": "898af8b",
+     "date": "2026-12-21T20:50:28Z"
     }
    },
    "ok": true
@@ -226,22 +226,22 @@
     {
      "area": "Tools",
      "done": 5,
-     "partial": 13,
-     "planned": 5,
+     "partial": 14,
+     "planned": 4,
      "missing": 6
     },
     {
      "area": "Selection",
-     "done": 2,
+     "done": 4,
      "partial": 0,
-     "planned": 7,
+     "planned": 5,
      "missing": 1
     },
     {
      "area": "Edit & clipboard",
      "done": 1,
-     "partial": 1,
-     "planned": 4,
+     "partial": 3,
+     "planned": 2,
      "missing": 2
     },
     {
@@ -253,9 +253,9 @@
     },
     {
      "area": "Image menu",
-     "done": 3,
+     "done": 4,
      "partial": 4,
-     "planned": 1,
+     "planned": 0,
      "missing": 1
     },
     {
@@ -315,21 +315,23 @@
      "missing": 4
     }
    ],
-   "done": 50,
-   "partial": 50,
-   "planned": 22,
+   "done": 53,
+   "partial": 53,
+   "planned": 16,
    "missing": 103,
    "rows": 225,
-   "percent": 33.3,
-   "done_percent": 22.2,
-   "as_of": "2026-12-18",
+   "percent": 35.3,
+   "done_percent": 23.6,
+   "as_of": "2026-12-21",
+   "doc_changed": "2026-12-21T21:19:05Z",
+   "merged_since": 2,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 266,
+    "issues": 273,
     "with_questions": 29,
-    "percent_clean": 89.1,
+    "percent_clean": 89.4,
     "questions": 38,
     "owner_pings": 17,
     "worst": [
@@ -396,90 +398,36 @@
     ]
    },
    "cycle": {
-    "closed": 193,
-    "median_hours": 0.49,
-    "p85_hours": 5.05,
+    "closed": 199,
+    "median_hours": 0.5,
+    "p85_hours": 4.72,
     "in_progress": [
      {
-      "number": 745,
-      "title": "[A11Y-3] Handle hit tolerance as a controller setting",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/745",
-      "started": "2026-12-21T19:52:37+00:00"
+      "number": 761,
+      "title": "[A11Y-1b] Key the accessibility baseline by element path, not line number",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/761",
+      "started": "2026-12-21T20:51:25+00:00"
      },
      {
-      "number": 727,
-      "title": "[RRECT-3] Rounded Rectangle choice and Corner Size in the tool options bar",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/727",
-      "started": "2026-12-21T19:52:36+00:00"
+      "number": 754,
+      "title": "[DCAST-6] Make panel_windows cast-free and remove the last desktop fences (cast ratchet)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/754",
+      "started": "2026-12-21T20:13:16+00:00"
      },
      {
-      "number": 669,
-      "title": "[DCAST-5] Finish the desktop cast ratchet (cast ratchet)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/669",
-      "started": "2026-12-21T19:29:58+00:00"
+      "number": 731,
+      "title": "[MEM-1] Free a tab's render cache when it goes to the background",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/731",
+      "started": "2026-12-21T21:12:43+00:00"
+     },
+     {
+      "number": 671,
+      "title": "[PENCIL-2] Pencil in the Tools panel with the P key",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/671",
+      "started": "2026-12-21T21:12:44+00:00"
      }
     ],
     "recent": [
-     {
-      "number": 658,
-      "title": "[L10N-1] Locale table: languages as data (ADR 0016 L1)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/658",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-21T00:33:43+00:00",
-      "closed": "2026-12-21T00:56:33+00:00",
-      "cycle_hours": 0.38
-     },
-     {
-      "number": 660,
-      "title": "[CLEAN-6] Share core conversion helpers; deny cast lints in hoshi-controller with a per-module ratchet",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/660",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-21T00:33:44+00:00",
-      "closed": "2026-12-21T00:57:27+00:00",
-      "cycle_hours": 0.4
-     },
-     {
-      "number": 659,
-      "title": "[L10N-5] Translator notes for every catalog key (ADR 0016 L5)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/659",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-21T00:33:43+00:00",
-      "closed": "2026-12-21T00:57:32+00:00",
-      "cycle_hours": 0.4
-     },
-     {
-      "number": 684,
-      "title": "[TEST-11] Test rectangle and ellipse edge coverage and dashed/patterned outlines",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/684",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-21T00:54:36+00:00",
-      "closed": "2026-12-21T01:17:47+00:00",
-      "cycle_hours": 0.39
-     },
-     {
-      "number": 685,
-      "title": "[TEST-12] Test selection masks at the canvas edge and on crossing edges",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/685",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-21T00:54:37+00:00",
-      "closed": "2026-12-21T01:20:11+00:00",
-      "cycle_hours": 0.43
-     },
-     {
-      "number": 674,
-      "title": "[PEN-2] Pressure in controller pointer input and brush strokes",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/674",
-      "questions": 2,
-      "owner_pings": 1,
-      "started": "2026-12-21T00:54:37+00:00",
-      "closed": "2026-12-21T01:35:55+00:00",
-      "cycle_hours": 0.69
-     },
      {
       "number": 690,
       "title": "[REF-14] Paint.NET driver: choose the blend mode robustly and verify it",
@@ -719,6 +667,66 @@
       "started": "2026-12-21T19:29:59+00:00",
       "closed": "2026-12-21T19:51:19+00:00",
       "cycle_hours": 0.36
+     },
+     {
+      "number": 715,
+      "title": "[DESK-SLINT-1] Wrap the private Slint focus call in one function",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/715",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T20:13:46+00:00",
+      "closed": "2026-12-21T21:09:12+00:00",
+      "cycle_hours": 0.92
+     },
+     {
+      "number": 727,
+      "title": "[RRECT-3] Rounded Rectangle choice and Corner Size in the tool options bar",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/727",
+      "questions": 1,
+      "owner_pings": 0,
+      "started": "2026-12-21T19:52:36+00:00",
+      "closed": "2026-12-21T21:09:40+00:00",
+      "cycle_hours": 1.28
+     },
+     {
+      "number": 716,
+      "title": "[LIC-1] Check that every bundled icon has a recorded source and licence",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/716",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T20:13:47+00:00",
+      "closed": "2026-12-21T21:10:00+00:00",
+      "cycle_hours": 0.94
+     },
+     {
+      "number": 745,
+      "title": "[A11Y-3] Handle hit tolerance as a controller setting",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/745",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T19:52:37+00:00",
+      "closed": "2026-12-21T21:12:53+00:00",
+      "cycle_hours": 1.34
+     },
+     {
+      "number": 669,
+      "title": "[DCAST-5] Finish the desktop cast ratchet (cast ratchet)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/669",
+      "questions": 1,
+      "owner_pings": 1,
+      "started": "2026-12-21T19:29:58+00:00",
+      "closed": "2026-12-21T21:14:17+00:00",
+      "cycle_hours": 1.74
+     },
+     {
+      "number": 747,
+      "title": "[HEALTH-AUDIT-1] Independent auditor card on the health dashboard",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/747",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T20:51:26+00:00",
+      "closed": "2026-12-21T21:17:08+00:00",
+      "cycle_hours": 0.43
      }
     ]
    },
@@ -777,43 +785,43 @@
     ]
    },
    "main": {
-    "runs": 64,
+    "runs": 65,
     "green": 50,
-    "red": 3,
+    "red": 4,
     "cancelled": 11,
-    "percent": 94.3,
-    "last": "failure"
+    "percent": 92.6,
+    "last": "success"
    },
-   "red_first_try": 188,
+   "red_first_try": 195,
    "minutes": [
     {
      "job": "Linux",
-     "median": 5.33,
-     "runs": 10
+     "median": 5.22,
+     "runs": 9
     },
     {
      "job": "Windows",
-     "median": 10.52,
-     "runs": 10
+     "median": 10.62,
+     "runs": 9
     },
     {
      "job": "ci-ok",
      "median": 0.03,
-     "runs": 2
+     "runs": 3
     },
     {
      "job": "coverage",
-     "median": 6.87,
+     "median": 7.0,
      "runs": 10
     },
     {
      "job": "macOS",
-     "median": 8.05,
-     "runs": 9
+     "median": 8.03,
+     "runs": 8
     },
     {
      "job": "plan",
-     "median": 0.28,
+     "median": 0.26,
      "runs": 10
     },
     {
@@ -826,16 +834,192 @@
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 194,
-    "ready_first": 176,
-    "percent": 90.7
+    "reviewed": 201,
+    "ready_first": 183,
+    "percent": 91.0
    },
    "stuck": {
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.18,
-    "merged": 188
+    "merged": 195
    },
+   "ok": true
+  },
+  "auditor": {
+   "window_days": 90,
+   "audits": [
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/737#issuecomment-7921874992",
+     "result": "evaluated",
+     "commit": "652eb98e263dc5948af6878ecb50303ce23b899f",
+     "tokens": null
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/738#issuecomment-7921908289",
+     "result": "evaluated",
+     "commit": "a4069bd67a651160990802903e0ccaa66f91260d",
+     "tokens": null
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/741#issuecomment-7922906519",
+     "result": "evaluated",
+     "commit": "55163a06b01e100035a7667ff019e419fce786ad",
+     "tokens": null
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/742#issuecomment-7923102648",
+     "result": "evaluated",
+     "commit": "31b5d8ddb12fc930392a3571982c7f0cee8a7ed0",
+     "tokens": null
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/748#issuecomment-7923279267",
+     "result": "evaluated",
+     "commit": "8bf0ee9577665c6a17bf045f6815bb8aca203a69",
+     "tokens": null
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/749#issuecomment-7923434411",
+     "result": "evaluated",
+     "commit": "a0737175caf20feae71b3b58e809c45dc74d7f45",
+     "tokens": null
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/750#issuecomment-7923554556",
+     "result": "evaluated",
+     "commit": "74250b5ebc0899d993c93ffddae02f3b0afce026",
+     "tokens": null
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/757#issuecomment-7925383284",
+     "result": "evaluated",
+     "commit": "28d1697719c4622a0a533574f7a3f258e0a41e86",
+     "tokens": null
+    }
+   ],
+   "evaluated": 8,
+   "not_evaluated": 0,
+   "severity": {
+    "high": 4,
+    "medium": 17,
+    "low": 5
+   },
+   "novelty": {
+    "new_valid": 25,
+    "new_invalid": 0,
+    "already_known": 1,
+    "unclear": 0
+   },
+   "dispositions": {
+    "accepted": 21,
+    "resolved": 0,
+    "declined": 1,
+    "deferred": 4
+   },
+   "deferred_unfiled": 4,
+   "new_valid": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/737#issuecomment-7921874992"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/737#issuecomment-7921874992"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/737#issuecomment-7921874992"
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/737#issuecomment-7921874992"
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/737#issuecomment-7921874992"
+    },
+    {
+     "id": "F6",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/737#issuecomment-7921874992"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/738#issuecomment-7921908289"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/738#issuecomment-7921908289"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/741#issuecomment-7922906519"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/742#issuecomment-7923102648"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/742#issuecomment-7923102648"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/742#issuecomment-7923102648"
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/742#issuecomment-7923102648"
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/742#issuecomment-7923102648"
+    },
+    {
+     "id": "F6",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/742#issuecomment-7923102648"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/749#issuecomment-7923434411"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/749#issuecomment-7923434411"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/750#issuecomment-7923554556"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/750#issuecomment-7923554556"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/750#issuecomment-7923554556"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/757#issuecomment-7925383284"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/757#issuecomment-7925383284"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/757#issuecomment-7925383284"
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/757#issuecomment-7925383284"
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/757#issuecomment-7925383284"
+    }
+   ],
    "ok": true
   },
   "owner": {
@@ -854,8 +1038,8 @@
   "defects": {
    "window_days": 90,
    "bugs": 24,
-   "merged_prs": 418,
-   "per_10_prs": 0.57,
+   "merged_prs": 427,
+   "per_10_prs": 0.56,
    "open": [],
    "ok": true
   },
@@ -1086,25 +1270,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 193,
+   "issues_closed": 199,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 99.67,
+     "usd": 108.69,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 45.71
+       "usd": 49.37
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 33.7
+       "usd": 37.48
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 18.3
+       "usd": 19.87
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -1120,7 +1304,7 @@
       },
       {
        "item": "gpt-6.3-astra, input",
-       "usd": 0.2
+       "usd": 0.22
       },
       {
        "item": "gpt-6.2-sol, input",
@@ -1135,7 +1319,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 157
+     "runs": 164
     },
     "anthropic": {
      "billing": "subscription",
@@ -1163,7 +1347,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 391,
+     "runs": 405,
      "price_since": "2026-12-21",
      "price_age_days": 0,
      "price_stale": false
@@ -1179,9 +1363,9 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 129,
-     "tokens": 3770205,
-     "usd": 96.9
+     "runs": 136,
+     "tokens": 4074138,
+     "usd": 105.89
     },
     {
      "provider": "openai",
@@ -1189,7 +1373,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 28,
      "tokens": 107854,
-     "usd": 2.77
+     "usd": 2.8
     },
     {
      "provider": "google",
@@ -1203,7 +1387,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 351,
+     "runs": 365,
      "tokens": null,
      "usd": null
     },
@@ -1355,14 +1539,14 @@
     },
     {
      "date": "2026-12-21",
-     "usd": 42.46
+     "usd": 51.48
     }
    ],
    "complete": true,
-   "usd_30d": 184.55,
-   "usd_7d": 97.91,
-   "usd_per_issue": 0.96,
-   "openai_tokens": 3878059,
+   "usd_30d": 193.57,
+   "usd_7d": 106.93,
+   "usd_per_issue": 0.97,
+   "openai_tokens": 4181992,
    "ok": true
   },
   "throughput": {
@@ -1458,13 +1642,13 @@
     },
     {
      "week": "2026-12-21",
-     "codex": 37,
-     "claude": 16,
+     "codex": 44,
+     "claude": 18,
      "owner": 1,
-     "issues_closed": 37,
-     "questions": 6,
-     "merged": 54,
-     "median_cycle_hours": 0.43,
+     "issues_closed": 43,
+     "questions": 8,
+     "merged": 63,
+     "median_cycle_hours": 0.45,
      "partial": true
     }
    ],
@@ -1675,7 +1859,7 @@
     },
     {
      "date": "2026-12-21",
-     "merged": 54
+     "merged": 63
     }
    ],
    "best_weeks": [
@@ -1689,12 +1873,12 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 418,
-    "codex": 252,
-    "claude": 145,
+    "merged": 427,
+    "codex": 259,
+    "claude": 147,
     "owner": 21,
-    "issues_closed": 261,
-    "per_active_day": 14.9,
+    "issues_closed": 267,
+    "per_active_day": 15.2,
     "active_days": 28,
     "days": 52
    },
