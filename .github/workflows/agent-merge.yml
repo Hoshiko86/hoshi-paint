@@ -175,7 +175,9 @@ jobs:
             if (pendingScan.length) return skip(`code scanning still running: ${pendingScan.map(c => c.name).join(', ')}`);
 
             // No check on this commit may have failed.
-            const bad = checks.filter(c => ['failure', 'cancelled', 'timed_out', 'action_required'].includes(c.conclusion));
+            // The independent auditor is advisory (ADR 0018): its failure never blocks.
+            const bad = checks.filter(c => c.name !== 'independent-audit' &&
+              ['failure', 'cancelled', 'timed_out', 'action_required'].includes(c.conclusion));
             if (bad.length) return skip(`failed checks: ${bad.map(c => c.name).join(', ')}`);
 
             // Re-read the PR: the head may have moved while waiting.

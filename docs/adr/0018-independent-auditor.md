@@ -25,9 +25,12 @@ focus from the v0.0.0 milestone (owner, 2026-12-21).
 
 1. **Where it runs.** A GitHub Actions workflow audits same-repository PRs
    that change `docs/adr/` or the code that keeps the user's work safe (the
-   native format, history, memory, saving), plus any PR given the
-   `second-opinion` label. A manual run audits the whole repository and opens
-   an issue. Routine PRs are not audited.
+   native format, history, memory, saving and the save orchestration in
+   `documents.rs`), plus any PR given the `second-opinion` label. A PR that
+   gains a guarded path in a later push is audited then, once; later pushes
+   aren't re-audited unless the label is added again. A manual run audits
+   the whole repository and opens an issue, also when it is not evaluated;
+   Claude answers those issues by hand. Routine PRs are not audited.
 2. **Independence.** The auditor is another provider: OpenAI or Google
    Gemini, chosen by the repo variable `SECOND_OPINION_PROVIDER` (`openai`,
    `gemini`, or `rotate` weekly). It never falls back to Claude, and never to
@@ -35,9 +38,14 @@ focus from the v0.0.0 milestone (owner, 2026-12-21).
    **not evaluated**, never as a pass.
 3. **Mandate.** The auditor's instructions live in
    `.github/second-opinion/POLICY.md`, versioned on its first line, and are
-   read from `main` (a PR can't rewrite the mandate for its own audit). The
-   policy is **owner-controlled**: changes need the owner's explicit approval,
-   and a PR touching `.github/` is never auto-merged.
+   read from `main`. The policy is **owner-controlled**: changes need the
+   owner's explicit approval, and a PR touching `.github/` is never
+   auto-merged. Limit: the audit runs on `pull_request`, so a PR that edits
+   `agent-second-opinion.yml` itself changes how its own audit is run (the
+   prompt, the provider). Treat the audit of such a PR as untrusted; only the
+   owner merges it. Running the orchestration from `main` instead
+   (`pull_request_target`) would hand repository secrets to a job reading
+   untrusted PR content, a larger risk than the one it removes.
 4. **Audit record.** Every audit comment carries the provider, model, audited
    commit SHA, policy version and run link, as visible text and as a
    machine-readable HTML comment.
@@ -45,7 +53,8 @@ focus from the v0.0.0 milestone (owner, 2026-12-21).
    - *accepted*: right; will be fixed; the risk is open until then;
    - *resolved*: the risk is already addressed (cite the code);
    - *declined*: the advice is not taken; the risk stays open and recorded;
-   - *deferred*: right, but later, with an issue.
+   - *deferred*: right, but later, with an issue (a deferral without an
+     issue yet is counted separately as "issue not filed").
    Declined and resolved are counted separately: declining advice never
    counts as removing the risk. A declined high or medium finding mentions
    the owner, who decides. In the same first answer Claude records whether
@@ -55,7 +64,9 @@ focus from the v0.0.0 milestone (owner, 2026-12-21).
    such. Novelty alone doesn't show value; the owner spot-checks the
    "new and valid" findings, each linked to its audit comment.
 6. **Authority.** Advisory only. The auditor sets no commit status, adds no
-   label and doesn't delay or block a merge. Any blocking gate needs the
+   label and doesn't delay or block a merge: its `independent-audit` check is
+   ignored by the auto-merge and by Claude's review, so even a crashed audit
+   only shows up as "not evaluated". Any blocking gate needs the
    owner's explicit approval after an evaluation of the auditor's
    effectiveness (§7).
 7. **Evaluation.** After a few weeks of audits, Claude summarizes for the
