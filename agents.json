@@ -1,27 +1,9 @@
 {
- "generated": "2026-12-21T18:04:38+00:00",
+ "generated": "2026-12-21T18:14:06+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 2,
- "active": 4,
+ "agents_working": 1,
+ "active": 3,
  "rows": [
-  {
-   "issue": 725,
-   "title": "[RRECT-1] Rounded Rectangle shape in the core",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/725",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
-   "questions": 1,
-   "answers": 1,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "started": "2026-12-21T17:41:58+00:00",
-   "finished": null,
-   "run_started": "2026-12-21T17:42:01Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50860719551"
-  },
   {
    "issue": 728,
    "title": "[ACC-1] Automate the v0.0.0 release acceptance scenario",
@@ -46,8 +28,8 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/673",
    "pr": 736,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/736",
-   "phase": "ci",
-   "label": "Code scanning is running",
+   "phase": "merging",
+   "label": "Merging",
    "agent": false,
    "questions": 0,
    "answers": 0,
@@ -56,14 +38,14 @@
    "started": "2026-12-21T17:40:03+00:00",
    "finished": null,
    "run_started": "2026-12-21T18:03:54Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50864831783"
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50864832198"
   },
   {
-   "issue": 667,
-   "title": "[DCAST-3] Make layers.rs and history.rs cast-free (cast ratchet)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/667",
-   "pr": 735,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/735",
+   "issue": 725,
+   "title": "[RRECT-1] Rounded Rectangle shape in the core",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/725",
+   "pr": 738,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/738",
    "phase": "merging",
    "label": "Merging",
    "agent": false,
@@ -71,10 +53,10 @@
    "answers": 1,
    "attempts": 1,
    "fix_rounds": 0,
-   "started": "2026-12-21T17:40:04+00:00",
+   "started": "2026-12-21T17:41:58+00:00",
    "finished": null,
-   "run_started": "2026-12-21T18:02:11Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50864505435"
+   "run_started": "2026-12-21T18:07:17Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50865490121"
   },
   {
    "issue": 650,
@@ -579,6 +561,24 @@
    "finished": "2026-12-21T03:26:18+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/721"
+  },
+  {
+   "issue": 667,
+   "title": "[DCAST-3] Make layers.rs and history.rs cast-free (cast ratchet)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/667",
+   "pr": 735,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/735",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 1,
+   "answers": 1,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "started": "2026-12-21T17:40:04+00:00",
+   "finished": "2026-12-21T18:13:21+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/735"
   }
  ]
 }
