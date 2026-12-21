@@ -670,13 +670,10 @@ def summarize_agent_runs(comments: list[dict]) -> dict[tuple[str, str], dict]:
 
 def fetch_agent_comments(gh: GitHub, since: dt.datetime) -> list[dict]:
     comments = gh.pages("repos/{repo}/issues/comments?sort=created&direction=asc"
-                        f"&since={since.strftime('%Y-%m-%dT%H:%M:%SZ')}", limit=60)
+                        f"&since={since.strftime('%Y-%m-%dT%H:%M:%SZ')}", limit=300)
     comments = [c for c in comments if parse_time(c["created_at"]) >= since]
-    pulls = {p["number"] for p in gh.pages("repos/{repo}/pulls?state=all&sort=updated&direction=desc",
-                                          limit=10, stop=lambda p: parse_time(p["updated_at"]) < since)}
-    for comment in comments:
-        number = int(comment["issue_url"].rsplit("/", 1)[1])
-        comment["_on_pr"] = number in pulls
+    for comment in comments:  # PR comments link to /pull/N, issue comments to /issues/N
+        comment["_on_pr"] = "/pull/" in (comment.get("html_url") or "")
     return comments
 
 
