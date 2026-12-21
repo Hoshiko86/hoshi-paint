@@ -1,4 +1,4 @@
-//! Numeric conversions for pixel values, image axes and allocation sizes.
+//! Named conversions document intent when reproducing numeric `as` semantics.
 
 use crate::Error;
 
@@ -12,19 +12,19 @@ use crate::Error;
         reason = "float cast intentionally truncates and saturates unsigned channels"
     )
 )]
-pub(crate) fn saturating_u8(value: f64) -> u8 {
+pub fn saturating_u8(value: f64) -> u8 {
     value as u8
 }
 
 /// Clamps an integer channel to the inclusive RGBA8 range.
 #[inline]
-pub(crate) fn channel_u8(value: impl Into<i128>) -> u8 {
+pub fn channel_u8(value: impl Into<i128>) -> u8 {
     u8::try_from(value.into().max(0)).unwrap_or(u8::MAX)
 }
 
 /// Clips a signed sample coordinate to the inclusive range from zero to max.
 #[inline]
-pub(crate) fn clamped_coordinate(value: i64, max: u32) -> u32 {
+pub fn clamped_coordinate(value: i64, max: u32) -> u32 {
     u32::try_from(value.max(0)).unwrap_or(u32::MAX).min(max)
 }
 
@@ -38,7 +38,7 @@ pub(crate) fn clamped_coordinate(value: i64, max: u32) -> u32 {
         reason = "float cast intentionally truncates and saturates unsigned coordinates"
     )
 )]
-pub(crate) fn saturating_u32(value: f64) -> u32 {
+pub fn saturating_u32(value: f64) -> u32 {
     value as u32
 }
 
@@ -52,7 +52,7 @@ pub(crate) fn saturating_u32(value: f64) -> u32 {
         reason = "float cast intentionally truncates and saturates unsigned indices"
     )
 )]
-pub(crate) fn saturating_usize(value: f64) -> usize {
+pub fn saturating_usize(value: f64) -> usize {
     value as usize
 }
 
@@ -65,7 +65,7 @@ pub(crate) fn saturating_usize(value: f64) -> usize {
         reason = "float cast intentionally truncates and saturates signed bounds"
     )
 )]
-pub(crate) fn saturating_i64(value: f64) -> i64 {
+pub fn saturating_i64(value: f64) -> i64 {
     value as i64
 }
 
@@ -78,7 +78,7 @@ pub(crate) fn saturating_i64(value: f64) -> i64 {
         reason = "float cast intentionally truncates and saturates signed shape values"
     )
 )]
-pub(crate) fn saturating_i32(value: f64) -> i32 {
+pub fn saturating_i32(value: f64) -> i32 {
     value as i32
 }
 
@@ -91,7 +91,7 @@ pub(crate) fn saturating_i32(value: f64) -> i32 {
         reason = "float cast intentionally truncates and saturates signed bounds"
     )
 )]
-pub(crate) fn saturating_i128(value: f64) -> i128 {
+pub fn saturating_i128(value: f64) -> i128 {
     value as i128
 }
 
@@ -104,7 +104,7 @@ pub(crate) fn saturating_i128(value: f64) -> i128 {
         reason = "all image dimensions and axis indices fit in the f64 significand"
     )
 )]
-pub(crate) fn index_f64(value: usize) -> f64 {
+pub fn index_f64(value: usize) -> f64 {
     value as f64
 }
 
@@ -117,31 +117,31 @@ pub(crate) fn index_f64(value: usize) -> f64 {
         reason = "large signed coordinates intentionally round to the nearest representable f64"
     )
 )]
-pub(crate) fn signed_f64(value: i64) -> f64 {
+pub fn signed_f64(value: i64) -> f64 {
     value as f64
 }
 
 /// Converts a u32 axis length or coordinate exactly, including MAX_DIMENSION (262,144).
 #[inline]
-pub(crate) fn dimension_f64(value: u32) -> f64 {
+pub fn dimension_f64(value: u32) -> f64 {
     f64::from(value)
 }
 
 /// Converts a pixel index to a coordinate, saturating at u32::MAX.
 #[inline]
-pub(crate) fn coordinate_u32(value: usize) -> u32 {
+pub fn coordinate_u32(value: usize) -> u32 {
     u32::try_from(value).unwrap_or(u32::MAX)
 }
 
 /// Converts an image coordinate or dimension exactly, failing if it cannot be indexed.
 #[inline]
-pub(crate) fn pixel_index(value: u32) -> Result<usize, Error> {
+pub fn pixel_index(value: u32) -> Result<usize, Error> {
     usize::try_from(value).map_err(|_| Error::MemoryLimit)
 }
 
 /// Converts an allocation count or size exactly for memory accounting.
 #[inline]
-pub(crate) fn size_u64(value: usize) -> Result<u64, Error> {
+pub fn size_u64(value: usize) -> Result<u64, Error> {
     u64::try_from(value).map_err(|_| Error::MemoryLimit)
 }
 
