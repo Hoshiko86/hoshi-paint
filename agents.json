@@ -1,27 +1,9 @@
 {
- "generated": "2026-12-21T20:36:45+00:00",
+ "generated": "2026-12-21T20:37:12+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 5,
  "rows": [
-  {
-   "issue": 715,
-   "title": "[DESK-SLINT-1] Wrap the private Slint focus call in one function",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/715",
-   "pr": 760,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/760",
-   "phase": "review",
-   "label": "Claude is reviewing",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "started": "2026-12-21T20:13:46+00:00",
-   "finished": null,
-   "run_started": "2026-12-21T20:36:32Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50893442395"
-  },
   {
    "issue": 669,
    "title": "[DCAST-5] Finish the desktop cast ratchet (cast ratchet)",
@@ -75,6 +57,24 @@
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/755"
+  },
+  {
+   "issue": 715,
+   "title": "[DESK-SLINT-1] Wrap the private Slint focus call in one function",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/715",
+   "pr": 760,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/760",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "started": "2026-12-21T20:13:46+00:00",
+   "finished": null,
+   "run_started": "2026-12-21T20:36:32Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50893442395"
   },
   {
    "issue": 716,
