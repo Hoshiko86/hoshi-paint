@@ -1,5 +1,8 @@
 //! Locale selection and catalog fallback for the desktop adapter.
 
+mod locales;
+
+use self::locales::{FALLBACK, LOCALES, SupportedLocale, supported_locale};
 use crate::layout::Panel;
 use crate::shortcuts::{self, Command, KeyNames, LayerCommand, Zoom};
 use crate::{AppWindow, ColorPickerWindow, HistoryWindow, LayersWindow, Translations};
@@ -8,8 +11,6 @@ use slint::ComponentHandle;
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
-const EN_US: &str = include_str!("../i18n/en-US.json");
-const ES_ES: &str = include_str!("../i18n/es-ES.json");
 // The UI keys declare both the catalog name and the Slint setter; Rust-only
 // keys are used directly by Localizer. Menu getters let tests read back the
 // loaded titles. Keep each section alphabetized.
@@ -539,21 +540,6 @@ const fn key_before(mut left: &[u8], mut right: &[u8]) -> bool {
     left.is_empty()
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum SupportedLocale {
-    EnglishUnitedStates,
-    SpanishSpain,
-}
-
-impl SupportedLocale {
-    fn tag(self) -> &'static str {
-        match self {
-            Self::EnglishUnitedStates => "en-US",
-            Self::SpanishSpain => "es-ES",
-        }
-    }
-}
-
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LocaleSelection {
     requested: Vec<String>,
@@ -573,8 +559,8 @@ pub(super) struct Localizer {
 
 impl Localizer {
     pub(super) fn new(selection: &LocaleSelection) -> Self {
-        let fallback = Rc::new(catalog(SupportedLocale::EnglishUnitedStates));
-        let values = if selection.resolved == SupportedLocale::EnglishUnitedStates {
+        let fallback = Rc::new(catalog(FALLBACK));
+        let values = if selection.resolved.tag() == FALLBACK.tag() {
             Rc::clone(&fallback)
         } else {
             Rc::new(catalog(selection.resolved))
@@ -677,16 +663,6 @@ fn placeholder_names(template: &str) -> Result<BTreeSet<String>, PlaceholderErro
     Ok(names)
 }
 
-fn supported_locale(requested: &str) -> Option<SupportedLocale> {
-    let normalized = requested.trim().replace('_', "-");
-    let language = normalized.split('-').next().unwrap_or_default();
-    match language {
-        value if value.eq_ignore_ascii_case("es") => Some(SupportedLocale::SpanishSpain),
-        value if value.eq_ignore_ascii_case("en") => Some(SupportedLocale::EnglishUnitedStates),
-        _ => None,
-    }
-}
-
 pub fn select_preferred<I, S>(requested: I) -> LocaleSelection
 where
     I: IntoIterator<Item = S>,
@@ -699,8 +675,8 @@ where
         .collect();
     let resolved = requested
         .iter()
-        .find_map(|value| supported_locale(value))
-        .unwrap_or(SupportedLocale::EnglishUnitedStates);
+        .find_map(|value| supported_locale(value, LOCALES))
+        .unwrap_or(FALLBACK);
     LocaleSelection {
         requested,
         resolved,
@@ -717,11 +693,7 @@ pub fn system_selection() -> LocaleSelection {
 }
 
 fn catalog(locale: SupportedLocale) -> BTreeMap<String, String> {
-    let source = match locale {
-        SupportedLocale::EnglishUnitedStates => EN_US,
-        SupportedLocale::SpanishSpain => ES_ES,
-    };
-    let values = parse_catalog(source);
+    let values = parse_catalog(locale.catalog);
     debug_assert!(
         values.is_ok(),
         "invalid embedded {} catalog: {values:?}",
@@ -880,11 +852,9 @@ mod tests {
     fn menu_access_keys_are_unique_within_each_menu() {
         let groups = menu_groups();
         let title_keys: BTreeSet<_> = groups.values().flatten().map(String::as_str).collect();
-        for locale in [
-            SupportedLocale::EnglishUnitedStates,
-            SupportedLocale::SpanishSpain,
-        ] {
+        for locale in LOCALES {
             let values = catalog(locale);
+            let tag = locale.tag();
             let catalog_keys: BTreeSet<_> = values
                 .keys()
                 .map(String::as_str)
@@ -899,23 +869,20 @@ mod tests {
                     while let Some(ch) = chars.next() {
                         if ch == '&' && chars.next_if_eq(&'&').is_none() {
                             let letter = chars.next().filter(|letter| {
-                                if locale == SupportedLocale::EnglishUnitedStates
-                                    && key == "menu_layer_rotate_180"
-                                {
+                                if tag == FALLBACK.tag() && key == "menu_layer_rotate_180" {
                                     *letter == '1'
                                 } else {
                                     letter.is_alphabetic()
                                 }
                             });
-                            assert!(letter.is_some() && marker.is_none(), "{locale:?}: {key}");
+                            assert!(letter.is_some() && marker.is_none(), "{tag}: {key}");
                             marker = letter;
                         }
                     }
-                    let letter =
-                        marker.unwrap_or_else(|| panic!("{locale:?}: missing marker in {key}"));
+                    let letter = marker.unwrap_or_else(|| panic!("{tag}: missing marker in {key}"));
                     assert!(
                         letters.insert(letter.to_lowercase().collect::<String>()),
-                        "{locale:?}: duplicate marker in {key}"
+                        "{tag}: duplicate marker in {key}"
                     );
                 }
             }
@@ -933,7 +900,7 @@ mod tests {
     fn loaded_menu_titles_follow_platform_marker_rules() {
         i_slint_backend_testing::init_no_event_loop();
         let window = AppWindow::new().unwrap();
-        for locale in ["en-US", "es-ES"] {
+        for locale in LOCALES.iter().map(locales::LocaleInfo::tag) {
             let localizer = Localizer::new(&select_preferred([locale]));
             apply(&window, &localizer);
             let translations = window.global::<Translations>();
@@ -1042,7 +1009,7 @@ mod tests {
             "embedded {} catalog does not match the required schema",
             locale.tag()
         );
-        let english_entries = parse_catalog(EN_US).expect("embedded en-US catalog");
+        let english_entries = parse_catalog(FALLBACK.catalog).expect("embedded en-US catalog");
         for (key, value) in values {
             let actual = placeholder_names(value).unwrap_or_else(|error| {
                 panic!("invalid {} catalog key {key}: {error}", locale.tag())
@@ -1061,10 +1028,7 @@ mod tests {
 
     #[test]
     fn every_catalog_matches_the_required_keys_and_placeholder_schema() {
-        for locale in [
-            SupportedLocale::EnglishUnitedStates,
-            SupportedLocale::SpanishSpain,
-        ] {
+        for locale in LOCALES {
             validate_catalog(locale, &catalog(locale));
         }
     }
@@ -1085,9 +1049,10 @@ mod tests {
     #[test]
     #[should_panic(expected = "embedded es-ES catalog does not match the required schema")]
     fn catalog_validator_rejects_a_key_mismatch() {
-        let mut values = catalog(SupportedLocale::SpanishSpain);
+        let spanish = select_preferred(["es-ES"]).resolved;
+        let mut values = catalog(spanish);
         values.remove("activate_document");
-        validate_catalog(SupportedLocale::SpanishSpain, &values);
+        validate_catalog(spanish, &values);
     }
 
     #[test]
@@ -1095,9 +1060,10 @@ mod tests {
         expected = "placeholder schema differs for es-ES catalog key save_failed_preserved"
     )]
     fn catalog_validator_rejects_a_placeholder_mismatch() {
-        let mut values = catalog(SupportedLocale::SpanishSpain);
+        let spanish = select_preferred(["es-ES"]).resolved;
+        let mut values = catalog(spanish);
         values.insert("save_failed_preserved".to_owned(), "{path}".to_owned());
-        validate_catalog(SupportedLocale::SpanishSpain, &values);
+        validate_catalog(spanish, &values);
     }
 
     #[test]
@@ -1142,7 +1108,7 @@ mod tests {
             },
         )))
         .unwrap();
-        for locale in ["en-US", "es-ES"] {
+        for locale in LOCALES.iter().map(locales::LocaleInfo::tag) {
             let window = AppWindow::new().unwrap();
             apply(&window, &Localizer::new(&select_preferred([locale])));
             window.set_can_undo(true);
@@ -1269,22 +1235,20 @@ mod tests {
 
     #[test]
     fn every_catalog_has_the_same_nonempty_keys() {
-        let english = catalog(SupportedLocale::EnglishUnitedStates);
-        let spanish = catalog(SupportedLocale::SpanishSpain);
-        assert_eq!(
-            english.keys().collect::<Vec<_>>(),
-            spanish.keys().collect::<Vec<_>>()
-        );
-        assert!(
-            english
-                .values()
-                .chain(spanish.values())
-                .all(|value| !value.trim().is_empty())
-        );
-        assert_eq!(
-            english.keys().map(String::as_str).collect::<Vec<_>>(),
-            REQUIRED_KEYS
-        );
+        for locale in LOCALES {
+            let values = catalog(locale);
+            assert_eq!(
+                values.keys().map(String::as_str).collect::<Vec<_>>(),
+                REQUIRED_KEYS,
+                "{}",
+                locale.tag()
+            );
+            assert!(
+                values.values().all(|value| !value.trim().is_empty()),
+                "{}",
+                locale.tag()
+            );
+        }
     }
 
     #[test]
