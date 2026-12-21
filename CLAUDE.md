@@ -241,8 +241,8 @@ Nits are fixed in the PR, not filed (owner, 2026-11-18):
   `.github/` or `docs/adr/`, PRs labelled `hold`, or conflicts. Everything
   else still merges only on the owner's ask.
 - Independent auditor (owner, 2026-12-21; `agent-second-opinion.yml`, ADR
-  0018): PRs that change `docs/adr/` or the saving, history or memory paths,
-  or get the `second-opinion` label, get an advisory audit from a guest
+  0018): PRs that change `docs/adr/`, `.github/workflows/`, or the saving,
+  history or memory paths, or get the `second-opinion` label, get an advisory audit from a guest
   provider (repo variable `SECOND_OPINION_PROVIDER`: `openai` default,
   `gemini`, or `rotate` weekly; models in `SECOND_OPINION_MODEL` /
   `SECOND_OPINION_GEMINI_MODEL`, effort in `SECOND_OPINION_EFFORT`). It never

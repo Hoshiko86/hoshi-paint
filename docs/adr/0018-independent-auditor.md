@@ -24,7 +24,9 @@ focus from the v0.0.0 milestone (owner, 2026-12-21).
 ## Decision
 
 1. **Where it runs.** A GitHub Actions workflow audits same-repository PRs
-   that change `docs/adr/` or the code that keeps the user's work safe (the
+   that change `docs/adr/`, the agent pipeline (`.github/workflows/` and
+   `.github/second-opinion/`; owner, 2026-12-21), or the code that keeps the
+   user's work safe (the
    native format, history, memory, saving and the save orchestration in
    `documents.rs`), plus any PR given the `second-opinion` label. A PR that
    gains a guarded path in a later push is audited then, once; later pushes

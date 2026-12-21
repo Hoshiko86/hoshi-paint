@@ -1,7 +1,8 @@
 # Independent auditor (owner, 2026-12-21; ADR 0018). Claude designs the
 # architecture and reviews Codex's work against it, so a different provider
-# audits the changes where a shared blind spot costs most: ADRs and the code
-# that keeps the user's work safe (saving, history, memory).
+# audits the changes where a shared blind spot costs most: ADRs, the agent
+# pipeline itself (.github/workflows, owner, 2026-12-21) and the code that
+# keeps the user's work safe (saving, history, memory).
 #
 # Advisory only: it sets no status, adds no label and never blocks a merge.
 # Making it blocking needs the owner's explicit approval after an evaluation.
@@ -70,8 +71,9 @@ jobs:
             go=true
           else
             files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[].filename')
-            # Guarded paths: ADRs, the native format, history, memory, saving.
-            if printf '%s\n' "$files" | grep -qE '^docs/adr/|^crates/hoshi-core/src/(project|history|history_store|document_history|memory)\.rs$|^apps/desktop/src/(files|workspace|documents)\.rs$'; then
+            # Guarded paths: ADRs, the agent pipeline (workflows and the audit
+            # policy), the native format, history, memory, saving.
+            if printf '%s\n' "$files" | grep -qE '^docs/adr/|^\.github/(workflows/|second-opinion/)|^crates/hoshi-core/src/(project|history|history_store|document_history|memory)\.rs$|^apps/desktop/src/(files|workspace|documents)\.rs$'; then
               go=true
             fi
             # On a push, audit only if this PR has never had an audit: a PR that
