@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-21T17:58:48+00:00",
+ "generated": "2026-12-21T18:02:26+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 3,
  "active": 3,
@@ -26,8 +26,8 @@
    "issue": 667,
    "title": "[DCAST-3] Make layers.rs and history.rs cast-free (cast ratchet)",
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/667",
-   "pr": null,
-   "pr_url": null,
+   "pr": 735,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/735",
    "phase": "coding",
    "label": "Codex is implementing",
    "agent": true,
