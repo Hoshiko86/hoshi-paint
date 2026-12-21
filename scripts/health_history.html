@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoshi Paint history</title>
+<!-- Static page: reads health.json (throughput) and history.json (daily KPI points). -->
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --border: #e3e3e0; --grid: #ececec;
+  --text-primary: #191919; --text-secondary: #666666; --link: #1b64be;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --hi: #0aac23; --lo: #8a8a8a;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --border: #2c2c2c; --grid: #2a2a2a;
+    --text-primary: #efefef; --text-secondary: #9c9c9c; --link: #6aabf1;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888;
+  }
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--surface-0); color: var(--text-primary);
+  font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+a { color: var(--link); }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+h1 { font-size: 22px; margin: 0; }
+h2 { font-size: 17px; margin: 28px 0 10px; }
+.muted { color: var(--text-secondary); font-size: 13px; }
+.panel { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+.stats { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); margin-top: 14px; }
+.stat { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; }
+.stat b { display: block; font-size: 26px; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.stat span { font-size: 13px; color: var(--text-secondary); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.weeks { display: grid; gap: 6px; }
+.week { display: grid; grid-template-columns: 74px minmax(0, 1fr) 40px; align-items: center; gap: 8px; font-size: 13px; }
+.week .bar { display: flex; gap: 2px; height: 16px; }
+.week .bar span { height: 100%; }
+.week .bar span:first-child { border-radius: 4px 0 0 4px; } .week .bar span:last-child { border-radius: 0 4px 4px 0; }
+.week .n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.tag { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 6px; margin-left: 6px; }
+.tag.hi { color: var(--hi); border: 1px solid var(--hi); } .tag.lo { color: var(--lo); border: 1px solid var(--lo); }
+.days { display: flex; align-items: flex-end; gap: 1px; height: 80px; }
+.days span { flex: 1; background: var(--s1); border-radius: 2px 2px 0 0; min-height: 1px; }
+.days span.zero { background: var(--grid); }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 5px 6px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--text-secondary); font-weight: 600; }
+.trends { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.trend h3 { font-size: 14px; margin: 0 0 4px; display: flex; justify-content: space-between; }
+.trend svg { width: 100%; height: 70px; display: block; overflow: visible; }
+.trend path { fill: none; stroke: var(--s1); stroke-width: 2; stroke-linejoin: round; }
+#tip { position: fixed; pointer-events: none; background: var(--text-primary); color: var(--surface-1);
+  font-size: 12px; padding: 4px 8px; border-radius: 6px; display: none; z-index: 9; white-space: nowrap; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Project history</h1>
+    <a href="./">Health dashboard</a>
+    <a href="agents.html">Codex agents</a>
+    <span class="muted" id="stamp">Loading…</span>
+  </header>
+  <div class="stats" id="stats"></div>
+  <h2>PRs merged per week</h2>
+  <div class="panel">
+    <div class="legend"><span><i style="background:var(--s1)"></i>Codex</span><span><i style="background:var(--s2)"></i>Claude</span><span><i style="background:var(--s3)"></i>Kate</span><span>Weeks start Monday. Who did the work is read from the branch (codex/, claude/, other).</span></div>
+    <div class="weeks" id="weeks"></div>
+  </div>
+  <h2>Merges per day</h2>
+  <div class="panel"><div class="days" id="days"></div><p class="muted" id="dayspan"></p></div>
+  <h2>Week by week</h2>
+  <div class="panel scroll"><table id="table"></table></div>
+  <h2>Trends</h2>
+  <div class="trends" id="trends"></div>
+  <p class="muted" style="margin-top:24px">Throughput is rebuilt from GitHub's PR and issue history on every refresh, so it covers the whole project. Trend lines are daily points from history.json: measured since the dashboard started, and rebuilt from GitHub and git history for earlier days where possible.</p>
+</main>
+<div id="tip" role="tooltip"></div>
+<script>
+{
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmt = (v, d = 1) => v == null ? "–" : Number(v).toLocaleString(undefined, { maximumFractionDigits: d });
+  const day = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  const hours = (h) => h == null ? "–" : h < 48 ? `${fmt(h)} h` : `${fmt(h / 24)} d`;
+  const TRENDS = [["tests", "Tests", ""], ["parity", "Paint.NET parity", "%"], ["cycle_median_hours", "Cycle time (median, 30 d)", " h"],
+    ["first_pass", "Codex PRs ready on first review", "%"], ["issues_clean", "Issues without scope questions", "%"],
+    ["main_green", "Main CI green", "%"], ["flaky_percent", "Flaky CI", "%"], ["coverage", "Coverage", "%"], ["mutation_score", "Mutation score", "%"]];
+
+  function render(report, history) {
+    const t = report.metrics.throughput;
+    $("#stamp").textContent = `updated ${new Date(report.generated).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}`;
+    if (!t || t.ok === false) { $("#weeks").innerHTML = `<p class="muted">No throughput data yet: ${esc(t?.error || "waiting for the next refresh")}</p>`; return; }
+    const tot = t.totals, best = new Set(t.best_weeks), slow = new Set(t.slowest_weeks);
+    const bestWeek = t.weeks.find((w) => w.week === t.best_weeks[0]);
+    $("#stats").innerHTML = [[fmt(tot.merged, 0), `PRs merged since ${day(t.since)}`], [fmt(tot.codex, 0), "by Codex"], [fmt(tot.claude, 0), "by Claude"],
+      [fmt(tot.owner, 0), "by you"], [fmt(tot.per_active_day), `per active day (${tot.active_days} of ${tot.days} days)`],
+      [bestWeek ? fmt(bestWeek.merged, 0) : "–", bestWeek ? `best week, ${day(bestWeek.week)}` : "best week"]]
+      .map(([n, s]) => `<div class="stat"><b>${n}</b><span>${esc(s)}</span></div>`).join("");
+    const max = Math.max(1, ...t.weeks.map((w) => w.merged));
+    $("#weeks").innerHTML = t.weeks.map((w) => {
+      const seg = [["codex", "var(--s1)", "Codex"], ["claude", "var(--s2)", "Claude"], ["owner", "var(--s3)", "Kate"]]
+        .filter(([k]) => w[k] > 0)
+        .map(([k, c, n]) => `<span style="width:${(100 * w[k]) / max}%;background:${c}" data-tip="${esc(`${n}: ${w[k]}`)}"></span>`).join("");
+      const tag = best.has(w.week) ? `<span class="tag hi">High</span>` : slow.has(w.week) ? `<span class="tag lo">Low</span>` : w.partial ? `<span class="tag lo">So far</span>` : "";
+      return `<div class="week"><span>${esc(day(w.week))}</span><div><div class="bar">${seg}</div></div><span class="n">${w.merged}</span></div>${tag ? `<div class="week"><span></span><span>${tag}</span><span></span></div>` : ""}`;
+    }).join("");
+    const dmax = Math.max(1, ...t.days.map((d) => d.merged));
+    $("#days").innerHTML = t.days.map((d) => `<span class="${d.merged ? "" : "zero"}" style="height:${d.merged ? (100 * d.merged) / dmax : 2}%" data-tip="${esc(`${day(d.date)}: ${d.merged} merged`)}"></span>`).join("");
+    $("#dayspan").textContent = `${day(t.days[0].date)} to ${day(t.days[t.days.length - 1].date)} · busiest day ${dmax} merges · ${tot.days - tot.active_days} days with none`;
+    $("#table").innerHTML = `<tr><th>Week of</th><th>Merged</th><th>Codex</th><th>Claude</th><th>Kate</th><th>Codex issues closed</th><th>Median cycle</th><th>Q&amp;A rounds</th></tr>` +
+      t.weeks.slice().reverse().map((w) => `<tr><td>${esc(day(w.week))}${w.partial ? " (so far)" : ""}</td><td>${w.merged}</td><td>${w.codex}</td><td>${w.claude}</td><td>${w.owner}</td><td>${w.issues_closed}</td><td>${hours(w.median_cycle_hours)}</td><td>${w.questions}</td></tr>`).join("");
+    $("#trends").innerHTML = TRENDS.map(([key, label, unit]) => {
+      const pts = history.filter((h) => h[key] != null);
+      if (pts.length < 2) return "";
+      const vals = pts.map((p) => p[key]), lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1;
+      const d = pts.map((p, i) => `${i ? "L" : "M"}${((i / (pts.length - 1)) * 100).toFixed(2)},${(64 - ((p[key] - lo) / span) * 58).toFixed(2)}`).join("");
+      return `<div class="panel trend"><h3><span>${esc(label)}</span><span>${fmt(vals[vals.length - 1])}${esc(unit)}</span></h3>
+        <svg viewBox="0 0 100 70" preserveAspectRatio="none" data-points="${esc(JSON.stringify(pts.map((p) => [p.date, p[key]])))}" data-unit="${esc(unit)}"><path d="${d}" vector-effect="non-scaling-stroke"/></svg>
+        <div class="muted">${esc(day(pts[0].date))} to ${esc(day(pts[pts.length - 1].date))} · low ${fmt(lo)}${esc(unit)}, high ${fmt(hi)}${esc(unit)}</div></div>`;
+    }).join("");
+  }
+
+  const tip = $("#tip");
+  const show = (text, x, y) => { tip.textContent = text; tip.style.display = "block"; tip.style.left = `${Math.min(x + 12, innerWidth - tip.offsetWidth - 8)}px`; tip.style.top = `${y - 34}px`; };
+  document.addEventListener("pointermove", (e) => {
+    const seg = e.target.closest?.("[data-tip]");
+    if (seg) return show(seg.dataset.tip, e.clientX, e.clientY);
+    const svg = e.target.closest?.("svg[data-points]");
+    if (svg) {
+      const pts = JSON.parse(svg.dataset.points), r = svg.getBoundingClientRect();
+      const p = pts[Math.max(0, Math.min(pts.length - 1, Math.round(((e.clientX - r.left) / r.width) * (pts.length - 1))))];
+      return show(`${day(p[0])}: ${fmt(p[1], 2)}${svg.dataset.unit}`, e.clientX, e.clientY);
+    }
+    tip.style.display = "none";
+  });
+
+  Promise.all([fetch("health.json", { cache: "no-store" }).then((r) => r.json()),
+    fetch("history.json", { cache: "no-store" }).then((r) => r.json()).catch(() => [])])
+    .then(([report, history]) => render(report, history))
+    .catch((e) => { $("#stamp").textContent = `Could not load health.json: ${e.message}`; });
+}
+</script>
+</body>
+</html>

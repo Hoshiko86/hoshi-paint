@@ -131,5 +131,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -q -m "Health snapshot ${GITHUB_SHA::7}" || exit 0
-          git push origin HEAD:health
+          # The Agents workflow pushes here too; replay on top of it if needed.
+          for attempt in 1 2 3 4; do
+            git push origin HEAD:health && break
+            git pull -q --rebase origin health
+          done
           echo "Dashboard: https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/" >> "$GITHUB_STEP_SUMMARY"

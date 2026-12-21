@@ -13,6 +13,38 @@ One-time setup: Settings → Pages → Deploy from a branch → `health`, `/ (ro
 Run the workflow once by hand (Actions → Project health → Run workflow, tick
 "mutation testing" for the first test-strength number).
 
+## Agents page (live)
+
+<https://hoshiko86.github.io/hoshi-paint/agents.html> shows the Codex work in
+flight: one card per `codex-task` issue that Codex has started (by
+`/codex-implement`, a Codex Cloud comment or a `codex/N-…` PR), plus those
+finished in the last 24 hours. Each card has its phase, the time since Codex
+started (and since the current step started), the number of scope-question
+rounds and of review rounds that sent the PR back, and a link to the running
+workflow, PR or issue.
+
+Phases come from the in-progress workflow runs and their running jobs:
+Codex implementing (`Claude and Codex (issues)` → `implement`), Claude
+answering a question (`answer`), Claude reviewing, Codex fixing review
+findings (`Codex (PR fixes)`, `round*`), CI or code scanning running,
+merging. With nothing running: waiting on you (`needs-owner`), Codex asked a
+question, PR waiting for review, ready to merge, or started but idle.
+
+`scripts/health_agents.py` builds `agents.json`; `.github/workflows/agents.yml`
+runs it whenever an agent or CI workflow starts or ends, on every new issue or
+PR comment, and every 15 minutes, so the page is a minute or two behind
+(plus GitHub Pages' publish time). The page re-checks every 30 seconds and
+ticks its timers live.
+
+## History page
+
+`history.html` covers the whole project, rebuilt from GitHub on every 6-hour
+refresh (`metrics.throughput` in `health.json`): PRs merged per week split by
+who did the work (branch `codex/` = Codex, `claude/` = Claude, anything else =
+the owner), merges per day, Codex issues closed per week with their median
+cycle time and Q&A rounds, the three best and quietest full weeks, and the
+trend lines from `history.json`.
+
 ## What each number means
 
 | KPI | Measured as | Source | Window |
