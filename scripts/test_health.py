@@ -417,5 +417,36 @@ class TopupTests(unittest.TestCase):
         self.assertEqual(out["usd_30d"], 121.52)
 
     def test_repo_file_parses(self):
-        parsed = health.parse_topups(health.TOPUPS_FILE.read_text(encoding="utf-8"))
+        text = health.COSTS_FILE.read_text(encoding="utf-8")
+        parsed = health.parse_topups(text)
         self.assertEqual(parsed["bad"], [])
+        self.assertEqual(len(parsed["items"]), 2)
+        self.assertEqual(health.plan_price(text), 21.52)
+
+    def test_plan_price(self):
+        self.assertEqual(health.plan_price("## Claude plan\n\n- Monthly: $20\n"), 20.0)
+        self.assertEqual(health.plan_price("* Monthly: 21.52 (with tax)"), 21.52)
+        self.assertIsNone(health.plan_price("Monthly price goes here"))
+
+
+class UsageTests(unittest.TestCase):
+    def test_credits_used(self):
+        text = "- Monthly: $21.52\n- Credits used: $63.36 as of 2026-12-21\n- 2026-12-20 $100\n"
+        usage = health.credits_used(text, dt.date(2026, 12, 23))
+        self.assertEqual(usage, {"usd": 63.36, "as_of": "2026-12-21", "age_days": 2, "stale": False})
+        self.assertTrue(health.credits_used(text, dt.date(2027, 1, 2))["stale"])   # new month
+        self.assertTrue(health.credits_used(text, dt.date(2026, 12, 31))["stale"])  # over a week
+        self.assertEqual(health.parse_topups(text)["bad"], [])
+        self.assertIsNone(health.credits_used("- Monthly: $20", dt.date(2026, 12, 21)))
+
+    def test_used_beats_bought(self):
+        topups = {"usd_30d": 100.0, "usd_all": 140.0, "count_all": 2, "recent": [], "bad": []}
+        usage = {"usd": 63.36, "as_of": "2026-12-21", "age_days": 0, "stale": False}
+        out = health.build_spend({}, None, 0, 21.52, None, topups, usage)
+        self.assertEqual(out["providers"]["anthropic"]["usd"], 84.88)
+        self.assertEqual(out["providers"]["anthropic"]["credits_basis"], "used this month")
+        self.assertEqual(health.build_spend({}, None, 0, 21.52, None, topups)["providers"]["anthropic"]["usd"], 121.52)
+
+    def test_repo_file_has_usage(self):
+        usage = health.credits_used(health.COSTS_FILE.read_text(encoding="utf-8"), dt.date(2026, 12, 21))
+        self.assertEqual(usage["usd"], 63.36)
