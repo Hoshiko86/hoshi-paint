@@ -613,7 +613,7 @@ mod tests {
         let ui = &app.ui;
         let state = &app.controller;
         let id = state.borrow().active_id().unwrap();
-        ui.invoke_close_document(convert::saturating_i32(f64::from(id)));
+        ui.invoke_close_document(id as i32);
         assert!(!ui.get_has_document());
 
         ui.invoke_edit_brush_hardness(40);
@@ -651,7 +651,7 @@ mod tests {
         assert_ne!(ui.get_layer_name(), "renamed");
 
         let id = app.controller.borrow().active_id().unwrap();
-        ui.invoke_close_document(convert::saturating_i32(f64::from(id)));
+        ui.invoke_close_document(id as i32);
         let status = ui.get_status();
         let title = ui.get_document_title();
         let layer = ui.get_layer_name();
