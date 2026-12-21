@@ -677,6 +677,90 @@ def fetch_agent_comments(gh: GitHub, since: dt.datetime) -> list[dict]:
     return comments
 
 
+def auditor_marker(body: str) -> tuple[str, dict] | None:
+    match = re.match(r"<!-- second-opinion-(audit|dispositions) (.*) -->", body)
+    if not match:
+        return None
+    try:
+        record = json.loads(match[2])
+    except (ValueError, RecursionError):
+        return None
+    return (match[1], record) if isinstance(record, dict) else None
+
+
+def collect_auditor(gh: GitHub, now: dt.datetime) -> dict:
+    since = now - dt.timedelta(days=ISSUE_WINDOW_DAYS)
+    comments = fetch_agent_comments(gh, since)
+    # Manual repository audits are posted as issues instead of PR comments.
+    issues = gh.pages("repos/{repo}/issues?state=all&labels=second-opinion"
+                      f"&since={since.strftime('%Y-%m-%dT%H:%M:%SZ')}")
+    comments.extend(i for i in issues if "pull_request" not in i and parse_time(i["created_at"]) >= since)
+    audits = {}
+    answers = {}
+    for comment in sorted(comments, key=lambda c: (c["created_at"], c.get("id", 0))):
+        # Only the workflow and the owner can publish or revise audit results.
+        if ((comment.get("user") or {}).get("login") != "github-actions[bot]"
+                and comment.get("author_association") != "OWNER"):
+            continue
+        marker = auditor_marker(comment.get("body") or "")
+        if not marker:
+            continue
+        kind, data = marker
+        if kind == "audit":
+            url = comment["html_url"]
+            if data.get("result") in ("evaluated", "not_evaluated"):
+                tokens = data.get("tokens")
+                audits[url] = {"url": url, "result": data["result"], "commit": str(data.get("commit") or ""),
+                               "tokens": tokens if type(tokens) is int and tokens >= 0 else None}
+        else:
+            url = data.get("audit")
+            findings = data.get("findings")
+            if isinstance(url, str) and url in audits and isinstance(findings, list):
+                answers.setdefault(url, []).append(findings)
+
+    return {"window_days": ISSUE_WINDOW_DAYS, "audits": list(audits.values()),
+            "evaluated": sum(a["result"] == "evaluated" for a in audits.values()),
+            "not_evaluated": sum(a["result"] == "not_evaluated" for a in audits.values()),
+            **summarize_findings(answers)}
+
+
+def summarize_findings(answers: dict) -> dict:
+    severity = dict.fromkeys(("high", "medium", "low"), 0)
+    novelty = dict.fromkeys(("new_valid", "new_invalid", "already_known", "unclear"), 0)
+    dispositions = dict.fromkeys(("accepted", "resolved", "declined", "deferred"), 0)
+    unfiled = 0
+    new_valid = []
+    for url, markers in answers.items():
+        # Follow-ups can revise a single finding without repeating the others.
+        first = {}
+        latest = {}
+        for index, findings in enumerate(markers):
+            for finding in findings:
+                if not isinstance(finding, dict) or not isinstance(finding.get("id"), str):
+                    continue
+                key = finding["id"]
+                if index == 0:
+                    first[key] = finding
+                if isinstance(finding.get("disposition"), str) and finding["disposition"] in dispositions:
+                    latest[key] = finding
+        for key, original in first.items():
+            level, category = original.get("severity"), original.get("novelty")
+            if isinstance(level, str) and level in severity:
+                severity[level] += 1
+            if isinstance(category, str) and category in novelty:
+                novelty[category] += 1
+            if category == "new_valid":
+                new_valid.append({"id": key, "audit": url})
+            finding = latest.get(key, {})
+            disposition, issue = finding.get("disposition"), finding.get("issue")
+            if disposition:
+                dispositions[disposition] += 1
+            if disposition == "deferred" and not (type(issue) is int and issue > 0):
+                unfiled += 1
+    return {"severity": severity, "novelty": novelty, "dispositions": dispositions,
+            "deferred_unfiled": unfiled, "new_valid": new_valid}
+
+
 def openai_costs(key: str, since: dt.datetime) -> list[dict]:
     """Daily buckets from the organization Costs API, split by line item (model)."""
     url = ("https://api.openai.com/v1/organization/costs?bucket_width=1d&limit=31&group_by=line_item"
@@ -1053,6 +1137,7 @@ def collect(out: Path) -> dict:
         "issues": guarded("issues", collect_issues, gh, now, stories),
         "ci": guarded("ci", collect_ci, gh, now),
         "reviews": guarded("reviews", collect_reviews, gh, now),
+        "auditor": guarded("auditor", collect_auditor, gh, now),
         "owner": guarded("owner inbox", collect_owner_inbox, gh),
         "defects": guarded("defects", collect_defects, gh, now),
         "dependencies": guarded("dependencies", collect_dependencies, gh),

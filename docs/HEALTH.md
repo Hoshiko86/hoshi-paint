@@ -45,6 +45,21 @@ the owner), merges per day, Codex issues closed per week with their median
 cycle time and Q&A rounds, the three best and quietest full weeks, and the
 trend lines from `history.json`.
 
+## Independent auditor
+
+The card counts audits posted in the last 90 days, including PR comments and
+manual repository audits filed as issues. Only markers posted by GitHub Actions
+or the owner count. The card separates evaluated runs from
+those the auditor could not evaluate. Expand **Tokens per audit** for the
+recorded count or **unknown** when the provider supplied no count.
+
+The architect's first dispositions marker for each audit supplies severity
+and novelty. **New to the architect** is self-reported by the architect.
+Each new and valid finding links to the original audit for spot-checking.
+Later answers can update a finding's disposition without changing novelty.
+Accepted, resolved, declined and deferred findings are counted separately,
+with a count of deferrals still missing an issue.
+
 ## What each number means
 
 | KPI | Measured as | Source | Window |

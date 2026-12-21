@@ -1,5 +1,8 @@
 import datetime as dt
+import json
+import subprocess
 import unittest
+from unittest.mock import Mock
 
 import health
 import health_backfill
@@ -144,6 +147,86 @@ class CiAndReviewTests(unittest.TestCase):
             comment("**Verdict:** Ready", "2026-12-18T01:00:00Z"),
         ]
         self.assertEqual([v for _, v in health.verdicts(comments)], ["Needs fixes", "Ready"])
+
+
+class AuditorTests(unittest.TestCase):
+    url = "https://github.com/example/repo/pull/12#issuecomment-1"
+
+    def marker(self, number, kind, **data):
+        body = f"<!-- second-opinion-{kind} {json.dumps(data)} -->\nComment"
+        return dict(comment(body, login="github-actions[bot]"), id=number, html_url=self.url[:-1] + str(number))
+
+    def collect(self, comments, issues=()):
+        gh = Mock(spec=health.GitHub)
+        gh.pages.side_effect = [comments, issues]
+        return health.guarded("auditor", health.collect_auditor, gh, NOW)
+
+    def test_window_results_and_tokens(self):
+        old = self.marker(1, "audit", result="evaluated")
+        old["created_at"] = "2026-09-19T11:59:59Z"
+        manual = self.marker(3, "audit", result="not_evaluated")
+        manual["html_url"] = "https://github.com/example/repo/issues/3"
+        metric = self.collect([old, self.marker(2, "audit", result="evaluated", tokens=42),
+                               comment("<!-- second-opinion-audit {bad} -->", login="github-actions[bot]"),
+                               comment("<!-- second-opinion-dispositions [] -->", login="github-actions[bot]")], [manual])
+        self.assertEqual((metric["evaluated"], metric["not_evaluated"]), (1, 1))
+        self.assertEqual([a["tokens"] for a in metric["audits"]], [42, None])
+
+    def test_first_novelty_and_latest_disposition_per_finding(self):
+        first = [
+            dict(id="A", severity="high", disposition="accepted", novelty="new_valid"),
+            dict(id="B", severity="medium", disposition="deferred", novelty="new_invalid"),
+            dict(id="C", severity="low", disposition="deferred", issue=7, novelty="already_known"),
+            dict(id="D", severity="low", disposition="declined", novelty="unclear"),
+        ]
+        update = dict(first[0], disposition="resolved", novelty="unclear")
+        metric = self.collect([
+            self.marker(1, "audit", result="evaluated"),
+            self.marker(3, "dispositions", audit=self.url, findings=[update]),
+            self.marker(2, "dispositions", audit=self.url, findings=first),
+        ])
+        self.assertEqual(metric["severity"], dict(high=1, medium=1, low=2))
+        self.assertEqual(metric["dispositions"], dict(accepted=0, resolved=1, declined=1, deferred=2))
+        self.assertEqual(metric["deferred_unfiled"], 1)
+        self.assertEqual(metric["novelty"], dict(new_valid=1, new_invalid=1, already_known=1, unclear=1))
+        self.assertEqual(metric["new_valid"], [{"id": "A", "audit": self.url}])
+
+    def test_only_workflow_or_owner_can_update_an_audit(self):
+        finding = dict(id="A", severity="medium", disposition="deferred", novelty="unclear")
+        filed = self.marker(3, "dispositions", audit=self.url, findings=[dict(finding, issue=7)])
+        filed.update(user={"login": "Hoshiko86"}, author_association="OWNER")
+        forged = self.marker(4, "dispositions", audit=self.url, findings=[finding])
+        forged.update(user={"login": "visitor"}, author_association="NONE")
+        metric = self.collect([self.marker(1, "audit", result="evaluated"),
+                               self.marker(2, "dispositions", audit=self.url, findings=[finding]),
+                               filed, forged])
+        self.assertEqual(metric["dispositions"]["deferred"], 1)
+        self.assertEqual(metric["deferred_unfiled"], 0)
+
+    def test_dashboard_renders_audit_markers(self):
+        metric = self.collect([
+            self.marker(1, "audit", commit="abc", result="evaluated", tokens=42),
+            self.marker(2, "dispositions", audit=self.url, findings=[
+                dict(id="A<1>", severity="high", disposition="accepted", novelty="new_valid")]),
+            self.marker(3, "audit", commit="abc", result="not_evaluated"),
+        ])
+        script = health.DASHBOARD.read_text().split("<script>")[1].split("</script>")[0]
+        # Run the page with fixture fetch responses and capture the rendered details.
+        fixture = """
+const panels = {};
+const document = { querySelector: s => s === "#panels" ? panels : {}, addEventListener() {} };
+const auditor = JSON.parse(require("fs").readFileSync(0, "utf8"));
+const metrics = new Proxy({auditor}, {get: (obj, k) => obj[k] || {ok:false, error:"absent"}});
+const fetch = async url => ({json: () => url === "health.json" ? {metrics} : []});
+setImmediate(() => console.log(panels.innerHTML));
+"""
+        html = subprocess.check_output(["node", "-e", fixture + script], text=True, input=json.dumps(metric))
+        self.assertEqual(html.count("Independent auditor"), 1)
+        self.assertIn("1 evaluated · 1 not evaluated", html)
+        self.assertIn("self-reported by the architect", html)
+        self.assertIn(f'<a href="{self.url}">A&lt;1&gt;</a>', html)
+        self.assertIn(">42</td>", html)
+        self.assertIn(">unknown</td>", html)
 
 
 class DependencyAndSpendTests(unittest.TestCase):
