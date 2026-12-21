@@ -152,6 +152,8 @@ pub enum Tool {
     MovePixels,
     /// Select a rectangular region of the canvas.
     RectangleSelect,
+    /// Select the ellipse inscribed in the drag bounds.
+    EllipseSelect,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -453,7 +455,7 @@ impl Controller {
             && self.pick.as_ref().is_some_and(ColorPick::sampled);
         self.finish_stroke()?;
         self.end_move_pixels_drag()?;
-        self.finish_rectangle_select()?;
+        self.finish_selection_drag()?;
         self.clear_gesture();
         self.pick = None;
         if sampled && self.settings.picker.after_click == AfterClick::PreviousTool {
@@ -484,8 +486,10 @@ impl Controller {
             })
         ) {
             self.finish_stroke().map(|_| ())
-        } else if matches!(self.tool, Tool::MovePixels | Tool::RectangleSelect)
-            || matches!(self.legacy_gesture(), Some(Gesture::Sample))
+        } else if matches!(
+            self.tool,
+            Tool::MovePixels | Tool::RectangleSelect | Tool::EllipseSelect
+        ) || matches!(self.legacy_gesture(), Some(Gesture::Sample))
             || matches!(
                 self.drag,
                 Some(ActiveDrag::Tool {
@@ -506,10 +510,11 @@ impl Controller {
         result
     }
 
-    /// Finishes the current edit, or deselects with an idle Rectangle Select tool.
+    /// Finishes the current edit, or deselects with an idle selection tool.
     pub fn commit(&mut self) -> Result<bool, ControllerError> {
-        let deselect =
-            self.tool == Tool::RectangleSelect && !self.is_dragging() && self.has_selection();
+        let deselect = matches!(self.tool, Tool::RectangleSelect | Tool::EllipseSelect)
+            && !self.is_dragging()
+            && self.has_selection();
         let changed = self.finish_edit()?;
         if deselect {
             self.document.deselect_all()?;
@@ -520,7 +525,7 @@ impl Controller {
     fn finish_edit(&mut self) -> Result<bool, ControllerError> {
         let stroke_changed = self.finish_stroke()?;
         let pixels_finished = self.finish_moving_pixels()?;
-        let selection_changed = self.finish_rectangle_select()?;
+        let selection_changed = self.finish_selection_drag()?;
         self.clear_gesture();
         self.pick = None;
         let changed = self.document.commit_line()?
@@ -534,7 +539,7 @@ impl Controller {
 
     pub fn cancel(&mut self) {
         if self.rectangle_select_gesture().is_some() {
-            let _ = self.finish_rectangle_select();
+            let _ = self.finish_selection_drag();
             return;
         }
         if self.tool == Tool::MovePixels {

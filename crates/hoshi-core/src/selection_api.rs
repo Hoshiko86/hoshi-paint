@@ -51,6 +51,43 @@ pub enum SelectionArea<'a> {
     Lasso(&'a [Point]),
 }
 
+impl SelectionArea<'_> {
+    fn shape_and_label(
+        self,
+        coordinates: &mut Vec<(f64, f64)>,
+    ) -> Result<(SelectionShape<'_>, HistoryLabel), Error> {
+        Ok(match self {
+            SelectionArea::Rectangle {
+                x,
+                y,
+                width,
+                height,
+            } => (
+                SelectionShape::Rect {
+                    x,
+                    y,
+                    width,
+                    height,
+                },
+                HistoryLabel::RectangleSelect,
+            ),
+            SelectionArea::Ellipse(frame) => {
+                (SelectionShape::Ellipse(frame), HistoryLabel::EllipseSelect)
+            }
+            SelectionArea::Lasso(points) => {
+                coordinates
+                    .try_reserve_exact(points.len())
+                    .map_err(|_| Error::MemoryLimit)?;
+                coordinates.extend(points.iter().map(|point| (point.x, point.y)));
+                (
+                    SelectionShape::Lasso(coordinates),
+                    HistoryLabel::LassoSelect,
+                )
+            }
+        })
+    }
+}
+
 impl Document {
     /// Returns the committed selection, if any.
     pub(crate) fn selection(&self) -> Option<&Selection> {
@@ -83,35 +120,7 @@ impl Document {
     pub fn select(&mut self, area: SelectionArea<'_>, mode: SelectionMode) -> Result<(), Error> {
         self.editable(self.selected_layer())?;
         let mut coordinates = Vec::new();
-        let (shape, label) = match area {
-            SelectionArea::Rectangle {
-                x,
-                y,
-                width,
-                height,
-            } => (
-                SelectionShape::Rect {
-                    x,
-                    y,
-                    width,
-                    height,
-                },
-                HistoryLabel::RectangleSelect,
-            ),
-            SelectionArea::Ellipse(frame) => {
-                (SelectionShape::Ellipse(frame), HistoryLabel::EllipseSelect)
-            }
-            SelectionArea::Lasso(points) => {
-                coordinates
-                    .try_reserve_exact(points.len())
-                    .map_err(|_| Error::MemoryLimit)?;
-                coordinates.extend(points.iter().map(|point| (point.x, point.y)));
-                (
-                    SelectionShape::Lasso(&coordinates),
-                    HistoryLabel::LassoSelect,
-                )
-            }
-        };
+        let (shape, label) = area.shape_and_label(&mut coordinates)?;
         self.combine_selection(shape, mode.into(), label)
     }
 
@@ -159,21 +168,14 @@ impl Document {
             .collect()
     }
 
-    /// Returns the combined rectangle outline without changing the selection or history.
-    pub fn preview_rectangle_selection_contours(
+    /// Returns the combined outline without changing the selection or history.
+    pub fn preview_selection_contours(
         &self,
-        x: f64,
-        y: f64,
-        width: f64,
-        height: f64,
+        area: SelectionArea<'_>,
         mode: SelectionMode,
     ) -> Result<Vec<Vec<Point>>, Error> {
-        let shape = SelectionShape::Rect {
-            x,
-            y,
-            width,
-            height,
-        };
+        let mut coordinates = Vec::new();
+        let (shape, _) = area.shape_and_label(&mut coordinates)?;
         let next = Selection::combine(
             self.selection(),
             shape,

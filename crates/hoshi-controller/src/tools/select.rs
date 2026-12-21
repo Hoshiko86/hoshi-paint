@@ -1,19 +1,30 @@
-//! Rectangle selection gestures in document pixels.
+//! Rectangle and ellipse selection gestures in document pixels.
 use super::{PointerInput, ToolBehavior, ToolCx};
 use crate::{ControllerError, InputModifiers, PointerButton};
-use hoshi_core::geometry::Point;
+use hoshi_core::geometry::{Frame, Point};
 use hoshi_core::{Document, SelectionArea, SelectionMode};
 
-/// A rectangle drag with the combination mode fixed at press time.
-pub(crate) struct RectangleSelectTool {
-    mode: SelectionMode,
-    anchor: Option<Point>,
-    rectangle: Option<(f64, f64, f64, f64)>,
+/// Shape inscribed in the drag bounds.
+pub(crate) enum SelectShape {
+    Rectangle,
+    Ellipse,
 }
 
-impl RectangleSelectTool {
+/// A selection drag with the combination mode fixed at press time.
+pub(crate) struct SelectTool {
+    shape: SelectShape,
+    mode: SelectionMode,
+    anchor: Option<Point>,
+    area: Option<SelectionArea<'static>>,
+}
+
+impl SelectTool {
     /// Creates a gesture for the pressed button and modifiers.
-    pub(crate) fn new(button: PointerButton, modifiers: InputModifiers) -> Self {
+    pub(crate) fn new(
+        shape: SelectShape,
+        button: PointerButton,
+        modifiers: InputModifiers,
+    ) -> Self {
         let mode = match (button, modifiers.control, modifiers.alt) {
             (PointerButton::Primary, true, _) => SelectionMode::Add,
             (PointerButton::Secondary, true, _) => SelectionMode::Invert,
@@ -22,32 +33,24 @@ impl RectangleSelectTool {
             _ => SelectionMode::Replace,
         };
         Self {
+            shape,
             mode,
             anchor: None,
-            rectangle: None,
+            area: None,
         }
     }
 
-    /// Computes the combined outline when the drag encloses a rectangle.
+    /// Computes the combined outline for a nonempty drag.
     pub(crate) fn contours(&self, document: &Document) -> Option<Vec<Vec<Point>>> {
-        let (x, y, width, height) = self.rectangle?;
         document
-            .preview_rectangle_selection_contours(x, y, width, height, self.mode)
+            .preview_selection_contours(self.area?, self.mode)
             .ok()
     }
 
-    /// Applies the rectangle, or handles a click without a rectangle.
+    /// Applies the area, or deselects on a replace-mode click.
     pub(crate) fn finish(&self, document: &mut Document) -> Result<(), ControllerError> {
-        if let Some((x, y, width, height)) = self.rectangle {
-            document.select(
-                SelectionArea::Rectangle {
-                    x,
-                    y,
-                    width,
-                    height,
-                },
-                self.mode,
-            )?;
+        if let Some(area) = self.area {
+            document.select(area, self.mode)?;
         } else if self.mode == SelectionMode::Replace {
             document.deselect_all()?;
         }
@@ -55,7 +58,7 @@ impl RectangleSelectTool {
     }
 }
 
-impl ToolBehavior for RectangleSelectTool {
+impl ToolBehavior for SelectTool {
     fn pointer_down(
         &mut self,
         cx: &mut ToolCx<'_>,
@@ -100,14 +103,29 @@ impl ToolBehavior for RectangleSelectTool {
                 }
                 (w, h) = (size, size);
             }
-            self.rectangle = (w > 0. && h > 0.).then_some((x, y, w, h));
+            self.area = (w > 0. && h > 0.).then(|| match self.shape {
+                SelectShape::Rectangle => SelectionArea::Rectangle {
+                    x,
+                    y,
+                    width: w,
+                    height: h,
+                },
+                SelectShape::Ellipse => SelectionArea::Ellipse(Frame {
+                    center: Point::new(x + w / 2., y + h / 2.),
+                    width: w,
+                    height: h,
+                    angle_degrees: 0.,
+                    flip_horizontal: false,
+                    flip_vertical: false,
+                }),
+            });
         }
         Ok(())
     }
 
     fn pointer_up(&mut self, _cx: &mut ToolCx<'_>) {
         self.anchor = None;
-        self.rectangle = None;
+        self.area = None;
     }
 }
 
