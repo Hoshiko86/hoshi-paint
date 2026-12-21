@@ -7,7 +7,7 @@ use super::tools::{
     brush::BrushTool,
     line_curve::LineCurveTool,
     move_pixels::{self, CENTER, MovePixelsTool, PixelGesture},
-    select::RectangleSelectTool,
+    select::{SelectShape, SelectTool},
     shapes::ShapeGesture,
 };
 use super::{
@@ -258,19 +258,20 @@ impl Controller {
         }
     }
 
-    pub(super) fn rectangle_select_gesture(&self) -> Option<&RectangleSelectTool> {
+    /// Both tools use a rectangular drag to define their bounds.
+    pub(super) fn rectangle_select_gesture(&self) -> Option<&SelectTool> {
         match &self.drag {
             Some(ActiveDrag::Tool {
-                state: ToolState::RectangleSelect(tool),
+                state: ToolState::Select(tool),
                 ..
             }) => Some(tool),
             _ => None,
         }
     }
 
-    pub(super) fn finish_rectangle_select(&mut self) -> Result<bool, ControllerError> {
+    pub(super) fn finish_selection_drag(&mut self) -> Result<bool, ControllerError> {
         if let Some(ActiveDrag::Tool {
-            state: ToolState::RectangleSelect(tool),
+            state: ToolState::Select(tool),
             ..
         }) = &self.drag
         {
@@ -384,10 +385,15 @@ impl Controller {
                 };
                 self.begin_move_pixels(input, gesture)?;
             }
-            Tool::RectangleSelect => {
+            Tool::RectangleSelect | Tool::EllipseSelect => {
                 self.finish_edit()?;
-                let tool = RectangleSelectTool::new(button, self.modifiers);
-                self.begin_tool(ToolState::RectangleSelect(tool), input, false)?;
+                let shape = if self.tool == Tool::EllipseSelect {
+                    SelectShape::Ellipse
+                } else {
+                    SelectShape::Rectangle
+                };
+                let tool = SelectTool::new(shape, button, self.modifiers);
+                self.begin_tool(ToolState::Select(tool), input, false)?;
             }
             Tool::Pencil => {
                 self.commit()?;
