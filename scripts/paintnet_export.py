@@ -125,6 +125,14 @@ def layer_name_matches(name, source):
     return name in (source, stem) or name.startswith(f"{stem}:")
 
 
+def layer_row_center(rect, index_from_top, count, row_height=None):
+    """Return strip-relative click coordinates, with row zero at the top."""
+    if not 0 <= index_from_top < count:
+        raise ValueError(f"invalid layer index {index_from_top} for {count} layers")
+    height = row_height or rect.height() / count
+    return rect.width() // 2, int((index_from_top + 0.5) * height)
+
+
 class PaintNet:
     def __init__(self, exe, fixtures, log):
         self.exe = exe
@@ -445,6 +453,22 @@ class PaintNet:
         with self.action(f"wait for {layer.source} import"):
             self.main.wait("ready", timeout=TIMEOUT)
 
+    def select_layer(self, index_from_top):
+        with self.action(f"select layer {index_from_top} from top"):
+            for _, _, window, title in self.dialogs():
+                if title != "Layers" or window.element_info.automation_id != "LayersForm":
+                    continue
+                for strip in window.descendants(control_type="Pane"):
+                    if strip.element_info.automation_id != "layersStrip":
+                        continue
+                    children = strip.children()
+                    height = children[0].rectangle().height() if children else None
+                    coords = layer_row_center(strip.rectangle(), index_from_top,
+                                              len(self.sources), height)
+                    strip.click_input(coords=coords)
+                    return
+            raise LookupError("layersStrip not found in Layers")
+
     def properties(self, layer):
         with self.action(f"F4 on {layer.source}"):
             self.main.type_keys("{F4}")
@@ -452,7 +476,10 @@ class PaintNet:
         with self.action("check selected layer"):
             edits = [(edit, edit.get_value()) for edit in dialog.descendants(control_type="Edit")]
             if not any(layer_name_matches(name, layer.source) for _, name in edits):
-                raise RuntimeError(f"expected {layer.source}, found {[value for _, value in edits]}")
+                message = f"expected {layer.source}, found {[value for _, value in edits]}"
+                self.write(message)
+                dialog.type_keys("{ESC}")
+                raise RuntimeError(message)
             opacity, = (edit for edit, value in edits if value.isdigit())
         with self.action(f"blend mode {layer.mode}"):
             dialog.child_window(control_type="ComboBox").select(layer.mode)
@@ -511,15 +538,14 @@ class PaintNet:
             for layer in job.layers[1:]:
                 self.import_layer(layer)
             self.sources = sources
-        # Import and undo-flatten both leave the top layer selected.
         if len(job.layers) == 3:
-            with self.action("select middle layer (Alt+Page Down)"):
-                self.main.type_keys("%{PGDN}")
+            self.select_layer(1)
             self.properties(job.layers[1])
-            with self.action("select top layer (Alt+Page Up)"):
-                self.main.type_keys("%{PGUP}")
+        self.select_layer(0)
         self.properties(job.layers[-1])
         self.save(path)
+        # Undoing Flatten can leave Background selected.
+        self.select_layer(0)
 
     def close(self):
         if self.app is None:
