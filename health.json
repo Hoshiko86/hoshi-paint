@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-21T17:56:12+00:00",
+ "generated": "2026-12-21T18:04:08+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "da7f793",
  "metrics": {
@@ -327,7 +327,7 @@
   },
   "issues": {
    "quality": {
-    "issues": 256,
+    "issues": 257,
     "with_questions": 27,
     "percent_clean": 89.5,
     "questions": 36,
@@ -400,6 +400,12 @@
     "median_hours": 0.49,
     "p85_hours": 5.5,
     "in_progress": [
+     {
+      "number": 728,
+      "title": "[ACC-1] Automate the v0.0.0 release acceptance scenario",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/728",
+      "started": "2026-12-21T18:03:50+00:00"
+     },
      {
       "number": 725,
       "title": "[RRECT-1] Rounded Rectangle shape in the core",
@@ -732,7 +738,7 @@
     "count": 10,
     "percent": 1.7,
     "infra_reruns": 0,
-    "reruns": 13,
+    "reruns": 14,
     "recent": [
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50718879475",
@@ -777,12 +783,12 @@
     ]
    },
    "main": {
-    "runs": 65,
+    "runs": 66,
     "green": 52,
     "red": 3,
-    "cancelled": 10,
+    "cancelled": 11,
     "percent": 94.5,
-    "last": "success"
+    "last": "cancelled"
    },
    "red_first_try": 185,
    "minutes": [
@@ -821,9 +827,9 @@
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 184,
-    "ready_first": 166,
-    "percent": 90.2
+    "reviewed": 187,
+    "ready_first": 169,
+    "percent": 90.4
    },
    "stuck": {
     "open": [],
@@ -837,11 +843,11 @@
    "count": 2,
    "items": [
     {
-     "number": 724,
-     "title": "Auto-merge hardening, required ci-ok check, independent auditor, rule 4, docs drift",
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/724",
+     "number": 737,
+     "title": "ADR 0018 (proposed): independent auditor, with fixes from its first audit",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/737",
      "kind": "PR",
-     "since": "2026-12-21T17:40:20Z"
+     "since": "2026-12-21T18:06:45Z"
     },
     {
      "number": 12,
@@ -856,7 +862,7 @@
   "defects": {
    "window_days": 90,
    "bugs": 24,
-   "merged_prs": 402,
+   "merged_prs": 403,
    "per_10_prs": 0.6,
    "open": [
     {
@@ -1100,14 +1106,55 @@
   "spend": {
    "window_days": 30,
    "issues_closed": 183,
-   "configured": false,
+   "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": null,
-     "connected": false,
-     "line_items": [],
-     "runs": 145
+     "usd": 85.16,
+     "connected": true,
+     "line_items": [
+      {
+       "item": "gpt-6.3-astra, cache writes",
+       "usd": 37.84
+      },
+      {
+       "item": "gpt-6.3-astra, cached input",
+       "usd": 29.06
+      },
+      {
+       "item": "gpt-6.3-astra, output",
+       "usd": 16.33
+      },
+      {
+       "item": "gpt-6.2-sol, cache writes",
+       "usd": 1.11
+      },
+      {
+       "item": "gpt-6.2-sol, cached input",
+       "usd": 0.42
+      },
+      {
+       "item": "gpt-6.2-sol, output",
+       "usd": 0.22
+      },
+      {
+       "item": "gpt-6.3-astra, input",
+       "usd": 0.18
+      },
+      {
+       "item": "gpt-6.2-sol, input",
+       "usd": 0.0
+      },
+      {
+       "item": "gpt-6.2-sol, cache writes - 12hr",
+       "usd": 0.0
+      },
+      {
+       "item": "gpt-6.3-astra, cache writes - 12hr",
+       "usd": 0.0
+      }
+     ],
+     "runs": 147
     },
     "anthropic": {
      "billing": "subscription",
@@ -1128,7 +1175,7 @@
       "bad": []
      },
      "credits_usd": 100.0,
-     "runs": 376
+     "runs": 379
     },
     "google": {
      "billing": "free tier",
@@ -1141,9 +1188,9 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 118,
-     "tokens": 3268483,
-     "usd": null
+     "runs": 120,
+     "tokens": 3362869,
+     "usd": 83.01
     },
     {
      "provider": "openai",
@@ -1151,7 +1198,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 27,
      "tokens": 86905,
-     "usd": null
+     "usd": 2.15
     },
     {
      "provider": "google",
@@ -1165,7 +1212,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 338,
+     "runs": 341,
      "tokens": null,
      "usd": null
     },
@@ -1194,12 +1241,137 @@
      "usd": null
     }
    ],
-   "daily": [],
+   "daily": [
+    {
+     "date": "2026-11-21",
+     "usd": 0
+    },
+    {
+     "date": "2026-11-22",
+     "usd": 0
+    },
+    {
+     "date": "2026-11-23",
+     "usd": 0
+    },
+    {
+     "date": "2026-11-24",
+     "usd": 0
+    },
+    {
+     "date": "2026-11-25",
+     "usd": 0
+    },
+    {
+     "date": "2026-11-26",
+     "usd": 0
+    },
+    {
+     "date": "2026-11-27",
+     "usd": 0
+    },
+    {
+     "date": "2026-11-28",
+     "usd": 0
+    },
+    {
+     "date": "2026-11-29",
+     "usd": 0
+    },
+    {
+     "date": "2026-11-30",
+     "usd": 0.47
+    },
+    {
+     "date": "2026-12-01",
+     "usd": 0.46
+    },
+    {
+     "date": "2026-12-02",
+     "usd": 0.18
+    },
+    {
+     "date": "2026-12-03",
+     "usd": 0
+    },
+    {
+     "date": "2026-12-04",
+     "usd": 0
+    },
+    {
+     "date": "2026-12-05",
+     "usd": 0
+    },
+    {
+     "date": "2026-12-06",
+     "usd": 0
+    },
+    {
+     "date": "2026-12-07",
+     "usd": 0
+    },
+    {
+     "date": "2026-12-08",
+     "usd": 0.47
+    },
+    {
+     "date": "2026-12-09",
+     "usd": 0
+    },
+    {
+     "date": "2026-12-10",
+     "usd": 0.18
+    },
+    {
+     "date": "2026-12-11",
+     "usd": 0
+    },
+    {
+     "date": "2026-12-12",
+     "usd": 0
+    },
+    {
+     "date": "2026-12-13",
+     "usd": 0
+    },
+    {
+     "date": "2026-12-14",
+     "usd": 0
+    },
+    {
+     "date": "2026-12-15",
+     "usd": 0
+    },
+    {
+     "date": "2026-12-16",
+     "usd": 0
+    },
+    {
+     "date": "2026-12-17",
+     "usd": 0.49
+    },
+    {
+     "date": "2026-12-18",
+     "usd": 13.98
+    },
+    {
+     "date": "2026-12-19",
+     "usd": 40.98
+    },
+    {
+     "date": "2026-12-20",
+     "usd": 0.0
+    },
+    {
+     "date": "2026-12-21",
+     "usd": 27.95
+    }
+   ],
    "complete": false,
-   "usd_30d": null,
-   "usd_7d": null,
+   "usd_30d": 85.16,
+   "usd_7d": 83.4,
    "usd_per_issue": null,
-   "openai_tokens": 3355388,
+   "openai_tokens": 3449774,
    "ok": true
   },
   "throughput": {
@@ -1296,11 +1468,11 @@
     {
      "week": "2026-12-21",
      "codex": 27,
-     "claude": 11,
+     "claude": 12,
      "owner": 0,
      "issues_closed": 27,
      "questions": 4,
-     "merged": 38,
+     "merged": 39,
      "median_cycle_hours": 0.4,
      "partial": true
     }
@@ -1512,7 +1684,7 @@
     },
     {
      "date": "2026-12-21",
-     "merged": 38
+     "merged": 39
     }
    ],
    "best_weeks": [
@@ -1526,9 +1698,9 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 402,
+    "merged": 403,
     "codex": 242,
-    "claude": 140,
+    "claude": 141,
     "owner": 20,
     "issues_closed": 251,
     "per_active_day": 14.4,
