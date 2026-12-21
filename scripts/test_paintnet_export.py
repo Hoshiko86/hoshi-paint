@@ -86,6 +86,45 @@ class DriverTests(unittest.TestCase):
             call.save(job.filename), call.click(coords=(80, 20)),
         ])
 
+    def test_blend_mode_verified_after_collapse_error(self):
+        dialog = fake_window("Layer Properties")
+        combo = dialog.child_window.return_value
+        combo.select.side_effect = type("COMError", (Exception,), {})
+        combo.get_expand_state.return_value = 0
+        combo.selected_text.return_value = "Additive"
+        driver.choose_blend_mode(dialog, "Additive")
+        dialog.child_window.assert_called_once_with(control_type="ComboBox")
+        combo.select.assert_called_once_with("Additive")
+        combo.selected_text.assert_called_once()
+        combo.type_keys.assert_not_called()
+
+    def test_blend_mode_keyboard_search_after_wrong_selection(self):
+        for error in (None, type("COMError", (Exception,), {})):
+            with self.subTest(error=error):
+                dialog = fake_window("Layer Properties")
+                combo = dialog.child_window.return_value
+                combo.select.side_effect = error
+                combo.get_expand_state.side_effect = [1, 0]
+                combo.item_count.return_value = 4
+                combo.selected_text.side_effect = ["Multiply", "Normal", "Multiply", "Additive"]
+                driver.choose_blend_mode(dialog, "Additive")
+                combo.set_focus.assert_called_once()
+                self.assertEqual(combo.type_keys.call_args_list, [
+                    call("{ESC}"), call("{HOME}"), call("{DOWN}"), call("{DOWN}"),
+                ])
+
+    def test_blend_mode_search_stops_and_reports_names(self):
+        dialog = fake_window("Layer Properties")
+        combo = dialog.child_window.return_value
+        combo.get_expand_state.return_value = 0
+        combo.item_count.return_value = 2
+        combo.selected_text.side_effect = ["Normal", "Normal", "Multiply", "Multiply"]
+        with self.assertRaisesRegex(RuntimeError, "Additive.*Normal.*Multiply"):
+            driver.choose_blend_mode(dialog, "Additive")
+        self.assertEqual(combo.type_keys.call_args_list, [
+            call("{HOME}"), call("{DOWN}"), call("{DOWN}"),
+        ])
+
     def test_wrong_layer_is_logged_and_dismissed_without_editing(self):
         dialog = fake_window("Layer Properties")
         name = Mock()
@@ -159,6 +198,7 @@ class DriverTests(unittest.TestCase):
             dialog.window_text.side_effect = AssertionError("stale dialog")
             self.ui.main.descendants.side_effect = type("COMError", (Exception,), {})
 
+        dialog.child_window.return_value.selected_text.return_value = "Normal"
         dialog.child_window.return_value.click_input.side_effect = dismiss
         with patch.object(self.ui, "wait_dialog", return_value=dialog):
             self.ui.properties(driver.Layer("top.png"))
