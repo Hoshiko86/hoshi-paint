@@ -13,6 +13,7 @@ pub(crate) fn tool_for(id: ToolId) -> Option<Tool> {
         ToolId::ColorPicker => Some(Tool::Eyedropper),
         ToolId::Paintbrush => Some(Tool::Brush),
         ToolId::Eraser => Some(Tool::Eraser),
+        ToolId::Pencil => Some(Tool::Pencil),
         _ => None,
     }
 }
@@ -52,7 +53,12 @@ mod tests {
         }
         assert_eq!(
             tools,
-            [ToolId::Paintbrush, ToolId::Eraser, ToolId::ColorPicker]
+            [
+                ToolId::Paintbrush,
+                ToolId::Eraser,
+                ToolId::Pencil,
+                ToolId::ColorPicker
+            ]
         );
         assert!(rail.contains("root.choose-tool(\"move-pixels\")"));
         assert_eq!(tool_for(ToolId::MovePixels), Some(Tool::MovePixels));
@@ -78,6 +84,7 @@ mod tests {
             Tool::Eyedropper,
             Tool::Brush,
             Tool::Eraser,
+            Tool::Pencil,
         ] {
             assert_eq!(
                 ToolId::from_key(tool_key(tool)).and_then(tool_for),
@@ -95,6 +102,7 @@ mod tests {
                     | ToolId::ColorPicker
                     | ToolId::Paintbrush
                     | ToolId::Eraser
+                    | ToolId::Pencil
             ) {
                 assert_eq!(tool_for(id), None);
             }

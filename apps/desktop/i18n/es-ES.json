@@ -6,6 +6,8 @@
   "path_smoothing": "Suavizado del trazo",
   "brush_width": "Ancho del pincel",
   "eraser": "Borrador",
+  "pencil": "Lápiz",
+  "hint_pencil": "P",
   "eyedropper": "Selector de color",
   "screen_picker": "Tomar color de la pantalla",
   "tool": "Herramienta:",
