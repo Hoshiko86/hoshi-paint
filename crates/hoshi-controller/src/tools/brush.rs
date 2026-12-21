@@ -1,5 +1,6 @@
 //! Brush, pencil and eraser stroke preview input; commit policy belongs to the controller.
 use super::{ControllerError, PointerInput, ToolBehavior, ToolCx};
+use crate::convert;
 use hoshi_core::{
     BrushTip, Color, Document, Error, Pressure, StrokeBlend, StrokeStyle, geometry::Point,
 };
@@ -98,7 +99,7 @@ impl Pixel {
     fn at(point: Point) -> Self {
         // Bound off-canvas work and keep doubled Bresenham errors in i32 range.
         let limit = 2. * f64::from(hoshi_core::MAX_DIMENSION);
-        let pixel = |v: f64| v.floor().clamp(-limit, limit) as i32;
+        let pixel = |v: f64| convert::saturating_i32(v.floor().clamp(-limit, limit));
         Self {
             x: pixel(point.x),
             y: pixel(point.y),
@@ -205,7 +206,7 @@ fn smooth_segment([previous, start, end, next]: [Sample; 4]) -> impl Iterator<It
         .into_iter()
         .all(|gap| gap.is_finite() && gap > 0.0)
     {
-        (length / 2.0).ceil().clamp(1.0, 8.0) as u8
+        convert::saturating_u8((length / 2.0).ceil().clamp(1.0, 8.0))
     } else {
         1
     };
@@ -237,7 +238,8 @@ fn smooth_segment([previous, start, end, next]: [Sample; 4]) -> impl Iterator<It
         // The spline may overshoot even when every input is in range.
         Sample {
             point,
-            pressure: Pressure::new(pressure.clamp(0., 1.) as f32).unwrap_or(start.pressure),
+            pressure: Pressure::new(convert::unit_f32(pressure.clamp(0., 1.)))
+                .unwrap_or(start.pressure),
         }
     })
 }
