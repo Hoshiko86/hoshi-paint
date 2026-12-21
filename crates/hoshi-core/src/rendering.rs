@@ -9,6 +9,8 @@ pub(crate) use raster::RasterShape;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ShapeKind {
     Rectangle,
+    /// A rectangle with equal circular arcs at the four corners.
+    RoundedRectangle,
     Ellipse,
 }
 
@@ -35,6 +37,8 @@ pub struct Shape {
     pub y: i32,
     pub width: u32,
     pub height: u32,
+    /// Finite, nonnegative radius in canvas pixels, used only for rounded rectangles.
+    pub corner_radius: f64,
     pub rotation_degrees: i32,
     pub flip_horizontal: bool,
     pub flip_vertical: bool,
@@ -57,6 +61,7 @@ impl Shape {
             y,
             width,
             height,
+            corner_radius: 0.0,
             rotation_degrees: 0,
             flip_horizontal: false,
             flip_vertical: false,
@@ -70,6 +75,8 @@ impl Shape {
             || self.height == 0
             || self.width > MAX_DIMENSION
             || self.height > MAX_DIMENSION
+            || !self.corner_radius.is_finite()
+            || self.corner_radius < 0.0
         {
             return Err(Error::InvalidShape);
         }
@@ -82,6 +89,11 @@ impl Shape {
         } else {
             Ok(())
         }
+    }
+
+    fn inset_radius(self, inset: f64) -> f64 {
+        let limit = f64::from(self.width.min(self.height)) / 2.0;
+        (self.corner_radius.min(limit) - inset).max(0.0)
     }
 
     fn contains(self, x: f64, y: f64, inset: f64) -> bool {
@@ -97,6 +109,13 @@ impl Shape {
         }
         match self.kind {
             ShapeKind::Rectangle => true,
+            ShapeKind::RoundedRectangle => {
+                let radius = self.inset_radius(inset);
+                // Distance to the nearest point of the rectangle joining the arc centers.
+                let dx = (radius - (x - left).min(left + width - x)).max(0.0);
+                let dy = (radius - (y - top).min(top + height - y)).max(0.0);
+                dx * dx + dy * dy <= radius * radius
+            }
             ShapeKind::Ellipse => {
                 let dx = (x - left - width / 2.0) / (width / 2.0);
                 let dy = (y - top - height / 2.0) / (height / 2.0);

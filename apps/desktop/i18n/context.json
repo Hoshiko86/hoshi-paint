@@ -67,6 +67,7 @@
   "history_rotate_180": "History row. Short label for the step that turned the entire image by half a revolution.",
   "history_rotate_clockwise": "History row. Short label for the step that turned the entire image a quarter turn clockwise.",
   "history_rotate_counter_clockwise": "History row. Short label for the step that turned the entire image a quarter turn counterclockwise.",
+  "history_rounded_rectangle": "History row for drawing a rounded rectangle. One shape noun.",
   "history_select_all": "History row. Short label for the step that selected the whole canvas.",
   "history_status": "History panel summary. {undo} and {redo} count available steps, {size} is disk usage with units and {hint} gives navigation advice. Keep three lines.",
   "history_status_cleanup": "History panel summary during pending disk cleanup. {undo} and {redo} count available steps, {size} is disk usage with units and {hint} gives navigation advice. Keep three lines.",

@@ -922,3 +922,121 @@ fn rotated_fill_checks_each_corner() {
         }
     }
 }
+
+fn rounded_rectangle(style: ShapeStyle) -> Shape {
+    let mut shape = Shape::new(ShapeKind::RoundedRectangle, 0, 0, 20, 12, style);
+    shape.corner_radius = 4.0;
+    shape
+}
+
+#[test]
+fn rounded_rectangle_fill_clips_all_four_corners() {
+    let pixels = render(rounded_rectangle(ShapeStyle::Fill(RED)));
+    // Each corner pixel is at least 3 units away on both axes from its
+    // arc center, so even its closest point has 3² + 3² > 4².
+    for y in [0, 11] {
+        for x in [0, 19] {
+            assert_eq!(pixels[y * 48 + x], Color::TRANSPARENT);
+        }
+    }
+    // All samples lie in the full-height strip x=4..16 or full-width strip y=4..8.
+    for (x, y) in [(10, 0), (10, 11), (0, 6), (19, 6), (10, 6)] {
+        assert_eq!(pixels[y * 48 + x], RED);
+    }
+}
+
+#[test]
+fn rounded_rectangle_zero_radius_matches_rotated_rectangle() {
+    for style in [
+        ShapeStyle::Fill(RED),
+        ShapeStyle::Outline {
+            color: BLUE,
+            width: 1.5,
+        },
+        ShapeStyle::Both {
+            fill: RED,
+            outline: BLUE,
+            width: 1.5,
+        },
+    ] {
+        let mut shape = rectangle(style);
+        shape.rotation_degrees = 30;
+        let expected = render(shape);
+        shape.kind = ShapeKind::RoundedRectangle;
+        assert_eq!(render(shape), expected);
+    }
+}
+
+#[test]
+fn rounded_rectangle_clamps_to_a_circle() {
+    let mut shape = Shape::new(
+        ShapeKind::RoundedRectangle,
+        8,
+        8,
+        10,
+        10,
+        ShapeStyle::Fill(RED),
+    );
+    shape.corner_radius = 50.0;
+    let pixels = render(shape);
+    shape.kind = ShapeKind::Ellipse;
+    assert_eq!(pixels, render(shape));
+}
+
+#[test]
+fn rounded_rectangle_inner_arc_shrinks_by_outline_width() {
+    let outline = render(rounded_rectangle(ShapeStyle::Outline {
+        color: BLUE,
+        width: 2.0,
+    }));
+    let both = render(rounded_rectangle(ShapeStyle::Both {
+        fill: RED,
+        outline: BLUE,
+        width: 2.0,
+    }));
+    // The inner arc stays centered at (4,4) with radius 2. In pixel (2,2),
+    // offsets in eighths are 9,11,13,15 on each axis. Exactly 3+2+1+0
+    // samples satisfy dx² + dy² <= 16², leaving 10/16 blue outline.
+    let corner = 2 * 48 + 2;
+    assert_eq!(outline[corner], Color { a: 159, ..BLUE });
+    assert_eq!(both[corner], Color::rgba(96, 36, 145, 255));
+    assert_eq!(outline[3 * 48 + 3], Color::TRANSPARENT);
+    assert_eq!(both[3 * 48 + 3], RED);
+}
+
+#[test]
+fn rounded_rectangle_commits_one_undoable_step() {
+    let mut doc = Document::new(20, 12).unwrap();
+    let before = doc.composite(false);
+    let steps = doc.history_steps().len();
+    doc.begin_shape(rounded_rectangle(ShapeStyle::Fill(RED)))
+        .unwrap();
+    assert!(doc.commit_shape().unwrap());
+    assert_eq!(doc.history_steps().len(), steps + 1);
+    assert_eq!(
+        doc.history_steps()[steps].label,
+        hoshi_core::HistoryLabel::RoundedRectangle
+    );
+    doc.undo().unwrap();
+    assert_eq!(doc.composite(false), before);
+}
+
+#[test]
+fn invalid_rounded_rectangle_radius_preserves_document_and_preview() {
+    let mut doc = Document::new(20, 12).unwrap();
+    let valid = rounded_rectangle(ShapeStyle::Fill(RED));
+    doc.begin_shape(valid).unwrap();
+    let before = doc.composite(false);
+    let history = doc.history_steps();
+    for corner_radius in [-1.0, f64::NAN, f64::INFINITY] {
+        let invalid = Shape {
+            corner_radius,
+            ..valid
+        };
+        assert_eq!(doc.begin_shape(invalid), Err(Error::InvalidShape));
+        assert_eq!(doc.adjust_shape(invalid), Err(Error::InvalidShape));
+        assert_eq!(doc.active_shape(), Some(valid));
+        assert_eq!(doc.composite(false), before);
+        assert_eq!(doc.history_steps(), history);
+    }
+}

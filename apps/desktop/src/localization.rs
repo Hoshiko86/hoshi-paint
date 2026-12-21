@@ -426,6 +426,7 @@ catalog_keys! {
         history_rotate_clockwise,
         history_rotate_counter_clockwise,
         history_rotate_layer_180,
+        history_rounded_rectangle,
         history_select_all,
         history_status,
         history_status_cleanup,

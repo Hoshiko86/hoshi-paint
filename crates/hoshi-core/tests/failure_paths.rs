@@ -33,6 +33,7 @@ fn rectangle(width: u32, height: u32) -> Shape {
         y: 1,
         width,
         height,
+        corner_radius: 0.0,
         rotation_degrees: 0,
         flip_horizontal: false,
         flip_vertical: false,

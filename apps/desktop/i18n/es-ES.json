@@ -67,6 +67,7 @@
   "history_rotate_180": "Girar 180°",
   "history_rotate_clockwise": "Girar 90° a la derecha",
   "history_rotate_counter_clockwise": "Girar 90° a la izquierda",
+  "history_rounded_rectangle": "Rectángulo redondeado",
   "history_select_all": "Seleccionar todo",
   "history_status": "Deshacer: {undo} · Rehacer: {redo}\nHistorial de la sesión: {size} en disco\n{hint}",
   "history_status_cleanup": "Deshacer: {undo} · Rehacer: {redo}\nHistorial de la sesión: {size} en disco · limpieza pendiente\n{hint}",

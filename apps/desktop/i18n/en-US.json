@@ -67,6 +67,7 @@
   "history_rotate_180": "Rotate 180°",
   "history_rotate_clockwise": "Rotate 90° Clockwise",
   "history_rotate_counter_clockwise": "Rotate 90° Counter-Clockwise",
+  "history_rounded_rectangle": "Rounded Rectangle",
   "history_select_all": "Select All",
   "history_status": "Undo: {undo} · Redo: {redo}\nSession history: {size} on disk\n{hint}",
   "history_status_cleanup": "Undo: {undo} · Redo: {redo}\nSession history: {size} on disk · cleanup pending\n{hint}",
