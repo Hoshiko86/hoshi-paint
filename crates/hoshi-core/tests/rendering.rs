@@ -25,6 +25,178 @@ fn render(shape: Shape) -> Vec<Color> {
     preview
 }
 #[test]
+fn fractional_rectangle_fill_covers_each_edge_and_corner() {
+    // Shape bounds are integral. A transparent inset leaves the red fill
+    // spanning [2.25, 5.75] by [3.25, 8.75].
+    let style = ShapeStyle::Both {
+        fill: RED,
+        outline: Color::TRANSPARENT,
+        width: 0.25,
+    };
+    let pixels = render(Shape::new(ShapeKind::Rectangle, 2, 3, 4, 6, style));
+    for y in 3..9 {
+        for x in 2..6 {
+            // Round 255 times the covered area: 3/4 on edges, 9/16 at corners.
+            let a = match (x == 2 || x == 5, y == 3 || y == 8) {
+                (true, true) => 143,
+                (false, false) => 255,
+                _ => 191,
+            };
+            assert_eq!(pixels[y * 48 + x], Color { a, ..RED }, "({x}, {y})");
+        }
+    }
+}
+
+#[test]
+fn ellipse_edge_alpha_counts_covered_samples() {
+    let pixels = render(Shape::new(
+        ShapeKind::Ellipse,
+        8,
+        8,
+        4,
+        4,
+        ShapeStyle::Fill(RED),
+    ));
+    // For a radius of 16 eighths, count samples with dx² + dy² <= 256.
+    // At the corner both offsets range over 9, 11, 13, 15, giving
+    // 3 + 2 + 1 + 0 hits. On the adjacent edge only (7, 15) misses.
+    for y in [8, 11] {
+        for x in [8, 11] {
+            assert_eq!(pixels[y * 48 + x], Color { a: 96, ..RED });
+        }
+        for x in [9, 10] {
+            assert_eq!(pixels[y * 48 + x], Color { a: 239, ..RED });
+            assert_eq!(pixels[x * 48 + y], Color { a: 239, ..RED });
+        }
+    }
+}
+
+#[test]
+fn rectangle_dashes_continue_clockwise_around_corners() {
+    let style = ShapeStyle::Outline {
+        color: RED,
+        width: 1.,
+    };
+    let mut shape = Shape::new(ShapeKind::Rectangle, 8, 8, 10, 7, style);
+    shape.rendering.line_style = LineStyle::Dash;
+    shape.rendering.antialias = false;
+    let pixels = render(shape);
+    // Walk the centerline from the top-left, counting each corner once.
+    // At unit width each fourth pixel is a gap.
+    let perimeter = (8..17)
+        .map(|x| (x, 8))
+        .chain((8..14).map(|y| (17, y)))
+        .chain((9..=17).rev().map(|x| (x, 14)))
+        .chain((9..=14).rev().map(|y| (8, y)));
+    for (distance, (x, y)) in perimeter.enumerate() {
+        let expected = if distance % 4 == 3 {
+            Color::TRANSPARENT
+        } else {
+            RED
+        };
+        assert_eq!(pixels[y * 48 + x], expected, "({x}, {y})");
+    }
+}
+
+#[test]
+fn ellipse_dashes_start_at_the_top_and_run_clockwise() {
+    let style = ShapeStyle::Outline {
+        color: RED,
+        width: 1.,
+    };
+    let mut shape = Shape::new(ShapeKind::Ellipse, 8, 8, 13, 9, style);
+    shape.rendering.line_style = LineStyle::Dash;
+    shape.rendering.antialias = false;
+    let pixels = render(shape);
+    // Centerline radii 6 and 4. Integrating hypot(6 cos t, 4 sin t)
+    // clockwise from the top gives the distances below. Each unit-width
+    // dash paints [0, 3) modulo 4.
+    for (x, y, expected) in [
+        (14, 8, RED),                 // 0
+        (17, 9, Color::TRANSPARENT),  // 3.42
+        (18, 9, RED),                 // 4.16
+        (20, 12, Color::TRANSPARENT), // 7.93
+        (14, 16, Color::TRANSPARENT), // 15.87
+        (8, 12, Color::TRANSPARENT),  // 23.80
+        (10, 9, Color::TRANSPARENT),  // 27.57
+        (13, 8, RED),                 // 30.74
+    ] {
+        assert_eq!(pixels[y * 48 + x], expected, "({x}, {y})");
+    }
+}
+
+#[test]
+fn checkerboard_starts_at_each_shapes_origin() {
+    for (x, y, width, height) in [(3, 6, 11, 13), (19, 17, 14, 10)] {
+        let mut shape = Shape::new(
+            ShapeKind::Rectangle,
+            x,
+            y,
+            width,
+            height,
+            ShapeStyle::Fill(RED),
+        );
+        shape.rendering.fill_pattern = FillPattern::Checkerboard;
+        shape.rendering.pattern_color = BLUE;
+        let pixels = render(shape);
+        // Four-pixel tiles alternate from red at the local top-left.
+        for dy in 0..height {
+            for dx in 0..width {
+                let expected = if (dx / 4 + dy / 4).is_multiple_of(2) {
+                    RED
+                } else {
+                    BLUE
+                };
+                let index = (y as u32 + dy) * 48 + x as u32 + dx;
+                assert_eq!(
+                    pixels[index as usize], expected,
+                    "({dx}, {dy}) in {shape:?}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn solid_outline_surrounds_antialiased_checkerboard() {
+    let style = ShapeStyle::Both {
+        fill: RED,
+        outline: Color::rgba(0, 0, 0, 255),
+        width: 2.,
+    };
+    let mut shape = Shape::new(ShapeKind::Rectangle, 8, 8, 13, 12, style);
+    shape.rotation_degrees = 90;
+    shape.rendering.fill_pattern = FillPattern::Checkerboard;
+    shape.rendering.pattern_color = BLUE;
+    let pixels = render(shape);
+    // After a quarter turn local x = y - 7.5 and local y = 20.5 - x.
+    // The tile boundary at y = 11.5 splits the pixel evenly.
+    assert_eq!(pixels[8 * 48 + 15], Color::rgba(0, 0, 0, 255));
+    assert_eq!(pixels[10 * 48 + 15], BLUE);
+    assert_eq!(pixels[11 * 48 + 15], Color::rgba(125, 35, 120, 255));
+    assert_eq!(pixels[12 * 48 + 15], RED);
+}
+
+#[test]
+fn dashed_outline_antialiases_gaps_above_solid_fill() {
+    let mut shape = rectangle(ShapeStyle::Both {
+        fill: BLUE,
+        outline: RED,
+        width: 3.,
+    });
+    shape.rendering.line_style = LineStyle::Dash;
+    let pixels = render(shape);
+    // The centerline starts at x = 9.5. Nine painted units then three
+    // clear units leave half-covered pixels at x = 18 and 21.
+    let half = Color { a: 128, ..RED };
+    assert_eq!(
+        &pixels[9 * 48 + 17..9 * 48 + 23],
+        &[RED, half, Color::TRANSPARENT, Color::TRANSPARENT, half, RED]
+    );
+    assert_eq!(pixels[12 * 48 + 19], BLUE);
+}
+
+#[test]
 fn fractional_strokes_have_exact_coverage_and_no_dark_fringe() {
     let pixels = render(rectangle(ShapeStyle::Outline {
         color: RED,
