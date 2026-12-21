@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-21T18:40:46+00:00",
+ "generated": "2026-12-21T18:41:27+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 2,
  "active": 3,
@@ -47,7 +47,7 @@
    "pr": 739,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/739",
    "phase": "merging",
-   "label": "Merging",
+   "label": "Ready, waiting to merge",
    "agent": false,
    "questions": 0,
    "answers": 0,
@@ -55,8 +55,8 @@
    "fix_rounds": 0,
    "started": "2026-12-21T18:03:50+00:00",
    "finished": null,
-   "run_started": "2026-12-21T18:24:49Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50868815571"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/739"
   },
   {
    "issue": 650,
