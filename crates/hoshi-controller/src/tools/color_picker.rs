@@ -1,5 +1,5 @@
 //! Frozen Color Picker source, target slot and alpha-aware sample windows.
-use crate::{ColorSlot, PointerButton};
+use crate::{ColorSlot, PointerButton, convert};
 use hoshi_core::{Color, Document, DocumentSnapshot, Shape};
 
 /// Source used for a canvas color sample; Ctrl temporarily selects Image.
@@ -137,7 +137,10 @@ impl ColorPick {
         {
             return None;
         }
-        let (x, y) = (at.0.floor() as u32, at.1.floor() as u32);
+        let (x, y) = (
+            convert::saturating_u32(at.0.floor()),
+            convert::saturating_u32(at.1.floor()),
+        );
         let color = if self.size == SampleSize::Single {
             self.source.pixel(document, x, y)?
         } else {
@@ -165,8 +168,13 @@ impl ColorPick {
         if alpha == 0 {
             return Some(Color::TRANSPARENT);
         }
-        let [r, g, b] = channels.map(|sum| ((sum + alpha / 2) / alpha) as u8);
-        Some(Color::rgba(r, g, b, ((alpha + count / 2) / count) as u8))
+        let [r, g, b] = channels.map(|sum| convert::channel_u8((sum + alpha / 2) / alpha));
+        Some(Color::rgba(
+            r,
+            g,
+            b,
+            convert::channel_u8((alpha + count / 2) / count),
+        ))
     }
 
     /// Fixed color slot selected by the drag's initiating mouse button.

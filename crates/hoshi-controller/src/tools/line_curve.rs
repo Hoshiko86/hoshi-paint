@@ -1,6 +1,8 @@
 //! Line creation and editing in document coordinates.
 use super::{PointerInput, ToolBehavior, ToolCx, ToolState};
-use crate::{ActiveDrag, Controller, ControllerError, HANDLE_RADIUS, HandleKind, PointerButton};
+use crate::{
+    ActiveDrag, Controller, ControllerError, HANDLE_RADIUS, HandleKind, PointerButton, convert,
+};
 use hoshi_core::{
     LineCurve, RenderOptions,
     geometry::{Affine, Point},
@@ -154,8 +156,8 @@ impl Controller {
                 _ => None,
             };
             let inside = line.bounds().is_some_and(|(x, y, w, h)| {
-                let dx = anchor.x - x as f64;
-                let dy = anchor.y - y as f64;
+                let dx = anchor.x - convert::signed_f64(x);
+                let dy = anchor.y - convert::signed_f64(y);
                 (-pad..=f64::from(w) + pad).contains(&dx)
                     && (-pad..=f64::from(h) + pad).contains(&dy)
             });
