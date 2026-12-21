@@ -52,15 +52,16 @@ fn png_save_failing_after_the_temp_file_keeps_destination_tab_and_history() {
 }
 
 #[test]
-fn flatten_save_failing_after_the_temp_file_keeps_the_undoable_flatten() {
+fn flatten_save_failing_after_the_temp_file_restores_layers_and_history() {
     run_isolated(
-        "save_failures::flatten_save_failing_after_the_temp_file_keeps_the_undoable_flatten",
+        "save_failures::flatten_save_failing_after_the_temp_file_restores_layers_and_history",
         || {
             let dir = tempfile::tempdir().unwrap();
             let project = dir.path().join("layers.hoshi");
             files::save_atomic(&project, &layered(), FileFormat::Project, 95).unwrap();
             let mut workspace = Workspace::default();
             workspace.open_path(&project).unwrap();
+            workspace.rename_layer("Unsaved").unwrap();
             let composite = workspace.document().composite(false);
             let undo_len = workspace.document().undo_len();
             assert_eq!(workspace.document().layers().len(), 3);
@@ -81,12 +82,11 @@ fn flatten_save_failing_after_the_temp_file_keeps_the_undoable_flatten() {
                     OsString::from("layers.hoshi")
                 ]
             );
-            assert_eq!(workspace.document().layers().len(), 1);
             assert_eq!(workspace.document().composite(false), composite);
-            assert_eq!(workspace.document().undo_len(), undo_len + 1);
+            assert_eq!(workspace.document().undo_len(), undo_len);
+            assert_eq!(workspace.document().redo_len(), 1);
             assert!(workspace.active_tab().unwrap().dirty());
             drop(reservation);
-            workspace.undo().unwrap();
             let layers = workspace.document().layers();
             assert_eq!(layers.len(), 3);
             assert_eq!(
@@ -96,6 +96,42 @@ fn flatten_save_failing_after_the_temp_file_keeps_the_undoable_flatten() {
                     .collect::<Vec<_>>(),
                 [(true, 255), (true, 128), (false, 255)]
             );
+        },
+    );
+}
+
+#[test]
+fn failed_flatten_rollback_preserves_save_error_and_allows_later_undo() {
+    run_isolated(
+        "save_failures::failed_flatten_rollback_preserves_save_error_and_allows_later_undo",
+        || {
+            let dir = tempfile::tempdir().unwrap();
+            let path = dir.path().join("existing.png");
+            fs::write(&path, b"original").unwrap();
+            let mut workspace = Workspace::default();
+            workspace.new_image(8, 8, 96., Color::TRANSPARENT).unwrap();
+            workspace.rename_layer("Unsaved").unwrap();
+            for _ in 0..8 {
+                workspace.add_layer(&"x".repeat(100)).unwrap();
+            }
+            let undo_len = workspace.document().undo_len();
+            // The flattened history record fits, but the original layer names alone
+            // exceed the space available to restore the previous record.
+            let reservation =
+                MemoryReservation::new(memory_budget() - memory_usage() - 512).unwrap();
+            assert!(matches!(
+                workspace.save_to(&path, 95, true),
+                Err(WorkspaceError::File(FileError::MemoryLimit))
+            ));
+            assert_eq!(workspace.document().layers().len(), 1);
+            assert_eq!(workspace.document().undo_len(), undo_len + 1);
+            assert!(workspace.active_tab().unwrap().dirty());
+            assert_eq!(fs::read(&path).unwrap(), b"original");
+            assert_eq!(entries(dir.path()), [OsString::from("existing.png")]);
+            drop(reservation);
+            workspace.undo().unwrap();
+            assert_eq!(workspace.document().layers().len(), 9);
+            assert_eq!(workspace.document().undo_len(), undo_len);
         },
     );
 }

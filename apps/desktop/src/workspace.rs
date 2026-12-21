@@ -501,7 +501,13 @@ impl Workspace {
                 (format == FileFormat::Jpeg).then_some(Color::rgba(255, 255, 255, 255));
             tab.controller.flatten_for_export(background)?;
         }
-        files::save_atomic(&path, tab.controller.document(), format, quality)?;
+        if let Err(error) = files::save_atomic(&path, tab.controller.document(), format, quality) {
+            if flatten {
+                // If rollback fails, leave the flatten undoable and report the save error.
+                let _ = tab.controller.undo();
+            }
+            return Err(error.into());
+        }
         tab.path = Some(path.clone());
         tab.name = TabName::File(
             path.file_name()
