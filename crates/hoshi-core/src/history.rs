@@ -313,3 +313,62 @@ impl History {
         true
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::HistoryLabel;
+    use std::collections::HashSet;
+
+    fn position(label: HistoryLabel) -> usize {
+        match label {
+            HistoryLabel::OldestAvailableState => 0,
+            HistoryLabel::AddLayer => 1,
+            HistoryLabel::DuplicateLayer => 2,
+            HistoryLabel::DeleteLayer => 3,
+            HistoryLabel::RenameLayer => 4,
+            HistoryLabel::LayerProperties => 5,
+            HistoryLabel::ReorderLayer => 6,
+            HistoryLabel::Rectangle => 7,
+            HistoryLabel::Ellipse => 8,
+            HistoryLabel::Brush => 9,
+            HistoryLabel::Pencil => 10,
+            HistoryLabel::Eraser => 11,
+            HistoryLabel::Resolution => 12,
+            HistoryLabel::CanvasSize => 13,
+            HistoryLabel::Resize => 14,
+            HistoryLabel::FlipHorizontal => 15,
+            HistoryLabel::FlipVertical => 16,
+            HistoryLabel::RotateClockwise => 17,
+            HistoryLabel::RotateCounterClockwise => 18,
+            HistoryLabel::Rotate180 => 19,
+            HistoryLabel::FlipLayerHorizontal => 20,
+            HistoryLabel::FlipLayerVertical => 21,
+            HistoryLabel::RotateLayer180 => 22,
+            HistoryLabel::Flatten => 23,
+            HistoryLabel::FlattenForSave => 24,
+            HistoryLabel::RectangleSelect => 25,
+            HistoryLabel::EllipseSelect => 26,
+            HistoryLabel::LassoSelect => 27,
+            HistoryLabel::SelectAll => 28,
+            HistoryLabel::DeselectAll => 29,
+            HistoryLabel::InvertSelection => 30,
+            HistoryLabel::EraseSelection => 31,
+            HistoryLabel::FillSelection => 32,
+            HistoryLabel::Cut => 33,
+            HistoryLabel::CropToSelection => 34,
+            HistoryLabel::MovePixels => 35,
+            HistoryLabel::FinishPixels => 36,
+            HistoryLabel::MergeLayerDown => 37,
+            HistoryLabel::LineCurve => 38,
+        }
+    }
+
+    #[test]
+    fn all_lists_each_history_label_once() {
+        for label in HistoryLabel::ALL {
+            assert_eq!(HistoryLabel::ALL[position(label)], label);
+        }
+        let distinct: HashSet<_> = HistoryLabel::ALL.into_iter().collect();
+        assert_eq!(distinct.len(), HistoryLabel::ALL.len());
+    }
+}
