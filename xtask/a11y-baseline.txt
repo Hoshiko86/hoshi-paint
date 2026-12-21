@@ -1,24 +1,24 @@
-colors.slint:145 # missing accessible-role, accessible-label
-colors.slint:198 # missing accessible-role, accessible-label
-colors.slint:372 # missing accessible-role, accessible-label
-file-prompts.slint:30 # missing accessible-role, accessible-label
-file-prompts.slint:53 # missing accessible-role, accessible-label
-file-prompts.slint:8 # missing accessible-role, accessible-label
+colors.slint:ToolPanelFrame/Rectangle[1]/TouchArea[1] # missing accessible-role, accessible-label
+colors.slint:ToolPanelFrame/TouchArea[1] # missing accessible-role, accessible-label
+colors.slint:wheel/TouchArea[1] # missing accessible-role, accessible-label
+file-prompts.slint:FileErrorPrompt/FocusScope[1] # missing accessible-role, accessible-label
+file-prompts.slint:SaveConfiguration/FocusScope[1] # missing accessible-role, accessible-label
+file-prompts.slint:SavePrompt/FocusScope[1] # missing accessible-role, accessible-label
 gradient-slider.slint:keyboard # missing accessible-label
 gradient-slider.slint:touch # missing accessible-label
 icon-button.slint:keyboard # missing accessible-label
 icon-button.slint:touch # missing accessible-label
-image-settings.slint:34 # missing accessible-role, accessible-label
-layer-properties.slint:14 # missing accessible-role, accessible-label
-layers.slint:75 # missing accessible-role, accessible-label
+image-settings.slint:ImageSettings/ScrollView[1]/FocusScope[1] # missing accessible-role, accessible-label
+layer-properties.slint:LayerPropertiesDialog/FocusScope[1] # missing accessible-role, accessible-label
 layers.slint:drag-keys # missing accessible-role, accessible-label
-main-window.slint:894 # missing accessible-role, accessible-label
-main-window.slint:899 # missing accessible-role, accessible-label
-main-window.slint:905 # missing accessible-role, accessible-label
-main-window.slint:912 # missing accessible-role, accessible-label
-main-window.slint:931 # missing accessible-role, accessible-label
-main-window.slint:950 # missing accessible-role, accessible-label
+layers.slint:layer-list/Rectangle[1]/TouchArea[1] # missing accessible-role, accessible-label
+main-window.slint:AppWindow/ShortcutScope[1]/Rectangle[1]/TouchArea[1] # missing accessible-role, accessible-label
+main-window.slint:AppWindow/ShortcutScope[1]/Rectangle[2]/TouchArea[1] # missing accessible-role, accessible-label
+main-window.slint:AppWindow/ShortcutScope[1]/Rectangle[3]/TouchArea[1] # missing accessible-role, accessible-label
+main-window.slint:AppWindow/ShortcutScope[1]/Rectangle[4]/TouchArea[1] # missing accessible-role, accessible-label
+main-window.slint:AppWindow/ShortcutScope[1]/Rectangle[5]/TouchArea[1] # missing accessible-role, accessible-label
 main-window.slint:about-focus # missing accessible-role, accessible-label
+main-window.slint:about-focus/TouchArea[1] # missing accessible-role, accessible-label
 main-window.slint:background-input # missing accessible-role, accessible-label
 main-window.slint:canvas-focus # missing accessible-role, accessible-label
 main-window.slint:touch # missing accessible-role, accessible-label
