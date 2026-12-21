@@ -16,6 +16,7 @@ test-support = []
 arboard = { version = "=3.7.0", default-features = false, features = ["image-data"] }
 hoshi-controller = { path = "../../crates/hoshi-controller" }
 hoshi-core = { path = "../../crates/hoshi-core" }
+icu_plurals = { version = "2.4", features = ["compiled_data"] }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp", "gif", "tiff", "tga", "webp", "ico"] }
 png = "0.18"
 tempfile = "3"

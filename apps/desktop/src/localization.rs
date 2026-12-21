@@ -7,6 +7,7 @@ use crate::layout::Panel;
 use crate::shortcuts::{self, Command, KeyNames, LayerCommand, Zoom};
 use crate::{AppWindow, ColorPickerWindow, HistoryWindow, LayersWindow, Translations};
 use hoshi_controller::ToolId;
+use icu_plurals::{PluralCategory, PluralRules, PluralRulesPreferences};
 use slint::ComponentHandle;
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
@@ -555,6 +556,7 @@ pub(super) struct Localizer {
     locale: SupportedLocale,
     values: Rc<BTreeMap<String, String>>,
     fallback: Rc<BTreeMap<String, String>>,
+    rules: Option<Rc<PluralRules>>,
 }
 
 impl Localizer {
@@ -567,6 +569,7 @@ impl Localizer {
         };
         Self {
             locale: selection.resolved,
+            rules: cardinal_rules(selection.resolved.tag()).map(Rc::new),
             values,
             fallback,
         }
@@ -581,7 +584,38 @@ impl Localizer {
     }
 
     pub(super) fn format(&self, key: &str, arguments: &[(&str, &str)]) -> String {
-        let template = self.text(key);
+        self.render(key, self.text(key), arguments)
+    }
+
+    /// Selects a cardinal form. Supply the display value for `{count}` in arguments.
+    #[cfg_attr(
+        not(test),
+        expect(dead_code, reason = "reserved for the first plural message")
+    )]
+    pub(super) fn plural(&self, base: &str, count: u64, arguments: &[(&str, &str)]) -> String {
+        let category = self
+            .rules
+            .as_ref()
+            .map_or(PluralCategory::Other, |rules| rules.category_for(count));
+        let key = plural_key(base, category);
+        let other = format!("{base}_other");
+        let template = self
+            .values
+            .get(&key)
+            .or_else(|| self.values.get(&other))
+            // English uses one only for 1, even if the resolved language uses it for 21.
+            .or_else(|| match count {
+                1 => self.fallback.get(&format!("{base}_one")),
+                _ => None,
+            })
+            .or_else(|| self.fallback.get(&other));
+        match template {
+            Some(value) => self.render(&key, value, arguments),
+            None => other,
+        }
+    }
+
+    fn render(&self, key: &str, template: &str, arguments: &[(&str, &str)]) -> String {
         let expected = placeholder_names(template);
         debug_assert!(
             expected.is_ok(),
@@ -603,6 +637,23 @@ impl Localizer {
         );
         format_template(template, arguments)
     }
+}
+
+fn cardinal_rules(tag: &str) -> Option<PluralRules> {
+    let prefs = PluralRulesPreferences::from_locale_strict(&tag.parse().ok()?).ok()?;
+    PluralRules::try_new_cardinal(prefs).ok()
+}
+
+fn plural_key(base: &str, category: PluralCategory) -> String {
+    let suffix = match category {
+        PluralCategory::Zero => "zero",
+        PluralCategory::One => "one",
+        PluralCategory::Two => "two",
+        PluralCategory::Few => "few",
+        PluralCategory::Many => "many",
+        PluralCategory::Other => "other",
+    };
+    format!("{base}_{suffix}")
 }
 
 fn format_template(template: &str, arguments: &[(&str, &str)]) -> String {
@@ -1003,27 +1054,146 @@ mod tests {
     }
 
     fn validate_catalog(locale: SupportedLocale, values: &BTreeMap<String, String>) {
+        validate_messages(locale.tag(), values, &catalog(FALLBACK), REQUIRED_KEYS);
+    }
+
+    fn validate_messages(
+        tag: &str,
+        values: &BTreeMap<String, String>,
+        english_entries: &BTreeMap<String, String>,
+        required: &[&str],
+    ) {
+        // Register a family once by its base. English defines which keys expand.
+        let bases: BTreeSet<_> = english_entries
+            .keys()
+            .map(|key| match key.rsplit_once('_') {
+                Some((base, suffix)) if PluralCategory::get_for_cldr_string(suffix).is_some() => {
+                    assert!(
+                        english_entries.contains_key(&format!("{base}_other")),
+                        "missing en-US catalog key {base}_other"
+                    );
+                    base
+                }
+                _ => key.as_str(),
+            })
+            .collect();
+        assert_eq!(bases.into_iter().collect::<Vec<_>>(), required);
+        let rules = cardinal_rules(tag).expect("cardinal rules for catalog locale");
+        let mut schema = BTreeMap::new();
+        for &key in required {
+            let other = format!("{key}_other");
+            if let Some(reference) = english_entries.get(&other) {
+                for category in rules.categories() {
+                    schema.insert(plural_key(key, category), reference);
+                }
+            } else {
+                schema.insert(key.to_owned(), &english_entries[key]);
+            }
+        }
         assert_eq!(
-            values.keys().map(String::as_str).collect::<Vec<_>>(),
-            REQUIRED_KEYS,
-            "embedded {} catalog does not match the required schema",
-            locale.tag()
+            values.keys().collect::<Vec<_>>(),
+            schema.keys().collect::<Vec<_>>(),
+            "embedded {tag} catalog does not match the required schema"
         );
-        let english_entries = parse_catalog(FALLBACK.catalog).expect("embedded en-US catalog");
         for (key, value) in values {
-            let actual = placeholder_names(value).unwrap_or_else(|error| {
-                panic!("invalid {} catalog key {key}: {error}", locale.tag())
-            });
-            let reference = &english_entries[key];
+            let actual = placeholder_names(value)
+                .unwrap_or_else(|error| panic!("invalid {tag} catalog key {key}: {error}"));
+            let reference = schema[key];
             let expected = placeholder_names(reference)
                 .unwrap_or_else(|error| panic!("invalid en-US catalog key {key}: {error}"));
             assert_eq!(
-                actual,
-                expected,
-                "placeholder schema differs for {} catalog key {key}",
-                locale.tag()
+                actual, expected,
+                "placeholder schema differs for {tag} catalog key {key}"
             );
         }
+    }
+
+    fn plural_messages(forms: &[&str]) -> BTreeMap<String, String> {
+        forms
+            .iter()
+            .map(|form| (format!("items_{form}"), format!("{{count}} {form}")))
+            .collect()
+    }
+
+    fn plural_localizer(tag: &str, forms: &[&str]) -> Localizer {
+        Localizer {
+            locale: FALLBACK,
+            rules: Some(Rc::new(cardinal_rules(tag).unwrap())),
+            values: Rc::new(plural_messages(forms)),
+            fallback: Rc::new(plural_messages(&["one", "other"])),
+        }
+    }
+
+    #[test]
+    fn plural_selects_cardinal_forms_and_formats_the_supplied_count() {
+        let check = |tag: &str, forms: &[&str], cases: &[(u64, &str)]| {
+            let localizer = plural_localizer(tag, forms);
+            validate_messages(tag, &localizer.values, &localizer.fallback, &["items"]);
+            for &(count, form) in cases {
+                let display = format!("[{count}]");
+                assert_eq!(
+                    localizer.plural("items", count, &[("count", &display)]),
+                    format!("{display} {form}"),
+                    "{tag}"
+                );
+            }
+        };
+        check(
+            "en-US",
+            &["one", "other"],
+            &[(1, "one"), (0, "other"), (2, "other")],
+        );
+        check(
+            "ru",
+            &["one", "few", "many", "other"],
+            &[
+                (1, "one"),
+                (2, "few"),
+                (5, "many"),
+                (21, "one"),
+                (11, "many"),
+            ],
+        );
+        check(
+            "ja",
+            &["other"],
+            &[
+                (0, "other"),
+                (1, "other"),
+                (2, "other"),
+                (u64::MAX, "other"),
+            ],
+        );
+    }
+
+    #[test]
+    fn plural_prefers_local_other_then_uses_english_cardinal_rules() {
+        let localizer = plural_localizer("ru", &["other"]);
+        assert_eq!(localizer.plural("items", 1, &[("count", "1")]), "1 other");
+        let missing = plural_localizer("ru", &[]);
+        assert_eq!(missing.plural("items", 1, &[("count", "1")]), "1 one");
+        assert_eq!(missing.plural("items", 21, &[("count", "21")]), "21 other");
+    }
+
+    #[test]
+    #[should_panic(expected = "embedded ru catalog does not match the required schema")]
+    fn plural_validator_rejects_missing_few() {
+        let localizer = plural_localizer("ru", &["one", "many", "other"]);
+        validate_messages("ru", &localizer.values, &localizer.fallback, &["items"]);
+    }
+
+    #[test]
+    #[should_panic(expected = "missing en-US catalog key items_other")]
+    fn plural_validator_requires_english_other() {
+        let values = plural_messages(&["one"]);
+        validate_messages("en-US", &values, &values, &["items"]);
+    }
+
+    #[test]
+    #[should_panic(expected = "embedded ja catalog does not match the required schema")]
+    fn plural_validator_rejects_extra_one() {
+        let localizer = plural_localizer("ja", &["one", "other"]);
+        validate_messages("ja", &localizer.values, &localizer.fallback, &["items"]);
     }
 
     #[test]
@@ -1237,12 +1407,7 @@ mod tests {
     fn every_catalog_has_the_same_nonempty_keys() {
         for locale in LOCALES {
             let values = catalog(locale);
-            assert_eq!(
-                values.keys().map(String::as_str).collect::<Vec<_>>(),
-                REQUIRED_KEYS,
-                "{}",
-                locale.tag()
-            );
+            validate_catalog(locale, &values);
             assert!(
                 values.values().all(|value| !value.trim().is_empty()),
                 "{}",
