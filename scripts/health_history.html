@@ -71,7 +71,7 @@ th { color: var(--text-secondary); font-weight: 600; }
   <div class="stats" id="stats"></div>
   <h2>PRs merged per week</h2>
   <div class="panel">
-    <div class="legend"><span><i style="background:var(--s1)"></i>Codex</span><span><i style="background:var(--s2)"></i>Claude</span><span><i style="background:var(--s3)"></i>Kate</span><span>Weeks start Monday. Who did the work is read from the branch (codex/, claude/, other).</span></div>
+    <div class="legend"><span><i style="background:var(--s1)"></i>Codex</span><span><i style="background:var(--s2)"></i>Claude</span><span><i style="background:var(--s3)"></i>Owner</span><span>Weeks start Monday. Who did the work is read from the branch (codex/, claude/, other).</span></div>
     <div class="weeks" id="weeks"></div>
   </div>
   <h2>Merges per day</h2>
@@ -102,12 +102,12 @@ th { color: var(--text-secondary); font-weight: 600; }
     const tot = t.totals, best = new Set(t.best_weeks), slow = new Set(t.slowest_weeks);
     const bestWeek = t.weeks.find((w) => w.week === t.best_weeks[0]);
     $("#stats").innerHTML = [[fmt(tot.merged, 0), `PRs merged since ${day(t.since)}`], [fmt(tot.codex, 0), "by Codex"], [fmt(tot.claude, 0), "by Claude"],
-      [fmt(tot.owner, 0), "by you"], [fmt(tot.per_active_day), `per active day (${tot.active_days} of ${tot.days} days)`],
+      [fmt(tot.owner, 0), "by the owner"], [fmt(tot.per_active_day), `per active day (${tot.active_days} of ${tot.days} days)`],
       [bestWeek ? fmt(bestWeek.merged, 0) : "–", bestWeek ? `best week, ${day(bestWeek.week)}` : "best week"]]
       .map(([n, s]) => `<div class="stat"><b>${n}</b><span>${esc(s)}</span></div>`).join("");
     const max = Math.max(1, ...t.weeks.map((w) => w.merged));
     $("#weeks").innerHTML = t.weeks.map((w) => {
-      const seg = [["codex", "var(--s1)", "Codex"], ["claude", "var(--s2)", "Claude"], ["owner", "var(--s3)", "Kate"]]
+      const seg = [["codex", "var(--s1)", "Codex"], ["claude", "var(--s2)", "Claude"], ["owner", "var(--s3)", "Owner"]]
         .filter(([k]) => w[k] > 0)
         .map(([k, c, n]) => `<span style="width:${(100 * w[k]) / max}%;background:${c}" data-tip="${esc(`${n}: ${w[k]}`)}"></span>`).join("");
       const tag = best.has(w.week) ? `<span class="tag hi">High</span>` : slow.has(w.week) ? `<span class="tag lo">Low</span>` : w.partial ? `<span class="tag lo">So far</span>` : "";
@@ -116,7 +116,7 @@ th { color: var(--text-secondary); font-weight: 600; }
     const dmax = Math.max(1, ...t.days.map((d) => d.merged));
     $("#days").innerHTML = t.days.map((d) => `<span class="${d.merged ? "" : "zero"}" style="height:${d.merged ? (100 * d.merged) / dmax : 2}%" data-tip="${esc(`${day(d.date)}: ${d.merged} merged`)}"></span>`).join("");
     $("#dayspan").textContent = `${day(t.days[0].date)} to ${day(t.days[t.days.length - 1].date)} · busiest day ${dmax} merges · ${tot.days - tot.active_days} days with none`;
-    $("#table").innerHTML = `<tr><th>Week of</th><th>Merged</th><th>Codex</th><th>Claude</th><th>Kate</th><th>Codex issues closed</th><th>Median cycle</th><th>Q&amp;A rounds</th></tr>` +
+    $("#table").innerHTML = `<tr><th>Week of</th><th>Merged</th><th>Codex</th><th>Claude</th><th>Owner</th><th>Codex issues closed</th><th>Median cycle</th><th>Q&amp;A rounds</th></tr>` +
       t.weeks.slice().reverse().map((w) => `<tr><td>${esc(day(w.week))}${w.partial ? " (so far)" : ""}</td><td>${w.merged}</td><td>${w.codex}</td><td>${w.claude}</td><td>${w.owner}</td><td>${w.issues_closed}</td><td>${hours(w.median_cycle_hours)}</td><td>${w.questions}</td></tr>`).join("");
     $("#trends").innerHTML = TRENDS.map(([key, label, unit]) => {
       const pts = history.filter((h) => h[key] != null);
