@@ -60,6 +60,7 @@ a { color: var(--series-1); }
 .stack span:first-child { border-radius: 4px 0 0 4px; } .stack span:last-child { border-radius: 0 4px 4px 0; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--text-secondary); }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--grid); vertical-align: top; }
 th { color: var(--text-secondary); font-weight: 600; }
@@ -260,13 +261,33 @@ function render(report, history) {
   else tiles.push(tile({ label: "Escaped defects (bug label)", value: fmt(de.per_10_prs, 2), status: grade(de.per_10_prs, 0.5, 1.5, true),
     sub: `bugs per 10 merged PRs · ${de.bugs} bugs, ${de.merged_prs} PRs · 90 days${de.open.length ? ` · open: ${de.open.map((b) => "#" + b.number).join(", ")}` : ""}` }));
 
-  // 13. AI spend
+  // 13. AI spend, by provider and agent role
   const sp = m.spend;
   if (err(sp)) tiles.push(tile({ label: "AI spend", error: err(sp) }));
-  else if (!sp.configured) tiles.push(tile({ label: "AI spend (OpenAI)", value: "Not connected", status: "info", statusText: "Setup needed",
-    sub: "Add the OPENAI_ADMIN_KEY repository secret to see Codex dollars per week and per issue." }));
-  else tiles.push(tile({ label: "AI spend (OpenAI)", value: `$${fmt(sp.usd_7d, 2)}<small>this week</small>`, status: "info", statusText: `$${fmt(sp.usd_30d, 2)} / 30 d`,
-    sub: `${sp.usd_per_issue == null ? "–" : "$" + fmt(sp.usd_per_issue, 2)} per issue closed (${fmt(sp.issues_closed, 0)} in 30 days)`, history, key: "spend_7d", unit: " $" }));
+  else if (!sp.providers) tiles.push(tile({ label: "AI spend", value: "–", sub: "Waiting for the next refresh." }));
+  else {
+    const pv = sp.providers;
+    const usd = (v) => v == null ? "?" : "$" + fmt(v, 2);
+    const names = { anthropic: "Anthropic (Claude)", openai: "OpenAI (Codex)", google: "Google (Gemini)" };
+    const line = (k) => `${names[k]} ${usd(pv[k].usd)}${k === "openai" ? "" : k === "anthropic" ? " / mo, flat" : " (free tier)"}`;
+    tiles.push(tile({ label: "AI spend (30 days)", value: sp.usd_30d == null ? "Partial" : `${usd(sp.usd_30d)}${sp.complete ? "" : "<small>+ unknown</small>"}`,
+      status: "info", statusText: sp.usd_per_issue == null ? "Spend" : `${usd(sp.usd_per_issue)} / issue`,
+      sub: ["anthropic", "openai", "google"].map(line).join(" · "), history, key: "spend_7d", unit: " $" }));
+    const provColors = { anthropic: "var(--series-2)", openai: "var(--series-1)", google: "var(--series-3)" };
+    const roleRows = sp.roles.map((r) => `<tr><td><i class="dot" style="background:${provColors[r.provider]}"></i>${esc(r.label)}</td>
+      <td class="num">${fmt(r.runs, 0)}</td><td class="num">${r.tokens ? fmt(r.tokens / 1000, 0) + "k" : "–"}</td>
+      <td class="num">${r.usd != null ? usd(r.usd) : r.provider === "openai" ? "?" : r.provider === "google" ? "free" : "flat"}</td></tr>`).join("");
+    const items = (pv.openai.line_items || []).slice(0, 6).map((i) => `<li>${esc(i.item)}: ${usd(i.usd)}</li>`).join("");
+    const setup = [];
+    if (!pv.openai.connected) setup.push("OpenAI dollars need the <code>OPENAI_ADMIN_KEY</code> secret (an OpenAI admin key; it reads the Costs API).");
+    if (pv.anthropic.usd == null) setup.push("Set the repository variable <code>AI_ANTHROPIC_MONTHLY_USD</code> to your Claude plan's monthly price.");
+    panels.push(`<div class="panel"><h3>AI spend by provider and agent (30 days)</h3>
+      ${stackBar(["anthropic", "openai", "google"].map((k) => ({ label: names[k] + " runs", value: pv[k].runs, color: provColors[k] })))}
+      <table style="margin-top:8px"><tr><th>Agent</th><th class="num">Runs</th><th class="num">Codex tokens</th><th class="num">Cost</th></tr>${roleRows}</table>
+      <p class="muted">Claude runs on a flat subscription and Gemini on the free tier, so only Codex has a per-run cost. Codex dollars are the real OpenAI bill, shared between implement and fix runs by tokens (only runs since Dec 18 report tokens).</p>
+      ${items ? `<p class="muted">OpenAI bill by line item:</p><ul class="items">${items}</ul>` : ""}
+      ${setup.length ? `<p class="muted">${setup.join(" ")}</p>` : ""}</div>`);
+  }
 
   // 14. Dependencies
   const dp = m.dependencies;

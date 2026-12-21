@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-21T01:30:55+00:00",
+ "generated": "2026-12-21T02:25:01+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "29b04c2",
+ "sha": "3fcd241",
  "metrics": {
   "coverage": {
    "crates": [
@@ -48,12 +48,12 @@
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 386
+     "count": 404
     },
     {
      "kind": "UI (headless)",
      "what": "desktop tests on Slint's testing backend",
-     "count": 320
+     "count": 327
     },
     {
      "kind": "Native smoke",
@@ -63,10 +63,10 @@
     {
      "kind": "Tooling",
      "what": "xtask and scripts/ tests",
-     "count": 131
+     "count": 151
     }
    ],
-   "total": 1036,
+   "total": 1081,
    "ci": {
     "executed": 940,
     "failures": 0,
@@ -327,10 +327,10 @@
   },
   "issues": {
    "quality": {
-    "issues": 241,
-    "with_questions": 23,
-    "percent_clean": 90.5,
-    "questions": 32,
+    "issues": 250,
+    "with_questions": 24,
+    "percent_clean": 90.4,
+    "questions": 33,
     "owner_pings": 16,
     "worst": [
      {
@@ -360,8 +360,8 @@
       "questions": 2,
       "owner_pings": 1,
       "started": "2026-12-21T00:54:37+00:00",
-      "closed": null,
-      "cycle_hours": null
+      "closed": "2026-12-21T01:35:55+00:00",
+      "cycle_hours": 0.69
      },
      {
       "number": 580,
@@ -396,120 +396,30 @@
     ]
    },
    "cycle": {
-    "closed": 168,
+    "closed": 177,
     "median_hours": 0.49,
-    "p85_hours": 12.92,
+    "p85_hours": 7.47,
     "in_progress": [
      {
-      "number": 690,
-      "title": "[REF-14] Paint.NET driver: choose the blend mode robustly and verify it",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/690",
-      "started": "2026-12-21T01:03:49+00:00"
+      "number": 697,
+      "title": "[L10N-4a] Locale number formatting in the status bar (ADR 0016 L4)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/697",
+      "started": "2026-12-21T02:24:20+00:00"
      },
      {
-      "number": 674,
-      "title": "[PEN-2] Pressure in controller pointer input and brush strokes",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/674",
-      "started": "2026-12-21T00:54:37+00:00"
+      "number": 666,
+      "title": "[DCAST-2] Make shape_rendering.rs cast-free (cast ratchet)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/666",
+      "started": "2026-12-21T02:24:22+00:00"
      },
      {
-      "number": 661,
-      "title": "[CLEAN-7] Deny cast lints in the desktop app with a per-module ratchet",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/661",
-      "started": "2026-12-21T01:13:44+00:00"
+      "number": 663,
+      "title": "[CCAST-2] Make the tools module cast-free (cast ratchet)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/663",
+      "started": "2026-12-21T02:24:21+00:00"
      }
     ],
     "recent": [
-     {
-      "number": 608,
-      "title": "[CAST-3] Make shapes.rs and stroke.rs cast-free (CLEAN-5 ratchet)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/608",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-19T04:53:15+00:00",
-      "closed": "2026-12-19T06:24:54+00:00",
-      "cycle_hours": 1.53
-     },
-     {
-      "number": 580,
-      "title": "[PENCIL-1] Pencil tool in the controller",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/580",
-      "questions": 2,
-      "owner_pings": 1,
-      "started": "2026-12-19T05:27:41+00:00",
-      "closed": "2026-12-19T06:38:36+00:00",
-      "cycle_hours": 1.18
-     },
-     {
-      "number": 582,
-      "title": "[VIEW-2] Keyboard scrolling and Ctrl+PgUp/PgDn image switching",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/582",
-      "questions": 1,
-      "owner_pings": 0,
-      "started": "2026-12-19T06:14:08+00:00",
-      "closed": "2026-12-19T06:40:15+00:00",
-      "cycle_hours": 0.44
-     },
-     {
-      "number": 628,
-      "title": "[REF-5] Paint.NET driver: accept imported layer names like \"top: Background\"",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/628",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-19T07:02:27+00:00",
-      "closed": "2026-12-19T07:13:05+00:00",
-      "cycle_hours": 0.18
-     },
-     {
-      "number": 626,
-      "title": "[CAST-4] Make selection.rs and clip.rs cast-free (CLEAN-5 ratchet)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/626",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-19T06:53:18+00:00",
-      "closed": "2026-12-19T07:16:43+00:00",
-      "cycle_hours": 0.39
-     },
-     {
-      "number": 627,
-      "title": "[CAST-5] Make the rendering module cast-free (CLEAN-5 ratchet)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/627",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-19T06:53:19+00:00",
-      "closed": "2026-12-19T07:17:44+00:00",
-      "cycle_hours": 0.41
-     },
-     {
-      "number": 584,
-      "title": "[IMG-2] Canvas Size: Primary, White and Black fills",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/584",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-19T07:01:11+00:00",
-      "closed": "2026-12-19T07:23:04+00:00",
-      "cycle_hours": 0.36
-     },
-     {
-      "number": 587,
-      "title": "[COLOR-1] C key switches the active color slot",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/587",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-19T07:01:12+00:00",
-      "closed": "2026-12-19T07:30:21+00:00",
-      "cycle_hours": 0.49
-     },
-     {
-      "number": 634,
-      "title": "[REF-6] Paint.NET driver: treat a vanished dialog as closed",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/634",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-19T07:36:20+00:00",
-      "closed": "2026-12-19T07:50:21+00:00",
-      "cycle_hours": 0.23
-     },
      {
       "number": 583,
       "title": "[IMG-1] Ctrl+H and Ctrl+G rotate the image",
@@ -719,6 +629,96 @@
       "started": "2026-12-21T00:54:37+00:00",
       "closed": "2026-12-21T01:20:11+00:00",
       "cycle_hours": 0.43
+     },
+     {
+      "number": 674,
+      "title": "[PEN-2] Pressure in controller pointer input and brush strokes",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/674",
+      "questions": 2,
+      "owner_pings": 1,
+      "started": "2026-12-21T00:54:37+00:00",
+      "closed": "2026-12-21T01:35:55+00:00",
+      "cycle_hours": 0.69
+     },
+     {
+      "number": 690,
+      "title": "[REF-14] Paint.NET driver: choose the blend mode robustly and verify it",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/690",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T01:03:49+00:00",
+      "closed": "2026-12-21T01:40:45+00:00",
+      "cycle_hours": 0.62
+     },
+     {
+      "number": 661,
+      "title": "[CLEAN-7] Deny cast lints in the desktop app with a per-module ratchet",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/661",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T01:13:44+00:00",
+      "closed": "2026-12-21T01:51:11+00:00",
+      "cycle_hours": 0.62
+     },
+     {
+      "number": 695,
+      "title": "[L10N-2] Catalog file checks: orphans, empty values, menu access keys (ADR 0016 L2)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/695",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T01:32:48+00:00",
+      "closed": "2026-12-21T01:55:28+00:00",
+      "cycle_hours": 0.38
+     },
+     {
+      "number": 696,
+      "title": "[L10N-3] Plural messages with CLDR rules (ADR 0016 L3)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/696",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T01:32:49+00:00",
+      "closed": "2026-12-21T01:58:42+00:00",
+      "cycle_hours": 0.43
+     },
+     {
+      "number": 702,
+      "title": "[REF-15] Paint.NET driver: choose blend modes with arrow keys only, never close the dialog",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/702",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T01:54:37+00:00",
+      "closed": "2026-12-21T02:11:05+00:00",
+      "cycle_hours": 0.27
+     },
+     {
+      "number": 662,
+      "title": "[CCAST-1] Make preview.rs cast-free (cast ratchet)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/662",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T01:52:04+00:00",
+      "closed": "2026-12-21T02:14:46+00:00",
+      "cycle_hours": 0.38
+     },
+     {
+      "number": 675,
+      "title": "[ELLIPSE-1] Ellipse Select in the controller",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/675",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T01:52:04+00:00",
+      "closed": "2026-12-21T02:15:01+00:00",
+      "cycle_hours": 0.38
+     },
+     {
+      "number": 665,
+      "title": "[DCAST-1] Make colors.rs and color_wheel.rs cast-free (cast ratchet)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/665",
+      "questions": 1,
+      "owner_pings": 0,
+      "started": "2026-12-21T01:52:05+00:00",
+      "closed": "2026-12-21T02:19:34+00:00",
+      "cycle_hours": 0.46
      }
     ]
    },
@@ -729,10 +729,10 @@
    "window_days": 30,
    "runs": 600,
    "flaky": {
-    "count": 14,
-    "percent": 2.3,
+    "count": 12,
+    "percent": 2.0,
     "infra_reruns": 0,
-    "reruns": 19,
+    "reruns": 17,
     "recent": [
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50407245333",
@@ -777,14 +777,14 @@
     ]
    },
    "main": {
-    "runs": 66,
-    "green": 52,
+    "runs": 61,
+    "green": 47,
     "red": 6,
     "cancelled": 8,
-    "percent": 89.7,
+    "percent": 88.7,
     "last": "success"
    },
-   "red_first_try": 188,
+   "red_first_try": 194,
    "minutes": [
     {
      "job": "Linux",
@@ -821,22 +821,15 @@
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 172,
-    "ready_first": 154,
-    "percent": 89.5
+    "reviewed": 178,
+    "ready_first": 160,
+    "percent": 89.9
    },
    "stuck": {
-    "open": [
-     {
-      "number": 693,
-      "title": "[REF-14] Paint.NET driver: choose the blend mode robustly and verify it",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/693",
-      "hours": null
-     }
-    ],
-    "count": 1,
-    "median_ready_to_merge_hours": 0.17,
-    "merged": 165
+    "open": [],
+    "count": 0,
+    "median_ready_to_merge_hours": 0.18,
+    "merged": 172
    },
    "ok": true
   },
@@ -855,16 +848,10 @@
   },
   "defects": {
    "window_days": 90,
-   "bugs": 21,
-   "merged_prs": 379,
-   "per_10_prs": 0.55,
-   "open": [
-    {
-     "number": 690,
-     "title": "[REF-14] Paint.NET driver: choose the blend mode robustly and verify it",
-     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/690"
-    }
-   ],
+   "bugs": 22,
+   "merged_prs": 388,
+   "per_10_prs": 0.57,
+   "open": [],
    "ok": true
   },
   "dependencies": {
@@ -1092,8 +1079,91 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 168,
+   "issues_closed": 177,
    "configured": false,
+   "providers": {
+    "openai": {
+     "billing": "metered",
+     "usd": null,
+     "connected": false,
+     "line_items": [],
+     "runs": 136
+    },
+    "anthropic": {
+     "billing": "subscription",
+     "usd": null,
+     "runs": 358
+    },
+    "google": {
+     "billing": "free tier",
+     "usd": 0.0,
+     "runs": 7
+    }
+   },
+   "roles": [
+    {
+     "provider": "openai",
+     "role": "implement",
+     "label": "Codex: implement an issue",
+     "runs": 109,
+     "tokens": 2983714,
+     "usd": null
+    },
+    {
+     "provider": "openai",
+     "role": "fix",
+     "label": "Codex: fix a PR after review",
+     "runs": 27,
+     "tokens": 86905,
+     "usd": null
+    },
+    {
+     "provider": "google",
+     "role": "fix",
+     "label": "Gemini: fix a PR (fallback)",
+     "runs": 7,
+     "tokens": null,
+     "usd": null
+    },
+    {
+     "provider": "anthropic",
+     "role": "review",
+     "label": "Claude: first PR review",
+     "runs": 322,
+     "tokens": null,
+     "usd": null
+    },
+    {
+     "provider": "anthropic",
+     "role": "recheck",
+     "label": "Claude: re-check after fixes",
+     "runs": 14,
+     "tokens": null,
+     "usd": null
+    },
+    {
+     "provider": "anthropic",
+     "role": "scope",
+     "label": "Claude: answer a Codex question",
+     "runs": 19,
+     "tokens": null,
+     "usd": null
+    },
+    {
+     "provider": "anthropic",
+     "role": "architect",
+     "label": "Claude: architect requests",
+     "runs": 3,
+     "tokens": null,
+     "usd": null
+    }
+   ],
+   "daily": [],
+   "complete": false,
+   "usd_30d": null,
+   "usd_7d": null,
+   "usd_per_issue": null,
+   "openai_tokens": 3070619,
    "ok": true
   },
   "throughput": {
@@ -1189,12 +1259,12 @@
     },
     {
      "week": "2026-12-21",
-     "codex": 13,
-     "claude": 2,
+     "codex": 21,
+     "claude": 3,
      "owner": 0,
-     "issues_closed": 12,
-     "questions": 0,
-     "merged": 15,
+     "issues_closed": 21,
+     "questions": 3,
+     "merged": 24,
      "median_cycle_hours": 0.4,
      "partial": true
     }
@@ -1406,7 +1476,7 @@
     },
     {
      "date": "2026-12-21",
-     "merged": 15
+     "merged": 24
     }
    ],
    "best_weeks": [
@@ -1420,12 +1490,12 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 379,
-    "codex": 228,
-    "claude": 131,
+    "merged": 388,
+    "codex": 236,
+    "claude": 132,
     "owner": 20,
-    "issues_closed": 236,
-    "per_active_day": 13.5,
+    "issues_closed": 245,
+    "per_active_day": 13.9,
     "active_days": 28,
     "days": 52
    },

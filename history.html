@@ -102,7 +102,7 @@ th { color: var(--text-secondary); font-weight: 600; }
     const tot = t.totals, best = new Set(t.best_weeks), slow = new Set(t.slowest_weeks);
     const bestWeek = t.weeks.find((w) => w.week === t.best_weeks[0]);
     $("#stats").innerHTML = [[fmt(tot.merged, 0), `PRs merged since ${day(t.since)}`], [fmt(tot.codex, 0), "by Codex"], [fmt(tot.claude, 0), "by Claude"],
-      [fmt(tot.owner, 0), "by you"], [fmt(tot.per_active_day), `per active day (${tot.active_days} of ${tot.days} days)`],
+      [fmt(tot.owner, 0), "by the owner"], [fmt(tot.per_active_day), `per active day (${tot.active_days} of ${tot.days} days)`],
       [bestWeek ? fmt(bestWeek.merged, 0) : "–", bestWeek ? `best week, ${day(bestWeek.week)}` : "best week"]]
       .map(([n, s]) => `<div class="stat"><b>${n}</b><span>${esc(s)}</span></div>`).join("");
     const max = Math.max(1, ...t.weeks.map((w) => w.merged));
