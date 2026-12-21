@@ -49,7 +49,7 @@ jobs:
       id-token: write
       actions: read
       checks: read
-      statuses: read
+      statuses: write
     outputs:
       verdict: ${{ fromJSON(steps.recheck.outputs.structured_output || '{}').verdict }}
       fixes: ${{ fromJSON(steps.recheck.outputs.structured_output || '{}').fixes }}
@@ -116,6 +116,7 @@ jobs:
         env:
           PR: ${{ inputs.pr }}
           ROUND: ${{ inputs.round }}
+          SHA: ${{ needs.fix.outputs.sha }}
           RESULT: ${{ steps.recheck.outputs.structured_output }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         with:
@@ -129,6 +130,15 @@ jobs:
             const body = comment ||
               `**Re-check (round ${process.env.ROUND}/3):** no verdict was returned. See the [workflow run](${process.env.RUN_URL}).`;
             await github.rest.issues.createComment({ owner, repo, issue_number, body: body.slice(0, 60000) });
+            // Any verdict but "ready" withdraws an earlier "ready" on this commit:
+            // two reviews can run on one commit (PR 545), and only the newest counts.
+            if (verdict !== 'ready' && process.env.SHA) {
+              await github.rest.repos.createCommitStatus({ owner, repo, sha: process.env.SHA, state: 'failure',
+                context: 'agent-review', description: `Claude: ${verdict || 'no verdict'}` });
+              try {
+                await github.rest.issues.removeLabel({ owner, repo, issue_number, name: 'agent-ready' });
+              } catch (e) { if (e.status !== 404) throw e; }
+            }
             const needsOwner = verdict === 'needs_owner' || !verdict ||
               (verdict === 'fixes' && !(result.fixes || '').trim());
             if (needsOwner) {
