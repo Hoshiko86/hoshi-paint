@@ -1,8 +1,10 @@
 //! Locale selection and catalog fallback for the desktop adapter.
 
 mod locales;
+mod pseudo;
 
 use self::locales::{FALLBACK, LOCALES, SupportedLocale, supported_locale};
+use self::pseudo::PseudoLocale;
 use crate::layout::Panel;
 use crate::shortcuts::{self, Command, KeyNames, LayerCommand, Zoom};
 use crate::{AppWindow, ColorPickerWindow, HistoryWindow, LayersWindow, Translations};
@@ -546,6 +548,7 @@ const fn key_before(mut left: &[u8], mut right: &[u8]) -> bool {
 pub struct LocaleSelection {
     requested: Vec<String>,
     resolved: SupportedLocale,
+    pseudo: Option<PseudoLocale>,
 }
 
 /// Immutable, validated presentation text for one resolved locale.
@@ -554,7 +557,7 @@ pub struct LocaleSelection {
 /// environment variables or parsing catalogs themselves.
 #[derive(Clone)]
 pub(super) struct Localizer {
-    locale: SupportedLocale,
+    tag: &'static str,
     values: Rc<BTreeMap<String, String>>,
     fallback: Rc<BTreeMap<String, String>>,
     rules: Option<Rc<PluralRules>>,
@@ -564,13 +567,17 @@ pub(super) struct Localizer {
 impl Localizer {
     pub(super) fn new(selection: &LocaleSelection) -> Self {
         let fallback = Rc::new(catalog(FALLBACK));
-        let values = if selection.resolved.tag() == FALLBACK.tag() {
+        let values = if let Some(pseudo) = selection.pseudo {
+            Rc::new(pseudo.catalog(&fallback))
+        } else if selection.resolved.tag() == FALLBACK.tag() {
             Rc::clone(&fallback)
         } else {
             Rc::new(catalog(selection.resolved))
         };
         Self {
-            locale: selection.resolved,
+            tag: selection
+                .pseudo
+                .map_or(selection.resolved.tag(), PseudoLocale::tag),
             rules: cardinal_rules(selection.resolved.tag()).map(Rc::new),
             numbers: decimal_formatter(selection.resolved.tag()).map(Rc::new),
             values,
@@ -578,11 +585,17 @@ impl Localizer {
         }
     }
 
+    /// Whether the selected catalog requests right-to-left layout.
+    #[cfg_attr(not(test), expect(dead_code, reason = "reserved for layout mirroring"))]
+    pub(super) fn is_rtl(&self) -> bool {
+        self.tag == PseudoLocale::Rtl.tag()
+    }
+
     pub(super) fn text<'a>(&'a self, key: &'a str) -> &'a str {
         if let Some(value) = self.values.get(key) {
             return value;
         }
-        debug_assert!(false, "missing {} catalog key {key}", self.locale.tag());
+        debug_assert!(false, "missing {} catalog key {key}", self.tag);
         self.fallback.get(key).map(String::as_str).unwrap_or(key)
     }
 
@@ -649,7 +662,7 @@ impl Localizer {
         debug_assert!(
             expected.is_ok(),
             "invalid {} catalog key {key}: {expected:?}",
-            self.locale.tag()
+            self.tag
         );
         let expected = expected.unwrap_or_default();
         let supplied: BTreeSet<&str> = arguments.iter().map(|(name, _)| *name).collect();
@@ -662,7 +675,7 @@ impl Localizer {
             supplied,
             expected.iter().map(String::as_str).collect(),
             "arguments do not match placeholders for {} catalog key {key}",
-            self.locale.tag()
+            self.tag
         );
         format_template(template, arguments)
     }
@@ -765,14 +778,26 @@ where
     LocaleSelection {
         requested,
         resolved,
+        pseudo: None,
     }
+}
+
+// Only the explicit environment override may opt into generated catalogs.
+fn select_override(tag: &str) -> LocaleSelection {
+    let mut selection = select_preferred([tag]);
+    if let Some(pseudo) = PseudoLocale::from_tag(tag.trim()) {
+        // Both generated catalogs use English plural forms and number formatting.
+        selection.resolved = FALLBACK;
+        selection.pseudo = Some(pseudo);
+    }
+    selection
 }
 
 pub fn system_selection() -> LocaleSelection {
     if let Ok(override_locale) = std::env::var("HOSHI_LOCALE")
         && !override_locale.trim().is_empty()
     {
-        return select_preferred([override_locale]);
+        return select_override(&override_locale);
     }
     select_preferred(sys_locale::get_locales())
 }
@@ -839,7 +864,7 @@ fn apply_translations(translations: Translations<'_>, localizer: &Localizer) {
         }
     };
     apply_catalog(&translations, text);
-    translations.set_locale(localizer.locale.tag().into());
+    translations.set_locale(localizer.tag.into());
     let names = KeyNames {
         ctrl: localizer.text("key_ctrl"),
         shift: localizer.text("key_shift"),
@@ -1169,7 +1194,7 @@ mod tests {
 
     fn plural_localizer(tag: &str, forms: &[&str]) -> Localizer {
         Localizer {
-            locale: FALLBACK,
+            tag: FALLBACK.tag(),
             rules: Some(Rc::new(cardinal_rules(tag).unwrap())),
             numbers: None,
             values: Rc::new(plural_messages(forms)),
