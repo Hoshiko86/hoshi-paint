@@ -81,6 +81,33 @@ impl Controller {
         self.shape_kind = kind;
         Ok(())
     }
+
+    /// Corner radius in document pixels for the next shape.
+    pub fn corner_radius(&self) -> f64 {
+        self.corner_radius
+    }
+
+    /// Adjusts the preview and future shapes, capping finite nonnegative radii at 1000 px.
+    pub fn set_corner_radius(&mut self, radius: f64) -> Result<(), ControllerError> {
+        if !radius.is_finite() || radius < 0.0 {
+            return Err(ControllerError::InvalidInput);
+        }
+        let radius = radius.min(1000.0);
+        if let Some(mut shape) = self.document.active_shape() {
+            shape.corner_radius = radius;
+            self.document.adjust_shape(shape)?;
+            if let Some(ActiveDrag::Tool {
+                state: ToolState::Shapes(tool),
+                ..
+            }) = &mut self.drag
+            {
+                tool.set_corner_radius(radius);
+            }
+        }
+        self.corner_radius = radius;
+        Ok(())
+    }
+
     pub fn rotation_pivot(&self) -> Option<Point> {
         if self.tool == Tool::MovePixels {
             return Some(self.pixel_pivot(move_pixels::frame(&self.document)));

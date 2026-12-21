@@ -40,6 +40,18 @@ pub(crate) struct ShapeTool {
 }
 
 impl ShapeTool {
+    /// Keep the next pointer move from restoring the radius captured at drag start.
+    pub(crate) fn set_corner_radius(&mut self, radius: f64) {
+        match &mut self.gesture {
+            ShapeGesture::Move { original, .. }
+            | ShapeGesture::Resize { original, .. }
+            | ShapeGesture::Rotate { original, .. } => {
+                original.corner_radius = radius;
+            }
+            ShapeGesture::CreateShape { .. } | ShapeGesture::Pivot { .. } => {}
+        }
+    }
+
     fn shape_at(template: Shape, x: i32, y: i32, width: u32, height: u32) -> Shape {
         Shape {
             x,

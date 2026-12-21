@@ -1,5 +1,6 @@
 use hoshi_controller::{
-    Controller, EditCursor, HandleKind, InputModifiers, PointerButton, ResizeHandle, Tool,
+    Controller, ControllerError, EditCursor, HandleKind, InputModifiers, PointerButton,
+    ResizeHandle, Tool,
 };
 use hoshi_core::ShapeKind;
 
@@ -24,6 +25,84 @@ fn handle(c: &Controller, kind: HandleKind) -> (f64, f64) {
 
 fn rotation(c: &Controller) -> i32 {
     c.document().active_shape().unwrap().rotation_degrees
+}
+
+#[test]
+fn rounded_rectangle_uses_the_selected_radius_and_shift_constraint() {
+    let mut c = Controller::new(256, 256).unwrap();
+    assert_eq!(c.corner_radius(), 20.0);
+    c.set_corner_radius(12.5).unwrap();
+    c.set_shape_kind(ShapeKind::RoundedRectangle).unwrap();
+    c.set_aspect_lock(true).unwrap();
+    c.pointer_down(40., 40.).unwrap();
+    c.pointer_move(140., 100.).unwrap();
+    c.pointer_up().unwrap();
+    let shape = c.document().active_shape().unwrap();
+    assert_eq!(shape.kind, ShapeKind::RoundedRectangle);
+    assert_eq!(shape.corner_radius, 12.5);
+    assert_eq!((shape.width, shape.height), (100, 100));
+}
+
+#[test]
+fn corner_radius_edits_are_atomic_and_commit_with_the_shape() {
+    let mut c = editable();
+    c.set_shape_kind(ShapeKind::RoundedRectangle).unwrap();
+    assert_eq!(c.document().active_shape().unwrap().corner_radius, 20.0);
+    for (input, expected) in [(1500., 1000.), (0., 0.), (8.5, 8.5)] {
+        c.set_corner_radius(input).unwrap();
+        assert_eq!(c.corner_radius(), expected);
+        assert_eq!(c.document().active_shape().unwrap().corner_radius, expected);
+    }
+    let before = c.document().active_shape();
+    for invalid in [-0.1, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        assert_eq!(
+            c.set_corner_radius(invalid),
+            Err(ControllerError::InvalidInput)
+        );
+        assert_eq!(c.corner_radius(), 8.5);
+        assert_eq!(c.document().active_shape(), before);
+    }
+    assert_eq!(c.document().undo_len(), 0);
+    c.commit().unwrap();
+    assert_eq!(c.document().undo_len(), 1);
+    c.pointer_down(10., 10.).unwrap();
+    c.pointer_move(80., 60.).unwrap();
+    c.pointer_up().unwrap();
+    assert_eq!(c.document().active_shape().unwrap().corner_radius, 8.5);
+}
+
+#[test]
+fn rounded_rectangle_keeps_its_radius_through_resize_move_and_rotation() {
+    let mut c = editable();
+    c.set_shape_kind(ShapeKind::RoundedRectangle).unwrap();
+    let (x, y) = handle(&c, HandleKind::Resize(ResizeHandle::BottomRight));
+    c.pointer_down(x, y).unwrap();
+    c.set_corner_radius(15.).unwrap();
+    c.pointer_move(160., 120.).unwrap();
+    c.pointer_up().unwrap();
+    let shape = c.document().active_shape().unwrap();
+    assert_eq!(
+        (shape.x, shape.y, shape.width, shape.height),
+        (40, 40, 120, 80)
+    );
+    assert_eq!(shape.corner_radius, 15.);
+
+    c.pointer_down(60., 60.).unwrap();
+    c.pointer_move(70., 80.).unwrap();
+    c.pointer_up().unwrap();
+    let moved = c.document().active_shape().unwrap();
+    assert_eq!((moved.x, moved.y), (50, 60));
+
+    // Rotate from above the new center (110, 100) to its right.
+    let (x, y) = handle(&c, HandleKind::Rotate);
+    c.pointer_down(x, y).unwrap();
+    c.pointer_move(180., 100.).unwrap();
+    c.pointer_up().unwrap();
+    let rotated = c.document().active_shape().unwrap();
+    assert_eq!(rotated.rotation_degrees, 90);
+    assert_eq!(rotated.kind, ShapeKind::RoundedRectangle);
+    assert_eq!(rotated.corner_radius, 15.);
+    assert_eq!(c.document().undo_len(), 0);
 }
 
 #[test]
