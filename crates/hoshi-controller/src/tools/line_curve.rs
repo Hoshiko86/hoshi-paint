@@ -1,8 +1,6 @@
 //! Line creation and editing in document coordinates.
 use super::{PointerInput, ToolBehavior, ToolCx, ToolState};
-use crate::{
-    ActiveDrag, Controller, ControllerError, HANDLE_RADIUS, HandleKind, PointerButton, convert,
-};
+use crate::{ActiveDrag, Controller, ControllerError, HandleKind, PointerButton, convert};
 use hoshi_core::{
     LineCurve, RenderOptions,
     geometry::{Affine, Point},
@@ -149,7 +147,7 @@ impl Controller {
         button: PointerButton,
         hit: Option<HandleKind>,
     ) -> Result<(), ControllerError> {
-        let pad = HANDLE_RADIUS / self.viewport.zoom;
+        let pad = self.handle_hit_radius() / self.viewport.zoom;
         if let Some(line) = self.document.active_line() {
             let nub = match hit {
                 Some(HandleKind::Nub(i)) => Some(i),

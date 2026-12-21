@@ -11,8 +11,8 @@ use super::tools::{
     shapes::ShapeGesture,
 };
 use super::{
-    ActiveDrag, Controller, ControllerError, EditCursor, HANDLE_RADIUS, HandleKind, HandlePoint,
-    InputModifiers, PointerButton, Tool,
+    ActiveDrag, Controller, ControllerError, EditCursor, HandleKind, HandlePoint, InputModifiers,
+    PointerButton, Tool,
 };
 use crate::convert;
 use crate::tools::color_picker::ColorPick;
@@ -183,7 +183,7 @@ impl Controller {
     fn hit_handle(&self, x: f64, y: f64) -> Option<HandlePoint> {
         self.handle_positions()
             .into_iter()
-            .filter(|h| (h.x - x).hypot(h.y - y) <= HANDLE_RADIUS)
+            .filter(|h| (h.x - x).hypot(h.y - y) <= self.handle_hit_radius())
             .min_by(|a, b| {
                 (a.x - x)
                     .hypot(a.y - y)
