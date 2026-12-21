@@ -151,6 +151,7 @@ pub struct Controller {
     modifiers: InputModifiers,
     edit_state: EditState,
     shape_kind: ShapeKind,
+    corner_radius: f64,
     last_pointer: Option<(f64, f64)>,
     pick: Option<ColorPick>,
     previous_tool: Tool,
@@ -181,6 +182,7 @@ impl Controller {
             modifiers: InputModifiers::default(),
             edit_state: EditState::default(),
             shape_kind: ShapeKind::Rectangle,
+            corner_radius: 20.0,
             last_pointer: None,
             pick: None,
             previous_tool: Tool::Rectangle,
@@ -315,7 +317,8 @@ impl Controller {
     }
 
     fn tool_cx(&mut self) -> ToolCx<'_> {
-        let template = self.create_shape(0, 0, 1, 1);
+        let mut template = self.create_shape(0, 0, 1, 1);
+        template.corner_radius = self.corner_radius;
         ToolCx {
             viewport: &mut self.viewport,
             document: &mut self.document,
