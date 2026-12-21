@@ -376,7 +376,8 @@ fn parse_panel(value: &Value) -> Option<PanelState> {
 fn parse_rect(value: &Value) -> Option<FloatRect> {
     let number = |key: &str| {
         let raw = value.get(key)?.as_f64()?;
-        (raw.is_finite() && (0. ..=f64::from(f32::MAX)).contains(&raw)).then_some(raw as f32)
+        (raw.is_finite() && (0. ..=f64::from(f32::MAX)).contains(&raw))
+            .then_some(hoshi_controller::convert::unit_f32(raw))
     };
     let rect = FloatRect {
         x: number("x")?,

@@ -18,14 +18,6 @@ use hoshi_controller::{Controller, ControllerError, ShapeMode, ToolId, ZoomStep,
 use slint::ComponentHandle;
 use std::{cell::RefCell, rc::Rc};
 use tool_keys::{tool_for, tool_key};
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_possible_wrap,
-        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
-    )
-)]
 mod color_library;
 mod color_wheel;
 mod colors;
@@ -34,14 +26,6 @@ mod error_text;
 pub mod files;
 mod floating_hosts;
 mod history;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
-    )
-)]
 mod image_settings;
 mod input;
 #[cfg(not(feature = "test-support"))]
@@ -51,13 +35,6 @@ mod key_position;
 pub mod key_position;
 mod layer_properties;
 mod layers;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
-    )
-)]
 mod layout;
 mod localization;
 pub mod palette_store;
@@ -82,32 +59,7 @@ mod panel_windows;
 mod platform;
 mod resources;
 /// Native screen sampling (public so every platform build sees its full error type).
-#[cfg_attr(
-    all(
-        not(test),
-        any(target_os = "linux", target_os = "macos", target_os = "windows")
-    ),
-    expect(
-        clippy::cast_possible_truncation,
-        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
-    )
-)]
-#[cfg_attr(
-    all(not(test), any(target_os = "linux", target_os = "macos")),
-    expect(
-        clippy::cast_sign_loss,
-        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
-    )
-)]
 pub mod screen_pick;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
-    )
-)]
 mod selection_overlay;
 mod shape_bounds;
 mod shape_rendering;
@@ -115,14 +67,6 @@ mod shortcuts;
 mod snap;
 mod theme;
 mod tool_keys;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_possible_wrap,
-        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
-    )
-)]
 mod tool_options;
 mod tools_panel;
 mod view_model;

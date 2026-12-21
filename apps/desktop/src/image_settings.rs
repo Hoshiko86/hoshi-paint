@@ -126,7 +126,7 @@ fn pixel_count(value: f64) -> Result<u32, SettingsError> {
     if !value.is_finite() || value < 0.5 || value.round() > f64::from(u32::MAX) {
         return Err(SettingsError::PixelRange);
     }
-    Ok(value.round() as u32)
+    Ok(hoshi_controller::convert::saturating_u32(value.round()))
 }
 fn percent_size(draft: &Draft, text: &str) -> Result<(u32, u32), SettingsError> {
     let scale = positive(text)? / 100.0;
@@ -408,8 +408,9 @@ fn apply_dialog(
             )
         }
         OpenDialog::CanvasSize => {
-            let anchor = ui.get_image_anchor();
-            if !(0..=8).contains(&anchor) {
+            let anchor =
+                u8::try_from(ui.get_image_anchor()).map_err(|_| SettingsError::InvalidChoice)?;
+            if anchor > 8 {
                 return Err(SettingsError::InvalidChoice);
             }
             let fill = match ui.get_image_background() {
@@ -427,8 +428,8 @@ fn apply_dialog(
                 width,
                 height,
                 Anchor {
-                    column: (anchor % 3) as u8,
-                    row: (anchor / 3) as u8,
+                    column: anchor % 3,
+                    row: anchor / 3,
                 },
                 fill,
             )

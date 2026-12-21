@@ -95,7 +95,7 @@ fn from_rgb(rgb: (f64, f64, f64)) -> PickResult {
     {
         return Err(ScreenPickError::InvalidColor);
     }
-    let byte = |c: f64| (c * 255.0).round() as u8;
+    let byte = |c: f64| hoshi_controller::convert::saturating_u8((c * 255.0).round());
     Ok(Some(Color::rgba(byte(r), byte(g), byte(b), 255)))
 }
 
@@ -340,8 +340,8 @@ mod windows {
     // Win32 wants the hotspot followed by the image payload from the CUR directory.
     fn cursor_resource(cur: &[u8]) -> Option<Vec<u8>> {
         let hotspot = cur.get(10..14)?;
-        let size = u32::from_le_bytes(cur.get(14..18)?.try_into().ok()?) as usize;
-        let offset = u32::from_le_bytes(cur.get(18..22)?.try_into().ok()?) as usize;
+        let size = usize::try_from(u32::from_le_bytes(cur.get(14..18)?.try_into().ok()?)).ok()?;
+        let offset = usize::try_from(u32::from_le_bytes(cur.get(18..22)?.try_into().ok()?)).ok()?;
         let payload = cur.get(offset..offset.checked_add(size)?)?;
         let mut resource = Vec::with_capacity(hotspot.len() + payload.len());
         resource.extend_from_slice(hotspot);
@@ -362,7 +362,7 @@ mod windows {
                 }
                 0
             }
-            WM_KEYDOWN if w == VK_ESCAPE as usize => {
+            WM_KEYDOWN if w == usize::from(VK_ESCAPE) => {
                 unsafe {
                     PostQuitMessage(0);
                 }
@@ -388,7 +388,7 @@ mod windows {
             // mixed-DPI monitor layouts. Its context disappears on thread exit.
             SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
             let deadline = Instant::now() + Duration::from_secs(60);
-            while GetAsyncKeyState(VK_LBUTTON as i32) < 0 {
+            while GetAsyncKeyState(i32::from(VK_LBUTTON)) < 0 {
                 if cancelled.load(Ordering::Relaxed) || Instant::now() >= deadline {
                     return Ok(None);
                 }
@@ -403,7 +403,9 @@ mod windows {
             )?;
             let cursor = CreateIconFromResourceEx(
                 resource.as_ptr(),
-                resource.len() as u32,
+                u32::try_from(resource.len()).map_err(|_| ScreenPickError::Native {
+                    step: "create cursor",
+                })?,
                 0,
                 0x00030000,
                 32,
@@ -461,7 +463,7 @@ mod windows {
             'events: loop {
                 if cancelled.load(Ordering::Relaxed)
                     || Instant::now() >= deadline
-                    || GetAsyncKeyState(VK_ESCAPE as i32) < 0
+                    || GetAsyncKeyState(i32::from(VK_ESCAPE)) < 0
                 {
                     break;
                 }
@@ -500,12 +502,8 @@ mod windows {
                     step: "read selected pixel",
                 });
             }
-            Ok(Some(Color::rgba(
-                pixel as u8,
-                (pixel >> 8) as u8,
-                (pixel >> 16) as u8,
-                255,
-            )))
+            let [red, green, blue, _] = pixel.to_le_bytes();
+            Ok(Some(Color::rgba(red, green, blue, 255)))
         }
     }
 }

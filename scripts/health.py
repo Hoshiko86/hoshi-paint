@@ -302,8 +302,26 @@ def parse_parity(markdown: str) -> dict:
             "as_of": as_of.group(1) if as_of else None}
 
 
-def collect_parity() -> dict:
-    return parse_parity((ROOT / "docs/PARITY.md").read_text())
+def collect_parity(gh: GitHub | None = None) -> dict:
+    result = parse_parity((ROOT / "docs/PARITY.md").read_text())
+    if gh is not None:
+        try:
+            result.update(parity_freshness(gh))
+        except Exception as error:  # noqa: BLE001 - the score must survive an API hiccup
+            print(f"health: parity freshness unavailable: {error}", file=sys.stderr)
+    return result
+
+
+def parity_freshness(gh: GitHub) -> dict:
+    """When PARITY.md last changed and how many PRs merged since: the score only
+    moves when someone updates the doc, so a long gap means it is behind."""
+    commits = gh.get("repos/{repo}/commits?path=docs/PARITY.md&per_page=1")
+    if not commits:
+        return {}
+    changed = commits[0]["commit"]["committer"]["date"]
+    found = gh.get("search/issues?q=" + urllib.parse.quote(
+        f"repo:{gh.repo} is:pr is:merged merged:>{changed}"))
+    return {"doc_changed": changed, "merged_since": found.get("total_count", 0)}
 
 
 # ------------------------------------------- issue quality and cycle time
@@ -675,6 +693,90 @@ def fetch_agent_comments(gh: GitHub, since: dt.datetime) -> list[dict]:
     for comment in comments:  # PR comments link to /pull/N, issue comments to /issues/N
         comment["_on_pr"] = "/pull/" in (comment.get("html_url") or "")
     return comments
+
+
+def auditor_marker(body: str) -> tuple[str, dict] | None:
+    match = re.match(r"<!-- second-opinion-(audit|dispositions) (.*) -->", body)
+    if not match:
+        return None
+    try:
+        record = json.loads(match[2])
+    except (ValueError, RecursionError):
+        return None
+    return (match[1], record) if isinstance(record, dict) else None
+
+
+def collect_auditor(gh: GitHub, now: dt.datetime) -> dict:
+    since = now - dt.timedelta(days=ISSUE_WINDOW_DAYS)
+    comments = fetch_agent_comments(gh, since)
+    # Manual repository audits are posted as issues instead of PR comments.
+    issues = gh.pages("repos/{repo}/issues?state=all&labels=second-opinion"
+                      f"&since={since.strftime('%Y-%m-%dT%H:%M:%SZ')}")
+    comments.extend(i for i in issues if "pull_request" not in i and parse_time(i["created_at"]) >= since)
+    audits = {}
+    answers = {}
+    for comment in sorted(comments, key=lambda c: (c["created_at"], c.get("id", 0))):
+        # Only the workflow and the owner can publish or revise audit results.
+        if ((comment.get("user") or {}).get("login") != "github-actions[bot]"
+                and comment.get("author_association") != "OWNER"):
+            continue
+        marker = auditor_marker(comment.get("body") or "")
+        if not marker:
+            continue
+        kind, data = marker
+        if kind == "audit":
+            url = comment["html_url"]
+            if data.get("result") in ("evaluated", "not_evaluated"):
+                tokens = data.get("tokens")
+                audits[url] = {"url": url, "result": data["result"], "commit": str(data.get("commit") or ""),
+                               "tokens": tokens if type(tokens) is int and tokens >= 0 else None}
+        else:
+            url = data.get("audit")
+            findings = data.get("findings")
+            if isinstance(url, str) and url in audits and isinstance(findings, list):
+                answers.setdefault(url, []).append(findings)
+
+    return {"window_days": ISSUE_WINDOW_DAYS, "audits": list(audits.values()),
+            "evaluated": sum(a["result"] == "evaluated" for a in audits.values()),
+            "not_evaluated": sum(a["result"] == "not_evaluated" for a in audits.values()),
+            **summarize_findings(answers)}
+
+
+def summarize_findings(answers: dict) -> dict:
+    severity = dict.fromkeys(("high", "medium", "low"), 0)
+    novelty = dict.fromkeys(("new_valid", "new_invalid", "already_known", "unclear"), 0)
+    dispositions = dict.fromkeys(("accepted", "resolved", "declined", "deferred"), 0)
+    unfiled = 0
+    new_valid = []
+    for url, markers in answers.items():
+        # Follow-ups can revise a single finding without repeating the others.
+        first = {}
+        latest = {}
+        for index, findings in enumerate(markers):
+            for finding in findings:
+                if not isinstance(finding, dict) or not isinstance(finding.get("id"), str):
+                    continue
+                key = finding["id"]
+                if index == 0:
+                    first[key] = finding
+                if isinstance(finding.get("disposition"), str) and finding["disposition"] in dispositions:
+                    latest[key] = finding
+        for key, original in first.items():
+            level, category = original.get("severity"), original.get("novelty")
+            if isinstance(level, str) and level in severity:
+                severity[level] += 1
+            if isinstance(category, str) and category in novelty:
+                novelty[category] += 1
+            if category == "new_valid":
+                new_valid.append({"id": key, "audit": url})
+            finding = latest.get(key, {})
+            disposition, issue = finding.get("disposition"), finding.get("issue")
+            if disposition:
+                dispositions[disposition] += 1
+            if disposition == "deferred" and not (type(issue) is int and issue > 0):
+                unfiled += 1
+    return {"severity": severity, "novelty": novelty, "dispositions": dispositions,
+            "deferred_unfiled": unfiled, "new_valid": new_valid}
 
 
 def openai_costs(key: str, since: dt.datetime) -> list[dict]:
@@ -1049,10 +1151,11 @@ def collect(out: Path) -> dict:
         "coverage": guarded("coverage", collect_coverage, gh),
         "test_types": guarded("test types", collect_test_types, gh),
         "mutants": guarded("mutants", collect_mutants, out),
-        "parity": guarded("parity", collect_parity),
+        "parity": guarded("parity", collect_parity, gh),
         "issues": guarded("issues", collect_issues, gh, now, stories),
         "ci": guarded("ci", collect_ci, gh, now),
         "reviews": guarded("reviews", collect_reviews, gh, now),
+        "auditor": guarded("auditor", collect_auditor, gh, now),
         "owner": guarded("owner inbox", collect_owner_inbox, gh),
         "defects": guarded("defects", collect_defects, gh, now),
         "dependencies": guarded("dependencies", collect_dependencies, gh),
