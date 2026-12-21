@@ -1,4 +1,4 @@
-use hoshi_core::geometry::{Frame, Point};
+use hoshi_core::geometry::{Affine, Frame, Point};
 use hoshi_core::{
     BrushTip, Color, Document, MAX_DIMENSION, SelectionArea, SelectionMode, Shape, ShapeKind,
     ShapeStyle, StrokeBlend, StrokeStyle,
@@ -249,4 +249,148 @@ fn cancelled_shape_does_not_clip_the_next_edit() {
     document.deselect_all().unwrap();
     document.begin_shape(solid_shape(64, 64)).unwrap();
     assert_eq!(document.composite_pixel(0, 0, true), RED);
+}
+
+// An opaque fill over transparent pixels exposes the selection coverage as alpha.
+fn selection_mask(mut document: Document) -> [[u8; 5]; 5] {
+    assert!(document.has_selection());
+    assert!(document.fill_selection(RED).unwrap());
+    let pixels = document.layers()[0].pixels();
+    std::array::from_fn(|y| std::array::from_fn(|x| pixels.get(x as u32, y as u32).a))
+}
+
+fn centered_square() -> Document {
+    let mut document = Document::new(5, 5).unwrap();
+    document
+        .select(
+            SelectionArea::Rectangle {
+                x: 1.5,
+                y: 1.5,
+                width: 2.,
+                height: 2.,
+            },
+            SelectionMode::Replace,
+        )
+        .unwrap();
+    document
+}
+
+#[test]
+fn moved_square_touches_and_crosses_each_canvas_edge() {
+    for (dx, dy) in [(-1., 0.), (1., 0.), (0., -1.), (0., 1.)] {
+        for distance in [1.5, 2., 2.5] {
+            let mut document = centered_square();
+            let (tx, ty) = (dx * distance, dy * distance);
+            document.move_pixels(tx, ty, false).unwrap();
+
+            // Intersect the translated square with the canvas in continuous coordinates.
+            let left = (1.5_f64 + tx).max(0.);
+            let right = (3.5_f64 + tx).min(5.);
+            let top = (1.5_f64 + ty).max(0.);
+            let bottom = (3.5_f64 + ty).min(5.);
+            let contours = document.selection_contours();
+            assert_eq!(contours.len(), 1);
+            assert_eq!(contours[0].len(), 4);
+            for x in [left, right] {
+                for y in [top, bottom] {
+                    assert!(contours[0].contains(&Point::new(x, y)), "{contours:?}");
+                }
+            }
+
+            // Half-pixel boundaries make the exact overlap equal to sampled area.
+            let overlap =
+                |i: usize, low: f64, high: f64| ((i + 1) as f64).min(high) - (i as f64).max(low);
+            let expected = std::array::from_fn(|y| {
+                std::array::from_fn(|x| {
+                    let area = overlap(x, left, right).max(0.) * overlap(y, top, bottom).max(0.);
+                    (255. * area).round() as u8
+                })
+            });
+            assert_eq!(selection_mask(document), expected, "move ({tx}, {ty})");
+        }
+    }
+}
+
+// Cast a ray to the right from each sample in the original, unnormalized lasso.
+// The cross product locates the ray hit without computing span endpoints.
+fn winding_mask(points: &[Point]) -> [[u8; 5]; 5] {
+    std::array::from_fn(|y| {
+        std::array::from_fn(|x| {
+            let mut hits = 0;
+            for sy in [0.125, 0.375, 0.625, 0.875] {
+                for sx in [0.125, 0.375, 0.625, 0.875] {
+                    let (px, py) = (x as f64 + sx, y as f64 + sy);
+                    let mut winding = 0;
+                    for (a, b) in points.iter().zip(points.iter().cycle().skip(1)) {
+                        let side = (b.x - a.x) * (py - a.y) - (b.y - a.y) * (px - a.x);
+                        if a.y <= py && py < b.y && side > 0. {
+                            winding += 1;
+                        } else if b.y <= py && py < a.y && side < 0. {
+                            winding -= 1;
+                        }
+                    }
+                    hits += u32::from(winding != 0);
+                }
+            }
+            ((hits * 255 + 8) / 16) as u8
+        })
+    })
+}
+
+fn assert_lasso_mask(mut points: Vec<Point>) {
+    let expected = winding_mask(&points);
+    for _ in 0..2 {
+        let mut document = Document::new(5, 5).unwrap();
+        document
+            .select(SelectionArea::Lasso(&points), SelectionMode::Replace)
+            .unwrap();
+        assert_eq!(selection_mask(document), expected, "{points:?}");
+        points.reverse();
+    }
+}
+
+#[test]
+fn lasso_scanline_vertices_and_horizontal_edges_agree_in_both_directions() {
+    // The notch ends on a sample row. Its left wall bends on a pixel-centre row.
+    assert_lasso_mask(vec![
+        Point::new(0., 0.125),
+        Point::new(5., 0.125),
+        Point::new(5., 4.875),
+        Point::new(4., 4.875),
+        Point::new(4., 2.125),
+        Point::new(2., 2.125),
+        Point::new(1., 2.5),
+        Point::new(1., 4.875),
+        Point::new(0., 4.875),
+    ]);
+}
+
+#[test]
+fn figure_eight_lasso_fills_both_oppositely_wound_lobes() {
+    assert_lasso_mask(vec![
+        Point::new(0., 0.),
+        Point::new(5., 5.),
+        Point::new(0., 5.),
+        Point::new(5., 0.),
+    ]);
+}
+
+#[test]
+fn rotated_square_has_exact_supersampled_edge_coverage() {
+    let mut document = centered_square();
+    document
+        .transform_pixels(Affine::rotate_about(Point::new(2.5, 2.5), 45.), false)
+        .unwrap();
+    // |dx| + |dy| < sqrt(2) includes 16 centre samples, 4+4+2+0 on each
+    // side and only the nearest sample at each diagonal. Round hits * 255/16.
+    assert_eq!(
+        selection_mask(document),
+        [
+            [0, 0, 0, 0, 0],
+            [0, 16, 159, 16, 0],
+            [0, 159, 255, 159, 0],
+            [0, 16, 159, 16, 0],
+            [0, 0, 0, 0, 0],
+        ]
+    );
 }
