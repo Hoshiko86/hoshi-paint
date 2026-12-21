@@ -20,6 +20,7 @@
 
 mod bounds;
 pub use bounds::BoundsField;
+mod clipboard;
 pub mod color;
 mod composite_cache;
 mod editing;
