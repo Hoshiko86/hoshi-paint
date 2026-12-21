@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-21T21:10:31+00:00",
+ "generated": "2026-12-21T21:13:54+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
- "active": 4,
+ "agents_working": 3,
+ "active": 5,
  "rows": [
   {
    "issue": 747,
@@ -23,6 +23,42 @@
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50896269897"
   },
   {
+   "issue": 731,
+   "title": "[MEM-1] Free a tab's render cache when it goes to the background",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/731",
+   "pr": null,
+   "pr_url": null,
+   "phase": "coding",
+   "label": "Codex is implementing",
+   "agent": true,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "started": "2026-12-21T21:12:43+00:00",
+   "finished": null,
+   "run_started": "2026-12-21T21:12:47Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50900328032"
+  },
+  {
+   "issue": 671,
+   "title": "[PENCIL-2] Pencil in the Tools panel with the P key",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/671",
+   "pr": null,
+   "pr_url": null,
+   "phase": "coding",
+   "label": "Codex is implementing",
+   "agent": true,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "started": "2026-12-21T21:12:44+00:00",
+   "finished": null,
+   "run_started": "2026-12-21T21:12:47Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50900328267"
+  },
+  {
    "issue": 669,
    "title": "[DCAST-5] Finish the desktop cast ratchet (cast ratchet)",
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/669",
@@ -39,24 +75,6 @@
    "finished": null,
    "run_started": "2026-12-21T20:50:59Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50896175194"
-  },
-  {
-   "issue": 745,
-   "title": "[A11Y-3] Handle hit tolerance as a controller setting",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/745",
-   "pr": 755,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/755",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "started": "2026-12-21T19:52:37+00:00",
-   "finished": null,
-   "run_started": "2026-12-21T20:51:01Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50896180656"
   },
   {
    "issue": 761,
@@ -777,6 +795,24 @@
    "finished": "2026-12-21T21:09:36+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/757"
+  },
+  {
+   "issue": 745,
+   "title": "[A11Y-3] Handle hit tolerance as a controller setting",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/745",
+   "pr": 755,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/755",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "started": "2026-12-21T19:52:37+00:00",
+   "finished": "2026-12-21T21:12:49+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/755"
   },
   {
    "issue": 715,
