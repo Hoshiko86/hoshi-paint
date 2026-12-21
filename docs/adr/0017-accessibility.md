@@ -1,6 +1,6 @@
 # 0017. Accessibility and universal design: seams built in from v0.0.0
 
-- Status: Proposed
+- Status: Accepted (PR 742, 2026-12-21)
 - Date: 2026-12-21
 - Deciders: owner (approve), Claude (architect)
 - Related: `docs/V0_0_0.md` (release gate: "UI accessibility … must have
