@@ -1,0 +1,59 @@
+# Codex dispatcher (owner, 2026-12-21): starts the next queued Codex task as
+# soon as a slot frees up, instead of waiting for someone to comment
+# /codex-implement. Logic and rules: scripts/codex_dispatch.py.
+#
+# Queue a task: add the `codex-queue` label to a ready codex-task issue
+# (`codex-queue-first` puts it at the front). Pause: set the repo variable
+# CODEX_DISPATCH_PAUSED to "true". Capacity: repo variable CODEX_MAX_RUNS
+# (default 4). It never starts two tasks whose "Files" lists overlap, or one
+# that overlaps an open codex/* PR, and it starts nothing while main is red.
+name: Codex dispatcher
+
+on:
+  # A merge, a finished Codex run, or a newly queued issue can free or fill a slot.
+  workflow_run:
+    workflows: ["Claude and Codex (issues)"]
+    types: [completed]
+  issues:
+    types: [labeled, closed]
+  # agent-merge.yml dispatches this after each merge (GITHUB_TOKEN merges
+  # start no workflows); the schedule is a backstop for missed events.
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only print what would start
+        type: boolean
+        default: false
+  schedule:
+    - cron: '*/15 * * * *'
+
+permissions: {}
+
+# One dispatcher at a time, so two triggers can't start the same slot twice.
+# A newer pending run replaces an older one, which is fine: it sees fresher state.
+concurrency:
+  group: codex-dispatch
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    if: github.event_name != 'issues' || github.event.action == 'closed' || github.event.label.name == 'codex-queue'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Start queued Codex tasks
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          # The issue workflow obeys only the owner, so the command is posted
+          # with the owner's token (the same one that opens Codex PRs).
+          OWNER_TOKEN: ${{ secrets.CODEX_TRIGGER_TOKEN }}
+          CODEX_MAX_RUNS: ${{ vars.CODEX_MAX_RUNS }}
+          CODEX_DISPATCH_PAUSED: ${{ vars.CODEX_DISPATCH_PAUSED }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: python3 scripts/codex_dispatch.py
