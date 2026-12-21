@@ -94,7 +94,7 @@ enum also has `Pan`, which has no button.
 | [Gradient](https://www.getpaint.net/doc/latest/GradientTool.html) | 7 types: Linear, Linear (Reflected), Diamond, Radial, Conical, Spiral (Clockwise), Spiral (Anticlockwise); Color/Transparency mode; repeat modes; editable nubs | 📋 | #24 (multi-stop gradient, enhancement) |
 | [Paintbrush](https://www.getpaint.net/doc/latest/Paintbrush.html) | Decimal size, pressure (5.0), hardness, spacing (5.0), smoothing (5.0), fill style, AA, blend mode | 🟡 | Size, Hardness, Spacing, Fill, Path smoothing and AA in the tool options bar (ADR 0010, #377); Primary/Secondary by button; one history entry per stroke. B key (#404). Missing: pressure in the desktop (the controller takes it, #694; ADR 0005), blend mode |
 | [Eraser](https://www.getpaint.net/doc/latest/EraserTool.html) | Size, pressure, hardness; fill pattern (5.2) | 🟡 | Shares the brush settings in the bar (#377); E key (#404). Missing: pressure in the desktop (controller: #694) |
-| [Pencil](https://www.getpaint.net/doc/latest/Pencil.html) | 1-px aliased; blend mode | ❌ | Not in an issue |
+| [Pencil](https://www.getpaint.net/doc/latest/Pencil.html) | 1-px aliased; blend mode | 🟡 | Tools panel and P key; 1-px Primary/Secondary strokes, one history entry each (#767). Missing: blend mode |
 | [Color Picker](https://www.getpaint.net/doc/latest/ColorPicker.html) | Layer/Image sampling (Ctrl = Image, 5.2); six sampling sizes; after click: stay / previous tool / Pencil | 🟡 | Left = Primary, right = Secondary; Layer/Image sampling with Ctrl = Image; region sizes; after click stay / previous tool (#166); Screen source (Hoshi extra). K key (#404). Missing: after-click → Pencil |
 | [Clone Stamp](https://www.getpaint.net/doc/latest/CloneStamp.html) | Ctrl+click source; size, pressure, hardness, spacing, smoothing, AA, blend mode | ❌ | Not in an issue |
 | [Recolor](https://www.getpaint.net/doc/latest/RecolorTool.html) | Replaces Secondary with Primary; tolerance, sampling, brush options | ❌ | Not in an issue |
@@ -529,7 +529,7 @@ Counts are per table row in each area. Hoshi-only extras are not counted.
 
 The largest gaps (2026-12-18), in the order planned:
 1. **Selections in the UI** (#52): Move Selection, the clipboard in the desktop and the other selection tools (Ellipse Select's controller tool is done, #705). Rectangle Select (#610), Erase/Fill/Crop to Selection (#751), Move Pixels, marching ants and the Edit menu's selection commands have shipped (#469, #453, #484).
-2. **Missing tools**: Paint Bucket and Magic Wand (shared flood fill), Text, Gradient (#24), Pencil, Clone Stamp, Recolor (tracker #565). Line/Curve has shipped except its blend mode.
+2. **Missing tools**: Paint Bucket and Magic Wand (shared flood fill), Text, Gradient (#24), Clone Stamp, Recolor (tracker #565). Line/Curve and Pencil have shipped except their blend modes.
 3. **Layer blend modes on real layers** (ADR 0004 formulas done, #351): FP32 multi-layer compositing via ADR 0013's tile cache, the blend property, `.hoshi` V3; also Rotate / Zoom.
 4. **Adjustments and effects** (ADR 0002): core has the parameter schema and three adjustments (#511); next the preview/commit path, the job runner, the dialog and the Adjustments menu.
 5. **View polish**: Pixel Grid done (#449, View menu only); next Rulers, Units, keyboard scrolling, zoom steps, and a Pixel Grid toolbar toggle.
