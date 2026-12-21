@@ -34,8 +34,12 @@ apps/desktop (Slint 1.18.1 desktop app, production — ADR 0006)
    boundary. Migrating away from `Result<_, String>` file by file.
 2. No `unwrap/expect` in non-test code; encode invariants in types instead.
 3. No `Arc<Mutex>`; single-threaded UI with `&mut`; channels for background work.
-4. Tasks for Codex: **1–2 files each**, one concern, behavior-preserving unless
-   stated, with explicit "do not touch" lists and a stop condition.
+4. Tasks for Codex: **one concern**, with **every file it needs listed** (no
+   fixed file cap; owner, 2026-12-21), behavior-preserving unless stated, with
+   explicit "do not touch" lists and a stop condition. Include the files a
+   change obviously drags in (tests/main.rs, both catalogs, REQUIRED_KEYS,
+   exhaustive matches in other crates) so Codex doesn't stop to ask. Split by
+   concern, not by file count.
 5. Owner privacy: public text (files, commits, PR/issue bodies, comments, bot
    texts, dashboards) names the owner only as "the owner" or `@Hoshiko86`,
    never by name. PRs carry no "Requested by" line. Commits use the GitHub

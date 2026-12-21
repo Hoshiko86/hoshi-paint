@@ -158,12 +158,19 @@ jobs:
             // cannot trigger this workflow, so wait for them here: re-check
             // every minute for up to 40 minutes.
             const isScan = c => c.name === 'CodeQL' || c.name.startsWith('Analyze (');
+            // A scan that never started must not count as passed: expect the
+            // analyses codeql.yml's plan picks for these files (keep in step).
+            const rustScan = files.some(f => /\.rs$|(^|\/)Cargo\.(toml|lock)$|^rust-toolchain\.toml$|^\.cargo\/|^\.github\/workflows\/codeql\.yml$/.test(f.filename));
+            const expectedScans = ['actions', 'python', ...(rustScan ? ['rust'] : [])].map(l => `Analyze (${l})`);
+            const missingScans = cs => expectedScans.filter(n => !cs.some(c => c.name === n));
+            const scanWaiting = cs => missingScans(cs).length || cs.some(c => isScan(c) && c.status !== 'completed');
             let checks = await latestChecks();
-            for (let i = 0; i < 40 && checks.some(c => isScan(c) && c.status !== 'completed'); i++) {
-              core.info(`Waiting for code scanning: ${checks.filter(c => isScan(c) && c.status !== 'completed').map(c => c.name).join(', ')}`);
+            for (let i = 0; i < 40 && scanWaiting(checks); i++) {
+              core.info(`Waiting for code scanning: ${[...missingScans(checks), ...checks.filter(c => isScan(c) && c.status !== 'completed').map(c => c.name)].join(', ')}`);
               await new Promise(r => setTimeout(r, 60_000));
               checks = await latestChecks();
             }
+            if (missingScans(checks).length) return skip(`code scanning never started: ${missingScans(checks).join(', ')}`);
             const pendingScan = checks.filter(c => isScan(c) && c.status !== 'completed');
             if (pendingScan.length) return skip(`code scanning still running: ${pendingScan.map(c => c.name).join(', ')}`);
 
@@ -175,6 +182,7 @@ jobs:
             const { data: fresh } = await github.rest.pulls.get({ owner, repo, pull_number: number });
             if (fresh.head.sha !== sha) return skip('head moved while waiting');
             if (fresh.state !== 'open') return skip('closed or merged while waiting');
+            if (fresh.labels.some(l => l.name === 'hold')) return skip('held by the owner');
             // A later review or re-check may have withdrawn "ready" while this
             // run waited (its verdict sets agent-review to failure and adds
             // needs-owner): fail closed on anything but our success status.

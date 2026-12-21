@@ -13,7 +13,7 @@ requires only its header and layer metadata, rather than a 256 GiB pixel array.
 | Width, height | u32 each; 1–262,144 per axis |
 | Resolution | u32, pixels/inch multiplied by 1000 |
 | Selected layer index | u32, zero-based |
-| Layer count | u32, 1–32 |
+| Layer count | u32, 1–65,535 (`MAX_LAYERS`, a defensive reader bound; the real limit is memory) |
 | Each layer name | u32 byte count followed by UTF-8; 1–1024 bytes, nonblank |
 | Layer properties | u8 visible (0 or 1), u8 opacity (0–255) |
 | Layer default | 4 bytes R,G,B,A; applies wherever no tile is stored |
