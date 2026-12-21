@@ -169,21 +169,22 @@ class DriverTests(unittest.TestCase):
         children = [old]
         self.ui.main.descendants.return_value = children
         previous = self.ui.dialog_snapshot()
-        prompt = fake_window("Save layers?")
-        button = Mock()
-        button.window_text.return_value = "Flatten"
-        prompt.descendants.return_value = [button]
-        flatten = fake_window("Flatten image?")
-        flatten.descendants.return_value = [button]
+        prompt = fake_window("Save", kind="Dialog")
+        prompt.descendants.return_value = [fake_window("Cancel", kind="Button")]
+        button = fake_window("Flatten", kind="Button")
         children.extend([prompt, fake_window("Another dialog", enabled=False)])
         timings = Mock()
 
         def poll(timeout, interval, find, op):
             self.assertIsNone(find())
-            children.append(flatten)
-            button.window_text.return_value = "Flatten selection"
-            self.assertIsNone(find())
+            prompt.descendants.return_value.append(button)
+            for label in ("Flatten selection", "flatten"):
+                button.window_text.return_value = label
+                self.assertIsNone(find())
             button.window_text.return_value = "Flatten"
+            button.is_visible.return_value = False
+            self.assertIsNone(find())
+            button.is_visible.return_value = True
             button.is_enabled.return_value = False
             self.assertIsNone(find())
             button.is_enabled.return_value = True
@@ -191,14 +192,15 @@ class DriverTests(unittest.TestCase):
 
         timings.wait_until.side_effect = poll
         dialog = self.ui.main.child_window.return_value
-        dialog.window_text.return_value = "Flatten image?"
+        dialog.window_text.return_value = "Save"
         with patch.dict("sys.modules", {"pywinauto.timings": timings}), \
                 patch.object(self.ui, "wait_closed") as closed:
             self.ui.confirm("Flatten", previous)
         self.assertNotIn("Existing", self.log.getvalue())
-        for title in ("Save layers?", "Another dialog", "Flatten image?"):
+        for title in ("Save", "Another dialog"):
             self.assertEqual(self.log.getvalue().count(f"new child dialog title={title!r}"), 1)
-        closed.assert_called_once_with("Flatten image?")
+        prompt.descendants.assert_called_with(control_type="Button")
+        closed.assert_called_once_with("Save")
         dialog.child_window.return_value.click_input.assert_called_once()
 
     def test_has_filename_requires_visible_matching_type_and_id(self):
