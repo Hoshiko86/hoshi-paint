@@ -232,8 +232,9 @@ Nits are fixed in the PR, not filed (owner, 2026-11-18):
   else still merges only on the owner's ask.
 - Independent review (owner, 2026-12-21; `agent-second-opinion.yml`): PRs
   that change `docs/adr/` or the saving, history or memory paths, or get the
-  `second-opinion` label, get an advisory OpenAI review (read-only, high
-  effort); Claude then answers each point (agree/partly/disagree with
+  `second-opinion` label, get an advisory guest review (repo variable
+  `SECOND_OPINION_PROVIDER`: `openai` default, `gemini`, or `rotate` weekly;
+  models in `SECOND_OPINION_MODEL` / `SECOND_OPINION_GEMINI_MODEL`); Claude then answers each point (agree/partly/disagree with
   evidence). A point Claude agrees is a real defect withdraws `agent-review`
   and adds `needs-owner`. agent-merge waits for the pending `second-opinion`
   status. "Run workflow" on it posts a whole-repository review as an issue.

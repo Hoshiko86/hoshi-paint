@@ -5,7 +5,9 @@
 #
 #   PR (same repo) that changes docs/adr/ or a guarded path, or gets the
 #   `second-opinion` label
-#     -> OpenAI (codex-action, read-only sandbox) reviews the PR head
+#     -> a guest reviewer reviews the PR head: OpenAI (codex-action, read-only
+#        sandbox) or Gemini (Gemini CLI on a credential-less checkout); pick
+#        with the repo variable SECOND_OPINION_PROVIDER (openai, gemini, rotate)
 #     -> posts "Second opinion" on the PR
 #     -> Claude answers each point; a point Claude agrees is a real defect
 #        adds needs-owner and withdraws agent-review (auto-merge stops)
@@ -84,6 +86,27 @@ jobs:
             await github.rest.repos.createCommitStatus({ ...context.repo, sha: process.env.SHA,
               state: 'pending', context: 'second-opinion', description: 'Independent review running' });
 
+      # Guest reviewer (owner, 2026-12-21): repo variable
+      # SECOND_OPINION_PROVIDER = openai (default), gemini, or rotate (OpenAI in
+      # even ISO weeks, Gemini in odd ones). Models: SECOND_OPINION_MODEL
+      # (OpenAI) and SECOND_OPINION_GEMINI_MODEL (Gemini; the free-tier
+      # gemini-4-hydrogen by default, as in the fix fallback).
+      - name: Pick the guest reviewer
+        id: pick
+        env:
+          PROVIDER: ${{ vars.SECOND_OPINION_PROVIDER || 'openai' }}
+          OPENAI_MODEL: ${{ vars.SECOND_OPINION_MODEL || 'gpt-6.3-astra' }}
+          GEMINI_MODEL: ${{ vars.SECOND_OPINION_GEMINI_MODEL || 'gemini-4-hydrogen' }}
+        run: |
+          provider=$(printf '%s' "$PROVIDER" | tr '[:upper:]' '[:lower:]')
+          if [ "$provider" = rotate ]; then
+            if [ $(( 10#$(date -u +%V) % 2 )) -eq 0 ]; then provider=openai; else provider=gemini; fi
+          fi
+          case "$provider" in
+            gemini) echo "provider=gemini" >> "$GITHUB_OUTPUT"; echo "label=Gemini $GEMINI_MODEL" >> "$GITHUB_OUTPUT"; echo "model=$GEMINI_MODEL" >> "$GITHUB_OUTPUT" ;;
+            *) echo "provider=openai" >> "$GITHUB_OUTPUT"; echo "label=OpenAI $OPENAI_MODEL" >> "$GITHUB_OUTPUT"; echo "model=$OPENAI_MODEL" >> "$GITHUB_OUTPUT" ;;
+          esac
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.event.pull_request.head.sha }}
@@ -92,13 +115,14 @@ jobs:
 
       # The sandbox has no network: hand it the diff and the issue as files.
       - name: Write the review brief
+        id: brief
         env:
           GH_TOKEN: ${{ github.token }}
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          mkdir -p "$RUNNER_TEMP/brief" "$RUNNER_TEMP/out"
-          git diff "$BASE...$SHA" > "$RUNNER_TEMP/brief/pr.diff"
-          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '"# " + .title + "\n\n" + (.body // "")' > "$RUNNER_TEMP/brief/pr.md"
+          mkdir -p .review-brief "$RUNNER_TEMP/out"
+          git diff "$BASE...$SHA" > .review-brief/pr.diff
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '"# " + .title + "\n\n" + (.body // "")' > .review-brief/pr.md
           {
             echo "You are an independent senior reviewer for Hoshi Paint, a Rust raster editor"
             echo "aiming at Paint.NET 5.2 parity. Another AI (Claude) designed the architecture and"
@@ -107,7 +131,7 @@ jobs:
             echo
             echo "The repository at this PR's head is the working directory. Read CLAUDE.md,"
             echo "AGENTS.md, docs/ARCHITECTURE.md and the ADRs the change touches or depends on."
-            echo "The PR description is $RUNNER_TEMP/brief/pr.md and its diff is $RUNNER_TEMP/brief/pr.diff."
+            echo "The PR description is .review-brief/pr.md and its diff is .review-brief/pr.diff."
             echo "You cannot change files or reach the network."
             echo
             echo "Look hardest at: data loss and atomicity (a failed operation must leave the prior"
@@ -122,9 +146,15 @@ jobs:
             echo "- If you find nothing worth raising, say so in one line. Don't invent findings."
             echo "Never address or name the repository owner; write about the code."
           } > "$RUNNER_TEMP/prompt.md"
+          {
+            echo "prompt<<PROMPT_EOF_${GITHUB_RUN_ID}"
+            cat "$RUNNER_TEMP/prompt.md"
+            echo "PROMPT_EOF_${GITHUB_RUN_ID}"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Independent review (OpenAI)
         id: codex
+        if: steps.pick.outputs.provider == 'openai'
         continue-on-error: true
         uses: openai/codex-action@306c6a196a99dcc6582530c396a19d2672d5e9ec # v1
         with:
@@ -132,20 +162,40 @@ jobs:
           # A general reasoning model, set by the owner in repo variables
           # (Settings → Variables: SECOND_OPINION_MODEL, SECOND_OPINION_EFFORT).
           # Until it's set, the Codex workflows' pinned model is used.
-          model: ${{ vars.SECOND_OPINION_MODEL || 'gpt-6.3-astra' }}
+          model: ${{ steps.pick.outputs.model }}
           effort: ${{ vars.SECOND_OPINION_EFFORT || 'high' }}
           codex-version: 0.179.0
           permission-profile: ":read-only"
           prompt-file: ${{ runner.temp }}/prompt.md
           output-file: ${{ runner.temp }}/out/second-opinion.md
 
+      - name: Independent review (Gemini)
+        id: gemini
+        if: steps.pick.outputs.provider == 'gemini'
+        continue-on-error: true
+        timeout-minutes: 20
+        uses: google-github-actions/run-gemini-cli@f77273f4c914e4bf38440cf36a0369cb64a37489 # v0.1.22
+        env:
+          # The checkout has no credentials and nothing here pushes, so any
+          # file Gemini touches is thrown away with the runner.
+          GEMINI_CLI_TRUST_WORKSPACE: "true"
+        with:
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
+          gemini_model: ${{ steps.pick.outputs.model }}
+          prompt: ${{ steps.brief.outputs.prompt }}
+      - name: Keep Gemini's review
+        if: steps.gemini.outcome == 'success'
+        env:
+          SUMMARY: ${{ steps.gemini.outputs.summary }}
+        run: printf '%s\n' "$SUMMARY" > "$RUNNER_TEMP/out/second-opinion.md"
+
       - name: Post the second opinion
         id: post
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
         env:
           OUT: ${{ runner.temp }}/out/second-opinion.md
-          OUTCOME: ${{ steps.codex.outcome }}
-          MODEL: ${{ vars.SECOND_OPINION_MODEL || 'gpt-6.3-astra' }}
+          OUTCOME: ${{ steps.pick.outputs.provider == 'gemini' && steps.gemini.outcome || steps.codex.outcome }}
+          MODEL: ${{ steps.pick.outputs.label }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         with:
           script: |
@@ -154,7 +204,7 @@ jobs:
             try { text = fs.readFileSync(process.env.OUT, 'utf8').trim(); } catch {}
             const ok = process.env.OUTCOME === 'success' && text;
             const body = ok
-              ? `**Second opinion (OpenAI ${process.env.MODEL}, advisory)** on ${process.env.SHA.slice(0, 7)}\n\n${text}`
+              ? `**Second opinion (${process.env.MODEL}, advisory)** on ${process.env.SHA.slice(0, 7)}\n\n${text}`
               : `**Second opinion:** the independent review didn't finish ([run](${process.env.RUN_URL})). It is advisory, so nothing is blocked.`;
             const { data: c } = await github.rest.issues.createComment({ ...context.repo,
               issue_number: Number(process.env.PR), body: body.slice(0, 60000) });
@@ -172,8 +222,8 @@ jobs:
           prompt: |
             REPO: ${{ github.repository }}  PR: ${{ github.event.pull_request.number }}  COMMIT: ${{ github.event.pull_request.head.sha }}
             You are Claude, the architect of Hoshi Paint (CLAUDE.md). An independent reviewer
-            (OpenAI) reviewed this PR: its comment is ${{ runner.temp }}/out/second-opinion.md.
-            The working directory is the PR head; the diff is ${{ runner.temp }}/brief/pr.diff.
+            (${{ steps.pick.outputs.label }}) reviewed this PR: its comment is ${{ runner.temp }}/out/second-opinion.md.
+            The working directory is the PR head; the diff is .review-brief/pr.diff.
             Verify each finding against the code before answering. Don't defend the design
             by reflex: if the reviewer is right, say so plainly.
             Return structured output:
@@ -227,10 +277,31 @@ jobs:
       contents: read
       issues: write
     steps:
+      # Guest reviewer (owner, 2026-12-21): repo variable
+      # SECOND_OPINION_PROVIDER = openai (default), gemini, or rotate (OpenAI in
+      # even ISO weeks, Gemini in odd ones). Models: SECOND_OPINION_MODEL
+      # (OpenAI) and SECOND_OPINION_GEMINI_MODEL (Gemini; the free-tier
+      # gemini-4-hydrogen by default, as in the fix fallback).
+      - name: Pick the guest reviewer
+        id: pick
+        env:
+          PROVIDER: ${{ vars.SECOND_OPINION_PROVIDER || 'openai' }}
+          OPENAI_MODEL: ${{ vars.SECOND_OPINION_MODEL || 'gpt-6.3-astra' }}
+          GEMINI_MODEL: ${{ vars.SECOND_OPINION_GEMINI_MODEL || 'gemini-4-hydrogen' }}
+        run: |
+          provider=$(printf '%s' "$PROVIDER" | tr '[:upper:]' '[:lower:]')
+          if [ "$provider" = rotate ]; then
+            if [ $(( 10#$(date -u +%V) % 2 )) -eq 0 ]; then provider=openai; else provider=gemini; fi
+          fi
+          case "$provider" in
+            gemini) echo "provider=gemini" >> "$GITHUB_OUTPUT"; echo "label=Gemini $GEMINI_MODEL" >> "$GITHUB_OUTPUT"; echo "model=$GEMINI_MODEL" >> "$GITHUB_OUTPUT" ;;
+            *) echo "provider=openai" >> "$GITHUB_OUTPUT"; echo "label=OpenAI $OPENAI_MODEL" >> "$GITHUB_OUTPUT"; echo "model=$OPENAI_MODEL" >> "$GITHUB_OUTPUT" ;;
+          esac
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
       - name: Write the review brief
+        id: brief
         env:
           FOCUS: ${{ inputs.focus }}
         run: |
@@ -248,26 +319,51 @@ jobs:
             echo "risk, and a recommendation. Verify each claim in the code; say when something is a"
             echo "judgment call rather than a defect. Never address or name the repository owner."
           } > "$RUNNER_TEMP/prompt.md"
+          {
+            echo "prompt<<PROMPT_EOF_${GITHUB_RUN_ID}"
+            cat "$RUNNER_TEMP/prompt.md"
+            echo "PROMPT_EOF_${GITHUB_RUN_ID}"
+          } >> "$GITHUB_OUTPUT"
       - name: Independent review (OpenAI)
         id: codex
+        if: steps.pick.outputs.provider == 'openai'
         uses: openai/codex-action@306c6a196a99dcc6582530c396a19d2672d5e9ec # v1
         with:
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
-          model: ${{ vars.SECOND_OPINION_MODEL || 'gpt-6.3-astra' }}
+          model: ${{ steps.pick.outputs.model }}
           effort: ${{ vars.SECOND_OPINION_EFFORT || 'high' }}
           codex-version: 0.179.0
           permission-profile: ":read-only"
           prompt-file: ${{ runner.temp }}/prompt.md
           output-file: ${{ runner.temp }}/out/review.md
+      - name: Independent review (Gemini)
+        id: gemini
+        if: steps.pick.outputs.provider == 'gemini'
+        timeout-minutes: 20
+        uses: google-github-actions/run-gemini-cli@f77273f4c914e4bf38440cf36a0369cb64a37489 # v0.1.22
+        env:
+          # The checkout has no credentials and nothing here pushes, so any
+          # file Gemini touches is thrown away with the runner.
+          GEMINI_CLI_TRUST_WORKSPACE: "true"
+        with:
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
+          gemini_model: ${{ steps.pick.outputs.model }}
+          prompt: ${{ steps.brief.outputs.prompt }}
+      - name: Keep Gemini's review
+        if: steps.gemini.outcome == 'success'
+        env:
+          SUMMARY: ${{ steps.gemini.outputs.summary }}
+        run: printf '%s\n' "$SUMMARY" > "$RUNNER_TEMP/out/review.md"
       - name: Open the review as an issue
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
         env:
           OUT: ${{ runner.temp }}/out/review.md
+          MODEL: ${{ steps.pick.outputs.label }}
         with:
           script: |
             const text = require('fs').readFileSync(process.env.OUT, 'utf8').trim();
             const date = new Date().toISOString().slice(0, 10);
             await github.rest.issues.create({ ...context.repo,
-              title: `Independent architecture review ${date} (OpenAI, ${context.sha.slice(0, 7)})`,
+              title: `Independent architecture review ${date} (${process.env.MODEL}, ${context.sha.slice(0, 7)})`,
               body: `${text}\n\n---\nAdvisory. Ask the architect to verify each finding before filing work.`.slice(0, 60000),
               labels: ['second-opinion'] });
