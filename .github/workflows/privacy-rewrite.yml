@@ -80,8 +80,8 @@ jobs:
           import os, re
           import git_filter_repo as fr
 
-          pat = re.compile(os.environ["PRIVACY_PATTERN"].encode(), re.I)
-          first = re.compile(rb"\b" + re.escape(os.environ["PRIVACY_FIRST_NAME"].encode()) + rb"\b")
+          pat = re.compile(os.environ["PRIVACY_PATTERN"].strip().encode(), re.I)
+          first = re.compile(rb"\b" + re.escape(os.environ["PRIVACY_FIRST_NAME"].strip().encode()) + rb"\b", re.I)
           name = os.environ["NOREPLY_NAME"].encode()
           email = os.environ["NOREPLY_EMAIL"].encode()
           signoff = re.compile(rb"^(Signed-off-by|Co-authored-by): [^\n]*$", re.I | re.M)
@@ -102,8 +102,8 @@ jobs:
               c.message = first.sub(b"The owner", msg)
 
           with open("../replacements.txt", "w") as f:
-              f.write("regex:(?i)(" + os.environ["PRIVACY_PATTERN"] + ")==>" + os.environ["NOREPLY_NAME"] + "\n")
-              f.write("regex:\\b" + re.escape(os.environ["PRIVACY_FIRST_NAME"]) + "\\b==>Owner\n")
+              f.write("regex:(?i)(" + os.environ["PRIVACY_PATTERN"].strip() + ")==>" + os.environ["NOREPLY_NAME"] + "\n")
+              f.write("regex:(?i)\\b" + re.escape(os.environ["PRIVACY_FIRST_NAME"].strip()) + "\\b==>Owner\n")
 
           args = fr.FilteringOptions.parse_args(["--force", "--replace-text", "../replacements.txt"])
           fr.RepoFilter(args, commit_callback=commit_cb).run()
@@ -114,7 +114,8 @@ jobs:
         working-directory: mirror
         run: |
           set -o pipefail
-          re="(${PRIVACY_PATTERN})|\\b${PRIVACY_FIRST_NAME}\\b"
+          trim() { printf '%s' "$1" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'; }
+          re="($(trim "$PRIVACY_PATTERN"))|\\b$(trim "$PRIVACY_FIRST_NAME")\\b"
           meta=$(git log --all --format='%an%n%ae%n%cn%n%ce%n%B' | grep -ciE "$re" || true)
           diffs=$(git log --all -i -G"$re" --format=%h | wc -l)
           files=0
@@ -122,6 +123,13 @@ jobs:
             n=$(git grep -ciE "$re" "$r" | wc -l || true); files=$((files + n))
           done
           echo "leftover hits: metadata/messages=$meta, diffs=$diffs, files=$files"
+          # Where the hits are (commit ids and fields only, never the matched text).
+          for c in $(git rev-list --all); do
+            for f in an ae cn ce B; do
+              git log -1 --format="%$f" "$c" | grep -qiE "$re" && echo "hit: commit ${c:0:10} field %$f"
+            done
+          done | head -20 || true
+          git log --all -i -G"$re" --format='hit: diff in commit %h' --name-only | head -20 || true
           [ "$meta" = 0 ] && [ "$diffs" = 0 ] && [ "$files" = 0 ] || { echo "::error::leftover hits, not pushing"; exit 1; }
           if [ "$(git rev-parse 'main^{tree}')" != "$(cat ../main-tree-before)" ]; then
             echo "main's files changed; showing the files (not their content):"
