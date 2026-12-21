@@ -44,8 +44,8 @@ their core slices one at a time.
 - **Evidence:** claims about Paint.NET behaviour or third-party crates cite a
   source and the date checked. Unverified claims are marked *(unverified)* and
   listed under Open questions.
-- **Slices:** every ADR ends with Codex-sized tasks (1–2 files, one concern,
-  explicit dependencies) that can be copied into `codex-task` issues.
+- **Slices:** every ADR ends with Codex-sized tasks (one concern, every needed
+  file listed, explicit dependencies) that can be copied into `codex-task` issues.
 
 ## Shared constraints (apply to every ADR)
 

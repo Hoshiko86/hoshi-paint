@@ -59,8 +59,9 @@ without the former 16-entry cap. Compressed tile records share unchanged data, w
 current-image pixels and restore scratch remain subject to the image-memory budget.
 Cold paging of current-image tiles, background/cancellable image operations and
 compressed native project tile records remain follow-up work. Arbitrary dense
-photographic content must still fit working memory. The 32-layer and 32-open-document
-limits remain. The current Paint.NET internals are not fully public; these are
+photographic content must still fit working memory. Layer count is limited by memory
+(the reader rejects more than 65,535, `MAX_LAYERS`); at most 32 documents can be
+open (`MAX_DOCUMENTS`). The current Paint.NET internals are not fully public; these are
 Hoshi's own implementation choices, not a claim of identical storage internals.
 
 ## Evidence
