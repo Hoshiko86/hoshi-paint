@@ -90,6 +90,22 @@ jobs:
       - name: Install pinned Rust toolchain
         run: rustup show active-toolchain || rustup toolchain install
 
+      # Lets Codex run the desktop smokes (`cargo xtask test smoke`, Xvfb + D-Bus)
+      # and the coverage floors (`cargo xtask test coverage`) before it opens
+      # or updates a PR, as AGENTS.md section 3 asks. Same pins as ci.yml.
+      - name: Install smoke and coverage tools
+        env:
+          LLVM_COV: "0.9.1" # keep in step with ci.yml and xtask/src/coverage.rs
+        run: |
+          sudo apt-get install -y libxkbcommon-x11-0 libxfixes3 dbus xvfb
+          rustup component add llvm-tools-preview
+          bin="$RUNNER_TEMP/tools"
+          mkdir -p "$bin"
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 "https://github.com/taiki-e/cargo-llvm-cov/releases/download/v$LLVM_COV/cargo-llvm-cov-x86_64-unknown-linux-gnu.tar.gz" \
+            | tar xzf - -C "$bin"
+          echo "$bin" >> "$GITHUB_PATH"
+          PATH="$bin:$PATH" cargo llvm-cov --version
+
       - name: Cache Cargo dependencies
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
 
