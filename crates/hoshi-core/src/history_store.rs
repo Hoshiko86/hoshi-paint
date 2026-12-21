@@ -548,9 +548,10 @@ fn layer_header(
     height: u32,
 ) -> Result<(String, bool, u8, Color, u32), Error> {
     let length = c.number()? as usize;
-    let name = std::str::from_utf8(c.take(length)?)
-        .map_err(|_| Error::HistoryCorrupt)?
-        .to_owned();
+    let name = std::str::from_utf8(c.take(length)?).map_err(|_| Error::HistoryCorrupt)?;
+    if !crate::project::valid_layer_name(name) {
+        return Err(Error::HistoryCorrupt);
+    }
     let props = c.take(2)?;
     if props[0] > 1 {
         return Err(Error::HistoryCorrupt);
@@ -563,7 +564,7 @@ fn layer_header(
     {
         return Err(Error::HistoryCorrupt);
     }
-    Ok((name, visible, opacity, background, count))
+    Ok((name.to_owned(), visible, opacity, background, count))
 }
 fn selection_count(c: &mut Cursor<'_>) -> Result<usize, Error> {
     match c.take(1)? {

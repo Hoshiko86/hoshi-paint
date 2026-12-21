@@ -4,6 +4,12 @@ use std::io::{Read, Write};
 const MAGIC: &[u8; 8] = b"HOSHIPNT";
 const VERSION: u32 = 2;
 const NAME_LIMIT: usize = 1024;
+
+/// Layer names must be nonblank and fit the format's UTF-8 byte limit.
+pub(crate) fn valid_layer_name(name: &str) -> bool {
+    name.len() <= NAME_LIMIT && !name.trim().is_empty()
+}
+
 #[derive(Clone, Debug)]
 pub struct DocumentSnapshot(State);
 impl DocumentSnapshot {
@@ -174,7 +180,7 @@ impl Document {
         for (index, layer) in self.state.layers.iter().enumerate() {
             let pixels = project_pixels(index, layer, finished);
             let name = layer.name.as_bytes();
-            if layer.name.trim().is_empty() || name.len() > NAME_LIMIT {
+            if !valid_layer_name(&layer.name) {
                 return Err(ProjectError::InvalidDocument);
             }
             w.number(u32::try_from(name.len()).map_err(|_| ProjectError::InvalidDocument)?)?;
@@ -264,7 +270,7 @@ impl Document {
             let mut name = vec![0; length];
             r.bytes(&mut name)?;
             let name = String::from_utf8(name).map_err(|_| ProjectError::InvalidData)?;
-            if name.trim().is_empty() {
+            if !valid_layer_name(&name) {
                 return Err(ProjectError::InvalidData);
             }
             let props = r.array::<2>()?;
