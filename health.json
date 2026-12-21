@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-20T21:55:19+00:00",
+ "generated": "2026-12-21T01:30:55+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "003e49c",
+ "sha": "29b04c2",
  "metrics": {
   "coverage": {
    "crates": [
@@ -9,32 +9,32 @@
      "package": "hoshi-core",
      "path": "crates/hoshi-core/",
      "floor": 96,
-     "lines": 8166,
-     "covered": 7936,
-     "percent": 97.18
+     "lines": 9056,
+     "covered": 8805,
+     "percent": 97.23
     },
     {
      "package": "hoshi-controller",
      "path": "crates/hoshi-controller/",
      "floor": 97,
-     "lines": 3450,
-     "covered": 3362,
-     "percent": 97.45
+     "lines": 3680,
+     "covered": 3600,
+     "percent": 97.83
     },
     {
      "package": "hoshi-desktop",
      "path": "apps/desktop/",
      "floor": 82,
-     "lines": 9226,
-     "covered": 8170,
-     "percent": 88.55
+     "lines": 9676,
+     "covered": 8589,
+     "percent": 88.77
     }
    ],
-   "percent": 93.41,
+   "percent": 93.67,
    "source": {
-    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50438603614",
-    "sha": "e35d2e9",
-    "date": "2026-12-19T03:36:52Z"
+    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50703172556",
+    "sha": "29b04c2",
+    "date": "2026-12-21T00:47:24Z"
    },
    "ok": true
   },
@@ -43,12 +43,12 @@
     {
      "kind": "Logic (unit)",
      "what": "core and controller unit tests in src/",
-     "count": 182
+     "count": 185
     },
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 360
+     "count": 386
     },
     {
      "kind": "UI (headless)",
@@ -63,18 +63,18 @@
     {
      "kind": "Tooling",
      "what": "xtask and scripts/ tests",
-     "count": 121
+     "count": 131
     }
    ],
-   "total": 997,
+   "total": 1036,
    "ci": {
-    "executed": 852,
+    "executed": 940,
     "failures": 0,
-    "seconds": 22.5,
+    "seconds": 29.3,
     "source": {
-     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50438603614",
-     "sha": "e35d2e9",
-     "date": "2026-12-19T03:36:52Z"
+     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50703172556",
+     "sha": "29b04c2",
+     "date": "2026-12-21T00:47:24Z"
     }
    },
    "ok": true
@@ -327,11 +327,11 @@
   },
   "issues": {
    "quality": {
-    "issues": 225,
-    "with_questions": 22,
-    "percent_clean": 90.2,
-    "questions": 30,
-    "owner_pings": 15,
+    "issues": 241,
+    "with_questions": 23,
+    "percent_clean": 90.5,
+    "questions": 32,
+    "owner_pings": 16,
     "worst": [
      {
       "number": 581,
@@ -352,6 +352,16 @@
       "started": "2026-12-18T03:22:20+00:00",
       "closed": "2026-12-18T04:12:28+00:00",
       "cycle_hours": 0.84
+     },
+     {
+      "number": 674,
+      "title": "[PEN-2] Pressure in controller pointer input and brush strokes",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/674",
+      "questions": 2,
+      "owner_pings": 1,
+      "started": "2026-12-21T00:54:37+00:00",
+      "closed": null,
+      "cycle_hours": null
      },
      {
       "number": 580,
@@ -382,155 +392,34 @@
       "started": "2026-12-08T02:58:10+00:00",
       "closed": "2026-12-17T04:11:49+00:00",
       "cycle_hours": 217.23
-     },
-     {
-      "number": 436,
-      "title": "[SEL-7c-2] Move Pixels in the desktop app: Tools button, M key, Resampling and Finish (ADR 0001 \u00a75)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/436",
-      "questions": 2,
-      "owner_pings": 0,
-      "started": "2026-12-08T03:54:31+00:00",
-      "closed": "2026-12-10T22:59:40+00:00",
-      "cycle_hours": 67.09
      }
     ]
    },
    "cycle": {
-    "closed": 155,
-    "median_hours": 0.53,
-    "p85_hours": 14.51,
-    "in_progress": [],
+    "closed": 168,
+    "median_hours": 0.49,
+    "p85_hours": 12.92,
+    "in_progress": [
+     {
+      "number": 690,
+      "title": "[REF-14] Paint.NET driver: choose the blend mode robustly and verify it",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/690",
+      "started": "2026-12-21T01:03:49+00:00"
+     },
+     {
+      "number": 674,
+      "title": "[PEN-2] Pressure in controller pointer input and brush strokes",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/674",
+      "started": "2026-12-21T00:54:37+00:00"
+     },
+     {
+      "number": 661,
+      "title": "[CLEAN-7] Deny cast lints in the desktop app with a per-module ratchet",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/661",
+      "started": "2026-12-21T01:13:44+00:00"
+     }
+    ],
     "recent": [
-     {
-      "number": 586,
-      "title": "[FILE-3] Save as BMP, TGA, TIFF and WebP",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/586",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-19T04:02:49+00:00",
-      "closed": "2026-12-19T04:26:50+00:00",
-      "cycle_hours": 0.4
-     },
-     {
-      "number": 603,
-      "title": "[REF-2] Paint.NET driver: log the UI tree on failure and open Import from File reliably",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/603",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-19T04:20:22+00:00",
-      "closed": "2026-12-19T04:32:47+00:00",
-      "cycle_hours": 0.21
-     },
-     {
-      "number": 602,
-      "title": "[VIS-2] Visual check driver: fix first-run failures (screenshots, macOS window wait, Windows input)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/602",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-19T04:20:21+00:00",
-      "closed": "2026-12-19T04:53:49+00:00",
-      "cycle_hours": 0.56
-     },
-     {
-      "number": 575,
-      "title": "[SEL-9] Flood fill mask in core for Magic Wand and Paint Bucket",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/575",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-19T03:20:51+00:00",
-      "closed": "2026-12-19T04:59:50+00:00",
-      "cycle_hours": 1.65
-     },
-     {
-      "number": 574,
-      "title": "[SEL-11b] Rectangle Select in the desktop app: Tools button and S key",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/574",
-      "questions": 1,
-      "owner_pings": 1,
-      "started": "2026-12-19T04:02:49+00:00",
-      "closed": "2026-12-19T05:12:56+00:00",
-      "cycle_hours": 1.17
-     },
-     {
-      "number": 576,
-      "title": "[SEL-10] Erase, Fill, Cut and Crop to Selection in core",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/576",
-      "questions": 1,
-      "owner_pings": 0,
-      "started": "2026-12-19T04:46:05+00:00",
-      "closed": "2026-12-19T05:15:20+00:00",
-      "cycle_hours": 0.49
-     },
-     {
-      "number": 607,
-      "title": "[CAST-2] Make floating.rs cast-free (CLEAN-5 ratchet)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/607",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-19T04:53:14+00:00",
-      "closed": "2026-12-19T05:19:46+00:00",
-      "cycle_hours": 0.44
-     },
-     {
-      "number": 613,
-      "title": "[REF-3] Paint.NET driver: find file dialogs inside the main window",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/613",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-19T05:05:23+00:00",
-      "closed": "2026-12-19T05:20:02+00:00",
-      "cycle_hours": 0.24
-     },
-     {
-      "number": 612,
-      "title": "[VIS-3] Visual check driver: pick the main window on Windows, use Quartz on macOS",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/612",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-19T05:05:22+00:00",
-      "closed": "2026-12-19T05:20:12+00:00",
-      "cycle_hours": 0.25
-     },
-     {
-      "number": 581,
-      "title": "[VIEW-1] Paint.NET zoom steps and Zoom to Window that doesn't enlarge",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/581",
-      "questions": 3,
-      "owner_pings": 1,
-      "started": "2026-12-19T04:46:06+00:00",
-      "closed": "2026-12-19T05:56:16+00:00",
-      "cycle_hours": 1.17
-     },
-     {
-      "number": 585,
-      "title": "[LAYER-2] Flip and Rotate 180\u00b0 for the active layer",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/585",
-      "questions": 1,
-      "owner_pings": 0,
-      "started": "2026-12-19T05:27:41+00:00",
-      "closed": "2026-12-19T05:59:35+00:00",
-      "cycle_hours": 0.53
-     },
-     {
-      "number": 619,
-      "title": "[VIS-4] Visual check driver: macOS screenshots with screencapture",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/619",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-19T05:55:27+00:00",
-      "closed": "2026-12-19T06:07:06+00:00",
-      "cycle_hours": 0.19
-     },
-     {
-      "number": 620,
-      "title": "[REF-4] Paint.NET driver: one dialog finder for child dialogs (Layer Properties, Save As)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/620",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-19T05:55:28+00:00",
-      "closed": "2026-12-19T06:09:07+00:00",
-      "cycle_hours": 0.23
-     },
      {
       "number": 608,
       "title": "[CAST-3] Make shapes.rs and stroke.rs cast-free (CLEAN-5 ratchet)",
@@ -700,6 +589,136 @@
       "started": "2026-12-19T10:12:43+00:00",
       "closed": "2026-12-19T10:25:24+00:00",
       "cycle_hours": 0.21
+     },
+     {
+      "number": 650,
+      "title": "[REF-11] Paint.NET driver: accept the \"Save Options\" dialog (5.2.1)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/650",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-20T22:14:19+00:00",
+      "closed": "2026-12-20T22:27:14+00:00",
+      "cycle_hours": 0.22
+     },
+     {
+      "number": 657,
+      "title": "[REF-12] Paint.NET driver: find the Flatten prompt by its button, not its title",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/657",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T00:04:17+00:00",
+      "closed": "2026-12-21T00:15:43+00:00",
+      "cycle_hours": 0.19
+     },
+     {
+      "number": 654,
+      "title": "[CTEST-3] Test how a drag becomes a rectangle or ellipse",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/654",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T00:04:04+00:00",
+      "closed": "2026-12-21T00:25:16+00:00",
+      "cycle_hours": 0.35
+     },
+     {
+      "number": 652,
+      "title": "[CTEST-1] Test Zoom to Window, centering and zoom-at-point math",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/652",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T00:04:03+00:00",
+      "closed": "2026-12-21T00:27:39+00:00",
+      "cycle_hours": 0.39
+     },
+     {
+      "number": 655,
+      "title": "[CTEST-4] Test Rectangle Select drags and selection area validation",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/655",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T00:04:05+00:00",
+      "closed": "2026-12-21T00:27:58+00:00",
+      "cycle_hours": 0.4
+     },
+     {
+      "number": 653,
+      "title": "[CTEST-2] Test handle hits, hover cursors, keyboard nudges and Move Pixels resizing",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/653",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T00:04:03+00:00",
+      "closed": "2026-12-21T00:31:20+00:00",
+      "cycle_hours": 0.45
+     },
+     {
+      "number": 656,
+      "title": "[CTEST-5] Test canvas preview, thumbnails and the selection outline",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/656",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T00:04:06+00:00",
+      "closed": "2026-12-21T00:33:49+00:00",
+      "cycle_hours": 0.5
+     },
+     {
+      "number": 683,
+      "title": "[REF-13] Paint.NET driver: select the target layer explicitly after undo",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/683",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T00:33:57+00:00",
+      "closed": "2026-12-21T00:49:07+00:00",
+      "cycle_hours": 0.25
+     },
+     {
+      "number": 658,
+      "title": "[L10N-1] Locale table: languages as data (ADR 0016 L1)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/658",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T00:33:43+00:00",
+      "closed": "2026-12-21T00:56:33+00:00",
+      "cycle_hours": 0.38
+     },
+     {
+      "number": 660,
+      "title": "[CLEAN-6] Share core conversion helpers; deny cast lints in hoshi-controller with a per-module ratchet",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/660",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T00:33:44+00:00",
+      "closed": "2026-12-21T00:57:27+00:00",
+      "cycle_hours": 0.4
+     },
+     {
+      "number": 659,
+      "title": "[L10N-5] Translator notes for every catalog key (ADR 0016 L5)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/659",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T00:33:43+00:00",
+      "closed": "2026-12-21T00:57:32+00:00",
+      "cycle_hours": 0.4
+     },
+     {
+      "number": 684,
+      "title": "[TEST-11] Test rectangle and ellipse edge coverage and dashed/patterned outlines",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/684",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T00:54:36+00:00",
+      "closed": "2026-12-21T01:17:47+00:00",
+      "cycle_hours": 0.39
+     },
+     {
+      "number": 685,
+      "title": "[TEST-12] Test selection masks at the canvas edge and on crossing edges",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/685",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T00:54:37+00:00",
+      "closed": "2026-12-21T01:20:11+00:00",
+      "cycle_hours": 0.43
      }
     ]
    },
@@ -713,7 +732,7 @@
     "count": 14,
     "percent": 2.3,
     "infra_reruns": 0,
-    "reruns": 20,
+    "reruns": 19,
     "recent": [
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50407245333",
@@ -758,23 +777,23 @@
     ]
    },
    "main": {
-    "runs": 72,
-    "green": 57,
-    "red": 7,
+    "runs": 66,
+    "green": 52,
+    "red": 6,
     "cancelled": 8,
-    "percent": 89.1,
+    "percent": 89.7,
     "last": "success"
    },
-   "red_first_try": 183,
+   "red_first_try": 188,
    "minutes": [
     {
      "job": "Linux",
-     "median": 5.57,
+     "median": 5.53,
      "runs": 12
     },
     {
      "job": "Windows",
-     "median": 9.91,
+     "median": 9.59,
      "runs": 12
     },
     {
@@ -784,7 +803,7 @@
     },
     {
      "job": "macOS",
-     "median": 8.43,
+     "median": 8.32,
      "runs": 12
     },
     {
@@ -802,35 +821,28 @@
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 156,
-    "ready_first": 140,
-    "percent": 89.7
+    "reviewed": 172,
+    "ready_first": 154,
+    "percent": 89.5
    },
    "stuck": {
-    "open": [],
-    "count": 0,
+    "open": [
+     {
+      "number": 693,
+      "title": "[REF-14] Paint.NET driver: choose the blend mode robustly and verify it",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/693",
+      "hours": null
+     }
+    ],
+    "count": 1,
     "median_ready_to_merge_hours": 0.17,
-    "merged": 152
+    "merged": 165
    },
    "ok": true
   },
   "owner": {
-   "count": 3,
+   "count": 1,
    "items": [
-    {
-     "number": 606,
-     "title": "Codex implement: unique artifact name per call so publish works after a scope answer",
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/606",
-     "kind": "PR",
-     "since": "2026-12-19T04:45:46Z"
-    },
-    {
-     "number": 598,
-     "title": "docs(adr): propose ADR 0016 localization",
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/598",
-     "kind": "PR",
-     "since": "2026-12-19T03:47:35Z"
-    },
     {
      "number": 12,
      "title": "[PERF-1] Reference hardware, budgets, bounded tile/delta history",
@@ -843,10 +855,16 @@
   },
   "defects": {
    "window_days": 90,
-   "bugs": 17,
-   "merged_prs": 362,
-   "per_10_prs": 0.47,
-   "open": [],
+   "bugs": 21,
+   "merged_prs": 379,
+   "per_10_prs": 0.55,
+   "open": [
+    {
+     "number": 690,
+     "title": "[REF-14] Paint.NET driver: choose the blend mode robustly and verify it",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/690"
+    }
+   ],
    "ok": true
   },
   "dependencies": {
@@ -1074,8 +1092,343 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 155,
+   "issues_closed": 168,
    "configured": false,
+   "ok": true
+  },
+  "throughput": {
+   "since": "2026-10-31",
+   "weeks": [
+    {
+     "week": "2026-10-26",
+     "codex": 0,
+     "claude": 0,
+     "owner": 2,
+     "issues_closed": 0,
+     "questions": 0,
+     "merged": 2,
+     "median_cycle_hours": null,
+     "partial": false
+    },
+    {
+     "week": "2026-11-02",
+     "codex": 0,
+     "claude": 0,
+     "owner": 3,
+     "issues_closed": 0,
+     "questions": 0,
+     "merged": 3,
+     "median_cycle_hours": null,
+     "partial": false
+    },
+    {
+     "week": "2026-11-09",
+     "codex": 23,
+     "claude": 37,
+     "owner": 13,
+     "issues_closed": 32,
+     "questions": 0,
+     "merged": 73,
+     "median_cycle_hours": 2.98,
+     "partial": false
+    },
+    {
+     "week": "2026-11-16",
+     "codex": 36,
+     "claude": 8,
+     "owner": 0,
+     "issues_closed": 36,
+     "questions": 0,
+     "merged": 44,
+     "median_cycle_hours": 3.33,
+     "partial": false
+    },
+    {
+     "week": "2026-11-23",
+     "codex": 8,
+     "claude": 12,
+     "owner": 0,
+     "issues_closed": 2,
+     "questions": 0,
+     "merged": 20,
+     "median_cycle_hours": 105.52,
+     "partial": false
+    },
+    {
+     "week": "2026-11-30",
+     "codex": 61,
+     "claude": 38,
+     "owner": 1,
+     "issues_closed": 66,
+     "questions": 0,
+     "merged": 100,
+     "median_cycle_hours": 0.64,
+     "partial": false
+    },
+    {
+     "week": "2026-12-07",
+     "codex": 11,
+     "claude": 5,
+     "owner": 1,
+     "issues_closed": 12,
+     "questions": 2,
+     "merged": 17,
+     "median_cycle_hours": 33.55,
+     "partial": false
+    },
+    {
+     "week": "2026-12-14",
+     "codex": 76,
+     "claude": 29,
+     "owner": 0,
+     "issues_closed": 76,
+     "questions": 28,
+     "merged": 105,
+     "median_cycle_hours": 0.48,
+     "partial": false
+    },
+    {
+     "week": "2026-12-21",
+     "codex": 13,
+     "claude": 2,
+     "owner": 0,
+     "issues_closed": 12,
+     "questions": 0,
+     "merged": 15,
+     "median_cycle_hours": 0.4,
+     "partial": true
+    }
+   ],
+   "days": [
+    {
+     "date": "2026-10-31",
+     "merged": 2
+    },
+    {
+     "date": "2026-11-01",
+     "merged": 0
+    },
+    {
+     "date": "2026-11-02",
+     "merged": 0
+    },
+    {
+     "date": "2026-11-03",
+     "merged": 0
+    },
+    {
+     "date": "2026-11-04",
+     "merged": 0
+    },
+    {
+     "date": "2026-11-05",
+     "merged": 0
+    },
+    {
+     "date": "2026-11-06",
+     "merged": 1
+    },
+    {
+     "date": "2026-11-07",
+     "merged": 0
+    },
+    {
+     "date": "2026-11-08",
+     "merged": 2
+    },
+    {
+     "date": "2026-11-09",
+     "merged": 4
+    },
+    {
+     "date": "2026-11-10",
+     "merged": 5
+    },
+    {
+     "date": "2026-11-11",
+     "merged": 4
+    },
+    {
+     "date": "2026-11-12",
+     "merged": 8
+    },
+    {
+     "date": "2026-11-13",
+     "merged": 11
+    },
+    {
+     "date": "2026-11-14",
+     "merged": 19
+    },
+    {
+     "date": "2026-11-15",
+     "merged": 22
+    },
+    {
+     "date": "2026-11-16",
+     "merged": 9
+    },
+    {
+     "date": "2026-11-17",
+     "merged": 10
+    },
+    {
+     "date": "2026-11-18",
+     "merged": 18
+    },
+    {
+     "date": "2026-11-19",
+     "merged": 5
+    },
+    {
+     "date": "2026-11-20",
+     "merged": 2
+    },
+    {
+     "date": "2026-11-21",
+     "merged": 0
+    },
+    {
+     "date": "2026-11-22",
+     "merged": 0
+    },
+    {
+     "date": "2026-11-23",
+     "merged": 0
+    },
+    {
+     "date": "2026-11-24",
+     "merged": 2
+    },
+    {
+     "date": "2026-11-25",
+     "merged": 13
+    },
+    {
+     "date": "2026-11-26",
+     "merged": 0
+    },
+    {
+     "date": "2026-11-27",
+     "merged": 0
+    },
+    {
+     "date": "2026-11-28",
+     "merged": 5
+    },
+    {
+     "date": "2026-11-29",
+     "merged": 0
+    },
+    {
+     "date": "2026-11-30",
+     "merged": 16
+    },
+    {
+     "date": "2026-12-01",
+     "merged": 47
+    },
+    {
+     "date": "2026-12-02",
+     "merged": 37
+    },
+    {
+     "date": "2026-12-03",
+     "merged": 0
+    },
+    {
+     "date": "2026-12-04",
+     "merged": 0
+    },
+    {
+     "date": "2026-12-05",
+     "merged": 0
+    },
+    {
+     "date": "2026-12-06",
+     "merged": 0
+    },
+    {
+     "date": "2026-12-07",
+     "merged": 0
+    },
+    {
+     "date": "2026-12-08",
+     "merged": 7
+    },
+    {
+     "date": "2026-12-09",
+     "merged": 0
+    },
+    {
+     "date": "2026-12-10",
+     "merged": 10
+    },
+    {
+     "date": "2026-12-11",
+     "merged": 0
+    },
+    {
+     "date": "2026-12-12",
+     "merged": 0
+    },
+    {
+     "date": "2026-12-13",
+     "merged": 0
+    },
+    {
+     "date": "2026-12-14",
+     "merged": 0
+    },
+    {
+     "date": "2026-12-15",
+     "merged": 0
+    },
+    {
+     "date": "2026-12-16",
+     "merged": 0
+    },
+    {
+     "date": "2026-12-17",
+     "merged": 24
+    },
+    {
+     "date": "2026-12-18",
+     "merged": 27
+    },
+    {
+     "date": "2026-12-19",
+     "merged": 52
+    },
+    {
+     "date": "2026-12-20",
+     "merged": 2
+    },
+    {
+     "date": "2026-12-21",
+     "merged": 15
+    }
+   ],
+   "best_weeks": [
+    "2026-12-14",
+    "2026-11-30",
+    "2026-11-09"
+   ],
+   "slowest_weeks": [
+    "2026-10-26",
+    "2026-11-02",
+    "2026-12-07"
+   ],
+   "totals": {
+    "merged": 379,
+    "codex": 228,
+    "claude": 131,
+    "owner": 20,
+    "issues_closed": 236,
+    "per_active_day": 13.5,
+    "active_days": 28,
+    "days": 52
+   },
    "ok": true
   }
  }
