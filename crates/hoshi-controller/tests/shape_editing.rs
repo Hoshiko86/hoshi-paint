@@ -268,3 +268,131 @@ fn rectangle_press_without_a_shape_starts_a_shape() {
     assert_eq!(c.pointer_down(10., 10.), Ok(()));
     assert!(c.is_dragging());
 }
+
+#[test]
+fn shape_hit_radius_and_rotation_band_stay_in_logical_pixels() {
+    use EditCursor::{
+        Draw, Move, Pivot, ResizeDiagonalBackward as Back, ResizeDiagonalForward as Forward,
+        ResizeHorizontal as Horizontal, ResizeVertical as Vertical, Rotate,
+    };
+    // Clockwise from top left. Turning 30 degrees rounds to the next 45-degree cursor.
+    let cursors = [Back, Vertical, Forward, Horizontal];
+    for (angle, offset) in [(0, 0), (30, 1)] {
+        let (sin, cos) = f64::from(angle).to_radians().sin_cos();
+        for zoom in [1., 4.] {
+            let mut c = editable();
+            c.set_shape_rotation(angle).unwrap();
+            c.zoom_at(0., 0., zoom).unwrap();
+            let view = c.viewport();
+            assert_eq!((view.zoom, view.offset_x, view.offset_y), (zoom, 0., 0.));
+            // Local offsets from the known center, rotated into logical space.
+            let hover = |x: f64, y: f64| {
+                c.hover_cursor(
+                    90. * zoom + x * cos - y * sin,
+                    70. * zoom + x * sin + y * cos,
+                )
+            };
+            let (w, h) = (50. * zoom, 30. * zoom);
+            let directions = [
+                (-1., -1.),
+                (0., -1.),
+                (1., -1.),
+                (1., 0.),
+                (1., 1.),
+                (0., 1.),
+                (-1., 1.),
+                (-1., 0.),
+            ];
+            for (i, (sx, sy)) in directions.into_iter().enumerate() {
+                let outward = |distance: f64| {
+                    let d = distance / f64::hypot(sx, sy);
+                    hover(sx * (w + d), sy * (h + d))
+                };
+                assert_eq!(
+                    outward(7.9),
+                    cursors[(i + offset) % 4],
+                    "{angle}° {zoom}x handle {i}"
+                );
+                assert_eq!(outward(8.1), Rotate);
+            }
+            // The band extends 12 logical pixels along each local axis.
+            assert_eq!(hover(w + 11.9, h + 11.9), Rotate);
+            assert_eq!(hover(w + 12.1, h + 11.9), Draw);
+            assert_eq!(hover(w + 11.9, h + 12.1), Draw);
+            assert_eq!(hover(7.9, 0.), Pivot);
+            assert_eq!(hover(8.1, 0.), Move);
+            assert_eq!(hover(0., -h - 28. - 7.9), Rotate);
+            assert_eq!(hover(0., -h - 28. - 8.1), Draw);
+
+            // Press in the band beyond the bottom-right corner and move a quarter turn.
+            let dx = (w + 10.) * cos - (h + 10.) * sin;
+            let dy = (w + 10.) * sin + (h + 10.) * cos;
+            c.pointer_down(90. * zoom + dx, 70. * zoom + dy).unwrap();
+            c.pointer_move(90. * zoom - dy, 70. * zoom + dx).unwrap();
+            c.pointer_up().unwrap();
+            assert_eq!(rotation(&c), angle + 90);
+        }
+    }
+}
+
+#[test]
+fn overlapping_hit_disks_choose_the_nearest_handle() {
+    let mut c = editable();
+    c.set_shape_bounds(40, 40, 24, 24).unwrap();
+    // Top and left are both 12 px from the pivot. The disks include radius 8.
+    for (x, y, cursor) in [
+        (52., 44., EditCursor::ResizeVertical),
+        (52., 48., EditCursor::Pivot),
+        (44., 52., EditCursor::ResizeHorizontal),
+        (48., 52., EditCursor::Pivot),
+        (32., 40., EditCursor::ResizeDiagonalBackward),
+    ] {
+        assert_eq!(c.hover_cursor(x, y), cursor);
+    }
+}
+
+#[test]
+fn arrows_translate_the_shape_and_rebase_a_crossed_resize() {
+    for (shift, control, step) in [(false, false, 1), (true, false, 1), (false, true, 10)] {
+        let mut c = editable();
+        c.set_aspect_lock(shift).unwrap();
+        let mut expected = c.document().active_shape().unwrap();
+        // Only Ctrl changes the translation step, even with a resize in progress.
+        c.keyboard_transform(-1, 0, false, control).unwrap();
+        expected.x -= step;
+        assert_eq!(c.document().active_shape(), Some(expected));
+        let right = f64::from(expected.x + 100);
+        c.pointer_down(right, 100.).unwrap();
+        // Cross both axes to put the dragged corner 50x30 above and left of the fixed one.
+        c.pointer_move(right - 150., 10.).unwrap();
+        c.keyboard_transform(0, 1, false, control).unwrap();
+        expected.x -= 50;
+        expected.y = 10 + step;
+        expected.width = 50;
+        expected.height = 30;
+        expected.flip_horizontal = true;
+        expected.flip_vertical = true;
+        assert_eq!(c.document().active_shape(), Some(expected));
+        c.pointer_move(right - 160., 4.).unwrap();
+        c.pointer_up().unwrap();
+        expected.x -= 10;
+        expected.y -= 6;
+        expected.width = 60;
+        expected.height = 36;
+        assert_eq!(c.document().active_shape(), Some(expected));
+    }
+}
+
+#[test]
+fn shift_resize_preserves_the_original_ratio_with_a_fixed_opposite_edge() {
+    let mut c = editable();
+    assert!(!c.aspect_lock());
+    c.pointer_down(140., 70.).unwrap();
+    c.pointer_move(190., 82.).unwrap();
+    c.set_aspect_lock(true).unwrap();
+    assert!(c.aspect_lock());
+    c.pointer_up().unwrap();
+    // 150 at 5:3 gives height 90 centered on the left midpoint (40, 70).
+    let s = c.document().active_shape().unwrap();
+    assert_eq!((s.x, s.y, s.width, s.height), (40, 25, 150, 90));
+}
