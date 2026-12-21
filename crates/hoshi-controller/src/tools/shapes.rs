@@ -232,7 +232,7 @@ impl ToolBehavior for ShapeTool {
 mod tests {
     use super::*;
     use crate::{Controller, InputModifiers, Viewport};
-    use hoshi_core::{Document, ShapeKind};
+    use hoshi_core::{Document, Pressure, ShapeKind};
 
     fn template() -> Shape {
         Controller::new(32, 32).unwrap().create_shape(0, 0, 1, 1)
@@ -260,7 +260,15 @@ mod tests {
         let mut tool = ShapeTool {
             gesture: ShapeGesture::CreateShape { anchor },
         };
-        tool.pointer_move(&mut cx, PointerInput { x, y }).unwrap();
+        tool.pointer_move(
+            &mut cx,
+            PointerInput {
+                x,
+                y,
+                pressure: Pressure::FULL,
+            },
+        )
+        .unwrap();
         document.active_shape()
     }
 
@@ -422,10 +430,24 @@ mod tests {
             let mut tool = ShapeTool {
                 gesture: ShapeGesture::CreateShape { anchor: (10., 10.) },
             };
-            tool.pointer_down(&mut cx, PointerInput { x: 10., y: 10. })
-                .unwrap();
-            tool.pointer_move(&mut cx, PointerInput { x: 18., y: 14. })
-                .unwrap();
+            tool.pointer_down(
+                &mut cx,
+                PointerInput {
+                    x: 10.,
+                    y: 10.,
+                    pressure: Pressure::FULL,
+                },
+            )
+            .unwrap();
+            tool.pointer_move(
+                &mut cx,
+                PointerInput {
+                    x: 18.,
+                    y: 14.,
+                    pressure: Pressure::FULL,
+                },
+            )
+            .unwrap();
             tool.pointer_up(&mut cx);
             let shape = cx.document.active_shape().unwrap();
             assert_eq!((shape.x, shape.y, shape.width, shape.height), expected);
@@ -464,16 +486,30 @@ mod tests {
                 pivot: *cx.pivot,
             },
         };
-        tool.pointer_move(&mut cx, PointerInput { x: 5., y: 6. })
-            .unwrap();
+        tool.pointer_move(
+            &mut cx,
+            PointerInput {
+                x: 5.,
+                y: 6.,
+                pressure: Pressure::FULL,
+            },
+        )
+        .unwrap();
         assert_eq!(*cx.pivot, Some(Point::new(10., 12.)));
         assert_eq!(cx.document.active_shape().unwrap().x, 7);
         tool.gesture = ShapeGesture::Pivot {
             original: Point::new(10., 12.),
             anchor: Point::new(5., 6.),
         };
-        tool.pointer_move(&mut cx, PointerInput { x: 7., y: 3. })
-            .unwrap();
+        tool.pointer_move(
+            &mut cx,
+            PointerInput {
+                x: 7.,
+                y: 3.,
+                pressure: Pressure::FULL,
+            },
+        )
+        .unwrap();
         assert_eq!(*cx.pivot, Some(Point::new(12., 9.)));
     }
 
@@ -507,8 +543,15 @@ mod tests {
                 anchor_angle: 0.,
             },
         };
-        tool.pointer_move(&mut cx, PointerInput { x: 19., y: 12. })
-            .unwrap();
+        tool.pointer_move(
+            &mut cx,
+            PointerInput {
+                x: 19.,
+                y: 12.,
+                pressure: Pressure::FULL,
+            },
+        )
+        .unwrap();
         assert_eq!(cx.document.active_shape().unwrap().rotation_degrees, 15);
     }
 
@@ -531,7 +574,14 @@ mod tests {
         };
         for x in [f64::NAN, f64::INFINITY] {
             assert_eq!(
-                tool.pointer_move(&mut cx, PointerInput { x, y: 5. }),
+                tool.pointer_move(
+                    &mut cx,
+                    PointerInput {
+                        x,
+                        y: 5.,
+                        pressure: Pressure::FULL
+                    }
+                ),
                 Err(ControllerError::InvalidInput)
             );
             assert_eq!(cx.document.composite(true), before);

@@ -34,7 +34,7 @@ impl ToolBehavior for PanTool {
 mod tests {
     use super::*;
     use crate::Viewport;
-    use hoshi_core::Document;
+    use hoshi_core::{Document, Pressure};
 
     #[test]
     fn drag_applies_the_sum_of_logical_deltas() {
@@ -43,12 +43,33 @@ mod tests {
         let mut pivot = None;
         let mut cx = ToolCx::for_test(&mut document, &mut viewport, &mut pivot);
         let mut pan = PanTool::default();
-        pan.pointer_down(&mut cx, PointerInput { x: 10.0, y: 20.0 })
-            .unwrap();
-        pan.pointer_move(&mut cx, PointerInput { x: 14.0, y: 18.0 })
-            .unwrap();
-        pan.pointer_move(&mut cx, PointerInput { x: 25.0, y: 30.0 })
-            .unwrap();
+        pan.pointer_down(
+            &mut cx,
+            PointerInput {
+                x: 10.0,
+                y: 20.0,
+                pressure: Pressure::FULL,
+            },
+        )
+        .unwrap();
+        pan.pointer_move(
+            &mut cx,
+            PointerInput {
+                x: 14.0,
+                y: 18.0,
+                pressure: Pressure::FULL,
+            },
+        )
+        .unwrap();
+        pan.pointer_move(
+            &mut cx,
+            PointerInput {
+                x: 25.0,
+                y: 30.0,
+                pressure: Pressure::FULL,
+            },
+        )
+        .unwrap();
         assert_eq!(cx.viewport.offset_x, 15.0);
         assert_eq!(cx.viewport.offset_y, 10.0);
     }
@@ -62,13 +83,21 @@ mod tests {
         let mut pan = PanTool::default();
         pan.pointer_down(
             &mut ToolCx::for_test(&mut document, &mut viewport, &mut pivot),
-            PointerInput { x: 20.0, y: 30.0 },
+            PointerInput {
+                x: 20.0,
+                y: 30.0,
+                pressure: Pressure::FULL,
+            },
         )
         .unwrap();
         assert_eq!(viewport, before);
         pan.pointer_move(
             &mut ToolCx::for_test(&mut document, &mut viewport, &mut pivot),
-            PointerInput { x: 20.0, y: 30.0 },
+            PointerInput {
+                x: 20.0,
+                y: 30.0,
+                pressure: Pressure::FULL,
+            },
         )
         .unwrap();
         assert_eq!(viewport, before);
@@ -82,21 +111,36 @@ mod tests {
         let mut pivot = None;
         let mut cx = ToolCx::for_test(&mut document, &mut viewport, &mut pivot);
         let mut pan = PanTool::default();
-        pan.pointer_down(&mut cx, PointerInput { x: 10.0, y: 20.0 })
-            .unwrap();
+        pan.pointer_down(
+            &mut cx,
+            PointerInput {
+                x: 10.0,
+                y: 20.0,
+                pressure: Pressure::FULL,
+            },
+        )
+        .unwrap();
         assert_eq!(
             pan.pointer_move(
                 &mut cx,
                 PointerInput {
                     x: f64::MAX,
-                    y: 25.0
+                    y: 25.0,
+                    pressure: Pressure::FULL
                 }
             ),
             Err(ControllerError::InvalidInput)
         );
         assert_eq!(*cx.viewport, before);
-        pan.pointer_move(&mut cx, PointerInput { x: 12.0, y: 23.0 })
-            .unwrap();
+        pan.pointer_move(
+            &mut cx,
+            PointerInput {
+                x: 12.0,
+                y: 23.0,
+                pressure: Pressure::FULL,
+            },
+        )
+        .unwrap();
         assert_eq!(cx.viewport.offset_x, 2.0);
         assert_eq!(cx.viewport.offset_y, 3.0);
     }
