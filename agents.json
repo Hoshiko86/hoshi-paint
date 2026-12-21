@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-21T19:40:52+00:00",
+ "generated": "2026-12-21T19:43:00+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 4,
+ "active": 3,
  "rows": [
   {
    "issue": 669,
@@ -21,24 +21,6 @@
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/issues/669"
-  },
-  {
-   "issue": 729,
-   "title": "[SAVE-1] Undo the export flatten when a save fails",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/729",
-   "pr": 750,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/750",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "started": "2026-12-21T18:46:43+00:00",
-   "finished": null,
-   "run_started": "2026-12-21T19:11:22Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50877535349"
   },
   {
    "issue": 670,
@@ -687,6 +669,24 @@
    "finished": "2026-12-21T19:06:39+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/741"
+  },
+  {
+   "issue": 729,
+   "title": "[SAVE-1] Undo the export flatten when a save fails",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/729",
+   "pr": 750,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/750",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "started": "2026-12-21T18:46:43+00:00",
+   "finished": "2026-12-21T19:43:01+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/750"
   },
   {
    "issue": 668,
