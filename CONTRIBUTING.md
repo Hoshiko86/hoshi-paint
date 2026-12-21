@@ -35,6 +35,9 @@ submit it under the project's license:
 Signed-off-by: Your Name <you@example.com>
 ```
 
+A consistent pseudonym and your GitHub noreply address
+(`ID+username@users.noreply.github.com`, shown under GitHub Settings → Emails)
+are fine; you don't need to publish your legal name or a personal email.
 `git commit -s` adds it for you. Pull requests from outside contributors need
 the sign-off on every commit.
 

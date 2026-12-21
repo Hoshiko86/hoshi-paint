@@ -14,6 +14,12 @@ given, and stop.
   public APIs the task did not ask for.
 - Keep public signatures stable unless the task explicitly changes them.
 
+## Privacy
+
+Refer to the repository owner only as "the owner" or `@Hoshiko86` in code,
+docs, commit messages, PR text and comments. Never write a personal name or a
+personal email address. Commit with the GitHub noreply address.
+
 ## Environment
 
 The Codex Cloud environment's setup script is `bash scripts/setup-codex.sh`.
