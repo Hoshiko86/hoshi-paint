@@ -2,6 +2,7 @@ use super::super::{
     FloatRect, ResizeEdge,
     snap::{self, Gesture},
 };
+use hoshi_controller::convert::unit_f32;
 use slint::winit_030::winit::dpi;
 
 pub(super) struct Drag {
@@ -57,7 +58,7 @@ pub(super) fn snapped_drag(
 // Winit reports macOS screen positions using each window's backing scale.
 // Convert them back to shared screen points, retaining Windows desktop pixels.
 pub(super) fn screen_units_per_pixel(scale: f64, macos: bool) -> f32 {
-    if macos { 1.0 / scale as f32 } else { 1.0 }
+    if macos { 1.0 / unit_f32(scale) } else { 1.0 }
 }
 
 pub(super) fn to_screen(
@@ -67,10 +68,10 @@ pub(super) fn to_screen(
     logical: FloatRect,
 ) -> FloatRect {
     let units = screen_units_per_pixel(scale, macos);
-    let logical_scale = scale as f32 * units;
+    let logical_scale = unit_f32(scale) * units;
     FloatRect {
-        x: origin.x as f32 * units + logical.x * logical_scale,
-        y: origin.y as f32 * units + logical.y * logical_scale,
+        x: unit_f32(f64::from(origin.x)) * units + logical.x * logical_scale,
+        y: unit_f32(f64::from(origin.y)) * units + logical.y * logical_scale,
         width: logical.width * logical_scale,
         height: logical.height * logical_scale,
     }
