@@ -1,6 +1,7 @@
 //! Repository task runner. `cargo xtask test <suite>` runs the same checks
 //! locally and in CI; suites are documented in docs/TESTING.md.
 
+mod accessibility;
 mod catalogs;
 mod changed;
 mod coverage;
@@ -105,6 +106,13 @@ fn lint(workspace: &Workspace) -> Result<(), Error> {
         "-p",
         "xtask",
         "english::tests::no_std_icon_buttons_in_slint_layouts",
+    ]))?;
+    workspace.run(cargo(&[
+        "test",
+        "--locked",
+        "-p",
+        "xtask",
+        "accessibility::tests::interactive_slint_elements_are_labelled",
     ]))?;
     license_inventory(workspace, true)?;
     workspace.run(cargo(&[
