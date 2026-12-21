@@ -136,32 +136,66 @@ fn refresh_document_status(
             text.format(
                 "status_shape",
                 &[
-                    ("width", &s.width.to_string()),
-                    ("height", &s.height.to_string()),
-                    ("x", &s.x.to_string()),
-                    ("y", &s.y.to_string()),
-                    ("angle", &s.rotation_degrees.rem_euclid(360).to_string()),
+                    ("width", &text.integer(i64::from(s.width))),
+                    ("height", &text.integer(i64::from(s.height))),
+                    ("x", &text.integer(i64::from(s.x))),
+                    ("y", &text.integer(i64::from(s.y))),
+                    (
+                        "angle",
+                        &text.integer(i64::from(s.rotation_degrees.rem_euclid(360))),
+                    ),
                 ],
             )
         })
         .unwrap_or_default();
     let percent = controller.viewport().zoom * 100.;
-    let zoom_label = if percent < 1. {
-        format!("{percent:.3}")
-    } else {
-        format!("{percent:.0}")
-    };
+    let zoom_label = text.decimal(percent, if percent < 1. { 3 } else { 0 });
+    let undo = i64::try_from(document.undo_len()).unwrap_or(i64::MAX);
     ui.set_status(
         text.format(
             "status_document",
             &[
-                ("width", &document.width().to_string()),
-                ("height", &document.height().to_string()),
+                ("width", &text.integer(i64::from(document.width()))),
+                ("height", &text.integer(i64::from(document.height()))),
                 ("zoom", &zoom_label),
-                ("undo", &document.undo_len().to_string()),
+                ("undo", &text.integer(undo)),
                 ("shape", &shape),
             ],
         )
         .into(),
     );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::localization::{Localizer, select_preferred};
+
+    #[test]
+    fn status_formats_dimensions_and_zoom_in_both_locales() {
+        i_slint_backend_testing::init_no_event_loop();
+        let ui = AppWindow::new().unwrap();
+        for (locale, whole, fractional) in [
+            (
+                "en-US",
+                "12,345 × 10 · 12% · Undo: 0",
+                "12,345 × 10 · 0.125% · Undo: 0",
+            ),
+            (
+                "es-ES",
+                "12.345 × 10 · 12% · Deshacer: 0",
+                "12.345 × 10 · 0,125% · Deshacer: 0",
+            ),
+        ] {
+            let text = Localizer::new(&select_preferred([locale]));
+            let mut controller = Controller::new(12345, 10).unwrap();
+            controller.zoom_at(0., 0., 0.125).unwrap();
+            refresh_document_status(&ui, &controller, &text);
+            assert_eq!(ui.get_status(), whole);
+
+            controller.zoom_at(0., 0., 0.01).unwrap();
+            refresh_document_status(&ui, &controller, &text);
+            assert_eq!(ui.get_status(), fractional);
+        }
+    }
 }
