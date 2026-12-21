@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       mutants:
-        description: Also run mutation testing (about 2 hours across 16 runners)
+        description: Also run mutation testing (about 2.5 hours across 20 runners)
         type: boolean
         default: false
       backfill_days:
@@ -36,8 +36,11 @@ jobs:
       contents: read
     strategy:
       fail-fast: false
+      # 20 = the free plan's concurrent Linux job limit. Round-robin spreads
+      # slow and fast mutants evenly: the default slices ran 36-240+ minutes
+      # (2026-12-20, two shards hit the timeout).
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
@@ -50,7 +53,7 @@ jobs:
           key: mutants
       - name: Install cargo-mutants
         run: cargo install --locked cargo-mutants --version "$MUTANTS_VERSION"
-      - name: Mutation testing (shard ${{ matrix.shard }}/16)
+      - name: Mutation testing (shard ${{ matrix.shard }}/20)
         # Exit 2 = some mutants survived and 3 = timeouts: both are results.
         # 1 is a usage error and 4 a failing baseline: real failures.
         env:
@@ -60,7 +63,8 @@ jobs:
           mkdir -p target/mutants
           set +e
           cargo mutants --package hoshi-core --package hoshi-controller \
-            --shard "${{ matrix.shard }}/16" --timeout-multiplier 3 --output target/mutants
+            --shard "${{ matrix.shard }}/20" --sharding round-robin \
+            --timeout-multiplier 3 --output target/mutants
           code=$?
           case "$code" in 0|2|3) ;; *) exit "$code" ;; esac
           test -f target/mutants/mutants.out/outcomes.json
@@ -103,14 +107,16 @@ jobs:
           key: health
       - name: Install cargo-audit
         run: cargo audit --version 2>/dev/null | grep -q "$AUDIT_VERSION" || cargo install --locked cargo-audit --version "$AUDIT_VERSION"
+      # A lost shard (runner shutdown, timeout) still leaves a score from the
+      # rest; mutants.json records how many shards came back.
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
-        if: needs.mutants.result == 'success'
+        if: needs.mutants.result == 'success' || needs.mutants.result == 'failure'
         with:
           pattern: mutants-*
           path: mutants
       - name: Sum mutation shards
-        if: needs.mutants.result == 'success'
-        run: python3 scripts/health.py mutants --out site --sha "${GITHUB_SHA::7}" mutants/*/outcomes.json
+        if: needs.mutants.result == 'success' || needs.mutants.result == 'failure'
+        run: python3 scripts/health.py mutants --out site --sha "${GITHUB_SHA::7}" --expected 20 mutants/*/outcomes.json
       - name: Rebuild past trend points
         if: inputs.backfill_days > 0
         env:

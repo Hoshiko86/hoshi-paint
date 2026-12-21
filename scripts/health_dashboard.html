@@ -181,7 +181,7 @@ function render(report, history) {
   if (err(mu)) tiles.push(tile({ label: "Test strength (mutation score)", error: err(mu) }));
   else {
     tiles.push(tile({ label: "Test strength (mutation score)", value: `${fmt(mu.score)}<small>%</small>`,
-      status: grade(mu.score, 80, 60), sub: `${fmt(mu.missed, 0)} mutants survived of ${fmt(mu.caught + mu.missed + mu.timeout, 0)} · ${esc(mu.date)}`,
+      status: grade(mu.score, 80, 60), sub: `${fmt(mu.missed, 0)} mutants survived of ${fmt(mu.caught + mu.missed + mu.timeout, 0)} · ${esc(mu.date)}${mu.expected_shards > mu.shards ? ` · partial: ${fmt(mu.shards, 0)} of ${fmt(mu.expected_shards, 0)} shards` : ""}`,
       history, key: "mutation_score", unit: "%" }));
     panels.push(`<div class="panel"><h3>Mutation testing (${esc((mu.packages || []).join(", "))})</h3>
       ${stackBar([{ label: "Caught", value: mu.caught, color: "var(--seq-1)" }, { label: "Timeout", value: mu.timeout, color: "var(--seq-2)" },

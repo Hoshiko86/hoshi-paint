@@ -46,8 +46,11 @@ jobs:
     runs-on: ubuntu-latest
     # Up to 60 minutes waiting for CI and ~40 for code scanning, plus margin.
     timeout-minutes: 110
+    # Keyed by commit on both paths, so the review's merge and the CI
+    # workflow_run merge for one commit queue instead of both merging and
+    # posting "Auto-merged" twice.
     concurrency:
-      group: agent-merge-${{ inputs.pr || github.event.workflow_run.head_sha }}
+      group: agent-merge-${{ inputs.sha || github.event.workflow_run.head_sha }}
       cancel-in-progress: false
     permissions:
       contents: write
@@ -171,6 +174,18 @@ jobs:
             // Re-read the PR: the head may have moved while waiting.
             const { data: fresh } = await github.rest.pulls.get({ owner, repo, pull_number: number });
             if (fresh.head.sha !== sha) return skip('head moved while waiting');
+            if (fresh.state !== 'open') return skip('closed or merged while waiting');
+            // A later review or re-check may have withdrawn "ready" while this
+            // run waited (its verdict sets agent-review to failure and adds
+            // needs-owner): fail closed on anything but our success status.
+            if (fresh.labels.some(l => l.name === 'needs-owner')) return skip('needs the owner');
+            const { data: latest } = await github.rest.repos.getCombinedStatusForRef({ owner, repo, ref: sha });
+            const review = latest.statuses.find(s => s.context === 'agent-review');
+            // Our own mark may not be listed yet (see above); a missing status
+            // only blocks the workflow_run path.
+            if (review ? review.state !== 'success' : process.env.MARK_READY !== 'true') {
+              return skip('Claude has not marked this commit ready, or withdrew it');
+            }
             pr.mergeable = fresh.mergeable;
 
             if (pr.mergeable === false) {
