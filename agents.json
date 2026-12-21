@@ -1,27 +1,9 @@
 {
- "generated": "2026-12-21T01:20:47+00:00",
+ "generated": "2026-12-21T01:24:27+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 3,
+ "agents_working": 2,
  "active": 3,
  "rows": [
-  {
-   "issue": 674,
-   "title": "[PEN-2] Pressure in controller pointer input and brush strokes",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/674",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
-   "questions": 2,
-   "answers": 2,
-   "attempts": 2,
-   "fix_rounds": 0,
-   "started": "2026-12-21T00:54:37+00:00",
-   "finished": null,
-   "run_started": "2026-12-21T01:13:46Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50706057323"
-  },
   {
    "issue": 661,
    "title": "[CLEAN-7] Deny cast lints in the desktop app with a per-module ratchet",
@@ -57,6 +39,24 @@
    "finished": null,
    "run_started": "2026-12-21T01:16:18Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50706348012"
+  },
+  {
+   "issue": 674,
+   "title": "[PEN-2] Pressure in controller pointer input and brush strokes",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/674",
+   "pr": 694,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/694",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
+   "questions": 2,
+   "answers": 2,
+   "attempts": 2,
+   "fix_rounds": 0,
+   "started": "2026-12-21T00:54:37+00:00",
+   "finished": null,
+   "run_started": "2026-12-21T01:24:04Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50707220229"
   },
   {
    "issue": 650,
