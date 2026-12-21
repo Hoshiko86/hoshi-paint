@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-21T18:25:24+00:00",
+ "generated": "2026-12-21T18:31:10+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
+ "agents_working": 2,
  "active": 4,
  "rows": [
   {
@@ -28,9 +28,9 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/730",
    "pr": null,
    "pr_url": null,
-   "phase": "starting",
-   "label": "Starting Codex",
-   "agent": false,
+   "phase": "coding",
+   "label": "Codex is implementing",
+   "agent": true,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
@@ -39,24 +39,6 @@
    "finished": null,
    "run_started": "2026-12-21T18:25:09Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50868881283"
-  },
-  {
-   "issue": 728,
-   "title": "[ACC-1] Automate the v0.0.0 release acceptance scenario",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/728",
-   "pr": 739,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/739",
-   "phase": "review",
-   "label": "Claude is reviewing",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "started": "2026-12-21T18:03:50+00:00",
-   "finished": null,
-   "run_started": "2026-12-21T18:24:49Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50868815571"
   },
   {
    "issue": 673,
@@ -75,6 +57,24 @@
    "finished": null,
    "run_started": "2026-12-21T18:03:54Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50864832198"
+  },
+  {
+   "issue": 728,
+   "title": "[ACC-1] Automate the v0.0.0 release acceptance scenario",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/728",
+   "pr": 739,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/739",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "started": "2026-12-21T18:03:50+00:00",
+   "finished": null,
+   "run_started": "2026-12-21T18:24:49Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50868815571"
   },
   {
    "issue": 650,
