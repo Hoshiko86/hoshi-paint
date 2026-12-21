@@ -63,7 +63,6 @@ use hoshi_core::{Document, Error, Pressure, Shape, ShapeKind};
 
 pub const MAX_LAYER_NAME_CHARS: usize = 128;
 const MAX_VIEW_OFFSET: f64 = 1_000_000_000.0;
-const HANDLE_RADIUS: f64 = 8.0;
 
 /// The editing operation represented by a control point.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -144,6 +143,7 @@ pub struct Controller {
     composite_cache: std::cell::RefCell<composite_cache::CompositeCache>,
     document: Document,
     viewport: Viewport,
+    handle_hit_radius: f64,
     tool: Tool,
     drag: Option<ActiveDrag>,
     settings: ToolSettings,
@@ -175,6 +175,7 @@ impl Controller {
             composite_cache: Default::default(),
             document,
             viewport: Viewport::default(),
+            handle_hit_radius: 8.0,
             tool: Tool::Rectangle,
             drag: None,
             settings,
@@ -187,6 +188,21 @@ impl Controller {
             pick: None,
             previous_tool: Tool::Rectangle,
         }
+    }
+
+    /// Returns the handle and nub hit radius in screen pixels (default 8).
+    pub fn handle_hit_radius(&self) -> f64 {
+        self.handle_hit_radius
+    }
+
+    /// Sets the radius in screen pixels, capped at 64. Non-finite values and
+    /// values below 1 leave the current radius unchanged and return an error.
+    pub fn set_handle_hit_radius(&mut self, radius: f64) -> Result<(), ControllerError> {
+        if !radius.is_finite() || radius < 1.0 {
+            return Err(ControllerError::InvalidInput);
+        }
+        self.handle_hit_radius = radius.min(64.0);
+        Ok(())
     }
 
     pub fn document(&self) -> &Document {

@@ -475,3 +475,54 @@ fn shift_resize_preserves_the_original_ratio_with_a_fixed_opposite_edge() {
     let s = c.document().active_shape().unwrap();
     assert_eq!((s.x, s.y, s.width, s.height), (40, 25, 150, 90));
 }
+
+#[test]
+fn handle_hit_radius_validates_before_clamping() {
+    let mut c = Controller::default();
+    assert_eq!(c.handle_hit_radius(), 8.);
+    c.set_handle_hit_radius(1.).unwrap();
+    assert_eq!(c.handle_hit_radius(), 1.);
+    for radius in [0.99, -1., f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        assert_eq!(
+            c.set_handle_hit_radius(radius),
+            Err(ControllerError::InvalidInput)
+        );
+        assert_eq!(c.handle_hit_radius(), 1.);
+    }
+    c.set_handle_hit_radius(65.).unwrap();
+    assert_eq!(c.handle_hit_radius(), 64.);
+}
+
+#[test]
+fn handle_hit_radius_extends_rectangle_corner_in_screen_pixels() {
+    let mut c = editable();
+    // The top-left corner is at (40, 40).
+    assert_eq!(c.hover_cursor(25., 40.), EditCursor::Draw);
+    c.set_handle_hit_radius(20.).unwrap();
+    assert_eq!(c.hover_cursor(25., 40.), EditCursor::ResizeDiagonalBackward);
+    assert_eq!(c.hover_cursor(15., 40.), EditCursor::Draw);
+}
+
+#[test]
+fn handle_hit_radius_applies_to_line_nubs_and_bounds_at_zoom() {
+    // At 2x the start nub is at (80, 80) and the next nub is at (200, 80).
+    // Drag 10 screen pixels right from 15 or 25 pixels below the line.
+    for (x, y, expected_ends) in [
+        (80., 95., (45., 220.)),  // start nub only
+        (140., 95., (45., 225.)), // padded bounds move the whole line
+        (80., 105., (40., 45.)),  // miss starts a new line
+    ] {
+        let mut c = Controller::new(256, 256).unwrap();
+        c.set_tool(Tool::LineCurve).unwrap();
+        c.pointer_down(40., 40.).unwrap();
+        c.pointer_move(220., 40.).unwrap();
+        c.pointer_up().unwrap();
+        c.zoom_at(0., 0., 2.).unwrap();
+        c.set_handle_hit_radius(20.).unwrap();
+        c.pointer_down(x, y).unwrap();
+        c.pointer_move(x + 10., y).unwrap();
+        c.pointer_up().unwrap();
+        let [start, _, _, end] = c.document().active_line().unwrap().points;
+        assert_eq!((start.x, end.x), expected_ends);
+    }
+}
