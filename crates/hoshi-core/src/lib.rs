@@ -69,6 +69,8 @@ pub use rendering::{FillPattern, LineStyle, RenderOptions, Shape, ShapeKind, Sha
 pub enum Error {
     InvalidDimensions,
     InvalidLayer,
+    /// The layer name is blank or longer than the project format allows.
+    InvalidLayerName,
     LastLayer,
     InvalidShape,
     ActiveShape,
@@ -92,6 +94,7 @@ pub enum Error {
 impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            Self::InvalidLayerName => f.write_str("invalid layer name"),
             Self::HistoryIo => f.write_str("history store I/O failed"),
             Self::HistoryCorrupt => f.write_str("history record is corrupt or missing"),
             Self::MemoryLimit => f.write_str("memory budget exceeded"),

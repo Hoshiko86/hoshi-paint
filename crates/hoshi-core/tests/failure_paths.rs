@@ -53,6 +53,52 @@ fn assert_unchanged<T: std::fmt::Debug + PartialEq>(
 }
 
 #[test]
+fn invalid_layer_names_leave_the_document_and_history_unchanged() {
+    let mut document = Document::new(8, 8).unwrap();
+    document.add_layer("Top").unwrap();
+    let before = DocumentState::capture(&document);
+    let layer_count = document.layers().len();
+
+    for name in [
+        String::new(),
+        " \t\n\u{3000}".to_owned(),
+        "x".repeat(1025),
+        format!("{}星", "x".repeat(1022)),
+    ] {
+        assert_eq!(document.add_layer(&name), Err(Error::InvalidLayerName));
+        assert_eq!(DocumentState::capture(&document), before);
+        assert_eq!(document.layers().len(), layer_count);
+
+        assert_eq!(
+            document.duplicate_layer(0, &name),
+            Err(Error::InvalidLayerName)
+        );
+        assert_eq!(DocumentState::capture(&document), before);
+        assert_eq!(document.layers().len(), layer_count);
+
+        assert_eq!(
+            document.rename_layer(0, &name),
+            Err(Error::InvalidLayerName)
+        );
+        assert_eq!(DocumentState::capture(&document), before);
+        assert_eq!(document.layers().len(), layer_count);
+    }
+}
+
+#[test]
+fn layer_names_at_the_byte_limit_round_trip() {
+    let mut document = Document::new(8, 8).unwrap();
+    let name = "é".repeat(512);
+    document.rename_layer(0, &name).unwrap();
+    let layer = document.add_layer(&name).unwrap();
+    document.duplicate_layer(layer, &name).unwrap();
+
+    let reopened = Document::decode_project(&document.encode_project().unwrap()).unwrap();
+    assert_eq!(reopened.snapshot(), document.snapshot());
+    assert!(reopened.layers().iter().all(|layer| layer.name() == name));
+}
+
+#[test]
 fn invalid_layer_operations_are_atomic() {
     let mut document = Document::new(8, 8).unwrap();
     let invalid = document.layers().len();

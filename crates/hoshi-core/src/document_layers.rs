@@ -4,6 +4,14 @@ use crate::{
     Color, Document, Error, HistoryLabel, Layer, MAX_LAYERS, PixelStore, State, TILE_SIZE,
 };
 
+fn checked_layer_name(name: impl Into<String>) -> Result<String, Error> {
+    let name = name.into();
+    if !crate::project::valid_layer_name(&name) {
+        return Err(Error::InvalidLayerName);
+    }
+    Ok(name)
+}
+
 impl Document {
     pub(crate) fn editable(&self, layer: usize) -> Result<(), Error> {
         if layer >= self.state.layers.len() {
@@ -33,6 +41,7 @@ impl Document {
         if self.state.layers.len() >= MAX_LAYERS {
             return Err(Error::LayerLimit);
         }
+        let name = checked_layer_name(name)?;
         self.state
             .layers
             .try_reserve(1)
@@ -43,7 +52,7 @@ impl Document {
         self.state.layers.insert(
             index,
             Layer {
-                name: name.into(),
+                name,
                 visible: true,
                 opacity: 255,
                 pixels: Arc::new(PixelStore::new(
@@ -68,6 +77,7 @@ impl Document {
         if self.state.layers.len() >= MAX_LAYERS {
             return Err(Error::LayerLimit);
         }
+        let name = checked_layer_name(name)?;
         self.state
             .layers
             .try_reserve(1)
@@ -75,7 +85,7 @@ impl Document {
         self.finish_pixels()?;
         let source = self.state.layers.get(layer).ok_or(Error::InvalidLayer)?;
         let duplicate = Layer {
-            name: name.into(),
+            name,
             visible: source.visible,
             opacity: source.opacity,
             pixels: Arc::clone(&source.pixels),
@@ -106,9 +116,10 @@ impl Document {
 
     pub fn rename_layer(&mut self, layer: usize, name: impl Into<String>) -> Result<(), Error> {
         self.editable(layer)?;
+        let name = checked_layer_name(name)?;
         self.finish_pixels()?;
         let before = self.state.clone();
-        self.state.layers[layer].name = name.into();
+        self.state.layers[layer].name = name;
         self.checkpoint(before, HistoryLabel::RenameLayer)?;
         Ok(())
     }
