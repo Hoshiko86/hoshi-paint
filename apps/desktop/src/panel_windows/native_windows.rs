@@ -1,13 +1,14 @@
+use hoshi_controller::convert::saturating_u8;
 use raw_window_handle::RawWindowHandle;
-use std::ptr::null_mut;
+use std::ptr::{null_mut, with_exposed_provenance_mut};
 use windows_sys::Win32::{
     Foundation::HWND,
     UI::WindowsAndMessaging::{
         GW_OWNER, GWL_EXSTYLE, GWLP_HWNDPARENT, GetLayeredWindowAttributes, GetWindow,
-        GetWindowLongPtrW, IsWindowVisible, LWA_ALPHA, SW_HIDE, SW_SHOWNA, SWP_FRAMECHANGED,
+        GetWindowLongW, IsWindowVisible, LWA_ALPHA, SW_HIDE, SW_SHOWNA, SWP_FRAMECHANGED,
         SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SetLayeredWindowAttributes,
-        SetWindowLongPtrW, SetWindowPos, ShowWindow, WS_EX_APPWINDOW, WS_EX_LAYERED,
-        WS_EX_TOOLWINDOW,
+        SetWindowLongPtrW, SetWindowLongW, SetWindowPos, ShowWindow, WS_EX_APPWINDOW,
+        WS_EX_LAYERED, WS_EX_TOOLWINDOW,
     },
 };
 
@@ -18,11 +19,13 @@ impl Panel {
         let RawWindowHandle::Win32(handle) = handle else {
             return None;
         };
-        Some(Self(handle.hwnd.get() as HWND))
+        Some(Self(with_exposed_provenance_mut(
+            handle.hwnd.get().cast_unsigned(),
+        )))
     }
 
     pub(super) fn alpha(&self) -> Option<f32> {
-        if self.extended_style() & WS_EX_LAYERED as isize == 0 {
+        if self.extended_style() & WS_EX_LAYERED == 0 {
             return Some(1.0);
         }
         let mut alpha = 0;
@@ -39,16 +42,21 @@ impl Panel {
         // SAFETY: The HWND belongs to a live Slint window on this thread.
         // Only the extended layered style and constant opacity are changed.
         unsafe {
-            if style & WS_EX_LAYERED as isize == 0 {
-                SetWindowLongPtrW(self.0, GWL_EXSTYLE, style | WS_EX_LAYERED as isize);
+            if style & WS_EX_LAYERED == 0 {
+                SetWindowLongW(self.0, GWL_EXSTYLE, (style | WS_EX_LAYERED).cast_signed());
             }
-            SetLayeredWindowAttributes(self.0, 0, (alpha * 255.0).round() as u8, LWA_ALPHA);
+            SetLayeredWindowAttributes(
+                self.0,
+                0,
+                saturating_u8(f64::from((alpha * 255.0).round())),
+                LWA_ALPHA,
+            );
         }
     }
 
-    fn extended_style(&self) -> isize {
+    fn extended_style(&self) -> u32 {
         // SAFETY: The HWND belongs to a live Slint window on this thread.
-        unsafe { GetWindowLongPtrW(self.0, GWL_EXSTYLE) }
+        unsafe { GetWindowLongW(self.0, GWL_EXSTYLE).cast_unsigned() }
     }
 }
 
@@ -63,8 +71,8 @@ impl Pair {
             return None;
         };
         (panel.hwnd != main.hwnd).then_some(Self {
-            panel: panel.hwnd.get() as HWND,
-            main: main.hwnd.get() as HWND,
+            panel: with_exposed_provenance_mut(panel.hwnd.get().cast_unsigned()),
+            main: with_exposed_provenance_mut(main.hwnd.get().cast_unsigned()),
         })
     }
 
@@ -73,9 +81,9 @@ impl Pair {
         (unsafe { GetWindow(self.panel, GW_OWNER) }) == self.main
     }
 
-    fn extended_style(&self) -> isize {
+    fn extended_style(&self) -> u32 {
         // SAFETY: The panel HWND is borrowed from a live Slint window on the UI thread.
-        unsafe { GetWindowLongPtrW(self.panel, GWL_EXSTYLE) }
+        unsafe { GetWindowLongW(self.panel, GWL_EXSTYLE).cast_unsigned() }
     }
 
     pub(super) fn is_attached(&self) -> bool {
@@ -88,7 +96,13 @@ impl Pair {
     fn set_owner(&self, owner: HWND) {
         // SAFETY: The panel is live on this UI thread. The owner is either
         // the live main window from this pair or null to clear ownership.
-        unsafe { SetWindowLongPtrW(self.panel, GWLP_HWNDPARENT, owner as isize) };
+        unsafe {
+            SetWindowLongPtrW(
+                self.panel,
+                GWLP_HWNDPARENT,
+                owner.expose_provenance().cast_signed(),
+            )
+        };
     }
 
     /// Clears ownership when the panel is attached to this main window.
@@ -121,7 +135,7 @@ impl Pair {
             unsafe { ShowWindow(self.panel, SW_HIDE) };
         }
         // SAFETY: The live panel HWND is on the UI thread. Only extended style flags change.
-        unsafe { SetWindowLongPtrW(self.panel, GWL_EXSTYLE, updated) };
+        unsafe { SetWindowLongW(self.panel, GWL_EXSTYLE, updated.cast_signed()) };
         // SAFETY: The live panel HWND is on the UI thread. The flags preserve position,
         // size, activation and z-order, so the unused insert-after HWND may be null.
         unsafe {
@@ -142,6 +156,6 @@ impl Pair {
     }
 }
 
-fn tool_style(style: isize) -> isize {
-    (style | WS_EX_TOOLWINDOW as isize) & !(WS_EX_APPWINDOW as isize)
+fn tool_style(style: u32) -> u32 {
+    (style | WS_EX_TOOLWINDOW) & !WS_EX_APPWINDOW
 }
