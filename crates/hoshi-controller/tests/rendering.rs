@@ -126,3 +126,148 @@ fn stroke_width_rejects_out_of_range_values_and_keeps_the_last_valid_one() {
     c.set_stroke_width_pixels(65_536.).unwrap();
     assert_eq!(c.stroke_width_pixels(), 65_536.);
 }
+
+fn check_ants(c: &mut Controller, path: &[(i32, i32)]) {
+    use hoshi_controller::{OverlayOptions, PreviewImage};
+
+    // Enumerate the entire perimeter before clipping so invisible steps
+    // still count toward each four-black, four-white dash cycle.
+    for (dx, dy, w, h, phase) in [
+        (0, 0, 80, 70, 0),
+        (-16, -13, 24, 19, 11),
+        (-4, -3, 14, 12, 5),
+    ] {
+        c.pan(f64::from(dx), f64::from(dy)).unwrap();
+        let options = OverlayOptions {
+            ants_phase: Some(phase),
+            grid: None,
+        };
+        let image = c.canvas_overlay_into::<PreviewImage>(w, h, 1., options);
+        assert_eq!((image.width, image.height), (w, h));
+        let mut expected = vec![[0; 4]; (w * h) as usize];
+        for (step, &(x, y)) in path.iter().enumerate() {
+            let (x, y) = (x + dx, y + dy);
+            if (0..w as i32).contains(&x) && (0..h as i32).contains(&y) {
+                let value = if (step + phase as usize) % 8 < 4 {
+                    0
+                } else {
+                    255
+                };
+                expected[y as usize * w as usize + x as usize] = [value, value, value, 255];
+            }
+        }
+        for (i, pixel) in image.rgba.as_chunks::<4>().0.iter().enumerate() {
+            assert_eq!(*pixel, expected[i], "pixel {i}, phase {phase}");
+        }
+        c.pan(f64::from(-dx), f64::from(-dy)).unwrap();
+    }
+}
+
+#[test]
+fn rectangle_ants_follow_all_four_sides_at_unit_and_triple_zoom() {
+    use hoshi_core::{SelectionArea, SelectionMode};
+
+    let mut c = controller();
+    c.select(
+        SelectionArea::Rectangle {
+            x: 3.,
+            y: 2.,
+            width: 18.,
+            height: 15.,
+        },
+        SelectionMode::Replace,
+    )
+    .unwrap();
+    for z in [1, 3] {
+        c.reset_view();
+        c.zoom_at(0., 0., f64::from(z)).unwrap();
+        // Count clockwise from bottom left, including each corner once.
+        let (left, right, top, bottom) = (3 * z, 21 * z, 2 * z, 17 * z);
+        let path: Vec<_> = (top + 1..=bottom)
+            .rev()
+            .map(|y| (left, y))
+            .chain((left..right).map(|x| (x, top)))
+            .chain((top..bottom).map(|y| (right, y)))
+            .chain((left + 1..=right).rev().map(|x| (x, bottom)))
+            .collect();
+        check_ants(&mut c, &path);
+    }
+}
+
+#[test]
+fn rotated_ellipse_ants_follow_projected_contour_at_unit_and_triple_zoom() {
+    use hoshi_core::{
+        SelectionArea, SelectionMode,
+        geometry::{Frame, Point},
+    };
+
+    let mut c = controller();
+    c.select(
+        SelectionArea::Ellipse(Frame {
+            center: Point::new(13., 11.),
+            width: 22.,
+            height: 10.,
+            angle_degrees: 32.,
+            flip_horizontal: false,
+            flip_vertical: false,
+        }),
+        SelectionMode::Replace,
+    )
+    .unwrap();
+    let contours = c.selection_contours();
+    assert_eq!(contours.len(), 1);
+    for zoom in [1., 3.] {
+        c.reset_view();
+        c.zoom_at(0., 0., zoom).unwrap();
+        let mut points: Vec<_> = contours[0]
+            .iter()
+            .map(|p| ((p.x * zoom).round() as i32, (p.y * zoom).round() as i32))
+            .collect();
+        points.push(points[0]);
+        // Reference rasterizer: interpolate both coordinates with integer
+        // fractions, rounding half steps away from the starting vertex.
+        let mut path = Vec::new();
+        for pair in points.windows(2) {
+            let (x, y) = pair[0];
+            let (dx, dy) = (pair[1].0 - x, pair[1].1 - y);
+            let n = dx.abs().max(dy.abs());
+            for i in 0..n {
+                let advance = |d: i32| d.signum() * ((i * d.abs() + n / 2) / n);
+                path.push((x + advance(dx), y + advance(dy)));
+            }
+        }
+        assert!(!path.is_empty());
+        check_ants(&mut c, &path);
+    }
+}
+
+#[test]
+fn pixel_grid_at_eight_times_zoom_marks_only_internal_boundaries() {
+    use hoshi_controller::{OverlayOptions, PreviewImage};
+
+    let mut c = Controller::new(5, 3).unwrap();
+    c.zoom_at(0., 0., 8.).unwrap();
+    let options = OverlayOptions {
+        ants_phase: None,
+        grid: Some(RED),
+    };
+    // Five 8px columns and three 8px rows, first inset and then clipped
+    // with a boundary exactly at the viewport origin.
+    for (dx, dy) in [(3, 2), (-16, -8)] {
+        c.pan(f64::from(dx), f64::from(dy)).unwrap();
+        let image = c.canvas_overlay_into::<PreviewImage>(47, 29, 1., options);
+        assert_eq!((image.width, image.height), (47, 29));
+        for (i, pixel) in image.rgba.as_chunks::<4>().0.iter().enumerate() {
+            let (x, y) = (i as i32 % 47 - dx, i as i32 / 47 - dy);
+            let on_grid = (0..40).contains(&x)
+                && (0..24).contains(&y)
+                && (matches!(x, 8 | 16 | 24 | 32) || matches!(y, 8 | 16));
+            assert_eq!(
+                *pixel,
+                if on_grid { [255, 0, 0, 255] } else { [0; 4] },
+                "({x}, {y})"
+            );
+        }
+        c.pan(f64::from(-dx), f64::from(-dy)).unwrap();
+    }
+}

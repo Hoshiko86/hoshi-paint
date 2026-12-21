@@ -359,3 +359,132 @@ fn cache_leaves_room_for_a_stroke() {
     c.pointer_up().unwrap();
     assert!(c.undo().unwrap());
 }
+
+#[test]
+fn cached_viewports_match_direct_sampling_across_live_tile_edges() {
+    use hoshi_controller::PreviewImage;
+    use hoshi_core::{Document, TILE_SIZE};
+
+    let (w, h) = (TILE_SIZE + 19, TILE_SIZE + 13);
+    // Distinct coordinates expose wrong rows, columns and partial-tile strides.
+    let pixels = (0..h)
+        .flat_map(|y| (0..w).map(move |x| Color::rgba(x as u8, y as u8, 42, 255)))
+        .collect();
+    let mut c = Controller::new(w, h).unwrap();
+    c.replace_document(Document::from_rgba(w, h, 96., pixels).unwrap());
+    let edge = f64::from(TILE_SIZE);
+    c.set_primary_color(Color::rgba(255, 0, 0, 255)).unwrap();
+    c.set_antialiasing(false).unwrap();
+
+    // Warm the committed cache, then compare against the uncached renderer
+    // with a live fill straddling the intersection of four tiles.
+    for live in [false, true] {
+        if live {
+            c.pointer_down(edge - 9., edge - 7.).unwrap();
+            c.pointer_move(edge + 8., edge + 6.).unwrap();
+            c.pointer_up().unwrap();
+            assert!(c.document().active_shape().is_some());
+        }
+        for (zoom, dx, dy, scale) in [
+            (1., 0., 0., 1.),
+            (0.5, 4.25, -2.5, 2.),
+            (1. / 32., 0.5, 0.5, 1.),
+            (3., -2.5 * edge, -2.25 * edge, 1.5),
+        ] {
+            c.zoom_at(0., 0., zoom).unwrap();
+            c.pan(dx, dy).unwrap();
+            let view = c.viewport();
+            assert_eq!((view.zoom, view.offset_x, view.offset_y), (zoom, dx, dy));
+            let direct = c.render_viewport_into::<PreviewImage>(163, 151, scale);
+            let cached = c.cached_viewport_into::<PreviewImage>(163, 151, scale);
+            assert_eq!((cached.width, cached.height), (direct.width, direct.height));
+            assert!(cached.rgba == direct.rgba, "live={live}, zoom={zoom}");
+            if live && zoom == 1. {
+                for y in [TILE_SIZE - 1, TILE_SIZE] {
+                    for x in [TILE_SIZE - 1, TILE_SIZE] {
+                        let i = (y * cached.width + x) as usize;
+                        assert_eq!(cached.rgba.as_chunks::<4>().0[i], [255, 0, 0, 255]);
+                    }
+                }
+            }
+            c.reset_view();
+        }
+    }
+}
+
+#[test]
+fn thumbnail_samples_pixel_centers_and_centers_the_fitted_image() {
+    use hoshi_core::Document;
+
+    let mut c = Controller::new(3, 2).unwrap();
+    let colors = (1..=6).map(|r| Color::rgba(r, 0, 0, 255)).collect();
+    c.replace_document(Document::from_rgba(3, 2, 96., colors).unwrap());
+    let check = |w, h, samples: &[u8]| {
+        let thumb = c.thumbnail(w, h);
+        assert_eq!((thumb.width, thumb.height), (w, h));
+        let expected: Vec<_> = samples
+            .iter()
+            .flat_map(|&r| if r == 0 { [0; 4] } else { [r, 0, 0, 255] })
+            .collect();
+        assert_eq!(thumb.rgba, expected);
+    };
+    // Hand sampled: each source pixel fills a 2x2 block at double size.
+    check(
+        6,
+        4,
+        &[
+            1, 1, 2, 2, 3, 3, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 4, 4, 5, 5, 6, 6,
+        ],
+    );
+    // The centered 1.5x1 footprint samples (0.5, 1) and (2.5, 1).
+    check(2, 1, &[4, 6]);
+    // At native scale the two extra columns or rows are transparent.
+    check(5, 2, &[0, 1, 2, 3, 0, 0, 4, 5, 6, 0]);
+    check(3, 4, &[0, 0, 0, 1, 2, 3, 4, 5, 6, 0, 0, 0]);
+}
+
+#[test]
+fn whole_image_preview_preserves_native_area_then_fits_the_long_side() {
+    // 2048 * 512 is exactly 2^20; 61681 * 17 is exactly 2^20 + 1.
+    // One extra column or row also exercises rounding on the short side.
+    for (w, h, expected) in [
+        (2048, 512, (2048, 512)),
+        (61681, 17, (1024, 1)),
+        (2049, 512, (1024, 256)),
+        (512, 2049, (256, 1024)),
+        (2048, 513, (1024, 257)),
+    ] {
+        assert_eq!(Controller::new(w, h).unwrap().preview_size(), expected);
+    }
+}
+
+#[test]
+fn viewport_dimensions_obey_device_side_and_area_limits() {
+    // Record the allocation request without sampling millions of pixels.
+    #[derive(Debug, PartialEq)]
+    struct Size(u32, u32);
+    impl hoshi_controller::PreviewBuffer for Size {
+        fn with_size(width: u32, height: u32) -> Self {
+            Self(width, height)
+        }
+        fn rgba_mut(&mut self) -> &mut [u8] {
+            &mut []
+        }
+    }
+
+    let c = Controller::new(1, 1).unwrap();
+    // Hand computed: constrain both axes by the same factor, then floor.
+    // 2113 * 1985 is one device pixel over the 2^22 area budget.
+    for (w, h, scale, expected) in [
+        (4096, 32, 1., Size(4096, 32)),
+        (4097, 32, 1., Size(4096, 31)),
+        (16, 2048, 2., Size(32, 4096)),
+        (16, 2049, 2., Size(31, 4096)),
+        (2048, 2048, 1., Size(2048, 2048)),
+        (2113, 1985, 1., Size(2112, 1984)),
+        (1024, 1024, 2., Size(2048, 2048)),
+        (1025, 1024, 2., Size(2048, 2047)),
+    ] {
+        assert_eq!(c.render_viewport_into::<Size>(w, h, scale), expected);
+    }
+}
