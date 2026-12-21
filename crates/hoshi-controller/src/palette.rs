@@ -3,7 +3,7 @@
 //! The built-in swatches are Hoshi Paint's own selection, not a reproduction of
 //! Paint.NET's default RGB values. Text interchange follows Paint.NET's 96-entry
 //! AARRGGBB format: <https://www.getpaint.net/doc/latest/WorkingWithPalettes.html>.
-use crate::Color;
+use crate::{Color, convert};
 
 pub const PALETTE_SIZE: usize = 96;
 
@@ -93,15 +93,16 @@ impl Default for Palette {
             (208, 72, 160),
         ];
         for (hue, (r, g, b)) in hues.into_iter().enumerate() {
-            for step in 0..8 {
+            for step in 0_u16..8 {
                 let channel = |value: u16| -> u8 {
                     if step < 4 {
-                        (value * (step as u16 + 1) / 4) as u8
+                        convert::channel_u8(value * (step + 1) / 4)
                     } else {
-                        (value + (255 - value) * (step as u16 - 3) / 5) as u8
+                        convert::channel_u8(value + (255 - value) * (step - 3) / 5)
                     }
                 };
-                colors[32 + hue * 8 + step] = Color::rgba(channel(r), channel(g), channel(b), 255);
+                colors[32 + hue * 8 + usize::from(step)] =
+                    Color::rgba(channel(r), channel(g), channel(b), 255);
             }
         }
         Self { colors }
