@@ -1,5 +1,5 @@
 //! Bounded preview sampling. This module does not mutate document or gesture state.
-use super::{Color, Controller};
+use super::{Color, Controller, convert};
 use hoshi_core::{TILE_SIZE, geometry::Point};
 
 type Axes = (Vec<Option<u32>>, Vec<Option<u32>>);
@@ -44,8 +44,8 @@ impl Controller {
         }
         let scale = (1024. / f64::from(width)).min(1024. / f64::from(height));
         (
-            (f64::from(width) * scale).round().max(1.) as u32,
-            (f64::from(height) * scale).round().max(1.) as u32,
+            convert::saturating_u32((f64::from(width) * scale).round().max(1.)),
+            convert::saturating_u32((f64::from(height) * scale).round().max(1.)),
         )
     }
 
@@ -262,7 +262,10 @@ impl Controller {
         let Some(phase) = ants else { return buffer };
         let project = |point: Point| {
             let (x, y) = self.viewport.to_logical(point.x, point.y);
-            [(x * scale_x).round() as i64, (y * scale_y).round() as i64]
+            [
+                convert::saturating_i64((x * scale_x).round()),
+                convert::saturating_i64((y * scale_y).round()),
+            ]
         };
 
         for contour in self.selection_contours() {
@@ -291,7 +294,8 @@ impl GridAxis {
     fn new(offset: f64, zoom: f64, scale: f64, extent: u32, limit: u32) -> Self {
         let origin = offset * scale;
         let step = zoom * scale;
-        let clip = |value: f64| value.round().clamp(0., f64::from(limit)) as usize;
+        let clip =
+            |value: f64| convert::saturating_usize(value.round().clamp(0., f64::from(limit)));
         Self {
             span: clip(origin)..clip(origin + step * f64::from(extent)),
             origin,
@@ -301,13 +305,16 @@ impl GridAxis {
     }
 
     fn lines(&self) -> impl Iterator<Item = usize> {
-        let first = ((-self.origin / self.step).floor() as u32).max(1);
-        let end =
-            (((self.span.end as f64 - self.origin) / self.step).ceil() as u32).min(self.extent);
+        let first = convert::saturating_u32((-self.origin / self.step).floor()).max(1);
+        let end = convert::saturating_u32(
+            ((convert::index_f64(self.span.end) - self.origin) / self.step).ceil(),
+        )
+        .min(self.extent);
         (first..end)
             .map(|i| (self.origin + f64::from(i) * self.step).round())
-            .filter(|&position| position >= 0. && self.span.contains(&(position as usize)))
-            .map(|position| position as usize)
+            .filter(|&position| position >= 0.)
+            .map(convert::saturating_usize)
+            .filter(|position| self.span.contains(position))
     }
 }
 
@@ -340,10 +347,10 @@ fn draw_selection_segment(
     } else {
         ((-major).max(0), (limit - 1 - major).min(last_step))
     };
-    let slope = rise as f64 / length.max(1) as f64;
+    let slope = convert::signed_f64(rise) / convert::signed_f64(length.max(1));
     for step in first..=last {
         let along = major + delta.signum() * step;
-        let across = minor + (slope * step as f64).round() as i64;
+        let across = minor + convert::saturating_i64((slope * convert::signed_f64(step)).round());
         if !(0..cross_limit).contains(&across) {
             continue;
         }
@@ -352,7 +359,9 @@ fn draw_selection_segment(
         } else {
             (along, across)
         };
-        if let Some(pixel) = pixels.get_mut((y * width + x) as usize) {
+        if let Ok(index) = usize::try_from(y * width + x)
+            && let Some(pixel) = pixels.get_mut(index)
+        {
             let value = if (dash_offset + step) % 8 < 4 { 0 } else { 255 };
             *pixel = [value, value, value, 255];
         }
@@ -451,8 +460,8 @@ fn bounded_preview_size(width: u32, height: u32, scale_factor: f64) -> (u32, u32
         .min(4096. / f64::from(height))
         .min((4_194_304. / (f64::from(width) * f64::from(height))).sqrt());
     (
-        (f64::from(width) * scale).floor().max(1.) as u32,
-        (f64::from(height) * scale).floor().max(1.) as u32,
+        convert::saturating_u32((f64::from(width) * scale).floor().max(1.)),
+        convert::saturating_u32((f64::from(height) * scale).floor().max(1.)),
     )
 }
 /// A screen pixel that intersects a very thin image still samples that image.
@@ -470,11 +479,11 @@ fn preview_axis(
             let left = f64::from(p) * logical_extent / f64::from(pixels);
             let right = f64::from(p + 1) * logical_extent / f64::from(pixels);
             if right > offset && left < end {
-                Some(
+                Some(convert::saturating_u32(
                     (((left + right) * 0.5 - offset) / zoom)
                         .floor()
-                        .clamp(0., f64::from(image_extent - 1)) as u32,
-                )
+                        .clamp(0., f64::from(image_extent - 1)),
+                ))
             } else {
                 None
             }
@@ -507,8 +516,10 @@ fn preview_pixel(pixel: Color, x: u32, y: u32) -> [u8; 4] {
         192
     };
     let channel = |value: u8| {
-        ((u32::from(value) * u32::from(pixel.a) + background * (255 - u32::from(pixel.a)) + 127)
-            / 255) as u8
+        convert::channel_u8(
+            (u32::from(value) * u32::from(pixel.a) + background * (255 - u32::from(pixel.a)) + 127)
+                / 255,
+        )
     };
     [channel(pixel.r), channel(pixel.g), channel(pixel.b), 255]
 }
