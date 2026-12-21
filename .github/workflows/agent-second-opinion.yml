@@ -129,9 +129,11 @@ jobs:
         uses: openai/codex-action@306c6a196a99dcc6582530c396a19d2672d5e9ec # v1
         with:
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
-          # Same pinned model and CLI as the Codex workflows, at high effort.
-          model: gpt-6.3-astra
-          effort: high
+          # A general reasoning model, set by the owner in repo variables
+          # (Settings → Variables: SECOND_OPINION_MODEL, SECOND_OPINION_EFFORT).
+          # Until it's set, the Codex workflows' pinned model is used.
+          model: ${{ vars.SECOND_OPINION_MODEL || 'gpt-6.3-astra' }}
+          effort: ${{ vars.SECOND_OPINION_EFFORT || 'high' }}
           codex-version: 0.179.0
           permission-profile: ":read-only"
           prompt-file: ${{ runner.temp }}/prompt.md
@@ -143,6 +145,7 @@ jobs:
         env:
           OUT: ${{ runner.temp }}/out/second-opinion.md
           OUTCOME: ${{ steps.codex.outcome }}
+          MODEL: ${{ vars.SECOND_OPINION_MODEL || 'gpt-6.3-astra' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         with:
           script: |
@@ -151,7 +154,7 @@ jobs:
             try { text = fs.readFileSync(process.env.OUT, 'utf8').trim(); } catch {}
             const ok = process.env.OUTCOME === 'success' && text;
             const body = ok
-              ? `**Second opinion (OpenAI, advisory)** on ${process.env.SHA.slice(0, 7)}\n\n${text}`
+              ? `**Second opinion (OpenAI ${process.env.MODEL}, advisory)** on ${process.env.SHA.slice(0, 7)}\n\n${text}`
               : `**Second opinion:** the independent review didn't finish ([run](${process.env.RUN_URL})). It is advisory, so nothing is blocked.`;
             const { data: c } = await github.rest.issues.createComment({ ...context.repo,
               issue_number: Number(process.env.PR), body: body.slice(0, 60000) });
@@ -250,8 +253,8 @@ jobs:
         uses: openai/codex-action@306c6a196a99dcc6582530c396a19d2672d5e9ec # v1
         with:
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
-          model: gpt-6.3-astra
-          effort: high
+          model: ${{ vars.SECOND_OPINION_MODEL || 'gpt-6.3-astra' }}
+          effort: ${{ vars.SECOND_OPINION_EFFORT || 'high' }}
           codex-version: 0.179.0
           permission-profile: ":read-only"
           prompt-file: ${{ runner.temp }}/prompt.md
