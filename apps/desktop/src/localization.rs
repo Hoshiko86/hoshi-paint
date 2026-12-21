@@ -7,6 +7,7 @@ use crate::layout::Panel;
 use crate::shortcuts::{self, Command, KeyNames, LayerCommand, Zoom};
 use crate::{AppWindow, ColorPickerWindow, HistoryWindow, LayersWindow, Translations};
 use hoshi_controller::ToolId;
+use icu_decimal::{DecimalFormatter, DecimalFormatterPreferences, input::Decimal};
 use icu_plurals::{PluralCategory, PluralRules, PluralRulesPreferences};
 use slint::ComponentHandle;
 use std::collections::{BTreeMap, BTreeSet};
@@ -557,6 +558,7 @@ pub(super) struct Localizer {
     values: Rc<BTreeMap<String, String>>,
     fallback: Rc<BTreeMap<String, String>>,
     rules: Option<Rc<PluralRules>>,
+    numbers: Option<Rc<DecimalFormatter>>,
 }
 
 impl Localizer {
@@ -570,6 +572,7 @@ impl Localizer {
         Self {
             locale: selection.resolved,
             rules: cardinal_rules(selection.resolved.tag()).map(Rc::new),
+            numbers: decimal_formatter(selection.resolved.tag()).map(Rc::new),
             values,
             fallback,
         }
@@ -585,6 +588,32 @@ impl Localizer {
 
     pub(super) fn format(&self, key: &str, arguments: &[(&str, &str)]) -> String {
         self.render(key, self.text(key), arguments)
+    }
+
+    /// Formats a signed integer with the resolved locale's grouping rules.
+    pub(super) fn integer(&self, value: i64) -> String {
+        self.format_number(&Decimal::from(value))
+    }
+
+    /// Rounds to at most the requested fraction digits and trims trailing zeros.
+    pub(super) fn decimal(&self, value: f64, max_fraction_digits: u8) -> String {
+        // Preserve Rust's rounding at ties when converting the binary float to ICU input.
+        let rounded = format!(
+            "{value:.precision$}",
+            precision = usize::from(max_fraction_digits)
+        );
+        let Ok(mut number) = rounded.parse::<Decimal>() else {
+            return rounded;
+        };
+        number.trim_end();
+        self.format_number(&number)
+    }
+
+    fn format_number(&self, number: &Decimal) -> String {
+        match &self.numbers {
+            Some(formatter) => formatter.format(number).to_string(),
+            None => number.to_string(),
+        }
     }
 
     /// Selects a cardinal form. Supply the display value for `{count}` in arguments.
@@ -637,6 +666,11 @@ impl Localizer {
         );
         format_template(template, arguments)
     }
+}
+
+fn decimal_formatter(tag: &str) -> Option<DecimalFormatter> {
+    let prefs = DecimalFormatterPreferences::from_locale_strict(&tag.parse().ok()?).ok()?;
+    DecimalFormatter::try_new(prefs, Default::default()).ok()
 }
 
 fn cardinal_rules(tag: &str) -> Option<PluralRules> {
@@ -1115,10 +1149,29 @@ mod tests {
             .collect()
     }
 
+    #[test]
+    fn numbers_use_resolved_locale_and_trim_fraction_zeros() {
+        let en = Localizer::new(&select_preferred(["en-US"]));
+        assert_eq!(en.integer(1234), "1,234");
+        assert_eq!(en.integer(-1234), "-1,234");
+        assert_eq!(en.decimal(0.125, 3), "0.125");
+        assert_eq!(en.decimal(0.5, 3), "0.5");
+
+        let es = Localizer::new(&select_preferred(["es-ES"]));
+        let prefs =
+            DecimalFormatterPreferences::from_locale_strict(&"es-ES".parse().unwrap()).unwrap();
+        let formatter = DecimalFormatter::try_new(prefs, Default::default()).unwrap();
+        let expected = formatter.format(&"1234.5".parse().unwrap()).to_string();
+        assert_eq!(es.decimal(1234.5, 1), expected);
+        // Spanish uses a decimal comma and groups five-digit integers with a period.
+        assert_eq!(es.decimal(12345.5, 3), "12.345,5");
+    }
+
     fn plural_localizer(tag: &str, forms: &[&str]) -> Localizer {
         Localizer {
             locale: FALLBACK,
             rules: Some(Rc::new(cardinal_rules(tag).unwrap())),
+            numbers: None,
             values: Rc::new(plural_messages(forms)),
             fallback: Rc::new(plural_messages(&["one", "other"])),
         }

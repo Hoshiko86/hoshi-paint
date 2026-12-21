@@ -145,15 +145,6 @@ pub mod screen_pick;
 )]
 mod selection_overlay;
 mod shape_bounds;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        clippy::cast_possible_wrap,
-        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
-    )
-)]
 mod shape_rendering;
 mod shortcuts;
 mod snap;
