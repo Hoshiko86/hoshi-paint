@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-21T21:06:16+00:00",
+ "generated": "2026-12-21T21:10:31+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
- "active": 7,
+ "active": 4,
  "rows": [
   {
    "issue": 747,
@@ -23,24 +23,6 @@
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50896269897"
   },
   {
-   "issue": 761,
-   "title": "[A11Y-1b] Key the accessibility baseline by element path, not line number",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/761",
-   "pr": 762,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/762",
-   "phase": "review",
-   "label": "Claude is reviewing",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "started": "2026-12-21T20:51:25+00:00",
-   "finished": null,
-   "run_started": "2026-12-21T21:04:31Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50898728592"
-  },
-  {
    "issue": 669,
    "title": "[DCAST-5] Finish the desktop cast ratchet (cast ratchet)",
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/669",
@@ -57,24 +39,6 @@
    "finished": null,
    "run_started": "2026-12-21T20:50:59Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50896175194"
-  },
-  {
-   "issue": 727,
-   "title": "[RRECT-3] Rounded Rectangle choice and Corner Size in the tool options bar",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/727",
-   "pr": 757,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/757",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 1,
-   "answers": 1,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "started": "2026-12-21T19:52:36+00:00",
-   "finished": null,
-   "run_started": "2026-12-21T20:50:57Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50896166954"
   },
   {
    "issue": 745,
@@ -95,11 +59,11 @@
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50896180656"
   },
   {
-   "issue": 715,
-   "title": "[DESK-SLINT-1] Wrap the private Slint focus call in one function",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/715",
-   "pr": 760,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/760",
+   "issue": 761,
+   "title": "[A11Y-1b] Key the accessibility baseline by element path, not line number",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/761",
+   "pr": 762,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/762",
    "phase": "merging",
    "label": "Merging",
    "agent": false,
@@ -107,28 +71,10 @@
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
-   "started": "2026-12-21T20:13:46+00:00",
+   "started": "2026-12-21T20:51:25+00:00",
    "finished": null,
-   "run_started": "2026-12-21T20:50:52Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50896151221"
-  },
-  {
-   "issue": 716,
-   "title": "[LIC-1] Check that every bundled icon has a recorded source and licence",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/716",
-   "pr": 758,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/758",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "started": "2026-12-21T20:13:47+00:00",
-   "finished": null,
-   "run_started": "2026-12-21T20:50:55Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50896160975"
+   "run_started": "2026-12-21T21:04:31Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50898728592"
   },
   {
    "issue": 650,
@@ -813,6 +759,60 @@
    "finished": "2026-12-21T19:51:16+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/753"
+  },
+  {
+   "issue": 727,
+   "title": "[RRECT-3] Rounded Rectangle choice and Corner Size in the tool options bar",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/727",
+   "pr": 757,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/757",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 1,
+   "answers": 1,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "started": "2026-12-21T19:52:36+00:00",
+   "finished": "2026-12-21T21:09:36+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/757"
+  },
+  {
+   "issue": 715,
+   "title": "[DESK-SLINT-1] Wrap the private Slint focus call in one function",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/715",
+   "pr": 760,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/760",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "started": "2026-12-21T20:13:46+00:00",
+   "finished": "2026-12-21T21:09:07+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/760"
+  },
+  {
+   "issue": 716,
+   "title": "[LIC-1] Check that every bundled icon has a recorded source and licence",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/716",
+   "pr": 758,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/758",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "started": "2026-12-21T20:13:47+00:00",
+   "finished": "2026-12-21T21:09:56+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/758"
   }
  ]
 }
