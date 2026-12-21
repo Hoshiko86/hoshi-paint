@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-21T19:06:05+00:00",
+ "generated": "2026-12-21T19:08:33+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 2,
+ "agents_working": 1,
  "active": 5,
  "rows": [
   {
@@ -23,31 +23,13 @@
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50872946249"
   },
   {
-   "issue": 668,
-   "title": "[DCAST-4] Make view_model, files and documents cast-free (cast ratchet)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/668",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "started": "2026-12-21T18:46:44+00:00",
-   "finished": null,
-   "run_started": "2026-12-21T18:46:48Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50872950390"
-  },
-  {
    "issue": 728,
    "title": "[ACC-1] Automate the v0.0.0 release acceptance scenario",
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/728",
    "pr": 739,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/739",
-   "phase": "merging",
-   "label": "Ready, waiting to merge",
+   "phase": "ci",
+   "label": "CI is running",
    "agent": false,
    "questions": 0,
    "answers": 0,
@@ -55,8 +37,8 @@
    "fix_rounds": 0,
    "started": "2026-12-21T18:03:50+00:00",
    "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/739"
+   "run_started": "2026-12-21T19:07:37Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50868815646"
   },
   {
    "issue": 726,
@@ -64,8 +46,8 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/726",
    "pr": 740,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/740",
-   "phase": "merging",
-   "label": "Ready, waiting to merge",
+   "phase": "ci",
+   "label": "CI is running",
    "agent": false,
    "questions": 0,
    "answers": 0,
@@ -73,15 +55,15 @@
    "fix_rounds": 0,
    "started": "2026-12-21T18:24:55+00:00",
    "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/740"
+   "run_started": "2026-12-21T19:07:38Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50872291774"
   },
   {
-   "issue": 730,
-   "title": "[CORE-NAME-1] Enforce saveable layer names in the core",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/730",
-   "pr": 741,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/741",
+   "issue": 668,
+   "title": "[DCAST-4] Make view_model, files and documents cast-free (cast ratchet)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/668",
+   "pr": 749,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/749",
    "phase": "merging",
    "label": "Merging",
    "agent": false,
@@ -89,10 +71,28 @@
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
-   "started": "2026-12-21T18:25:06+00:00",
+   "started": "2026-12-21T18:46:44+00:00",
    "finished": null,
-   "run_started": "2026-12-21T18:46:52Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50872961612"
+   "run_started": "2026-12-21T19:07:21Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50876787453"
+  },
+  {
+   "issue": 670,
+   "title": "[SEL-12] Edit and Image menus: Erase Selection, Fill Selection, Crop to Selection",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/670",
+   "pr": null,
+   "pr_url": null,
+   "phase": "idle",
+   "label": "Started, nothing running",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "started": "2026-12-21T19:07:55+00:00",
+   "finished": null,
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/670"
   },
   {
    "issue": 650,
@@ -651,6 +651,24 @@
    "finished": "2026-12-21T18:22:57+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/738"
+  },
+  {
+   "issue": 730,
+   "title": "[CORE-NAME-1] Enforce saveable layer names in the core",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/730",
+   "pr": 741,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/741",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "started": "2026-12-21T18:25:06+00:00",
+   "finished": "2026-12-21T19:06:39+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/741"
   }
  ]
 }
