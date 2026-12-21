@@ -6,22 +6,85 @@
         clippy::unwrap_used,
         clippy::expect_used,
         clippy::panic,
-        clippy::unreachable
+        clippy::unreachable,
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        clippy::cast_possible_wrap,
+        clippy::cast_precision_loss
     )
 )]
 
-use hoshi_controller::{Controller, ControllerError, ShapeMode, ToolId, ZoomStep};
+use hoshi_controller::{Controller, ControllerError, ShapeMode, ToolId, ZoomStep, convert};
 use slint::ComponentHandle;
 use std::{cell::RefCell, rc::Rc};
 use tool_keys::{tool_for, tool_key};
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_possible_wrap,
+        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
+    )
+)]
 mod color_library;
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        clippy::cast_precision_loss,
+        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
+    )
+)]
 mod color_wheel;
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
+    )
+)]
 mod colors;
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_sign_loss,
+        clippy::cast_possible_wrap,
+        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
+    )
+)]
 pub mod documents;
 mod error_text;
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
+    )
+)]
 pub mod files;
 mod floating_hosts;
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        clippy::cast_possible_wrap,
+        clippy::cast_precision_loss,
+        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
+    )
+)]
 mod history;
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
+    )
+)]
 mod image_settings;
 mod input;
 #[cfg(not(feature = "test-support"))]
@@ -30,25 +93,107 @@ mod key_position;
 #[doc(hidden)]
 pub mod key_position;
 mod layer_properties;
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        clippy::cast_possible_wrap,
+        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
+    )
+)]
 mod layers;
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
+    )
+)]
 mod layout;
 mod localization;
 pub mod palette_store;
 mod panel_hosts;
+#[cfg_attr(
+    all(not(test), any(target_os = "windows", target_os = "macos")),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        clippy::cast_precision_loss,
+        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
+    )
+)]
+#[cfg_attr(
+    all(not(test), target_os = "windows"),
+    expect(
+        clippy::cast_possible_wrap,
+        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
+    )
+)]
 mod panel_windows;
 mod platform;
 mod resources;
 /// Native screen sampling (public so every platform build sees its full error type).
+#[cfg_attr(
+    all(
+        not(test),
+        any(target_os = "linux", target_os = "macos", target_os = "windows")
+    ),
+    expect(
+        clippy::cast_possible_truncation,
+        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
+    )
+)]
+#[cfg_attr(
+    all(not(test), any(target_os = "linux", target_os = "macos")),
+    expect(
+        clippy::cast_sign_loss,
+        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
+    )
+)]
 pub mod screen_pick;
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
+    )
+)]
 mod selection_overlay;
 mod shape_bounds;
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        clippy::cast_possible_wrap,
+        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
+    )
+)]
 mod shape_rendering;
 mod shortcuts;
 mod snap;
 mod theme;
 mod tool_keys;
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_possible_wrap,
+        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
+    )
+)]
 mod tool_options;
 mod tools_panel;
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_possible_wrap,
+        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
+    )
+)]
 mod view_model;
 pub(crate) use view_model::refresh;
 pub mod workspace;
@@ -118,8 +263,8 @@ fn render_canvas(ui: &AppWindow, controller: Option<&Controller>) {
     ui.set_viewport_preview(large);
     let pixels = if large {
         controller.cached_viewport_into::<CanvasPixels>(
-            ui.get_canvas_width().ceil().max(1.) as u32,
-            ui.get_canvas_height().ceil().max(1.) as u32,
+            convert::saturating_u32(f64::from(ui.get_canvas_width().ceil().max(1.))),
+            convert::saturating_u32(f64::from(ui.get_canvas_height().ceil().max(1.))),
             f64::from(ui.window().scale_factor()),
         )
     } else {
