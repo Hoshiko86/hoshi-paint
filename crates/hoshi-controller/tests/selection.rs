@@ -474,7 +474,73 @@ fn rectangle_select_uses_document_pixels_and_commits_one_undoable_edit() {
 }
 
 #[test]
+fn ellipse_select_previews_and_commits_an_ellipse_or_shift_circle() {
+    for (shift, height) in [(false, 20.), (true, 40.)] {
+        let mut controller = Controller::new(60, 60).unwrap();
+        controller.set_tool(Tool::EllipseSelect).unwrap();
+        controller.pointer_down(10., 10.).unwrap();
+        controller.pointer_move(50., 30.).unwrap();
+        controller.set_aspect_lock(shift).unwrap();
+
+        let mut expected = Controller::new(60, 60).unwrap();
+        expected
+            .select(
+                ellipse(30., 10. + height / 2., 40., height, 0.),
+                SelectionMode::Replace,
+            )
+            .unwrap();
+        let preview = controller.selection_contours();
+        assert_eq!(preview, expected.selection_contours());
+        assert_eq!(controller.document().undo_len(), 0);
+        controller.pointer_up().unwrap();
+        assert!(!controller.is_dragging());
+        assert_eq!(controller.selection_contours(), preview);
+        assert_eq!(controller.document().undo_len(), 1);
+        assert_eq!(
+            controller.history_steps()[1].label,
+            HistoryLabel::EllipseSelect
+        );
+        assert!(controller.commit().unwrap());
+        assert!(!controller.has_selection());
+        assert!(!controller.commit().unwrap());
+    }
+}
+
+#[test]
+fn ellipse_select_includes_interior_pixel_centres_and_excludes_corners() {
+    let mut controller = Controller::new(60, 40).unwrap();
+    controller.set_tool(Tool::EllipseSelect).unwrap();
+    controller.pointer_down(10., 10.).unwrap();
+    controller.pointer_move(50., 30.).unwrap();
+    controller.pointer_up().unwrap();
+
+    // Pencil strokes expose the selected pixels through the public composite.
+    controller.set_tool(Tool::Pencil).unwrap();
+    for y in [10, 19, 29] {
+        controller.pointer_down(10., f64::from(y)).unwrap();
+        controller.pointer_move(49., f64::from(y)).unwrap();
+        controller.pointer_up().unwrap();
+    }
+    let pixels = controller.document().composite(false);
+    for (x, y) in [(10, 10), (49, 10), (10, 29), (49, 29)] {
+        assert_eq!(pixels[y * 60 + x], Color::TRANSPARENT);
+    }
+    for (x, y) in [(30, 10), (10, 19), (30, 19), (49, 19), (30, 29)] {
+        assert_ne!(pixels[y * 60 + x].a, 0);
+    }
+}
+
+#[test]
 fn rectangle_select_latches_all_five_modes_and_previews_the_combined_outline() {
+    check_selection_modes(Tool::RectangleSelect, rectangle(8., 2., 12., 10.));
+}
+
+#[test]
+fn ellipse_select_latches_all_five_modes_and_previews_the_combined_outline() {
+    check_selection_modes(Tool::EllipseSelect, ellipse(14., 7., 12., 10., 0.));
+}
+
+fn check_selection_modes(tool: Tool, area: SelectionArea<'_>) {
     use PointerButton::{Primary, Secondary};
     use SelectionMode::{Add, Intersect, Invert, Replace, Subtract};
 
@@ -486,12 +552,13 @@ fn rectangle_select_latches_all_five_modes_and_previews_the_combined_outline() {
         (Secondary, true, false, Invert),
         (Secondary, false, true, Intersect),
     ] {
-        let mut controller = rectangle_select_controller();
+        let mut controller = Controller::new(40, 32).unwrap();
+        controller.set_tool(tool).unwrap();
         let mut expected = Controller::new(40, 32).unwrap();
         let original = rectangle(2., 4., 10., 10.);
         controller.select(original, Replace).unwrap();
         expected.select(original, Replace).unwrap();
-        expected.select(rectangle(8., 2., 12., 10.), mode).unwrap();
+        expected.select(area, mode).unwrap();
 
         controller
             .set_input_modifiers(InputModifiers {
