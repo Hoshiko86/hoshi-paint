@@ -27,7 +27,7 @@ import { Button, AboutSlint, Palette, ComboBox, SpinBox } from "std-widgets.slin
 export { DocumentTabRow } from "app-chrome.slint";
 export { Translations } from "localization.slint";
 export enum FloatingPanel { tools, colors, history, layers }
-export enum SelectionCommand { select-all, deselect, invert }
+export enum SelectionCommand { select-all, deselect, invert, erase, fill, crop }
 export struct FloatRect { x: length, y: length, width: length, height: length }
 
 component FloatingPanelSurface inherits Rectangle {
@@ -94,6 +94,9 @@ export component AppWindow inherits Window {
     in property <bool> has-shape;
     in property <bool> has-floating;
     in property <bool> has-selection;
+    private property <bool> selection-enabled: root.has-document && !root.modal-visible && root.has-selection;
+    // Keep the shortcuts stable while a menu temporarily takes focus.
+    private property <bool> canvas-keys;
     in property <int> pixel-resampling;
     callback select-pixel-resampling(int);
     private property <bool> move-pixels-active: root.has-document && root.selected-tool == "move-pixels";
@@ -470,8 +473,10 @@ export component AppWindow inherits Window {
             MenuItem { title: Translations.menu-redo; shortcut: @keys(Control + Y); enabled: !root.modal-visible && root.can-redo && !root.has-shape; activated => { root.action(1); } }
             MenuSeparator { }
             MenuItem { title: Translations.menu-select-all; shortcut: @keys(Control + A); enabled: root.has-document && !root.modal-visible && !TextInputInterface.text-input-focused; activated => { root.selection-command(SelectionCommand.select-all); } }
-            MenuItem { title: Translations.menu-deselect; shortcut: @keys(Control + D); enabled: root.has-document && !root.modal-visible && root.has-selection; activated => { root.selection-command(SelectionCommand.deselect); } }
+            MenuItem { title: Translations.menu-deselect; shortcut: @keys(Control + D); enabled: root.selection-enabled; activated => { root.selection-command(SelectionCommand.deselect); } }
             MenuItem { title: Translations.menu-invert-selection; shortcut: @keys(Control + I); enabled: root.has-document && !root.modal-visible; activated => { root.selection-command(SelectionCommand.invert); } }
+            MenuItem { title: Translations.menu-erase-selection; shortcut: root.canvas-keys ? @keys(Delete) : @keys(); enabled: root.selection-enabled; activated => { root.selection-command(SelectionCommand.erase); } }
+            MenuItem { title: Translations.menu-fill-selection; shortcut: root.canvas-keys ? @keys(Backspace) : @keys(); enabled: root.selection-enabled; activated => { root.selection-command(SelectionCommand.fill); } }
         }
         Menu { title: Translations.menu-view;
             MenuItem { title: Translations.menu-zoom-in; shortcut: @keys(Control + Plus); enabled: root.has-document && !root.modal-visible; activated => { root.zoom-step(root.canvas-width / 2, root.canvas-height / 2, true); } }
@@ -483,7 +488,7 @@ export component AppWindow inherits Window {
             MenuItem { title: Translations.menu-reset-layout; enabled: !root.modal-visible; activated => { root.reset-layout(); } }
         }
         Menu { title: Translations.menu-image;
-            MenuItem { title: Translations.menu-crop-to-selection; enabled: false; }
+            MenuItem { title: Translations.menu-crop-to-selection; shortcut: @keys(Control + Shift + X); enabled: root.selection-enabled; activated => { root.selection-command(SelectionCommand.crop); } }
             MenuSeparator { }
             MenuItem { title: Translations.menu-resize; shortcut: @keys(Control + R); enabled: root.has-document && !root.modal-visible; activated => { root.show-image-settings(ImageDialog.resize); } }
             MenuItem { title: Translations.menu-canvas-size; shortcut: @keys(Control + Shift + R); enabled: root.has-document && !root.modal-visible; activated => { root.show-image-settings(ImageDialog.canvas-size); } }
@@ -528,8 +533,13 @@ export component AppWindow inherits Window {
         }
     }
     ShortcutScope {
+        focus-gained(reason) => { root.canvas-keys = true; }
+        focus-lost(reason) => { if reason != FocusReason.popup-activation { root.canvas-keys = false; } }
         width: parent.width; height: parent.height;
-        shortcut(text, control, shift, alt, meta) => { return root.shortcut(text, control, shift, alt, meta); }
+        shortcut(text, control, shift, alt, meta) => {
+            if !root.canvas-keys && !control && !meta && !shift && !alt && (text == Key.Delete || text == Key.Backspace) { return false; }
+            return root.shortcut(text, control, shift, alt, meta);
+        }
     VerticalLayout {
         padding: 6px;
         spacing: 4px;
@@ -629,7 +639,9 @@ export component AppWindow inherits Window {
                 canvas-focus := FocusScope {
                     width: parent.width;
                     height: parent.height;
+                    focus-gained(reason) => { root.canvas-keys = true; }
                     focus-lost(reason) => {
+                        if reason != FocusReason.popup-activation { root.canvas-keys = false; }
                         root.navigation-space = false;
                         if reason == FocusReason.window-activation || root.navigation-panning { root.pointer-cancel(); }
                     }

@@ -69,6 +69,31 @@ impl Controller {
         Ok(self.document.invert_selection()?)
     }
 
+    /// Commits a live edit, then erases the selection and deselects.
+    pub fn erase_selection(&mut self) -> Result<(), ControllerError> {
+        self.finish_edit()?;
+        if self.has_selection() {
+            self.document.erase_selection()?;
+        }
+        Ok(())
+    }
+
+    /// Commits a live edit, then fills the selection with Primary and keeps it selected.
+    pub fn fill_selection(&mut self) -> Result<(), ControllerError> {
+        self.finish_edit()?;
+        if self.has_selection() {
+            self.document.fill_selection(self.primary_color())?;
+        }
+        Ok(())
+    }
+
+    /// Commits a live edit, then crops all layers to the selection and deselects.
+    pub fn crop_to_selection(&mut self) -> Result<(), ControllerError> {
+        self.finish_edit()?;
+        self.document.crop_to_selection()?;
+        Ok(())
+    }
+
     /// Returns whether the committed selection is nonempty.
     pub fn has_selection(&self) -> bool {
         self.document.has_selection()

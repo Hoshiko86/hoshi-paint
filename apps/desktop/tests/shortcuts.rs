@@ -879,6 +879,8 @@ fn floating_layers_tooltip_shows_add_shortcut_and_rename_keeps_editing_keys() {
             .is_some()
     );
 
+    layer_chord(ui, "a", &[Key::Control]);
+    assert!(ui.get_has_selection());
     ElementHandle::find_by_accessible_label(panel, &translations.get_layer_name())
         .next()
         .unwrap()
@@ -892,6 +894,7 @@ fn floating_layers_tooltip_shows_add_shortcut_and_rename_keeps_editing_keys() {
         tap(panel, Key::Home);
     }
     tap(panel, Key::Delete);
+    assert!(ui.get_has_selection());
     assert_eq!(
         app.controller.borrow().document().layers()[1].name(),
         &before[1..]
@@ -1101,8 +1104,122 @@ fn edit_menu_shows_selection_shortcuts_and_activates_select_all() {
     let observed = called.clone();
     ui.on_selection_command(move |_| observed.set(true));
     layer_chord(ui, "d", &[Key::Control]);
+    tap(ui, Key::Delete);
+    tap(ui, Key::Backspace);
+    layer_chord(ui, "X", &[Key::Control, Key::Shift]);
     assert!(!called.get());
     ui.hide().unwrap();
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn edit_and_image_menus_apply_selection_commands() {
+    let app = app();
+    let ui = &app.ui;
+    let translations = ui.global::<Translations>();
+    let click = |label: &str| {
+        ElementHandle::find_by_accessible_label(ui, label)
+            .next()
+            .unwrap_or_else(|| panic!("missing menu item {label}"))
+            .mock_single_click(PointerEventButton::Left);
+    };
+    let activate = |menu: &str, hint: &str| {
+        ui.invoke_focus_canvas();
+        click(menu);
+        ui.window().take_snapshot().unwrap();
+        click(hint);
+    };
+    layer_chord(ui, "a", &[Key::Control]);
+    activate(&translations.get_menu_edit(), "Backspace");
+    assert!(ui.get_has_selection());
+    assert_eq!(ui.get_history_position(), 2);
+    activate(&translations.get_menu_edit(), "Delete");
+    assert!(!ui.get_has_selection());
+    assert_eq!(ui.get_history_position(), 3);
+    ui.invoke_action(0);
+    activate(&translations.get_menu_image(), "Ctrl+Shift+X");
+    assert!(!ui.get_has_selection());
+    assert_eq!(ui.get_history_position(), 3);
+    ui.hide().unwrap();
+}
+
+#[test]
+fn selection_keys_fill_erase_and_crop_the_rectangle_once_each() {
+    use hoshi_core::{SelectionArea, SelectionMode};
+
+    let app = app();
+    let ui = &app.ui;
+    let primary = Color::rgba(28, 63, 104, 255);
+    {
+        let mut workspace = app.controller.borrow_mut();
+        let active = workspace.active_mut().unwrap();
+        active.set_primary_color(primary).unwrap();
+        active
+            .select(
+                SelectionArea::Rectangle {
+                    x: 3.,
+                    y: 4.,
+                    width: 8.,
+                    height: 5.,
+                },
+                SelectionMode::Replace,
+            )
+            .unwrap();
+    }
+    refresh_workspace(ui, &app.controller);
+    ui.invoke_focus_canvas();
+    let pixel = |x, y| {
+        app.controller.borrow().document().layers()[0]
+            .pixels()
+            .get(x, y)
+    };
+    let outside = pixel(2, 4);
+    assert_eq!(ui.get_history_position(), 1);
+    tap(ui, Key::Backspace);
+    assert_eq!(ui.get_history_position(), 2);
+    assert_eq!(pixel(3, 4), primary);
+    assert_eq!(pixel(10, 8), primary);
+    assert_eq!(pixel(2, 4), outside);
+    assert!(ui.get_has_selection());
+
+    tap(ui, Key::Delete);
+    assert_eq!(ui.get_history_position(), 3);
+    assert_eq!(pixel(3, 4), Color::TRANSPARENT);
+    assert_eq!(pixel(10, 8), Color::TRANSPARENT);
+    assert_eq!(pixel(2, 4), outside);
+    assert!(!ui.get_has_selection());
+
+    ui.invoke_action(0);
+    assert!(ui.get_has_selection());
+    layer_chord(ui, "X", &[Key::Control, Key::Shift]);
+    assert_eq!(ui.get_history_position(), 3);
+    assert!(!ui.get_has_selection());
+    let state = app.controller.borrow();
+    let doc = state.document();
+    assert_eq!((doc.width(), doc.height()), (8, 5));
+    assert_eq!(doc.layers()[0].pixels().get(0, 0), primary);
+}
+
+#[test]
+fn selection_keys_require_a_selection_and_plain_edit_keys_stay_on_canvas() {
+    let app = app();
+    let ui = &app.ui;
+    ui.invoke_focus_canvas();
+    tap(ui, Key::Delete);
+    tap(ui, Key::Backspace);
+    layer_chord(ui, "X", &[Key::Control, Key::Shift]);
+    assert_eq!(ui.get_history_position(), 0);
+    layer_chord(ui, "a", &[Key::Control]);
+    app.history.show().unwrap();
+    for key in [Key::Delete, Key::Backspace] {
+        assert!(
+            !app.history
+                .invoke_shortcut(key.into(), false, false, false, false)
+        );
+    }
+    assert_eq!(ui.get_history_position(), 1);
+    assert!(ui.get_has_selection());
+    app.history.hide().unwrap();
 }
 
 #[test]

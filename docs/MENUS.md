@@ -48,8 +48,8 @@ Hoshi extra: **Close All** (Ctrl+Shift+W).
 | Paste into New Image | Ctrl+Alt+V | ❌ |
 | Copy Selection | Ctrl+Alt+Shift+C | ❌ |
 | Paste Selection ▸ Replace / Add (union) / Exclude / Intersect / Invert ("xor") | Ctrl+Alt+Shift+V (Replace) | ❌ |
-| Erase Selection | Del | ❌ |
-| Fill Selection | Backspace | ❌ |
+| Erase Selection | Del | ✅ |
+| Fill Selection | Backspace | ✅ |
 | Invert Selection | Ctrl+I | ✅ |
 | Select All | Ctrl+A | ✅ |
 | Deselect | Ctrl+D (or Enter) | ✅ |
@@ -75,7 +75,7 @@ Layout** puts every panel back in its default corner (ADR 0012, #419).
 
 | Command | Shortcut | Hoshi |
 | --- | --- | --- |
-| Crop to Selection | Ctrl+Shift+X | ❌ (Hoshi shows it disabled) |
+| Crop to Selection | Ctrl+Shift+X | ✅ |
 | Resize… | Ctrl+R | ✅ |
 | Canvas Size… | Ctrl+Shift+R | ✅ |
 | Flip Horizontal | | ✅ |
