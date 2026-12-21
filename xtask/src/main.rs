@@ -1,6 +1,7 @@
 //! Repository task runner. `cargo xtask test <suite>` runs the same checks
 //! locally and in CI; suites are documented in docs/TESTING.md.
 
+mod catalogs;
 mod changed;
 mod coverage;
 mod english;
