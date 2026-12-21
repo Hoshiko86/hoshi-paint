@@ -703,11 +703,18 @@ def flat_fee(name: str) -> float | None:
         return None
 
 
-TOPUPS_FILE = ROOT / "docs" / "AI_TOPUPS.md"
+COSTS_FILE = ROOT / "docs" / "AI_COSTS.md"
+PLAN_RE = re.compile(r"^[-*]\s+Monthly:\s*\$?(\d+(?:\.\d+)?)", re.M)
+
+
+def plan_price(text: str) -> float | None:
+    """The Claude plan's monthly price from docs/AI_COSTS.md ("- Monthly: $21.52")."""
+    found = PLAN_RE.search(text or "")
+    return float(found.group(1)) if found else None
 
 
 def parse_topups(text: str) -> dict:
-    """One-off credit purchases from the list items of docs/AI_TOPUPS.md.
+    """One-off credit purchases from the list items of docs/AI_COSTS.md.
 
     Each item is a date and an amount, e.g. "- 2026-12-20 $100". A month
     alone ("- 2026-11 $40") means the day isn't known: it counts from the 1st
@@ -718,6 +725,8 @@ def parse_topups(text: str) -> dict:
         if not line.startswith(("- ", "* ")):
             continue
         entry = line[2:].strip()
+        if entry.startswith("Monthly:"):
+            continue  # the plan price, read by plan_price()
         found = re.match(r"(\d{4}-\d{2})(-\d{2})?\s+\$?(\d+(?:\.\d+)?)\b", entry)
         day = None
         if found:
@@ -818,8 +827,10 @@ def collect_spend(gh: GitHub, issues: dict, now: dt.datetime, out: Path | None =
     key = os.environ.get("OPENAI_ADMIN_KEY")
     buckets = openai_costs(key, since) if key else None
     closed = (issues.get("cycle") or {}).get("closed") if isinstance(issues, dict) else None
-    prices = {"anthropic": flat_fee("ANTHROPIC_MONTHLY_USD"), "google": flat_fee("GOOGLE_MONTHLY_USD")}
-    text = TOPUPS_FILE.read_text(encoding="utf-8") if TOPUPS_FILE.exists() else ""
+    text = COSTS_FILE.read_text(encoding="utf-8") if COSTS_FILE.exists() else ""
+    plan = plan_price(text)
+    prices = {"anthropic": plan if plan is not None else flat_fee("ANTHROPIC_MONTHLY_USD"),
+              "google": flat_fee("GOOGLE_MONTHLY_USD")}
     topups = topup_summary(parse_topups(text), since.date())
     result = build_spend(roles, buckets, closed, prices["anthropic"], prices["google"], topups)
     if out is not None:

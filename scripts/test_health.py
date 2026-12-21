@@ -417,5 +417,13 @@ class TopupTests(unittest.TestCase):
         self.assertEqual(out["usd_30d"], 121.52)
 
     def test_repo_file_parses(self):
-        parsed = health.parse_topups(health.TOPUPS_FILE.read_text(encoding="utf-8"))
+        text = health.COSTS_FILE.read_text(encoding="utf-8")
+        parsed = health.parse_topups(text)
         self.assertEqual(parsed["bad"], [])
+        self.assertEqual(len(parsed["items"]), 2)
+        self.assertEqual(health.plan_price(text), 21.52)
+
+    def test_plan_price(self):
+        self.assertEqual(health.plan_price("## Claude plan\n\n- Monthly: $20\n"), 20.0)
+        self.assertEqual(health.plan_price("* Monthly: 21.52 (with tax)"), 21.52)
+        self.assertIsNone(health.plan_price("Monthly price goes here"))
