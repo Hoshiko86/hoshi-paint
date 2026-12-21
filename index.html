@@ -181,7 +181,7 @@ function render(report, history) {
   if (err(mu)) tiles.push(tile({ label: "Test strength (mutation score)", error: err(mu) }));
   else {
     tiles.push(tile({ label: "Test strength (mutation score)", value: `${fmt(mu.score)}<small>%</small>`,
-      status: grade(mu.score, 80, 60), sub: `${fmt(mu.missed, 0)} mutants survived of ${fmt(mu.caught + mu.missed + mu.timeout, 0)} · ${esc(mu.date)}`,
+      status: grade(mu.score, 80, 60), sub: `${fmt(mu.missed, 0)} mutants survived of ${fmt(mu.caught + mu.missed + mu.timeout, 0)} · ${esc(mu.date)}${mu.expected_shards > mu.shards ? ` · partial: ${fmt(mu.shards, 0)} of ${fmt(mu.expected_shards, 0)} shards` : ""}`,
       history, key: "mutation_score", unit: "%" }));
     panels.push(`<div class="panel"><h3>Mutation testing (${esc((mu.packages || []).join(", "))})</h3>
       ${stackBar([{ label: "Caught", value: mu.caught, color: "var(--seq-1)" }, { label: "Timeout", value: mu.timeout, color: "var(--seq-2)" },
@@ -270,8 +270,9 @@ function render(report, history) {
     const usd = (v) => v == null ? "?" : "$" + fmt(v, 2);
     const names = { anthropic: "Anthropic (Claude)", openai: "OpenAI (Codex)", google: "Google (Gemini)" };
     const line = (k) => `${names[k]} ${usd(pv[k].usd)}${k === "openai" ? "" : k === "anthropic" ? " / mo, flat" : " (free tier)"}`;
+    const stale = ["anthropic", "google"].some((k) => pv[k].price_stale);
     tiles.push(tile({ label: "AI spend (30 days)", value: sp.usd_30d == null ? "Partial" : `${usd(sp.usd_30d)}${sp.complete ? "" : "<small>+ unknown</small>"}`,
-      status: "info", statusText: sp.usd_per_issue == null ? "Spend" : `${usd(sp.usd_per_issue)} / issue`,
+      status: stale ? "warning" : "info", statusText: stale ? "Check price" : sp.usd_per_issue == null ? "Spend" : `${usd(sp.usd_per_issue)} / issue`,
       sub: ["anthropic", "openai", "google"].map(line).join(" · "), history, key: "spend_7d", unit: " $" }));
     const provColors = { anthropic: "var(--series-2)", openai: "var(--series-1)", google: "var(--series-3)" };
     const roleRows = sp.roles.map((r) => `<tr><td><i class="dot" style="background:${provColors[r.provider]}"></i>${esc(r.label)}</td>
@@ -281,6 +282,11 @@ function render(report, history) {
     const setup = [];
     if (!pv.openai.connected) setup.push("OpenAI dollars need the <code>OPENAI_ADMIN_KEY</code> secret (an OpenAI admin key; it reads the Costs API).");
     if (pv.anthropic.usd == null) setup.push("Set the repository variable <code>AI_ANTHROPIC_MONTHLY_USD</code> to your Claude plan's monthly price.");
+    for (const k of ["anthropic", "google"]) {
+      const p = pv[k];
+      if (p.price_stale) setup.push(`⚠️ ${names[k]} price ${usd(p.usd)} was set on ${esc(p.price_since)} (${fmt(p.price_age_days / 30.4, 0)} months ago). Check it is still right; changing <code>AI_${k.toUpperCase()}_MONTHLY_USD</code> resets the clock.`);
+      else if (p.price_since && k === "anthropic") setup.push(`Claude plan price set on ${esc(p.price_since)}; flagged for a check after six months.`);
+    }
     panels.push(`<div class="panel"><h3>AI spend by provider and agent (30 days)</h3>
       ${stackBar(["anthropic", "openai", "google"].map((k) => ({ label: names[k] + " runs", value: pv[k].runs, color: provColors[k] })))}
       <table style="margin-top:8px"><tr><th>Agent</th><th class="num">Runs</th><th class="num">Codex tokens</th><th class="num">Cost</th></tr>${roleRows}</table>

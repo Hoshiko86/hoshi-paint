@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-21T02:25:01+00:00",
+ "generated": "2026-12-21T06:18:50+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "3fcd241",
+ "sha": "1b364e5",
  "metrics": {
   "coverage": {
    "crates": [
@@ -9,32 +9,32 @@
      "package": "hoshi-core",
      "path": "crates/hoshi-core/",
      "floor": 96,
-     "lines": 9056,
-     "covered": 8805,
-     "percent": 97.23
+     "lines": 9109,
+     "covered": 8858,
+     "percent": 97.24
     },
     {
      "package": "hoshi-controller",
      "path": "crates/hoshi-controller/",
      "floor": 97,
-     "lines": 3680,
-     "covered": 3600,
-     "percent": 97.83
+     "lines": 3905,
+     "covered": 3827,
+     "percent": 98.0
     },
     {
      "package": "hoshi-desktop",
      "path": "apps/desktop/",
      "floor": 82,
-     "lines": 9676,
-     "covered": 8589,
-     "percent": 88.77
+     "lines": 10019,
+     "covered": 8926,
+     "percent": 89.09
     }
    ],
-   "percent": 93.67,
+   "percent": 93.83,
    "source": {
-    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50703172556",
-    "sha": "29b04c2",
-    "date": "2026-12-21T00:47:24Z"
+    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50723536916",
+    "sha": "1b364e5",
+    "date": "2026-12-21T03:47:07Z"
    },
    "ok": true
   },
@@ -43,7 +43,7 @@
     {
      "kind": "Logic (unit)",
      "what": "core and controller unit tests in src/",
-     "count": 185
+     "count": 186
     },
     {
      "kind": "Integration",
@@ -53,7 +53,7 @@
     {
      "kind": "UI (headless)",
      "what": "desktop tests on Slint's testing backend",
-     "count": 327
+     "count": 332
     },
     {
      "kind": "Native smoke",
@@ -63,18 +63,18 @@
     {
      "kind": "Tooling",
      "what": "xtask and scripts/ tests",
-     "count": 151
+     "count": 152
     }
    ],
-   "total": 1081,
+   "total": 1088,
    "ci": {
-    "executed": 940,
+    "executed": 978,
     "failures": 0,
-    "seconds": 29.3,
+    "seconds": 30.0,
     "source": {
-     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50703172556",
-     "sha": "29b04c2",
-     "date": "2026-12-21T00:47:24Z"
+     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50723536916",
+     "sha": "1b364e5",
+     "date": "2026-12-21T03:47:07Z"
     }
    },
    "ok": true
@@ -327,10 +327,10 @@
   },
   "issues": {
    "quality": {
-    "issues": 250,
-    "with_questions": 24,
-    "percent_clean": 90.4,
-    "questions": 33,
+    "issues": 253,
+    "with_questions": 25,
+    "percent_clean": 90.1,
+    "questions": 34,
     "owner_pings": 16,
     "worst": [
      {
@@ -396,90 +396,11 @@
     ]
    },
    "cycle": {
-    "closed": 177,
+    "closed": 183,
     "median_hours": 0.49,
-    "p85_hours": 7.47,
-    "in_progress": [
-     {
-      "number": 697,
-      "title": "[L10N-4a] Locale number formatting in the status bar (ADR 0016 L4)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/697",
-      "started": "2026-12-21T02:24:20+00:00"
-     },
-     {
-      "number": 666,
-      "title": "[DCAST-2] Make shape_rendering.rs cast-free (cast ratchet)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/666",
-      "started": "2026-12-21T02:24:22+00:00"
-     },
-     {
-      "number": 663,
-      "title": "[CCAST-2] Make the tools module cast-free (cast ratchet)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/663",
-      "started": "2026-12-21T02:24:21+00:00"
-     }
-    ],
+    "p85_hours": 5.5,
+    "in_progress": [],
     "recent": [
-     {
-      "number": 583,
-      "title": "[IMG-1] Ctrl+H and Ctrl+G rotate the image",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/583",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-19T06:14:08+00:00",
-      "closed": "2026-12-19T07:57:44+00:00",
-      "cycle_hours": 1.73
-     },
-     {
-      "number": 636,
-      "title": "[CAST-6] Make line_curve.rs and canvas.rs cast-free (CLEAN-5 ratchet)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/636",
-      "questions": 1,
-      "owner_pings": 0,
-      "started": "2026-12-19T07:55:01+00:00",
-      "closed": "2026-12-19T08:19:27+00:00",
-      "cycle_hours": 0.41
-     },
-     {
-      "number": 640,
-      "title": "[REF-7] Paint.NET driver: support the Explorer-style Save As dialog",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/640",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-19T08:16:00+00:00",
-      "closed": "2026-12-19T08:26:54+00:00",
-      "cycle_hours": 0.18
-     },
-     {
-      "number": 642,
-      "title": "[REF-8] Paint.NET driver: handle the overwrite prompt on Save As",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/642",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-19T08:55:11+00:00",
-      "closed": "2026-12-19T09:09:12+00:00",
-      "cycle_hours": 0.23
-     },
-     {
-      "number": 637,
-      "title": "[CAST-7] Make active_edit.rs and geometry.rs cast-free (CLEAN-5 ratchet)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/637",
-      "questions": 1,
-      "owner_pings": 0,
-      "started": "2026-12-19T07:55:02+00:00",
-      "closed": "2026-12-19T09:11:22+00:00",
-      "cycle_hours": 1.27
-     },
-     {
-      "number": 645,
-      "title": "[REF-9] Paint.NET driver: verify the typed file name and guard the overwrite prompt",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/645",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-19T09:34:32+00:00",
-      "closed": "2026-12-19T09:48:16+00:00",
-      "cycle_hours": 0.23
-     },
      {
       "number": 644,
       "title": "[CAST-8] Finish the hoshi-core cast ratchet: the last six fenced modules",
@@ -719,6 +640,66 @@
       "started": "2026-12-21T01:52:05+00:00",
       "closed": "2026-12-21T02:19:34+00:00",
       "cycle_hours": 0.46
+     },
+     {
+      "number": 666,
+      "title": "[DCAST-2] Make shape_rendering.rs cast-free (cast ratchet)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/666",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T02:24:22+00:00",
+      "closed": "2026-12-21T02:47:27+00:00",
+      "cycle_hours": 0.38
+     },
+     {
+      "number": 663,
+      "title": "[CCAST-2] Make the tools module cast-free (cast ratchet)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/663",
+      "questions": 1,
+      "owner_pings": 0,
+      "started": "2026-12-21T02:24:21+00:00",
+      "closed": "2026-12-21T02:47:55+00:00",
+      "cycle_hours": 0.39
+     },
+     {
+      "number": 697,
+      "title": "[L10N-4a] Locale number formatting in the status bar (ADR 0016 L4)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/697",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T02:24:20+00:00",
+      "closed": "2026-12-21T02:49:09+00:00",
+      "cycle_hours": 0.41
+     },
+     {
+      "number": 698,
+      "title": "[L10N-6] Pseudo-locales en-XA and ar-XB for layout testing (ADR 0016 L6)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/698",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T02:56:04+00:00",
+      "closed": "2026-12-21T03:16:35+00:00",
+      "cycle_hours": 0.34
+     },
+     {
+      "number": 714,
+      "title": "[TEST-13] Replace the HistoryLabel count assertion with a completeness check",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/714",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T02:56:57+00:00",
+      "closed": "2026-12-21T03:26:20+00:00",
+      "cycle_hours": 0.49
+     },
+     {
+      "number": 664,
+      "title": "[CCAST-3] Make palette, color, named_colors and editing cast-free (cast ratchet)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/664",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T02:56:05+00:00",
+      "closed": "2026-12-21T03:27:00+00:00",
+      "cycle_hours": 0.52
      }
     ]
    },
@@ -729,11 +710,16 @@
    "window_days": 30,
    "runs": 600,
    "flaky": {
-    "count": 12,
-    "percent": 2.0,
+    "count": 10,
+    "percent": 1.7,
     "infra_reruns": 0,
-    "reruns": 17,
+    "reruns": 13,
     "recent": [
+     {
+      "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50718879475",
+      "branch": "codex/664-make-palette-color-named-colors",
+      "date": "2026-12-21T03:07:11Z"
+     },
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50407245333",
       "branch": "codex/521-split-the-palette-library-binder",
@@ -768,68 +754,63 @@
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/48664847524",
       "branch": "codex/439-rectangle-select",
       "date": "2026-12-10T22:40:47Z"
-     },
-     {
-      "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/47975791451",
-      "branch": "codex/floating-pixel-transforms-433",
-      "date": "2026-12-08T03:03:42Z"
      }
     ]
    },
    "main": {
-    "runs": 61,
-    "green": 47,
-    "red": 6,
-    "cancelled": 8,
-    "percent": 88.7,
+    "runs": 65,
+    "green": 51,
+    "red": 4,
+    "cancelled": 10,
+    "percent": 92.7,
     "last": "success"
    },
-   "red_first_try": 194,
+   "red_first_try": 188,
    "minutes": [
     {
      "job": "Linux",
-     "median": 5.53,
-     "runs": 12
+     "median": 5.25,
+     "runs": 11
     },
     {
      "job": "Windows",
-     "median": 9.59,
-     "runs": 12
+     "median": 10.23,
+     "runs": 11
     },
     {
      "job": "coverage",
-     "median": 6.28,
-     "runs": 12
+     "median": 6.78,
+     "runs": 11
     },
     {
      "job": "macOS",
-     "median": 8.32,
-     "runs": 12
+     "median": 8.05,
+     "runs": 11
     },
     {
      "job": "plan",
      "median": 0.27,
-     "runs": 12
+     "runs": 11
     },
     {
      "job": "project-sync-tests",
      "median": 0.08,
-     "runs": 12
+     "runs": 11
     }
    ],
    "ok": true
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 178,
-    "ready_first": 160,
-    "percent": 89.9
+    "reviewed": 184,
+    "ready_first": 166,
+    "percent": 90.2
    },
    "stuck": {
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.18,
-    "merged": 172
+    "merged": 178
    },
    "ok": true
   },
@@ -849,8 +830,8 @@
   "defects": {
    "window_days": 90,
    "bugs": 22,
-   "merged_prs": 388,
-   "per_10_prs": 0.57,
+   "merged_prs": 400,
+   "per_10_prs": 0.55,
    "open": [],
    "ok": true
   },
@@ -1079,7 +1060,7 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 177,
+   "issues_closed": 183,
    "configured": false,
    "providers": {
     "openai": {
@@ -1087,12 +1068,12 @@
      "usd": null,
      "connected": false,
      "line_items": [],
-     "runs": 136
+     "runs": 142
     },
     "anthropic": {
      "billing": "subscription",
      "usd": null,
-     "runs": 358
+     "runs": 369
     },
     "google": {
      "billing": "free tier",
@@ -1105,8 +1086,8 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 109,
-     "tokens": 2983714,
+     "runs": 115,
+     "tokens": 3185430,
      "usd": null
     },
     {
@@ -1129,7 +1110,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 322,
+     "runs": 333,
      "tokens": null,
      "usd": null
     },
@@ -1163,7 +1144,7 @@
    "usd_30d": null,
    "usd_7d": null,
    "usd_per_issue": null,
-   "openai_tokens": 3070619,
+   "openai_tokens": 3272335,
    "ok": true
   },
   "throughput": {
@@ -1259,12 +1240,12 @@
     },
     {
      "week": "2026-12-21",
-     "codex": 21,
-     "claude": 3,
+     "codex": 27,
+     "claude": 9,
      "owner": 0,
-     "issues_closed": 21,
-     "questions": 3,
-     "merged": 24,
+     "issues_closed": 27,
+     "questions": 4,
+     "merged": 36,
      "median_cycle_hours": 0.4,
      "partial": true
     }
@@ -1476,7 +1457,7 @@
     },
     {
      "date": "2026-12-21",
-     "merged": 24
+     "merged": 36
     }
    ],
    "best_weeks": [
@@ -1490,12 +1471,12 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 388,
-    "codex": 236,
-    "claude": 132,
+    "merged": 400,
+    "codex": 242,
+    "claude": 138,
     "owner": 20,
-    "issues_closed": 245,
-    "per_active_day": 13.9,
+    "issues_closed": 251,
+    "per_active_day": 14.3,
     "active_days": 28,
     "days": 52
    },
