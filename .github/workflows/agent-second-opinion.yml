@@ -109,7 +109,15 @@ jobs:
           FOCUS: ${{ inputs.focus }}
         run: |
           mkdir -p .review-brief "$RUNNER_TEMP/out"
-          git show origin/main:.github/second-opinion/POLICY.md > .review-brief/POLICY.md
+          # The mandate is owner-controlled, so it is read only from main, never from
+          # the PR being audited. Before it exists on main there is nothing to audit
+          # against: the audit is posted as "not evaluated".
+          if ! git show origin/main:.github/second-opinion/POLICY.md > .review-brief/POLICY.md 2>/dev/null; then
+            echo "::notice::No .github/second-opinion/POLICY.md on main yet: not evaluated."
+            { echo "policy=none on main"; echo "ready=false"; } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
           policy=$(head -n 1 .review-brief/POLICY.md | sed 's/^Policy version: //')
           echo "policy=$policy" >> "$GITHUB_OUTPUT"
           {
@@ -135,7 +143,7 @@ jobs:
 
       - name: Audit (OpenAI)
         id: openai
-        if: steps.gate.outputs.go == 'true' && steps.pick.outputs.provider == 'openai'
+        if: steps.gate.outputs.go == 'true' && steps.brief.outputs.ready == 'true' && steps.pick.outputs.provider == 'openai'
         continue-on-error: true
         uses: openai/codex-action@306c6a196a99dcc6582530c396a19d2672d5e9ec # v1
         with:
@@ -149,7 +157,7 @@ jobs:
 
       - name: Audit (Gemini)
         id: gemini
-        if: steps.gate.outputs.go == 'true' && steps.pick.outputs.provider == 'gemini'
+        if: steps.gate.outputs.go == 'true' && steps.brief.outputs.ready == 'true' && steps.pick.outputs.provider == 'gemini'
         continue-on-error: true
         timeout-minutes: 20
         uses: google-github-actions/run-gemini-cli@f77273f4c914e4bf38440cf36a0369cb64a37489 # v0.1.22
@@ -192,7 +200,9 @@ jobs:
             const marker = `<!-- second-opinion-audit ${JSON.stringify(record)} -->`;
             const body = evaluated
               ? `${marker}\n**Independent audit (advisory)**\n${meta}\n\n${text}`
-              : `${marker}\n**Independent audit: not evaluated**\n${meta}\n\nThe auditor didn't finish ([run](${process.env.RUN_URL})). This PR has no independent audit; nothing is blocked.`;
+              : `${marker}\n**Independent audit: not evaluated**\n${meta}\n\n${record.policy === 'none on main'
+                  ? 'The audit policy is not on main yet, so there was nothing to audit against'
+                  : "The auditor didn't finish"} ([run](${process.env.RUN_URL})). This PR has no independent audit; nothing is blocked.`;
             const pr = Number(process.env.PR || 0);
             if (pr) {
               const { data: c } = await github.rest.issues.createComment({ ...context.repo, issue_number: pr, body: body.slice(0, 60000) });
