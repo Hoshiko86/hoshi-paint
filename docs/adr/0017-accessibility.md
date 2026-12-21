@@ -54,16 +54,26 @@ reader (Narrator/NVDA, VoiceOver, Orca) as the test client.
 
 1. **Semantics are complete and checked.** Every interactive Slint element
    has an `accessible-role` and an `accessible-label` from the catalogs, and a
-   value where it has one (sliders, number boxes, toggles, color slots). A
-   lint in `cargo xtask test lint` enforces it, with a shrinking baseline
-   file, like the cast ratchet.
+   value where it has one (sliders, number boxes, toggles, color slots), plus
+   its actions and keyboard handling. A lint in `cargo xtask test lint`
+   enforces what can be read statically (role, label, value binding and a
+   key handler on every focusable control, standard widgets and our wrappers
+   included), with a shrinking baseline file, like the cast ratchet; the
+   keyboard-walk tests (8) cover behavior the lint can't see.
 2. **Everything is reachable without a pointer.** Every command in the ADR
    0011 table is reachable from a menu or a key; every panel and dialog has a
    visible focus ring and a complete Tab order. The canvas gets a keyboard
-   cursor later (slice 7): arrow keys move a canvas cursor and Space/Enter
-   press, feeding the same controller pointer API, so tools need no keyboard
-   code of their own. The controller's input stays device-independent
-   (document coordinates plus modifiers), which also serves pen and touch.
+   cursor later (slice 7), feeding the same controller pointer API, so tools
+   need no keyboard code of their own. It is an explicit **cursor mode**
+   (toggled by a key from the ADR 0011 table): only inside it do arrows move
+   the cursor and Space/Enter press and release (Shift+Space for the
+   secondary button); Esc or focus loss releases a held press like a lost
+   pointer capture (commits, #77) and leaves the mode. Outside cursor mode
+   every ADR 0011 key keeps its meaning (arrows nudge active shapes, Space
+   pans, Enter commits). The controller's input stays device-independent:
+   logical viewport coordinates plus modifiers, as the pointer API takes
+   today (it converts to document space itself), which also serves pen and
+   touch; slice 7 tests the cursor under zoom, pan and display scaling.
 3. **Sizes scale from tokens.** Font sizes, spacing and minimum target sizes
    are theme tokens (ADR 0007), multiplied by a **UI scale** setting
    (100–200 %, #571) on top of the OS scale factor. Interactive targets are at
@@ -75,7 +85,10 @@ reader (Narrator/NVDA, VoiceOver, Orca) as the test client.
    the OS reduce-motion and reduce-transparency preferences (through the
    platform services of ADR 0005) plus a setting override. Panel fade, any
    `animate` and marching-ants speed consult it; with reduced motion,
-   transitions are instant and panels don't fade.
+   transitions are instant and panels don't fade. A panel holding keyboard
+   focus stays opaque (amends ADR 0012, which dropped focus from the
+   fade rule): a faded focus ring can fall below ADR 0007's 3:1 floor, and
+   contrast tests check the ring as composited, not only the opaque tokens.
 6. **Color is never the only signal, and high contrast is a theme.** States
    (selected tool, hidden layer, active slot) also change shape, text or
    icon. A built-in High Contrast theme joins Light and Dark, and the OS
@@ -99,7 +112,19 @@ reader (Narrator/NVDA, VoiceOver, Orca) as the test client.
 v0.0.0 ships with seams 1, 3, 4 and 5 in place and the lint baseline
 shrinking; seams 2 (canvas keyboard cursor), 6 (High Contrast theme) and 7
 (canvas text side) may follow in 0.1.0. The release notes state these limits.
-The manual pass is recorded before the tag, not claimed from Linux CI alone.
+The manual pass is recorded before the tag, not claimed from Linux CI alone,
+step by step against the acceptance scenario (`docs/V0_0_0.md`):
+
+- **Must pass** (blocks the tag): every menu command, panel, dialog and
+  setting is reachable and operable by keyboard with a visible focus ring;
+  the screen reader names every control and reads its value; file steps
+  (new, open, save, export) work by keyboard alone.
+- **Permitted gaps** (listed in the release notes): painting, drawing and
+  transforming on the canvas need a pointer until seam 2; the screen reader
+  doesn't describe canvas content until seam 7; no High Contrast theme until
+  seam 6.
+
+Anything else that fails blocks the release.
 
 ## Alternatives considered
 
@@ -115,8 +140,9 @@ The manual pass is recorded before the tag, not claimed from Linux CI alone.
 
 - Every new Slint control needs role, label and focus handling, or the lint
   fails. Codex issues touching UI list the catalogs and this lint.
-- Theme files gain size tokens; community themes must define them (defaults
-  apply when missing).
+- Sizes stay compiled lengths in `DesktopTheme` (ADR 0007); community theme
+  files stay color-only. UI scale multiplies those lengths at runtime; the
+  theme file format doesn't change.
 - The controller loses a constant (`HANDLE_RADIUS`) and gains settings.
 - Manual screen-reader checks need the owner's hardware or a cloud desktop.
 
@@ -133,13 +159,14 @@ Each is one concern; files are listed in the issue.
 3. **Hit tolerance as a setting** — replace `HANDLE_RADIUS` with a
    controller setting in screen pixels; the desktop passes it; default 8.
 4. **MotionPolicy** — read OS reduce-motion (Windows, macOS, GNOME/KDE);
-   panel fade and animations honor it.
+   panel fade and animations honor it; a keyboard-focused panel stays opaque.
 5. **UI scale setting** — multiply the tokens from slice 2 (after #571's
    settings store).
 6. **Canvas text side** — controller status summary, localized description,
    commit announcements; first check Slint live-region support.
-7. **Canvas keyboard cursor** — arrow keys and Space/Enter drive the
-   controller pointer API; visible cursor; works with every tool.
+7. **Canvas keyboard cursor** — cursor mode (§2): arrows and Space/Enter
+   drive the controller pointer API in logical viewport coordinates; visible
+   cursor; works with every tool; tests under zoom, pan and display scaling.
 8. **High Contrast theme** — theme file plus OS high-contrast detection.
 9. **Keyboard-walk tests** — per panel and dialog, Tab order and focus ring.
 10. **`docs/ACCESSIBILITY.md`** — the manual pass checklist and its results.
