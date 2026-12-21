@@ -3,6 +3,7 @@ use crate::{
     AppWindow, DocumentTabRow, FileAction, SharedController, files::FileFormat,
     localization::Localizer, refresh as refresh_app, workspace::Workspace,
 };
+use hoshi_controller::convert;
 use slint::{ComponentHandle, Model};
 use std::{
     cell::RefCell,
@@ -334,7 +335,7 @@ impl Manager {
         ui.set_file_busy(true);
         let result = self.state.borrow_mut().save_to(
             &path,
-            ui.get_save_quality().clamp(1, 100) as u8,
+            convert::channel_u8(ui.get_save_quality().clamp(1, 100)),
             flatten,
         );
         ui.set_file_busy(false);
@@ -434,7 +435,7 @@ pub(super) fn bind(
             && !ui.get_modal_visible()
         {
             m.prepare(&ui);
-            let result = m.state.borrow_mut().activate(id as u32);
+            let result = m.state.borrow_mut().activate(id.cast_unsigned());
             match result {
                 Ok(()) => refresh_app(&ui, &m.state.borrow()),
                 Err(e) => m.error(&ui, crate::error_text::workspace(&m.text, &e)),
@@ -459,7 +460,7 @@ pub(super) fn bind(
         if let Some(ui) = main.upgrade()
             && !ui.get_modal_visible()
         {
-            m.begin(&ui, Goal::Close, vec![id as u32])
+            m.begin(&ui, Goal::Close, vec![id.cast_unsigned()])
         }
     });
     let (main, m) = (ui.as_weak(), manager.clone());
@@ -471,7 +472,7 @@ pub(super) fn bind(
                 .state
                 .borrow()
                 .recent()
-                .get(index.max(0) as usize)
+                .get(usize::try_from(index).unwrap_or(0))
                 .cloned();
             if let Some(path) = path {
                 m.open(&ui, vec![path])
@@ -555,17 +556,18 @@ pub(super) fn refresh(ui: &AppWindow, state: &Workspace) {
         .tabs()
         .iter()
         .map(|tab| {
-            let generation = tab.generation() as i32;
+            let id = tab.id.cast_signed();
+            let generation = tab.generation().cast_signed();
             let cached = (0..old.row_count())
                 .filter_map(|i| old.row_data(i))
-                .find(|row| row.id == tab.id as i32 && row.generation == generation);
+                .find(|row| row.id == id && row.generation == generation);
             let thumbnail = if let Some(cached) = cached {
                 cached.thumbnail
             } else {
                 thumbnail(&tab.controller)
             };
             DocumentTabRow {
-                id: tab.id as i32,
+                id,
                 title: state.tab_name(&tab.name).into(),
                 detail: tab
                     .path
