@@ -133,49 +133,34 @@ def layer_row_center(rect, index_from_top, count, row_height=None):
     return rect.width() // 2, int((index_from_top + 0.5) * height)
 
 
-def choose_blend_mode(dialog, mode):
-    """Verify the committed selection, falling back to a bounded keyboard search."""
+def choose_blend_mode(dialog, mode, write=print):
+    """Walk the collapsed WinForms combo without opening or dismissing its list."""
+    import win32con
+    import win32gui
+
     combo = dialog.child_window(control_type="ComboBox")
+    # Query the native count directly so UIA needn't expose the drop-down items.
+    count = win32gui.SendMessage(combo.handle, win32con.CB_GETCOUNT, 0, 0)
+    if count < 0:
+        raise RuntimeError(f"cannot count blend modes for {mode!r}")
 
-    def is_com_error(error):
-        return type(error).__name__ == "COMError"
+    def check_dialog():
+        if not dialog.exists(timeout=0):
+            raise RuntimeError(f"dialog closed while choosing {mode}")
 
-    def close_dropdown():
-        try:
-            state = combo.get_expand_state()
-        except Exception as error:
-            if not is_com_error(error):
-                raise
-            return  # Assume the list collapsed and verify the selection.
-        if state == 1:  # UIA ExpandCollapseState_Expanded
-            combo.type_keys("{ESC}")
-
-    def selected_text():
-        try:
-            return combo.selected_text()
-        except Exception as error:
-            if not is_com_error(error):
-                raise
-        return combo.selected_text()
-
-    try:
-        combo.select(mode)
-    except Exception as error:
-        # UIA can fail while collapsing the list after a successful selection.
-        if not is_com_error(error):
-            raise
-    close_dropdown()
-    selected = selected_text()
-    if selected == mode:
-        return
-
-    seen = [selected]
-    count = combo.item_count()
-    close_dropdown()
+    seen = []
     combo.set_focus()
     for step in range(count + 1):
         combo.type_keys("{HOME}" if step == 0 else "{DOWN}")
-        selected = selected_text()
+        check_dialog()
+        try:
+            selected = combo.selected_text()
+        except Exception as error:
+            check_dialog()
+            if type(error).__name__ != "COMError":
+                raise
+            selected = combo.selected_text()
+        write(f"blend mode read-back {selected!r}")
         seen.append(selected)
         if selected == mode:
             return
@@ -531,7 +516,7 @@ class PaintNet:
                 raise RuntimeError(message)
             opacity, = (edit for edit, value in edits if value.isdigit())
         with self.action(f"blend mode {layer.mode}"):
-            choose_blend_mode(dialog, layer.mode)
+            choose_blend_mode(dialog, layer.mode, self.write)
         with self.action(f"opacity {layer.opacity}"):
             opacity.type_keys("^a" + str(layer.opacity))
             if opacity.get_value() != str(layer.opacity):
