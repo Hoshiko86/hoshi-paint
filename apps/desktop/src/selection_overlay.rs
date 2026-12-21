@@ -1,7 +1,7 @@
 //! Renders the canvas overlay independently of the canvas composite.
 
 use crate::{AppWindow, CanvasPixels, DesktopTheme, SharedController};
-use hoshi_controller::{Color, Controller, OverlayOptions};
+use hoshi_controller::{Color, Controller, OverlayOptions, convert};
 use slint::{ComponentHandle, Image, Timer, TimerMode};
 use std::time::Duration;
 
@@ -57,13 +57,13 @@ fn render(ui: &AppWindow, controller: &Controller) {
         Color::rgba(color.red(), color.green(), color.blue(), color.alpha())
     });
     let pixels = controller.canvas_overlay_into::<CanvasPixels>(
-        ui.get_canvas_width().ceil().max(1.) as u32,
-        ui.get_canvas_height().ceil().max(1.) as u32,
+        convert::saturating_u32(f64::from(ui.get_canvas_width().ceil().max(1.))),
+        convert::saturating_u32(f64::from(ui.get_canvas_height().ceil().max(1.))),
         f64::from(ui.window().scale_factor()),
         OverlayOptions {
             ants_phase: controller
                 .has_selection()
-                .then(|| ui.get_selection_phase() as u32),
+                .then(|| ui.get_selection_phase().cast_unsigned()),
             grid,
         },
     );

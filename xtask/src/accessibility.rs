@@ -1,23 +1,17 @@
 //! Static checks for ADR 0017 seam 1. The English lint checks the copy itself.
 #[cfg(test)]
 mod tests {
-    use std::collections::BTreeSet;
+    use std::collections::{BTreeMap, BTreeSet};
     use std::fs;
     use std::path::Path;
 
     // Keep punctuation for bindings, element ids and callback signatures.
     // Quoted braces and nested comments must not change the scope stack.
-    fn tokens(source: &str) -> Vec<(&str, usize)> {
+    fn tokens(source: &str) -> Vec<&str> {
         let mut chars = source.char_indices().peekable();
-        let mut line = 1;
         let mut result = Vec::new();
         while let Some((start, ch)) = chars.next() {
-            let token_line = line;
             match ch {
-                '\n' => {
-                    line += 1;
-                    continue;
-                }
                 c if c.is_whitespace() => continue,
                 '/' if chars.next_if(|(_, c)| *c == '/').is_some() => {
                     while chars.next_if(|(_, c)| *c != '\n').is_some() {}
@@ -27,7 +21,6 @@ mod tests {
                     let mut depth = 1;
                     while let Some((_, c)) = chars.next() {
                         match c {
-                            '\n' => line += 1,
                             '/' if chars.next_if(|(_, c)| *c == '*').is_some() => depth += 1,
                             '*' if chars.next_if(|(_, c)| *c == '/').is_some() => {
                                 depth -= 1;
@@ -46,7 +39,6 @@ mod tests {
                         if c == '"' && !escaped {
                             break;
                         }
-                        line += usize::from(c == '\n');
                         escaped = !escaped && c == '\\';
                     }
                 }
@@ -59,7 +51,7 @@ mod tests {
                 _ => {}
             }
             let end = chars.peek().map_or(source.len(), |&(i, _)| i);
-            result.push((&source[start..end], token_line));
+            result.push(&source[start..end]);
         }
         result
     }
@@ -67,8 +59,7 @@ mod tests {
     #[derive(Default)]
     struct Block<'a> {
         kind: &'a str,
-        id: Option<&'a str>,
-        line: usize,
+        location: String,
         root: usize,
         body: Vec<&'a str>,
     }
@@ -78,8 +69,8 @@ mod tests {
     fn blocks(source: &str) -> Vec<Block<'_>> {
         let mut blocks = vec![Block::default()];
         let mut stack = vec![0];
-        let mut previous_line = 1;
-        for (token, line) in tokens(source) {
+        let mut child_counts = BTreeMap::new();
+        for token in tokens(source) {
             let current = *stack.last().unwrap();
             match token {
                 "{" => {
@@ -93,10 +84,18 @@ mod tests {
                         [.., id, ":", "=", _] => (parent.root, Some(*id)),
                         _ => (parent.root, None),
                     };
+                    // Count all same-type siblings, including named and accessible ones.
+                    // Inserting one earlier intentionally shifts later unnamed indices.
+                    let ordinal = child_counts.entry((current, kind)).or_insert(0usize);
+                    *ordinal += 1;
+                    let location = match id {
+                        Some(name) => name.to_owned(),
+                        None if parent.location.is_empty() => format!("{kind}[{ordinal}]"),
+                        None => format!("{}/{kind}[{ordinal}]", parent.location),
+                    };
                     blocks.push(Block {
                         kind,
-                        id,
-                        line: previous_line,
+                        location,
                         root,
                         body: Vec::new(),
                     });
@@ -109,7 +108,6 @@ mod tests {
                 }
                 _ => blocks[current].body.push(token),
             }
-            previous_line = line;
         }
         blocks
     }
@@ -204,11 +202,9 @@ mod tests {
         for block in &blocks {
             let missing = block.missing(&blocks[block.root]);
             if !missing.is_empty() {
-                let location = block
-                    .id
-                    .map_or_else(|| block.line.to_string(), str::to_owned);
                 result.push(format!(
-                    "{file}:{location} # missing {}",
+                    "{file}:{} # missing {}",
+                    block.location,
                     missing.join(", ")
                 ));
             }
@@ -255,6 +251,44 @@ mod tests {
         }
         assert!(files > 0);
         check_baseline(&actual, include_str!("../a11y-baseline.txt"));
+    }
+
+    #[test]
+    fn unnamed_gap_indices_only_shift_for_same_type_siblings() {
+        let scan = |before: &str| {
+            let source = format!(
+                "component Panel inherits Rectangle {{
+                    dialog := Rectangle {{ {before} TouchArea {{}} }}
+                }}"
+            );
+            gaps("ui", &source)
+        };
+        let original = scan("");
+        assert_eq!(
+            original,
+            ["ui:dialog/TouchArea[1] # missing accessible-role, accessible-label"]
+        );
+        assert_eq!(scan("\n\n\n"), original);
+        assert_eq!(scan("Text {}"), original);
+        assert_eq!(
+            scan("TouchArea { accessible-role: button; accessible-label: root.name; }"),
+            ["ui:dialog/TouchArea[2] # missing accessible-role, accessible-label"]
+        );
+    }
+
+    #[test]
+    fn unnamed_parents_distinguish_gaps_inside_a_component() {
+        let source = "component Panel inherits Rectangle {
+            Rectangle { Button {} }
+            Rectangle { Button {} }
+        }";
+        assert_eq!(
+            gaps("ui", source),
+            [
+                "ui:Panel/Rectangle[1]/Button[1] # missing accessible-label",
+                "ui:Panel/Rectangle[2]/Button[1] # missing accessible-label",
+            ]
+        );
     }
 
     #[test]
@@ -331,7 +365,10 @@ mod tests {
             Switch { text: root.label; }
             Button { text: Translations.save; }
             LineEdit { text: root.input; }";
-        assert_eq!(gaps("ui", source), ["ui:5 # missing accessible-label"]);
+        assert_eq!(
+            gaps("ui", source),
+            ["ui:LineEdit[1] # missing accessible-label"]
+        );
     }
 
     #[test]
