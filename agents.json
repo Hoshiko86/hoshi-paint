@@ -1,9 +1,27 @@
 {
- "generated": "2026-12-21T17:40:48+00:00",
+ "generated": "2026-12-21T17:42:45+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 2,
- "active": 2,
+ "active": 3,
  "rows": [
+  {
+   "issue": 667,
+   "title": "[DCAST-3] Make layers.rs and history.rs cast-free (cast ratchet)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/667",
+   "pr": null,
+   "pr_url": null,
+   "phase": "answering",
+   "label": "Claude is answering Codex's question",
+   "agent": false,
+   "questions": 1,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "started": "2026-12-21T17:40:04+00:00",
+   "finished": null,
+   "run_started": "2026-12-21T17:40:08Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50860362580"
+  },
   {
    "issue": 673,
    "title": "[CLIP-2] Copy, Copy Flattened and Cut in core and the controller",
@@ -23,9 +41,9 @@
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50860358148"
   },
   {
-   "issue": 667,
-   "title": "[DCAST-3] Make layers.rs and history.rs cast-free (cast ratchet)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/667",
+   "issue": 725,
+   "title": "[RRECT-1] Rounded Rectangle shape in the core",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/725",
    "pr": null,
    "pr_url": null,
    "phase": "coding",
@@ -35,10 +53,10 @@
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
-   "started": "2026-12-21T17:40:04+00:00",
+   "started": "2026-12-21T17:41:58+00:00",
    "finished": null,
-   "run_started": "2026-12-21T17:40:08Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50860362580"
+   "run_started": "2026-12-21T17:42:01Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50860719551"
   },
   {
    "issue": 650,
