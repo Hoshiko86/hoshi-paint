@@ -703,11 +703,39 @@ def flat_fee(name: str) -> float | None:
         return None
 
 
-TOPUPS_FILE = ROOT / "docs" / "AI_TOPUPS.md"
+COSTS_FILE = ROOT / "docs" / "AI_COSTS.md"
+PLAN_RE = re.compile(r"^[-*]\s+Monthly:\s*\$?(\d+(?:\.\d+)?)", re.M)
+
+
+USAGE_RE = re.compile(r"^[-*]\s+Credits used:\s*\$?(\d+(?:\.\d+)?)(?:\s+as of\s+(\d{4}-\d{2}-\d{2}))?", re.M)
+USAGE_STALE_DAYS = 7
+
+
+def credits_used(text: str, today: dt.date) -> dict | None:
+    """Anthropic credits used this month, copied from the usage page:
+    "- Credits used: $63.36 as of 2026-12-21". Stale after a week."""
+    found = USAGE_RE.search(text or "")
+    if not found:
+        return None
+    usage: dict = {"usd": float(found.group(1)), "as_of": found.group(2)}
+    if found.group(2):
+        try:
+            age = (today - dt.date.fromisoformat(found.group(2))).days
+        except ValueError:
+            age = None
+        usage["age_days"] = age
+        usage["stale"] = age is not None and (age > USAGE_STALE_DAYS or found.group(2)[:7] != today.isoformat()[:7])
+    return usage
+
+
+def plan_price(text: str) -> float | None:
+    """The Claude plan's monthly price from docs/AI_COSTS.md ("- Monthly: $21.52")."""
+    found = PLAN_RE.search(text or "")
+    return float(found.group(1)) if found else None
 
 
 def parse_topups(text: str) -> dict:
-    """One-off credit purchases from the list items of docs/AI_TOPUPS.md.
+    """One-off credit purchases from the list items of docs/AI_COSTS.md.
 
     Each item is a date and an amount, e.g. "- 2026-12-20 $100". A month
     alone ("- 2026-11 $40") means the day isn't known: it counts from the 1st
@@ -718,6 +746,8 @@ def parse_topups(text: str) -> dict:
         if not line.startswith(("- ", "* ")):
             continue
         entry = line[2:].strip()
+        if entry.startswith(("Monthly:", "Credits used:")):
+            continue  # read by plan_price() and credits_used()
         found = re.match(r"(\d{4}-\d{2})(-\d{2})?\s+\$?(\d+(?:\.\d+)?)\b", entry)
         day = None
         if found:
@@ -744,7 +774,7 @@ def topup_summary(topups: dict, since: dt.date) -> dict:
 
 def build_spend(roles: dict, openai_buckets: list[dict] | None, closed: int | None,
                 anthropic_monthly: float | None, google_monthly: float | None,
-                anthropic_topups: dict | None = None) -> dict:
+                anthropic_topups: dict | None = None, anthropic_usage: dict | None = None) -> dict:
     """Spend per provider over the 30-day window, and per agent role.
 
     OpenAI is metered: real dollars from the Costs API, shared out to Codex roles
@@ -768,7 +798,14 @@ def build_spend(roles: dict, openai_buckets: list[dict] | None, closed: int | No
                       "plan_usd": anthropic_monthly, "topups": anthropic_topups},
         "google": {"billing": "free tier", "usd": google_monthly if google_monthly is not None else 0.0},
     }
-    credits = (anthropic_topups or {}).get("usd_30d") or 0.0
+    # Credits used (from the usage page) beat credits bought, when given.
+    if anthropic_usage:
+        credits = anthropic_usage["usd"]
+        providers["anthropic"]["usage"] = anthropic_usage
+        providers["anthropic"]["credits_basis"] = "used this month"
+    else:
+        credits = (anthropic_topups or {}).get("usd_30d") or 0.0
+        providers["anthropic"]["credits_basis"] = "bought in 30 days"
     if credits:
         plan = anthropic_monthly or 0.0
         providers["anthropic"]["usd"] = round(plan + credits, 2) if anthropic_monthly is not None else None
@@ -818,10 +855,13 @@ def collect_spend(gh: GitHub, issues: dict, now: dt.datetime, out: Path | None =
     key = os.environ.get("OPENAI_ADMIN_KEY")
     buckets = openai_costs(key, since) if key else None
     closed = (issues.get("cycle") or {}).get("closed") if isinstance(issues, dict) else None
-    prices = {"anthropic": flat_fee("ANTHROPIC_MONTHLY_USD"), "google": flat_fee("GOOGLE_MONTHLY_USD")}
-    text = TOPUPS_FILE.read_text(encoding="utf-8") if TOPUPS_FILE.exists() else ""
+    text = COSTS_FILE.read_text(encoding="utf-8") if COSTS_FILE.exists() else ""
+    plan = plan_price(text)
+    prices = {"anthropic": plan if plan is not None else flat_fee("ANTHROPIC_MONTHLY_USD"),
+              "google": flat_fee("GOOGLE_MONTHLY_USD")}
     topups = topup_summary(parse_topups(text), since.date())
-    result = build_spend(roles, buckets, closed, prices["anthropic"], prices["google"], topups)
+    result = build_spend(roles, buckets, closed, prices["anthropic"], prices["google"], topups,
+                         credits_used(text, now.date()))
     if out is not None:
         path = out / "prices.json"
         archive = json.loads(path.read_text()) if path.exists() else {}
