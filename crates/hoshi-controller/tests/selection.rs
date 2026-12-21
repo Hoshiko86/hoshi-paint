@@ -44,6 +44,66 @@ fn invalid_selection_area_preserves_the_live_rectangle() {
     assert_eq!(controller.document().undo_len(), 0);
 }
 
+fn ellipse(x: f64, y: f64, width: f64, height: f64, angle_degrees: f64) -> SelectionArea<'static> {
+    SelectionArea::Ellipse(Frame {
+        center: Point::new(x, y),
+        width,
+        height,
+        angle_degrees,
+        flip_horizontal: false,
+        flip_vertical: false,
+    })
+}
+
+#[test]
+fn zero_width_or_height_replaces_the_selection_with_an_empty_area() {
+    // A shape with either extent zero encloses no pixels.
+    for (w, h) in [(0., 4.), (4., 0.), (0., 0.)] {
+        for area in [rectangle(6., 6., w, h), ellipse(6., 6., w, h, 0.)] {
+            let mut controller = Controller::new(16, 16).unwrap();
+            controller.select_all().unwrap();
+            controller.select(area, SelectionMode::Replace).unwrap();
+            assert_eq!(controller.selection_bounds(), None);
+            assert_eq!(controller.document().undo_len(), 2);
+        }
+    }
+}
+
+#[test]
+fn invalid_fields_are_rejected_before_committing_the_live_edit() {
+    // A core error after finish_edit would leave a history entry.
+    let reject = |area: SelectionArea<'_>| {
+        let mut controller = controller_with_live_rectangle();
+        assert_eq!(
+            controller.select(area, SelectionMode::Replace),
+            Err(ControllerError::Core(Error::InvalidShape)),
+            "{area:?}"
+        );
+        assert!(controller.document().active_shape().is_some(), "{area:?}");
+        assert_eq!(controller.document().undo_len(), 0, "{area:?}");
+    };
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        reject(rectangle(bad, 6., 4., 4.));
+        reject(rectangle(6., bad, 4., 4.));
+        reject(ellipse(bad, 6., 4., 4., 0.));
+        reject(ellipse(6., bad, 4., 4., 0.));
+        reject(ellipse(6., 6., 4., 4., bad));
+        for point in [Point::new(bad, 6.), Point::new(6., bad)] {
+            let points = [Point::new(1., 1.), point, Point::new(1., 8.)];
+            reject(SelectionArea::Lasso(&points));
+        }
+    }
+    for bad in [-1., f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        reject(rectangle(6., 6., bad, 4.));
+        reject(rectangle(6., 6., 4., bad));
+        reject(ellipse(6., 6., bad, 4., 0.));
+        reject(ellipse(6., 6., 4., bad, 0.));
+    }
+    // Finite fields can still overflow the right or bottom edge.
+    reject(rectangle(f64::MAX, 6., f64::MAX, 4.));
+    reject(rectangle(6., f64::MAX, 4., f64::MAX));
+}
+
 #[test]
 fn controller_combines_selection_areas_and_inverts_or_clears_them() {
     let mut controller = Controller::new(16, 16).unwrap();
@@ -302,6 +362,84 @@ fn rectangle_select_controller() -> Controller {
     let mut controller = Controller::new(40, 32).unwrap();
     controller.set_tool(Tool::RectangleSelect).unwrap();
     controller
+}
+
+#[test]
+fn rectangle_select_previews_and_commits_clipped_drags_in_every_direction() {
+    // Hand-computed (x, y, width, height) from (14, 11) on a 40 x 32 canvas.
+    // Shift grows the shorter side until either side reaches an edge.
+    for (end, plain, square) in [
+        ((45., 16.), (14., 11., 26., 5.), (14., 11., 21., 21.)),
+        ((9., 38.), (9., 11., 5., 21.), (0., 11., 14., 14.)),
+        ((-4., 8.), (0., 8., 14., 3.), (3., 0., 11., 11.)),
+        ((19., -3.), (14., 0., 5., 11.), (14., 0., 11., 11.)),
+    ] {
+        for (shift, (x, y, w, h)) in [(false, plain), (true, square)] {
+            for alt in [false, true] {
+                let mut controller = rectangle_select_controller();
+                let mut expected = rectangle_select_controller();
+                // Apply the known rectangle directly to obtain the combined outline.
+                let mode = if alt {
+                    controller.select_all().unwrap();
+                    expected.select_all().unwrap();
+                    SelectionMode::Subtract
+                } else {
+                    SelectionMode::Replace
+                };
+                expected.select(rectangle(x, y, w, h), mode).unwrap();
+                let outline = expected.selection_contours();
+                let before = controller.document().undo_len();
+                controller
+                    .set_input_modifiers(InputModifiers {
+                        shift,
+                        alt,
+                        control: false,
+                    })
+                    .unwrap();
+                controller.pointer_down(14., 11.).unwrap();
+                controller.pointer_move(end.0, end.1).unwrap();
+                assert_eq!(controller.selection_contours(), outline);
+                assert_eq!(controller.document().undo_len(), before);
+                controller.pointer_up().unwrap();
+                assert!(!controller.is_dragging());
+                assert_eq!(controller.selection_contours(), outline);
+                assert_eq!(controller.selection_bounds(), expected.selection_bounds());
+                assert_eq!(controller.document().undo_len(), before + 1);
+            }
+        }
+    }
+}
+
+#[test]
+fn rectangle_select_requires_an_inside_anchor_on_both_axes() {
+    // The 40 x 32 canvas excludes its right and bottom edges.
+    for (x, y) in [(-1., 8.), (40., 8.), (8., -1.), (8., 32.)] {
+        let mut controller = rectangle_select_controller();
+        controller.pointer_down(x, y).unwrap();
+        controller.pointer_move(15., 12.).unwrap();
+        assert!(controller.selection_contours().is_empty());
+        controller.pointer_up().unwrap();
+        assert_eq!(controller.selection_bounds(), None);
+        assert_eq!(controller.document().undo_len(), 0);
+    }
+}
+
+#[test]
+fn rectangle_select_shift_expands_axis_aligned_drags_right_or_down() {
+    // A six-pixel line encloses nothing until Shift makes it a 6 x 6 square.
+    for (x, y) in [(14., 17.), (20., 11.)] {
+        let mut controller = rectangle_select_controller();
+        controller.pointer_down(14., 11.).unwrap();
+        controller.pointer_move(x, y).unwrap();
+        assert!(controller.selection_contours().is_empty());
+        controller.set_aspect_lock(true).unwrap();
+        let preview = controller.selection_contours();
+        assert_eq!(controller.document().undo_len(), 0);
+        controller.pointer_up().unwrap();
+        assert_eq!(controller.selection_bounds(), Some((14, 11, 20, 17)));
+        assert_eq!(controller.selection_contours(), preview);
+        assert_eq!(controller.document().undo_len(), 1);
+    }
 }
 
 #[test]
