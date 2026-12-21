@@ -135,6 +135,28 @@ function stackBar(parts) {
   return `<div class="stack" role="img" aria-label="${esc(parts.map((p) => `${p.label} ${p.value}`).join(", "))}">${bars}</div><div class="legend">${legend}</div>`;
 }
 
+function auditorPanel(a) {
+  const title = "<h3>Independent auditor</h3>";
+  if (!a?.ok) return `<div class="panel">${title}<p class="muted">No data yet. ${esc(a?.error)}</p></div>`;
+  const s = a.severity, d = a.dispositions, n = a.novelty;
+  return `<div class="panel">${title}
+    <p class="muted">Last ${a.window_days} days · ${a.evaluated} evaluated · ${a.not_evaluated} not evaluated</p>
+    <table>
+      <tr><th>Severity</th><td>${s.high} high · ${s.medium} medium · ${s.low} low</td></tr>
+      <tr><th>Dispositions</th><td>${d.accepted} accepted · ${d.resolved} resolved · ${d.declined} declined · ${d.deferred} deferred (${a.deferred_unfiled} without an issue)</td></tr>
+      <tr><th>New to the architect<br><small>self-reported by the architect</small></th>
+        <td>${n.new_valid} new and valid · ${n.new_invalid} new but invalid · ${n.already_known} already known · ${n.unclear} unclear</td></tr>
+    </table>
+    ${a.new_valid.length ? `<p class="muted">New and valid findings</p><ul class="items">
+      ${a.new_valid.map(f => `<li><a href="${esc(f.audit)}">${esc(f.id)}</a></li>`).join("")}</ul>` : ""}
+    ${a.audits.length ? `<details><summary>Tokens per audit</summary><table>
+      ${a.audits.map(row => `<tr><td><a href="${esc(row.url)}">${esc(row.commit?.slice(0, 7) || "Audit")}</a></td>
+        <td>${row.result === "evaluated" ? "Evaluated" : "Not evaluated"}</td>
+        <td class="num">${row.tokens == null ? "unknown" : fmt(row.tokens, 0)}</td></tr>`).join("")}
+    </table></details>` : ""}
+  </div>`;
+}
+
 function render(report, history) {
   const m = report.metrics;
   const repoUrl = `https://github.com/${report.repo}`;
@@ -244,6 +266,8 @@ function render(report, history) {
     tiles.push(tile({ label: "Stuck PRs (ready, unmerged > 1 h)", value: fmt(st.count, 0), status: st.count ? "warning" : "good",
       sub: `${st.open.map((p) => `#${p.number}`).join(", ") || "None"} · ready → merged median ${st.median_ready_to_merge_hours == null ? "–" : fmt(st.median_ready_to_merge_hours * 60, 0) + " min"}` }));
   }
+
+  panels.push(auditorPanel(m.auditor));
 
   // 11. Owner inbox
   const ow = m.owner;
