@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-21T20:24:19+00:00",
+ "generated": "2026-12-21T20:29:08+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
  "active": 5,
@@ -21,24 +21,6 @@
    "finished": null,
    "run_started": "2026-12-21T20:13:48Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50889144369"
-  },
-  {
-   "issue": 716,
-   "title": "[LIC-1] Check that every bundled icon has a recorded source and licence",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/716",
-   "pr": 758,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/758",
-   "phase": "ci",
-   "label": "Code scanning is running",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "started": "2026-12-21T20:13:47+00:00",
-   "finished": null,
-   "run_started": "2026-12-21T20:23:39Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50890995114"
   },
   {
    "issue": 669,
@@ -93,6 +75,24 @@
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/755"
+  },
+  {
+   "issue": 716,
+   "title": "[LIC-1] Check that every bundled icon has a recorded source and licence",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/716",
+   "pr": 758,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/758",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "started": "2026-12-21T20:13:47+00:00",
+   "finished": null,
+   "run_started": "2026-12-21T20:23:39Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50890994978"
   },
   {
    "issue": 650,
