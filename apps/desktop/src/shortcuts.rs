@@ -481,6 +481,13 @@ fn format_label(chord: Chord, names: &KeyNames<'_>, macos: bool) -> String {
     label
 }
 
+/// Uses Slint's private API to keep canvas shortcuts from handling Home and End
+/// when they bubble out of focused text inputs on macOS. ADR 0006 tracks this
+/// dependency for Slint upgrades.
+fn text_input_has_focus(window: &slint::Window) -> bool {
+    slint::private_unstable_api::re_exports::WindowInner::from_pub(window).text_input_focused()
+}
+
 /// Sends an unhandled main-window key through the shortcut table.
 pub(crate) fn bind(ui: &AppWindow, controller: SharedController) {
     let weak = ui.as_weak();
@@ -530,12 +537,7 @@ pub(crate) fn bind(ui: &AppWindow, controller: SharedController) {
             corner.set(None);
             return false;
         };
-        // Slint lets Home and End bubble out of text inputs on macOS.
-        if ui.get_modal_visible()
-            || (chord.canvas_only()
-                && slint::private_unstable_api::re_exports::WindowInner::from_pub(ui.window())
-                    .text_input_focused())
-        {
+        if ui.get_modal_visible() || (chord.canvas_only() && text_input_has_focus(ui.window())) {
             corner.set(None);
             return false;
         }
