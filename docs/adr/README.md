@@ -22,6 +22,7 @@ those documents disagree, the quality gate wins and the ADR must be amended.
 | [0013](0013-incremental-canvas-rendering.md) | Incremental canvas rendering: composite tile cache keyed by tile identity | Accepted | Painting and navigation cost the touched tiles, not the image |
 | [0014](0014-release-distribution.md) | Release and distribution: free source and nightlies, paid signed builds | Accepted | Official signed builds for sale; GPL compliance; trademark policy |
 | [0015](0015-line-curve-tool.md) | Line/Curve tool: a four-nub curve as its own live edit | Accepted | Straight/Spline/Bézier lines with caps and dashes, Paint.NET parity |
+| [0016](0016-localization.md) | Localization: a language setting, more languages, live switching | Accepted | Language picker, plurals and number formats, Paint.NET's 37 languages (#32) |
 
 Suggested order of work: 0003 (unblocks DRAW-1 cleanly) → 0001 → 0004 → 0002 →
 0005. 0001 and 0004 both touch `Layer`/`State`/history serialization; land
