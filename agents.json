@@ -1,27 +1,9 @@
 {
- "generated": "2026-12-21T21:05:13+00:00",
+ "generated": "2026-12-21T21:06:16+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 2,
+ "agents_working": 1,
  "active": 7,
  "rows": [
-  {
-   "issue": 761,
-   "title": "[A11Y-1b] Key the accessibility baseline by element path, not line number",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/761",
-   "pr": 762,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/762",
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "started": "2026-12-21T20:51:25+00:00",
-   "finished": null,
-   "run_started": "2026-12-21T20:51:28Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50896267067"
-  },
   {
    "issue": 747,
    "title": "[HEALTH-AUDIT-1] Independent auditor card on the health dashboard",
@@ -39,6 +21,24 @@
    "finished": null,
    "run_started": "2026-12-21T20:51:29Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50896269897"
+  },
+  {
+   "issue": 761,
+   "title": "[A11Y-1b] Key the accessibility baseline by element path, not line number",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/761",
+   "pr": 762,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/762",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "started": "2026-12-21T20:51:25+00:00",
+   "finished": null,
+   "run_started": "2026-12-21T21:04:31Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50898728592"
   },
   {
    "issue": 669,
