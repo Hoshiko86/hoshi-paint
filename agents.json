@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-21T03:25:46+00:00",
+ "generated": "2026-12-21T03:26:55+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 2,
+ "active": 1,
  "rows": [
   {
    "issue": 664,
@@ -10,8 +10,8 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/664",
    "pr": 719,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/719",
-   "phase": "ci",
-   "label": "CI is running",
+   "phase": "merging",
+   "label": "Ready, waiting to merge",
    "agent": false,
    "questions": 0,
    "answers": 0,
@@ -19,26 +19,8 @@
    "fix_rounds": 0,
    "started": "2026-12-21T02:56:05+00:00",
    "finished": null,
-   "run_started": "2026-12-21T03:21:16Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50718879475"
-  },
-  {
-   "issue": 714,
-   "title": "[TEST-13] Replace the HistoryLabel count assertion with a completeness check",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/714",
-   "pr": 721,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/721",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "started": "2026-12-21T02:56:57+00:00",
-   "finished": null,
-   "run_started": "2026-12-21T03:13:12Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50719598810"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/719"
   },
   {
    "issue": 650,
@@ -507,6 +489,24 @@
    "finished": "2026-12-21T03:16:32+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/718"
+  },
+  {
+   "issue": 714,
+   "title": "[TEST-13] Replace the HistoryLabel count assertion with a completeness check",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/714",
+   "pr": 721,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/721",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "started": "2026-12-21T02:56:57+00:00",
+   "finished": "2026-12-21T03:26:18+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/721"
   }
  ]
 }
