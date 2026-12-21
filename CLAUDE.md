@@ -36,6 +36,10 @@ apps/desktop (Slint 1.18.1 desktop app, production — ADR 0006)
 3. No `Arc<Mutex>`; single-threaded UI with `&mut`; channels for background work.
 4. Tasks for Codex: **1–2 files each**, one concern, behavior-preserving unless
    stated, with explicit "do not touch" lists and a stop condition.
+5. Owner privacy: public text (files, commits, PR/issue bodies, comments, bot
+   texts, dashboards) names the owner only as "the owner" or `@Hoshiko86`,
+   never by name. PRs carry no "Requested by" line. Commits use the GitHub
+   noreply address, never a personal email.
 
 ## Known debt (refreshed 2026-12-18)
 
