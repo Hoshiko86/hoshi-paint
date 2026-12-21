@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-21T23:43:04+00:00",
+ "generated": "2026-12-21T23:46:22+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 4,
+ "active": 3,
  "rows": [
   {
    "issue": 746,
@@ -29,7 +29,7 @@
    "pr": 774,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/774",
    "phase": "merging",
-   "label": "Merging",
+   "label": "Ready, waiting to merge",
    "agent": false,
    "questions": 0,
    "answers": 0,
@@ -37,8 +37,8 @@
    "fix_rounds": 0,
    "started": "2026-12-21T23:08:13+00:00",
    "finished": null,
-   "run_started": "2026-12-21T23:29:29Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50925518364"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/774"
   },
   {
    "issue": 744,
@@ -57,24 +57,6 @@
    "finished": null,
    "run_started": "2026-12-21T23:38:55Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50927155113"
-  },
-  {
-   "issue": 770,
-   "title": "[CLEAN-8] Move the state manifest codec out of history_store.rs",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/770",
-   "pr": 775,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/775",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "started": "2026-12-21T23:12:57+00:00",
-   "finished": null,
-   "run_started": "2026-12-21T23:30:33Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50925709035"
   },
   {
    "issue": 653,
@@ -921,6 +903,24 @@
    "finished": "2026-12-21T23:42:16+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/776"
+  },
+  {
+   "issue": 770,
+   "title": "[CLEAN-8] Move the state manifest codec out of history_store.rs",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/770",
+   "pr": 775,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/775",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "started": "2026-12-21T23:12:57+00:00",
+   "finished": "2026-12-21T23:45:48+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/775"
   }
  ]
 }
