@@ -22,7 +22,7 @@ mod blend;
 pub use blend::{BlendMode, blend_pixel};
 mod clip;
 mod color;
-mod convert;
+pub mod convert;
 mod document_history;
 mod document_layers;
 mod floating;

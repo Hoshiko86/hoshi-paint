@@ -10,27 +10,79 @@
         clippy::unwrap_used,
         clippy::expect_used,
         clippy::panic,
-        clippy::unreachable
+        clippy::unreachable,
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        clippy::cast_possible_wrap,
+        clippy::cast_precision_loss
     )
 )]
 
 mod bounds;
 pub use bounds::BoundsField;
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "cast ratchet: fixed module by module (CLEAN-6 follow-ups)"
+    )
+)]
 pub mod color;
 mod composite_cache;
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        reason = "cast ratchet: fixed module by module (CLEAN-6 follow-ups)"
+    )
+)]
 mod editing;
 mod input;
 mod layers;
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        reason = "cast ratchet: fixed module by module (CLEAN-6 follow-ups)"
+    )
+)]
 pub mod named_colors;
 mod painting;
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        reason = "cast ratchet: fixed module by module (CLEAN-6 follow-ups)"
+    )
+)]
 pub mod palette;
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        clippy::cast_precision_loss,
+        reason = "cast ratchet: fixed module by module (CLEAN-6 follow-ups)"
+    )
+)]
 mod preview;
 mod rendering;
 mod selection;
 mod tool_id;
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        clippy::cast_precision_loss,
+        reason = "cast ratchet: fixed module by module (CLEAN-6 follow-ups)"
+    )
+)]
 mod tools;
 mod viewport;
 use editing::{EditState, Gesture};
+pub use hoshi_core::convert;
 pub use hoshi_core::geometry::ResizeHandle;
 pub use input::{EditCursor, InputModifiers, PointerButton};
 pub use preview::{OverlayOptions, PreviewBuffer, PreviewImage};
@@ -587,7 +639,7 @@ impl Controller {
         self.settings.shape.mode
     }
     pub fn stroke_width(&self) -> u32 {
-        self.settings.brush.width.get().ceil() as u32
+        convert::saturating_u32(self.settings.brush.width.get().ceil())
     }
     pub fn set_color_slot(&mut self, target: ColorSlot) {
         self.colors.slot = target;
