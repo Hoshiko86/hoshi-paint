@@ -80,7 +80,7 @@ export component HistoryWindow inherits Window {
     title: Translations.history + " · Hoshi Paint";
     preferred-width: 340px; preferred-height: 520px;
     min-width: 300px; min-height: 250px;
-    background: DesktopTheme.panel-background; default-font-size: 13px;
+    background: DesktopTheme.panel-background; default-font-size: DesktopTheme.font-body;
     init => { Palette.color-scheme = ColorScheme.dark; }
     in property <[HistoryRow]> rows <=> panel.rows;
     in property <int> current-index <=> panel.current-index;

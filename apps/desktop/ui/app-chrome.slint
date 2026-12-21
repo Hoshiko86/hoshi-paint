@@ -108,10 +108,10 @@ export component DesktopStatusBar inherits HorizontalLayout {
     out property <string> edit-text: layer-input.text;
     height: DesktopTheme.status-height;
     spacing: 8px;
-    Text { text: root.status; color: DesktopTheme.status-text; font-size: 11px; vertical-alignment: center; horizontal-stretch: 1; }
-    Text { text: root.has-document ? root.image-width + " × " + root.image-height + " " + Translations.unit-pixels : ""; color: DesktopTheme.muted-text; font-size: 11px; vertical-alignment: center; }
-    Text { text: round(root.zoom * 100) + "%"; color: DesktopTheme.text; font-size: 11px; vertical-alignment: center; }
-    Text { text: Translations.layer; color: DesktopTheme.muted-text; font-size: 11px; vertical-alignment: center; }
+    Text { text: root.status; color: DesktopTheme.status-text; font-size: DesktopTheme.font-small; vertical-alignment: center; horizontal-stretch: 1; }
+    Text { text: root.has-document ? root.image-width + " × " + root.image-height + " " + Translations.unit-pixels : ""; color: DesktopTheme.muted-text; font-size: DesktopTheme.font-small; vertical-alignment: center; }
+    Text { text: round(root.zoom * 100) + "%"; color: DesktopTheme.text; font-size: DesktopTheme.font-small; vertical-alignment: center; }
+    Text { text: Translations.layer; color: DesktopTheme.muted-text; font-size: DesktopTheme.font-small; vertical-alignment: center; }
     layer-input := LineEdit { width: 140px; enabled: root.has-document; text: root.layer-name; accessible-label: Translations.layer-name;
         edited(value) => { root.rename(value); self.text = root.layer-name; } }
 }
