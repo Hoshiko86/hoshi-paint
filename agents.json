@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-21T23:38:18+00:00",
+ "generated": "2026-12-21T23:39:33+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
+ "agents_working": 0,
  "active": 5,
  "rows": [
   {
@@ -23,24 +23,6 @@
    "link": "https://github.com/Hoshiko86/hoshi-paint/issues/746"
   },
   {
-   "issue": 744,
-   "title": "[A11Y-2] Font sizes and minimum target size as theme tokens",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/744",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "started": "2026-12-21T23:12:53+00:00",
-   "finished": null,
-   "run_started": "2026-12-21T23:12:56Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50922610766"
-  },
-  {
    "issue": 672,
    "title": "[WAND-1] Magic Wand selection in core",
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/672",
@@ -57,6 +39,24 @@
    "finished": null,
    "run_started": "2026-12-21T23:29:29Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50925518364"
+  },
+  {
+   "issue": 744,
+   "title": "[A11Y-2] Font sizes and minimum target size as theme tokens",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/744",
+   "pr": 778,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/778",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "started": "2026-12-21T23:12:53+00:00",
+   "finished": null,
+   "run_started": "2026-12-21T23:38:55Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50927155113"
   },
   {
    "issue": 754,
