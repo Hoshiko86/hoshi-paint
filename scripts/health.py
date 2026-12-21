@@ -618,24 +618,138 @@ def collect_defects(gh: GitHub, now: dt.datetime) -> dict:
 # ---------------------------------------------------------------- AI spend
 
 
-def collect_spend(issues: dict, now: dt.datetime) -> dict:
-    """OpenAI cost (Codex) from the organization Costs API, per closed issue."""
-    closed = (issues.get("cycle") or {}).get("closed")
-    result = {"window_days": WINDOW_DAYS, "issues_closed": closed}
-    key = os.environ.get("OPENAI_ADMIN_KEY")
-    if not key:
-        return {**result, "configured": False}
-    since = now - dt.timedelta(days=WINDOW_DAYS)
-    url = ("https://api.openai.com/v1/organization/costs?bucket_width=1d&limit=31"
+PROVIDERS = ("anthropic", "openai", "google")
+ROLES = {  # (provider, role): label shown on the dashboard
+    ("openai", "implement"): "Codex: implement an issue",
+    ("openai", "fix"): "Codex: fix a PR after review",
+    ("google", "fix"): "Gemini: fix a PR (fallback)",
+    ("anthropic", "review"): "Claude: first PR review",
+    ("anthropic", "recheck"): "Claude: re-check after fixes",
+    ("anthropic", "scope"): "Claude: answer a Codex question",
+    ("anthropic", "architect"): "Claude: architect requests",
+}
+TOKENS_RE = re.compile(r"Codex tokens used: ([\d,]+)")
+
+
+def classify_agent_comment(comment: dict) -> tuple[str, str] | None:
+    """(provider, role) of an agent run's result comment, else None."""
+    login = (comment.get("user") or {}).get("login", "")
+    body = (comment.get("body") or "").lstrip()
+    if (comment.get("author_association") == "OWNER" and "@claude" in body
+            and "@claude review" not in body):
+        return ("anthropic", "architect")  # the owner's request starts the run
+    if login != "github-actions[bot]":
+        return None
+    if body.startswith("**Verdict:**"):
+        return ("anthropic", "review")
+    if body.startswith("**Re-check"):
+        return ("anthropic", "recheck")
+    if body.startswith("**Architect:"):
+        return ("anthropic", "scope")
+    head = body.split("\n", 1)[0]
+    if "**Gemini" in head:
+        return ("google", "fix")
+    if re.search(r"\*\*Codex\*\* (opened|pushed|stopped|did not|run failed|finished)", head):
+        return ("openai", "fix" if comment.get("_on_pr") else "implement")
+    return None
+
+
+def summarize_agent_runs(comments: list[dict]) -> dict[tuple[str, str], dict]:
+    roles: dict[tuple[str, str], dict] = {}
+    for comment in comments:
+        kind = classify_agent_comment(comment)
+        if not kind:
+            continue
+        roles.setdefault(kind, {"runs": 0, "tokens": 0})["runs"] += 1
+        found = TOKENS_RE.search(comment.get("body") or "")
+        if found:  # Codex tokens, even on a Gemini reply after Codex failed
+            codex = ("openai", "fix" if comment.get("_on_pr") else "implement")
+            roles.setdefault(codex, {"runs": 0, "tokens": 0})["tokens"] += int(found.group(1).replace(",", ""))
+    return roles
+
+
+def fetch_agent_comments(gh: GitHub, since: dt.datetime) -> list[dict]:
+    comments = gh.pages("repos/{repo}/issues/comments?sort=created&direction=asc"
+                        f"&since={since.strftime('%Y-%m-%dT%H:%M:%SZ')}", limit=300)
+    comments = [c for c in comments if parse_time(c["created_at"]) >= since]
+    for comment in comments:  # PR comments link to /pull/N, issue comments to /issues/N
+        comment["_on_pr"] = "/pull/" in (comment.get("html_url") or "")
+    return comments
+
+
+def openai_costs(key: str, since: dt.datetime) -> list[dict]:
+    """Daily buckets from the organization Costs API, split by line item (model)."""
+    url = ("https://api.openai.com/v1/organization/costs?bucket_width=1d&limit=31&group_by=line_item"
            f"&start_time={int(since.timestamp())}")
     request = urllib.request.Request(url, headers={"Authorization": f"Bearer {key}"})
     with urllib.request.urlopen(request, timeout=30) as response:
-        buckets = json.load(response).get("data", [])
-    daily = daily_costs(buckets)
-    total = round(sum(d["usd"] for d in daily), 2)
-    return {**result, "configured": True, "usd_30d": total,
-            "usd_7d": round(sum(d["usd"] for d in daily[-7:]), 2), "daily": daily,
-            "usd_per_issue": round(total / closed, 2) if closed else None}
+        return json.load(response).get("data", [])
+
+
+def line_items(buckets: list[dict]) -> list[dict]:
+    totals: dict[str, float] = {}
+    for bucket in buckets:
+        for result in bucket.get("results", []):
+            name = result.get("line_item") or "other"
+            totals[name] = totals.get(name, 0) + float((result.get("amount") or {}).get("value") or 0)
+    return [{"item": k, "usd": round(v, 2)} for k, v in sorted(totals.items(), key=lambda kv: -kv[1])]
+
+
+def flat_fee(name: str) -> float | None:
+    raw = os.environ.get(name, "").strip().lstrip("$")
+    try:
+        return float(raw) if raw else None
+    except ValueError:
+        return None
+
+
+def build_spend(roles: dict, openai_buckets: list[dict] | None, closed: int | None,
+                anthropic_monthly: float | None, google_monthly: float | None) -> dict:
+    """Spend per provider over the 30-day window, and per agent role.
+
+    OpenAI is metered: real dollars from the Costs API, shared out to Codex roles
+    by token count. Anthropic (Claude subscription) and Google (Gemini free tier)
+    are flat, so their roles show runs, not dollars."""
+    daily = daily_costs(openai_buckets) if openai_buckets is not None else None
+    openai_usd = round(sum(d["usd"] for d in daily), 2) if daily is not None else None
+    tokens = sum(r["tokens"] for (p, _), r in roles.items() if p == "openai")
+    rows = []
+    for (provider, role), label in ROLES.items():
+        row = roles.get((provider, role), {"runs": 0, "tokens": 0})
+        usd = None
+        if provider == "openai" and openai_usd is not None and tokens:
+            usd = round(openai_usd * row["tokens"] / tokens, 2)
+        rows.append({"provider": provider, "role": role, "label": label, "runs": row["runs"],
+                     "tokens": row["tokens"] or None, "usd": usd})
+    providers = {
+        "openai": {"billing": "metered", "usd": openai_usd, "connected": daily is not None,
+                   "line_items": line_items(openai_buckets) if openai_buckets is not None else []},
+        "anthropic": {"billing": "subscription", "usd": anthropic_monthly},
+        "google": {"billing": "free tier", "usd": google_monthly if google_monthly is not None else 0.0},
+    }
+    for name, info in providers.items():
+        info["runs"] = sum(r["runs"] for r in rows if r["provider"] == name)
+    complete = all(p["usd"] is not None for p in providers.values())
+    paid = [providers[n]["usd"] for n in ("openai", "anthropic") if providers[n]["usd"] is not None]
+    total = round(sum(paid) + providers["google"]["usd"], 2) if paid else None
+    return {
+        "window_days": WINDOW_DAYS, "issues_closed": closed, "configured": daily is not None,
+        "providers": providers, "roles": rows, "daily": daily or [], "complete": complete,
+        "usd_30d": total, "usd_7d": round(sum(d["usd"] for d in (daily or [])[-7:]), 2) if daily else None,
+        "usd_per_issue": round(total / closed, 2) if complete and total is not None and closed else None,
+        "openai_tokens": tokens,
+    }
+
+
+def collect_spend(gh: GitHub, issues: dict, now: dt.datetime) -> dict:
+    """AI spend by provider (Anthropic, OpenAI, Google) and agent role, last 30 days."""
+    since = now - dt.timedelta(days=WINDOW_DAYS)
+    roles = summarize_agent_runs(fetch_agent_comments(gh, since))
+    key = os.environ.get("OPENAI_ADMIN_KEY")
+    buckets = openai_costs(key, since) if key else None
+    closed = (issues.get("cycle") or {}).get("closed") if isinstance(issues, dict) else None
+    return build_spend(roles, buckets, closed, flat_fee("ANTHROPIC_MONTHLY_USD"),
+                       flat_fee("GOOGLE_MONTHLY_USD"))
 
 
 def daily_costs(buckets: list[dict]) -> list[dict]:
@@ -823,7 +937,7 @@ def collect(out: Path) -> dict:
         "dependencies": guarded("dependencies", collect_dependencies, gh),
         "traffic": guarded("traffic", collect_traffic, gh, out, now),
     }
-    metrics["spend"] = guarded("spend", collect_spend, metrics["issues"], now)
+    metrics["spend"] = guarded("spend", collect_spend, gh, metrics["issues"], now)
     metrics["throughput"] = guarded("throughput", collect_throughput, gh, now, stories)
     report = {"generated": now.isoformat(timespec="seconds"), "repo": REPO, "sha": sha,
               "metrics": metrics}

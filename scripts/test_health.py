@@ -329,3 +329,54 @@ class ThroughputTests(unittest.TestCase):
         out = health.summarize_throughput([], [], dt.date(2026, 11, 18))
         self.assertEqual(out["totals"]["merged"], 0)
         self.assertEqual(out["best_weeks"], [])
+
+
+class SpendTests(unittest.TestCase):
+    def bot(self, body, on_pr=False, login="github-actions[bot]"):
+        return {"user": {"login": login}, "body": body, "_on_pr": on_pr}
+
+    def test_classify(self):
+        c = health.classify_agent_comment
+        self.assertEqual(c(self.bot("**Verdict:** Ready", True)), ("anthropic", "review"))
+        self.assertEqual(c(self.bot("**Re-check (round 1/3):** Ready", True)), ("anthropic", "recheck"))
+        self.assertEqual(c(self.bot("**Architect: answered.**")), ("anthropic", "scope"))
+        owner = {"user": {"login": "Hoshiko86"}, "author_association": "OWNER"}
+        self.assertEqual(c({**owner, "body": "@claude draft an ADR"}), ("anthropic", "architect"))
+        self.assertIsNone(c({**owner, "body": "@claude review"}))
+        self.assertEqual(c(self.bot("✅ **Codex** opened #701.")), ("openai", "implement"))
+        self.assertEqual(c(self.bot("❓ **Codex** stopped with a scope question")), ("openai", "implement"))
+        self.assertEqual(c(self.bot("✅ **Codex** pushed 450f0fb; CI started.", True)), ("openai", "fix"))
+        self.assertEqual(c(self.bot("✅ **Gemini (fallback: Codex failed)** pushed abc", True)), ("google", "fix"))
+        self.assertIsNone(c(self.bot("✅ Auto-merged: Claude marked it ready")))
+        self.assertIsNone(c(self.bot("**Verdict:** Ready", login="Hoshiko86")))
+
+    def test_build_spend_shares_openai_dollars_by_tokens(self):
+        comments = [
+            self.bot("✅ **Codex** opened #1.\n<sub>Codex tokens used: 30,000</sub>"),
+            self.bot("✅ **Codex** pushed abc; CI\n<sub>Codex tokens used: 10,000</sub>", True),
+            self.bot("✅ **Gemini (fallback: Codex failed)** pushed d\n<sub>Codex tokens used: 0</sub>", True),
+            self.bot("**Verdict:** Ready", True),
+        ]
+        roles = health.summarize_agent_runs(comments)
+        buckets = [{"start_time": 1766275200, "results": [
+            {"line_item": "gpt-6.3-astra, input", "amount": {"value": 3.0}},
+            {"line_item": "gpt-6.3-astra, output", "amount": {"value": 1.0}}]}]
+        out = health.build_spend(roles, buckets, 4, 100.0, None)
+        by = {(r["provider"], r["role"]): r for r in out["roles"]}
+        self.assertEqual(by[("openai", "implement")]["usd"], 3.0)
+        self.assertEqual(by[("openai", "fix")]["usd"], 1.0)
+        self.assertEqual(by[("google", "fix")]["runs"], 1)
+        self.assertIsNone(by[("anthropic", "review")]["usd"])
+        self.assertEqual(out["providers"]["openai"]["usd"], 4.0)
+        self.assertEqual(out["providers"]["openai"]["line_items"][0], {"item": "gpt-6.3-astra, input", "usd": 3.0})
+        self.assertEqual(out["providers"]["google"]["usd"], 0.0)
+        self.assertEqual(out["usd_30d"], 104.0)
+        self.assertTrue(out["complete"])
+        self.assertEqual(out["usd_per_issue"], 26.0)
+
+    def test_build_spend_without_keys(self):
+        out = health.build_spend({}, None, 0, None, None)
+        self.assertFalse(out["configured"])
+        self.assertFalse(out["complete"])
+        self.assertIsNone(out["usd_30d"])
+        self.assertIsNone(out["usd_per_issue"])
