@@ -1,6 +1,7 @@
-//! Locked Rust dependency inventory and release license policy.
+//! Rust dependency and bundled asset inventories and release license policy.
 
 use crate::run::Error;
+use std::collections::BTreeSet;
 use std::fmt::Write;
 use std::fs;
 use std::io;
@@ -324,7 +325,62 @@ fn check_inventory(existing: &str, generated: &str) -> Result<(), Error> {
     }
 }
 
-/// Regenerates the registry inventory, or checks it without writing it.
+const ASSETS: &str = "licenses/ASSETS.md";
+const ICONS: &str = "apps/desktop/icons";
+
+fn collect_icons(root: &Path, dir: &str, files: &mut BTreeSet<String>) -> io::Result<()> {
+    for entry in fs::read_dir(root.join(dir))? {
+        let entry = entry?;
+        let name = entry
+            .file_name()
+            .into_string()
+            .map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "non-utf8 icon filename"))?;
+        let path = format!("{dir}/{name}");
+        if entry.file_type()?.is_dir() {
+            collect_icons(root, &path, files)?;
+        } else if dir != ICONS || name != "README.md" {
+            files.insert(path);
+        }
+    }
+    Ok(())
+}
+
+fn check_assets(markdown: &str, mut files: BTreeSet<String>) -> Result<(), Error> {
+    let invalid_row = |message: String| Error::Io {
+        context: ASSETS.into(),
+        source: io::Error::new(io::ErrorKind::InvalidData, message),
+    };
+    for line in markdown
+        .lines()
+        .map(str::trim)
+        .filter(|line| line.contains('|'))
+    {
+        let cells: Vec<_> = line.split('|').map(str::trim).collect();
+        let path = match cells.as_slice() {
+            ["", "path", "source", "licence", ""] | ["", "---", "---", "---", ""] => continue,
+            ["", path, source, license, ""] if !path.is_empty() && !source.is_empty() => {
+                if !matches!(*license, "ISC" | "MIT" | "GPL-3.0-only") {
+                    return Err(invalid_row(format!(
+                        "{path}: unapproved license `{license}`"
+                    )));
+                }
+                *path
+            }
+            _ => return Err(invalid_row(format!("invalid asset row: {line}"))),
+        };
+        if !files.remove(path) {
+            return Err(invalid_row(format!(
+                "missing file or duplicate row: {path}"
+            )));
+        }
+    }
+    if let Some(path) = files.first() {
+        return Err(invalid_row(format!("unlisted asset: {path}")));
+    }
+    Ok(())
+}
+
+/// Regenerates or checks the registry inventory and always checks bundled assets.
 pub(super) fn run(check: bool) -> Result<(), Error> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     let lock = read(&root.join("Cargo.lock"))?;
@@ -353,7 +409,14 @@ pub(super) fn run(check: bool) -> Result<(), Error> {
             source,
         })?;
     }
-    println!("xtask: {count} rust crate licenses verified");
+    let mut files = BTreeSet::new();
+    collect_icons(&root, ICONS, &mut files).map_err(|source| Error::Io {
+        context: format!("listing {ICONS}"),
+        source,
+    })?;
+    let assets = files.len();
+    check_assets(&read(&root.join(ASSETS))?, files)?;
+    println!("xtask: {count} rust crate licenses and {assets} bundled assets verified");
     Ok(())
 }
 
@@ -469,5 +532,52 @@ source = "git+https://example.com/repo#commit"
                 .to_string()
                 .contains("is stale")
         );
+    }
+
+    const TABLE: &str = "| path | source | licence |
+| --- | --- | --- |
+| a.svg | upstream | ISC |
+| b.svg | upstream | MIT |
+| c.cur | original | GPL-3.0-only |";
+
+    fn icons() -> BTreeSet<String> {
+        ["a.svg", "b.svg", "c.cur"].map(String::from).into()
+    }
+
+    #[test]
+    fn accepts_complete_asset_inventory() {
+        check_assets(TABLE, icons()).unwrap();
+    }
+
+    #[test]
+    fn rejects_unlisted_icon() {
+        let mut files = icons();
+        files.insert("new.svg".into());
+        let error = check_assets(TABLE, files).unwrap_err();
+        assert!(error.to_string().contains("unlisted asset: new.svg"));
+    }
+
+    #[test]
+    fn rejects_missing_icon() {
+        let mut files = icons();
+        files.remove("c.cur");
+        let error = check_assets(TABLE, files).unwrap_err();
+        assert!(
+            error
+                .to_string()
+                .contains("missing file or duplicate row: c.cur")
+        );
+    }
+
+    #[test]
+    fn rejects_unapproved_asset_license() {
+        let error = check_assets(&TABLE.replace("MIT", "Apache-2.0"), icons()).unwrap_err();
+        assert!(error.to_string().contains("unapproved license"));
+    }
+
+    #[test]
+    fn rejects_missing_source_and_duplicate_rows() {
+        assert!(check_assets(&TABLE.replace("original", " "), icons()).is_err());
+        assert!(check_assets(&format!("{TABLE}\n| a.svg | upstream | ISC |"), icons()).is_err());
     }
 }
