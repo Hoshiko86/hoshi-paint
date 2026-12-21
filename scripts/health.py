@@ -703,8 +703,48 @@ def flat_fee(name: str) -> float | None:
         return None
 
 
+TOPUPS_FILE = ROOT / "docs" / "AI_TOPUPS.md"
+
+
+def parse_topups(text: str) -> dict:
+    """One-off credit purchases from the list items of docs/AI_TOPUPS.md.
+
+    Each item is a date and an amount, e.g. "- 2026-12-20 $100". A month
+    alone ("- 2026-11 $40") means the day isn't known: it counts from the 1st
+    and is marked approximate. Unreadable items are reported, not dropped."""
+    items, bad = [], []
+    for line in (text or "").splitlines():
+        line = line.strip()
+        if not line.startswith(("- ", "* ")):
+            continue
+        entry = line[2:].strip()
+        found = re.match(r"(\d{4}-\d{2})(-\d{2})?\s+\$?(\d+(?:\.\d+)?)\b", entry)
+        day = None
+        if found:
+            try:
+                day = dt.date.fromisoformat(found.group(1) + (found.group(2) or "-01"))
+            except ValueError:
+                day = None
+        if day is None:
+            bad.append(entry)
+            continue
+        note = entry[found.end():].strip(" -—:")
+        items.append({"date": day.isoformat(), "usd": round(float(found.group(3)), 2),
+                      "approximate": found.group(2) is None, "note": note})
+    items.sort(key=lambda i: i["date"])
+    return {"items": items, "bad": bad}
+
+
+def topup_summary(topups: dict, since: dt.date) -> dict:
+    recent = [i for i in topups["items"] if i["date"] >= since.isoformat()]
+    return {"usd_30d": round(sum(i["usd"] for i in recent), 2),
+            "usd_all": round(sum(i["usd"] for i in topups["items"]), 2),
+            "count_all": len(topups["items"]), "recent": recent, "bad": topups["bad"]}
+
+
 def build_spend(roles: dict, openai_buckets: list[dict] | None, closed: int | None,
-                anthropic_monthly: float | None, google_monthly: float | None) -> dict:
+                anthropic_monthly: float | None, google_monthly: float | None,
+                anthropic_topups: dict | None = None) -> dict:
     """Spend per provider over the 30-day window, and per agent role.
 
     OpenAI is metered: real dollars from the Costs API, shared out to Codex roles
@@ -724,9 +764,15 @@ def build_spend(roles: dict, openai_buckets: list[dict] | None, closed: int | No
     providers = {
         "openai": {"billing": "metered", "usd": openai_usd, "connected": daily is not None,
                    "line_items": line_items(openai_buckets) if openai_buckets is not None else []},
-        "anthropic": {"billing": "subscription", "usd": anthropic_monthly},
+        "anthropic": {"billing": "subscription", "usd": anthropic_monthly,
+                      "plan_usd": anthropic_monthly, "topups": anthropic_topups},
         "google": {"billing": "free tier", "usd": google_monthly if google_monthly is not None else 0.0},
     }
+    credits = (anthropic_topups or {}).get("usd_30d") or 0.0
+    if credits:
+        plan = anthropic_monthly or 0.0
+        providers["anthropic"]["usd"] = round(plan + credits, 2) if anthropic_monthly is not None else None
+        providers["anthropic"]["credits_usd"] = credits
     for name, info in providers.items():
         info["runs"] = sum(r["runs"] for r in rows if r["provider"] == name)
     complete = all(p["usd"] is not None for p in providers.values())
@@ -773,7 +819,9 @@ def collect_spend(gh: GitHub, issues: dict, now: dt.datetime, out: Path | None =
     buckets = openai_costs(key, since) if key else None
     closed = (issues.get("cycle") or {}).get("closed") if isinstance(issues, dict) else None
     prices = {"anthropic": flat_fee("ANTHROPIC_MONTHLY_USD"), "google": flat_fee("GOOGLE_MONTHLY_USD")}
-    result = build_spend(roles, buckets, closed, prices["anthropic"], prices["google"])
+    text = TOPUPS_FILE.read_text(encoding="utf-8") if TOPUPS_FILE.exists() else ""
+    topups = topup_summary(parse_topups(text), since.date())
+    result = build_spend(roles, buckets, closed, prices["anthropic"], prices["google"], topups)
     if out is not None:
         path = out / "prices.json"
         archive = json.loads(path.read_text()) if path.exists() else {}
