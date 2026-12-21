@@ -1,9 +1,27 @@
 {
- "generated": "2026-12-21T01:30:49+00:00",
+ "generated": "2026-12-21T01:33:05+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 2,
- "active": 3,
+ "agents_working": 3,
+ "active": 5,
  "rows": [
+  {
+   "issue": 695,
+   "title": "[L10N-2] Catalog file checks: orphans, empty values, menu access keys (ADR 0016 L2)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/695",
+   "pr": null,
+   "pr_url": null,
+   "phase": "coding",
+   "label": "Codex is implementing",
+   "agent": true,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "started": "2026-12-21T01:32:48+00:00",
+   "finished": null,
+   "run_started": "2026-12-21T01:32:50Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50708193588"
+  },
   {
    "issue": 690,
    "title": "[REF-14] Paint.NET driver: choose the blend mode robustly and verify it",
@@ -57,6 +75,24 @@
    "finished": null,
    "run_started": "2026-12-21T01:24:04Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50707220229"
+  },
+  {
+   "issue": 696,
+   "title": "[L10N-3] Plural messages with CLDR rules (ADR 0016 L3)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/696",
+   "pr": null,
+   "pr_url": null,
+   "phase": "idle",
+   "label": "Started, nothing running",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "started": "2026-12-21T01:32:49+00:00",
+   "finished": null,
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/696"
   },
   {
    "issue": 650,
