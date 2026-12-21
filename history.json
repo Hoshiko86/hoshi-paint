@@ -716,11 +716,11 @@
   "issues_clean": 90.1,
   "cycle_median_hours": 0.49,
   "flaky_percent": 1.7,
-  "main_green": 92.7,
+  "main_green": 92.9,
   "first_pass": 90.2,
   "owner_inbox": 1,
   "spend_7d": null,
-  "visitors_14d": 13,
+  "visitors_14d": 11,
   "merged_week": 36,
   "stars": 0
  }

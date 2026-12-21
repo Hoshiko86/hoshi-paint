@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-21T06:18:50+00:00",
+ "generated": "2026-12-21T16:13:24+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "1b364e5",
+ "sha": "4aa2d23",
  "metrics": {
   "coverage": {
    "crates": [
@@ -32,9 +32,9 @@
    ],
    "percent": 93.83,
    "source": {
-    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50723536916",
-    "sha": "1b364e5",
-    "date": "2026-12-21T03:47:07Z"
+    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50831326546",
+    "sha": "4aa2d23",
+    "date": "2026-12-21T15:13:58Z"
    },
    "ok": true
   },
@@ -70,11 +70,11 @@
    "ci": {
     "executed": 978,
     "failures": 0,
-    "seconds": 30.0,
+    "seconds": 32.6,
     "source": {
-     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50723536916",
-     "sha": "1b364e5",
-     "date": "2026-12-21T03:47:07Z"
+     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50831326546",
+     "sha": "4aa2d23",
+     "date": "2026-12-21T15:13:58Z"
     }
    },
    "ok": true
@@ -758,44 +758,44 @@
     ]
    },
    "main": {
-    "runs": 65,
-    "green": 51,
+    "runs": 66,
+    "green": 52,
     "red": 4,
     "cancelled": 10,
-    "percent": 92.7,
+    "percent": 92.9,
     "last": "success"
    },
-   "red_first_try": 188,
+   "red_first_try": 187,
    "minutes": [
     {
      "job": "Linux",
-     "median": 5.25,
-     "runs": 11
+     "median": 5.33,
+     "runs": 12
     },
     {
      "job": "Windows",
-     "median": 10.23,
-     "runs": 11
+     "median": 10.22,
+     "runs": 12
     },
     {
      "job": "coverage",
-     "median": 6.78,
-     "runs": 11
+     "median": 6.42,
+     "runs": 12
     },
     {
      "job": "macOS",
-     "median": 8.05,
-     "runs": 11
+     "median": 8.12,
+     "runs": 12
     },
     {
      "job": "plan",
      "median": 0.27,
-     "runs": 11
+     "runs": 12
     },
     {
      "job": "project-sync-tests",
      "median": 0.08,
-     "runs": 11
+     "runs": 12
     }
    ],
    "ok": true
@@ -885,12 +885,12 @@
    "watchers": 0,
    "outside_issues_prs": 0,
    "configured": true,
-   "views_14d": 80,
-   "visitors_14d": 13,
-   "clones_14d": 4358,
-   "cloners_14d": 513,
-   "views_30d": 82,
-   "days_archived": 17,
+   "views_14d": 82,
+   "visitors_14d": 11,
+   "clones_14d": 4715,
+   "cloners_14d": 581,
+   "views_30d": 90,
+   "days_archived": 18,
    "daily": [
     {
      "date": "2026-12-03",
@@ -1010,14 +1010,16 @@
      "views_unique": 2,
      "clones": 1581,
      "clones_unique": 217
+    },
+    {
+     "date": "2026-12-20",
+     "views": 8,
+     "views_unique": 1,
+     "clones": 361,
+     "clones_unique": 109
     }
    ],
    "referrers": [
-    {
-     "referrer": "Google",
-     "count": 5,
-     "uniques": 2
-    },
     {
      "referrer": "github.com",
      "count": 1,
@@ -1027,33 +1029,33 @@
    "paths": [
     {
      "path": "/Hoshiko86/hoshi-paint/pulls",
-     "count": 26,
-     "uniques": 2
+     "count": 33,
+     "uniques": 1
     },
     {
      "path": "/Hoshiko86/hoshi-paint/actions",
-     "count": 11,
-     "uniques": 2
+     "count": 10,
+     "uniques": 1
     },
     {
      "path": "/Hoshiko86/hoshi-paint",
-     "count": 7,
-     "uniques": 6
+     "count": 6,
+     "uniques": 5
     },
     {
      "path": "/Hoshiko86/hoshi-paint/blob/main/docs/ARCHITECTURE.md",
-     "count": 3,
+     "count": 2,
      "uniques": 2
     },
     {
      "path": "/Hoshiko86/hoshi-paint/issues",
-     "count": 3,
-     "uniques": 2
+     "count": 2,
+     "uniques": 1
     },
     {
-     "path": "/Hoshiko86/hoshi-paint/discussions",
-     "count": 2,
-     "uniques": 2
+     "path": "/Hoshiko86/hoshi-paint/actions/runs/47985660412",
+     "count": 1,
+     "uniques": 1
     }
    ],
    "ok": true
