@@ -305,7 +305,10 @@ def parse_parity(markdown: str) -> dict:
 def collect_parity(gh: GitHub | None = None) -> dict:
     result = parse_parity((ROOT / "docs/PARITY.md").read_text())
     if gh is not None:
-        result.update(parity_freshness(gh))
+        try:
+            result.update(parity_freshness(gh))
+        except Exception as error:  # noqa: BLE001 - the score must survive an API hiccup
+            print(f"health: parity freshness unavailable: {error}", file=sys.stderr)
     return result
 
 

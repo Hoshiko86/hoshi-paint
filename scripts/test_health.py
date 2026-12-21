@@ -450,3 +450,26 @@ class UsageTests(unittest.TestCase):
     def test_repo_file_has_usage(self):
         usage = health.credits_used(health.COSTS_FILE.read_text(encoding="utf-8"), dt.date(2026, 12, 21))
         self.assertEqual(usage["usd"], 63.36)
+
+
+class ParityFreshnessTests(unittest.TestCase):
+    class FakeGitHub:
+        repo = "o/r"
+        def __init__(self, commits, total=0, fail=False):
+            self.commits, self.total, self.fail = commits, total, fail
+        def get(self, path, raw=False):
+            if self.fail:
+                raise RuntimeError("boom")
+            if path.startswith("repos/"):
+                return self.commits
+            return {"total_count": self.total}
+
+    def test_freshness(self):
+        gh = self.FakeGitHub([{"commit": {"committer": {"date": "2026-12-18T10:00:00Z"}}}], 42)
+        self.assertEqual(health.parity_freshness(gh), {"doc_changed": "2026-12-18T10:00:00Z", "merged_since": 42})
+        self.assertEqual(health.parity_freshness(self.FakeGitHub([])), {})
+
+    def test_score_survives_api_failure(self):
+        result = health.collect_parity(self.FakeGitHub([], fail=True))
+        self.assertIn("percent", result)
+        self.assertNotIn("doc_changed", result)
