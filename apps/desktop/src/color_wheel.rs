@@ -1,6 +1,18 @@
 //! Hue increases counter-clockwise from red at the right; radius is saturation.
-use hoshi_controller::color;
+use hoshi_controller::{color, convert};
 use slint::{Rgba8Pixel, SharedPixelBuffer};
+
+/// Rounds to the nearest `f32` exactly like `as`, preserving wheel pixels and picker values.
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        reason = "rounding to the nearest f32 is intended for Slint"
+    )
+)]
+pub(crate) fn narrow_f32(value: f64) -> f32 {
+    value as f32
+}
 
 /// Maps square-local coordinates to hue in degrees and saturation in percent, clamped to the rim.
 pub(crate) fn hue_saturation_at(x: f64, y: f64, size: f64) -> (f64, f64) {
@@ -50,15 +62,17 @@ pub(crate) fn render(size: u32, value: f64) -> SharedPixelBuffer<Rgba8Pixel> {
     } else {
         0.0
     };
+    let Ok(width) = convert::pixel_index(size) else {
+        return pixels;
+    };
     for (index, pixel) in pixels.make_mut_slice().iter_mut().enumerate() {
-        let x = (index % size as usize) as f64;
-        let y = (index / size as usize) as f64;
+        let x = convert::index_f64(index % width);
+        let y = convert::index_f64(index / width);
         // Pixel centers span 0..size-1; integrate coverage across the one-pixel rim.
         let coverage = (radius + 0.5 - (x - radius).hypot(y - radius)).clamp(0.0, 1.0);
         let (hue, saturation) = hue_saturation_at(x, y, diameter);
-        if let Ok(color) =
-            color::color_from_hsv(hue, saturation, value, (coverage * 255.0).round() as u8)
-        {
+        let alpha = convert::saturating_u8((coverage * 255.0).round());
+        if let Ok(color) = color::color_from_hsv(hue, saturation, value, alpha) {
             *pixel = Rgba8Pixel {
                 r: color.r,
                 g: color.g,

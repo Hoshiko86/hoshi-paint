@@ -27,24 +27,7 @@ use tool_keys::{tool_for, tool_key};
     )
 )]
 mod color_library;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        clippy::cast_precision_loss,
-        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
-    )
-)]
 mod color_wheel;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
-    )
-)]
 mod colors;
 #[cfg_attr(
     not(test),
