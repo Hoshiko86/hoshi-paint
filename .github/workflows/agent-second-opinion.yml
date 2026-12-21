@@ -1,0 +1,270 @@
+# Independent review (owner, 2026-12-21). Claude designs the architecture and
+# reviews Codex's work against it, so a second model checks the changes where a
+# shared blind spot costs most: ADRs and the code that keeps the user's work
+# safe (saving, history, memory). Advisory only: it never fails a check.
+#
+#   PR (same repo) that changes docs/adr/ or a guarded path, or gets the
+#   `second-opinion` label
+#     -> OpenAI (codex-action, read-only sandbox) reviews the PR head
+#     -> posts "Second opinion" on the PR
+#     -> Claude answers each point; a point Claude agrees is a real defect
+#        adds needs-owner and withdraws agent-review (auto-merge stops)
+#   Run workflow (manual) -> whole-repository architecture review as an issue
+#
+# While it runs, the commit carries a pending `second-opinion` status and
+# agent-merge waits for it (up to 40 minutes), so a codex/* PR doesn't merge
+# before the answer lands. A later push isn't re-reviewed: add the label again.
+name: Second opinion (independent review)
+
+on:
+  pull_request:
+    types: [opened, ready_for_review, labeled]
+  workflow_dispatch:
+    inputs:
+      focus:
+        description: What to look at hardest (empty = whole architecture)
+        type: string
+        default: ""
+
+permissions: {}
+
+concurrency:
+  group: second-opinion-${{ github.event.pull_request.number || 'repo' }}
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    if: github.event_name == 'pull_request' && !github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      go: ${{ steps.gate.outputs.go }}
+    steps:
+      - name: Does this PR need a second opinion?
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          ACTION: ${{ github.event.action }}
+          LABEL: ${{ github.event.label.name }}
+        run: |
+          go=false
+          if [ "$ACTION" = labeled ]; then
+            [ "$LABEL" = second-opinion ] && go=true
+          else
+            files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[].filename')
+            # Guarded paths: ADRs, the native format, history, memory, saving.
+            if printf '%s\n' "$files" | grep -qE '^docs/adr/|^crates/hoshi-core/src/(project|history|history_store|document_history|memory)\.rs$|^apps/desktop/src/(files|workspace)\.rs$'; then
+              go=true
+            fi
+          fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+          echo "Second opinion: $go"
+
+  pr-review:
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      statuses: write
+    env:
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Mark the commit as waiting for a second opinion
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        with:
+          script: |
+            await github.rest.repos.createCommitStatus({ ...context.repo, sha: process.env.SHA,
+              state: 'pending', context: 'second-opinion', description: 'Independent review running' });
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The sandbox has no network: hand it the diff and the issue as files.
+      - name: Write the review brief
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/brief" "$RUNNER_TEMP/out"
+          git diff "$BASE...$SHA" > "$RUNNER_TEMP/brief/pr.diff"
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '"# " + .title + "\n\n" + (.body // "")' > "$RUNNER_TEMP/brief/pr.md"
+          {
+            echo "You are an independent senior reviewer for Hoshi Paint, a Rust raster editor"
+            echo "aiming at Paint.NET 5.2 parity. Another AI (Claude) designed the architecture and"
+            echo "reviews the implementation; your job is to catch what that architect might miss."
+            echo "Be skeptical of the design itself, not only of whether the code matches it."
+            echo
+            echo "The repository at this PR's head is the working directory. Read CLAUDE.md,"
+            echo "AGENTS.md, docs/ARCHITECTURE.md and the ADRs the change touches or depends on."
+            echo "The PR description is $RUNNER_TEMP/brief/pr.md and its diff is $RUNNER_TEMP/brief/pr.diff."
+            echo "You cannot change files or reach the network."
+            echo
+            echo "Look hardest at: data loss and atomicity (a failed operation must leave the prior"
+            echo "state), invariants the types don't enforce, persistence and format compatibility,"
+            echo "memory and disk exhaustion, hostile input, and decisions that will be costly to"
+            echo "undo later. Skip style nits and anything CI already checks (fmt, clippy, coverage)."
+            echo
+            echo "Write Markdown, at most about 400 words:"
+            echo "- One line: overall assessment."
+            echo "- Numbered findings, most serious first. Each: severity (high / medium / low),"
+            echo "  file:line, the concrete scenario that goes wrong, and a suggested fix."
+            echo "- If you find nothing worth raising, say so in one line. Don't invent findings."
+            echo "Never address or name the repository owner; write about the code."
+          } > "$RUNNER_TEMP/prompt.md"
+
+      - name: Independent review (OpenAI)
+        id: codex
+        continue-on-error: true
+        uses: openai/codex-action@306c6a196a99dcc6582530c396a19d2672d5e9ec # v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          # Same pinned model and CLI as the Codex workflows, at high effort.
+          model: gpt-6.3-astra
+          effort: high
+          codex-version: 0.179.0
+          permission-profile: ":read-only"
+          prompt-file: ${{ runner.temp }}/prompt.md
+          output-file: ${{ runner.temp }}/out/second-opinion.md
+
+      - name: Post the second opinion
+        id: post
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        env:
+          OUT: ${{ runner.temp }}/out/second-opinion.md
+          OUTCOME: ${{ steps.codex.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        with:
+          script: |
+            const fs = require('fs');
+            let text = '';
+            try { text = fs.readFileSync(process.env.OUT, 'utf8').trim(); } catch {}
+            const ok = process.env.OUTCOME === 'success' && text;
+            const body = ok
+              ? `**Second opinion (OpenAI, advisory)** on ${process.env.SHA.slice(0, 7)}\n\n${text}`
+              : `**Second opinion:** the independent review didn't finish ([run](${process.env.RUN_URL})). It is advisory, so nothing is blocked.`;
+            const { data: c } = await github.rest.issues.createComment({ ...context.repo,
+              issue_number: Number(process.env.PR), body: body.slice(0, 60000) });
+            core.setOutput('ok', ok ? 'true' : 'false');
+            core.setOutput('url', c.html_url);
+
+      - name: Claude answers the second opinion
+        id: answer
+        if: steps.post.outputs.ok == 'true'
+        continue-on-error: true
+        uses: anthropics/claude-code-action@4a461cbbb72e467c61b1e47547fc0d7dacece34a # v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }}  PR: ${{ github.event.pull_request.number }}  COMMIT: ${{ github.event.pull_request.head.sha }}
+            You are Claude, the architect of Hoshi Paint (CLAUDE.md). An independent reviewer
+            (OpenAI) reviewed this PR: its comment is ${{ runner.temp }}/out/second-opinion.md.
+            The working directory is the PR head; the diff is ${{ runner.temp }}/brief/pr.diff.
+            Verify each finding against the code before answering. Don't defend the design
+            by reflex: if the reviewer is right, say so plainly.
+            Return structured output:
+            - comment: Markdown, starting "**Architect's answer to the second opinion**".
+              For each numbered finding: Agree / Partly / Disagree, one or two lines of
+              evidence (file:line), and what happens next (fix in this PR, follow-up issue,
+              or nothing). Never name the repository owner.
+            - blocking: true only if you agree a finding is a real defect (data loss,
+              broken invariant, format incompatibility) that this PR must not merge with.
+            Never edit files, push, comment or open issues yourself.
+          claude_args: |
+            --max-turns 30
+            --allowedTools "Read,Glob,Grep"
+            --json-schema '{"type":"object","properties":{"blocking":{"type":"boolean"},"comment":{"type":"string"}},"required":["blocking","comment"]}'
+
+      - name: Post the answer and finish
+        if: always() && steps.post.outcome == 'success'
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        env:
+          RESULT: ${{ steps.answer.outputs.structured_output }}
+          ANSWERED: ${{ steps.answer.outcome }}
+        with:
+          script: |
+            const issue_number = Number(process.env.PR);
+            let result = {};
+            try { result = JSON.parse(process.env.RESULT || '{}'); } catch {}
+            if ((result.comment || '').trim()) {
+              await github.rest.issues.createComment({ ...context.repo, issue_number,
+                body: result.comment.trim().slice(0, 60000) });
+            }
+            if (result.blocking === true) {
+              // Fail closed like a "Needs the owner" review (agent-merge checks both).
+              await github.rest.repos.createCommitStatus({ ...context.repo, sha: process.env.SHA,
+                state: 'failure', context: 'agent-review', description: 'Claude: second opinion found a defect' });
+              await github.rest.issues.addLabels({ ...context.repo, issue_number, labels: ['needs-owner'] });
+              try {
+                await github.rest.issues.removeLabel({ ...context.repo, issue_number, name: 'agent-ready' });
+              } catch (e) { if (e.status !== 404) throw e; }
+              await github.rest.issues.createComment({ ...context.repo, issue_number,
+                body: '@Hoshiko86 the second opinion found a defect the architect agrees with: see the answer above.' });
+            }
+            await github.rest.repos.createCommitStatus({ ...context.repo, sha: process.env.SHA,
+              state: 'success', context: 'second-opinion',
+              description: process.env.ANSWERED === 'success' ? 'Independent review answered' : 'Independent review posted' });
+
+  repo-review:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Write the review brief
+        env:
+          FOCUS: ${{ inputs.focus }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          {
+            echo "You are an independent senior software architect reviewing Hoshi Paint, a Rust"
+            echo "raster editor aiming at Paint.NET 5.2 parity, built by AI agents: Claude designs and"
+            echo "reviews, Codex implements. Find what that setup is likely to miss. Read CLAUDE.md,"
+            echo "AGENTS.md, docs/ARCHITECTURE.md, docs/V0_0_0.md, docs/PARITY.md and docs/adr/, then"
+            echo "the code where it matters. You cannot change files or reach the network."
+            if [ -n "$FOCUS" ]; then echo "Focus especially on: $FOCUS"; fi
+            echo
+            echo "Write Markdown, at most about 900 words: a short overall assessment, then numbered"
+            echo "findings, most serious first, each with severity, file:line evidence, the concrete"
+            echo "risk, and a recommendation. Verify each claim in the code; say when something is a"
+            echo "judgment call rather than a defect. Never address or name the repository owner."
+          } > "$RUNNER_TEMP/prompt.md"
+      - name: Independent review (OpenAI)
+        id: codex
+        uses: openai/codex-action@306c6a196a99dcc6582530c396a19d2672d5e9ec # v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          model: gpt-6.3-astra
+          effort: high
+          codex-version: 0.179.0
+          permission-profile: ":read-only"
+          prompt-file: ${{ runner.temp }}/prompt.md
+          output-file: ${{ runner.temp }}/out/review.md
+      - name: Open the review as an issue
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        env:
+          OUT: ${{ runner.temp }}/out/review.md
+        with:
+          script: |
+            const text = require('fs').readFileSync(process.env.OUT, 'utf8').trim();
+            const date = new Date().toISOString().slice(0, 10);
+            await github.rest.issues.create({ ...context.repo,
+              title: `Independent architecture review ${date} (OpenAI, ${context.sha.slice(0, 7)})`,
+              body: `${text}\n\n---\nAdvisory. Ask the architect to verify each finding before filing work.`.slice(0, 60000),
+              labels: ['second-opinion'] });

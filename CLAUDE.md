@@ -230,6 +230,14 @@ Nits are fixed in the PR, not filed (owner, 2026-11-18):
   body names (`Closes #N`; GitHub didn't). Never auto-merged: other branches, PRs touching
   `.github/` or `docs/adr/`, PRs labelled `hold`, or conflicts. Everything
   else still merges only on the owner's ask.
+- Independent review (owner, 2026-12-21; `agent-second-opinion.yml`): PRs
+  that change `docs/adr/` or the saving, history or memory paths, or get the
+  `second-opinion` label, get an advisory OpenAI review (read-only, high
+  effort); Claude then answers each point (agree/partly/disagree with
+  evidence). A point Claude agrees is a real defect withdraws `agent-review`
+  and adds `needs-owner`. agent-merge waits for the pending `second-opinion`
+  status. "Run workflow" on it posts a whole-repository review as an issue.
+  Take the reviewer seriously: don't defend a design by reflex.
 - Owner inbox: the `needs-owner` label (issues and PRs). Bots add it, with an
   @-mention, on "Needs the owner", a failed Codex run or merge conflicts;
   "ready" removes it. Claude adds it to any issue waiting on an owner

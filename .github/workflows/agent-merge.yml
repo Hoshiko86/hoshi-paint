@@ -44,8 +44,9 @@ jobs:
   merge:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    # Up to 60 minutes waiting for CI and ~40 for code scanning, plus margin.
-    timeout-minutes: 110
+    # Up to 60 minutes waiting for CI, ~40 for code scanning and ~40 for a
+    # second opinion (usually overlapping), plus margin.
+    timeout-minutes: 150
     # Keyed by commit on both paths, so the review's merge and the CI
     # workflow_run merge for one commit queue instead of both merging and
     # posting "Auto-merged" twice.
@@ -173,6 +174,20 @@ jobs:
             if (missingScans(checks).length) return skip(`code scanning never started: ${missingScans(checks).join(', ')}`);
             const pendingScan = checks.filter(c => isScan(c) && c.status !== 'completed');
             if (pendingScan.length) return skip(`code scanning still running: ${pendingScan.map(c => c.name).join(', ')}`);
+
+            // An independent review (agent-second-opinion.yml) marks the commit
+            // pending while it runs: wait for its answer, up to 40 minutes.
+            const secondOpinion = async () => {
+              const { data } = await github.rest.repos.getCombinedStatusForRef({ owner, repo, ref: sha });
+              return data.statuses.find(s => s.context === 'second-opinion');
+            };
+            let opinion = await secondOpinion();
+            for (let i = 0; i < 40 && opinion && opinion.state === 'pending'; i++) {
+              core.info('Waiting for the second opinion');
+              await new Promise(r => setTimeout(r, 60_000));
+              opinion = await secondOpinion();
+            }
+            if (opinion && opinion.state === 'pending') return skip('second opinion still running');
 
             // No check on this commit may have failed.
             const bad = checks.filter(c => ['failure', 'cancelled', 'timed_out', 'action_required'].includes(c.conclusion));
