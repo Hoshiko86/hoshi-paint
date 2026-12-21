@@ -1,7 +1,7 @@
 //! Projects workspace state into AppWindow properties without mutating documents.
 
 use crate::{AppWindow, ControlKind, ControlPoint, workspace};
-use hoshi_controller::{ColorSlot, Controller, HandleKind, ShapeMode, Tool, Viewport};
+use hoshi_controller::{ColorSlot, Controller, HandleKind, ShapeMode, Tool, Viewport, convert};
 use hoshi_core::Document;
 use std::rc::Rc;
 
@@ -74,11 +74,11 @@ fn refresh_document(ui: &AppWindow, active: Option<&Controller>) {
         default_document = Document::default();
         (&default_document, Viewport::default(), Tool::Rectangle)
     };
-    ui.set_image_width(document.width() as i32);
-    ui.set_image_height(document.height() as i32);
-    ui.set_zoom(viewport.zoom as f32);
-    ui.set_offset_x(viewport.offset_x as f32);
-    ui.set_offset_y(viewport.offset_y as f32);
+    ui.set_image_width(document.width().cast_signed());
+    ui.set_image_height(document.height().cast_signed());
+    ui.set_zoom(convert::unit_f32(viewport.zoom));
+    ui.set_offset_x(convert::unit_f32(viewport.offset_x));
+    ui.set_offset_y(convert::unit_f32(viewport.offset_y));
     let tool_key = crate::tool_key(tool);
     if ui.get_selected_tool() != tool_key {
         ui.set_edit_cursor(0);
@@ -110,8 +110,8 @@ fn refresh_document(ui: &AppWindow, active: Option<&Controller>) {
         .unwrap_or_default()
         .into_iter()
         .map(|p| ControlPoint {
-            x: p.x as f32,
-            y: p.y as f32,
+            x: convert::unit_f32(p.x),
+            y: convert::unit_f32(p.y),
             kind: match p.kind {
                 HandleKind::Nub(_) => ControlKind::Nub,
                 HandleKind::Resize(_) => ControlKind::Resize,

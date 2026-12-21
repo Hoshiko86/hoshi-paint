@@ -1,4 +1,5 @@
 //! Streaming desktop codecs and atomic replacement; no encoded-file byte ceiling.
+use hoshi_controller::convert;
 use hoshi_core::{
     Color, CompositeSampler, Document, MAX_DIMENSION, MemoryReservation, PixelStore, memory_budget,
     memory_usage,
@@ -206,12 +207,12 @@ struct InputFile {
 }
 impl Read for InputFile {
     fn read(&mut self, output: &mut [u8]) -> std::io::Result<usize> {
-        let count = self
-            .length
-            .saturating_sub(self.position)
-            .min(output.len() as u64) as usize;
+        let remaining = self.length.saturating_sub(self.position);
+        let count = usize::try_from(remaining)
+            .unwrap_or(usize::MAX)
+            .min(output.len());
         let read = self.file.read(&mut output[..count])?;
-        self.position += read as u64;
+        self.position += u64::try_from(read).map_err(std::io::Error::other)?;
         Ok(read)
     }
 }
@@ -399,9 +400,11 @@ fn decode_png(input: BufReader<InputFile>, layer_name: &str) -> Result<Document,
         if x0 >= width || y0 >= height {
             continue;
         }
-        for y in (y0..height).step_by(dy as usize) {
+        for y in (y0..height).step_by(convert::pixel_index(dy).map_err(FileError::InvalidPng)?) {
             let row = reader.next_row()?.ok_or(FileError::TruncatedPngRows)?;
-            let expected = (width - x0).div_ceil(dx) as usize * channels;
+            let expected = convert::pixel_index((width - x0).div_ceil(dx))
+                .map_err(FileError::InvalidPng)?
+                * channels;
             if row.data().len() != expected {
                 return Err(FileError::InvalidPngRowDimensions);
             }
@@ -476,7 +479,11 @@ fn store_png_row(
 ) -> Result<(), FileError> {
     for (index, p) in row.chunks_exact(kind.samples()).enumerate() {
         pixels
-            .set(x0 + index as u32 * dx, y, png_color(kind, p)?)
+            .set(
+                x0 + convert::coordinate_u32(index) * dx,
+                y,
+                png_color(kind, p)?,
+            )
             .map_err(|_| FileError::MemoryLimit)?;
     }
     Ok(())
@@ -496,7 +503,7 @@ fn jpeg_density(bytes: &[u8]) -> Option<f64> {
         if matches!(marker, 0xda | 0xd9) {
             break;
         }
-        let length = u16::from_be_bytes([*bytes.get(i)?, *bytes.get(i + 1)?]) as usize;
+        let length = usize::from(u16::from_be_bytes([*bytes.get(i)?, *bytes.get(i + 1)?]));
         if length < 2 {
             return None;
         }
@@ -544,7 +551,7 @@ fn write_rgba(
     };
     let _reservation = reserve(bytes + scratch)?;
     let mut rgba = Vec::new();
-    rgba.try_reserve_exact(bytes as usize)
+    rgba.try_reserve_exact(usize::try_from(bytes).map_err(|_| FileError::MemoryLimit)?)
         .map_err(|_| FileError::MemoryLimit)?;
     // Like PNG, preserve RGB under zero alpha on an already flat layer.
     let direct = match document.layers() {
@@ -618,7 +625,7 @@ pub fn save_atomic(
                     png::Encoder::new(&mut output, document.width(), document.height());
                 encoder.set_color(png::ColorType::Rgba);
                 encoder.set_depth(png::BitDepth::Eight);
-                let density = (document.resolution() / 0.0254).round() as u32;
+                let density = convert::saturating_u32((document.resolution() / 0.0254).round());
                 encoder.set_pixel_dims(Some(png::PixelDimensions {
                     xppu: density,
                     yppu: density,
@@ -630,9 +637,11 @@ pub fn save_atomic(
                 )?;
                 let mut writer = encoder.write_header()?;
                 let mut row = Vec::new();
-                row.try_reserve_exact(document.width() as usize * 4)
+                let row_bytes =
+                    convert::pixel_index(document.width()).map_err(FileError::InvalidImage)? * 4;
+                row.try_reserve_exact(row_bytes)
                     .map_err(|_| FileError::MemoryLimit)?;
-                row.resize(document.width() as usize * 4, 0);
+                row.resize(row_bytes, 0);
                 let direct = document.layers().len() == 1
                     && !document.has_floating()
                     && document.layers()[0].visible()
@@ -641,14 +650,13 @@ pub fn save_atomic(
                 {
                     let mut stream = writer.stream_writer()?;
                     for y in 0..document.height() {
-                        for x in 0..document.width() {
+                        for (x, pixel) in (0..document.width()).zip(row.as_chunks_mut::<4>().0) {
                             let c = if direct {
                                 document.layers()[0].pixels().get(x, y)
                             } else {
                                 sampler.pixel(x, y)
                             };
-                            let i = x as usize * 4;
-                            row[i..i + 4].copy_from_slice(&[c.r, c.g, c.b, c.a]);
+                            *pixel = [c.r, c.g, c.b, c.a];
                         }
                         stream.write_all(&row)?;
                     }
@@ -663,7 +671,8 @@ pub fn save_atomic(
                     jpeg_quality.clamp(1, 100),
                 );
                 encoder.set_pixel_density(image::codecs::jpeg::PixelDensity::dpi(
-                    document.resolution().round() as u16,
+                    u16::try_from(convert::saturating_u32(document.resolution().round()))
+                        .unwrap_or(u16::MAX),
                 ));
                 encoder.encode_image(&JpegView {
                     sampler: document.sampler(false),

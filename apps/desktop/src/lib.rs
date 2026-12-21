@@ -29,24 +29,8 @@ use tool_keys::{tool_for, tool_key};
 mod color_library;
 mod color_wheel;
 mod colors;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_sign_loss,
-        clippy::cast_possible_wrap,
-        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
-    )
-)]
 pub mod documents;
 mod error_text;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
-    )
-)]
 pub mod files;
 mod floating_hosts;
 mod history;
@@ -141,14 +125,6 @@ mod tool_keys;
 )]
 mod tool_options;
 mod tools_panel;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_possible_wrap,
-        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
-    )
-)]
 mod view_model;
 pub(crate) use view_model::refresh;
 pub mod workspace;
