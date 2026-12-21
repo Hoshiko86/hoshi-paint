@@ -14,6 +14,7 @@ use super::{
     ActiveDrag, Controller, ControllerError, EditCursor, HANDLE_RADIUS, HandleKind, HandlePoint,
     InputModifiers, PointerButton, Tool,
 };
+use crate::convert;
 use crate::tools::color_picker::ColorPick;
 use hoshi_core::geometry::{Affine, Frame, Point, ResizeHandle};
 use hoshi_core::{Pressure, Shape, ShapeKind};
@@ -514,7 +515,7 @@ impl Controller {
         if secondary_held {
             let step = if self.modifiers.shift { 15 } else { 1 };
             let pivot = self.pivot_for(shape);
-            let angle = f64::from(shape.rotation_degrees) + (dx + dy) as f64 * f64::from(step);
+            let angle = f64::from(shape.rotation_degrees) + f64::from(dx + dy) * f64::from(step);
             let updated = Frame::from_shape(shape)
                 .rotated_about(pivot, angle)
                 .apply_to(shape);
@@ -570,7 +571,7 @@ impl Controller {
 }
 
 fn resize_cursor(angle: f64) -> EditCursor {
-    match (angle.rem_euclid(180.) / 45.).round() as i32 % 4 {
+    match convert::saturating_i32((angle.rem_euclid(180.) / 45.).round()) % 4 {
         0 => EditCursor::ResizeHorizontal,
         1 => EditCursor::ResizeDiagonalBackward,
         2 => EditCursor::ResizeVertical,

@@ -20,42 +20,13 @@
 
 mod bounds;
 pub use bounds::BoundsField;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "cast ratchet: fixed module by module (CLEAN-6 follow-ups)"
-    )
-)]
 pub mod color;
 mod composite_cache;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        reason = "cast ratchet: fixed module by module (CLEAN-6 follow-ups)"
-    )
-)]
 mod editing;
 mod input;
 mod layers;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        reason = "cast ratchet: fixed module by module (CLEAN-6 follow-ups)"
-    )
-)]
 pub mod named_colors;
 mod painting;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::cast_possible_truncation,
-        reason = "cast ratchet: fixed module by module (CLEAN-6 follow-ups)"
-    )
-)]
 pub mod palette;
 mod preview;
 mod rendering;
