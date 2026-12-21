@@ -232,10 +232,169 @@ impl ToolBehavior for ShapeTool {
 mod tests {
     use super::*;
     use crate::{Controller, InputModifiers, Viewport};
-    use hoshi_core::Document;
+    use hoshi_core::{Document, ShapeKind};
 
     fn template() -> Shape {
         Controller::new(32, 32).unwrap().create_shape(0, 0, 1, 1)
+    }
+
+    fn drag_preview(
+        kind: ShapeKind,
+        anchor: (f64, f64),
+        (x, y): (f64, f64),
+        shift: bool,
+        alt: bool,
+    ) -> Option<Shape> {
+        let mut document = Document::new(32, 24).unwrap();
+        let mut cx = ToolCx {
+            document: &mut document,
+            viewport: &mut Viewport::default(),
+            pivot: &mut None,
+            template: Shape { kind, ..template() },
+            modifiers: InputModifiers {
+                shift,
+                alt,
+                ..InputModifiers::default()
+            },
+        };
+        let mut tool = ShapeTool {
+            gesture: ShapeGesture::CreateShape { anchor },
+        };
+        tool.pointer_move(&mut cx, PointerInput { x, y }).unwrap();
+        document.active_shape()
+    }
+
+    fn check_drag(anchor: (f64, f64), point: (f64, f64), bounds: [(i32, i32, u32, u32); 4]) {
+        // Hand-computed bounds below are ordered plain, Shift, Alt, Shift+Alt.
+        let modes = [(false, false), (true, false), (false, true), (true, true)];
+        for ((shift, alt), expected) in modes.into_iter().zip(bounds) {
+            for kind in [ShapeKind::Rectangle, ShapeKind::Ellipse] {
+                let shape = drag_preview(kind, anchor, point, shift, alt).unwrap();
+                assert_eq!(shape.kind, kind);
+                let Shape {
+                    x,
+                    y,
+                    width,
+                    height,
+                    ..
+                } = shape;
+                assert_eq!(
+                    (x, y, width, height),
+                    expected,
+                    "{point:?} shift={shift} alt={alt}"
+                );
+                // Shift preserves equal sides even when one axis clips.
+                if shift {
+                    assert_eq!(width, height);
+                }
+                let (x, y) = (f64::from(x), f64::from(y));
+                let (w, h) = (f64::from(width), f64::from(height));
+                if alt {
+                    // These even and odd spans admit the exact anchor as centre.
+                    assert_eq!((x + w / 2., y + h / 2.), anchor);
+                } else {
+                    // The outward-snapped corner stays fixed as the other moves.
+                    let (ax, ay) = anchor;
+                    assert_eq!(
+                        if point.0 < ax { x + w } else { x },
+                        if point.0 < ax { ax.ceil() } else { ax.floor() }
+                    );
+                    assert_eq!(
+                        if point.1 < ay { y + h } else { y },
+                        if point.1 < ay { ay.ceil() } else { ay.floor() }
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn fractional_diagonal_drags_snap_outwards_in_each_direction() {
+        // For Alt, double the distance before rounding to odd spans of 7 and 13.
+        let fractional = (12.5, 10.5);
+        for (point, bounds) in [
+            (
+                (19.125, 13.875),
+                [
+                    (12, 10, 8, 4),
+                    (12, 10, 8, 8),
+                    (6, 7, 13, 7),
+                    (6, 4, 13, 13),
+                ],
+            ),
+            (
+                (9.125, 17.125),
+                [(9, 10, 4, 8), (5, 10, 8, 8), (9, 4, 7, 13), (6, 4, 13, 13)],
+            ),
+            (
+                (5.875, 7.125),
+                [(5, 7, 8, 4), (5, 3, 8, 8), (6, 7, 13, 7), (6, 4, 13, 13)],
+            ),
+            (
+                (15.875, 3.875),
+                [(12, 3, 4, 8), (12, 3, 8, 8), (9, 4, 7, 13), (6, 4, 13, 13)],
+            ),
+        ] {
+            check_drag(fractional, point, bounds);
+        }
+    }
+
+    #[test]
+    fn drags_past_each_edge_clamp_the_pointer_before_sizing() {
+        // On a 32 x 24 canvas Alt can put the opposite edge outside the canvas.
+        for (point, bounds) in [
+            (
+                (-5., 13.),
+                [
+                    (0, 10, 12, 3),
+                    (0, 10, 12, 12),
+                    (0, 7, 24, 6),
+                    (0, -2, 24, 24),
+                ],
+            ),
+            (
+                (40., 7.),
+                [
+                    (12, 7, 20, 3),
+                    (12, 0, 10, 10),
+                    (-8, 7, 40, 6),
+                    (-8, -10, 40, 40),
+                ],
+            ),
+            (
+                (16., -4.),
+                [
+                    (12, 0, 4, 10),
+                    (12, 0, 10, 10),
+                    (8, 0, 8, 20),
+                    (2, 0, 20, 20),
+                ],
+            ),
+            (
+                (8., 30.),
+                [
+                    (8, 10, 4, 14),
+                    (0, 10, 12, 12),
+                    (8, -4, 8, 28),
+                    (-2, -4, 28, 28),
+                ],
+            ),
+        ] {
+            check_drag((12., 10.), point, bounds);
+        }
+    }
+
+    #[test]
+    fn only_shift_gives_axis_aligned_drags_a_second_dimension() {
+        let anchor = (12., 10.);
+        let kind = ShapeKind::Rectangle;
+        // The moving axis sets the side. The stationary axis grows right or down.
+        for (point, expected) in [((5., 10.), (5, 10, 7, 7)), ((12., 4.), (12, 4, 6, 6))] {
+            assert_eq!(drag_preview(kind, anchor, point, false, false), None);
+            let shape = drag_preview(kind, anchor, point, true, false).unwrap();
+            assert_eq!((shape.x, shape.y, shape.width, shape.height), expected);
+        }
+        assert_eq!(drag_preview(kind, anchor, anchor, true, false), None);
     }
 
     #[test]
