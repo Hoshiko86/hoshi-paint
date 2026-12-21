@@ -216,8 +216,10 @@ function render(report, history) {
   const pa = m.parity;
   if (err(pa)) tiles.push(tile({ label: "Paint.NET parity", error: err(pa) }));
   else {
-    tiles.push(tile({ label: "Paint.NET 5.2 parity", value: `${fmt(pa.percent)}<small>%</small>`, status: "info", statusText: `${pa.done} of ${pa.rows} done`,
-      sub: `Done counts 1, partial ½ · ${pa.partial} partial, ${pa.missing} missing · doc as of ${esc(pa.as_of)}`, history, key: "parity", unit: "%" }));
+    const behind = pa.merged_since != null && pa.merged_since >= 15;
+    const fresh = pa.doc_changed ? ` · PARITY.md updated ${esc(new Date(pa.doc_changed).toLocaleDateString(undefined, { month: "short", day: "numeric" }))}, ${fmt(pa.merged_since, 0)} PRs merged since` : "";
+    tiles.push(tile({ label: "Paint.NET 5.2 parity", value: `${fmt(pa.percent)}<small>%</small>`, status: behind ? "warning" : "info", statusText: behind ? "Doc may be behind" : `${pa.done} of ${pa.rows} done`,
+      sub: `Done counts 1, partial ½ · ${pa.done} done, ${pa.partial} partial, ${pa.missing} missing${fresh}`, history, key: "parity", unit: "%" }));
     const seq = { done: "var(--seq-1)", partial: "var(--seq-2)", planned: "var(--seq-3)", missing: "var(--seq-4)" };
     panels.push(`<div class="panel"><h3>Parity by area</h3>${stackBar(["done", "partial", "planned", "missing"].map((k) => ({ label: k[0].toUpperCase() + k.slice(1), value: pa[k], color: seq[k] })))}
       <table style="margin-top:8px"><tr><th>Area</th><th class="num">Done</th><th class="num">Partial</th><th class="num">Planned</th><th class="num">Missing</th></tr>
