@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-21T18:43:33+00:00",
+ "generated": "2026-12-21T18:44:00+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
  "active": 3,
@@ -23,24 +23,6 @@
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50868881283"
   },
   {
-   "issue": 726,
-   "title": "[RRECT-2] Rounded Rectangle and Corner Size in the controller",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/726",
-   "pr": 740,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/740",
-   "phase": "review",
-   "label": "Claude is reviewing",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "started": "2026-12-21T18:24:55+00:00",
-   "finished": null,
-   "run_started": "2026-12-21T18:43:19Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50872291871"
-  },
-  {
    "issue": 728,
    "title": "[ACC-1] Automate the v0.0.0 release acceptance scenario",
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/728",
@@ -57,6 +39,24 @@
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/739"
+  },
+  {
+   "issue": 726,
+   "title": "[RRECT-2] Rounded Rectangle and Corner Size in the controller",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/726",
+   "pr": 740,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/740",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "started": "2026-12-21T18:24:55+00:00",
+   "finished": null,
+   "run_started": "2026-12-21T18:43:19Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50872291871"
   },
   {
    "issue": 650,
