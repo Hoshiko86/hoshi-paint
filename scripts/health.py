@@ -3,6 +3,7 @@
 
     python3 scripts/health.py collect --out site
     python3 scripts/health.py mutants --out site shard1/outcomes.json ...
+    python3 scripts/health.py agents --out site   (scripts/health_agents.py)
     python3 scripts/health.py backfill --out site --days 60   (scripts/health_backfill.py)
 
 `collect` writes site/health.json (today's numbers), appends to
@@ -762,6 +763,8 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     collect_cmd = sub.add_parser("collect", help="gather every metric into OUT")
     collect_cmd.add_argument("--out", type=Path, required=True)
+    agents_cmd = sub.add_parser("agents", help="write OUT/agents.json (live Codex work)")
+    agents_cmd.add_argument("--out", type=Path, required=True)
     backfill_cmd = sub.add_parser("backfill", help="rebuild past days of OUT/history.json")
     backfill_cmd.add_argument("--out", type=Path, required=True)
     backfill_cmd.add_argument("--days", type=int, default=60)
@@ -774,6 +777,16 @@ def main(argv: list[str] | None = None) -> int:
         report = collect(args.out)
         failed = [k for k, v in report["metrics"].items() if not v.get("ok")]
         print(f"health: wrote {args.out}; unavailable: {', '.join(failed) or 'none'}")
+        return 0
+    if args.command == "agents":
+        import health_agents  # noqa: PLC0415 - only this command needs it
+
+        view = health_agents.collect_agents(GitHub(), dt.datetime.now(dt.timezone.utc))
+        args.out.mkdir(parents=True, exist_ok=True)
+        (args.out / "agents.json").write_text(json.dumps(view, indent=1) + "\n")
+        shutil.copyfile(Path(__file__).resolve().parent / "health_agents.html",
+                        args.out / "agents.html")
+        print(f"health: {view['active']} active, {view['agents_working']} agents working")
         return 0
     if args.command == "backfill":
         import health_backfill  # noqa: PLC0415 - only this command needs it
