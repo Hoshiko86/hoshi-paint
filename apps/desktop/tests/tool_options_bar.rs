@@ -134,7 +134,7 @@ fn shape_options_draw_and_finish_an_ellipse_with_one_history_entry() {
     let (ui, state, _) = app();
     ui.window().set_size(LogicalSize::new(1600., 850.));
     ui.window().take_snapshot().unwrap();
-    choose(&ui, &ui.global::<Translations>().get_shape_kind(), 1);
+    choose(&ui, &ui.global::<Translations>().get_shape_kind(), 2);
     assert_eq!(state.borrow().shape_kind(), ShapeKind::Ellipse);
     let text = ui.global::<Translations>();
     choose(&ui, &text.get_draw_mode(), 2);
@@ -183,6 +183,93 @@ fn shape_options_draw_and_finish_an_ellipse_with_one_history_entry() {
     );
     ui.invoke_select_shape_kind(ShapeKindChoice::Rectangle);
     assert_eq!(state.borrow().shape_kind(), ShapeKind::Rectangle);
+    ui.hide().unwrap();
+}
+
+#[test]
+fn rounded_rectangle_corner_size_updates_the_preview_and_next_shape() {
+    let (ui, state, _) = app();
+    let text = ui.global::<Translations>();
+    let corner = || field(&ui, &text.get_corner_size());
+    assert!(corner().is_none());
+    choose(&ui, &text.get_shape_kind(), 1);
+    ui.window().take_snapshot().unwrap();
+    assert_eq!(state.borrow().shape_kind(), ShapeKind::RoundedRectangle);
+    assert_eq!(ui.get_shape_kind(), ShapeKindChoice::RoundedRectangle);
+    assert_eq!(corner().unwrap().accessible_value().as_deref(), Some("20"));
+
+    let draw = || {
+        let start = point(&ui, 40., 40.);
+        let end = point(&ui, 140., 120.);
+        ui.invoke_pointer_down(start.0, start.1);
+        ui.invoke_pointer_move(end.0, end.1);
+        ui.invoke_pointer_up(end.0, end.1);
+        state.borrow().document().active_shape().unwrap()
+    };
+    let first = draw();
+    assert_eq!(first.kind, ShapeKind::RoundedRectangle);
+    assert_eq!(first.corner_radius, 20.);
+    replace_bound(&ui, &text.get_corner_size(), "12");
+    key(&ui, Key::Return.into());
+    assert_eq!(
+        state
+            .borrow()
+            .document()
+            .active_shape()
+            .unwrap()
+            .corner_radius,
+        12.
+    );
+    key(&ui, Key::UpArrow.into());
+    assert_eq!(state.borrow().corner_radius(), 13.);
+    key(&ui, Key::DownArrow.into());
+    assert_eq!(state.borrow().corner_radius(), 12.);
+    assert_eq!(state.borrow().document().undo_len(), 0);
+    button(&ui, &text.get_finish_shape()).mock_single_click(PointerEventButton::Left);
+    assert_eq!(state.borrow().document().undo_len(), 1);
+    assert_eq!(draw().corner_radius, 12.);
+    ui.invoke_select_shape_kind(ShapeKindChoice::Ellipse);
+    ui.window().take_snapshot().unwrap();
+    assert!(corner().is_none());
+    ui.hide().unwrap();
+}
+
+#[test]
+fn invalid_corner_size_restores_the_field_and_reports_the_error() {
+    let (ui, state, _) = app();
+    ui.invoke_select_shape_kind(ShapeKindChoice::RoundedRectangle);
+    ui.window().take_snapshot().unwrap();
+    let label = ui.global::<Translations>().get_corner_size();
+    for bad in ["-1", "1001", "abc"] {
+        ui.set_status("".into());
+        replace_bound(&ui, &label, bad);
+        key(&ui, Key::Return.into());
+        assert!(ui.get_status().contains("InvalidInput"), "{bad}");
+        assert_eq!(state.borrow().corner_radius(), 20.);
+        assert_eq!(
+            field(&ui, &label).unwrap().accessible_value().as_deref(),
+            Some("20")
+        );
+    }
+    ui.hide().unwrap();
+}
+
+#[test]
+fn corner_size_follows_the_shape_choice_between_tabs() {
+    let (ui, state, _) = app();
+    let first = state.borrow().active_id().unwrap();
+    ui.invoke_select_shape_kind(ShapeKindChoice::RoundedRectangle);
+    ui.invoke_edit_corner_radius("0".into());
+    state
+        .borrow_mut()
+        .new_image(32, 32, 96., hoshi_core::Color::TRANSPARENT)
+        .unwrap();
+    assert_eq!(state.borrow().corner_radius(), 0.);
+    ui.invoke_edit_corner_radius("1000".into());
+    state.borrow_mut().activate(first).unwrap();
+    refresh_workspace(&ui, &state);
+    assert_eq!(ui.get_shape_kind(), ShapeKindChoice::RoundedRectangle);
+    assert_eq!(ui.get_corner_radius(), 1000.);
     ui.hide().unwrap();
 }
 

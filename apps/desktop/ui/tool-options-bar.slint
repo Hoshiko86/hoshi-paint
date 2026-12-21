@@ -4,7 +4,7 @@ import { Button, CheckBox, ComboBox, LineEdit, Palette, ScrollView, Slider } fro
 import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
 
-export enum ShapeKindChoice { rectangle, ellipse }
+export enum ShapeKindChoice { rectangle, rounded-rectangle, ellipse }
 export enum PickerSamplingChoice { layer, image, screen }
 export enum PickerSizeChoice { single, square3, square5, square11, square31, square51 }
 export enum PickerAfterClickChoice { do-not-switch, previous-tool }
@@ -13,6 +13,7 @@ component ChoiceField inherits HorizontalLayout {
     in property <bool> enabled: true;
     in property <string> label;
     in property <string> input-label;
+    in property <string> tooltip;
     in property <[string]> choices;
     in property <int> selected;
     // Measure every localized choice, leaving room for padding and the arrow.
@@ -35,6 +36,7 @@ component ChoiceField inherits HorizontalLayout {
             model: root.choices; current-index: root.selected;
             accessible-label: root.input-label;
             selected(value) => { root.selected-index(self.current-index); }
+            if root.tooltip != "": Tooltip { text: Translations.styled(root.tooltip); }
         }
     }
 }
@@ -61,6 +63,41 @@ component WidthField inherits HorizontalLayout {
             }
         }
         accepted => { self.text = "" + root.value; }
+    }
+}
+component CornerSizeField inherits HorizontalLayout {
+    in property <bool> enabled;
+    in property <float> value;
+    callback committed(string);
+    horizontal-stretch: 0;
+    spacing: 4px;
+    Text { text: Translations.corner-size; color: DesktopTheme.muted-text; vertical-alignment: center; }
+    changed value => { field.text = "" + root.value; }
+    field := LineEdit {
+        enabled: root.enabled;
+        min-width: 0px; preferred-width: 82px; max-width: 82px; horizontal-stretch: 0;
+        accessible-label: Translations.corner-size;
+        init => { self.text = "" + root.value; }
+        function submit() {
+            if self.text != "" + root.value {
+                root.committed(self.text);
+                self.text = "" + root.value;
+            }
+        }
+        accepted => { self.submit(); }
+        changed has-focus => { if !self.has-focus { self.submit(); } }
+        key-pressed(event) => {
+            if event.text == Key.UpArrow || event.text == Key.DownArrow {
+                if self.text == "" + root.value {
+                    root.committed("" + (root.value + (event.text == Key.UpArrow ? 1 : -1)));
+                } else {
+                    self.submit();
+                }
+                return accept;
+            }
+            reject
+        }
+        Tooltip { text: Translations.styled(Translations.corner-size-tooltip); }
     }
 }
 component PercentField inherits HorizontalLayout {
@@ -135,6 +172,7 @@ export component ToolOptionsBar inherits Rectangle {
     in property <string> shape-height-text;
     in property <bool> bounds-locked;
     in property <ShapeKindChoice> shape-kind;
+    in property <float> corner-radius;
     in property <int> shape-mode;
     in property <float> stroke-width-pixels;
     in property <bool> antialiasing;
@@ -156,6 +194,7 @@ export component ToolOptionsBar inherits Rectangle {
     callback toggle-brush-smoothing(bool);
     callback edit-brush-width(float);
     callback select-shape-kind(ShapeKindChoice);
+    callback edit-corner-radius(string);
     callback select-shape-mode(int);
     callback edit-stroke-width-pixels(float);
     callback select-line-kind(int);
@@ -173,8 +212,12 @@ export component ToolOptionsBar inherits Rectangle {
     callback pick-screen();
     height: 36px;
     background: DesktopTheme.panel-background;
-    pure function shape-index(value: ShapeKindChoice) -> int { return value == ShapeKindChoice.rectangle ? 0 : 1; }
-    pure function shape-at(index: int) -> ShapeKindChoice { return index == 0 ? ShapeKindChoice.rectangle : ShapeKindChoice.ellipse; }
+    pure function shape-index(value: ShapeKindChoice) -> int {
+        return value == ShapeKindChoice.rectangle ? 0 : value == ShapeKindChoice.rounded-rectangle ? 1 : 2;
+    }
+    pure function shape-at(index: int) -> ShapeKindChoice {
+        return index == 0 ? ShapeKindChoice.rectangle : index == 1 ? ShapeKindChoice.rounded-rectangle : ShapeKindChoice.ellipse;
+    }
     pure function sampling-index(value: PickerSamplingChoice) -> int { return value == PickerSamplingChoice.layer ? 0 : value == PickerSamplingChoice.image ? 1 : 2; }
     pure function sampling-at(index: int) -> PickerSamplingChoice { return index == 0 ? PickerSamplingChoice.layer : index == 1 ? PickerSamplingChoice.image : PickerSamplingChoice.screen; }
     pure function size-index(value: PickerSizeChoice) -> int { return value == PickerSizeChoice.single ? 0 : value == PickerSizeChoice.square3 ? 1 : value == PickerSizeChoice.square5 ? 2 : value == PickerSizeChoice.square11 ? 3 : value == PickerSizeChoice.square31 ? 4 : 5; }
@@ -351,8 +394,14 @@ export component ToolOptionsBar inherits Rectangle {
         shapes-options := HorizontalLayout {
             x: 6px; y: 2px; width: shapes-scroll.content-width - 12px; height: 32px; spacing: 6px; alignment: start;
             ChoiceField { enabled: root.has-document; label: Translations.shape-kind; input-label: Translations.shape-kind;
-                choices: [Translations.rectangle, Translations.ellipse]; selected: root.shape-index(root.shape-kind);
-                selected-index(index) => { root.select-shape-kind(root.shape-at(index)); } }
+                choices: [Translations.rectangle, Translations.rounded-rectangle, Translations.ellipse]; selected: root.shape-index(root.shape-kind);
+                selected-index(index) => { root.select-shape-kind(root.shape-at(index)); }
+                tooltip: root.shape-kind == ShapeKindChoice.rounded-rectangle ? Translations.rounded-rectangle-tooltip : "";
+            }
+            if root.shape-kind == ShapeKindChoice.rounded-rectangle: CornerSizeField {
+                enabled: root.has-document; value: root.corner-radius;
+                committed(value) => { root.edit-corner-radius(value); }
+            }
             Separator { }
             ChoiceField { enabled: root.has-document; label: Translations.draw-mode; input-label: Translations.draw-mode;
                 choices: [Translations.fill, Translations.outline, Translations.fill-and-outline]; selected: root.shape-mode;

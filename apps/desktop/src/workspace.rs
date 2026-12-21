@@ -50,6 +50,7 @@ struct Shared {
     settings: ToolSettings,
     colors: ColorState,
     shape_kind: ShapeKind,
+    corner_radius: f64,
 }
 impl Shared {
     fn from_controller(controller: &Controller) -> Self {
@@ -57,13 +58,15 @@ impl Shared {
             settings: controller.settings(),
             colors: controller.colors(),
             shape_kind: controller.shape_kind(),
+            corner_radius: controller.corner_radius(),
         }
     }
 
     fn apply(&self, target: &mut Controller) -> Result<(), ControllerError> {
         target.set_settings(self.settings)?;
         target.set_colors(self.colors)?;
-        target.set_shape_kind(self.shape_kind)
+        target.set_shape_kind(self.shape_kind)?;
+        target.set_corner_radius(self.corner_radius)
     }
 }
 pub const MAX_DOCUMENTS: usize = 32;
@@ -294,6 +297,13 @@ impl Workspace {
             .map_or(self.shared.shape_kind, |tab| tab.controller.shape_kind())
     }
 
+    /// Returns the active tab's corner radius or the stored workspace value in pixels.
+    pub fn corner_radius(&self) -> f64 {
+        self.active_tab().map_or(self.shared.corner_radius, |tab| {
+            tab.controller.corner_radius()
+        })
+    }
+
     /// Returns the shared shape mode even when there is no active tab.
     pub(crate) fn shape_mode(&self) -> hoshi_controller::ShapeMode {
         self.settings().shape.mode
@@ -341,6 +351,18 @@ impl Workspace {
             tab.controller.set_shape_kind(kind)?;
         }
         self.shared.shape_kind = kind;
+        Ok(())
+    }
+
+    /// Rejects out-of-range edits before the controller can cap the radius.
+    pub fn set_corner_radius(&mut self, radius: f64) -> Result<(), WorkspaceError> {
+        if !(0.0..=1000.0).contains(&radius) {
+            return Err(ControllerError::InvalidInput.into());
+        }
+        if let Some(tab) = self.tabs.get_mut(self.active) {
+            tab.controller.set_corner_radius(radius)?;
+        }
+        self.shared.corner_radius = radius;
         Ok(())
     }
 

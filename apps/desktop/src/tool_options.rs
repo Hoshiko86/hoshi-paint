@@ -34,6 +34,7 @@ pub(super) fn refresh(ui: &AppWindow, state: &Workspace) {
     );
     ui.set_brush_smoothing(brush.smoothing);
     ui.set_shape_kind(shape_choice(state.shape_kind()));
+    ui.set_corner_radius(state.corner_radius() as f32);
     let picker = settings.picker;
     ui.set_picker_sampling(if ui.get_picker_screen_sampling() {
         PickerSamplingChoice::Screen
@@ -49,6 +50,16 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController) {
     let (weak, controller) = (ui.as_weak(), state.clone());
     ui.on_select_shape_kind(move |value| {
         update_workspace(&weak, &controller, |w| w.set_shape_kind(shape(value)));
+    });
+    let (weak, controller) = (ui.as_weak(), state.clone());
+    ui.on_edit_corner_radius(move |text| {
+        update_workspace(&weak, &controller, |w| {
+            let radius = text
+                .trim()
+                .parse::<f64>()
+                .map_err(|_| ControllerError::InvalidInput)?;
+            w.set_corner_radius(radius)
+        });
     });
     let (weak, controller) = (ui.as_weak(), state.clone());
     ui.on_select_picker_sampling(move |value| {
@@ -150,14 +161,14 @@ fn bind_brush(ui: &AppWindow, state: SharedController) {
 fn shape(value: ShapeKindChoice) -> ShapeKind {
     match value {
         ShapeKindChoice::Rectangle => ShapeKind::Rectangle,
+        ShapeKindChoice::RoundedRectangle => ShapeKind::RoundedRectangle,
         ShapeKindChoice::Ellipse => ShapeKind::Ellipse,
     }
 }
 fn shape_choice(value: ShapeKind) -> ShapeKindChoice {
     match value {
         ShapeKind::Rectangle => ShapeKindChoice::Rectangle,
-        // RRECT-3 adds a dedicated rounded rectangle choice.
-        ShapeKind::RoundedRectangle => ShapeKindChoice::Rectangle,
+        ShapeKind::RoundedRectangle => ShapeKindChoice::RoundedRectangle,
         ShapeKind::Ellipse => ShapeKindChoice::Ellipse,
     }
 }
