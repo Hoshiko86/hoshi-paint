@@ -145,6 +145,19 @@ pub fn size_u64(value: usize) -> Result<u64, Error> {
     u64::try_from(value).map_err(|_| Error::MemoryLimit)
 }
 
+/// Narrows with `as` semantics (round to nearest, saturate to ±inf, NaN stays NaN).
+#[inline]
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::cast_possible_truncation,
+        reason = "unit values intentionally round to the nearest representable f32"
+    )
+)]
+pub fn unit_f32(value: f64) -> f32 {
+    value as f32
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

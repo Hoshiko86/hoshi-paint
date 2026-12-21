@@ -1,5 +1,6 @@
 //! Shape preview gestures with narrow document, modifier and pivot capabilities.
 use super::{ControllerError, PointerInput, ToolBehavior, ToolCx};
+use crate::convert;
 use hoshi_core::{
     Shape,
     geometry::{Frame, Point, ResizeConstraints, ResizeHandle},
@@ -66,10 +67,10 @@ impl ShapeTool {
                 .clamp(1., f64::from(hoshi_core::MAX_DIMENSION));
             return Self::shape_at(
                 cx.template,
-                (anchor.0 - width / 2.).round() as i32,
-                (anchor.1 - height / 2.).round() as i32,
-                width as u32,
-                height as u32,
+                convert::saturating_i32((anchor.0 - width / 2.).round()),
+                convert::saturating_i32((anchor.1 - height / 2.).round()),
+                convert::saturating_u32(width),
+                convert::saturating_u32(height),
             );
         }
         // Bounds stay inside this small document. The gesture handler only calls
@@ -125,10 +126,10 @@ impl ShapeTool {
         };
         Self::shape_at(
             cx.template,
-            left as i32,
-            top as i32,
-            (width as u32).max(1),
-            (height as u32).max(1),
+            convert::saturating_i32(left),
+            convert::saturating_i32(top),
+            convert::saturating_u32(width).max(1),
+            convert::saturating_u32(height).max(1),
         )
     }
 }
@@ -177,8 +178,8 @@ impl ToolBehavior for ShapeTool {
                 mut original,
                 pivot,
             } => {
-                let dx = (point.x - anchor.x).round() as i32;
-                let dy = (point.y - anchor.y).round() as i32;
+                let dx = convert::saturating_i32((point.x - anchor.x).round());
+                let dy = convert::saturating_i32((point.y - anchor.y).round());
                 original.x = original.x.saturating_add(dx);
                 original.y = original.y.saturating_add(dy);
                 cx.document.adjust_shape(original)?;
