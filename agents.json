@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-21T02:34:47+00:00",
+ "generated": "2026-12-21T02:36:52+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 2,
+ "agents_working": 1,
  "active": 3,
  "rows": [
   {
@@ -26,19 +26,19 @@
    "issue": 663,
    "title": "[CCAST-2] Make the tools module cast-free (cast ratchet)",
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/663",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
+   "pr": 710,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/710",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
    "questions": 1,
    "answers": 1,
    "attempts": 1,
    "fix_rounds": 0,
    "started": "2026-12-21T02:24:21+00:00",
    "finished": null,
-   "run_started": "2026-12-21T02:24:23Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50714037362"
+   "run_started": "2026-12-21T02:36:16Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50715414708"
   },
   {
    "issue": 666,
