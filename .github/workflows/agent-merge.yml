@@ -123,7 +123,10 @@ jobs:
             }
 
             const files = await github.paginate(github.rest.pulls.listFiles, { owner, repo, pull_number: number });
-            const owned = files.map(f => f.filename).filter(f => f.startsWith('.github/') || f.startsWith('docs/adr/'));
+            // Renames count by their old path too: moving a file out of .github/
+            // is an owner-only change.
+            const owned = files.flatMap(f => [f.filename, f.previous_filename].filter(Boolean))
+              .filter(f => f.startsWith('.github/') || f.startsWith('docs/adr/'));
             if (owned.length) return skip(`touches owner-only files: ${owned.join(', ')}`);
 
             // CI must have succeeded on this exact commit.

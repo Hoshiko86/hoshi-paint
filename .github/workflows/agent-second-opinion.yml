@@ -65,15 +65,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
           ACTION: ${{ github.event.action }}
+          BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           go=false
           if [ "$EVENT" = workflow_dispatch ] || [ "$ACTION" = labeled ]; then
             go=true
           else
-            files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[].filename')
-            # Guarded paths: ADRs, the agent pipeline (workflows and the audit
-            # policy), the native format, history, memory, saving.
-            if printf '%s\n' "$files" | grep -qE '^docs/adr/|^\.github/(workflows/|second-opinion/)|^crates/hoshi-core/src/(project|history|history_store|document_history|memory)\.rs$|^apps/desktop/src/(files|workspace|documents)\.rs$'; then
+            # The files of this event's own commit range (the same base and head
+            # the audit reads), not the PR's live file list, which a later push
+            # can already have changed. Renames count by their old path too.
+            files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE...$SHA" \
+              --jq '.files[] | .filename, (.previous_filename // empty)')
+            # Guarded paths: ADRs, the agent pipeline (workflows, the audit
+            # policy, the Codex dispatcher script), the native format, history,
+            # memory, saving.
+            if printf '%s\n' "$files" | grep -qE '^docs/adr/|^\.github/(workflows/|second-opinion/)|^scripts/codex_dispatch\.py$|^crates/hoshi-core/src/(project|history|history_store|document_history|memory)\.rs$|^apps/desktop/src/(files|workspace|documents)\.rs$'; then
               go=true
             fi
             # On a push, audit only if this PR has never had an audit: a PR that
