@@ -2,13 +2,19 @@
 use crate::{
     AppWindow, LayerRow, LayersWindow, SharedController, localization, update, workspace::Workspace,
 };
-use hoshi_controller::{Controller, ControllerError, LayerTransform, PreviewBuffer};
+use hoshi_controller::{Controller, ControllerError, LayerTransform, PreviewBuffer, convert};
 use slint::{ComponentHandle, Image, Model, Rgba8Pixel, SharedPixelBuffer, VecModel};
 use std::rc::Rc;
 
 /// Installs the cached model before the first refresh.
 pub(super) fn install(ui: &AppWindow) {
     ui.set_layers_rows(Rc::new(VecModel::<LayerRow>::default()).into());
+}
+
+// Keep the cache key changing when the generation exceeds i32::MAX.
+fn wrap_i32(value: u64) -> i32 {
+    let low = u32::try_from(value & u64::from(u32::MAX)).unwrap_or(0);
+    i32::from_ne_bytes(low.to_ne_bytes())
 }
 
 /// Replaces rows only when their presentation changes, never for pointer motion alone.
@@ -19,13 +25,13 @@ pub(super) fn refresh(ui: &AppWindow, workspace: &Workspace) {
         let controller = &tab.controller;
         let document = controller.document();
         selected = document.selected_layer();
-        let generation = document.history_generation() as i32;
-        let tab = tab.id as i32;
+        let generation = wrap_i32(document.history_generation());
+        let tab = tab.id.cast_signed();
         let old = ui.get_layers_rows();
         let scale = ui.window().scale_factor();
         let size = (
-            (48. * scale).round().max(1.) as u32,
-            (36. * scale).round().max(1.) as u32,
+            convert::saturating_u32(f64::from((48. * scale).round().max(1.))),
+            convert::saturating_u32(f64::from((36. * scale).round().max(1.))),
         );
         rows = document
             .layers()
@@ -35,7 +41,7 @@ pub(super) fn refresh(ui: &AppWindow, workspace: &Workspace) {
             .enumerate()
             .map(|(row, (index, layer))| LayerRow {
                 name: layer.name().into(),
-                index: index as i32,
+                index: i32::try_from(index).unwrap_or(i32::MAX),
                 visible: layer.visible(),
                 selected: index == selected,
                 thumbnail: layer_thumbnail(
@@ -43,8 +49,9 @@ pub(super) fn refresh(ui: &AppWindow, workspace: &Workspace) {
                     index,
                     size,
                     generation,
-                    old.row_data(row)
-                        .filter(|old| old.tab == tab && old.index == index as i32),
+                    old.row_data(row).filter(|old| {
+                        old.tab == tab && old.index == i32::try_from(index).unwrap_or(i32::MAX)
+                    }),
                 ),
                 tab,
                 generation,
@@ -142,22 +149,27 @@ fn command(
     }
 }
 
+// Sign-extend before reinterpreting so negative inputs retain their wrapped indices.
+fn layer_index(index: i32) -> usize {
+    isize::try_from(index).unwrap_or(-1).cast_unsigned()
+}
+
 /// Registers layer commands; a closed workspace is rejected before borrowing it.
 pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &localization::Localizer) {
     let (main, controller) = (ui.as_weak(), state.clone());
     ui.on_layer_select(move |index| {
-        command(&main, &controller, |c| c.select_layer(index as usize))
+        command(&main, &controller, |c| c.select_layer(layer_index(index)))
     });
     let (main, controller) = (ui.as_weak(), state.clone());
     ui.on_layer_move(move |from, to| {
         command(&main, &controller, |c| {
-            c.move_layer(from as usize, to as usize)
+            c.move_layer(layer_index(from), layer_index(to))
         })
     });
     let (main, controller) = (ui.as_weak(), state.clone());
     ui.on_layer_visible(move |index, visible| {
         command(&main, &controller, |c| {
-            c.set_layer_visible(index as usize, visible)
+            c.set_layer_visible(layer_index(index), visible)
         })
     });
     let (main, controller) = (ui.as_weak(), state.clone());

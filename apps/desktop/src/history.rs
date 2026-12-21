@@ -159,15 +159,23 @@ impl Model for HistoryModel {
         self
     }
 }
+
+// Both halves are exact in f64, so only the final addition rounds.
+fn u64_f64(value: u64) -> f64 {
+    let hi = u32::try_from(value >> 32).unwrap_or(u32::MAX);
+    let lo = u32::try_from(value & u64::from(u32::MAX)).unwrap_or(u32::MAX);
+    f64::from(hi) * 4_294_967_296.0 + f64::from(lo)
+}
+
 fn disk_size(bytes: u64) -> String {
     if bytes < 1024 {
         format!("{bytes} B")
     } else if bytes < 1024 * 1024 {
-        format!("{:.1} KiB", bytes as f64 / 1024.)
+        format!("{:.1} KiB", u64_f64(bytes) / 1024.)
     } else if bytes < 1024 * 1024 * 1024 {
-        format!("{:.1} MiB", bytes as f64 / (1024. * 1024.))
+        format!("{:.1} MiB", u64_f64(bytes) / (1024. * 1024.))
     } else {
-        format!("{:.2} GiB", bytes as f64 / (1024. * 1024. * 1024.))
+        format!("{:.2} GiB", u64_f64(bytes) / (1024. * 1024. * 1024.))
     }
 }
 
@@ -209,7 +217,7 @@ pub(super) fn refresh(ui: &AppWindow, workspace: &Workspace) {
     };
     let document = active.document();
     ui.set_history_can_jump(document.active_shape().is_none());
-    ui.set_history_position(document.history_position() as i32);
+    ui.set_history_position(i32::try_from(document.history_position()).unwrap_or(i32::MAX));
     let hint = text.text(if document.active_shape().is_some() {
         "history_status_commit_first"
     } else {
@@ -306,10 +314,8 @@ pub(super) fn bind_window(
     });
     let (main, state) = (ui.as_weak(), controller);
     ui.on_history_jump(move |index| {
-        if index >= 0 {
-            update(&main, &state, |c| {
-                c.go_to_history_step(index as usize).map(|_| ())
-            });
+        if let Ok(index) = usize::try_from(index) {
+            update(&main, &state, |c| c.go_to_history_step(index).map(|_| ()));
         }
     });
     let main = ui.as_weak();
