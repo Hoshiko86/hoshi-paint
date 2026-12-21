@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-21T01:34:59+00:00",
+ "generated": "2026-12-21T01:36:34+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 4,
- "active": 5,
+ "active": 4,
  "rows": [
   {
    "issue": 695,
@@ -75,24 +75,6 @@
    "finished": null,
    "run_started": "2026-12-21T01:29:58Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50707867317"
-  },
-  {
-   "issue": 674,
-   "title": "[PEN-2] Pressure in controller pointer input and brush strokes",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/674",
-   "pr": 694,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/694",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 2,
-   "answers": 2,
-   "attempts": 2,
-   "fix_rounds": 0,
-   "started": "2026-12-21T00:54:37+00:00",
-   "finished": null,
-   "run_started": "2026-12-21T01:24:04Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50707220229"
   },
   {
    "issue": 650,
@@ -327,6 +309,24 @@
    "finished": "2026-12-21T01:20:08+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/692"
+  },
+  {
+   "issue": 674,
+   "title": "[PEN-2] Pressure in controller pointer input and brush strokes",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/674",
+   "pr": 694,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/694",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 2,
+   "answers": 2,
+   "attempts": 2,
+   "fix_rounds": 0,
+   "started": "2026-12-21T00:54:37+00:00",
+   "finished": "2026-12-21T01:35:52+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/694"
   }
  ]
 }
