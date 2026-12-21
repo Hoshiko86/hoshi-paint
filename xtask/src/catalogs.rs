@@ -1,15 +1,19 @@
-//! Translator notes must stay in sync with the English source catalog.
+//! Check embedded catalogs and translator notes against the English source.
 
 #[cfg(test)]
 mod tests {
-    use std::collections::BTreeMap;
+    use std::collections::{BTreeMap, BTreeSet};
+    use std::fs;
     use std::process::Command;
+
+    const I18N: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../apps/desktop/i18n");
+    type Catalog = BTreeMap<String, String>;
 
     // Keep xtask dependency-free. Use the scripts suite's Python interpreter
     // for JSON decoding, with NUL separators to preserve multiline messages.
-    fn catalog(name: &str) -> BTreeMap<String, String> {
+    fn catalog(name: &str) -> Catalog {
         let output = Command::new(if cfg!(windows) { "python" } else { "python3" })
-            .current_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../apps/desktop/i18n"))
+            .current_dir(I18N)
             .args([
                 "-c",
                 r#"
@@ -68,6 +72,125 @@ with open(sys.argv[1], encoding='utf-8') as source:
                 let token = format!("{{{name}}}");
                 assert!(notes[&key].contains(&token), "{key} must mention {token}");
             }
+        }
+    }
+
+    fn registry_errors(files: &BTreeMap<String, Catalog>, source: &str) -> Vec<String> {
+        let included: BTreeSet<_> = source
+            .lines()
+            .filter_map(|line| {
+                let code = line.split("//").next()?;
+                let (_, path) = code.split_once("include_str!(\"../../i18n/")?;
+                Some(path.split_once('"')?.0)
+            })
+            .collect();
+        let names: BTreeSet<_> = files.keys().map(String::as_str).collect();
+        names
+            .difference(&included)
+            .map(|name| format!("{name}: missing include in locales.rs"))
+            .chain(
+                included
+                    .difference(&names)
+                    .map(|name| format!("{name}: missing catalog file")),
+            )
+            .collect()
+    }
+
+    fn has_access_key(value: &str) -> bool {
+        let mut chars = value.chars();
+        let mut found = false;
+        while let Some(ch) = chars.next() {
+            if ch == '&' {
+                match chars.next() {
+                    Some('&') => continue,
+                    Some(key) if !found && key.is_alphanumeric() => found = true,
+                    _ => return false,
+                }
+            }
+        }
+        found
+    }
+
+    fn catalog_errors(name: &str, values: &Catalog, english: &Catalog) -> Vec<String> {
+        let mut errors = Vec::new();
+        for (key, value) in values {
+            let mut report = |reason| errors.push(format!("{name}: {key}: {reason}"));
+            if value.trim().is_empty() {
+                report("empty value");
+            }
+            if let Some(source) = english.get(key) {
+                if (value.starts_with(' ') && !source.starts_with(' '))
+                    || (value.ends_with(' ') && !source.ends_with(' '))
+                {
+                    report("unexpected leading or trailing space");
+                }
+                // Count separators so a final empty line is significant.
+                if value.matches('\n').count() != source.matches('\n').count() {
+                    report("line count differs from en-US");
+                }
+            }
+            if key.starts_with("menu_") && !has_access_key(value) {
+                report("expected one access key");
+            }
+        }
+        errors
+    }
+
+    #[test]
+    fn catalogs_match_registry_and_english() {
+        let files: BTreeMap<_, _> = fs::read_dir(I18N)
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+            .filter(|name| name.ends_with(".json") && name != "context.json")
+            .map(|name| {
+                let values = catalog(&name);
+                (name, values)
+            })
+            .collect();
+        let source = include_str!("../../apps/desktop/src/localization/locales.rs");
+        let mut errors = registry_errors(&files, source);
+        let english = files.get("en-US.json").expect("missing en-US.json");
+        for (name, values) in &files {
+            errors.extend(catalog_errors(name, values, english));
+        }
+        assert!(errors.is_empty(), "{}", errors.join("\n"));
+    }
+
+    #[test]
+    fn rejects_orphans_and_missing_includes() {
+        let files = BTreeMap::from([("a.json".into(), Catalog::new())]);
+        let source = r#"catalog: include_str!("../../i18n/b.json"),"#;
+        let errors = registry_errors(&files, source);
+        assert!(errors.iter().any(|e| e.contains("a.json")));
+        assert!(errors.iter().any(|e| e.contains("b.json")));
+    }
+
+    fn check_value(key: &str, value: &str, source: &str) -> Vec<String> {
+        let entry = |text: &str| Catalog::from([(key.into(), text.into())]);
+        catalog_errors("test.json", &entry(value), &entry(source))
+    }
+
+    #[test]
+    fn rejects_empty_values_and_unexpected_spaces() {
+        for value in ["", "  ", " x", "x "] {
+            assert!(!check_value("label", value, "x").is_empty());
+        }
+        assert!(check_value("status_shape", " x", " y").is_empty());
+    }
+
+    #[test]
+    fn rejects_changed_line_counts() {
+        assert!(!check_value("label", "x", "x\ny").is_empty());
+        assert!(!check_value("label", "x\n", "x").is_empty());
+    }
+
+    #[test]
+    fn rejects_missing_duplicate_and_invalid_access_keys() {
+        for value in ["x", "x&&y", "&x&y", "x&", "&!"] {
+            assert!(!check_value("menu_x", value, "&x").is_empty());
+        }
+        for value in ["ファイル(&F)", "&&&1", "&É&&"] {
+            assert!(check_value("menu_x", value, "&x").is_empty());
         }
     }
 }
