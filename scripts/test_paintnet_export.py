@@ -98,6 +98,25 @@ class DriverTests(unittest.TestCase):
         combo.selected_text.assert_called_once()
         combo.type_keys.assert_not_called()
 
+    def test_blend_mode_verified_after_expand_state_error(self):
+        dialog = fake_window("Layer Properties")
+        combo = dialog.child_window.return_value
+        combo.get_expand_state.side_effect = type("COMError", (Exception,), {})
+        combo.selected_text.return_value = "Additive"
+        driver.choose_blend_mode(dialog, "Additive")
+        combo.select.assert_called_once_with("Additive")
+        combo.get_expand_state.assert_called_once()
+        combo.selected_text.assert_called_once()
+        combo.item_count.assert_not_called()
+
+    def test_blend_mode_retries_selected_text_once(self):
+        dialog = fake_window("Layer Properties")
+        combo = dialog.child_window.return_value
+        combo.get_expand_state.return_value = 0
+        combo.selected_text.side_effect = [type("COMError", (Exception,), {}), "Additive"]
+        driver.choose_blend_mode(dialog, "Additive")
+        self.assertEqual(combo.selected_text.call_count, 2)
+
     def test_blend_mode_keyboard_search_after_wrong_selection(self):
         for error in (None, type("COMError", (Exception,), {})):
             with self.subTest(error=error):
