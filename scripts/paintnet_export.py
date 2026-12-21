@@ -307,20 +307,17 @@ class PaintNet:
             time.sleep(0.2)
 
     def confirm(self, button, previous):
-        title_pattern = ".*"
-        if button == "Flatten":
-            title_pattern = r".*[Ff]latten.*"
-            button = r"Flatten$"
+        pattern = r"Flatten\Z" if button == "Flatten" else f"(?i){button}"
 
         def has_button(window):
-            return any(re.match(button, control.window_text(), re.I)
+            return any(re.match(pattern, control.window_text())
                        and control.is_visible() and control.is_enabled()
                        for control in window.descendants(control_type="Button"))
 
-        dialog = self.wait_dialog(title_pattern, has_button, previous, f"dialog with {button}")
+        dialog = self.wait_dialog(".*", has_button, previous, f"dialog with {button}")
         with self.action(f"click Button {button}"):
             title = dialog.window_text()
-            dialog.child_window(control_type="Button", title_re=f"(?i){button}").click_input()
+            dialog.child_window(control_type="Button", title_re=pattern).click_input()
             self.wait_closed(title)
 
     def find_visible(self, kind, pattern):
