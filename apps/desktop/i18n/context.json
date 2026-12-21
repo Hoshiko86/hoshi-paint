@@ -6,6 +6,8 @@
   "path_smoothing": "Tool options checkbox for smoothing the stroke trajectory. Two short words.",
   "brush_width": "Accessible name of the brush size field in tool options. Short noun phrase.",
   "eraser": "Tools panel tooltip. Noun for the tool that removes paint. One word.",
+  "pencil": "Tools panel label and tooltip for the tool that draws one-pixel strokes. Use the same noun as history_pencil.",
+  "hint_pencil": "Keyboard shortcut in the Pencil tooltip. Keep the uppercase Latin letter P in all languages.",
   "eyedropper": "Tools panel tooltip for the tool that samples a color. Short noun phrase.",
   "screen_picker": "Unused alternate screen sampling command. Short verb phrase matching pick_from_screen.",
   "tool": "Unused noun label introducing the active drawing tool. One word plus punctuation.",

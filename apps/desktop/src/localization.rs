@@ -149,6 +149,7 @@ catalog_keys! {
         height => set_height,
         hex_apply => set_hex_apply,
         hex_color => set_hex_color,
+        hint_pencil => set_hint_pencil,
         history => set_history,
         history_merge_layer_down => set_history_merge_layer_down,
         hsv_range => set_hsv_range,
@@ -265,6 +266,7 @@ catalog_keys! {
         pattern_horizontal => set_pattern_horizontal,
         pattern_solid => set_pattern_solid,
         pattern_vertical => set_pattern_vertical,
+        pencil => set_pencil,
         pick_from_screen => set_pick_from_screen,
         picker_after_click => set_picker_after_click,
         picker_after_previous => set_picker_after_previous,
@@ -1399,6 +1401,14 @@ mod tests {
                     .is_some()
             );
             window.hide().unwrap();
+        }
+    }
+
+    #[test]
+    fn pencil_hint_matches_the_tool_shortcut_in_every_catalog() {
+        let shortcut = ToolId::Pencil.shortcut().to_ascii_uppercase().to_string();
+        for locale in LOCALES {
+            assert_eq!(catalog(locale)["hint_pencil"], shortcut, "{}", locale.tag());
         }
     }
 

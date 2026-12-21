@@ -290,6 +290,7 @@ fn select_line_from_rail(ui: &AppWindow) {
         "Shapes",
         "Brush",
         "Eraser",
+        "Pencil",
         "Color Picker",
     ]
     .map(|label| button(label).absolute_position());
@@ -299,4 +300,86 @@ fn select_line_from_rail(ui: &AppWindow) {
     let line = button("Line / Curve");
     line.mock_single_click(PointerEventButton::Left);
     assert_eq!(line.accessible_checked(), Some(true));
+}
+
+#[test]
+fn pencil_draws_one_pixel_lines_in_both_colors_regardless_of_brush_width() {
+    use hoshi_desktop::Translations;
+    use i_slint_backend_testing::{ElementHandle, TestingBackend, TestingBackendOptions};
+    use slint::Model;
+
+    slint::platform::set_platform(Box::new(TestingBackend::new(TestingBackendOptions {
+        mock_time: true,
+        threading: false,
+        renderer_name: Some("software".into()),
+    })))
+    .unwrap();
+    let (ui, state) = create_app().unwrap();
+    let primary = Color::rgba(23, 42, 77, 255);
+    let secondary = Color::rgba(210, 100, 20, 255);
+    {
+        let mut controller = state.borrow_mut();
+        controller
+            .new_image(128, 128, 96., Color::TRANSPARENT)
+            .unwrap();
+        controller.set_primary_color(primary).unwrap();
+        controller.set_secondary_color(secondary).unwrap();
+    }
+    refresh_workspace(&ui, &state);
+    ui.set_in_window_panels(true);
+    ui.window().set_size(LogicalSize::new(1120., 760.));
+    ui.show().unwrap();
+    ui.invoke_choose_tool("paintbrush".into());
+    ui.invoke_edit_stroke_width_pixels(25.);
+    assert_eq!(state.borrow().brush_width(), 25.);
+    ui.window().take_snapshot().unwrap();
+    let text = ui.global::<Translations>();
+    assert_eq!(text.get_hint_pencil(), "P");
+    ElementHandle::find_by_accessible_label(&ui, &text.get_pencil())
+        .next()
+        .unwrap()
+        .mock_single_click(PointerEventButton::Left);
+    assert_eq!(state.borrow().tool(), Tool::Pencil);
+    ui.invoke_close_tools();
+    ui.window().take_snapshot().unwrap();
+    assert!(
+        ElementHandle::find_by_accessible_label(&ui, "Brush width")
+            .next()
+            .is_none()
+    );
+
+    let mut expected = vec![Color::TRANSPARENT; 128 * 128];
+    for (button, y, color) in [
+        (PointerEventButton::Left, 40, primary),
+        (PointerEventButton::Right, 80, secondary),
+    ] {
+        pencil_drag(&ui, button, y as f32);
+        expected[y * 128 + 32..=y * 128 + 96].fill(color);
+        assert_eq!(state.borrow().composite(), expected);
+        let position = state.borrow().history_position();
+        assert_eq!(
+            ui.get_history_rows().row_data(position).unwrap().label,
+            "Pencil"
+        );
+    }
+    assert_eq!(state.borrow().document().undo_len(), 2);
+    ui.hide().unwrap();
+}
+
+fn pencil_drag(ui: &AppWindow, button: PointerEventButton, y: f32) {
+    let point = |x: f32| {
+        LogicalPosition::new(
+            ui.get_canvas_left() + ui.get_offset_x() + (x + 0.5) * ui.get_zoom(),
+            ui.get_canvas_top() + ui.get_offset_y() + (y + 0.5) * ui.get_zoom(),
+        )
+    };
+    ui.window().dispatch_event(WindowEvent::PointerPressed {
+        position: point(32.),
+        button,
+    });
+    let position = point(96.);
+    ui.window()
+        .dispatch_event(WindowEvent::PointerMoved { position });
+    ui.window()
+        .dispatch_event(WindowEvent::PointerReleased { position, button });
 }
