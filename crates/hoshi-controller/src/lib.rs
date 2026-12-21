@@ -740,10 +740,15 @@ impl Controller {
         self.document.flatten_for_save(matte)?;
         Ok(())
     }
+    /// Releases derived render data without changing the document.
+    pub fn release_caches(&mut self) {
+        self.composite_cache.get_mut().clear();
+    }
+
     pub fn replace_document(&mut self, mut document: Document) {
         self.clear_gesture();
         document.set_pixel_resampling(self.settings.pixel_resampling);
-        self.composite_cache.get_mut().clear();
+        self.release_caches();
         self.document = document;
         self.pick = None;
         self.last_pointer = None;
@@ -821,4 +826,37 @@ impl Controller {
         self.document.flatten()?;
         Ok(())
     }
+}
+
+#[cfg(test)]
+#[test]
+fn release_caches_returns_memory_and_preserves_pixels() {
+    use hoshi_core::memory_usage;
+
+    // Isolate the process-wide memory counter from parallel tests.
+    if std::env::var_os("HOSHI_RELEASE_CHILD").is_none() {
+        assert!(
+            std::process::Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "release_caches_returns_memory_and_preserves_pixels"
+                ])
+                .env("HOSHI_RELEASE_CHILD", "1")
+                .status()
+                .unwrap()
+                .success()
+        );
+        return;
+    }
+
+    let mut controller = Controller::new(300, 200).unwrap();
+    let baseline = memory_usage();
+    let before = controller.cached_document_into::<PreviewImage>();
+    assert!(memory_usage() > baseline);
+    controller.release_caches();
+    assert_eq!(memory_usage(), baseline);
+    assert_eq!(
+        controller.cached_document_into::<PreviewImage>().rgba,
+        before.rgba
+    );
 }

@@ -378,6 +378,12 @@ impl Workspace {
         }
         Ok(())
     }
+    fn release_active_caches(&mut self) {
+        if let Some(controller) = self.active_mut() {
+            controller.release_caches();
+        }
+    }
+
     pub fn activate(&mut self, id: u32) -> Result<(), WorkspaceError> {
         let index = self
             .tabs
@@ -390,6 +396,7 @@ impl Workspace {
         self.finish()?;
         self.shared = self.shared_settings();
         self.shared.apply(&mut self.tabs[index].controller)?;
+        self.release_active_caches();
         self.active = index;
         Ok(())
     }
@@ -443,6 +450,7 @@ impl Workspace {
         };
         let id = self.next_id;
         self.next_id += 1;
+        self.release_active_caches();
         self.tabs.push(DocumentTab::new(id, c, path, name));
         self.active = self.tabs.len() - 1;
         Ok(id)
@@ -560,6 +568,7 @@ impl Workspace {
             if let Some(tab) = next {
                 shared.apply(&mut tab.controller)?;
             }
+            self.release_active_caches();
             self.shared = shared;
             self.tabs.remove(index);
             self.active = index.min(self.tabs.len().saturating_sub(1));
@@ -626,6 +635,43 @@ mod tests {
     use super::Workspace;
     use hoshi_controller::{ColorSlot, ColorState, SampleSize};
     use hoshi_core::{Color, FillPattern, Hardness, ShapeKind, Spacing};
+
+    #[test]
+    fn switching_tabs_releases_background_cache() {
+        use hoshi_controller::PreviewImage;
+        use hoshi_core::memory_usage;
+
+        // Isolate the process-wide memory counter from parallel tests.
+        if std::env::var_os("HOSHI_TAB_CACHE_CHILD").is_none() {
+            assert!(
+                std::process::Command::new(std::env::current_exe().unwrap())
+                    .args([
+                        "--exact",
+                        "workspace::tests::switching_tabs_releases_background_cache"
+                    ])
+                    .env("HOSHI_TAB_CACHE_CHILD", "1")
+                    .status()
+                    .unwrap()
+                    .success()
+            );
+            return;
+        }
+
+        let mut workspace = Workspace::default();
+        let first = workspace.active_id().unwrap();
+        workspace
+            .new_image(32, 32, 96., Color::rgba(10, 20, 30, 255))
+            .unwrap();
+        let second = workspace.active_id().unwrap();
+        let render = |w: &Workspace| w.active().unwrap().cached_document_into::<PreviewImage>();
+        let baseline = memory_usage();
+        let before = render(&workspace);
+        assert!(memory_usage() > baseline);
+        workspace.activate(first).unwrap();
+        assert_eq!(memory_usage(), baseline);
+        workspace.activate(second).unwrap();
+        assert_eq!(render(&workspace).rgba, before.rgba);
+    }
 
     #[test]
     fn active_accessors_follow_tab_switches_and_last_close() {
