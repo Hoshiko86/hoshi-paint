@@ -24,6 +24,15 @@
   "main_red": false,
   "merge_line": [
    {
+    "pr": 823,
+    "title": "Agents page: make stalls obvious",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/823",
+    "stage": "owner_merge",
+    "waits": "Ready: waits for your merge",
+    "auto": false,
+    "opened": "2026-12-22T21:42:16Z"
+   },
+   {
     "pr": 818,
     "title": "[AUDIT] After a detected race the dispatcher still starts, and codex_dispatch.py only looks at completed CI runs, so an ",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/818",
@@ -31,15 +40,6 @@
     "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 2 more",
     "auto": true,
     "opened": "2026-12-22T21:24:41Z"
-   },
-   {
-    "pr": 823,
-    "title": "Agents page: make stalls obvious",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/823",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
-    "auto": false,
-    "opened": "2026-12-22T21:42:16Z"
    },
    {
     "pr": 820,
@@ -61,7 +61,7 @@
    }
   ]
  },
- "generated": "2026-12-22T21:42:33+00:00",
+ "generated": "2026-12-22T21:43:56+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 3,
@@ -83,8 +83,8 @@
     "audits": 1,
     "findings": 2
    },
-   "active_seconds": 7074,
-   "elapsed_seconds": 58517,
+   "active_seconds": 7157,
+   "elapsed_seconds": 58600,
    "started": "2026-12-22T05:27:16+00:00",
    "finished": null,
    "run_started": "2026-12-22T21:40:23Z",
@@ -112,8 +112,8 @@
     "deferred": 1,
     "answered_at": "2026-12-22T21:26:28+00:00"
    },
-   "active_seconds": 1682,
-   "elapsed_seconds": 1687,
+   "active_seconds": 1765,
+   "elapsed_seconds": 1770,
    "started": "2026-12-22T21:14:26+00:00",
    "finished": null,
    "run_started": "2026-12-22T21:38:48Z",
@@ -141,8 +141,8 @@
     "deferred": 2,
     "answered_at": "2026-12-22T21:37:11+00:00"
    },
-   "active_seconds": 1684,
-   "elapsed_seconds": 1684,
+   "active_seconds": 1767,
+   "elapsed_seconds": 1767,
    "started": "2026-12-22T21:14:29+00:00",
    "finished": null,
    "run_started": "2026-12-22T21:35:02Z",
@@ -370,7 +370,7 @@
     "deferred": 2,
     "answered_at": "2026-12-22T04:28:21+00:00"
    },
-   "active_seconds": 15157,
+   "active_seconds": 14339,
    "elapsed_seconds": 47708,
    "started": "2026-12-22T03:55:36+00:00",
    "finished": "2026-12-22T17:10:44+00:00",
