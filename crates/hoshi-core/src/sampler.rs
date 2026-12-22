@@ -15,6 +15,11 @@ impl Document {
             None
         };
         let mut sampler = match preview {
+            Some(ActiveEdit::Effect(active)) => CompositeSampler {
+                effect: Some(active),
+                clip: active.preview_clip.as_ref(),
+                ..CompositeSampler::new(active.finished.as_deref().unwrap_or(&self.state), None)
+            },
             Some(ActiveEdit::Shape(shape)) => CompositeSampler {
                 clip: shape.preview_clip.as_ref(),
                 ..CompositeSampler::new(&self.state, Some(shape.shape))
@@ -127,11 +132,24 @@ impl Document {
         }
         let mut background = Color::TRANSPARENT;
         let mut tiles = std::collections::HashSet::new();
-        for layer in &self.state.layers {
-            if layer.visible {
-                background = layer.pixels.background().over(background, layer.opacity);
-                tiles.extend(layer.pixels.tile_positions());
+        for (index, layer) in sampler.state.layers.iter().enumerate() {
+            if !layer.visible {
+                continue;
             }
+            let mut pixels = layer.pixels();
+            if let Some(effect) = sampler.effect.filter(|effect| effect.layer == index) {
+                if let Some(mask) = sampler.clip {
+                    // Outside the mask the source background still applies.
+                    tiles.extend(effect.rendered.tile_positions());
+                    if pixels.background().a != effect.rendered.background().a {
+                        tiles.extend(mask.stored_tiles().map(|(position, _)| position));
+                    }
+                } else {
+                    pixels = &effect.rendered;
+                }
+            }
+            background = pixels.background().over(background, layer.opacity);
+            tiles.extend(pixels.tile_positions());
         }
         if background.a == 255 {
             for (tx, ty) in tiles {
@@ -212,6 +230,7 @@ pub struct CompositeSampler<'a> {
     pixel_resampling: Resampling,
     active: Option<RasterShape>,
     line: Option<crate::line_curve::PreparedLine<'a>>,
+    effect: Option<&'a crate::active_edit::EffectPreview>,
     stroke: Option<&'a painting::ActiveStroke>,
     clip: Option<&'a MaskStore>,
 }
@@ -223,6 +242,7 @@ impl<'a> CompositeSampler<'a> {
             pixel_resampling: Resampling::Bicubic,
             active: preview.map(RasterShape::new),
             line: None,
+            effect: None,
             stroke: None,
             clip: None,
         }
@@ -249,8 +269,9 @@ impl<'a> CompositeSampler<'a> {
                 .as_ref()
                 .filter(|_| index == self.state.selected);
             let line = self.line.as_ref().filter(|_| index == self.state.selected);
+            let effect = self.effect.filter(|active| active.layer == index);
             let mut color = original;
-            if shape.is_some() || line.is_some() || stroke.is_some() {
+            if shape.is_some() || line.is_some() || stroke.is_some() || effect.is_some() {
                 let coverage = self.clip.map_or(255, |mask| mask.get(x, y));
                 if coverage != 0 {
                     if let Some(preview) = shape
@@ -261,6 +282,9 @@ impl<'a> CompositeSampler<'a> {
                     }
                     if let Some(stroke) = stroke {
                         color = stroke.apply(x, y, color);
+                    }
+                    if let Some(active) = effect {
+                        color = active.rendered.get(x, y);
                     }
                     if color != original {
                         color = clip::clip_color(original, color, coverage);

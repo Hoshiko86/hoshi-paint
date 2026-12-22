@@ -7,6 +7,7 @@ from unittest.mock import Mock
 import health
 import health_backfill
 import health_agents
+import health_pipeline
 
 NOW = dt.datetime(2026, 12, 18, 12, tzinfo=dt.timezone.utc)
 FLOORS = [
@@ -604,3 +605,119 @@ class ParityFreshnessTests(unittest.TestCase):
         result = health.collect_parity(self.FakeGitHub([], fail=True))
         self.assertIn("percent", result)
         self.assertNotIn("doc_changed", result)
+
+
+class PipelineTests(unittest.TestCase):
+    @staticmethod
+    def issue(number, labels, files=("crates/a.rs",)):
+        body = "## Files\n" + "".join(f"- `{f}`\n" for f in files) if files is not None else "No files."
+        return {"number": number, "title": f"T{number}", "html_url": f"i{number}", "body": body,
+                "labels": [{"name": n} for n in labels]}
+
+    def test_queue_follows_dispatcher_order_and_reasons(self):
+        issues = [
+            self.issue(10, ["codex-task", "codex-running"], ["crates/busy.rs"]),
+            self.issue(20, ["codex-task", "codex-queue"], ["crates/busy.rs"]),
+            self.issue(30, ["codex-task", "codex-queue"], ["crates/free.rs"]),
+            self.issue(25, ["codex-task", "codex-queue", "codex-queue-first"], ["crates/pr.rs"]),
+            self.issue(40, ["codex-task", "codex-queue"], ["crates/free.rs"]),
+            self.issue(50, ["codex-task", "codex-queue"], ["crates/other.rs"]),
+            self.issue(60, ["codex-task", "codex-queue", "blocked"]),
+            self.issue(70, ["codex-task", "codex-queue"], None),
+        ]
+        plan = health_pipeline.plan_queue(issues, {99: {"crates/pr.rs"}}, set(), answer_runs=1, max_runs=3)
+        self.assertEqual((plan["slots_used"], plan["slots"]), (2, 3))  # one run + #10 reserved
+        got = [(r["issue"], r["state"]) for r in plan["up_next"]]
+        self.assertEqual(got, [(25, "files"), (20, "files"), (30, "next"), (40, "files"), (50, "slot"), (70, "stuck")])
+        reasons = {r["issue"]: r["waits"] for r in plan["up_next"]}
+        self.assertEqual(reasons[25], "crates/pr.rs in use by PR 99")
+        self.assertEqual(reasons[20], "crates/busy.rs in use by #10")
+        self.assertEqual(reasons[40], "crates/free.rs in use by #30")
+        self.assertEqual([h["issue"] for h in plan["held"]], [60])
+
+    def pr(self, number, ref="codex/1-x", **extra):
+        return {"number": number, "title": "P", "html_url": f"p{number}", "head": {"ref": ref},
+                "labels": [], "created_at": f"2026-12-22T0{number % 10}:00:00Z", **extra}
+
+    def test_merge_waits(self):
+        ok = {"state": "success"}
+        done = [{"name": "core", "status": "completed", "conclusion": "success"}]
+        wait = health_pipeline.merge_wait
+        self.assertEqual(wait(self.pr(1), {"a.rs"}, ok, done), ("merging", "Ready: merges automatically"))
+        self.assertEqual(wait(self.pr(1, "claude/x"), {"a.rs"}, ok, done)[0], "owner_merge")
+        self.assertEqual(wait(self.pr(1), {".github/workflows/x.yml"}, ok, done)[0], "owner_merge")
+        self.assertEqual(wait(self.pr(1), {"a.rs"}, None, done), ("review", "Waiting for Claude's review"))
+        self.assertEqual(wait(self.pr(1), {"a.rs"}, {"state": "failure", "description": "Fix it"}, done),
+                         ("fixes", "Fix it"))
+        self.assertEqual(wait(self.pr(1), {"a.rs"}, ok,
+                              [{"name": "core (macos)", "status": "in_progress", "conclusion": None}])[0], "ci")
+        self.assertEqual(wait(self.pr(1), {"a.rs"}, ok,
+                              [{"name": "core (macos)", "status": "completed", "conclusion": "cancelled"},
+                               {"name": "ci-ok", "status": "completed", "conclusion": "failure"}]),
+                         ("ci_failed", "CI cancelled, needs a re-run: core (macos)"))
+        self.assertEqual(wait(self.pr(1, mergeable_state="dirty"), {"a.rs"}, ok, done)[1], "Merge conflict")
+        line = health_pipeline.merge_line([
+            {"pr": self.pr(2), "files": {"a.rs"}, "review": None, "checks": done},
+            {"pr": self.pr(3), "files": {"a.rs"}, "review": ok, "checks": done},
+        ])
+        self.assertEqual([r["pr"] for r in line], [3, 2])
+
+
+class CodeScanningTests(unittest.TestCase):
+    def test_only_counts_are_published(self):
+        alerts = [
+            {"number": 3, "rule": {"severity": "warning", "id": "rule/a", "description": "Rule A"},
+             "most_recent_instance": {"location": {"path": "a.py", "start_line": 4}}, "html_url": "u3"},
+            {"number": 7, "rule": {"security_severity_level": "high", "id": "rule/b", "description": "Rule B"},
+             "most_recent_instance": {"location": {"path": "b.yml", "start_line": 9}}, "html_url": "u7"},
+        ]
+        got = health.summarize_scan_alerts(alerts)
+        self.assertEqual(got, {"open": 2, "by_severity": {"warning": 1, "high": 1}})
+        self.assertNotIn("Rule", json.dumps(got))
+
+
+class StallTests(unittest.TestCase):
+    def test_running_issue_with_pr_is_named_by_pr_and_pr_lists_what_it_blocks(self):
+        issue = PipelineTests.issue
+        issues = [issue(797, ["codex-task", "codex-running"], ["apps/desktop/src/workspace.rs"]),
+                  issue(794, ["codex-task", "codex-queue"], ["apps/desktop/src/workspace.rs"]),
+                  issue(807, ["codex-task", "codex-queue"], ["apps/desktop/src/workspace.rs", "crates/x.rs"])]
+        prs = health_pipeline.pr_for_issue([(805, "codex/797-open"), (811, "claude/x")])
+        self.assertEqual(prs, {797: 805})
+        plan = health_pipeline.plan_queue(issues, {805: {"apps/desktop/src/workspace.rs"}}, {797}, 0, 4, prs)
+        self.assertEqual([r["held_by"] for r in plan["up_next"]], [["PR 805"], ["PR 805"]])
+        line = [{"pr": 805}, {"pr": 811}]
+        health_pipeline.add_blocks(line, plan["up_next"])
+        self.assertEqual([r["blocks"] for r in line], [[794, 807], []])
+
+    def test_step_since(self):
+        since = health_pipeline.step_since
+        checks = [{"status": "completed", "conclusion": "success", "started_at": "2026-12-22T13:30:00Z"},
+                  {"status": "queued", "conclusion": None, "started_at": "2026-12-22T21:13:00Z"}]
+        self.assertEqual(since("ci", {}, None, checks), ("2026-12-22T21:13:00Z", "2026-12-22T21:13:00Z"))
+        review = {"state": "success", "updated_at": "2026-12-22T16:47:00Z"}
+        self.assertEqual(since("merging", {}, review, []), ("2026-12-22T16:47:00Z", None))
+        self.assertEqual(since("review", {"updated_at": "u"}, None, []), ("u", None))
+
+
+class MergeLineGapTests(unittest.TestCase):
+    def test_newest_attempt_wins_over_a_cancelled_one(self):
+        checks = [
+            {"id": 1, "name": "core (macos-latest)", "status": "completed", "conclusion": "cancelled",
+             "started_at": "2026-12-22T21:40:16Z"},
+            {"id": 2, "name": "ci-ok", "status": "completed", "conclusion": "failure", "started_at": "2026-12-22T21:40:37Z"},
+            {"id": 3, "name": "core (macos-latest)", "status": "queued", "conclusion": None,
+             "started_at": "2026-12-22T22:12:00Z"},
+        ]
+        pr = PipelineTests.pr(None, 805)
+        stage, waits = health_pipeline.merge_wait(pr, {"a.rs"}, {"state": "success"}, checks)
+        self.assertEqual((stage, waits), ("ci", "CI running: core (macos-latest)"))
+
+    def test_refused_merge_names_the_rule(self):
+        done = [{"id": 1, "name": "ci-ok", "status": "completed", "conclusion": "success", "started_at": "t"}]
+        pr = PipelineTests.pr(None, 818, mergeable_state="blocked")
+        got = health_pipeline.merge_wait(pr, {"a.rs"}, {"state": "success"}, done, ["ci-ok"], True)
+        self.assertEqual(got, ("refused", "GitHub refuses the merge: required check ci-ok not met; "
+                                          "the PR's own CI run is waiting for approval"))
+        clean = PipelineTests.pr(None, 818, mergeable_state="clean")
+        self.assertEqual(health_pipeline.merge_wait(clean, {"a.rs"}, {"state": "success"}, done)[0], "merging")

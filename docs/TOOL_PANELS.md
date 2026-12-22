@@ -17,9 +17,10 @@ Every row has a fixed height, so switching tools never moves the canvas.
 
 ## Tools panel
 
-The **Tools** panel holds **Move Pixels**, **Rectangle Select**, **Line / Curve**,
-**Shapes**, **Brush**, **Eraser**, **Pencil** and **Color Picker**.
-Press M for Move Pixels, S for Rectangle Select or P for Pencil.
+The **Tools** panel holds **Move Pixels**, **Rectangle Select**, **Ellipse Select**,
+**Line / Curve**, **Shapes**, **Brush**, **Eraser**, **Pencil** and **Color Picker**.
+Press M for Move Pixels or P for Pencil. Press S for Rectangle Select, then
+press S again quickly for Ellipse Select.
 It opens at startup with two columns, like Paint.NET's Tools window.
 
 The Primary and Secondary swatches are in the Colors panel. X (swap) and D

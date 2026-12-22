@@ -202,13 +202,17 @@ impl Document {
             mode,
             alpha,
         )?;
-        let traced = flood::trace(&mask)?;
-        drop(mask);
-        self.combine_selection(
-            SelectionShape::Traced(&traced),
-            combine.into(),
-            HistoryLabel::MagicWand,
-        )?;
+        let next = {
+            let (traced, _reservation) = flood::trace(&mask)?;
+            drop(mask);
+            Selection::combine(
+                self.selection(),
+                SelectionShape::Traced(&traced),
+                combine.into(),
+                (self.width(), self.height()),
+            )?
+        };
+        self.set_selection(next, HistoryLabel::MagicWand)?;
         Ok(())
     }
 
@@ -489,6 +493,42 @@ mod tests {
             return;
         }
         test();
+    }
+
+    #[test]
+    fn checkerboard_wand_overlay_failure_is_atomic() {
+        run_budget_test("checkerboard_wand_overlay_failure_is_atomic", || {
+            let pixels = (0..32 * 32)
+                .map(|i| Color::rgba(0, 0, 0, if (i + i / 32) % 2 == 0 { 255 } else { 0 }))
+                .collect();
+            let layer = crate::PixelStore::from_vec(32, 32, pixels).unwrap();
+            let mut doc = Document::from_pixels(32, 32, 96., layer).unwrap();
+            doc.select_all().unwrap();
+            doc.deselect_all().unwrap();
+            assert!(doc.undo().unwrap());
+            let before = doc.selection_contours();
+            let history = doc.history_steps();
+            let baseline = memory_usage();
+            // One mask tile and 512 four-point contours fit, but the overlay does not.
+            configure_memory_budget(baseline + 128 * 1024).unwrap();
+            assert_eq!(
+                doc.select_flood(
+                    (0, 0),
+                    Tolerance::new(0).unwrap(),
+                    FloodMode::Global,
+                    ToleranceAlpha::Straight,
+                    FloodSampling::Layer,
+                    SelectionMode::Intersect,
+                ),
+                Err(flood::Error::Core(Error::MemoryLimit))
+            );
+            assert_eq!(doc.selection_contours(), before);
+            assert_eq!(doc.history_steps(), history);
+            assert_eq!(doc.redo_len(), 1);
+            assert_eq!(memory_usage(), baseline);
+            drop(doc);
+            assert_eq!(memory_usage(), 0);
+        });
     }
 
     #[test]

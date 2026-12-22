@@ -1,4 +1,5 @@
 use ParamValue::*;
+use hoshi_core::HistoryLabel;
 use hoshi_core::{
     Color, PixelStore,
     effects::{
@@ -229,6 +230,9 @@ fn huge_adjusted_layer_stays_sparse() {
 struct Shift;
 
 impl effects::Effect for Shift {
+    fn history_label(&self) -> HistoryLabel {
+        HistoryLabel::InvertColors
+    }
     fn id(&self) -> EffectId {
         EffectId("test.shift")
     }

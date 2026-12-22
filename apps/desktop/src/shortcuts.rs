@@ -792,10 +792,10 @@ mod tests {
             let repeated = cycle_tool(&group, Some(previous), Some(tool), letter, false, now);
             assert_eq!(
                 repeated.unwrap().0,
-                if letter == 'o' {
-                    ToolId::Shapes
-                } else {
-                    expected
+                match letter {
+                    'o' => ToolId::Shapes,
+                    's' => ToolId::EllipseSelect,
+                    _ => expected,
                 }
             );
         }

@@ -27,6 +27,30 @@ answered, time working (any agent, review or CI run going for the item,
 overlaps counted once, from the last 48 hours of runs) versus waiting, and a
 link to the running workflow, PR or issue.
 
+Above the cards, **Up next** lists the queued `codex-task` issues in the
+dispatcher's own pick order (`codex-queue-first`, then lowest number), with
+what each waits on: a file in use by a running issue or an open Codex PR, a
+free Codex slot, an unreadable Files list, or a `blocked`/`needs-owner`/`hold`
+label. It reuses `scripts/codex_dispatch.py` (`queue_order`, `issue_files`,
+`overlaps`, `main_is_red`), so it shows what the dispatcher will really do.
+**Waiting to merge** lists open PRs with what each waits on (review, CI,
+fixes, a cancelled job that needs a re-run, a conflict, or the owner's merge
+for non-Codex or `.github/`/ADR PRs, or a merge GitHub refuses because a
+required check from main's rulesets isn't met). When CI ran more than once on
+the same commit (a dispatched re-run), only the newest attempt of each check
+counts. Merging has no fixed order: PRs merge one
+at a time, whichever finishes first, so the list is sorted by how close each
+one is (`scripts/health_pipeline.py`).
+
+Stalls show on their own: the header works out the data's age in the
+browser (so it keeps growing when nothing refreshes `agents.json`) and turns
+amber after 30 minutes and red after 2 hours. Each PR shows how long it has
+waited on its current step and on a runner (amber past a limit, 45 minutes
+for a runner) and which queued issues it blocks. A banner appears when work
+is queued but no Codex run is going and nothing can start, naming what holds
+the queue (for example "all blocked by PR 805"). A running issue that
+already has a PR is named by the PR, since that is what has to merge.
+
 Phases come from the in-progress workflow runs and their running jobs:
 Codex implementing (`Claude and Codex (issues)` → `implement`), Claude
 answering a question (`answer`), Claude reviewing, Codex fixing review
@@ -82,7 +106,8 @@ with a count of deferrals still missing an issue.
 | Escaped defects | Issues labelled `bug` per 10 merged PRs. Only as good as the labelling: label bugs found after merge `bug` | issues, PRs | 90 days |
 | AI spend | 30-day spend by provider: Anthropic (Claude, flat subscription: the plan price is the `- Monthly: $X` line in `docs/AI_COSTS.md`; the `AI_ANTHROPIC_MONTHLY_USD` variable is a fallback), OpenAI (Codex, metered: the `OPENAI_ADMIN_KEY` secret, an OpenAI admin key, reads the Costs API by line item) and Google (Gemini, free tier: `AI_GOOGLE_MONTHLY_USD` if that changes). Per agent role (Codex implement / fix, Gemini fix, Claude review / re-check / scope answer / architect): runs counted from the agents' result comments and the owner's `@claude` requests, Codex tokens from "Codex tokens used", and the OpenAI bill shared between Codex roles by tokens. One-off Anthropic credit top-ups are listed in `docs/AI_COSTS.md` (`- YYYY-MM-DD $amount`; a month alone marks the date approximate); a `- Credits used: $X as of YYYY-MM-DD` line (copied from Claude's usage page) takes precedence: Anthropic = plan + credits used this month, flagged after a week or a new month; without it, top-ups from the last 30 days are added instead. Cost per closed issue shows only when all three providers are known. The dashboard records the first day it sees each flat price (`prices.json` on the `health` branch) and flags it for a check after six months; changing the price resets the clock | comments, OpenAI Costs API, `docs/AI_COSTS.md` | 30 days |
 | Interest and traffic | Stars, forks, watchers, issues/PRs by people other than the owner and bots; page views and unique visitors per day, referrers and top pages. GitHub keeps traffic for 14 days, so every day is archived in `traffic.json` on the `health` branch. Traffic needs the `HEALTH_TRAFFIC_TOKEN` secret (fine-grained, this repo only, Administration: read) | repo, search and traffic APIs | 14 days, archived |
-| Dependencies | RustSec advisories (`cargo audit`), open CodeQL alerts, compatible updates and crates held back (`cargo update --dry-run --verbose`) | tools + code scanning API | now |
+| Dependencies | Outside libraries only: RustSec advisories (`cargo audit`), compatible updates and crates held back (`cargo update --dry-run --verbose`) | tools | now |
+| Code scanning | Count of open CodeQL alerts on our own code and workflows, by severity, with a link to GitHub's alert list. Names, files and lines are never published (the page is public) | code scanning API | now |
 
 Thresholds (dashboard chips): coverage below any floor fails; mutation score
 ≥ 80 % on track, ≥ 60 % watch; issue quality and first-pass ≥ 80 / ≥ 60;

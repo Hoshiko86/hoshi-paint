@@ -52,6 +52,24 @@ h2 { font-size: 16px; margin: 26px 0 10px; color: var(--text-secondary); font-we
 .clock { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
 @keyframes pulse { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .chip.work::before { animation: none; } }
+.list { display: grid; gap: 6px; }
+.row { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px;
+  display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: baseline; }
+.row .pos { font-variant-numeric: tabular-nums; color: var(--text-secondary); font-size: 13px; min-width: 1.6em; }
+.row .title { font-weight: 600; overflow-wrap: anywhere; }
+.row .why { grid-column: 2; }
+.row .chip { display: inline; }
+.row .chip::before { display: inline-block; margin-right: 6px; vertical-align: 1px; }
+.note { margin: -4px 0 10px; }
+.stale { font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 8px; }
+.stale-amber { color: var(--warning-text); background: color-mix(in srgb, var(--warning) 18%, transparent); }
+.stale-red { color: #b3261e; background: color-mix(in srgb, #dc3c3d 16%, transparent); }
+.banner { margin: 14px 0 0; padding: 10px 14px; border-radius: 12px; font-weight: 600;
+  border: 1px solid var(--warning); background: color-mix(in srgb, var(--warning) 14%, var(--surface-1)); color: var(--warning-text); }
+.row .age { grid-column: 2; font-size: 13px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.row .age b { color: var(--text-primary); }
+.row .age .late, .row .age .late b { color: var(--warning-text); }
+.row .age .blocking { color: #b3261e; font-weight: 600; }
 .empty { padding: 18px; text-align: center; background: var(--surface-1); border: 1px dashed var(--border); border-radius: 12px; }
 .error { color: #b3261e; }
 </style>
@@ -65,11 +83,17 @@ h2 { font-size: 16px; margin: 26px 0 10px; color: var(--text-secondary); font-we
     <span class="muted" id="stamp">Loading…</span>
   </header>
   <div class="summary" id="summary"></div>
+  <div id="banner"></div>
+  <h2>Up next <span class="muted" id="slots"></span></h2>
+  <div class="list" id="next"></div>
   <h2>In flight</h2>
   <div class="cards" id="active"></div>
+  <h2>Waiting to merge</h2>
+  <p class="muted note">No fixed order: PRs merge one at a time, whichever finishes its review, CI and code scan first. Sorted by how close each one is.</p>
+  <div class="list" id="merge"></div>
   <h2>Finished in the last 24 hours</h2>
   <div class="cards" id="done"></div>
-  <p class="muted" style="margin-top:24px">Rows are codex-task issues Codex has started. Updated by the Agents workflow within a minute or two of any agent run starting or ending, or a new comment; this page checks for news every 30 seconds. Q&amp;A rounds count Codex's scope questions. Fix rounds count every fix run on the PR: after a review or re-check sends it back, after an audit, or by hand (<code>/codex-fix</code>, <code>/gemini-fix</code>). Working is time any agent, review or CI run was going for the item (overlaps counted once, last 48 hours); waiting is the rest since Codex started. Audit findings come from the independent auditor, with how Claude answered them.</p>
+  <p class="muted" style="margin-top:24px">Up next lists queued issues in the dispatcher's own order (marked "first" ones, then lowest number); an issue waits while any file in its Files list is in use by a running issue or an open Codex PR. Cards are codex-task issues Codex has started. Updated by the Agents workflow within a minute or two of any agent run starting or ending, or a new comment; this page checks for news every 30 seconds. Q&amp;A rounds count Codex's scope questions. Fix rounds count every fix run on the PR: after a review or re-check sends it back, after an audit, or by hand (<code>/codex-fix</code>, <code>/gemini-fix</code>). Working is time any agent, review or CI run was going for the item (overlaps counted once, last 48 hours); waiting is the rest since Codex started. Audit findings come from the independent auditor, with how Claude answered them.</p>
 </main>
 <script>
 {
@@ -89,7 +113,8 @@ h2 { font-size: 16px; margin: 26px 0 10px; color: var(--text-secondary); font-we
   }
 
   function work(r) {
-    if (r.active_seconds == null || !r.elapsed_seconds) return "";
+    // No runs found (older than the run history the page reads): show nothing rather than 0m working.
+    if (!r.active_seconds || !r.elapsed_seconds) return "";
     const busy = Math.min(r.active_seconds, r.elapsed_seconds), idle = r.elapsed_seconds - busy;
     return `<div class="meta"><span>working <b>${span(busy * 1000)}</b></span><span>waiting <b>${span(idle * 1000)}</b></span><span class="muted">as of the last update</span></div>`;
   }
@@ -113,7 +138,62 @@ h2 { font-size: 16px; margin: 26px 0 10px; color: var(--text-secondary); font-we
     </div>`;
   }
 
+  const QUEUE_KIND = { next: "work", files: "wait", slot: "wait", stuck: "attention", held: "attention" };
+  const MERGE_KIND = { merging: "done", owner_merge: "done", ci: "work", review: "work", fixes: "attention",
+    ci_failed: "attention", refused: "attention", blocked: "attention", draft: "wait" };
+
+  function row(pos, link, label, title, kind, why, extra = "") {
+    return `<div class="row"><span class="pos">${esc(pos)}</span>
+      <div class="title"><a href="${esc(link)}">${esc(label)}</a> ${esc(title)}</div>
+      <div class="why"><span class="chip ${kind}">${esc(why)}</span></div>${extra}</div>`;
+  }
+
+  // How long a PR has waited on its current step, and on a runner; amber past the limit.
+  const STEP_LIMIT = { ci: 60, review: 30, merging: 15, ci_failed: 30, fixes: 60, refused: 1 };
+  function waited(r) {
+    const parts = [];
+    if (r.since) {
+      const limit = (STEP_LIMIT[r.stage] || 0) * 60e3;
+      parts.push(`<span data-wait-from="${esc(r.since)}" data-limit="${limit}">on this step <b class="clock" data-from="${esc(r.since)}"></b></span>`);
+    }
+    if (r.runner_wait_since) {
+      parts.push(`<span data-wait-from="${esc(r.runner_wait_since)}" data-limit="${45 * 60e3}">a job waiting for a runner <b class="clock" data-from="${esc(r.runner_wait_since)}"></b></span>`);
+    }
+    if (r.blocks && r.blocks.length) parts.push(`<span class="blocking">blocks ${r.blocks.map((n) => `#${esc(n)}`).join(", ")}</span>`);
+    return parts.length ? `<div class="age">${parts.join(" · ")}</div>` : "";
+  }
+
+  // Work is queued but nothing is starting: say what holds it up.
+  function stallBanner(p) {
+    const waiting = p.up_next.filter((r) => r.state !== "next");
+    if (!p.up_next.length || waiting.length < p.up_next.length || (p.codex_running ?? data.agents_working) > 0) return "";
+    const by = [...new Set(waiting.flatMap((r) => r.held_by || []))];
+    const slot = waiting.some((r) => r.state === "slot");
+    const reason = by.length ? `blocked by ${by.join(", ")}` : slot ? "waiting for a free Codex slot" : "none can start";
+    return `<div class="banner">Queue stalled: 0 Codex running, ${p.up_next.length} queued, ${waiting.length === p.up_next.length && by.length ? "all " : ""}${esc(reason)}.</div>`;
+  }
+
+  function pipeline(p) {
+    if (!p || p.error) {
+      const msg = p && p.error ? `Couldn't read the queue: ${p.error}` : "No queue data yet.";
+      $("#next").innerHTML = $("#merge").innerHTML = `<div class="empty muted">${esc(msg)}</div>`;
+      $("#banner").innerHTML = "";
+      $("#slots").textContent = "";
+      return;
+    }
+    $("#slots").textContent = `· Codex slots ${p.slots_used} of ${p.slots} in use`;
+    const red = p.main_red ? `<div class="empty"><span class="chip attention">Main's CI is red: nothing starts until it's fixed</span></div>` : "";
+    const queue = p.up_next.map((r, i) => row(i + 1, r.url, `#${r.issue}`, r.title, QUEUE_KIND[r.state] || "wait",
+      (r.first ? "First in line · " : "") + r.waits))
+      .concat(p.held.map((r) => row("–", r.url, `#${r.issue}`, r.title, "attention", r.waits)));
+    $("#next").innerHTML = red + (queue.join("") || `<div class="empty muted">Nothing queued.</div>`);
+    $("#banner").innerHTML = p.main_red ? "" : stallBanner(p);
+    $("#merge").innerHTML = p.merge_line.map((r, i) => row(i + 1, r.url, `PR ${r.pr}`, r.title, MERGE_KIND[r.stage] || "wait", r.waits, waited(r))).join("")
+      || `<div class="empty muted">No open PRs.</div>`;
+  }
+
   function render() {
+    pipeline(data.pipeline);
     const rows = data.rows, active = rows.filter((r) => !r.finished), done = rows.filter((r) => r.finished);
     const attention = active.filter((r) => KIND[r.phase] === "attention").length;
     $("#summary").innerHTML = [
@@ -129,8 +209,18 @@ h2 { font-size: 16px; margin: 26px 0 10px; color: var(--text-secondary); font-we
     const now = Date.now();
     for (const el of document.querySelectorAll(".clock[data-from]")) el.textContent = span(now - Date.parse(el.dataset.from));
     if (data) {
-      const age = now - Date.parse(data.generated);
-      $("#stamp").textContent = `updated ${span(age)} ago`;
+      // Worked out here, not in the data, so it still grows when nothing refreshes agents.json.
+      const age = now - Date.parse(data.generated), stamp = $("#stamp");
+      const level = age > 2 * 3600e3 ? "stale-red" : age > 30 * 60e3 ? "stale-amber" : "";
+      const at = new Date(data.generated).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      stamp.className = level ? `stale ${level}` : "muted";
+      stamp.textContent = level
+        ? `No update since ${at} (${span(age)} ago): either nothing has moved, or the refresh missed`
+        : `updated ${span(age)} ago`;
+    }
+    for (const el of document.querySelectorAll("[data-wait-from]")) {
+      const ms = now - Date.parse(el.dataset.waitFrom), limit = Number(el.dataset.limit || 0);
+      el.classList.toggle("late", limit > 0 && ms > limit);
     }
   }
 

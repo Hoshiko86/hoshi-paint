@@ -141,34 +141,36 @@ impl Document {
         let top = saturating_u32((cy - ry - 1.).max(0.).min(f64::from(self.height())));
         let bottom = saturating_u32((cy + ry + 1.).ceil().max(0.).min(f64::from(self.height())));
         let mut paint_rects = vec![(left, top, right, bottom)];
-        if shape.kind == ShapeKind::Rectangle
-            && shape.rotation_degrees.rem_euclid(90) == 0
+        if matches!(
+            shape.kind,
+            ShapeKind::Rectangle | ShapeKind::RoundedRectangle
+        ) && shape.rotation_degrees.rem_euclid(90) == 0
             && let ShapeStyle::Outline { width, .. } = shape.style
             && width < halfw.min(halfh)
         {
-            // Quarter-turn rectangle outlines are four strips. Visiting their
-            // bounding-box interior would make a thin large outline quadratic.
-            let iw = halfw - width;
-            let ih = halfh - width;
-            let irx = iw * angle.cos().abs() + ih * angle.sin().abs();
-            let iry = iw * angle.sin().abs() + ih * angle.cos().abs();
-            let il = saturating_u32((cx - irx).ceil().max(f64::from(left)).min(f64::from(right)));
-            let ir = saturating_u32((cx + irx).floor().max(f64::from(il)).min(f64::from(right)));
-            let it = saturating_u32((cy - iry).ceil().max(f64::from(top)).min(f64::from(bottom)));
-            let ib = saturating_u32((cy + iry).floor().max(f64::from(it)).min(f64::from(bottom)));
-            paint_rects = vec![
-                (left, top, right, it),
-                (left, ib, right, bottom),
-                (left, it, il, ib),
-                (ir, it, right, ib),
-            ];
+            let radii = if shape.rotation_degrees.rem_euclid(180) == 0 {
+                (halfw, halfh)
+            } else {
+                (halfh, halfw)
+            };
+            let radius = if shape.kind == ShapeKind::RoundedRectangle {
+                shape.corner_radius.min(halfw.min(halfh))
+            } else {
+                0.
+            };
+            paint_rects =
+                outline_strips((left, top, right, bottom), (cx, cy), radii, radius, width);
         }
         let rects: Vec<_> = if unchanged_background {
             pixels
                 .allocated_rects()
                 .flat_map(|(l, t, r, b)| {
+                    // Strips are ordered vertically, so only intersect this tile row.
+                    let first = paint_rects.partition_point(|&(_, _, _, bottom)| bottom <= t);
                     paint_rects
                         .iter()
+                        .skip(first)
+                        .take_while(move |&&(_, top, _, _)| top < b)
                         .map(move |&(pl, pt, pr, pb)| (l.max(pl), t.max(pt), r.min(pr), b.min(pb)))
                 })
                 .collect()
@@ -215,4 +217,50 @@ impl Document {
         self.checkpoint(before, label)?;
         Ok(changed)
     }
+}
+
+type PaintRect = (u32, u32, u32, u32);
+
+// Keep strips disjoint so translucent pixels are blended only once.
+fn outline_strips(
+    (left, top, right, bottom): PaintRect,
+    (cx, cy): (f64, f64),
+    (rx, ry): (f64, f64),
+    radius: f64,
+    width: f64,
+) -> Vec<PaintRect> {
+    let start = saturating_u32((cy - ry + width).ceil()).clamp(top, bottom);
+    let end = saturating_u32((cy + ry - width).floor()).clamp(start, bottom);
+    let mut strips = vec![(left, top, right, start)];
+    let mut y = start;
+    while y < end {
+        // Square inner corners need just two side strips. For rounded corners
+        // bound the arcs in each tile row by their widest outer span and
+        // narrowest inner span over the entire row, including pixel edges.
+        let mut next = end;
+        let mut outer = rx;
+        let mut inner = rx - width;
+        if radius > width {
+            next = ((y / TILE_SIZE + 1) * TILE_SIZE).min(end);
+            let arc_x = rx - radius;
+            let arc_y = ry - radius;
+            let near = (cy - f64::from(next)).max(f64::from(y) - cy);
+            let far = (cy - f64::from(y)).max(f64::from(next) - cy);
+            let span = |r: f64, distance: f64| {
+                let dy = (distance - arc_y).max(0.);
+                arc_x + (r * r - dy * dy).max(0.).sqrt()
+            };
+            outer = span(radius, near);
+            inner = span(radius - width, far);
+        }
+        let l = saturating_u32(cx - outer).clamp(left, right);
+        let r = saturating_u32((cx + outer).ceil()).clamp(l, right);
+        let il = saturating_u32((cx - inner).ceil()).clamp(l, r);
+        let ir = saturating_u32((cx + inner).floor()).clamp(il, r);
+        strips.push((l, y, il, next));
+        strips.push((ir, y, r, next));
+        y = next;
+    }
+    strips.push((left, end, right, bottom));
+    strips
 }

@@ -64,6 +64,7 @@ pub const MAX_LAYERS: usize = 65_535;
 mod line_curve;
 mod lines;
 pub use line_curve::{CurveKind, LineCap, LineCurve};
+mod effect_edit;
 pub mod effects;
 pub mod rendering;
 pub use rendering::{FillPattern, LineStyle, RenderOptions, Shape, ShapeKind, ShapeStyle};
@@ -85,6 +86,10 @@ pub enum Error {
     ActivePixelDrag,
     /// The operation requires a live pixel drag.
     NoActivePixelDrag,
+    /// An effect preview must be committed or cancelled first.
+    ActiveEffect,
+    /// The operation requires an effect preview.
+    NoActiveEffect,
     LayerLimit,
     InvalidHistoryStep,
     MemoryLimit,

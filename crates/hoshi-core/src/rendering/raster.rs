@@ -14,6 +14,31 @@ fn outline_width(style: ShapeStyle) -> Option<f64> {
     }
 }
 
+// Clockwise from the top-left tangent. The arc centers are at (±x, ±y).
+fn rounded_perimeter_distance(p: Point, x: f64, y: f64, radius: f64) -> f64 {
+    let horizontal = 2. * x;
+    let vertical = 2. * y;
+    let arc = radius * std::f64::consts::FRAC_PI_2;
+    let half = horizontal + vertical + 2. * arc;
+    let dx = p.x.abs() - x;
+    let dy = p.y.abs() - y;
+    if dx > 0. && dy > 0. {
+        let from_horizontal = radius * dx.atan2(dy);
+        match (p.x > 0., p.y > 0.) {
+            (true, false) => horizontal + from_horizontal,
+            (true, true) => half - from_horizontal,
+            (false, true) => half + horizontal + from_horizontal,
+            (false, false) => 2. * half - from_horizontal,
+        }
+    } else if dy >= dx {
+        if p.y <= 0. { x + p.x } else { half + x - p.x }
+    } else if p.x >= 0. {
+        horizontal + arc + y + p.y
+    } else {
+        half + horizontal + arc + y - p.y
+    }
+}
+
 /// Prepared once per rendering operation, shared by preview and committed pixels.
 /// Only ellipse dash strokes need the cumulative arc-length lookup table.
 pub(crate) struct RasterShape {
@@ -108,6 +133,12 @@ impl RasterShape {
                     (f64::from(self.shape.width) - width).max(0.) / 2.,
                     (f64::from(self.shape.height) - width).max(0.) / 2.,
                 );
+                if self.shape.kind == ShapeKind::RoundedRectangle {
+                    let radius = self.shape.inset_radius(width / 2.);
+                    if radius > 0. {
+                        return rounded_perimeter_distance(p, rx - radius, ry - radius, radius);
+                    }
+                }
                 let x = p.x.clamp(-rx, rx) + rx;
                 let y = p.y.clamp(-ry, ry) + ry;
                 let edges = [
@@ -345,5 +376,57 @@ impl RasterShape {
         }
         let [r, g, b] = channels.map(|sum| u8::try_from((sum + alpha / 2) / alpha).ok());
         Some(Color::rgba(r?, g?, b?, u8::try_from(a).ok()?))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn dashed_rectangle(height: u32, radius: f64) -> RasterShape {
+        let mut shape = Shape::new(
+            ShapeKind::RoundedRectangle,
+            0,
+            0,
+            100,
+            height,
+            ShapeStyle::Outline {
+                color: Color::rgba(0, 0, 0, 255),
+                width: 4.,
+            },
+        );
+        shape.corner_radius = radius;
+        shape.rendering.line_style = LineStyle::Dash;
+        RasterShape::new(shape)
+    }
+
+    #[test]
+    fn neighboring_corner_pixels_advance_smoothly_across_the_diagonal() {
+        let raster = dashed_rectangle(100, 50.);
+        let first = raster.perimeter_distance(Point::new(33.5, -33.5), 4.);
+        let next = raster.perimeter_distance(Point::new(34.5, -33.5), 4.);
+        assert!((first - 48. * std::f64::consts::FRAC_PI_4).abs() < 1e-9);
+        // A horizontal pixel projects onto the 45-degree tangent.
+        assert!((next - first - std::f64::consts::FRAC_1_SQRT_2).abs() < 0.01);
+    }
+
+    #[test]
+    fn dash_distance_accumulates_straights_and_quarter_circles() {
+        let raster = dashed_rectangle(60, 12.);
+        let arc = 10. * std::f64::consts::FRAC_PI_2;
+        let half = 76. + 36. + 2. * arc;
+        for (x, y, distance) in [
+            (-38., -28., 0.),
+            (38., -28., 76.),
+            (48., -18., 76. + arc),
+            (48., 18., 112. + arc),
+            (38., 28., half),
+            (-38., 28., half + 76.),
+            (-48., 18., half + 76. + arc),
+            (-48., -18., half + 112. + arc),
+        ] {
+            let actual = raster.perimeter_distance(Point::new(x, y), 4.);
+            assert!((actual - distance).abs() < 1e-9);
+        }
     }
 }

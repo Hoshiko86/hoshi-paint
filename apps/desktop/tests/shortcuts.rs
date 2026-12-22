@@ -79,6 +79,7 @@ fn tool_letters_select_from_canvas_and_floating_windows_but_respect_about() {
     for (letter, tool) in [
         ("m", "move-pixels"),
         ("s", "rectangle-select"),
+        ("s", "ellipse-select"),
         ("b", "paintbrush"),
         ("e", "eraser"),
         ("p", "pencil"),
