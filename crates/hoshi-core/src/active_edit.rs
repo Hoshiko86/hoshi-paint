@@ -26,6 +26,8 @@ pub(crate) struct EffectPreview {
     pub(crate) effect: &'static dyn Effect,
     pub(crate) params: Params,
     pub(crate) preview_clip: Option<MaskStore>,
+    /// Placement staged until the effect and its history entry can commit together.
+    pub(crate) finished: Option<Box<crate::State>>,
     pub(crate) rendered: crate::PixelStore,
 }
 

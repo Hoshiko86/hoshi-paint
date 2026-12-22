@@ -13,40 +13,47 @@ impl Document {
     ) -> Result<(), EffectError> {
         self.reject_live_edit()?;
         let layer = self.selected_layer();
-        let source = self
-            .layers()
+        let finished = if let Some(floating) = self.state.floating.as_deref() {
+            let mut state = Box::new(self.state.clone());
+            let target = state
+                .layers
+                .get_mut(floating.layer)
+                .ok_or(Error::InvalidLayer)?;
+            target.pixels =
+                Arc::new(floating.finished_layer(&target.pixels, self.pixel_resampling)?);
+            state.floating = None;
+            Some(state)
+        } else {
+            None
+        };
+        let source = finished
+            .as_deref()
+            .unwrap_or(&self.state)
+            .layers
             .get(layer)
-            .ok_or(Error::InvalidLayer)?
-            .pixels();
-        // Render before prepare_preview finalizes floating pixels so a failed
-        // render cannot add a history step. Sample the same placement it will commit.
-        let placed = self
-            .state
-            .floating
-            .as_ref()
-            .filter(|floating| floating.layer == layer)
-            .map(|floating| floating.finished_layer(source, self.pixel_resampling))
-            .transpose()?;
-        let rendered = render_layer(effect, &params, placed.as_ref().unwrap_or(source))?;
-        drop(placed);
-        let preview_clip = self.prepare_preview()?;
+            .ok_or(Error::InvalidLayer)?;
+        let rendered = render_layer(effect, &params, source.pixels())?;
+        let preview_clip = self.build_preview_clip()?;
         self.active = Some(ActiveEdit::Effect(EffectPreview {
             layer,
             effect,
             params,
             preview_clip,
+            finished,
             rendered,
         }));
         Ok(())
     }
 
-    /// Re-renders from the committed layer, keeping the previous preview on failure.
+    /// Re-renders from the original placement, keeping the previous preview on failure.
     pub fn set_effect_params(&mut self, params: Params) -> Result<(), EffectError> {
         let Some(ActiveEdit::Effect(active)) = &mut self.active else {
             return Err(Error::NoActiveEffect.into());
         };
-        let source = self
-            .state
+        let source = active
+            .finished
+            .as_deref()
+            .unwrap_or(&self.state)
             .layers
             .get(active.layer)
             .ok_or(Error::InvalidLayer)?;
@@ -65,8 +72,9 @@ impl Document {
             self.cancel_effect();
             return Ok(false);
         }
-        let source = self
-            .layers()
+        let placement = active.finished.as_deref().unwrap_or(&self.state);
+        let source = placement
+            .layers
             .get(active.layer)
             .ok_or(Error::InvalidLayer)?
             .pixels();
@@ -78,13 +86,19 @@ impl Document {
         )?;
         let changed = &pixels != source;
         if changed {
-            let before = self.state.clone();
-            self.state
+            let mut after = placement.clone();
+            after
                 .layers
                 .get_mut(active.layer)
                 .ok_or(Error::InvalidLayer)?
                 .pixels = Arc::new(pixels);
-            self.checkpoint(before, active.effect.history_label())?;
+            self.history.checkpoint_with_finished_pixels(
+                &self.state,
+                active.finished.as_deref(),
+                &after,
+                active.effect.history_label(),
+            )?;
+            self.state = after;
         }
         self.cancel_effect();
         Ok(changed)

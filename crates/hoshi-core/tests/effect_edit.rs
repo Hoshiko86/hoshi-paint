@@ -285,9 +285,92 @@ fn failed_begin_preserves_floating_pixels_and_success_renders_their_placement() 
     assert_eq!(doc.history_steps(), history);
     assert_eq!(doc.try_composite(false).unwrap(), original);
     begin(&mut doc).unwrap();
-    assert!(!doc.has_floating());
+    assert!(doc.has_floating());
     assert_eq!(doc.sampler(false).pixel(7, 3), CYAN);
     assert_eq!(doc.sampler(true).pixel(7, 3), RED);
     assert!(doc.commit_effect().unwrap());
     assert_eq!(doc.sampler(false).pixel(7, 3), RED);
+    assert!(!doc.has_floating());
+    assert_eq!(
+        doc.history_step(history.len()).unwrap().label,
+        HistoryLabel::FinishPixels
+    );
+    assert_eq!(
+        doc.history_step(history.len() + 1).unwrap().label,
+        HistoryLabel::InvertColors
+    );
+    doc.undo().unwrap();
+    assert_eq!(doc.try_composite(false).unwrap(), original);
+    assert!(!doc.has_floating());
+    doc.undo().unwrap();
+    assert!(doc.has_floating());
+}
+
+#[test]
+fn cancelling_effect_preserves_floating_pixels_and_redo() {
+    let mut doc = document();
+    rectangle(&mut doc, 3.);
+    doc.fill_selection(CYAN).unwrap();
+    doc.move_pixels(2., 0., false).unwrap();
+    doc.move_pixels(3., 0., false).unwrap();
+    let second = doc.try_composite(false).unwrap();
+    assert!(doc.undo().unwrap());
+    let first = doc.try_composite(false).unwrap();
+    let history = doc.history_steps();
+    assert_eq!(doc.redo_len(), 1);
+    begin(&mut doc).unwrap();
+    doc.set_effect_params(defaults(invert().schema())).unwrap();
+    assert_eq!(doc.sampler(true).pixel(4, 3), RED);
+    assert_eq!(doc.history_steps(), history);
+    doc.cancel_effect();
+    assert!(doc.has_floating());
+    assert_eq!(doc.try_composite(true).unwrap(), first);
+    assert_eq!(doc.history_steps(), history);
+    assert!(doc.redo().unwrap());
+    assert_eq!(doc.try_composite(false).unwrap(), second);
+}
+
+#[test]
+fn transparency_follows_preview_into_an_unallocated_tile() {
+    use hoshi_core::TILE_SIZE;
+    use hoshi_core::effects::{Category, EffectId, ParamSpec, Params, SourceView, TileBuf};
+
+    struct ShiftRight;
+    impl Effect for ShiftRight {
+        fn history_label(&self) -> HistoryLabel {
+            HistoryLabel::InvertColors
+        }
+        fn id(&self) -> EffectId {
+            EffectId("test.shift-right")
+        }
+        fn category(&self) -> Category {
+            Category::Adjustment
+        }
+        fn schema(&self) -> &'static [ParamSpec] {
+            &[]
+        }
+        fn halo(&self, _: &Params) -> u32 {
+            1
+        }
+        fn render(
+            &self,
+            _: &Params,
+            src: &SourceView<'_>,
+            out: &mut TileBuf,
+        ) -> Result<(), EffectError> {
+            for (x, y, pixel) in out.pixels_mut() {
+                *pixel = src.get(i64::from(x) - 1, i64::from(y));
+            }
+            Ok(())
+        }
+    }
+
+    let width = TILE_SIZE + 3;
+    let mut source = PixelStore::new(width, 3, RED);
+    source.set(TILE_SIZE - 1, 1, Color::TRANSPARENT).unwrap();
+    let mut doc = Document::from_pixels(width, 3, 96., source).unwrap();
+    doc.begin_effect(&ShiftRight, defaults(&[])).unwrap();
+    assert_eq!(doc.sampler(true).pixel(TILE_SIZE - 1, 1), RED);
+    assert_eq!(doc.sampler(true).pixel(TILE_SIZE, 1), Color::TRANSPARENT);
+    assert!(doc.has_transparency_fast());
 }

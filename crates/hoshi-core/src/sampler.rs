@@ -18,7 +18,7 @@ impl Document {
             Some(ActiveEdit::Effect(active)) => CompositeSampler {
                 effect: Some(active),
                 clip: active.preview_clip.as_ref(),
-                ..CompositeSampler::new(&self.state, None)
+                ..CompositeSampler::new(active.finished.as_deref().unwrap_or(&self.state), None)
             },
             Some(ActiveEdit::Shape(shape)) => CompositeSampler {
                 clip: shape.preview_clip.as_ref(),
@@ -132,11 +132,24 @@ impl Document {
         }
         let mut background = Color::TRANSPARENT;
         let mut tiles = std::collections::HashSet::new();
-        for layer in &self.state.layers {
-            if layer.visible {
-                background = layer.pixels.background().over(background, layer.opacity);
-                tiles.extend(layer.pixels.tile_positions());
+        for (index, layer) in sampler.state.layers.iter().enumerate() {
+            if !layer.visible {
+                continue;
             }
+            let mut pixels = layer.pixels();
+            if let Some(effect) = sampler.effect.filter(|effect| effect.layer == index) {
+                if let Some(mask) = sampler.clip {
+                    // Outside the mask the source background still applies.
+                    tiles.extend(effect.rendered.tile_positions());
+                    if pixels.background().a != effect.rendered.background().a {
+                        tiles.extend(mask.stored_tiles().map(|(position, _)| position));
+                    }
+                } else {
+                    pixels = &effect.rendered;
+                }
+            }
+            background = pixels.background().over(background, layer.opacity);
+            tiles.extend(pixels.tile_positions());
         }
         if background.a == 255 {
             for (tx, ty) in tiles {
