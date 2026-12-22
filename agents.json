@@ -31,18 +31,6 @@
   "codex_running": 0,
   "merge_line": [
    {
-    "pr": 831,
-    "title": "[CLEAN-10] Move the screen-pick and channel binders out of desktop colors.rs",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/831",
-    "stage": "ci",
-    "waits": "CI running: merge-after-review / recheck",
-    "auto": true,
-    "opened": "2026-12-22T22:38:55Z",
-    "since": "2026-12-22T23:18:52Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
     "pr": 834,
     "title": "[TEST-1] Isolate core tests that read or change the global memory counter",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/834",
@@ -50,8 +38,8 @@
     "waits": "CI running: core (macos-latest), merge-after-review / gate",
     "auto": true,
     "opened": "2026-12-22T23:04:41Z",
-    "since": "2026-12-22T23:05:07Z",
-    "runner_wait_since": "2026-12-22T23:05:07Z",
+    "since": "2026-12-22T23:05:30Z",
+    "runner_wait_since": "2026-12-22T23:20:46Z",
     "blocks": []
    },
    {
@@ -107,10 +95,10 @@
    }
   ]
  },
- "generated": "2026-12-22T23:19:07+00:00",
+ "generated": "2026-12-22T23:21:03+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 4,
+ "active": 3,
  "rows": [
   {
    "issue": 797,
@@ -130,7 +118,7 @@
     "findings": 2
    },
    "active_seconds": 8908,
-   "elapsed_seconds": 64311,
+   "elapsed_seconds": 64427,
    "started": "2026-12-22T05:27:16+00:00",
    "finished": null,
    "run_started": null,
@@ -151,32 +139,11 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 2351,
-   "elapsed_seconds": 3925,
+   "elapsed_seconds": 4041,
    "started": "2026-12-22T22:13:42+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/828"
-  },
-  {
-   "issue": 826,
-   "title": "[CLEAN-10] Move the screen-pick and channel binders out of desktop colors.rs",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/826",
-   "pr": 831,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/831",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 3923,
-   "elapsed_seconds": 3923,
-   "started": "2026-12-22T22:13:44+00:00",
-   "finished": null,
-   "run_started": "2026-12-22T22:38:59Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51188588720"
   },
   {
    "issue": 830,
@@ -192,8 +159,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2373,
-   "elapsed_seconds": 2373,
+   "active_seconds": 2489,
+   "elapsed_seconds": 2489,
    "started": "2026-12-22T22:39:34+00:00",
    "finished": null,
    "run_started": "2026-12-22T23:04:44Z",
@@ -582,6 +549,27 @@
    "finished": "2026-12-22T22:45:27+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/820"
+  },
+  {
+   "issue": 826,
+   "title": "[CLEAN-10] Move the screen-pick and channel binders out of desktop colors.rs",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/826",
+   "pr": 831,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/831",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 3993,
+   "elapsed_seconds": 3993,
+   "started": "2026-12-22T22:13:44+00:00",
+   "finished": "2026-12-22T23:20:17+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/831"
   }
  ]
 }
