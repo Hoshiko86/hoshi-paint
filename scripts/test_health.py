@@ -7,6 +7,7 @@ from unittest.mock import Mock
 import health
 import health_backfill
 import health_agents
+import health_pipeline
 
 NOW = dt.datetime(2026, 12, 18, 12, tzinfo=dt.timezone.utc)
 FLOORS = [
@@ -604,3 +605,59 @@ class ParityFreshnessTests(unittest.TestCase):
         result = health.collect_parity(self.FakeGitHub([], fail=True))
         self.assertIn("percent", result)
         self.assertNotIn("doc_changed", result)
+
+
+class PipelineTests(unittest.TestCase):
+    @staticmethod
+    def issue(number, labels, files=("crates/a.rs",)):
+        body = "## Files\n" + "".join(f"- `{f}`\n" for f in files) if files is not None else "No files."
+        return {"number": number, "title": f"T{number}", "html_url": f"i{number}", "body": body,
+                "labels": [{"name": n} for n in labels]}
+
+    def test_queue_follows_dispatcher_order_and_reasons(self):
+        issues = [
+            self.issue(10, ["codex-task", "codex-running"], ["crates/busy.rs"]),
+            self.issue(20, ["codex-task", "codex-queue"], ["crates/busy.rs"]),
+            self.issue(30, ["codex-task", "codex-queue"], ["crates/free.rs"]),
+            self.issue(25, ["codex-task", "codex-queue", "codex-queue-first"], ["crates/pr.rs"]),
+            self.issue(40, ["codex-task", "codex-queue"], ["crates/free.rs"]),
+            self.issue(50, ["codex-task", "codex-queue"], ["crates/other.rs"]),
+            self.issue(60, ["codex-task", "codex-queue", "blocked"]),
+            self.issue(70, ["codex-task", "codex-queue"], None),
+        ]
+        plan = health_pipeline.plan_queue(issues, {99: {"crates/pr.rs"}}, set(), answer_runs=1, max_runs=3)
+        self.assertEqual((plan["slots_used"], plan["slots"]), (2, 3))  # one run + #10 reserved
+        got = [(r["issue"], r["state"]) for r in plan["up_next"]]
+        self.assertEqual(got, [(25, "files"), (20, "files"), (30, "next"), (40, "files"), (50, "slot"), (70, "stuck")])
+        reasons = {r["issue"]: r["waits"] for r in plan["up_next"]}
+        self.assertEqual(reasons[25], "crates/pr.rs in use by PR 99")
+        self.assertEqual(reasons[20], "crates/busy.rs in use by #10")
+        self.assertEqual(reasons[40], "crates/free.rs in use by #30")
+        self.assertEqual([h["issue"] for h in plan["held"]], [60])
+
+    def pr(self, number, ref="codex/1-x", **extra):
+        return {"number": number, "title": "P", "html_url": f"p{number}", "head": {"ref": ref},
+                "labels": [], "created_at": f"2026-12-22T0{number % 10}:00:00Z", **extra}
+
+    def test_merge_waits(self):
+        ok = {"state": "success"}
+        done = [{"name": "core", "status": "completed", "conclusion": "success"}]
+        wait = health_pipeline.merge_wait
+        self.assertEqual(wait(self.pr(1), {"a.rs"}, ok, done), ("merging", "Ready: merges automatically"))
+        self.assertEqual(wait(self.pr(1, "claude/x"), {"a.rs"}, ok, done)[0], "owner_merge")
+        self.assertEqual(wait(self.pr(1), {".github/workflows/x.yml"}, ok, done)[0], "owner_merge")
+        self.assertEqual(wait(self.pr(1), {"a.rs"}, None, done), ("review", "Waiting for Claude's review"))
+        self.assertEqual(wait(self.pr(1), {"a.rs"}, {"state": "failure", "description": "Fix it"}, done),
+                         ("fixes", "Fix it"))
+        self.assertEqual(wait(self.pr(1), {"a.rs"}, ok,
+                              [{"name": "core (macos)", "status": "in_progress", "conclusion": None}])[0], "ci")
+        self.assertEqual(wait(self.pr(1), {"a.rs"}, ok,
+                              [{"name": "core (macos)", "status": "completed", "conclusion": "cancelled"},
+                               {"name": "ci-ok", "status": "completed", "conclusion": "failure"}]),
+                         ("ci_failed", "CI cancelled, needs a re-run: core (macos)"))
+        self.assertEqual(wait(self.pr(1, mergeable_state="dirty"), {"a.rs"}, ok, done)[1], "Merge conflict")
+        line = health_pipeline.merge_line([
+            {"pr": self.pr(2), "files": {"a.rs"}, "review": None, "checks": done},
+            {"pr": self.pr(3), "files": {"a.rs"}, "review": ok, "checks": done},
+        ])
+        self.assertEqual([r["pr"] for r in line], [3, 2])

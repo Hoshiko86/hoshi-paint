@@ -27,6 +27,18 @@ answered, time working (any agent, review or CI run going for the item,
 overlaps counted once, from the last 48 hours of runs) versus waiting, and a
 link to the running workflow, PR or issue.
 
+Above the cards, **Up next** lists the queued `codex-task` issues in the
+dispatcher's own pick order (`codex-queue-first`, then lowest number), with
+what each waits on: a file in use by a running issue or an open Codex PR, a
+free Codex slot, an unreadable Files list, or a `blocked`/`needs-owner`/`hold`
+label. It reuses `scripts/codex_dispatch.py` (`queue_order`, `issue_files`,
+`overlaps`, `main_is_red`), so it shows what the dispatcher will really do.
+**Waiting to merge** lists open PRs with what each waits on (review, CI,
+fixes, a cancelled job that needs a re-run, a conflict, or the owner's merge
+for non-Codex or `.github/`/ADR PRs). Merging has no fixed order: PRs merge one
+at a time, whichever finishes first, so the list is sorted by how close each
+one is (`scripts/health_pipeline.py`).
+
 Phases come from the in-progress workflow runs and their running jobs:
 Codex implementing (`Claude and Codex (issues)` → `implement`), Claude
 answering a question (`answer`), Claude reviewing, Codex fixing review
