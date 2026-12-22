@@ -35,7 +35,10 @@ label. It reuses `scripts/codex_dispatch.py` (`queue_order`, `issue_files`,
 `overlaps`, `main_is_red`), so it shows what the dispatcher will really do.
 **Waiting to merge** lists open PRs with what each waits on (review, CI,
 fixes, a cancelled job that needs a re-run, a conflict, or the owner's merge
-for non-Codex or `.github/`/ADR PRs). Merging has no fixed order: PRs merge one
+for non-Codex or `.github/`/ADR PRs, or a merge GitHub refuses because a
+required check from main's rulesets isn't met). When CI ran more than once on
+the same commit (a dispatched re-run), only the newest attempt of each check
+counts. Merging has no fixed order: PRs merge one
 at a time, whichever finishes first, so the list is sorted by how close each
 one is (`scripts/health_pipeline.py`).
 
