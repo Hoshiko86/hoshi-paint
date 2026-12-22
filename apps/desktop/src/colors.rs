@@ -1,6 +1,11 @@
+mod channels;
+mod screen_pick_binding;
+
+use self::channels::{bind_channels, bind_hex, swatch_hex};
+use self::screen_pick_binding::bind_screen_pick;
 use crate::{
     AppWindow, ColorPickerWindow, SharedController, color_wheel::narrow_f32,
-    localization::Localizer, refresh, screen_pick::PickResult, update, workspace::WorkspaceError,
+    localization::Localizer, refresh, update, workspace::WorkspaceError,
 };
 use hoshi_controller::{
     Color, ColorState,
@@ -11,8 +16,6 @@ use slint::ComponentHandle;
 use std::{
     cell::{Cell, RefCell},
     rc::Rc,
-    sync::mpsc::TryRecvError,
-    time::Duration,
 };
 
 /// Applies a color edit using the same refresh and error handling as controller edits.
@@ -480,173 +483,6 @@ fn bind_show_colors(
     });
 }
 
-fn bind_channels(
-    ui: &AppWindow,
-    picker: &ColorPickerWindow,
-    controller: &SharedController,
-    request: &Rc<RefCell<Option<crate::screen_pick::ScreenPick>>>,
-    timer: &Rc<slint::Timer>,
-) {
-    let (main, colors, state) = (ui.as_weak(), picker.as_weak(), controller.clone());
-    let (pending, polling) = (request.clone(), timer.clone());
-    picker.on_set_rgba(move |r, g, b, a| {
-        pending.borrow_mut().take();
-        polling.stop();
-        if let Some(p) = colors.upgrade() {
-            p.set_screen_picking(false);
-        }
-        let value = Color::rgba(
-            convert::channel_u8(r),
-            convert::channel_u8(g),
-            convert::channel_u8(b),
-            convert::channel_u8(a),
-        );
-        update_colors(&main, &state, true, |colors| colors.set_selected(value));
-        if let Some(picker) = colors.upgrade() {
-            picker.set_error("".into());
-            if let Some(ui) = main.upgrade() {
-                sync_in_window(&ui, &picker);
-            }
-        }
-    });
-    let (main, colors, state) = (ui.as_weak(), picker.as_weak(), controller.clone());
-    let (pending, polling) = (request.clone(), timer.clone());
-    picker.on_set_hsv(move |h, s, v| {
-        pending.borrow_mut().take();
-        polling.stop();
-        if let Some(p) = colors.upgrade() {
-            p.set_screen_picking(false);
-        }
-        if !h.is_finite() || !s.is_finite() || !v.is_finite() {
-            return;
-        }
-        let hsv = Hsv {
-            hue: f64::from(h.clamp(0.0, 360.0)),
-            saturation: f64::from(s.clamp(0.0, 100.0)),
-            value: f64::from(v.clamp(0.0, 100.0)),
-        };
-        let alpha = state.borrow().colors().selected().a;
-        if let Ok(value) = color::color_from_hsv(hsv.hue, hsv.saturation, hsv.value, alpha) {
-            // Keep exact HSV through the RGB-based refresh: hue/saturation edits
-            // must not redraw the wheel merely because RGB quantizes the value.
-            if let Some(picker) = colors.upgrade() {
-                synchronize(&picker, value, Some(hsv));
-            }
-            update_colors(&main, &state, true, |colors| colors.set_selected(value));
-            if let Some(picker) = colors.upgrade() {
-                synchronize(&picker, value, Some(hsv));
-                picker.set_error("".into());
-                if let Some(ui) = main.upgrade() {
-                    sync_in_window(&ui, &picker);
-                }
-            }
-        }
-    });
-}
-
-fn bind_hex(
-    ui: &AppWindow,
-    picker: &ColorPickerWindow,
-    controller: &SharedController,
-    request: &Rc<RefCell<Option<crate::screen_pick::ScreenPick>>>,
-    timer: &Rc<slint::Timer>,
-    text: &Localizer,
-) {
-    let (main, colors, state) = (ui.as_weak(), picker.as_weak(), controller.clone());
-    let (pending, polling) = (request.clone(), timer.clone());
-    let words = text.clone();
-    picker.on_set_hex(move |text| {
-        pending.borrow_mut().take();
-        polling.stop();
-        if let Some(p) = colors.upgrade() {
-            p.set_screen_picking(false);
-        }
-        match color::parse_hex(&text) {
-            Ok(value) => {
-                update_colors(&main, &state, true, |colors| colors.set_selected(value));
-                if let Some(p) = colors.upgrade() {
-                    p.set_error("".into());
-                    if let Some(ui) = main.upgrade() {
-                        sync_in_window(&ui, &p);
-                    }
-                }
-            }
-            Err(_) => {
-                if let Some(p) = colors.upgrade() {
-                    p.set_error(words.text("color_error_hex").into());
-                    if let Some(ui) = main.upgrade() {
-                        sync_in_window(&ui, &p);
-                    }
-                }
-            }
-        }
-    });
-}
-
-fn bind_screen_pick(
-    ui: &AppWindow,
-    picker: &ColorPickerWindow,
-    controller: &SharedController,
-    request: &Rc<RefCell<Option<crate::screen_pick::ScreenPick>>>,
-    timer: &Rc<slint::Timer>,
-    text: &Localizer,
-) {
-    // Retain the request and polling timer with the picker callbacks.
-    let (main, colors, state) = (ui.as_weak(), picker.as_weak(), controller.clone());
-    let (pending, polling) = (request.clone(), timer.clone());
-    let words = text.clone();
-    ui.on_pick_screen(move || {
-        if pending.borrow().is_some() {
-            return;
-        }
-        let Some(ui) = main.upgrade() else { return };
-        if ui.get_modal_visible() {
-            return;
-        }
-        if !ui.get_colors_visible() {
-            ui.invoke_show_colors();
-        }
-        // Finish the pointer gesture before the system picker takes activation.
-        update(&main, &state, |c| c.pointer_up());
-        if let Some(picker) = colors.upgrade() {
-            picker.set_error(words.text("screen_pick_prompt").into());
-            picker.set_screen_picking(true);
-            sync_in_window(&ui, &picker);
-        }
-        *pending.borrow_mut() = Some(crate::screen_pick::start());
-        let (pending, main, colors, state, words) = (
-            pending.clone(),
-            main.clone(),
-            colors.clone(),
-            state.clone(),
-            words.clone(),
-        );
-        let timer = Rc::downgrade(&polling);
-        polling.start(
-            slint::TimerMode::Repeated,
-            Duration::from_millis(30),
-            move || {
-                let result = {
-                    let borrowed = pending.borrow();
-                    let Some(request) = borrowed.as_ref() else {
-                        return;
-                    };
-                    match request.receiver.try_recv() {
-                        Ok(value) => ScreenPickOutcome::Sampled(value),
-                        Err(TryRecvError::Empty) => return,
-                        Err(TryRecvError::Disconnected) => ScreenPickOutcome::Closed,
-                    }
-                };
-                pending.borrow_mut().take();
-                if let Some(timer) = timer.upgrade() {
-                    timer.stop();
-                }
-                finish_screen_pick(&main, &state, &colors, result, &words);
-            },
-        );
-    });
-}
-
 fn bind_picker_close(
     ui: &AppWindow,
     picker: &ColorPickerWindow,
@@ -676,55 +512,6 @@ fn bind_picker_close(
             let _ = p.hide();
         }
     });
-}
-
-/// What ends a screen pick: the sampler's result, or its worker vanished.
-enum ScreenPickOutcome {
-    Sampled(PickResult),
-    Closed,
-}
-
-fn finish_screen_pick(
-    main: &slint::Weak<AppWindow>,
-    state: &SharedController,
-    colors: &slint::Weak<ColorPickerWindow>,
-    outcome: ScreenPickOutcome,
-    text: &Localizer,
-) {
-    if let Some(picker) = colors.upgrade() {
-        picker.set_screen_picking(false);
-        let result = match outcome {
-            ScreenPickOutcome::Sampled(result) => result,
-            ScreenPickOutcome::Closed => {
-                picker.set_error(text.text("screen_pick_error_closed").into());
-                if let Some(ui) = main.upgrade() {
-                    sync_in_window(&ui, &picker);
-                }
-                return;
-            }
-        };
-        match result {
-            Ok(Some(value)) => {
-                update_colors(main, state, false, |colors| colors.set_selected(value));
-                picker.set_error("".into());
-            }
-            Ok(None) => picker.set_error("".into()),
-            Err(error) => {
-                picker.set_error(crate::error_text::screen_pick(text, &error).into());
-            }
-        }
-        if let Some(ui) = main.upgrade() {
-            sync_in_window(&ui, &picker);
-        }
-    }
-}
-
-fn swatch_hex(value: Color) -> String {
-    if value.a == 255 {
-        format!("#{:02X}{:02X}{:02X}", value.r, value.g, value.b)
-    } else {
-        color::format_hex(value)
-    }
 }
 
 pub(super) fn describe_swatch(value: Color, name: Option<&str>) -> String {
@@ -795,6 +582,7 @@ pub(super) fn describe_workspace_color(value: Color) -> String {
 
 #[cfg(test)]
 mod tests {
+    use super::screen_pick_binding::{ScreenPickOutcome, finish_screen_pick};
     use super::*;
 
     #[test]
