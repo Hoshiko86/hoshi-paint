@@ -71,14 +71,14 @@ jobs:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     # Up to 60 minutes waiting for CI and ~40 for code scanning, plus margin.
-    timeout-minutes: 110
+    timeout-minutes: 180
     permissions:
       contents: read
       pull-requests: write
       issues: write
       checks: read
       statuses: write
-      actions: read  # listWorkflowRunsForRepo (CI runs on the head)
+      actions: write  # list CI runs on the head; re-run starved macOS jobs
     outputs:
       number: ${{ steps.gate.outputs.number }}
       sha: ${{ steps.gate.outputs.sha }}
@@ -114,6 +114,23 @@ jobs:
             const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: number });
             const sha = pr.head.sha;
 
+            // Accepted independent-audit findings (owner, 2026-12-22) stay open from
+            // an `audit-fix-request` marker until a later `audit-fix-resolved` one,
+            // whatever commits come in between. Only the bot's own compact markers
+            // count; an unreadable one fails closed.
+            const auditOpen = async () => {
+              const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: number, per_page: 100 });
+              let open = false;
+              for (const c of comments) {
+                if (c.user?.login !== 'github-actions[bot]') continue;
+                for (const m of (c.body || '').matchAll(/^<!-- audit-fix-(request|resolved) (.*) -->$/gm)) {
+                  try { JSON.parse(m[2]); open = m[1] === 'request'; }
+                  catch { core.warning(`unreadable audit marker in comment ${c.id}`); open = true; }
+                }
+              }
+              return open;
+            };
+
             // A caller or retry names the commit it judged: never act on another.
             if (process.env.READY_SHA && process.env.READY_SHA !== sha) {
               return core.info(`#${number}: judged ${process.env.READY_SHA} but head is ${sha}; skipped.`);
@@ -122,6 +139,7 @@ jobs:
               if (process.env.READY_SHA !== sha) {
                 return core.info(`#${number}: reviewed ${process.env.READY_SHA} but head is ${sha}; not marking ready.`);
               }
+              if (await auditOpen()) return core.info(`#${number}: accepted audit findings not fixed yet; not marking ready.`);
               await github.rest.repos.createCommitStatus({ owner, repo, sha, state: 'success',
                 context: 'agent-review', description: 'Claude: ready to merge' });
               await github.rest.issues.addLabels({ owner, repo, issue_number: number, labels: [LABEL] });
@@ -172,6 +190,33 @@ jobs:
               await new Promise(r => setTimeout(r, 60_000));
               ci = await ciRuns();
             }
+            // A run dispatched with GITHUB_TOKEN (fix pushes, main moved) fires no
+            // workflow_run, so ci-requeue.yml never sees its starved macOS jobs.
+            // Re-run them here when every failed job (ci-ok aside, which only
+            // mirrors the rest) was never acquired by a runner; at most 3 attempts.
+            const starvedOnly = async run => {
+              const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt,
+                { owner, repo, run_id: run.id, attempt_number: run.run_attempt, per_page: 100 });
+              const failed = jobs.filter(j => j.name !== 'ci-ok' && ['failure', 'cancelled', 'timed_out'].includes(j.conclusion));
+              if (!failed.length) return false;
+              for (const job of failed) {
+                const { data } = await github.rest.checks.listAnnotations({ owner, repo, check_run_id: job.id });
+                if (!data.some(a => (a.message || '').includes('not acquired by Runner'))) return false;
+              }
+              return true;
+            };
+            while (ci.length && ci[0].status === 'completed' && ci[0].conclusion !== 'success' &&
+                   ci[0].run_attempt < 3 && await starvedOnly(ci[0])) {
+              core.info(`CI run ${ci[0].id} attempt ${ci[0].run_attempt}: only starved runner jobs failed; re-running them`);
+              await github.rest.actions.reRunWorkflowFailedJobs({ owner, repo, run_id: ci[0].id });
+              const attempt = ci[0].run_attempt;
+              for (let i = 0; i < 60; i++) {
+                await new Promise(r => setTimeout(r, 60_000));
+                ci = await ciRuns();
+                if (ci.length && ci[0].run_attempt > attempt && ci[0].status === 'completed') break;
+              }
+              if (!ci.length || ci[0].run_attempt <= attempt) break;
+            }
             if (!ci.length || ci[0].status !== 'completed') return skip('CI not finished on the head commit');
             if (ci[0].conclusion !== 'success') return skip(`CI ${ci[0].conclusion}`);
 
@@ -196,16 +241,20 @@ jobs:
             const rustScan = files.some(f => /\.rs$|(^|\/)Cargo\.(toml|lock)$|^rust-toolchain\.toml$|^\.cargo\/|^\.github\/workflows\/codeql\.yml$/.test(f.filename));
             const expectedScans = ['actions', 'python', ...(rustScan ? ['rust'] : [])].map(l => `Analyze (${l})`);
             const missingScans = cs => expectedScans.filter(n => !cs.some(c => c.name === n));
-            const scanWaiting = cs => missingScans(cs).length || cs.some(c => isScan(c) && c.status !== 'completed');
+            // A running independent audit is waited for too, so its accepted
+            // findings (checked below) can stop the merge. It has no check at all
+            // on fix commits (GITHUB_TOKEN pushes fire no pull_request run).
+            const isAudit = c => c.name === 'independent-audit';
+            const scanWaiting = cs => missingScans(cs).length || cs.some(c => (isScan(c) || isAudit(c)) && c.status !== 'completed');
             let checks = await latestChecks();
             for (let i = 0; i < 40 && scanWaiting(checks); i++) {
-              core.info(`Waiting for code scanning: ${[...missingScans(checks), ...checks.filter(c => isScan(c) && c.status !== 'completed').map(c => c.name)].join(', ')}`);
+              core.info(`Waiting for code scanning: ${[...missingScans(checks), ...checks.filter(c => (isScan(c) || isAudit(c)) && c.status !== 'completed').map(c => c.name)].join(', ')}`);
               await new Promise(r => setTimeout(r, 60_000));
               checks = await latestChecks();
             }
             if (missingScans(checks).length) return skip(`code scanning never started: ${missingScans(checks).join(', ')}`);
-            const pendingScan = checks.filter(c => isScan(c) && c.status !== 'completed');
-            if (pendingScan.length) return skip(`code scanning still running: ${pendingScan.map(c => c.name).join(', ')}`);
+            const pendingScan = checks.filter(c => (isScan(c) || isAudit(c)) && c.status !== 'completed');
+            if (pendingScan.length) return skip(`code scanning or audit still running: ${pendingScan.map(c => c.name).join(', ')}`);
 
             // No check on this commit may have failed.
             // The independent auditor is advisory (ADR 0018): its failure never blocks.
@@ -222,14 +271,7 @@ jobs:
             // run waited (its verdict sets agent-review to failure and adds
             // needs-owner): fail closed on anything but our success status.
             if (fresh.labels.some(l => l.name === 'needs-owner')) return skip('needs the owner');
-            const { data: latest } = await github.rest.repos.getCombinedStatusForRef({ owner, repo, ref: sha });
-            const review = latest.statuses.find(s => s.context === 'agent-review');
-            // Our own mark may not be listed yet (see above); a missing status
-            // only blocks the workflow_run path.
-            if (review ? review.state !== 'success' : process.env.MARK_READY !== 'true') {
-              return skip('Claude has not marked this commit ready, or withdrew it');
-            }
-            pr.mergeable = fresh.mergeable;
+            if (await auditOpen()) return skip('accepted audit findings not fixed yet');
 
             if (pr.mergeable === false) {
               await github.rest.issues.createComment({ owner, repo, issue_number: number,

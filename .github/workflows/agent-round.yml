@@ -18,6 +18,11 @@ on:
       final:
         type: boolean
         required: true
+      audit:
+        description: "A fix round for accepted independent-audit findings: a ready re-check records them as fixed."
+        type: boolean
+        required: false
+        default: false
     outputs:
       verdict:
         value: ${{ jobs.recheck.outputs.verdict }}
@@ -119,6 +124,7 @@ jobs:
           SHA: ${{ needs.fix.outputs.sha }}
           RESULT: ${{ steps.recheck.outputs.structured_output }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          AUDIT: ${{ inputs.audit }}
         with:
           script: |
             const { owner, repo } = context.repo;
@@ -127,9 +133,13 @@ jobs:
             try { result = JSON.parse(process.env.RESULT || '{}'); } catch {}
             const verdict = result.verdict;
             const comment = (result.comment || '').trim();
-            const body = comment ||
-              `**Re-check (round ${process.env.ROUND}/3):** no verdict was returned. See the [workflow run](${process.env.RUN_URL}).`;
-            await github.rest.issues.createComment({ owner, repo, issue_number, body: body.slice(0, 60000) });
+            let body = (comment ||
+              `**Re-check (round ${process.env.ROUND}/3):** no verdict was returned. See the [workflow run](${process.env.RUN_URL}).`).slice(0, 60000);
+            // Accepted audit findings stay open (agent-merge refuses) until this marker.
+            if (process.env.AUDIT === 'true' && verdict === 'ready') {
+              body += `\n<!-- audit-fix-resolved ${JSON.stringify({ commit: process.env.SHA })} -->`;
+            }
+            await github.rest.issues.createComment({ owner, repo, issue_number, body });
             // Any verdict but "ready" withdraws an earlier "ready" on this commit:
             // two reviews can run on one commit (PR 545), and only the newest counts.
             if (verdict !== 'ready' && process.env.SHA) {

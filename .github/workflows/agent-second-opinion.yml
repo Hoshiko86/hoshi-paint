@@ -55,8 +55,12 @@ jobs:
       contents: read
       pull-requests: write
       issues: write
+      statuses: write
+    outputs:
+      fixes: ${{ steps.answered.outputs.fixes }}
     env:
       PR: ${{ github.event.pull_request.number }}
+      HEAD_REF: ${{ github.event.pull_request.head.ref }}
       SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - name: Does this PR need an audit?
@@ -258,13 +262,15 @@ jobs:
             directory is the PR head. Verify each finding in the code before answering.
             Don't defend the design by reflex: if the auditor is right, say so plainly.
             Give every finding (F1, F2, …) exactly one disposition:
-            - accepted: right, and it will be fixed (in this PR or as a follow-up you name);
-              the risk is open until then.
+            - accepted: right, and it will be fixed in this PR. On a codex/* branch (this one
+              is `${{ github.event.pull_request.head.ref }}`) an accepted finding is sent to
+              Codex automatically and the merge waits for the fix (owner, 2026-12-22), so accept
+              only what can be fixed within the files this PR already changes; anything wider
+              is deferred. Never say "I'm fixing it": say what the fix is.
             - resolved: the risk is already addressed; cite the file:line that addresses it.
             - declined: the advice is not taken; say why. The risk stays open and is recorded.
-            - deferred: right, but later; give the issue number to file or reference
-              (use 0 if one still needs filing: it is counted as "deferred, issue not
-              filed yet" until an issue exists).
+            - deferred: right, but later; give an existing issue number, or 0 and an issue
+              is filed automatically from your `summary` and `fix`.
             Also record, once and honestly, whether each finding was new to you (`novelty`):
             - new_valid: you had not identified it, and checking the code shows it is real.
             - new_invalid: you had not identified it, and it is wrong (cite why).
@@ -272,6 +278,9 @@ jobs:
               (issue #N, ADR, CLAUDE.md, or file:line). No citation means unclear.
             - unclear: its novelty or validity can't be established yet.
             This is a self-reported measure; it is never changed after this answer.
+            For every finding give `summary` (one sentence: the scenario and its effect) and
+            `fix` (what to change, with file:line), written for an implementer who hasn't
+            seen the audit.
             Return structured output: `findings` (one entry per finding) and `comment`
             (Markdown starting "**Architect's answer to the audit**", one line per finding:
             ID, disposition, evidence). Never name the repository owner. Never edit files,
@@ -279,9 +288,10 @@ jobs:
           claude_args: |
             --max-turns 30
             --allowedTools "Read,Glob,Grep"
-            --json-schema '{"type":"object","properties":{"findings":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"severity":{"type":"string","enum":["high","medium","low"]},"disposition":{"type":"string","enum":["accepted","resolved","declined","deferred"]},"issue":{"type":"integer"},"novelty":{"type":"string","enum":["new_valid","new_invalid","already_known","unclear"]},"known_at":{"type":"string"}},"required":["id","severity","disposition","novelty"]}},"comment":{"type":"string"}},"required":["findings","comment"]}'
+            --json-schema '{"type":"object","properties":{"findings":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"severity":{"type":"string","enum":["high","medium","low"]},"disposition":{"type":"string","enum":["accepted","resolved","declined","deferred"]},"issue":{"type":"integer"},"novelty":{"type":"string","enum":["new_valid","new_invalid","already_known","unclear"]},"known_at":{"type":"string"},"summary":{"type":"string"},"fix":{"type":"string"}},"required":["id","severity","disposition","novelty","summary","fix"]}},"comment":{"type":"string"}},"required":["findings","comment"]}'
 
       - name: Post the answer
+        id: answered
         if: always() && steps.post.outputs.evaluated == 'true' && env.PR != ''
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
         env:
@@ -292,9 +302,30 @@ jobs:
             const issue_number = Number(process.env.PR);
             let result = {};
             try { result = JSON.parse(process.env.RESULT || '{}'); } catch {}
-            const findings = (Array.isArray(result.findings) ? result.findings : []).map(f =>
+            const findings0 = (Array.isArray(result.findings) ? result.findings : []).map(f =>
               // "Already known" without a citation can't be checked, so it counts as unclear.
               f.novelty === 'already_known' && !(f.known_at || '').trim() ? { ...f, novelty: 'unclear' } : f);
+            // Deferred without an issue: file one now, so no deferral is left unfiled.
+            const findings = [];
+            const known = await github.paginate(github.rest.issues.listForRepo,
+              { ...context.repo, labels: 'second-opinion', state: 'all', per_page: 100 });
+            for (const f of findings0) {
+              if (f.disposition === 'deferred' && !(f.issue > 0)) {
+                // One issue per PR, commit and finding, even if the audit re-runs.
+                const key = `<!-- audit-finding ${issue_number}:${process.env.SHA}:${String(f.id).replace(/[^\w-]/g, '')} -->`;
+                const dup = known.find(i => (i.body || '').includes(key));
+                if (dup) { findings.push({ ...f, issue: dup.number }); continue; }
+                try {
+                  const { data: issue } = await github.rest.issues.create({ ...context.repo,
+                    title: `[AUDIT] ${f.summary || f.id}`.slice(0, 120),
+                    body: `Deferred finding ${f.id} (${f.severity}) from the [independent audit](${process.env.AUDIT_URL}) of #${issue_number} at \`${process.env.SHA.slice(0, 7)}\`.\n\n**Scenario:** ${f.summary || '(see the audit)'}\n\n**Fix:** ${f.fix || '(see the audit)'}\n\nNot a Codex task yet: the architect adds Files, Tests and a stop condition before queueing it.\n${key}`,
+                    labels: ['second-opinion'] });
+                  findings.push({ ...f, issue: issue.number });
+                  continue;
+                } catch (e) { core.warning(`could not file ${f.id}: ${e.message}`); }
+              }
+              findings.push(f);
+            }
             if (!(result.comment || '').trim()) {
               await github.rest.issues.createComment({ ...context.repo, issue_number,
                 body: '**Architect\'s answer to the audit:** not recorded (the answer step failed). The findings above stay open.' });
@@ -317,4 +348,63 @@ jobs:
             if (materialDeclined.length) {
               body += `\n\n@Hoshiko86 the architect declined ${materialDeclined.map(f => f.id).join(', ')}: the risk stays open, so it's your call.`;
             }
+            const filed = findings.filter((f, i) => f.issue > 0 && !(findings0[i].issue > 0));
+            if (filed.length) body += `\n\nFiled for the deferred findings: ${filed.map(f => `${f.id} → #${f.issue}`).join(', ')}.`;
+
             await github.rest.issues.createComment({ ...context.repo, issue_number, body: body.slice(0, 60000) });
+
+            // Owner, 2026-12-22: on a codex/* PR, accepted findings are fixed before
+            // merge. A compact marker in its own comment opens them; agent-merge
+            // refuses until a ready audit re-check posts `audit-fix-resolved`.
+            const accepted = findings.filter(f => f.disposition === 'accepted');
+            if (!accepted.length || !(process.env.HEAD_REF || '').startsWith('codex/')) return;
+            const ids = accepted.map(f => String(f.id).replace(/[^\w-]/g, ''));
+            // Let Claude's own review of this commit finish first: the audit round
+            // re-checks only its own fixes, so it may only follow a Ready review.
+            const sleep = ms => new Promise(r => setTimeout(r, ms));
+            let review;
+            for (let i = 0; i < 25; i++) {
+              const { data } = await github.rest.repos.getCombinedStatusForRef({ ...context.repo, ref: process.env.SHA });
+              review = data.statuses.find(s => s.context === 'agent-review');
+              if (review) break;
+              await sleep(60_000);
+            }
+            const reviewReady = review?.state === 'success';
+            await github.rest.repos.createCommitStatus({ ...context.repo, sha: process.env.SHA, state: 'failure',
+              context: 'agent-review', description: `Independent audit: ${ids.length} accepted finding(s) to fix` });
+            try { await github.rest.issues.removeLabel({ ...context.repo, issue_number, name: 'agent-ready' }); }
+            catch (e) { if (e.status !== 404) throw e; }
+            const marker = `<!-- audit-fix-request ${JSON.stringify({ commit: process.env.SHA, findings: ids })} -->`;
+            if (reviewReady) {
+              core.setOutput('fixes', [`Fix these findings from the independent audit (${process.env.AUDIT_URL}), accepted by the architect. Stay within the files this PR already changes.`,
+                ...accepted.map(f => `- ${f.id} (${f.severity}): ${f.summary}\n  Fix: ${f.fix}`)].join('\n'));
+              await github.rest.issues.createComment({ ...context.repo, issue_number,
+                body: `${marker}\nAccepted audit findings ${ids.join(', ')} go to Codex now; this PR won't merge until a re-check confirms them fixed.` });
+            } else {
+              await github.rest.issues.addLabels({ ...context.repo, issue_number, labels: ['needs-owner'] });
+              await github.rest.issues.createComment({ ...context.repo, issue_number,
+                body: `${marker}\n@Hoshiko86 accepted audit findings ${ids.join(', ')} were not sent to Codex because Claude's review of this commit ${review ? `came back \`${review.description}\`` : 'had not finished'}. Auto-merge stays blocked; this PR needs you.` });
+            }
+
+  # One Codex fix round for the accepted findings (only after a Ready review of
+  # the audited commit), then Claude's re-check: ready records the findings as
+  # fixed and merges as usual; anything else goes to the owner. Owner, 2026-12-22.
+  audit-fix:
+    needs: independent-audit
+    if: always() && needs.independent-audit.outputs.fixes != ''
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: write
+      checks: read
+      statuses: write
+      id-token: write
+    uses: ./.github/workflows/agent-round.yml
+    with:
+      pr: ${{ github.event.pull_request.number }}
+      request: ${{ needs.independent-audit.outputs.fixes }}
+      round: 1
+      final: true
+      audit: true
+    secrets: inherit
