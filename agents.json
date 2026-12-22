@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-22T02:41:30+00:00",
+ "generated": "2026-12-22T02:44:24+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
- "active": 3,
+ "agents_working": 2,
+ "active": 2,
  "rows": [
   {
    "issue": 746,
@@ -10,17 +10,17 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/746",
    "pr": null,
    "pr_url": null,
-   "phase": "question",
-   "label": "Codex asked a question",
-   "agent": false,
+   "phase": "coding",
+   "label": "Codex is implementing",
+   "agent": true,
    "questions": 2,
    "answers": 3,
-   "attempts": 2,
+   "attempts": 3,
    "fix_rounds": 0,
    "started": "2026-12-21T22:41:41+00:00",
    "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/746"
+   "run_started": "2026-12-22T02:43:53Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50956625486"
   },
   {
    "issue": 672,
@@ -39,24 +39,6 @@
    "finished": null,
    "run_started": "2026-12-22T02:27:19Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50954079133"
-  },
-  {
-   "issue": 744,
-   "title": "[A11Y-2] Font sizes and minimum target size as theme tokens",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/744",
-   "pr": 778,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/778",
-   "phase": "merging",
-   "label": "Ready, waiting to merge",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "started": "2026-12-21T23:12:53+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/778"
   },
   {
    "issue": 697,
@@ -507,6 +489,24 @@
    "finished": "2026-12-21T23:01:01+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/767"
+  },
+  {
+   "issue": 744,
+   "title": "[A11Y-2] Font sizes and minimum target size as theme tokens",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/744",
+   "pr": 778,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/778",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "started": "2026-12-21T23:12:53+00:00",
+   "finished": "2026-12-22T02:43:30+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/778"
   },
   {
    "issue": 754,
