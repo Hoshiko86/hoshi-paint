@@ -105,7 +105,13 @@ impl Selection {
         if prev.is_some_and(|prev| prev.canvas != canvas) {
             return Err(Error::InvalidShape);
         }
-        // i_overlay's transient allocations are not charged to the memory budget.
+        let _overlay = match shape {
+            SelectionShape::Traced(set) => {
+                let previous = prev.filter(|_| mode != CombineMode::Replace);
+                Some(Self::reserve_wand_overlay(set, previous)?)
+            }
+            _ => None,
+        };
         let bounds = PolygonSet::rect(0.0, 0.0, f64::from(canvas.0), f64::from(canvas.1))?;
         let clipped = shape.clipped_geometry(&bounds)?;
         let geometry = match (mode, prev) {
@@ -123,6 +129,41 @@ impl Selection {
             (CombineMode::Xor, Some(prev)) => prev.geometry.boolean(&clipped, BoolOp::Xor),
         };
         Self::from_geometry(geometry, canvas)
+    }
+
+    fn reserve_wand_overlay(
+        traced: &PolygonSet,
+        previous: Option<&Self>,
+    ) -> Result<MemoryReservation, Error> {
+        // Allow 1 KiB per segment for i64 segments, split records, graph
+        // nodes/links, output contours and vector growth. The two overlays
+        // run sequentially, with the clipped paths live during the second.
+        const BYTES_PER_SEGMENT: u64 = 1024;
+        let mut segments = 4_u64; // canvas
+        for path in traced.contours() {
+            let count = u64::try_from(path.len()).map_err(|_| Error::MemoryLimit)?;
+            segments = segments.checked_add(count).ok_or(Error::MemoryLimit)?;
+        }
+        if let Some(previous) = previous {
+            // Even a collinear overlap adds at most two endpoints per path edge.
+            let max_crossings = segments.saturating_mul(2);
+            // Wand edges lie on integer grid lines. Each previous edge can
+            // cross at most one line per pixel on each axis plus endpoints.
+            // Each crossing splits both inputs into one extra segment each.
+            for (a, b) in previous.edges() {
+                let dx = saturating_u32((a.0 - b.0).abs().ceil());
+                let dy = saturating_u32((a.1 - b.1).abs().ceil());
+                let crossings = u64::from(dx) + u64::from(dy) + 2;
+                segments = segments
+                    .checked_add(1 + 2 * crossings.min(max_crossings))
+                    .ok_or(Error::MemoryLimit)?;
+            }
+        }
+        MemoryReservation::new(
+            segments
+                .checked_mul(BYTES_PER_SEGMENT)
+                .ok_or(Error::MemoryLimit)?,
+        )
     }
 
     /// Transforms borrowed geometry and clips it to the original canvas.
