@@ -411,16 +411,35 @@ jobs:
               return skip('main moved since the check; merge check re-dispatched against the new main');
             }
 
-            await github.rest.pulls.merge({ owner, repo, pull_number: number, merge_method: 'squash', sha });
+            const { data: merged } = await github.rest.pulls.merge({ owner, repo, pull_number: number, merge_method: 'squash', sha });
+            // GITHUB_TOKEN merges start no workflows: run the full CI on main first,
+            // so nothing after the merge can keep it from starting, and let the
+            // dispatcher fill the freed Codex slot.
+            await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: 'ci.yml', ref: 'main' });
             await github.rest.issues.createComment({ owner, repo, issue_number: number,
               body: `✅ Auto-merged: Claude marked it ready and CI is green on ${sha.slice(0, 7)}.` });
-            // GITHUB_TOKEN merges start no workflows: run the full CI on main,
-            // and let the dispatcher fill the freed Codex slot.
-            await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: 'ci.yml', ref: 'main' });
             try {
               await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: 'codex-dispatch.yml', ref: 'main' });
             } catch (e) {
               core.warning(`Could not start the Codex dispatcher: ${e.message}`);
+            }
+
+            // Another PR can still merge in the seconds between the main re-read
+            // above and this merge (#803). A single cross-PR concurrency group
+            // would not prevent it safely: GitHub keeps one pending run per group
+            // and cancels the rest, so waiting merges would be dropped. Detect it
+            // instead: the squash commit's parent is then not the main we checked.
+            // After the CI dispatch, and never fatal: the merge has happened.
+            try {
+              const { data: landed } = await github.rest.git.getCommit({ owner, repo, commit_sha: merged.sha });
+              if (landed.parents[0]?.sha !== process.env.TESTED_MAIN) {
+                // An open issue, since the merged PR drops out of the needs-owner inbox.
+                await github.rest.issues.create({ owner, repo, labels: ['needs-owner'],
+                  title: `Check main after #${number}: another PR merged in between`,
+                  body: `@Hoshiko86 #${number} merged as ${merged.sha.slice(0, 7)}, but another PR merged in the moment between its last check and the merge, so this exact combination on main was never checked before landing. Main's CI was started; close this once it's green on ${merged.sha.slice(0, 7)} or later.` });
+              }
+            } catch (e) {
+              core.warning(`Could not check for a merge race: ${e.message}`);
             }
 
             // GitHub did not close the issues these merges name (#241, #268, …
