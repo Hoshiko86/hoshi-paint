@@ -93,7 +93,25 @@ pub fn render_layer(
     params: &Params,
     source: &PixelStore,
 ) -> Result<PixelStore, EffectError> {
+    render_tiles(effect, params, source, None)
+}
+
+/// Renders the supplied in-canvas tiles in order, or the whole layer for `None`.
+/// Sampling always reads the full source, including neighbors outside the output.
+pub(crate) fn render_tiles(
+    effect: &dyn Effect,
+    params: &Params,
+    source: &PixelStore,
+    positions: Option<&[(u32, u32)]>,
+) -> Result<PixelStore, EffectError> {
     check_values(effect.schema(), &params.0)?;
+    if positions == Some(&[]) {
+        return Ok(PixelStore::new(
+            source.width(),
+            source.height(),
+            source.background(),
+        ));
+    }
     let (width, height) = (source.width(), source.height());
     let halo = effect.halo(params);
     let mut tile = TileBuf::new()?;
@@ -116,7 +134,13 @@ pub fn render_layer(
         }
         Ok(())
     };
-    if halo == 0 {
+    if let Some(positions) = positions {
+        for &position in positions {
+            if halo != 0 || source.tile_id(position.0, position.1).is_some() {
+                render(position)?;
+            }
+        }
+    } else if halo == 0 {
         let count = source.tile_positions().count();
         let _reservation = MemoryReservation::new((count * size_of::<(u32, u32)>()) as u64)
             .map_err(|_| EffectError::MemoryLimit)?;
