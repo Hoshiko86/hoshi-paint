@@ -294,12 +294,15 @@ jobs:
             if (mainRef.object.sha !== base) {
               const { data: cmp } = await github.rest.repos.compareCommitsWithBasehead({
                 owner, repo, basehead: `${base}...${mainRef.object.sha}`, per_page: 100 });
-              const moved = new Set((cmp.files || []).map(f => f.filename));
-              for (const f of cmp.files || []) if (f.previous_filename) moved.add(f.previous_filename);
+              const files = Array.isArray(cmp.files) ? cmp.files : null;
+              const moved = (files || []).flatMap(f => [f.filename, f.previous_filename].filter(Boolean));
+              // A path clashes with an equal path, or with one inside it either
+              // way (a file where main added a folder, or the reverse).
+              const clashes = (a, b) => a === b || a.startsWith(`${b}/`) || b.startsWith(`${a}/`);
               // One page holds up to 100 files: a full page may hide more, so
               // treat it as an overlap and keep Codex's base.
-              const complete = cmp.status === 'ahead' && (cmp.files || []).length < 100;
-              const overlap = changes.filter(c => moved.has(c.path)).map(c => c.path);
+              const complete = cmp.status === 'ahead' && files !== null && files.length < 100;
+              const overlap = changes.filter(c => moved.some(m => clashes(c.path, m))).map(c => c.path);
               if (complete && !overlap.length) {
                 core.info(`Main moved ${cmp.ahead_by} commit(s) since ${base.slice(0, 7)} without touching Codex's files: building on ${mainRef.object.sha.slice(0, 7)}.`);
                 base = mainRef.object.sha;
@@ -312,8 +315,27 @@ jobs:
             const { data: issueData } = await github.rest.issues.get({ owner, repo, issue_number: issue });
             const { data: commit } = await github.rest.git.createCommit({ owner, repo,
               message: `${issueData.title} (#${issue})`, tree: newTree.sha, parents: [base] });
-            // Fails if the branch already exists: never overwrite someone's work.
-            await github.rest.git.createRef({ owner, repo, ref: `refs/heads/${branch}`, sha: commit.sha });
+            // Never overwrite someone's work. If the branch already exists, it is
+            // this work only when its head commit has the same message, its one
+            // parent is a base this run could have used, and its whole tree is
+            // exactly that parent's tree with the saved changes applied (modes and
+            // deletions included). Then an earlier publish created it, so reuse it.
+            try {
+              await github.rest.git.createRef({ owner, repo, ref: `refs/heads/${branch}`, sha: commit.sha });
+            } catch (e) {
+              if (e.status !== 422) throw e;
+              const { data: ref } = await github.rest.git.getRef({ owner, repo, ref: `heads/${branch}` });
+              const { data: head } = await github.rest.git.getCommit({ owner, repo, commit_sha: ref.object.sha });
+              const parent = head.parents.length === 1 ? head.parents[0].sha : '';
+              if (head.message !== `${issueData.title} (#${issue})` || ![process.env.BASE, base].includes(parent)) throw e;
+              const { data: parentCommit } = await github.rest.git.getCommit({ owner, repo, commit_sha: parent });
+              const { data: expected } = await github.rest.git.createTree({ owner, repo, base_tree: parentCommit.tree.sha, tree });
+              if (expected.sha !== head.tree.sha) throw e;
+              core.info(`${branch} already holds this run's changes (${ref.object.sha.slice(0, 7)}): reusing it.`);
+            }
+            const { data: branchRef } = await github.rest.git.getRef({ owner, repo, ref: `heads/${branch}` });
+            const { data: open } = await github.rest.pulls.list({ owner, repo, state: 'open', head: `${owner}:${branch}`, base: 'main' });
+            const existing = open.find(p => p.head.sha === branchRef.object.sha);
 
             let report = '';
             try { report = fs.readFileSync(path.join(process.env.IN, 'codex-report.md'), 'utf8').slice(0, 50000); } catch {}
@@ -326,15 +348,22 @@ jobs:
             const opener = process.env.OWNER_TOKEN
               ? new github.constructor({ auth: process.env.OWNER_TOKEN })
               : github;
-            const { data: pr } = await opener.rest.pulls.create({ owner, repo,
-              head: branch, base: 'main', title: issueData.title, body, draft: false });
+            // A retry finds the PR an earlier attempt opened, and still redoes the
+            // steps after it (each is safe to repeat), since one of them may have failed.
+            const pr = existing || (await opener.rest.pulls.create({ owner, repo,
+              head: branch, base: 'main', title: issueData.title, body, draft: false })).data;
+            if (existing) core.info(`PR #${pr.number} is already open for ${branch}.`);
             core.setOutput('pr', String(pr.number));
             if (!process.env.OWNER_TOKEN) {
               await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: 'ci.yml', ref: branch });
               await github.rest.issues.addLabels({ owner, repo, issue_number: pr.number, labels: ['needs-owner'] });
-              await github.rest.issues.createComment({ owner, repo, issue_number: pr.number,
-                body: '@Hoshiko86 opened without `CODEX_TRIGGER_TOKEN`, so the review did not start: ' +
-                      'comment `@claude review` to start it. CI was started.' });
+              const note = 'opened without `CODEX_TRIGGER_TOKEN`';
+              const { data: notes } = await github.rest.issues.listComments({ owner, repo, issue_number: pr.number, per_page: 100 });
+              if (!notes.some(c => c.body?.includes(note))) {
+                await github.rest.issues.createComment({ owner, repo, issue_number: pr.number,
+                  body: `@Hoshiko86 ${note}, so the review did not start: ` +
+                        'comment `@claude review` to start it. CI was started.' });
+              }
             }
 
   report:
