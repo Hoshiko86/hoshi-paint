@@ -55,10 +55,26 @@ fn remember(doc: &Document, states: &mut Vec<Expected>) {
     assert_eq!(doc.history_position(), states.len() - 1);
 }
 
-// One test function deliberately runs these checks sequentially: resident pixel
-// counters are process-wide and must not race another history allocation test.
 #[test]
 fn disk_history_retains_deep_timelines_without_pinning_old_pixel_tiles() {
+    // Other tests in this binary allocate against the same process-wide counter.
+    const CHILD: &str = "HOSHI_DISK_HISTORY_MEMORY_TEST";
+    if std::env::var_os(CHILD).is_none() {
+        let output = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "disk_history::disk_history_retains_deep_timelines_without_pinning_old_pixel_tiles",
+            ])
+            .env(CHILD, "1")
+            .output()
+            .unwrap();
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        assert!(
+            output.status.success() && stdout.contains("1 passed"),
+            "{stdout}"
+        );
+        return;
+    }
     let scratch = tempfile::tempdir().unwrap();
     {
         let mut seed = 0x1234_5678u32;
