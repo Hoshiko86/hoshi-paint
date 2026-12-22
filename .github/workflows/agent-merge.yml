@@ -30,8 +30,9 @@
 # read-only token. A failure blocks the merge and asks the owner.
 # The gate pins the main commit it judged; the re-check merges exactly that
 # commit, and the merge step refuses if main has moved since (two green PRs
-# racing, audit of PR 768). It then re-dispatches CI on the branch with the
-# owner token, so the whole check runs again against the new main.
+# racing, audit of PR 768). It then re-dispatches this
+# check itself again (workflow_dispatch below), so the gate re-checks against
+# the new main without re-running the full CI.
 name: Agent auto-merge
 
 on:
@@ -47,6 +48,18 @@ on:
       mark_ready:
         type: boolean
         required: true
+  # Re-run by the merge step when main moved after the gate (GITHUB_TOKEN can
+  # start workflow_dispatch runs; the owner PAT has no Actions permission).
+  workflow_dispatch:
+    inputs:
+      pr:
+        type: string
+        required: true
+      sha:
+        description: The PR head the gate judged; skipped if the head moved.
+        type: string
+        required: true
+      # No mark_ready here: only the review workflows may mark a commit ready.
   workflow_run:
     workflows: ["Desktop canvas and core"]
     types: [completed]
@@ -101,6 +114,10 @@ jobs:
             const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: number });
             const sha = pr.head.sha;
 
+            // A caller or retry names the commit it judged: never act on another.
+            if (process.env.READY_SHA && process.env.READY_SHA !== sha) {
+              return core.info(`#${number}: judged ${process.env.READY_SHA} but head is ${sha}; skipped.`);
+            }
             if (process.env.MARK_READY === 'true') {
               if (process.env.READY_SHA !== sha) {
                 return core.info(`#${number}: reviewed ${process.env.READY_SHA} but head is ${sha}; not marking ready.`);
@@ -307,7 +324,6 @@ jobs:
           NUMBER: ${{ needs.gate.outputs.number }}
           SHA: ${{ needs.gate.outputs.sha }}
           TESTED_MAIN: ${{ needs.gate.outputs.main }}
-          OWNER_TOKEN: ${{ secrets.CODEX_TRIGGER_TOKEN }}
           RECHECK: ${{ needs.recheck.result }}
           RECHECK_LOG: ${{ needs.recheck.outputs.log }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -338,20 +354,16 @@ jobs:
             }
 
             // Main moved after the gate (another PR merged meanwhile): what was
-            // tested is no longer what would land. Re-run CI on the branch with
-            // the owner token, so its workflow_run starts this flow again and the
-            // gate re-checks against the new main. A few seconds between this
+            // tested is no longer what would land. A few seconds between this
             // read and the merge call remain unguarded.
             const { data: mainNow } = await github.rest.git.getRef({ owner, repo, ref: 'heads/main' });
             if (mainNow.object.sha !== process.env.TESTED_MAIN) {
-              if (process.env.OWNER_TOKEN) {
-                const owned = new github.constructor({ auth: process.env.OWNER_TOKEN });
-                await owned.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: 'ci.yml', ref: fresh.head.ref });
-                return skip('main moved since the check; CI re-dispatched to re-check against the new main');
-              }
-              await github.rest.issues.createComment({ owner, repo, issue_number: number,
-                body: 'Main moved while this PR was being checked, so it was not merged. Comment `@claude review` to re-run the merge check.' });
-              return skip('main moved since the check');
+              // CI already passed on this head; only the main it was checked
+              // against is stale. Run this check again: the gate sees the head
+              // behind the new main and the re-check lints against it.
+              await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: 'agent-merge.yml', ref: 'main',
+                inputs: { pr: String(number), sha } });
+              return skip('main moved since the check; merge check re-dispatched against the new main');
             }
 
             await github.rest.pulls.merge({ owner, repo, pull_number: number, merge_method: 'squash', sha });

@@ -15,8 +15,8 @@
 # If Codex fails (for example, out of OpenAI quota), Gemini runs the same
 # prompt in the same read-only job (owner, 2026-11-25).
 # Fix commits are pushed with GITHUB_TOKEN, which starts no other workflows,
-# so publish also dispatches ci.yml on the PR branch; its checks attach to the
-# fix commit.
+# so publish also dispatches ci.yml and codeql.yml on the PR branch; their
+# checks attach to the fix commit (agent-merge waits for the CodeQL ones).
 name: Codex (PR fixes)
 
 on:
@@ -409,8 +409,10 @@ jobs:
             await github.rest.git.updateRef({ owner, repo, ref: `heads/${process.env.BRANCH}`, sha: commit.sha, force: false });
             core.setOutput('pushed', 'true');
             core.setOutput('sha', commit.sha);
-            // A GITHUB_TOKEN push starts no workflows: run CI on the branch explicitly.
+            // A GITHUB_TOKEN push starts no workflows: run CI and code scanning on
+            // the branch explicitly (auto-merge needs both on this commit).
             await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: 'ci.yml', ref: process.env.BRANCH });
+            await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: 'codeql.yml', ref: process.env.BRANCH });
 
   reply:
     needs: [implement, publish]

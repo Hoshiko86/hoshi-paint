@@ -4,7 +4,8 @@
 # Python (under a minute each) always run. Pushes to main and the weekly
 # schedule scan everything. Categories match the default setup's, so existing
 # alerts carry over. Default setup must be off (Settings → Code security), or
-# GitHub rejects these uploads.
+# GitHub rejects these uploads. Manual runs (and the Codex fix workflow, whose
+# GITHUB_TOKEN pushes start no pull_request runs) scan everything on a branch.
 name: CodeQL
 
 on:
@@ -14,6 +15,7 @@ on:
     branches: [main]
   schedule:
     - cron: "17 6 * * 1"
+  workflow_dispatch:
 
 permissions: {}
 
