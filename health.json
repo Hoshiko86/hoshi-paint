@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-22T14:37:58+00:00",
+ "generated": "2026-12-22T19:25:51+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "160e547",
+ "sha": "2988e22",
  "metrics": {
   "coverage": {
    "crates": [
@@ -9,9 +9,9 @@
      "package": "hoshi-core",
      "path": "crates/hoshi-core/",
      "floor": 96,
-     "lines": 9326,
-     "covered": 9069,
-     "percent": 97.24
+     "lines": 9679,
+     "covered": 9398,
+     "percent": 97.1
     },
     {
      "package": "hoshi-controller",
@@ -25,16 +25,16 @@
      "package": "hoshi-desktop",
      "path": "apps/desktop/",
      "floor": 82,
-     "lines": 10259,
-     "covered": 9153,
-     "percent": 89.22
+     "lines": 10270,
+     "covered": 9165,
+     "percent": 89.24
     }
    ],
-   "percent": 93.89,
+   "percent": 93.88,
    "source": {
-    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50979732491",
-    "sha": "14d1dfc",
-    "date": "2026-12-22T05:18:24Z"
+    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51139559138",
+    "sha": "88b6440",
+    "date": "2026-12-22T18:43:38Z"
    },
    "ok": true
   },
@@ -48,12 +48,12 @@
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 430
+     "count": 444
     },
     {
      "kind": "UI (headless)",
      "what": "desktop tests on Slint's testing backend",
-     "count": 355
+     "count": 356
     },
     {
      "kind": "Native smoke",
@@ -63,18 +63,18 @@
     {
      "kind": "Tooling",
      "what": "xtask and scripts/ tests",
-     "count": 204
+     "count": 207
     }
    ],
-   "total": 1197,
+   "total": 1215,
    "ci": {
-    "executed": 1043,
+    "executed": 1061,
     "failures": 0,
-    "seconds": 39.5,
+    "seconds": 30.7,
     "source": {
-     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50979732491",
-     "sha": "14d1dfc",
-     "date": "2026-12-22T05:18:24Z"
+     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51139559138",
+     "sha": "88b6440",
+     "date": "2026-12-22T18:43:38Z"
     }
    },
    "ok": true
@@ -324,15 +324,15 @@
    "done_percent": 23.6,
    "as_of": "2026-12-21",
    "doc_changed": "2026-12-22T02:24:36Z",
-   "merged_since": 15,
+   "merged_since": 21,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 286,
-    "with_questions": 32,
-    "percent_clean": 88.8,
-    "questions": 42,
+    "issues": 289,
+    "with_questions": 34,
+    "percent_clean": 88.2,
+    "questions": 44,
     "owner_pings": 19,
     "worst": [
      {
@@ -398,9 +398,9 @@
     ]
    },
    "cycle": {
-    "closed": 212,
-    "median_hours": 0.53,
-    "p85_hours": 5.14,
+    "closed": 215,
+    "median_hours": 0.54,
+    "p85_hours": 5.5,
     "in_progress": [
      {
       "number": 807,
@@ -409,55 +409,25 @@
       "started": "2026-12-22T05:48:43+00:00"
      },
      {
+      "number": 801,
+      "title": "[AUDIT] Effects render the whole layer even for a tiny selection",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/801",
+      "started": "2026-12-22T04:26:03+00:00"
+     },
+     {
       "number": 797,
       "title": "[AUDIT] Opening a file keeps the old tab's render cache while the new file loads",
       "url": "https://github.com/Hoshiko86/hoshi-paint/issues/797",
       "started": "2026-12-21T21:34:45+00:00"
      },
      {
-      "number": 795,
-      "title": "[AUDIT] Rounded Rectangle outline on a huge canvas preflights 4 GiB of memory",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/795",
-      "started": "2026-12-21T18:07:13+00:00"
-     },
-     {
-      "number": 769,
-      "title": "[ADJ-4] Effect preview and commit in core: one history entry, clipped to the selection (ADR 0002 slice 4)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/769",
-      "started": "2026-12-22T03:55:36+00:00"
+      "number": 794,
+      "title": "[AUDIT] Saving must not write a document with an unapplied effect preview",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/794",
+      "started": "2026-12-22T04:26:03+00:00"
      }
     ],
     "recent": [
-     {
-      "number": 664,
-      "title": "[CCAST-3] Make palette, color, named_colors and editing cast-free (cast ratchet)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/664",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-21T02:56:05+00:00",
-      "closed": "2026-12-21T03:27:00+00:00",
-      "cycle_hours": 0.52
-     },
-     {
-      "number": 667,
-      "title": "[DCAST-3] Make layers.rs and history.rs cast-free (cast ratchet)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/667",
-      "questions": 1,
-      "owner_pings": 0,
-      "started": "2026-12-21T17:40:04+00:00",
-      "closed": "2026-12-21T18:13:24+00:00",
-      "cycle_hours": 0.56
-     },
-     {
-      "number": 725,
-      "title": "[RRECT-1] Rounded Rectangle shape in the core",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/725",
-      "questions": 1,
-      "owner_pings": 0,
-      "started": "2026-12-21T17:41:58+00:00",
-      "closed": "2026-12-21T18:23:01+00:00",
-      "cycle_hours": 0.68
-     },
      {
       "number": 673,
       "title": "[CLIP-2] Copy, Copy Flattened and Cut in core and the controller",
@@ -727,6 +697,36 @@
       "started": "2026-12-21T23:30:29+00:00",
       "closed": "2026-12-22T13:48:30+00:00",
       "cycle_hours": 14.3
+     },
+     {
+      "number": 769,
+      "title": "[ADJ-4] Effect preview and commit in core: one history entry, clipped to the selection (ADR 0002 slice 4)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/769",
+      "questions": 1,
+      "owner_pings": 0,
+      "started": "2026-12-22T03:55:36+00:00",
+      "closed": "2026-12-22T17:10:50+00:00",
+      "cycle_hours": 13.25
+     },
+     {
+      "number": 784,
+      "title": "[ELLIPSE-2] Ellipse Select in the desktop app: Tools button and the S cycle",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/784",
+      "questions": 1,
+      "owner_pings": 0,
+      "started": "2026-12-22T17:11:09+00:00",
+      "closed": "2026-12-22T18:19:05+00:00",
+      "cycle_hours": 1.13
+     },
+     {
+      "number": 795,
+      "title": "[AUDIT] Rounded Rectangle outline on a huge canvas preflights 4 GiB of memory",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/795",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T18:07:13+00:00",
+      "closed": "2026-12-22T19:02:02+00:00",
+      "cycle_hours": 24.91
      }
     ]
    },
@@ -737,11 +737,26 @@
    "window_days": 30,
    "runs": 600,
    "flaky": {
-    "count": 21,
-    "percent": 3.5,
+    "count": 24,
+    "percent": 4.0,
     "infra_reruns": 0,
-    "reruns": 24,
+    "reruns": 28,
     "recent": [
+     {
+      "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51124891937",
+      "branch": "codex/784-ellipse-select-in-the-desktop",
+      "date": "2026-12-22T17:36:00Z"
+     },
+     {
+      "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51124746480",
+      "branch": "codex/795-rounded-rectangle-outline-on-a",
+      "date": "2026-12-22T17:35:21Z"
+     },
+     {
+      "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51069865413",
+      "branch": "codex/769-effect-preview-and-commit-in",
+      "date": "2026-12-22T13:30:04Z"
+     },
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50984339778",
       "branch": "codex/797-opening-a-file-keeps-the",
@@ -766,58 +781,43 @@
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50927155142",
       "branch": "codex/744-font-sizes-and-minimum-target",
       "date": "2026-12-21T23:38:55Z"
-     },
-     {
-      "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50925518162",
-      "branch": "codex/672-magic-wand-selection-in-core",
-      "date": "2026-12-21T23:29:29Z"
-     },
-     {
-      "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50919360749",
-      "branch": "main",
-      "date": "2026-12-21T22:54:43Z"
-     },
-     {
-      "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50918626453",
-      "branch": "claude/project-thread-f601u2",
-      "date": "2026-12-21T22:50:34Z"
      }
     ]
    },
    "main": {
-    "runs": 71,
-    "green": 49,
+    "runs": 69,
+    "green": 47,
     "red": 7,
     "cancelled": 15,
-    "percent": 87.5,
+    "percent": 87.0,
     "last": "success"
    },
-   "red_first_try": 195,
+   "red_first_try": 189,
    "minutes": [
     {
      "job": "Linux",
-     "median": 5.8,
+     "median": 5.53,
      "runs": 9
     },
     {
      "job": "Windows",
-     "median": 10.88,
+     "median": 10.9,
      "runs": 9
     },
     {
      "job": "ci-ok",
      "median": 0.05,
-     "runs": 6
+     "runs": 7
     },
     {
      "job": "coverage",
-     "median": 6.07,
+     "median": 6.2,
      "runs": 11
     },
     {
      "job": "macOS",
-     "median": 8.77,
-     "runs": 6
+     "median": 8.7,
+     "runs": 7
     },
     {
      "job": "plan",
@@ -826,7 +826,7 @@
     },
     {
      "job": "project-sync-tests",
-     "median": 0.12,
+     "median": 0.1,
      "runs": 11
     }
    ],
@@ -834,9 +834,9 @@
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 215,
-    "ready_first": 197,
-    "percent": 91.6
+    "reviewed": 218,
+    "ready_first": 200,
+    "percent": 91.7
    },
    "stuck": {
     "open": [
@@ -844,18 +844,12 @@
       "number": 805,
       "title": "[AUDIT] Opening a file keeps the old tab's render cache while the new file loads",
       "url": "https://github.com/Hoshiko86/hoshi-paint/pull/805",
-      "hours": 8.8
-     },
-     {
-      "number": 785,
-      "title": "[ADJ-4] Effect preview and commit in core: one history entry, clipped to the selection (ADR 0002 slice 4)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/785",
-      "hours": 10.2
+      "hours": 2.6
      }
     ],
-    "count": 2,
+    "count": 1,
     "median_ready_to_merge_hours": 0.18,
-    "merged": 207
+    "merged": 210
    },
    "ok": true
   },
@@ -987,26 +981,32 @@
      "result": "evaluated",
      "commit": "93107b254af7b36fbc5c7df1d6e37bfeb4f50d64",
      "tokens": null
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/809#issuecomment-7959390381",
+     "result": "evaluated",
+     "commit": "f65afd76d8cd75ef1889c1b41189487b2f0c6904",
+     "tokens": null
     }
    ],
-   "evaluated": 21,
+   "evaluated": 22,
    "not_evaluated": 0,
    "severity": {
-    "high": 16,
-    "medium": 40,
-    "low": 13
+    "high": 17,
+    "medium": 42,
+    "low": 15
    },
    "novelty": {
-    "new_valid": 66,
-    "new_invalid": 1,
+    "new_valid": 70,
+    "new_invalid": 2,
     "already_known": 2,
     "unclear": 0
    },
    "dispositions": {
-    "accepted": 48,
+    "accepted": 51,
     "resolved": 2,
-    "declined": 2,
-    "deferred": 17
+    "declined": 3,
+    "deferred": 18
    },
    "deferred_unfiled": 0,
    "new_valid": [
@@ -1273,20 +1273,29 @@
     {
      "id": "F4",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/792#issuecomment-7937496702"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/809#issuecomment-7959390381"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/809#issuecomment-7959390381"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/809#issuecomment-7959390381"
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/809#issuecomment-7959390381"
     }
    ],
    "ok": true
   },
   "owner": {
-   "count": 2,
+   "count": 1,
    "items": [
-    {
-     "number": 785,
-     "title": "[ADJ-4] Effect preview and commit in core: one history entry, clipped to the selection (ADR 0002 slice 4)",
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/785",
-     "kind": "PR",
-     "since": "2026-12-22T04:26:03Z"
-    },
     {
      "number": 12,
      "title": "[PERF-1] Reference hardware, budgets, bounded tile/delta history",
@@ -1300,7 +1309,7 @@
   "defects": {
    "window_days": 90,
    "bugs": 24,
-   "merged_prs": 450,
+   "merged_prs": 456,
    "per_10_prs": 0.53,
    "open": [],
    "ok": true
@@ -1541,25 +1550,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 212,
+   "issues_closed": 215,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 136.25,
+     "usd": 140.76,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 63.96
+       "usd": 66.26
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 46.57
+       "usd": 48.09
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 23.71
+       "usd": 24.4
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -1571,7 +1580,7 @@
       },
       {
        "item": "gpt-6.3-astra, input",
-       "usd": 0.25
+       "usd": 0.26
       },
       {
        "item": "gpt-6.2-sol, output",
@@ -1590,7 +1599,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 186
+     "runs": 191
     },
     "anthropic": {
      "billing": "subscription",
@@ -1618,7 +1627,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 438,
+     "runs": 450,
      "price_since": "2026-12-21",
      "price_age_days": 1,
      "price_stale": false
@@ -1634,9 +1643,9 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 155,
-     "tokens": 4901381,
-     "usd": 130.3
+     "runs": 160,
+     "tokens": 5093886,
+     "usd": 134.83
     },
     {
      "provider": "openai",
@@ -1644,7 +1653,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 31,
      "tokens": 223965,
-     "usd": 5.95
+     "usd": 5.93
     },
     {
      "provider": "google",
@@ -1658,7 +1667,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 394,
+     "runs": 404,
      "tokens": null,
      "usd": null
     },
@@ -1674,7 +1683,7 @@
      "provider": "anthropic",
      "role": "scope",
      "label": "Claude: answer a Codex question",
-     "runs": 27,
+     "runs": 29,
      "tokens": null,
      "usd": null
     },
@@ -1810,14 +1819,14 @@
     },
     {
      "date": "2026-12-22",
-     "usd": 16.41
+     "usd": 20.92
     }
    ],
    "complete": true,
-   "usd_30d": 221.13,
-   "usd_7d": 134.49,
-   "usd_per_issue": 1.04,
-   "openai_tokens": 5125346,
+   "usd_30d": 225.64,
+   "usd_7d": 139.0,
+   "usd_per_issue": 1.05,
+   "openai_tokens": 5317851,
    "ok": true
   },
   "throughput": {
@@ -1913,12 +1922,12 @@
     },
     {
      "week": "2026-12-21",
-     "codex": 56,
-     "claude": 29,
+     "codex": 59,
+     "claude": 32,
      "owner": 1,
-     "issues_closed": 56,
-     "questions": 11,
-     "merged": 86,
+     "issues_closed": 59,
+     "questions": 13,
+     "merged": 92,
      "median_cycle_hours": 0.56,
      "partial": true
     }
@@ -2134,7 +2143,7 @@
     },
     {
      "date": "2026-12-22",
-     "merged": 17
+     "merged": 23
     }
    ],
    "best_weeks": [
@@ -2148,12 +2157,12 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 450,
-    "codex": 271,
-    "claude": 158,
+    "merged": 456,
+    "codex": 274,
+    "claude": 161,
     "owner": 21,
-    "issues_closed": 280,
-    "per_active_day": 15.5,
+    "issues_closed": 283,
+    "per_active_day": 15.7,
     "active_days": 29,
     "days": 53
    },

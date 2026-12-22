@@ -333,14 +333,28 @@ function render(report, history) {
   const dp = m.dependencies;
   if (err(dp)) tiles.push(tile({ label: "Dependency health", error: err(dp) }));
   else {
-    const vul = dp.advisories?.vulnerabilities, scan = dp.code_scanning?.open, upd = dp.updates?.count;
-    const status = vul > 0 ? "critical" : scan > 0 ? "serious" : vul == null ? "info" : "good";
+    const vul = dp.advisories?.vulnerabilities, upd = dp.updates?.count;
+    const status = vul > 0 ? "critical" : vul == null ? "info" : "good";
     tiles.push(tile({ label: "Dependency health", value: vul == null ? "–" : `${fmt(vul, 0)}<small>advisories</small>`, status,
-      statusText: vul > 0 ? "Vulnerable" : scan > 0 ? "Scan alerts" : vul == null ? "Audit unavailable" : "No advisories",
-      sub: `${dp.advisories?.warnings ?? "–"} RustSec warnings · ${scan ?? "–"} open CodeQL alerts · ${upd ?? "–"} compatible updates · ${dp.updates?.behind_major ?? "–"} held back by a pin or major version` }));
+      statusText: vul > 0 ? "Vulnerable" : vul == null ? "Audit unavailable" : "No advisories",
+      sub: `Outside libraries only. ${dp.advisories?.warnings ?? "–"} RustSec warnings · ${upd ?? "–"} compatible updates · ${dp.updates?.behind_major ?? "–"} held back by a pin or major version` }));
     const items = [...(dp.advisories?.items || []).map((a) => `${esc(a.id)} ${esc(a.crate)}: ${esc(a.title)}`), ...(dp.updates?.behind_items || []).slice(0, 8).map((u) => `Held back: ${esc(u)}`), ...(dp.updates?.items || []).slice(0, 5).map((u) => `Update: ${esc(u)}`)];
     if (upd > 5) items.push(`…and ${upd - 5} more compatible updates (<code>cargo update</code>)`);
     if (items.length) panels.push(`<div class="panel"><h3>Dependencies</h3><ul class="items">${items.map((i) => `<li>${i}</li>`).join("")}</ul></div>`);
+  }
+
+  // 14b. Code scanning (CodeQL on our own code and workflows), apart from dependencies.
+  const cs = dp && !err(dp) ? dp.code_scanning : null;
+  if (!cs || cs.error) tiles.push(tile({ label: "Code scanning", error: cs?.error || "No data yet" }));
+  else {
+    const by = cs.by_severity || {}, top = ["critical", "high", "error"].find((k) => by[k]) || (cs.open ? "medium" : null);
+    const status = !cs.open ? "good" : by.critical ? "critical" : top === "medium" ? "warning" : "serious";
+    const parts = Object.entries(by).map(([k, v]) => `${v} ${k}`).join(" · ");
+    tiles.push(tile({ label: "Code scanning", value: `${fmt(cs.open, 0)}<small>open ${cs.open === 1 ? "alert" : "alerts"}</small>`, status,
+      statusText: cs.open ? "Alerts open" : "No alerts",
+      sub: `CodeQL on our own code and workflows${parts ? ` · ${parts}` : ""}` }));
+    // Counts only: alert names and places stay on GitHub, which shows them to the owner alone.
+    panels.push(`<div class="panel"><h3>Code scanning</h3><p class="muted">Details of open alerts aren't published here. <a href="${esc(repoUrl)}/security/code-scanning">Open the alert list on GitHub</a> (visible to maintainers only).</p></div>`);
   }
 
   // 15. Interest and traffic
