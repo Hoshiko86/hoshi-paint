@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-22T06:05:46+00:00",
+ "generated": "2026-12-22T06:24:42+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 2,
@@ -27,7 +27,7 @@
     "answered_at": "2026-12-22T04:28:21+00:00"
    },
    "active_seconds": 2647,
-   "elapsed_seconds": 7810,
+   "elapsed_seconds": 8946,
    "started": "2026-12-22T03:55:36+00:00",
    "finished": null,
    "run_started": null,
@@ -39,8 +39,8 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/797",
    "pr": 805,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/805",
-   "phase": "ci",
-   "label": "CI is running",
+   "phase": "merging",
+   "label": "Ready, waiting to merge",
    "agent": false,
    "questions": 0,
    "answers": 0,
@@ -50,12 +50,12 @@
     "audits": 1,
     "findings": 2
    },
-   "active_seconds": 2307,
-   "elapsed_seconds": 2310,
+   "active_seconds": 3401,
+   "elapsed_seconds": 3446,
    "started": "2026-12-22T05:27:16+00:00",
    "finished": null,
-   "run_started": "2026-12-22T06:04:35Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50984339778"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/805"
   },
   {
    "issue": 673,
