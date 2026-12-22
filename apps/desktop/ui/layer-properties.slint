@@ -26,7 +26,7 @@ export component LayerPropertiesDialog inherits Rectangle {
         }
         VerticalLayout {
             padding: 20px; spacing: 12px;
-            Text { text: Translations.layer-properties; color: DesktopTheme.text; font-size: 22px; font-weight: 700; }
+            Text { text: Translations.layer-properties; color: DesktopTheme.text; font-size: DesktopTheme.font-heading; font-weight: 700; }
             Text { text: root.layer-name; color: DesktopTheme.text; wrap: word-wrap; }
             CheckBox { text: Translations.layer-visible; checked <=> root.layer-visible; accessible-label: Translations.layer-visible; }
             // A future Blend Mode row belongs between visibility and opacity.

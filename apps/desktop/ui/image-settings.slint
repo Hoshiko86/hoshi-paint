@@ -39,7 +39,7 @@ export component ImageSettings inherits Rectangle {
         }
     VerticalLayout {
         padding: 20px; spacing: 10px;
-        Text { text: root.kind == ImageDialog.new-image ? Translations.dialog-new : root.kind == ImageDialog.resize ? Translations.dialog-resize : Translations.dialog-canvas-size; font-size: 22px; font-weight: 700; color: DesktopTheme.text; }
+        Text { text: root.kind == ImageDialog.new-image ? Translations.dialog-new : root.kind == ImageDialog.resize ? Translations.dialog-resize : Translations.dialog-canvas-size; font-size: DesktopTheme.font-heading; font-weight: 700; color: DesktopTheme.text; }
         if root.kind == ImageDialog.resize: HorizontalLayout {
             ComboBox { model: [Translations.size-absolute, Translations.size-percentage]; current-index: root.percentage ? 1 : 0;
                 accessible-label: Translations.resize-mode; selected(value) => { root.percentage-selected(self.current-index == 1); } }
@@ -99,7 +99,7 @@ export component ImageSettings inherits Rectangle {
         }
         Text { text: root.summary; wrap: word-wrap; color: DesktopTheme.muted-text; }
         Text { text: root.error; wrap: word-wrap; color: DesktopTheme.error-text; min-height: 36px; }
-        Text { text: root.kind == ImageDialog.new-image ? Translations.new-image-note : Translations.image-edit-note; wrap: word-wrap; color: DesktopTheme.muted-text; font-size: 12px; }
+        Text { text: root.kind == ImageDialog.new-image ? Translations.new-image-note : Translations.image-edit-note; wrap: word-wrap; color: DesktopTheme.muted-text; font-size: DesktopTheme.font-note; }
         HorizontalLayout {
             spacing: 8px;
             Rectangle { horizontal-stretch: 1; }

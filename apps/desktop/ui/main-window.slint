@@ -74,7 +74,7 @@ export component AppWindow inherits Window {
     min-height: 680px;
     background: DesktopTheme.window-background;
     default-font-family: "DejaVu Sans";
-    default-font-size: 13px;
+    default-font-size: DesktopTheme.font-body;
     in property <image> canvas-image;
     in-out property <bool> pixel-grid;
     callback refresh-pixel-grid();
@@ -967,9 +967,9 @@ export component AppWindow inherits Window {
                 VerticalLayout {
                     padding: 24px;
                     spacing: 16px;
-                    Text { text: "Hoshi Paint"; color: #eef2f7; font-size: 24px; font-weight: 700; }
+                    Text { text: "Hoshi Paint"; color: #eef2f7; font-size: DesktopTheme.font-title; font-weight: 700; }
                     Text { text: "Copyright 2026 Hoshi Paint contributors\nGNU GPL version 3 only · GPL-3.0-only"; wrap: word-wrap; color: #b8c2d1; }
-                    Text { text: "Icons: Lucide 1.71.0 · lucide.dev\nISC / MIT · Lucide and Feather contributors\nCursor adapted with contrast outline. See THIRD_PARTY_NOTICES.md."; wrap: word-wrap; color: #b8c2d1; font-size: 11px; }
+                    Text { text: "Icons: Lucide 1.71.0 · lucide.dev\nISC / MIT · Lucide and Feather contributors\nCursor adapted with contrast outline. See THIRD_PARTY_NOTICES.md."; wrap: word-wrap; color: #b8c2d1; font-size: DesktopTheme.font-small; }
                     AboutSlint { }
                     Button { text: Translations.menu-close; clicked => { root.close-about(); } }
                 }
