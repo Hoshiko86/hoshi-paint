@@ -1,27 +1,9 @@
 {
- "generated": "2026-12-22T04:28:18+00:00",
+ "generated": "2026-12-22T04:29:09+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 2,
  "rows": [
-  {
-   "issue": 783,
-   "title": "[WAND-1b] Magic Wand at 100% tolerance selects the canvas without tracing",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/783",
-   "pr": 786,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/786",
-   "phase": "review",
-   "label": "Claude is reviewing",
-   "agent": false,
-   "questions": 1,
-   "answers": 1,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "started": "2026-12-22T04:10:32+00:00",
-   "finished": null,
-   "run_started": "2026-12-22T04:27:44Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50972183162"
-  },
   {
    "issue": 769,
    "title": "[ADJ-4] Effect preview and commit in core: one history entry, clipped to the selection (ADR 0002 slice 4)",
@@ -39,6 +21,24 @@
    "finished": null,
    "run_started": "2026-12-22T04:26:06Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50971951045"
+  },
+  {
+   "issue": 783,
+   "title": "[WAND-1b] Magic Wand at 100% tolerance selects the canvas without tracing",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/783",
+   "pr": 786,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/786",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
+   "questions": 1,
+   "answers": 1,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "started": "2026-12-22T04:10:32+00:00",
+   "finished": null,
+   "run_started": "2026-12-22T04:27:44Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50972183162"
   },
   {
    "issue": 673,
