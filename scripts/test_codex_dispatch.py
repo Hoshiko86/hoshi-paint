@@ -245,5 +245,14 @@ class MainIsRedTests(unittest.TestCase):
         self.assertTrue(d.main_is_red(jobs))
 
 
+class MainCiRunsTests(unittest.TestCase):
+    def test_fork_pull_requests_named_main_are_ignored(self):
+        def run(event, repo, conclusion="success"):
+            return {"event": event, "conclusion": conclusion, "head_repository": {"full_name": repo}}
+        runs = [run("pull_request", "fork/hoshi-paint"), run("push", "o/r", "cancelled"),
+                run("workflow_dispatch", "o/r", "failure"), run("push", "o/r")]
+        self.assertEqual(d.main_ci_runs(runs, "o/r"), runs[2:])
+
+
 if __name__ == "__main__":
     unittest.main()
