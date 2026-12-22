@@ -8,8 +8,15 @@
 # - implement: read-only token, no git credentials. Checks out main, runs
 #   Codex (which builds and tests) and uploads the changed files and report.
 # - publish: write token, checks nothing out. Refuses .github/ changes,
-#   creates codex/N-… from the exact main commit Codex used, and opens the PR
-#   ready for review with "Closes #N" and Codex's finish report.
+#   creates codex/N-… and opens the PR ready for review with "Closes #N" and
+#   Codex's finish report. The commit goes on top of the *current* main when
+#   main hasn't touched any file Codex changed since Codex started, else on
+#   the exact main commit Codex used. A branch built on an old main carries
+#   old workflow files, and GitHub refuses to let GITHUB_TOKEN create it
+#   (#746, 2026-12-21: "Resource not accessible by integration").
+# - Retrying: the changes stay in the run's artifact for 7 days, and publish
+#   checks nothing out, so "Re-run failed jobs" on the run retries only the
+#   publish (and report) without running Codex again.
 #
 # A PR opened with GITHUB_TOKEN starts no workflows (no review, no CI), so the
 # PR is opened with CODEX_TRIGGER_TOKEN (an owner token) when that secret is
@@ -280,7 +287,26 @@ jobs:
               const { data: blob } = await github.rest.git.createBlob({ owner, repo, content, encoding: 'base64' });
               tree.push({ path: c.path, mode: c.mode, type: 'blob', sha: blob.sha });
             }
-            const base = process.env.BASE;
+            // Build on current main when main changed none of Codex's files since
+            // Codex's base; otherwise keep that base so no main change is lost.
+            let base = process.env.BASE;
+            const { data: mainRef } = await github.rest.git.getRef({ owner, repo, ref: 'heads/main' });
+            if (mainRef.object.sha !== base) {
+              const { data: cmp } = await github.rest.repos.compareCommitsWithBasehead({
+                owner, repo, basehead: `${base}...${mainRef.object.sha}`, per_page: 100 });
+              const moved = new Set((cmp.files || []).map(f => f.filename));
+              for (const f of cmp.files || []) if (f.previous_filename) moved.add(f.previous_filename);
+              // The compare API lists at most 300 files: if it may have cut
+              // the list, assume an overlap.
+              const complete = cmp.status === 'ahead' && (cmp.files || []).length < 300;
+              const overlap = changes.filter(c => moved.has(c.path)).map(c => c.path);
+              if (complete && !overlap.length) {
+                core.info(`Main moved ${cmp.ahead_by} commit(s) since ${base.slice(0, 7)} without touching Codex's files: building on ${mainRef.object.sha.slice(0, 7)}.`);
+                base = mainRef.object.sha;
+              } else {
+                core.info(`Keeping base ${base.slice(0, 7)}: ${complete ? 'main changed ' + overlap.join(', ') : 'main diverged or the file list is incomplete'}.`);
+              }
+            }
             const { data: baseCommit } = await github.rest.git.getCommit({ owner, repo, commit_sha: base });
             const { data: newTree } = await github.rest.git.createTree({ owner, repo, base_tree: baseCommit.tree.sha, tree });
             const { data: issueData } = await github.rest.issues.get({ owner, repo, issue_number: issue });
@@ -379,7 +405,8 @@ jobs:
             } else {
               const why = process.env.IMPLEMENT !== 'success' ? 'the Codex run failed'
                 : process.env.CHANGED !== 'true' ? 'Codex made no changes'
-                : 'publishing the branch or PR failed (does the branch already exist?)';
+                : 'publishing the branch or PR failed (does the branch already exist?). ' +
+                  'The changes are saved in the run for 7 days: "Re-run failed jobs" retries only the publish step';
               let report = '';
               try { report = require('fs').readFileSync(process.env.REPORT, 'utf8').trim().slice(0, 50000); } catch {}
               body = `❌ **Codex** did not open a PR: ${why}. See the ${run}. @Hoshiko86` +
