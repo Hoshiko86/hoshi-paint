@@ -1,5 +1,49 @@
 {
- "generated": "2026-12-22T18:53:06+00:00",
+ "pipeline": {
+  "slots_used": 2,
+  "slots": 4,
+  "up_next": [
+   {
+    "issue": 794,
+    "title": "[AUDIT] Saving must not write a document with an unapplied effect preview",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/794",
+    "first": true,
+    "state": "files",
+    "waits": "apps/desktop/src/workspace.rs in use by #797"
+   },
+   {
+    "issue": 807,
+    "title": "[AUDIT] Tab switch or file open can silently discard an active stroke under memory pressure",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/807",
+    "first": false,
+    "state": "files",
+    "waits": "apps/desktop/src/workspace.rs in use by #797"
+   }
+  ],
+  "held": [],
+  "main_red": false,
+  "merge_line": [
+   {
+    "pr": 805,
+    "title": "[AUDIT] Opening a file keeps the old tab's render cache while the new file loads",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/805",
+    "stage": "ci",
+    "waits": "CI running: core (macos-latest)",
+    "auto": true,
+    "opened": "2026-12-22T05:48:43Z"
+   },
+   {
+    "pr": 811,
+    "title": "[AUDIT] Rounded Rectangle outline on a huge canvas preflights 4 GiB of memory",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/811",
+    "stage": "ci",
+    "waits": "CI running: core (macos-latest)",
+    "auto": true,
+    "opened": "2026-12-22T17:35:16Z"
+   }
+  ]
+ },
+ "generated": "2026-12-22T18:54:55+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
  "active": 3,
@@ -18,8 +62,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 514,
-   "elapsed_seconds": 518,
+   "active_seconds": 623,
+   "elapsed_seconds": 627,
    "started": "2026-12-22T18:44:28+00:00",
    "finished": null,
    "run_started": "2026-12-22T18:44:32Z",
@@ -42,8 +86,8 @@
     "audits": 1,
     "findings": 2
    },
-   "active_seconds": 7474,
-   "elapsed_seconds": 48350,
+   "active_seconds": 7583,
+   "elapsed_seconds": 48459,
    "started": "2026-12-22T05:27:16+00:00",
    "finished": null,
    "run_started": "2026-12-22T18:44:02Z",
@@ -63,8 +107,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 4750,
-   "elapsed_seconds": 6114,
+   "active_seconds": 4859,
+   "elapsed_seconds": 6223,
    "started": "2026-12-22T17:11:12+00:00",
    "finished": null,
    "run_started": "2026-12-22T18:45:27Z",
