@@ -20,8 +20,12 @@ flight: one card per `codex-task` issue that Codex has started (by
 `/codex-implement`, a Codex Cloud comment or a `codex/N-…` PR), plus those
 finished in the last 24 hours. Each card has its phase, the time since Codex
 started (and since the current step started), the number of scope-question
-rounds and of review rounds that sent the PR back, and a link to the running
-workflow, PR or issue.
+rounds, the fix rounds (every Codex or Gemini fix run on the PR: sent back by
+a review or re-check, after an audit, or asked for by hand with `/codex-fix`
+or `/gemini-fix`), the independent auditor's findings and how they were
+answered, time working (any agent, review or CI run going for the item,
+overlaps counted once, from the last 48 hours of runs) versus waiting, and a
+link to the running workflow, PR or issue.
 
 Phases come from the in-progress workflow runs and their running jobs:
 Codex implementing (`Claude and Codex (issues)` → `implement`), Claude

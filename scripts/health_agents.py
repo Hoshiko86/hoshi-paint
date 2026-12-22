@@ -12,6 +12,7 @@ agent workflow starts or ends and on new comments, so it is minutes fresh.
 from __future__ import annotations
 
 import datetime as dt
+import json
 import re
 
 import health
@@ -50,6 +51,14 @@ def phase_for(workflow: str, job_names: list[str]) -> tuple[str, str] | None:
     return None
 
 
+FIX_RESULT = re.compile(r"\*\*(?:Codex|Gemini[^*]*)\*\* (?:pushed|finished|run failed)")
+FIX_REQUEST = re.compile(r"^/(?:codex|gemini)-fix\b")
+NOT_READY = re.compile(r"^\*\*(?:Verdict|Re-check[^*]*):\*\*\s*(?![\sR])|^\*\*(?:Verdict|Re-check[^*]*):\*\*\s*R(?!eady)", re.I)
+AUDIT = re.compile(r"<!-- second-opinion-audit (\{.*?\}) -->", re.S)
+DISPOSITIONS = re.compile(r"<!-- second-opinion-dispositions (\{.*?\}) -->", re.S)
+FINDING = re.compile(r"^\*\*F\d+ \(", re.M)
+
+
 def issue_number(url: str) -> int:
     return int(url.rstrip("/").rsplit("/", 1)[1])
 
@@ -59,8 +68,7 @@ def tally_comments(comments: list[dict]) -> dict[int, dict]:
     tallies: dict[int, dict] = {}
     for comment in comments:
         number = issue_number(comment["issue_url"])
-        tally = tallies.setdefault(number, {"starts": [], "runs": [], "questions": [],
-                                            "answers": 0, "verdicts": []})
+        tally = tallies.setdefault(number, empty_tally())
         body = (comment.get("body") or "").lstrip()
         at = parse_time(comment["created_at"])
         if health.is_start_signal(comment):
@@ -71,10 +79,82 @@ def tally_comments(comments: list[dict]) -> dict[int, dict]:
             tally["questions"].append(at)
         if body.startswith("**Architect:"):
             tally["answers"] += 1
+        bot = comment["user"]["login"].endswith("[bot]")
         match = health.VERDICT.search(body)
-        if match and comment["user"]["login"].endswith("[bot]"):
+        if match and bot:
             tally["verdicts"].append((at, match.group(1).strip()))
+        if FIX_REQUEST.match(body) or (bot and NOT_READY.match(body)):
+            tally["fix_requests"] += 1  # by hand, or a review/re-check sending it back
+        if bot and FIX_RESULT.search(body.split("\n", 1)[0]):
+            tally["fix_results"] += 1  # one per fix run, however it was started
+            tally["last_fix"] = at
+        if bot and AUDIT.search(body):
+            tally["audit"] = audit_summary(body, tally["audit"])
+        if bot and DISPOSITIONS.search(body):
+            tally["audit"] = {**(tally["audit"] or {"audits": 1}), **dispositions(body),
+                              "answered_at": at.isoformat()}
     return tallies
+
+
+def empty_tally() -> dict:
+    return {"starts": [], "runs": [], "questions": [], "answers": 0, "verdicts": [],
+            "fix_requests": 0, "fix_results": 0, "audit": None, "last_fix": None}
+
+
+def dispositions(body: str) -> dict:
+    """How Claude answered the audit: counts from the dispositions comment."""
+    found = DISPOSITIONS.search(body)
+    try:
+        data = json.loads(found.group(1)) if found else {}
+    except ValueError:
+        data = {}
+    counts = {k: data[k] for k in ("accepted", "resolved", "declined", "deferred")
+              if isinstance(data.get(k), int)}
+    if isinstance(data.get("findings"), list):
+        counts["findings"] = len(data["findings"])
+    return counts
+
+
+def audit_summary(body: str, previous: dict | None) -> dict:
+    """The latest independent audit: its findings, and answers if in the same comment."""
+    return {"audits": (previous or {}).get("audits", 0) + 1,
+            "findings": len(FINDING.findall(body)), **dispositions(body)}
+
+
+def audit_fix_pending(tally: dict) -> bool:
+    """Accepted audit findings with no fix run since they were answered:
+    agent-merge holds the PR until a newer commit is re-checked."""
+    audit = tally["audit"] or {}
+    answered = parse_time(audit.get("answered_at"))
+    return bool(audit.get("accepted")) and answered is not None and \
+        (tally["last_fix"] is None or tally["last_fix"] < answered)
+
+
+def active_seconds(runs: list[dict], titles: set[str], pr_number: int | None,
+                   start: dt.datetime, end: dt.datetime) -> int:
+    """Time some workflow (agent, review, CI) was running for this item, with
+    overlapping runs counted once; the rest of the elapsed time is waiting."""
+    spans = []
+    for run in runs:
+        prs = {p["number"] for p in run.get("pull_requests") or []}
+        if run.get("display_title") not in titles and (pr_number is None or pr_number not in prs):
+            continue
+        began = parse_time(run.get("run_started_at") or run.get("created_at"))
+        stopped = end if run.get("status") != "completed" else parse_time(run.get("updated_at"))
+        began, stopped = max(began, start), min(stopped, end)
+        if began and stopped and stopped > began:
+            spans.append((began, stopped))
+    total, current = 0.0, None
+    for began, stopped in sorted(spans):
+        if current and began <= current[1]:
+            current = (current[0], max(current[1], stopped))
+            continue
+        if current:
+            total += (current[1] - current[0]).total_seconds()
+        current = (began, stopped)
+    if current:
+        total += (current[1] - current[0]).total_seconds()
+    return int(total)
 
 
 def active_phase(runs: list[dict], titles: set[str], pr_number: int | None):
@@ -91,9 +171,10 @@ def active_phase(runs: list[dict], titles: set[str], pr_number: int | None):
 
 
 def build_rows(issues: list[dict], pulls: list[dict], comments: list[dict],
-               runs: list[dict], now: dt.datetime) -> list[dict]:
+               runs: list[dict], now: dt.datetime, history: list[dict] | None = None) -> list[dict]:
     tallies = tally_comments(comments)
-    empty = {"starts": [], "runs": [], "questions": [], "answers": 0, "verdicts": []}
+    empty = empty_tally()
+    history = runs if history is None else history
     pulls_by_issue: dict[int, dict] = {}
     for pull in pulls:
         match = BRANCH.match(pull["head"]["ref"])
@@ -130,7 +211,10 @@ def build_rows(issues: list[dict], pulls: list[dict], comments: list[dict],
             phase, label = active[0], active[1]
         elif "needs-owner" in labels:
             phase, label = "owner", "Waiting on you"
-        elif pull and verdicts and verdicts[-1][1].lower().startswith("ready"):
+        elif pull and audit_fix_pending(pull_tally):
+            phase, label = "auditfix", "Audit findings to fix"
+        elif pull and verdicts and verdicts[-1][1].lower().startswith("ready") and \
+                (pull_tally["last_fix"] is None or verdicts[-1][0] > pull_tally["last_fix"]):
             phase, label = "merging", "Ready, waiting to merge"
         elif pull:
             phase, label = "review", "PR open, waiting for review"
@@ -145,12 +229,16 @@ def build_rows(issues: list[dict], pulls: list[dict], comments: list[dict],
             "phase": phase, "label": label, "agent": phase in AGENT_PHASES,
             "questions": len(tally["questions"]), "answers": tally["answers"],
             "attempts": len(tally["runs"]),
-            "fix_rounds": sum(1 for _, v in verdicts if not v.lower().startswith("ready")),
+            "fix_rounds": max(pull_tally["fix_requests"], pull_tally["fix_results"]),
+            "audit": pull_tally["audit"],
+            "active_seconds": active_seconds(history, titles, pull["number"] if pull else None,
+                                             started, finished or now),
+            "elapsed_seconds": int(((finished or now) - started).total_seconds()),
             "started": started.isoformat(), "finished": finished.isoformat() if finished else None,
             "run_started": active[2]["run_started_at"] if active else None,
             "link": link,
         })
-    order = {"answering": 0, "owner": 0, "question": 1, "coding": 2, "fixing": 3, "starting": 3,
+    order = {"answering": 0, "owner": 0, "auditfix": 1, "question": 1, "coding": 2, "fixing": 3, "starting": 3,
              "review": 4, "ci": 5, "merging": 6, "idle": 7, "merged": 8, "closed": 9}
     return sorted(rows, key=lambda r: (order.get(r["phase"], 9), r["started"]))
 
@@ -167,10 +255,13 @@ def collect_agents(gh: health.GitHub, now: dt.datetime) -> dict:
     runs = []
     for status in ("in_progress", "queued"):
         runs += gh.get(f"repos/{{repo}}/actions/runs?status={status}&per_page=100")["workflow_runs"]
+    history = [r for r in gh.pages(
+        f"repos/{{repo}}/actions/runs?created=%3E%3D{(now - dt.timedelta(hours=48)).strftime('%Y-%m-%dT%H:%M:%SZ')}",
+        key="workflow_runs", limit=RUN_PAGES * 4)]
     for run in runs:
         jobs = gh.get(f"repos/{{repo}}/actions/runs/{run['id']}/jobs?per_page=50")["jobs"]
         run["job_names"] = [j["name"] for j in jobs if j["status"] != "completed"]
-    rows = build_rows(issues, pulls, comments, runs, now)
+    rows = build_rows(issues, pulls, comments, runs, now, history + runs)
     return {
         "generated": now.isoformat(timespec="seconds"), "repo": gh.repo,
         "agents_working": sum(1 for r in rows if r["agent"]),
