@@ -1,5 +1,6 @@
 // Selection decoration is shared by every shape. Hit testing and transforms
 // belong to the controller, so this component never changes document geometry.
+import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
 export enum ControlKind { resize, rotate, pivot, nub, line-move }
 export struct ControlPoint { x: float, y: float, kind: ControlKind }
@@ -41,7 +42,7 @@ export component ShapeControls inherits Rectangle {
         border-radius: point.kind != ControlKind.resize ? 5px : 1px;
         background: point.kind == ControlKind.resize || point.kind == ControlKind.nub ? white : #c8ddff;
         if point.kind == ControlKind.pivot || point.kind == ControlKind.line-move: Text {
-            text: point.kind == ControlKind.line-move ? "✥" : "+"; color: #315cae; font-size: 11px;
+            text: point.kind == ControlKind.line-move ? "✥" : "+"; color: #315cae; font-size: DesktopTheme.font-small;
             horizontal-alignment: center; vertical-alignment: center;
         }
         Tooltip {

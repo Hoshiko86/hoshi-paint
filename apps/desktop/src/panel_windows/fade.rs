@@ -21,6 +21,20 @@ use std::{
 struct Interaction {
     hovered: bool,
     pressed: bool,
+    focused: bool,
+}
+
+impl Interaction {
+    fn set_focus(&mut self, focused: bool) {
+        self.focused = focused;
+        if !focused {
+            self.pressed = false;
+        }
+    }
+
+    fn active(self) -> bool {
+        self.pressed || self.focused
+    }
 }
 
 const FADE_DURATION: Duration = Duration::from_millis(150);
@@ -33,17 +47,22 @@ struct Animation {
 }
 
 impl Animation {
-    fn fade_to<C: ComponentHandle>(self: &Rc<Self>, panel: &C, target: f32)
+    fn fade_to<C: ComponentHandle>(self: &Rc<Self>, panel: &C, target: f32, reduce_motion: bool)
     where
         slint::Weak<C>: 'static,
     {
         let previous_target = self.target.replace(target);
-        if previous_target == target && self.timer.running() {
+        if !reduce_motion && previous_target == target && self.timer.running() {
             return;
         }
         let current = panel_alpha(panel.window()).unwrap_or(1.0);
         if (current - target).abs() <= 0.5 / 255.0 {
             self.timer.stop();
+            return;
+        }
+        if reduce_motion {
+            self.timer.stop();
+            set_panel_alpha(panel.window(), target);
             return;
         }
         let start = Instant::now();
@@ -90,7 +109,7 @@ where
             }
             if panel.window().is_visible() {
                 if let Some(alpha) = target_alpha(&ui, panel.window(), state.get()) {
-                    animation.fade_to(&panel, alpha);
+                    animation.fade_to(&panel, alpha, ui.get_reduce_motion());
                 }
             } else {
                 state.set(Interaction::default());
@@ -99,6 +118,7 @@ where
         }
     });
     let update = refresh.clone();
+    let main = ui.as_weak();
     // Slint keeps one event filter per window, so a later
     // on_winit_window_event call on the same window replaces this one.
     panel.window().on_winit_window_event(move |_, event| {
@@ -107,14 +127,18 @@ where
         match event {
             WindowEvent::CursorEntered { .. } => state.hovered = true,
             WindowEvent::CursorLeft { .. } => state.hovered = false,
-            WindowEvent::Focused(false) => state.pressed = false,
+            WindowEvent::Focused(focused) => {
+                state.set_focus(*focused);
+                if *focused && let Some(ui) = main.upgrade() {
+                    crate::motion::MotionPolicy::refresh(&ui);
+                }
+            }
             WindowEvent::MouseInput {
                 button: MouseButton::Left,
                 state: button,
                 ..
             } => state.pressed = *button == ElementState::Pressed,
-            WindowEvent::Focused(true)
-            | WindowEvent::Moved(_)
+            WindowEvent::Moved(_)
             | WindowEvent::Resized(_)
             | WindowEvent::ScaleFactorChanged { .. } => {}
             _ => return EventResult::Propagate,
@@ -137,10 +161,23 @@ fn target_alpha(ui: &AppWindow, panel: &Window, state: Interaction) -> Option<f3
         },
     )?;
     let overlap = ui.invoke_floating_overlaps(outer_rect(panel)?, image);
-    let faded = ui.invoke_floating_faded(overlap, state.hovered, state.pressed);
+    let faded = ui.invoke_floating_faded(overlap, state.hovered, state.active());
     Some(if faded {
         ui.global::<DesktopTheme>().get_floating_panel_opacity()
     } else {
         1.0
     })
+}
+
+#[test]
+fn focused_panel_stays_opaque_until_focus_leaves() {
+    let mut state = Interaction::default();
+    let faded =
+        |state: Interaction| crate::floating_hosts::faded(true, state.hovered, state.active());
+    assert!(faded(state));
+    state.set_focus(true);
+    assert!(!faded(state));
+    state.pressed = true;
+    state.set_focus(false);
+    assert!(faded(state));
 }

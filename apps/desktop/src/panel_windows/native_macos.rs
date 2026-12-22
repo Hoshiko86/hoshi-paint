@@ -1,6 +1,13 @@
+use hoshi_controller::convert::unit_f32;
 use objc2::{MainThreadMarker, rc::Retained};
 use objc2_app_kit::{NSView, NSWindow, NSWindowOrderingMode, NSWindowStyleMask};
 use raw_window_handle::RawWindowHandle;
+
+/// Reads the accessibility preference only on the AppKit main thread.
+pub(crate) fn reduce_motion() -> Option<bool> {
+    let _main_thread = MainThreadMarker::new()?;
+    Some(objc2_app_kit::NSWorkspace::sharedWorkspace().accessibilityDisplayShouldReduceMotion())
+}
 
 pub(super) struct Panel(Retained<NSWindow>);
 
@@ -17,7 +24,7 @@ impl Panel {
     }
 
     pub(super) fn alpha(&self) -> Option<f32> {
-        Some(self.0.alphaValue() as f32)
+        Some(unit_f32(self.0.alphaValue()))
     }
 
     pub(super) fn set_alpha(&self, alpha: f32) {

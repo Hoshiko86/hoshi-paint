@@ -9,6 +9,7 @@ use super::{
     geometry::{Drag, followed, screen_units_per_pixel, snapped_drag, to_screen},
 };
 use crate::layout::{Panel as LayoutPanel, PanelState};
+use hoshi_controller::convert::{saturating_i32, saturating_u32, unit_f32};
 use slint::{
     ComponentHandle, Timer,
     winit_030::{
@@ -401,10 +402,10 @@ pub(super) fn outer_rect(window: &Window) -> Option<FloatRect> {
             let size = native.outer_size();
             let units = screen_units_per_pixel(native.scale_factor(), cfg!(target_os = "macos"));
             Some(FloatRect {
-                x: position.x as f32 * units,
-                y: position.y as f32 * units,
-                width: size.width as f32 * units,
-                height: size.height as f32 * units,
+                x: unit_f32(f64::from(position.x)) * units,
+                y: unit_f32(f64::from(position.y)) * units,
+                width: unit_f32(f64::from(size.width)) * units,
+                height: unit_f32(f64::from(size.height)) * units,
             })
         })
         .flatten()
@@ -442,8 +443,8 @@ fn pointer_geometry(window: &Window, point: Point, minimum: Point) -> Option<(Po
             Some((
                 (rect.x, rect.y),
                 (
-                    rect.width + frame.0 as f32 * units,
-                    rect.height + frame.1 as f32 * units,
+                    rect.width + unit_f32(f64::from(frame.0)) * units,
+                    rect.height + unit_f32(f64::from(frame.1)) * units,
                 ),
             ))
         })
@@ -454,18 +455,19 @@ fn apply_rect(window: &Window, rect: &FloatRect, resize: bool) {
     window.with_winit_window(|native| {
         let to_physical =
             screen_units_per_pixel(native.scale_factor(), cfg!(target_os = "macos")).recip();
+        let physical = |value: f32| f64::from((value * to_physical).round());
         if resize {
             let frame = frame_size(native);
-            let width = ((rect.width * to_physical).round() as u32).saturating_sub(frame.0);
-            let height = ((rect.height * to_physical).round() as u32).saturating_sub(frame.1);
+            let width = saturating_u32(physical(rect.width)).saturating_sub(frame.0);
+            let height = saturating_u32(physical(rect.height)).saturating_sub(frame.1);
             let size = dpi::PhysicalSize::new(width.max(1), height.max(1));
             if native.inner_size() != size {
                 let _ = native.request_inner_size(size);
             }
         }
         let position = dpi::PhysicalPosition::new(
-            (rect.x * to_physical).round() as i32,
-            (rect.y * to_physical).round() as i32,
+            saturating_i32(physical(rect.x)),
+            saturating_i32(physical(rect.y)),
         );
         if native.outer_position().ok() != Some(position) {
             native.set_outer_position(position);
@@ -583,7 +585,7 @@ pub(super) fn state(main: &AppWindow, kind: LayoutPanel) -> Option<PanelState> {
     let workspace = workspace.as_ref()?;
     let panel = geometry.panel(kind);
     let rect = panel.rect.borrow().clone()?;
-    let scale = workspace.frame.scale as f32
+    let scale = unit_f32(workspace.frame.scale)
         * screen_units_per_pixel(workspace.frame.scale, cfg!(target_os = "macos"));
     Some(PanelState {
         open: kind.is_open(main),

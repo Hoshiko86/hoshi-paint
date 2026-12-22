@@ -63,7 +63,7 @@ export component ToolsWindow inherits Window {
     title: Translations.tools;
     preferred-width: panel.preferred-floating-width; preferred-height: panel.preferred-floating-height;
     min-width: panel.preferred-floating-width; min-height: panel.preferred-floating-height;
-    background: DesktopTheme.panel-background; default-font-size: 13px;
+    background: DesktopTheme.panel-background; default-font-size: DesktopTheme.font-body;
     in property <string> selected-tool <=> panel.selected-tool;
     in property <bool> has-document <=> panel.has-document;
     callback choose-tool(string);

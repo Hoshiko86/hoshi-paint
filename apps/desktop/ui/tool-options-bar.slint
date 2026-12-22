@@ -255,7 +255,7 @@ export component ToolOptionsBar inherits Rectangle {
             checked: brush-popup.is-open;
             Text {
                 width: parent.width; height: parent.height;
-                text: "»"; color: DesktopTheme.text; font-size: 18px;
+                text: "»"; color: DesktopTheme.text; font-size: DesktopTheme.font-symbol;
                 horizontal-alignment: center; vertical-alignment: center;
             }
             Tooltip { text: Translations.styled(Translations.more-options); }
@@ -318,7 +318,7 @@ export component ToolOptionsBar inherits Rectangle {
         checked: bounds-popup.is-open;
         Text {
             width: parent.width; height: parent.height;
-            text: "»"; color: DesktopTheme.text; font-size: 18px;
+            text: "»"; color: DesktopTheme.text; font-size: DesktopTheme.font-symbol;
             horizontal-alignment: center; vertical-alignment: center;
         }
         Tooltip { text: Translations.styled(Translations.more-options); }
@@ -335,7 +335,7 @@ export component ToolOptionsBar inherits Rectangle {
                 border-width: 1px; border-color: DesktopTheme.border; border-radius: 4px;
                 VerticalLayout {
                     padding: 8px; spacing: 6px;
-                    Text { text: Translations.bounds-heading; color: DesktopTheme.muted-text; font-size: 12px; font-weight: 700; }
+                    Text { text: Translations.bounds-heading; color: DesktopTheme.muted-text; font-size: DesktopTheme.font-note; font-weight: 700; }
                     bounds := ShapeBounds {
                         compact: true; active: root.has-shape;
                         x-value: root.shape-x-text; y-value: root.shape-y-text;

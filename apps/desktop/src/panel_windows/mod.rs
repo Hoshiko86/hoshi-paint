@@ -26,6 +26,12 @@ use native_macos as native;
 #[cfg(target_os = "windows")]
 use native_windows as native;
 
+/// Reads the native reduced-motion preference when available.
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+pub(crate) fn reduce_motion() -> Option<bool> {
+    native::reduce_motion()
+}
+
 /// Whether the platform replaces the native floating panel frame.
 pub(crate) fn frameless() -> bool {
     FLOATING == FloatingMode::OwnedWindow

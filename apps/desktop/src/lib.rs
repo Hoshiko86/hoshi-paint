@@ -37,24 +37,9 @@ mod layer_properties;
 mod layers;
 mod layout;
 mod localization;
+mod motion;
 pub mod palette_store;
 mod panel_hosts;
-#[cfg_attr(
-    all(not(test), any(target_os = "windows", target_os = "macos")),
-    expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        clippy::cast_precision_loss,
-        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
-    )
-)]
-#[cfg_attr(
-    all(not(test), target_os = "windows"),
-    expect(
-        clippy::cast_possible_wrap,
-        reason = "cast ratchet: fixed module by module (CLEAN-7 follow-ups)"
-    )
-)]
 mod panel_windows;
 mod platform;
 mod resources;
@@ -337,6 +322,7 @@ fn create_panels(
 ) -> Result<AppPanels, slint::PlatformError> {
     resources::initialize();
     let ui = AppWindow::new()?;
+    motion::MotionPolicy::refresh(&ui);
     let scheme = theme::system_scheme(&ui);
     let locale = localization::system_selection();
     let text = localization::Localizer::new(&locale);
