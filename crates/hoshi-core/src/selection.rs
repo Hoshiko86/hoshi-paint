@@ -184,19 +184,31 @@ impl Selection {
         if geometry.is_empty() {
             return Ok(None);
         }
-        let Some((left, top, right, bottom)) = geometry.bounds() else {
-            return Ok(None);
-        };
-        let bytes = geometry.contours().try_fold(0_usize, |bytes, contour| {
-            contour
-                .len()
-                .checked_mul(std::mem::size_of::<(f64, f64)>())
-                .and_then(|count| bytes.checked_add(count))
-                .ok_or(Error::MemoryLimit)
+        let points = geometry.contours().try_fold(0_usize, |total, contour| {
+            total.checked_add(contour.len()).ok_or(Error::MemoryLimit)
         })?;
-        let reservation =
-            MemoryReservation::new(u64::try_from(bytes).map_err(|_| Error::MemoryLimit)?)?;
-        Ok(Some(Self {
+        Ok(Self::from_reserved_geometry(
+            geometry,
+            canvas,
+            Self::reserve_points(points)?,
+        ))
+    }
+
+    /// Charges the point storage for all contours of one selection.
+    pub(crate) fn reserve_points(points: usize) -> Result<MemoryReservation, Error> {
+        let bytes = points
+            .checked_mul(std::mem::size_of::<(f64, f64)>())
+            .ok_or(Error::MemoryLimit)?;
+        MemoryReservation::new(u64::try_from(bytes).map_err(|_| Error::MemoryLimit)?)
+    }
+
+    fn from_reserved_geometry(
+        geometry: PolygonSet,
+        canvas: (u32, u32),
+        reservation: MemoryReservation,
+    ) -> Option<Self> {
+        let (left, top, right, bottom) = geometry.bounds()?;
+        Some(Self {
             geometry,
             bounds: (
                 saturating_u32(left.floor().clamp(0.0, f64::from(canvas.0))),
@@ -206,16 +218,17 @@ impl Selection {
             ),
             canvas,
             _reservation: reservation,
-        }))
+        })
     }
 
-    /// Restores validated history contours without clipping or re-quantizing their points.
+    /// Restores validated contours using the reservation for all their points.
     pub(crate) fn from_history_contours(
         contours: Vec<Vec<(f64, f64)>>,
         canvas: (u32, u32),
+        reservation: MemoryReservation,
     ) -> Result<Self, Error> {
         let geometry = PolygonSet::from_canonical_contours(contours)?;
-        Self::from_geometry(geometry, canvas)?.ok_or(Error::HistoryCorrupt)
+        Self::from_reserved_geometry(geometry, canvas, reservation).ok_or(Error::HistoryCorrupt)
     }
 
     /// Returns the size of the canvas this selection belongs to.
