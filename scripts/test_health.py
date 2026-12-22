@@ -394,6 +394,18 @@ class AgentsTests(unittest.TestCase):
         self.assertEqual(row["phase"], "review")  # the fix ran after the answers
         pending = health_agents.build_rows([issue], [pull], built[:4], [], NOW, history)[0]
         self.assertEqual(pending["phase"], "auditfix")
+        bot = "github-actions[bot]"
+        request = ('<!-- audit-fix-request {"commit": "abc", "findings": ["F1"]} -->\nFixing.',
+                   "2026-12-18T11:30:00Z", bot, None, 9)
+        resolved = ('**Re-check (round 1/3):** Ready\n<!-- audit-fix-resolved {"commit": "def"} -->',
+                    "2026-12-18T11:50:00Z", bot, None, 9)
+        def mk(b, at, login, _app, num):
+            return {**comment(b, at, login), "issue_url": f"https://api/issues/{num}"}
+        open_rows = health_agents.build_rows([issue], [pull], built + [mk(*request)], [], NOW, history)
+        self.assertEqual(open_rows[0]["phase"], "auditfix")  # a fix ran, but no resolved marker yet
+        done = health_agents.build_rows([issue], [pull], built + [mk(*request), mk(*resolved)],
+                                        [], NOW, history)
+        self.assertNotEqual(done[0]["phase"], "auditfix")
         self.assertEqual(row["active_seconds"], 70 * 60)  # 09:00-09:50 and 11:00-11:20
         self.assertGreater(row["elapsed_seconds"], row["active_seconds"])
 

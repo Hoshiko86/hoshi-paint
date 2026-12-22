@@ -56,6 +56,8 @@ FIX_REQUEST = re.compile(r"^/(?:codex|gemini)-fix\b")
 NOT_READY = re.compile(r"^\*\*(?:Verdict|Re-check[^*]*):\*\*\s*(?![\sR])|^\*\*(?:Verdict|Re-check[^*]*):\*\*\s*R(?!eady)", re.I)
 AUDIT = re.compile(r"<!-- second-opinion-audit (\{.*?\}) -->", re.S)
 DISPOSITIONS = re.compile(r"<!-- second-opinion-dispositions (\{.*?\}) -->", re.S)
+FIX_REQUESTED = re.compile(r"<!-- audit-fix-request \{")
+FIX_RESOLVED = re.compile(r"<!-- audit-fix-resolved \{")
 FINDING = re.compile(r"^\*\*F\d+ \(", re.M)
 
 
@@ -90,6 +92,10 @@ def tally_comments(comments: list[dict]) -> dict[int, dict]:
             tally["last_fix"] = at
         if bot and AUDIT.search(body):
             tally["audit"] = audit_summary(body, tally["audit"])
+        if bot and FIX_REQUESTED.search(body):
+            tally["fix_requested"] = at
+        if bot and FIX_RESOLVED.search(body):
+            tally["fix_resolved"] = at
         if bot and DISPOSITIONS.search(body):
             tally["audit"] = {**(tally["audit"] or {"audits": 1}), **dispositions(body),
                               "answered_at": at.isoformat()}
@@ -98,7 +104,8 @@ def tally_comments(comments: list[dict]) -> dict[int, dict]:
 
 def empty_tally() -> dict:
     return {"starts": [], "runs": [], "questions": [], "answers": 0, "verdicts": [],
-            "fix_requests": 0, "fix_results": 0, "audit": None, "last_fix": None}
+            "fix_requests": 0, "fix_results": 0, "audit": None, "last_fix": None,
+            "fix_requested": None, "fix_resolved": None}
 
 
 def dispositions(body: str) -> dict:
@@ -124,6 +131,8 @@ def audit_summary(body: str, previous: dict | None) -> dict:
 def audit_fix_pending(tally: dict) -> bool:
     """Accepted audit findings with no fix run since they were answered:
     agent-merge holds the PR until a newer commit is re-checked."""
+    if tally["fix_requested"] is not None:  # explicit markers (audit-fix rounds)
+        return tally["fix_resolved"] is None or tally["fix_resolved"] < tally["fix_requested"]
     audit = tally["audit"] or {}
     answered = parse_time(audit.get("answered_at"))
     return bool(audit.get("accepted")) and answered is not None and \
