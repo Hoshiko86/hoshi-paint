@@ -312,7 +312,10 @@ jobs:
             try { result = JSON.parse(process.env.RESULT || '{}'); } catch {}
             const findings0 = (Array.isArray(result.findings) ? result.findings : []).map(f =>
               // "Already known" without a citation can't be checked, so it counts as unclear.
-              f.novelty === 'already_known' && !(f.known_at || '').trim() ? { ...f, novelty: 'unclear' } : f);
+              f.novelty === 'already_known' && !(f.known_at || '').trim() ? { ...f, novelty: 'unclear' } : f)
+              // A whole-repository audit fixes nothing in place: "accepted" there
+              // means "to do", so it is filed like a deferral instead of dropped.
+              .map(f => !process.env.PR && f.disposition === 'accepted' ? { ...f, disposition: 'deferred', issue: 0 } : f);
             // Deferred without an issue: file one now, so no deferral is left unfiled.
             const findings = [];
             const known = await github.paginate(github.rest.issues.listForRepo,
