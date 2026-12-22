@@ -56,12 +56,10 @@ on:
         type: string
         required: true
       sha:
-        description: The PR head the gate judged (recorded in the run; the gate re-reads the head).
+        description: The PR head the gate judged; skipped if the head moved.
         type: string
         required: true
-      mark_ready:
-        type: boolean
-        default: false
+      # No mark_ready here: only the review workflows may mark a commit ready.
   workflow_run:
     workflows: ["Desktop canvas and core"]
     types: [completed]
@@ -116,6 +114,10 @@ jobs:
             const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: number });
             const sha = pr.head.sha;
 
+            // A caller or retry names the commit it judged: never act on another.
+            if (process.env.READY_SHA && process.env.READY_SHA !== sha) {
+              return core.info(`#${number}: judged ${process.env.READY_SHA} but head is ${sha}; skipped.`);
+            }
             if (process.env.MARK_READY === 'true') {
               if (process.env.READY_SHA !== sha) {
                 return core.info(`#${number}: reviewed ${process.env.READY_SHA} but head is ${sha}; not marking ready.`);
@@ -360,7 +362,7 @@ jobs:
               // against is stale. Run this check again: the gate sees the head
               // behind the new main and the re-check lints against it.
               await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: 'agent-merge.yml', ref: 'main',
-                inputs: { pr: String(number), sha, mark_ready: 'false' } });
+                inputs: { pr: String(number), sha } });
               return skip('main moved since the check; merge check re-dispatched against the new main');
             }
 
