@@ -329,3 +329,79 @@ fn wand_outside_canvas_preserves_selection_and_history() {
     assert_eq!(doc.selection_contours(), previous);
     assert_eq!(doc.undo_len(), steps);
 }
+
+fn full_wand(doc: &mut Document, combine: SelectionMode) {
+    doc.select_flood(
+        (0, 0),
+        Tolerance::new(100).unwrap(),
+        FloodMode::Contiguous,
+        ToleranceAlpha::Premultiplied,
+        FloodSampling::Layer,
+        combine,
+    )
+    .unwrap();
+}
+
+#[test]
+fn full_wand_matches_select_all_in_one_magic_wand_step() {
+    let mut expected = two_colors();
+    expected.select_all().unwrap();
+    let mut doc = two_colors();
+    full_wand(&mut doc, SelectionMode::Replace);
+    assert_eq!(doc.undo_len(), 1);
+    assert_eq!(doc.history_step(1).unwrap().label, HistoryLabel::MagicWand);
+    assert_eq!(doc.selection_bounds(), expected.selection_bounds());
+    assert_mask(&mut expected, ["####", "####"]);
+    assert_mask(&mut doc, ["####", "####"]);
+}
+
+#[test]
+fn full_wand_combines_like_a_canvas_rectangle() {
+    for mode in [
+        SelectionMode::Add,
+        SelectionMode::Subtract,
+        SelectionMode::Intersect,
+        SelectionMode::Invert,
+    ] {
+        let mut doc = two_colors();
+        let mut expected = two_colors();
+        for target in [&mut doc, &mut expected] {
+            target
+                .select(rectangle(1., 0., 2., 1.), SelectionMode::Replace)
+                .unwrap();
+        }
+        expected.select(rectangle(0., 0., 4., 2.), mode).unwrap();
+        full_wand(&mut doc, mode);
+        assert_eq!(
+            doc.selection_bounds(),
+            expected.selection_bounds(),
+            "{mode:?}"
+        );
+        assert_eq!(
+            doc.selection_contours(),
+            expected.selection_contours(),
+            "{mode:?}"
+        );
+        assert_eq!(doc.undo_len(), expected.undo_len(), "{mode:?}");
+    }
+}
+
+#[test]
+fn full_wand_keeps_a_large_canvas_sparse() {
+    let size = 20_000;
+    let mut pixels = PixelStore::new(size, size, Color::rgba(0, 0, 0, 0));
+    pixels.set(0, 0, Color::rgba(255, 255, 255, 255)).unwrap();
+    let mut doc = Document::from_pixels(size, size, 96., pixels).unwrap();
+    doc.select_flood(
+        (0, 0),
+        Tolerance::new(100).unwrap(),
+        FloodMode::Global,
+        ToleranceAlpha::Straight,
+        FloodSampling::Image,
+        SelectionMode::Replace,
+    )
+    .unwrap();
+    assert_eq!(doc.selection_bounds(), Some((0, 0, size, size)));
+    let pixels = doc.layers()[doc.selected_layer()].pixels();
+    assert_eq!(pixels.tile_positions().count(), 1);
+}

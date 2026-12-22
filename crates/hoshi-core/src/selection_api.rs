@@ -166,6 +166,18 @@ impl Document {
             .layers()
             .get(self.selected_layer())
             .ok_or(Error::InvalidLayer)?;
+        let (x, y) = seed;
+        if x >= self.width() || y >= self.height() {
+            return Err(flood::Error::SeedOutsideCanvas { x, y });
+        }
+        if tolerance.is_full() {
+            self.combine_selection(
+                self.canvas_selection(),
+                combine.into(),
+                HistoryLabel::MagicWand,
+            )?;
+            return Ok(());
+        }
         let floating = self
             .state
             .floating
