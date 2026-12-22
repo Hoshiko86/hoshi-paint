@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-22T02:44:24+00:00",
+ "generated": "2026-12-22T02:46:08+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 2,
+ "agents_working": 1,
  "active": 2,
  "rows": [
   {
@@ -28,17 +28,17 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/672",
    "pr": 774,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/774",
-   "phase": "fixing",
-   "label": "Codex is fixing review findings",
-   "agent": true,
+   "phase": "ci",
+   "label": "CI is running",
+   "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "started": "2026-12-21T23:08:13+00:00",
    "finished": null,
-   "run_started": "2026-12-22T02:27:19Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50954079133"
+   "run_started": "2026-12-22T02:45:32Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50956884330"
   },
   {
    "issue": 697,
