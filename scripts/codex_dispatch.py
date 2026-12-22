@@ -12,7 +12,8 @@ In flight, for the overlap check: the "Files" section of every open issue
 labelled `codex-running`, plus the changed files of every open codex/* PR.
 
 Stops without starting anything when the repo variable
-CODEX_DISPATCH_PAUSED is "true" or the latest finished CI run on main failed.
+CODEX_DISPATCH_PAUSED is "true", the latest finished CI run on main failed,
+or an open merge race issue needs owner verification.
 """
 
 from datetime import datetime, timedelta, timezone
@@ -118,6 +119,16 @@ def queue_order(issues):
     ready = [i for i in issues if {QUEUE, TASK} <= labels(i) and not (labels(i) & WAITING)
              and "pull_request" not in i]
     return sorted(ready, key=lambda i: (FIRST not in labels(i), i["number"]))
+
+
+def race_hold(issues):
+    """Return the number of an open merge race issue blocking dispatch, if any."""
+    for issue in issues:
+        if ("pull_request" not in issue and issue.get("state", "open") == "open"
+                and "needs-owner" in labels(issue)
+                and issue.get("title", "").startswith("Check main after #")):
+            return issue["number"]
+    return None
 
 
 def main_ci_runs(runs, repo):
@@ -336,6 +347,10 @@ def main():
         runs += paged(f"repos/{repo}/actions/workflows/{ISSUE_WORKFLOW}/runs?status={status}", token)
     base = f"repos/{repo}/issues"
     issues = paged(f"{base}?state=open", token)
+    blocker = race_hold(issues)
+    if blocker is not None:
+        print(f"Main unverified after a merge race (#{blocker}): not starting anything.")
+        return 0
     pulls = [pr for pr in paged(f"repos/{repo}/pulls?state=open", token)
              if pr["head"]["ref"].startswith("codex/")]
     retries, queue, active, extra = _reservations(issues, pulls, runs, base, token)
@@ -357,6 +372,11 @@ def main():
         print(f"#{number} waits: {reason}")
     for issue in recovered + started:
         number = issue["number"]
+        if not dry_run:
+            blocker = race_hold(paged(f"{base}?state=open", token))
+            if blocker is not None:
+                print(f"Main unverified after a merge race (#{blocker}): not starting anything.")
+                return 0
         print(f"Starting #{number}: {issue['title']}")
         if dry_run:
             continue
