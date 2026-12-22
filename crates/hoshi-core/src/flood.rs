@@ -38,6 +38,11 @@ impl Tolerance {
         Ok(Self(percent))
     }
 
+    /// Returns whether the tolerance matches every pixel.
+    pub(crate) fn is_full(self) -> bool {
+        self.0 == 100
+    }
+
     fn matches(self, seed: Color, pixel: Color, alpha: ToleranceAlpha) -> bool {
         if self.0 == 0 {
             return seed == pixel;
