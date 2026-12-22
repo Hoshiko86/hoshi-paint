@@ -175,9 +175,13 @@ fn inside(mask: &MaskStore, x: i64, y: i64) -> bool {
 }
 
 /// Traces nonzero pixels with opposite winding around holes.
-pub(crate) fn trace(mask: &MaskStore) -> Result<PolygonSet, Error> {
+/// Keep the returned reservation until the traced coordinates are dropped.
+pub(crate) fn trace(mask: &MaskStore) -> Result<(PolygonSet, MemoryReservation), Error> {
     let Some((left, top, right, bottom)) = mask.covered_bounds() else {
-        return Ok(PolygonSet::from_canonical_contours(Vec::new())?);
+        return Ok((
+            PolygonSet::from_canonical_contours(Vec::new())?,
+            MemoryReservation::new(0)?,
+        ));
     };
     // Skip unstored zero tiles between distant islands, in deterministic order.
     let pixels = || {
@@ -208,7 +212,7 @@ pub(crate) fn trace(mask: &MaskStore) -> Result<PolygonSet, Error> {
             }
         }
     }
-    let _reservation =
+    let reservation =
         MemoryReservation::new(edges.checked_mul(16).ok_or(crate::Error::MemoryLimit)?)?;
     let mut visited = HashSet::new();
     let mut contours = Vec::new();
@@ -220,12 +224,17 @@ pub(crate) fn trace(mask: &MaskStore) -> Result<PolygonSet, Error> {
         {
             continue;
         }
+        // Bound per-island allocations before building millions of tiny paths.
+        const MAX_CONTOURS: usize = 65_536;
+        if contours.len() >= MAX_CONTOURS {
+            return Err(crate::Error::MemoryLimit.into());
+        }
         contours
             .try_reserve(1)
             .map_err(|_| crate::Error::MemoryLimit)?;
         contours.push(walk(mask, (x, y), &mut visited)?);
     }
-    Ok(PolygonSet::from_canonical_contours(contours)?)
+    Ok((PolygonSet::from_canonical_contours(contours)?, reservation))
 }
 
 // Follow directed edges with the filled pixel on the right. At diagonal
@@ -382,7 +391,7 @@ mod tests {
                     mask.set_max(i % 3, i / 3, 255).unwrap();
                 }
             }
-            let shape = trace(&mask).unwrap();
+            let (shape, _reservation) = trace(&mask).unwrap();
             if bits == 0b111_101_111 || bits == 0b100_010_000 {
                 assert_eq!(shape.contours().count(), 2);
             }
@@ -396,6 +405,31 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn checkerboard_with_too_many_islands_stops_during_tracing() {
+        // 257 rows of 256 separate islands exceeds the 65,536 contour limit.
+        let mask = flood_mask(
+            |x, y| {
+                if (x + y).is_multiple_of(2) {
+                    BLACK
+                } else {
+                    WHITE
+                }
+            },
+            512,
+            257,
+            (0, 0),
+            Tolerance::new(0).unwrap(),
+            Global,
+            Straight,
+        )
+        .unwrap();
+        assert_eq!(
+            trace(&mask).err(),
+            Some(Error::Core(crate::Error::MemoryLimit))
+        );
     }
 
     #[test]
@@ -420,7 +454,7 @@ mod tests {
         )
         .unwrap();
         assert_eq!(mask.stored_tile_count(), 5);
-        let shape = trace(&mask).unwrap();
+        let (shape, _reservation) = trace(&mask).unwrap();
         assert_eq!(shape.contours().count(), 2);
         for i in [TILE_SIZE - 1, TILE_SIZE, TILE_SIZE + 1, end] {
             let centre = f64::from(i) + 0.5;
@@ -480,7 +514,11 @@ mod tests {
             Some(Error::Core(crate::Error::MemoryLimit))
         );
         crate::configure_memory_budget(10 * 16).unwrap();
-        assert_eq!(trace(&solid).unwrap().contours().count(), 1);
+        {
+            let (shape, _reservation) = trace(&solid).unwrap();
+            assert_eq!(shape.contours().count(), 1);
+            assert_eq!(crate::memory_usage(), 10 * 16);
+        }
         assert_eq!(crate::memory_usage(), 0);
     }
 }
