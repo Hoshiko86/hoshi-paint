@@ -11,8 +11,11 @@ name: Codex dispatcher
 
 on:
   # A merge, a finished Codex run, or a newly queued issue can free or fill a slot.
+  # Main's CI turning green unpauses the queue (the dispatcher holds while
+  # main is red); the schedule below doesn't run reliably (none ran in the
+  # first three hours, 2026-12-21).
   workflow_run:
-    workflows: ["Claude and Codex (issues)"]
+    workflows: ["Claude and Codex (issues)", "Desktop canvas and core"]
     types: [completed]
   issues:
     types: [labeled, closed]
@@ -29,15 +32,21 @@ on:
 
 permissions: {}
 
-# One dispatcher at a time, so two triggers can't start the same slot twice.
-# A newer pending run replaces an older one, which is fine: it sees fresher state.
-concurrency:
-  group: codex-dispatch
-  cancel-in-progress: false
-
 jobs:
   dispatch:
-    if: github.event_name != 'issues' || github.event.action == 'closed' || github.event.label.name == 'codex-queue'
+    if: >-
+      (github.event_name != 'issues' || github.event.action == 'closed' || github.event.label.name == 'codex-queue') &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.name != 'Desktop canvas and core' ||
+       (github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        contains(fromJSON('["push","workflow_dispatch"]'), github.event.workflow_run.event)))
+    # One dispatcher at a time, so two triggers can't start the same slot twice.
+    # A newer pending run replaces an older one, which is fine: it sees fresher
+    # state. Job-level, so skipped events (CI on other branches) can't take the
+    # pending slot from an eligible one.
+    concurrency:
+      group: codex-dispatch
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

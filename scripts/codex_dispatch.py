@@ -120,6 +120,17 @@ def queue_order(issues):
     return sorted(ready, key=lambda i: (FIRST not in labels(i), i["number"]))
 
 
+def main_ci_runs(runs, repo):
+    """Finished CI runs of main itself: same repository, push or dispatch.
+
+    `?branch=main` also matches pull requests from a fork's `main` branch.
+    """
+    return [r for r in runs
+            if r["conclusion"] in ("success", "failure")
+            and r.get("event") in ("push", "workflow_dispatch")
+            and (r.get("head_repository") or {}).get("full_name") == repo]
+
+
 def main_is_red(jobs):
     """A failed CI run counts as red only if a real job failed.
 
@@ -311,8 +322,8 @@ def main():
     if os.environ.get("CODEX_DISPATCH_PAUSED") == "true":
         print("Paused by CODEX_DISPATCH_PAUSED.")
         return 0
-    recent = gh([f"repos/{repo}/actions/workflows/{CI_WORKFLOW}/runs?branch=main&status=completed&per_page=10"], token)
-    finished = [r for r in recent["workflow_runs"] if r["conclusion"] in ("success", "failure")]
+    recent = gh([f"repos/{repo}/actions/workflows/{CI_WORKFLOW}/runs?branch=main&status=completed&per_page=30"], token)
+    finished = main_ci_runs(recent["workflow_runs"], repo)
     if finished and finished[0]["conclusion"] == "failure":
         jobs = gh([f"repos/{repo}/actions/runs/{finished[0]['id']}/jobs?per_page=100"], token)["jobs"]
         if main_is_red(jobs):
