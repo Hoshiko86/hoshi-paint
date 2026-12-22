@@ -380,6 +380,8 @@ jobs:
           BRANCH: ${{ needs.implement.outputs.ref }}
           BASE: ${{ needs.implement.outputs.base }}
           IN: ${{ runner.temp }}/in
+          OWNER_TOKEN: ${{ secrets.CODEX_TRIGGER_TOKEN }}
+          ROUND: ${{ inputs.pr != '' }}
         with:
           script: |
             const fs = require('fs');
@@ -403,16 +405,39 @@ jobs:
             const base = process.env.BASE;
             const { data: baseCommit } = await github.rest.git.getCommit({ owner, repo, commit_sha: base });
             const { data: newTree } = await github.rest.git.createTree({ owner, repo, base_tree: baseCommit.tree.sha, tree });
+            // A review round re-checks its own fix, so the trailer tells
+            // agent-claude.yml's recheck-gate not to start a second review.
+            const trailer = process.env.ROUND === 'true' ? '\n\nRe-check: agent-round' : '';
             const { data: commit } = await github.rest.git.createCommit({ owner, repo,
-              message: `Apply review fixes (#${process.env.PR})`, tree: newTree.sha, parents: [base] });
+              message: `Apply review fixes (#${process.env.PR})${trailer}`, tree: newTree.sha, parents: [base] });
+            // Push with the owner token when there is one: then the PR's own
+            // pull_request CI and code scanning run as for any push. The ruleset
+            // on main requires `ci-ok` from that run; a GITHUB_TOKEN push leaves
+            // it waiting for approval, so the merge is refused (PR 818).
             // force: false makes this a fast-forward only: it fails if the branch moved.
-            await github.rest.git.updateRef({ owner, repo, ref: `heads/${process.env.BRANCH}`, sha: commit.sha, force: false });
+            let ownerPushed = false;
+            if (process.env.OWNER_TOKEN) {
+              try {
+                const pusher = new github.constructor({ auth: process.env.OWNER_TOKEN });
+                await pusher.rest.git.updateRef({ owner, repo, ref: `heads/${process.env.BRANCH}`, sha: commit.sha, force: false });
+                ownerPushed = true;
+              } catch (e) {
+                // A token without contents access is refused before anything
+                // changes; a moved branch fails the same way below.
+                core.warning(`Owner-token push failed (${e.status}): pushing with GITHUB_TOKEN instead.`);
+              }
+            }
+            if (!ownerPushed) {
+              await github.rest.git.updateRef({ owner, repo, ref: `heads/${process.env.BRANCH}`, sha: commit.sha, force: false });
+            }
             core.setOutput('pushed', 'true');
             core.setOutput('sha', commit.sha);
-            // A GITHUB_TOKEN push starts no workflows: run CI and code scanning on
-            // the branch explicitly (auto-merge needs both on this commit).
-            await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: 'ci.yml', ref: process.env.BRANCH });
-            await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: 'codeql.yml', ref: process.env.BRANCH });
+            if (!ownerPushed) {
+              // A GITHUB_TOKEN push starts no workflows: run CI and code scanning on
+              // the branch explicitly (auto-merge needs both on this commit).
+              await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: 'ci.yml', ref: process.env.BRANCH });
+              await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: 'codeql.yml', ref: process.env.BRANCH });
+            }
 
   reply:
     needs: [implement, publish]

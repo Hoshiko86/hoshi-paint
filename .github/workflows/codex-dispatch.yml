@@ -34,7 +34,10 @@ permissions: {}
 
 jobs:
   dispatch:
+    # Only main's own script may run with the owner token: never a branch's
+    # copy (a manual dispatch could name any ref).
     if: >-
+      github.ref == 'refs/heads/main' &&
       (github.event_name != 'issues' || github.event.action == 'closed' || github.event.label.name == 'codex-queue') &&
       (github.event_name != 'workflow_run' || github.event.workflow_run.name != 'Desktop canvas and core' ||
        (github.event.workflow_run.head_branch == 'main' &&
@@ -53,7 +56,9 @@ jobs:
       contents: read
       issues: write
       pull-requests: read
-      actions: read
+      # Re-runs CI on codex/* PRs whose only failed jobs never got a runner.
+      actions: write
+      checks: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Start queued Codex tasks

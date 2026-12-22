@@ -31,6 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     permissions:
+      contents: read
       pull-requests: read
       issues: read
     outputs:
@@ -52,6 +53,11 @@ jobs:
             const { data: fresh } = await github.rest.pulls.get({ owner, repo, pull_number: pr.number });
             if (fresh.state !== 'open' || fresh.head.sha !== pr.head.sha) {
               return go(false, 'a newer push (or a close) superseded this one');
+            }
+            // A review round's own fix push: that round re-checks it already.
+            const { data: head } = await github.rest.git.getCommit({ owner, repo, commit_sha: pr.head.sha });
+            if (/\nRe-check: agent-round$/m.test(head.message || '')) {
+              return go(false, 'a review round pushed this fix and re-checks it itself');
             }
             const comments = await github.paginate(github.rest.issues.listComments,
               { owner, repo, issue_number: pr.number, per_page: 100 });
