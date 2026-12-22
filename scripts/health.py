@@ -1029,15 +1029,21 @@ def collect_dependencies(gh: GitHub) -> dict:
         result["updates"] = {"error": update.stderr[-200:]}
     try:
         alerts = gh.pages("repos/{repo}/code-scanning/alerts?state=open", limit=3)
-        severities: dict[str, int] = {}
-        for alert in alerts:
-            level = (alert.get("rule") or {}).get("security_severity_level") \
-                or (alert.get("rule") or {}).get("severity") or "unknown"
-            severities[level] = severities.get(level, 0) + 1
-        result["code_scanning"] = {"open": len(alerts), "by_severity": severities}
+        result["code_scanning"] = summarize_scan_alerts(alerts)
     except Exception as error:  # noqa: BLE001
         result["code_scanning"] = {"error": str(error)[:200]}
     return result
+
+
+def summarize_scan_alerts(alerts: list[dict]) -> dict:
+    """Open CodeQL alerts by severity only. The page is public, so it never
+    names an open alert, its rule, file or line (owner, 2026-12-22)."""
+    severities: dict[str, int] = {}
+    for alert in alerts:
+        rule = alert.get("rule") or {}
+        level = rule.get("security_severity_level") or rule.get("severity") or "unknown"
+        severities[level] = severities.get(level, 0) + 1
+    return {"open": len(alerts), "by_severity": severities}
 
 
 # ------------------------------------------------------ traffic, interest

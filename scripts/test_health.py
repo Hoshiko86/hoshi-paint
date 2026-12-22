@@ -661,3 +661,16 @@ class PipelineTests(unittest.TestCase):
             {"pr": self.pr(3), "files": {"a.rs"}, "review": ok, "checks": done},
         ])
         self.assertEqual([r["pr"] for r in line], [3, 2])
+
+
+class CodeScanningTests(unittest.TestCase):
+    def test_only_counts_are_published(self):
+        alerts = [
+            {"number": 3, "rule": {"severity": "warning", "id": "rule/a", "description": "Rule A"},
+             "most_recent_instance": {"location": {"path": "a.py", "start_line": 4}}, "html_url": "u3"},
+            {"number": 7, "rule": {"security_severity_level": "high", "id": "rule/b", "description": "Rule B"},
+             "most_recent_instance": {"location": {"path": "b.yml", "start_line": 9}}, "html_url": "u7"},
+        ]
+        got = health.summarize_scan_alerts(alerts)
+        self.assertEqual(got, {"open": 2, "by_severity": {"warning": 1, "high": 1}})
+        self.assertNotIn("Rule", json.dumps(got))
