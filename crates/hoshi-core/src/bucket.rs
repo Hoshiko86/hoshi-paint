@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
 use crate::{
-    BlendMode, Color, Document, Error, FloodMode, FloodSampling, HistoryLabel, Tolerance,
-    ToleranceAlpha, blend_pixel, clip::clip_color, flood,
+    Color, Document, Error, FloodMode, FloodSampling, HistoryLabel, Tolerance, ToleranceAlpha,
+    clip::clip_color, flood,
 };
 
 impl Document {
@@ -18,6 +18,9 @@ impl Document {
         sampling: FloodSampling,
     ) -> Result<bool, flood::Error> {
         let region = self.flood_region(seed, tolerance, mode, alpha, sampling)?;
+        if color.a == 0 {
+            return Ok(false);
+        }
         let Some((left, top, right, bottom)) = region.covered_bounds() else {
             return Ok(false);
         };
@@ -47,7 +50,7 @@ impl Document {
                     continue;
                 }
                 let before = pixels.get(x, y);
-                let painted = blend_pixel(BlendMode::Normal, before, color, 255);
+                let painted = color.over(before, 255);
                 let coverage = clip.as_ref().map_or(255, |mask| mask.get(x, y));
                 let after = clip_color(before, painted, coverage);
                 if after != before {

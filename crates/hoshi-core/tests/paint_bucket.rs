@@ -105,6 +105,41 @@ fn full_tolerance_crosses_color_boundaries_and_blends_source_over() {
 }
 
 #[test]
+fn zero_alpha_preserves_hidden_rgb_and_redo() {
+    let hidden = Color::rgba(12, 34, 56, 0);
+    let pixels = PixelStore::from_vec(1, 1, vec![hidden]).unwrap();
+    let mut doc = Document::from_pixels(1, 1, 96., pixels).unwrap();
+    doc.select_all().unwrap();
+    assert!(doc.undo().unwrap());
+
+    assert!(!fill(
+        &mut doc,
+        Color::TRANSPARENT,
+        FloodMode::Contiguous,
+        FloodSampling::Layer
+    ));
+    assert_eq!(doc.layers()[0].pixels().get(0, 0), hidden);
+    assert_eq!(doc.undo_len(), 0);
+    assert!(doc.redo().unwrap());
+}
+
+#[test]
+fn source_over_rounds_half_channel_up() {
+    let pixels = PixelStore::from_vec(1, 1, vec![Color::rgba(6, 0, 0, 170)]).unwrap();
+    let mut doc = Document::from_pixels(1, 1, 96., pixels).unwrap();
+    assert!(fill(
+        &mut doc,
+        Color::rgba(0, 0, 0, 170),
+        FloodMode::Contiguous,
+        FloodSampling::Layer
+    ));
+    assert_eq!(
+        doc.layers()[0].pixels().get(0, 0),
+        Color::rgba(2, 0, 0, 227)
+    );
+}
+
+#[test]
 fn rectangle_clips_after_matching_and_preserves_partial_coverage() {
     let mut doc = stripes();
     select_column(&mut doc, 1.5);
