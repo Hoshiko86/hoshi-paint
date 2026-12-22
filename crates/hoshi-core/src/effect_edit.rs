@@ -1,8 +1,31 @@
 use std::sync::Arc;
 
 use crate::active_edit::{ActiveEdit, EffectPreview};
-use crate::effects::{Effect, EffectError, Params, render_layer};
-use crate::{Document, Error};
+use crate::effects::{Effect, EffectError, Params, render_layer, render_tiles};
+use crate::mask::MaskStore;
+use crate::{Document, Error, MemoryReservation, PixelStore};
+
+fn render_preview(
+    effect: &dyn Effect,
+    params: &Params,
+    source: &PixelStore,
+    clip: Option<&MaskStore>,
+) -> Result<PixelStore, EffectError> {
+    let Some(mask) = clip else {
+        return render_layer(effect, params, source);
+    };
+    // Selection masks store only tiles with nonzero coverage, in hash order.
+    let count = mask.stored_tiles().count();
+    let _reservation = MemoryReservation::new((count * size_of::<(u32, u32)>()) as u64)
+        .map_err(|_| EffectError::MemoryLimit)?;
+    let mut positions = Vec::new();
+    positions
+        .try_reserve_exact(count)
+        .map_err(|_| EffectError::MemoryLimit)?;
+    positions.extend(mask.stored_tiles().map(|(position, _)| position));
+    positions.sort_unstable_by_key(|&(x, y)| (y, x));
+    render_tiles(effect, params, source, Some(&positions))
+}
 
 impl Document {
     /// Renders the selected layer and captures selection coverage for a live preview.
@@ -32,8 +55,8 @@ impl Document {
             .layers
             .get(layer)
             .ok_or(Error::InvalidLayer)?;
-        let rendered = render_layer(effect, &params, source.pixels())?;
         let preview_clip = self.build_preview_clip()?;
+        let rendered = render_preview(effect, &params, source.pixels(), preview_clip.as_ref())?;
         self.active = Some(ActiveEdit::Effect(EffectPreview {
             layer,
             effect,
@@ -57,7 +80,12 @@ impl Document {
             .layers
             .get(active.layer)
             .ok_or(Error::InvalidLayer)?;
-        active.rendered = render_layer(active.effect, &params, source.pixels())?;
+        active.rendered = render_preview(
+            active.effect,
+            &params,
+            source.pixels(),
+            active.preview_clip.as_ref(),
+        )?;
         active.params = params;
         Ok(())
     }

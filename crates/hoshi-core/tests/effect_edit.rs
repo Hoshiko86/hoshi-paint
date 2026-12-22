@@ -210,23 +210,77 @@ fn uniform_grayscale_needs_no_tiles() {
     );
 }
 
+// The memory budget and usage counters are process-wide.
+fn in_budget_child(test: &str) -> bool {
+    const CHILD: &str = "HOSHI_EFFECT_BUDGET_TEST";
+    if std::env::var_os(CHILD).is_some() {
+        return true;
+    }
+    let output = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", test])
+        .env(CHILD, "1")
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        output.status.success() && stdout.contains("1 passed"),
+        "{stdout}"
+    );
+    false
+}
+
+#[test]
+fn one_pixel_on_dense_layer_keeps_one_output_tile() {
+    use hoshi_core::TILE_SIZE;
+
+    if !in_budget_child("effect_edit::one_pixel_on_dense_layer_keeps_one_output_tile") {
+        return;
+    }
+    let mut source = PixelStore::new(4096, 4096, Color::TRANSPARENT);
+    for y in (0..4096).step_by(TILE_SIZE as usize) {
+        for x in (0..4096).step_by(TILE_SIZE as usize) {
+            source.set(x, y, RED).unwrap();
+        }
+    }
+    assert_eq!(source.allocated_bytes(), 4096 * 4096 * 4);
+    let params = defaults(invert().schema());
+    let expected = render_layer(invert(), &params, &source)
+        .unwrap()
+        .get(2048, 2048);
+    let mut doc = Document::from_pixels(4096, 4096, 96., source).unwrap();
+    doc.select(
+        SelectionArea::Rectangle {
+            x: 2048.,
+            y: 2048.,
+            width: 1.,
+            height: 1.,
+        },
+        SelectionMode::Replace,
+    )
+    .unwrap();
+
+    let budget = memory_budget();
+    let before = memory_usage();
+    let tile_pixels = u64::from(TILE_SIZE * TILE_SIZE);
+    let preview = before + tile_pixels * (1 + 4); // coverage and one RGBA tile
+    // Allow a replacement tile, scratch tile and a small position list.
+    configure_memory_budget(preview + 2 * tile_pixels * 4 + 1024).unwrap();
+    begin(&mut doc).unwrap();
+    assert_eq!(memory_usage(), preview);
+    assert_eq!(doc.sampler(true).pixel(2048, 2048), expected);
+    doc.set_effect_params(params).unwrap();
+    assert_eq!(memory_usage(), preview);
+    assert_eq!(doc.sampler(true).pixel(2048, 2048), expected);
+    assert_eq!(doc.sampler(true).pixel(0, 0), RED);
+    configure_memory_budget(budget).unwrap();
+    assert!(doc.commit_effect().unwrap());
+    assert_eq!(doc.layers()[0].pixels().get(2048, 2048), expected);
+    assert_eq!(doc.layers()[0].pixels().get(0, 0), RED);
+}
+
 #[test]
 fn failed_commit_preserves_preview_pixels_and_history() {
-    const CHILD: &str = "HOSHI_EFFECT_BUDGET_TEST";
-    if std::env::var_os(CHILD).is_none() {
-        let output = std::process::Command::new(std::env::current_exe().unwrap())
-            .args([
-                "--exact",
-                "effect_edit::failed_commit_preserves_preview_pixels_and_history",
-            ])
-            .env(CHILD, "1")
-            .output()
-            .unwrap();
-        let stdout = String::from_utf8_lossy(&output.stdout);
-        assert!(
-            output.status.success() && stdout.contains("1 passed"),
-            "{stdout}"
-        );
+    if !in_budget_child("effect_edit::failed_commit_preserves_preview_pixels_and_history") {
         return;
     }
     let mut doc = document();
@@ -335,6 +389,9 @@ fn transparency_follows_preview_into_an_unallocated_tile() {
     use hoshi_core::TILE_SIZE;
     use hoshi_core::effects::{Category, EffectId, ParamSpec, Params, SourceView, TileBuf};
 
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static TILES: AtomicUsize = AtomicUsize::new(0);
+
     struct ShiftRight;
     impl Effect for ShiftRight {
         fn history_label(&self) -> HistoryLabel {
@@ -358,6 +415,7 @@ fn transparency_follows_preview_into_an_unallocated_tile() {
             src: &SourceView<'_>,
             out: &mut TileBuf,
         ) -> Result<(), EffectError> {
+            TILES.fetch_add(1, Ordering::Relaxed);
             for (x, y, pixel) in out.pixels_mut() {
                 *pixel = src.get(i64::from(x) - 1, i64::from(y));
             }
@@ -373,4 +431,31 @@ fn transparency_follows_preview_into_an_unallocated_tile() {
     assert_eq!(doc.sampler(true).pixel(TILE_SIZE - 1, 1), RED);
     assert_eq!(doc.sampler(true).pixel(TILE_SIZE, 1), Color::TRANSPARENT);
     assert!(doc.has_transparency_fast());
+
+    doc.cancel_effect();
+    doc.select(
+        SelectionArea::Rectangle {
+            x: f64::from(TILE_SIZE),
+            y: 1.,
+            width: 1.,
+            height: 1.,
+        },
+        SelectionMode::Replace,
+    )
+    .unwrap();
+    TILES.store(0, Ordering::Relaxed);
+    doc.begin_effect(&ShiftRight, defaults(&[])).unwrap();
+    assert_eq!(TILES.load(Ordering::Relaxed), 1);
+    doc.set_effect_params(defaults(&[])).unwrap();
+    assert_eq!(TILES.load(Ordering::Relaxed), 2);
+    assert_eq!(doc.sampler(true).pixel(TILE_SIZE, 1), Color::TRANSPARENT);
+    assert!(doc.commit_effect().unwrap());
+    assert_eq!(
+        doc.layers()[0].pixels().get(TILE_SIZE, 1),
+        Color::TRANSPARENT
+    );
+    assert_eq!(
+        doc.layers()[0].pixels().get(TILE_SIZE - 1, 1),
+        Color::TRANSPARENT
+    );
 }

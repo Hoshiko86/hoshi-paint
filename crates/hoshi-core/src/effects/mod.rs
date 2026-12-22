@@ -2,6 +2,7 @@
 mod adjust;
 mod render;
 use crate::{Color, HistoryLabel};
+pub(crate) use render::render_tiles;
 pub use render::{SourceView, TileBuf, render_layer};
 
 /// Stable, locale-independent identifier.
