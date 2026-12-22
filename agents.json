@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [
    {
@@ -27,10 +27,19 @@
     "pr": 814,
     "title": "Dashboard: separate Code scanning card, counts only",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/814",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
+    "stage": "owner_merge",
+    "waits": "Ready: waits for your merge",
     "auto": false,
     "opened": "2026-12-22T18:58:31Z"
+   },
+   {
+    "pr": 816,
+    "title": "[AUDIT] Effects render the whole layer even for a tiny selection",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/816",
+    "stage": "ci",
+    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 3 more",
+    "auto": true,
+    "opened": "2026-12-22T19:07:20Z"
    },
    {
     "pr": 805,
@@ -43,32 +52,11 @@
    }
   ]
  },
- "generated": "2026-12-22T19:05:49+00:00",
+ "generated": "2026-12-22T19:08:20+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
+ "agents_working": 0,
  "active": 2,
  "rows": [
-  {
-   "issue": 801,
-   "title": "[AUDIT] Effects render the whole layer even for a tiny selection",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/801",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
-   "questions": 1,
-   "answers": 1,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 1277,
-   "elapsed_seconds": 1281,
-   "started": "2026-12-22T18:44:28+00:00",
-   "finished": null,
-   "run_started": "2026-12-22T18:44:32Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51139744417"
-  },
   {
    "issue": 797,
    "title": "[AUDIT] Opening a file keeps the old tab's render cache while the new file loads",
@@ -87,11 +75,32 @@
     "findings": 2
    },
    "active_seconds": 7847,
-   "elapsed_seconds": 49113,
+   "elapsed_seconds": 49264,
    "started": "2026-12-22T05:27:16+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/805"
+  },
+  {
+   "issue": 801,
+   "title": "[AUDIT] Effects render the whole layer even for a tiny selection",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/801",
+   "pr": 816,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/816",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
+   "questions": 1,
+   "answers": 1,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 1428,
+   "elapsed_seconds": 1432,
+   "started": "2026-12-22T18:44:28+00:00",
+   "finished": null,
+   "run_started": "2026-12-22T19:07:25Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51144690557"
   },
   {
    "issue": 728,
@@ -134,35 +143,6 @@
    "finished": "2026-12-21T19:39:09+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/740"
-  },
-  {
-   "issue": 730,
-   "title": "[CORE-NAME-1] Enforce saveable layer names in the core",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/730",
-   "pr": 741,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/741",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": {
-    "audits": 1,
-    "findings": 1,
-    "accepted": 1,
-    "resolved": 0,
-    "declined": 0,
-    "deferred": 0,
-    "answered_at": "2026-12-21T18:48:20+00:00"
-   },
-   "active_seconds": 0,
-   "elapsed_seconds": 2493,
-   "started": "2026-12-21T18:25:06+00:00",
-   "finished": "2026-12-21T19:06:39+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/741"
   },
   {
    "issue": 729,
@@ -512,7 +492,7 @@
     "deferred": 2,
     "answered_at": "2026-12-21T23:31:18+00:00"
    },
-   "active_seconds": 2281,
+   "active_seconds": 761,
    "elapsed_seconds": 17223,
    "started": "2026-12-21T23:08:13+00:00",
    "finished": "2026-12-22T03:55:16+00:00",
