@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-22T18:07:53+00:00",
+ "generated": "2026-12-22T18:19:33+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 3,
+ "active": 2,
  "rows": [
   {
    "issue": 797,
@@ -22,32 +22,11 @@
     "findings": 2
    },
    "active_seconds": 6930,
-   "elapsed_seconds": 45637,
+   "elapsed_seconds": 46337,
    "started": "2026-12-22T05:27:16+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/805"
-  },
-  {
-   "issue": 784,
-   "title": "[ELLIPSE-2] Ellipse Select in the desktop app: Tools button and the S cycle",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/784",
-   "pr": 812,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/812",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 1,
-   "answers": 1,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 3399,
-   "elapsed_seconds": 3404,
-   "started": "2026-12-22T17:11:09+00:00",
-   "finished": null,
-   "run_started": "2026-12-22T17:36:00Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51124892303"
   },
   {
    "issue": 795,
@@ -63,8 +42,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 3396,
-   "elapsed_seconds": 3401,
+   "active_seconds": 4096,
+   "elapsed_seconds": 4101,
    "started": "2026-12-22T17:11:12+00:00",
    "finished": null,
    "run_started": "2026-12-22T17:35:21Z",
@@ -90,27 +69,6 @@
    "finished": "2026-12-21T18:37:29+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/736"
-  },
-  {
-   "issue": 667,
-   "title": "[DCAST-3] Make layers.rs and history.rs cast-free (cast ratchet)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/667",
-   "pr": 735,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/735",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 1,
-   "answers": 1,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 0,
-   "elapsed_seconds": 1997,
-   "started": "2026-12-21T17:40:04+00:00",
-   "finished": "2026-12-21T18:13:21+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/735"
   },
   {
    "issue": 725,
@@ -779,6 +737,27 @@
    "finished": "2026-12-22T13:48:25+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/808"
+  },
+  {
+   "issue": 784,
+   "title": "[ELLIPSE-2] Ellipse Select in the desktop app: Tools button and the S cycle",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/784",
+   "pr": 812,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/812",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 1,
+   "answers": 1,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 4066,
+   "elapsed_seconds": 4071,
+   "started": "2026-12-22T17:11:09+00:00",
+   "finished": "2026-12-22T18:19:00+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/812"
   }
  ]
 }
