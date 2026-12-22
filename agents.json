@@ -24,15 +24,6 @@
   "main_red": false,
   "merge_line": [
    {
-    "pr": 816,
-    "title": "[AUDIT] Effects render the whole layer even for a tiny selection",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/816",
-    "stage": "ci",
-    "waits": "CI running: merge-after-review / recheck",
-    "auto": true,
-    "opened": "2026-12-22T19:07:20Z"
-   },
-   {
     "pr": 805,
     "title": "[AUDIT] Opening a file keeps the old tab's render cache while the new file loads",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/805",
@@ -43,10 +34,10 @@
    }
   ]
  },
- "generated": "2026-12-22T19:52:57+00:00",
+ "generated": "2026-12-22T19:55:23+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 2,
+ "active": 1,
  "rows": [
   {
    "issue": 797,
@@ -66,32 +57,11 @@
     "findings": 2
    },
    "active_seconds": 7847,
-   "elapsed_seconds": 51941,
+   "elapsed_seconds": 52087,
    "started": "2026-12-22T05:27:16+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/805"
-  },
-  {
-   "issue": 801,
-   "title": "[AUDIT] Effects render the whole layer even for a tiny selection",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/801",
-   "pr": 816,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/816",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 1,
-   "answers": 1,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 4105,
-   "elapsed_seconds": 4109,
-   "started": "2026-12-22T18:44:28+00:00",
-   "finished": null,
-   "run_started": "2026-12-22T19:07:25Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51144690557"
   },
   {
    "issue": 669,
@@ -602,6 +572,27 @@
    "finished": "2026-12-22T19:01:58+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/811"
+  },
+  {
+   "issue": 801,
+   "title": "[AUDIT] Effects render the whole layer even for a tiny selection",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/801",
+   "pr": 816,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/816",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 1,
+   "answers": 1,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 4185,
+   "elapsed_seconds": 4189,
+   "started": "2026-12-22T18:44:28+00:00",
+   "finished": "2026-12-22T19:54:17+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/816"
   }
  ]
 }
