@@ -58,6 +58,8 @@ jobs:
           git add agents.json agents.html
           git commit -q -m "Agents snapshot" || exit 0
           for attempt in 1 2 3 4; do
-            git push origin HEAD:health && break
+            git push origin HEAD:health && exit 0
             git pull -q --rebase origin health
           done
+          echo "::error::Could not publish agents.json after 4 attempts"
+          exit 1
