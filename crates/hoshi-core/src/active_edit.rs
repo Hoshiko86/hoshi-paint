@@ -1,21 +1,32 @@
 use std::sync::Arc;
 
 use crate::convert::saturating_u32;
+use crate::effects::{Effect, Params};
 use crate::floating::Floating;
 use crate::geometry::Frame;
 use crate::mask::MaskStore;
 use crate::painting::ActiveStroke;
 use crate::{Document, Error, LineCurve, Shape};
 
-/// The single live preview edit (ADR 0001 §5). Floating pixels, text and effects join later.
+/// The single live preview edit (ADR 0001 §5).
 pub(crate) enum ActiveEdit {
     Shape(ActiveShape),
     Line(ActiveLine),
     Stroke(ActiveStroke),
+    Effect(EffectPreview),
     MovePixels {
         base: Arc<Floating>,
         preview: Arc<Floating>,
     },
+}
+
+/// Rendered adjustment and coverage fixed to the layer selected at begin.
+pub(crate) struct EffectPreview {
+    pub(crate) layer: usize,
+    pub(crate) effect: &'static dyn Effect,
+    pub(crate) params: Params,
+    pub(crate) preview_clip: Option<MaskStore>,
+    pub(crate) rendered: crate::PixelStore,
 }
 
 /// A shape preview and the selection coverage captured when it began.
@@ -67,7 +78,9 @@ impl Document {
     /// `sampler(true)` may differ from `sampler(false)`. Returns `None` when
     /// there is no live edit or its possible changes miss the canvas.
     pub fn live_edit_bounds(&self) -> Option<(u32, u32, u32, u32)> {
+        let canvas = (0, 0, self.width(), self.height());
         let (bounds, clip) = match self.active.as_ref()? {
+            ActiveEdit::Effect(active) => (canvas, active.preview_clip.as_ref()),
             ActiveEdit::Shape(active) => (
                 shape_bounds(active.shape, self.width(), self.height())?,
                 active.preview_clip.as_ref(),
@@ -91,7 +104,6 @@ impl Document {
                 None,
             ),
         };
-        let canvas = (0, 0, self.width(), self.height());
         let limit = match clip {
             Some(mask) => intersect(canvas, mask.covered_bounds()?)?,
             None => canvas,
@@ -164,6 +176,7 @@ impl Document {
         match &self.active {
             Some(ActiveEdit::Shape(_) | ActiveEdit::Line(_)) => Err(Error::ActiveShape),
             Some(ActiveEdit::Stroke(_)) => Err(Error::ActiveStroke),
+            Some(ActiveEdit::Effect(_)) => Err(Error::ActiveEffect),
             Some(ActiveEdit::MovePixels { .. }) => Err(Error::ActivePixelDrag),
             None => Ok(()),
         }

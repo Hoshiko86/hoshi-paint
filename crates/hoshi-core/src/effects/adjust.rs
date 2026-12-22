@@ -1,6 +1,7 @@
 //! Integer formulas from Paint.NET 3.36, the last open-source release.
 //! Comparison with Paint.NET 5.2 output is pending.
 use super::{Color, EffectId, ParamKind, ParamSpec, Params, PixelOp};
+use crate::HistoryLabel;
 use crate::convert::channel_u8;
 
 fn intensity(c: Color) -> u8 {
@@ -11,6 +12,9 @@ fn intensity(c: Color) -> u8 {
 /// Complements each visible RGB channel.
 pub(super) struct InvertColors;
 impl PixelOp for InvertColors {
+    fn history_label(&self) -> HistoryLabel {
+        HistoryLabel::InvertColors
+    }
     fn id(&self) -> EffectId {
         EffectId("adjust.invert-colors")
     }
@@ -28,6 +32,9 @@ impl PixelOp for InvertColors {
 /// Replaces RGB with integer luma.
 pub(super) struct BlackAndWhite;
 impl PixelOp for BlackAndWhite {
+    fn history_label(&self) -> HistoryLabel {
+        HistoryLabel::BlackAndWhite
+    }
     fn id(&self) -> EffectId {
         EffectId("adjust.black-and-white")
     }
@@ -46,6 +53,9 @@ impl PixelOp for BlackAndWhite {
 /// Shifts RGB by a common luma-dependent offset.
 pub(super) struct BrightnessContrast;
 impl PixelOp for BrightnessContrast {
+    fn history_label(&self) -> HistoryLabel {
+        HistoryLabel::BrightnessContrast
+    }
     fn id(&self) -> EffectId {
         EffectId("adjust.brightness-contrast")
     }

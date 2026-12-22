@@ -15,6 +15,11 @@ impl Document {
             None
         };
         let mut sampler = match preview {
+            Some(ActiveEdit::Effect(active)) => CompositeSampler {
+                effect: Some(active),
+                clip: active.preview_clip.as_ref(),
+                ..CompositeSampler::new(&self.state, None)
+            },
             Some(ActiveEdit::Shape(shape)) => CompositeSampler {
                 clip: shape.preview_clip.as_ref(),
                 ..CompositeSampler::new(&self.state, Some(shape.shape))
@@ -212,6 +217,7 @@ pub struct CompositeSampler<'a> {
     pixel_resampling: Resampling,
     active: Option<RasterShape>,
     line: Option<crate::line_curve::PreparedLine<'a>>,
+    effect: Option<&'a crate::active_edit::EffectPreview>,
     stroke: Option<&'a painting::ActiveStroke>,
     clip: Option<&'a MaskStore>,
 }
@@ -223,6 +229,7 @@ impl<'a> CompositeSampler<'a> {
             pixel_resampling: Resampling::Bicubic,
             active: preview.map(RasterShape::new),
             line: None,
+            effect: None,
             stroke: None,
             clip: None,
         }
@@ -249,8 +256,9 @@ impl<'a> CompositeSampler<'a> {
                 .as_ref()
                 .filter(|_| index == self.state.selected);
             let line = self.line.as_ref().filter(|_| index == self.state.selected);
+            let effect = self.effect.filter(|active| active.layer == index);
             let mut color = original;
-            if shape.is_some() || line.is_some() || stroke.is_some() {
+            if shape.is_some() || line.is_some() || stroke.is_some() || effect.is_some() {
                 let coverage = self.clip.map_or(255, |mask| mask.get(x, y));
                 if coverage != 0 {
                     if let Some(preview) = shape
@@ -261,6 +269,9 @@ impl<'a> CompositeSampler<'a> {
                     }
                     if let Some(stroke) = stroke {
                         color = stroke.apply(x, y, color);
+                    }
+                    if let Some(active) = effect {
+                        color = active.rendered.get(x, y);
                     }
                     if color != original {
                         color = clip::clip_color(original, color, coverage);

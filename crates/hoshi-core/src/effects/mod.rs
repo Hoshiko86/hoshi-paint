@@ -1,7 +1,7 @@
 //! Parameter schemas and per-pixel adjustments.
 mod adjust;
 mod render;
-use crate::Color;
+use crate::{Color, HistoryLabel};
 pub use render::{SourceView, TileBuf, render_layer};
 
 /// Stable, locale-independent identifier.
@@ -165,6 +165,8 @@ pub fn defaults(schema: &'static [ParamSpec]) -> Params {
 pub trait PixelOp: Sync {
     /// Stable operation id.
     fn id(&self) -> EffectId;
+    /// Label for a committed application of this operation.
+    fn history_label(&self) -> HistoryLabel;
     /// Menu group.
     fn category(&self) -> Category {
         Category::Adjustment
@@ -188,6 +190,8 @@ pub fn adjustments() -> &'static [&'static dyn PixelOp] {
 pub trait Effect: Sync {
     /// Stable operation id.
     fn id(&self) -> EffectId;
+    /// Label for a committed application of this operation.
+    fn history_label(&self) -> HistoryLabel;
     /// Menu group.
     fn category(&self) -> Category;
     /// Parameter order and constraints.
@@ -205,6 +209,9 @@ pub trait Effect: Sync {
 
 // Registry references need a sized receiver for coercion to &dyn Effect.
 impl PixelOp for &dyn PixelOp {
+    fn history_label(&self) -> HistoryLabel {
+        (**self).history_label()
+    }
     fn id(&self) -> EffectId {
         (**self).id()
     }
@@ -220,6 +227,9 @@ impl PixelOp for &dyn PixelOp {
 }
 
 impl<T: PixelOp> Effect for T {
+    fn history_label(&self) -> HistoryLabel {
+        PixelOp::history_label(self)
+    }
     fn id(&self) -> EffectId {
         PixelOp::id(self)
     }

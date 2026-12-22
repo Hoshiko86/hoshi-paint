@@ -73,11 +73,17 @@ pub enum HistoryLabel {
     RoundedRectangle,
     /// Selected pixels matching a seed color.
     MagicWand,
+    /// Inverted the layer colors.
+    InvertColors,
+    /// Converted the layer to grayscale.
+    BlackAndWhite,
+    /// Adjusted brightness and contrast.
+    BrightnessContrast,
 }
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 41] = [
+    pub const ALL: [Self; 44] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -119,6 +125,9 @@ impl HistoryLabel {
         Self::LineCurve,
         Self::RoundedRectangle,
         Self::MagicWand,
+        Self::InvertColors,
+        Self::BlackAndWhite,
+        Self::BrightnessContrast,
     ];
 }
 
@@ -368,6 +377,9 @@ mod tests {
             HistoryLabel::LineCurve => 38,
             HistoryLabel::RoundedRectangle => 39,
             HistoryLabel::MagicWand => 40,
+            HistoryLabel::InvertColors => 41,
+            HistoryLabel::BlackAndWhite => 42,
+            HistoryLabel::BrightnessContrast => 43,
         }
     }
 
