@@ -83,7 +83,7 @@ jobs:
             # Guarded paths: ADRs, the agent pipeline (workflows, the audit
             # policy, the Codex dispatcher script), the native format, history,
             # memory, saving.
-            if printf '%s\n' "$files" | grep -qE '^docs/adr/|^\.github/(workflows/|second-opinion/)|^scripts/codex_dispatch\.py$|^crates/hoshi-core/src/(project|history|history_store|document_history|memory)\.rs$|^apps/desktop/src/(files|workspace|documents)\.rs$'; then
+            if printf '%s\n' "$files" | grep -qE '^docs/adr/|^\.github/(workflows/|second-opinion/)|^scripts/codex_dispatch\.py$|^crates/hoshi-core/src/(project|history|history_store|document_history|memory)\.rs$|^crates/hoshi-core/src/history_store/|^apps/desktop/src/(files|workspace|documents)\.rs$'; then
               go=true
             fi
             # On a push, audit only if this PR has never had an audit: a PR that
@@ -233,10 +233,13 @@ jobs:
               core.setOutput('url', c.html_url);
             } else if (evaluated) {
               const date = new Date().toISOString().slice(0, 10);
-              await github.rest.issues.create({ ...context.repo,
+              // The architect answers a whole-repository audit on its own issue.
+              const { data: created } = await github.rest.issues.create({ ...context.repo,
                 title: `Independent architecture audit ${date} (${record.model}, ${sha.slice(0, 7)})`,
                 body: `${body}\n\n---\nAdvisory. The architect answers each finding before any work is filed.`.slice(0, 60000),
                 labels: ['second-opinion'] });
+              core.setOutput('issue', String(created.number));
+              core.setOutput('url', created.html_url);
             } else {
               // A failed manual audit is recorded too, so the evaluation sees it.
               await github.rest.issues.create({ ...context.repo,
@@ -248,7 +251,8 @@ jobs:
 
       - name: Architect's answer
         id: answer
-        if: steps.post.outputs.evaluated == 'true' && env.PR != ''
+        # A PR's audit, or a whole-repository audit answered on its own issue.
+        if: steps.post.outputs.evaluated == 'true' && (env.PR != '' || steps.post.outputs.issue != '')
         continue-on-error: true
         uses: anthropics/claude-code-action@4a461cbbb72e467c61b1e47547fc0d7dacece34a # v1
         with:
@@ -257,7 +261,10 @@ jobs:
           prompt: |
             REPO: ${{ github.repository }}  PR: ${{ github.event.pull_request.number }}  COMMIT: ${{ env.SHA }}
             You are Claude, the architect of Hoshi Paint (CLAUDE.md). An independent auditor
-            reviewed this PR under .review-brief/POLICY.md. Its findings are in
+            reviewed this PR under .review-brief/POLICY.md. If PR is empty, it audited the
+            whole repository at COMMIT instead: there is no diff or PR, the working directory
+            is that commit, and nothing is fixed in place, so never use `accepted` (a finding
+            to fix is `deferred`). Its findings are in
             ${{ runner.temp }}/out/audit.md; the diff is .review-brief/pr.diff; the working
             directory is the PR head. Verify each finding in the code before answering.
             Don't defend the design by reflex: if the auditor is right, say so plainly.
@@ -292,14 +299,15 @@ jobs:
 
       - name: Post the answer
         id: answered
-        if: always() && steps.post.outputs.evaluated == 'true' && env.PR != ''
+        if: always() && steps.post.outputs.evaluated == 'true' && (env.PR != '' || steps.post.outputs.issue != '')
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
         env:
           RESULT: ${{ steps.answer.outputs.structured_output }}
           AUDIT_URL: ${{ steps.post.outputs.url }}
+          AUDIT_ISSUE: ${{ steps.post.outputs.issue }}
         with:
           script: |
-            const issue_number = Number(process.env.PR);
+            const issue_number = Number(process.env.PR || process.env.AUDIT_ISSUE);
             let result = {};
             try { result = JSON.parse(process.env.RESULT || '{}'); } catch {}
             const findings0 = (Array.isArray(result.findings) ? result.findings : []).map(f =>

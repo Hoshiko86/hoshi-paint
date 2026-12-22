@@ -411,9 +411,20 @@ jobs:
               return skip('main moved since the check; merge check re-dispatched against the new main');
             }
 
-            await github.rest.pulls.merge({ owner, repo, pull_number: number, merge_method: 'squash', sha });
+            const { data: merged } = await github.rest.pulls.merge({ owner, repo, pull_number: number, merge_method: 'squash', sha });
             await github.rest.issues.createComment({ owner, repo, issue_number: number,
               body: `✅ Auto-merged: Claude marked it ready and CI is green on ${sha.slice(0, 7)}.` });
+            // Another PR can still merge in the seconds between the main re-read
+            // above and this merge (#803). A single cross-PR concurrency group
+            // would not prevent it safely: GitHub keeps one pending run per group
+            // and cancels the rest, so waiting merges would be dropped. Detect it
+            // instead: the squash commit's parent is then not the main we checked.
+            const { data: landed } = await github.rest.git.getCommit({ owner, repo, commit_sha: merged.sha });
+            if (landed.parents[0]?.sha !== process.env.TESTED_MAIN) {
+              await github.rest.issues.addLabels({ owner, repo, issue_number: number, labels: ['needs-owner'] });
+              await github.rest.issues.createComment({ owner, repo, issue_number: number,
+                body: `⚠️ @Hoshiko86 another PR merged in the moment between the last check and this merge, so this exact combination on main was never checked. Main's CI (started now) checks it, and the dispatcher starts no Codex task while main is red.` });
+            }
             // GITHUB_TOKEN merges start no workflows: run the full CI on main,
             // and let the dispatcher fill the freed Codex slot.
             await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: 'ci.yml', ref: 'main' });
