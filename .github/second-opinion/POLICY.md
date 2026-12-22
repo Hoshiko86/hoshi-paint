@@ -1,4 +1,4 @@
-Policy version: 1 (2026-12-21)
+Policy version: 2 (2026-12-21)
 
 <!--
 Owner-controlled. This file is the independent auditor's mandate. Changes need
@@ -31,6 +31,10 @@ decides.
 - Memory and disk exhaustion, hostile or malformed input.
 - Decisions that will be costly to undo later (ADRs especially).
 - Accessibility and localization regressions against ADRs 0016 and 0017.
+- The agent pipeline (`.github/workflows/`): gates that fail open (a merge,
+  label or status that survives a failed or skipped check), races between
+  workflows, token permissions wider than needed, untrusted text reaching a
+  shell or an agent prompt, and loops that can spend money unattended.
 
 Skip style nits and anything CI already enforces (fmt, clippy, coverage
 floors, the lints in `xtask`). Verify every claim in the code before you make
