@@ -9,7 +9,10 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/794",
     "first": true,
     "state": "files",
-    "waits": "apps/desktop/src/workspace.rs in use by #797"
+    "waits": "apps/desktop/src/workspace.rs in use by PR 805",
+    "held_by": [
+     "PR 805"
+    ]
    },
    {
     "issue": 807,
@@ -17,11 +20,15 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/807",
     "first": false,
     "state": "files",
-    "waits": "apps/desktop/src/workspace.rs in use by #797"
+    "waits": "apps/desktop/src/workspace.rs in use by PR 805",
+    "held_by": [
+     "PR 805"
+    ]
    }
   ],
   "held": [],
   "main_red": false,
+  "codex_running": 0,
   "merge_line": [
    {
     "pr": 818,
@@ -30,25 +37,22 @@
     "stage": "merging",
     "waits": "Ready: merges automatically",
     "auto": true,
-    "opened": "2026-12-22T21:24:41Z"
-   },
-   {
-    "pr": 823,
-    "title": "Agents page: make stalls obvious",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/823",
-    "stage": "owner_merge",
-    "waits": "Ready: waits for your merge",
-    "auto": false,
-    "opened": "2026-12-22T21:42:16Z"
+    "opened": "2026-12-22T21:24:41Z",
+    "since": "2026-12-22T21:39:47Z",
+    "runner_wait_since": null,
+    "blocks": []
    },
    {
     "pr": 820,
     "title": "[BUCKET-1] Paint Bucket fill in core (flood region, one history entry)",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/820",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (windows-latest) and 1 more",
+    "waits": "CI running: Analyze (rust), core (macos-latest), core (windows-latest)",
     "auto": true,
-    "opened": "2026-12-22T21:34:57Z"
+    "opened": "2026-12-22T21:34:57Z",
+    "since": "2026-12-22T22:00:49Z",
+    "runner_wait_since": null,
+    "blocks": []
    },
    {
     "pr": 805,
@@ -57,11 +61,17 @@
     "stage": "ci_failed",
     "waits": "CI cancelled, needs a re-run: core (macos-latest)",
     "auto": true,
-    "opened": "2026-12-22T05:48:43Z"
+    "opened": "2026-12-22T05:48:43Z",
+    "since": "2026-12-22T21:40:31Z",
+    "runner_wait_since": null,
+    "blocks": [
+     794,
+     807
+    ]
    }
   ]
  },
- "generated": "2026-12-22T22:06:47+00:00",
+ "generated": "2026-12-22T22:08:46+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 3,
@@ -89,7 +99,7 @@
     "answered_at": "2026-12-22T21:26:28+00:00"
    },
    "active_seconds": 2399,
-   "elapsed_seconds": 3141,
+   "elapsed_seconds": 3260,
    "started": "2026-12-22T21:14:26+00:00",
    "finished": null,
    "run_started": null,
@@ -112,8 +122,8 @@
     "audits": 1,
     "findings": 2
    },
-   "active_seconds": 7582,
-   "elapsed_seconds": 59971,
+   "active_seconds": 7701,
+   "elapsed_seconds": 60090,
    "started": "2026-12-22T05:27:16+00:00",
    "finished": null,
    "run_started": "2026-12-22T21:56:26Z",
@@ -141,8 +151,8 @@
     "deferred": 2,
     "answered_at": "2026-12-22T21:37:11+00:00"
    },
-   "active_seconds": 3138,
-   "elapsed_seconds": 3138,
+   "active_seconds": 3257,
+   "elapsed_seconds": 3257,
    "started": "2026-12-22T21:14:29+00:00",
    "finished": null,
    "run_started": "2026-12-22T21:35:02Z",

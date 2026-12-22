@@ -61,6 +61,15 @@ h2 { font-size: 16px; margin: 26px 0 10px; color: var(--text-secondary); font-we
 .row .chip { display: inline; }
 .row .chip::before { display: inline-block; margin-right: 6px; vertical-align: 1px; }
 .note { margin: -4px 0 10px; }
+.stale { font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 8px; }
+.stale-amber { color: var(--warning-text); background: color-mix(in srgb, var(--warning) 18%, transparent); }
+.stale-red { color: #b3261e; background: color-mix(in srgb, #dc3c3d 16%, transparent); }
+.banner { margin: 14px 0 0; padding: 10px 14px; border-radius: 12px; font-weight: 600;
+  border: 1px solid var(--warning); background: color-mix(in srgb, var(--warning) 14%, var(--surface-1)); color: var(--warning-text); }
+.row .age { grid-column: 2; font-size: 13px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.row .age b { color: var(--text-primary); }
+.row .age .late, .row .age .late b { color: var(--warning-text); }
+.row .age .blocking { color: #b3261e; font-weight: 600; }
 .empty { padding: 18px; text-align: center; background: var(--surface-1); border: 1px dashed var(--border); border-radius: 12px; }
 .error { color: #b3261e; }
 </style>
@@ -74,6 +83,7 @@ h2 { font-size: 16px; margin: 26px 0 10px; color: var(--text-secondary); font-we
     <span class="muted" id="stamp">Loading…</span>
   </header>
   <div class="summary" id="summary"></div>
+  <div id="banner"></div>
   <h2>Up next <span class="muted" id="slots"></span></h2>
   <div class="list" id="next"></div>
   <h2>In flight</h2>
@@ -132,16 +142,42 @@ h2 { font-size: 16px; margin: 26px 0 10px; color: var(--text-secondary); font-we
   const MERGE_KIND = { merging: "done", owner_merge: "done", ci: "work", review: "work", fixes: "attention",
     ci_failed: "attention", blocked: "attention", draft: "wait" };
 
-  function row(pos, link, label, title, kind, why) {
+  function row(pos, link, label, title, kind, why, extra = "") {
     return `<div class="row"><span class="pos">${esc(pos)}</span>
       <div class="title"><a href="${esc(link)}">${esc(label)}</a> ${esc(title)}</div>
-      <div class="why"><span class="chip ${kind}">${esc(why)}</span></div></div>`;
+      <div class="why"><span class="chip ${kind}">${esc(why)}</span></div>${extra}</div>`;
+  }
+
+  // How long a PR has waited on its current step, and on a runner; amber past the limit.
+  const STEP_LIMIT = { ci: 60, review: 30, merging: 15, ci_failed: 30, fixes: 60 };
+  function waited(r) {
+    const parts = [];
+    if (r.since) {
+      const limit = (STEP_LIMIT[r.stage] || 0) * 60e3;
+      parts.push(`<span data-wait-from="${esc(r.since)}" data-limit="${limit}">on this step <b class="clock" data-from="${esc(r.since)}"></b></span>`);
+    }
+    if (r.runner_wait_since) {
+      parts.push(`<span data-wait-from="${esc(r.runner_wait_since)}" data-limit="${45 * 60e3}">a job waiting for a runner <b class="clock" data-from="${esc(r.runner_wait_since)}"></b></span>`);
+    }
+    if (r.blocks && r.blocks.length) parts.push(`<span class="blocking">blocks ${r.blocks.map((n) => `#${esc(n)}`).join(", ")}</span>`);
+    return parts.length ? `<div class="age">${parts.join(" · ")}</div>` : "";
+  }
+
+  // Work is queued but nothing is starting: say what holds it up.
+  function stallBanner(p) {
+    const waiting = p.up_next.filter((r) => r.state !== "next");
+    if (!p.up_next.length || waiting.length < p.up_next.length || (p.codex_running ?? data.agents_working) > 0) return "";
+    const by = [...new Set(waiting.flatMap((r) => r.held_by || []))];
+    const slot = waiting.some((r) => r.state === "slot");
+    const reason = by.length ? `blocked by ${by.join(", ")}` : slot ? "waiting for a free Codex slot" : "none can start";
+    return `<div class="banner">Queue stalled: 0 Codex running, ${p.up_next.length} queued, ${waiting.length === p.up_next.length && by.length ? "all " : ""}${esc(reason)}.</div>`;
   }
 
   function pipeline(p) {
     if (!p || p.error) {
       const msg = p && p.error ? `Couldn't read the queue: ${p.error}` : "No queue data yet.";
       $("#next").innerHTML = $("#merge").innerHTML = `<div class="empty muted">${esc(msg)}</div>`;
+      $("#banner").innerHTML = "";
       $("#slots").textContent = "";
       return;
     }
@@ -151,7 +187,8 @@ h2 { font-size: 16px; margin: 26px 0 10px; color: var(--text-secondary); font-we
       (r.first ? "First in line · " : "") + r.waits))
       .concat(p.held.map((r) => row("–", r.url, `#${r.issue}`, r.title, "attention", r.waits)));
     $("#next").innerHTML = red + (queue.join("") || `<div class="empty muted">Nothing queued.</div>`);
-    $("#merge").innerHTML = p.merge_line.map((r, i) => row(i + 1, r.url, `PR ${r.pr}`, r.title, MERGE_KIND[r.stage] || "wait", r.waits)).join("")
+    $("#banner").innerHTML = p.main_red ? "" : stallBanner(p);
+    $("#merge").innerHTML = p.merge_line.map((r, i) => row(i + 1, r.url, `PR ${r.pr}`, r.title, MERGE_KIND[r.stage] || "wait", r.waits, waited(r))).join("")
       || `<div class="empty muted">No open PRs.</div>`;
   }
 
@@ -172,8 +209,18 @@ h2 { font-size: 16px; margin: 26px 0 10px; color: var(--text-secondary); font-we
     const now = Date.now();
     for (const el of document.querySelectorAll(".clock[data-from]")) el.textContent = span(now - Date.parse(el.dataset.from));
     if (data) {
-      const age = now - Date.parse(data.generated);
-      $("#stamp").textContent = `updated ${span(age)} ago`;
+      // Worked out here, not in the data, so it still grows when nothing refreshes agents.json.
+      const age = now - Date.parse(data.generated), stamp = $("#stamp");
+      const level = age > 2 * 3600e3 ? "stale-red" : age > 30 * 60e3 ? "stale-amber" : "";
+      const at = new Date(data.generated).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      stamp.className = level ? `stale ${level}` : "muted";
+      stamp.textContent = level
+        ? `No update since ${at} (${span(age)} ago): either nothing has moved, or the refresh missed`
+        : `updated ${span(age)} ago`;
+    }
+    for (const el of document.querySelectorAll("[data-wait-from]")) {
+      const ms = now - Date.parse(el.dataset.waitFrom), limit = Number(el.dataset.limit || 0);
+      el.classList.toggle("late", limit > 0 && ms > limit);
     }
   }
 
