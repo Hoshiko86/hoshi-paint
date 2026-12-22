@@ -361,6 +361,54 @@ class AgentsTests(unittest.TestCase):
         self.assertEqual((row["phase"], row["fix_rounds"], row["pr"]), ("merged", 1, 9))
         self.assertEqual(row["finished"], "2026-12-18T11:00:00+00:00")
 
+    def test_manual_fix_after_audit_counts_and_audit_summary(self):
+        pull = {"number": 9, "title": "PR", "html_url": "p9", "labels": [],
+                "head": {"ref": "codex/7-x"}, "created_at": "2026-12-18T09:30:00Z", "merged_at": None}
+        audit = ('<!-- second-opinion-audit {"provider":"openai"} -->\n**Independent audit (advisory)**\n'
+                 "**F1 (high)** a\n**F2 (medium)** b\n**F3 (medium)** c\n")
+        disp = '<!-- second-opinion-dispositions {"accepted":2,"resolved":0,"declined":0,"deferred":1} -->'
+        comments = [("/codex-implement", "2026-12-18T09:00:00Z"),
+                    ("**Verdict:** Ready", "2026-12-18T09:40:00Z", "github-actions[bot]", None, 9),
+                    (audit, "2026-12-18T09:41:00Z", "github-actions[bot]", None, 9),
+                    (disp, "2026-12-18T09:42:00Z", "github-actions[bot]", None, 9),
+                    ("/codex-fix Fix the two accepted findings", "2026-12-18T11:00:00Z", "Hoshiko86", None, 9),
+                    ("✅ **Codex** pushed abc; CI started.", "2026-12-18T11:20:00Z", "github-actions[bot]", None, 9)]
+        history = [  # overlapping runs count once; unrelated runs don't count
+            {"name": "Claude and Codex (issues)", "display_title": "Seven", "pull_requests": [],
+             "status": "completed", "run_started_at": "2026-12-18T09:00:00Z", "updated_at": "2026-12-18T09:30:00Z"},
+            {"name": "Desktop canvas and core", "display_title": "PR", "pull_requests": [{"number": 9}],
+             "status": "completed", "run_started_at": "2026-12-18T09:20:00Z", "updated_at": "2026-12-18T09:50:00Z"},
+            {"name": "Codex (PR fixes)", "display_title": "x", "pull_requests": [{"number": 9}],
+             "status": "completed", "run_started_at": "2026-12-18T11:00:00Z", "updated_at": "2026-12-18T11:20:00Z"},
+            {"name": "Desktop canvas and core", "display_title": "Other", "pull_requests": [{"number": 99}],
+             "status": "completed", "run_started_at": "2026-12-18T10:00:00Z", "updated_at": "2026-12-18T11:00:00Z"},
+        ]
+        issue = {"number": 7, "title": "Seven", "html_url": "i7", "labels": [], "closed_at": None}
+        built = [{**comment(b, at, *rest[:2]), "issue_url": f"https://api/issues/{rest[2] if len(rest) > 2 else 7}"}
+                 for b, at, *rest in comments]
+        row = health_agents.build_rows([issue], [pull], built, [], NOW, history)[0]
+        self.assertEqual((row["fix_rounds"], row["questions"]), (1, 0))
+        self.assertEqual({k: v for k, v in row["audit"].items() if k != "answered_at"},
+                         {"audits": 1, "findings": 3, "accepted": 2, "resolved": 0,
+                          "declined": 0, "deferred": 1})
+        self.assertEqual(row["phase"], "review")  # the fix ran after the answers
+        pending = health_agents.build_rows([issue], [pull], built[:4], [], NOW, history)[0]
+        self.assertEqual(pending["phase"], "auditfix")
+        bot = "github-actions[bot]"
+        request = ('<!-- audit-fix-request {"commit": "abc", "findings": ["F1"]} -->\nFixing.',
+                   "2026-12-18T11:30:00Z", bot, None, 9)
+        resolved = ('**Re-check (round 1/3):** Ready\n<!-- audit-fix-resolved {"commit": "def"} -->',
+                    "2026-12-18T11:50:00Z", bot, None, 9)
+        def mk(b, at, login, _app, num):
+            return {**comment(b, at, login), "issue_url": f"https://api/issues/{num}"}
+        open_rows = health_agents.build_rows([issue], [pull], built + [mk(*request)], [], NOW, history)
+        self.assertEqual(open_rows[0]["phase"], "auditfix")  # a fix ran, but no resolved marker yet
+        done = health_agents.build_rows([issue], [pull], built + [mk(*request), mk(*resolved)],
+                                        [], NOW, history)
+        self.assertNotEqual(done[0]["phase"], "auditfix")
+        self.assertEqual(row["active_seconds"], 70 * 60)  # 09:00-09:50 and 11:00-11:20
+        self.assertGreater(row["elapsed_seconds"], row["active_seconds"])
+
     def test_old_finished_work_drops_off(self):
         rows = self.rows([("/codex-implement", "2026-12-10T10:00:00Z")],
                          issue_extra={"closed_at": "2026-12-11T10:00:00Z"})

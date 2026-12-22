@@ -261,7 +261,7 @@ fn selection_count(c: &mut Cursor<'_>) -> Result<usize, Error> {
 fn scan_contour(
     c: &mut Cursor<'_>,
     mut visit: impl FnMut(usize, (f64, f64)) -> Result<(), Error>,
-) -> Result<(), Error> {
+) -> Result<usize, Error> {
     let points = usize::try_from(c.number()?).map_err(|_| Error::HistoryCorrupt)?;
     if points < 3 || points > c.remaining() / 16 {
         return Err(Error::HistoryCorrupt);
@@ -274,7 +274,7 @@ fn scan_contour(
         }
         visit(points, (x, y))?;
     }
-    Ok(())
+    Ok(points)
 }
 
 fn read_selection(c: &mut Cursor<'_>, canvas: (u32, u32)) -> Result<Option<Arc<Selection>>, Error> {
@@ -287,9 +287,12 @@ fn read_selection(c: &mut Cursor<'_>, canvas: (u32, u32)) -> Result<Option<Arc<S
         bytes: c.bytes,
         position: c.position,
     };
+    let mut total = 0_usize;
     for _ in 0..count {
-        scan_contour(&mut scan, |_, _| Ok(()))?;
+        let points = scan_contour(&mut scan, |_, _| Ok(()))?;
+        total = total.checked_add(points).ok_or(Error::MemoryLimit)?;
     }
+    let reservation = Selection::reserve_points(total)?;
     let mut contours = Vec::new();
     contours
         .try_reserve_exact(count)
@@ -308,7 +311,9 @@ fn read_selection(c: &mut Cursor<'_>, canvas: (u32, u32)) -> Result<Option<Arc<S
         contours.push(contour);
     }
     Ok(Some(Arc::new(Selection::from_history_contours(
-        contours, canvas,
+        contours,
+        canvas,
+        reservation,
     )?)))
 }
 
@@ -453,6 +458,74 @@ fn scan_tile_ids(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn undo_reserves_selection_before_rebuilding_contours() {
+        use crate::{
+            SelectionArea, SelectionMode, configure_memory_budget, geometry::Point, memory_usage,
+        };
+
+        // The budget is process-wide, so isolate it from concurrent tests.
+        const CHILD: &str = "HOSHI_UNDO_SELECTION_BUDGET_TEST";
+        if std::env::var_os(CHILD).is_none() {
+            let output = std::process::Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "history_store::manifest::tests::undo_reserves_selection_before_rebuilding_contours",
+                ])
+                .env(CHILD, "1")
+                .output()
+                .unwrap();
+            let stdout = String::from_utf8_lossy(&output.stdout);
+            assert!(
+                output.status.success() && stdout.contains("1 passed"),
+                "{stdout}\n{}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+            return;
+        }
+
+        let mut doc = Document::new(4096, 16).unwrap();
+        let mut points: Vec<_> = (1..4095)
+            .map(|x| Point::new(f64::from(x), f64::from(1 + x % 2)))
+            .collect();
+        points.extend([Point::new(4094., 8.), Point::new(1., 8.)]);
+        doc.select(SelectionArea::Lasso(&points), SelectionMode::Replace)
+            .unwrap();
+        doc.invert_selection().unwrap();
+        let expected = doc.selection_contours();
+        assert_eq!(expected.len(), 2);
+        let point_bytes = expected.iter().map(Vec::len).sum::<usize>() * 16;
+        let raw = manifest(&doc.state).unwrap();
+        doc.deselect_all().unwrap();
+        let before = doc.state.clone();
+        let steps = doc.history_steps();
+
+        // Leave room for decompression but one byte too little for the points.
+        assert!(lz4_flex::block::compress(&raw.data).len() < point_bytes);
+        let limit = memory_usage() + u64::try_from(point_bytes - 1).unwrap();
+        configure_memory_budget(limit).unwrap();
+        let (mut cursor, w, h, ..) = preamble(&raw.data).unwrap();
+        layer_header(&mut cursor, w, h).unwrap();
+        let start = cursor.position;
+        assert_eq!(read_selection(&mut cursor, (w, h)), Err(Error::MemoryLimit));
+        // Only the tag and contour count were consumed outside the validation pass.
+        assert_eq!(cursor.position, start + 5);
+        drop(raw);
+
+        let baseline = memory_usage();
+        assert_eq!(doc.undo(), Err(Error::MemoryLimit));
+        assert_eq!(memory_usage(), baseline);
+        assert_eq!(doc.state, before);
+        assert_eq!(doc.history_steps(), steps);
+        configure_memory_budget(limit + 1).unwrap();
+        assert_eq!(doc.undo(), Ok(true));
+        assert_eq!(doc.selection_contours(), expected);
+        assert_eq!(
+            memory_usage(),
+            baseline + u64::try_from(point_bytes).unwrap()
+        );
+    }
 
     #[test]
     fn selection_counts_require_space_for_every_triangle_before_visiting_points() {

@@ -105,7 +105,13 @@ impl Selection {
         if prev.is_some_and(|prev| prev.canvas != canvas) {
             return Err(Error::InvalidShape);
         }
-        // i_overlay's transient allocations are not charged to the memory budget.
+        let _overlay = match shape {
+            SelectionShape::Traced(set) => {
+                let previous = prev.filter(|_| mode != CombineMode::Replace);
+                Some(Self::reserve_wand_overlay(set, previous)?)
+            }
+            _ => None,
+        };
         let bounds = PolygonSet::rect(0.0, 0.0, f64::from(canvas.0), f64::from(canvas.1))?;
         let clipped = shape.clipped_geometry(&bounds)?;
         let geometry = match (mode, prev) {
@@ -123,6 +129,41 @@ impl Selection {
             (CombineMode::Xor, Some(prev)) => prev.geometry.boolean(&clipped, BoolOp::Xor),
         };
         Self::from_geometry(geometry, canvas)
+    }
+
+    fn reserve_wand_overlay(
+        traced: &PolygonSet,
+        previous: Option<&Self>,
+    ) -> Result<MemoryReservation, Error> {
+        // Allow 1 KiB per segment for i64 segments, split records, graph
+        // nodes/links, output contours and vector growth. The two overlays
+        // run sequentially, with the clipped paths live during the second.
+        const BYTES_PER_SEGMENT: u64 = 1024;
+        let mut segments = 4_u64; // canvas
+        for path in traced.contours() {
+            let count = u64::try_from(path.len()).map_err(|_| Error::MemoryLimit)?;
+            segments = segments.checked_add(count).ok_or(Error::MemoryLimit)?;
+        }
+        if let Some(previous) = previous {
+            // Even a collinear overlap adds at most two endpoints per path edge.
+            let max_crossings = segments.saturating_mul(2);
+            // Wand edges lie on integer grid lines. Each previous edge can
+            // cross at most one line per pixel on each axis plus endpoints.
+            // Each crossing splits both inputs into one extra segment each.
+            for (a, b) in previous.edges() {
+                let dx = saturating_u32((a.0 - b.0).abs().ceil());
+                let dy = saturating_u32((a.1 - b.1).abs().ceil());
+                let crossings = u64::from(dx) + u64::from(dy) + 2;
+                segments = segments
+                    .checked_add(1 + 2 * crossings.min(max_crossings))
+                    .ok_or(Error::MemoryLimit)?;
+            }
+        }
+        MemoryReservation::new(
+            segments
+                .checked_mul(BYTES_PER_SEGMENT)
+                .ok_or(Error::MemoryLimit)?,
+        )
     }
 
     /// Transforms borrowed geometry and clips it to the original canvas.
@@ -143,19 +184,31 @@ impl Selection {
         if geometry.is_empty() {
             return Ok(None);
         }
-        let Some((left, top, right, bottom)) = geometry.bounds() else {
-            return Ok(None);
-        };
-        let bytes = geometry.contours().try_fold(0_usize, |bytes, contour| {
-            contour
-                .len()
-                .checked_mul(std::mem::size_of::<(f64, f64)>())
-                .and_then(|count| bytes.checked_add(count))
-                .ok_or(Error::MemoryLimit)
+        let points = geometry.contours().try_fold(0_usize, |total, contour| {
+            total.checked_add(contour.len()).ok_or(Error::MemoryLimit)
         })?;
-        let reservation =
-            MemoryReservation::new(u64::try_from(bytes).map_err(|_| Error::MemoryLimit)?)?;
-        Ok(Some(Self {
+        Ok(Self::from_reserved_geometry(
+            geometry,
+            canvas,
+            Self::reserve_points(points)?,
+        ))
+    }
+
+    /// Charges the point storage for all contours of one selection.
+    pub(crate) fn reserve_points(points: usize) -> Result<MemoryReservation, Error> {
+        let bytes = points
+            .checked_mul(std::mem::size_of::<(f64, f64)>())
+            .ok_or(Error::MemoryLimit)?;
+        MemoryReservation::new(u64::try_from(bytes).map_err(|_| Error::MemoryLimit)?)
+    }
+
+    fn from_reserved_geometry(
+        geometry: PolygonSet,
+        canvas: (u32, u32),
+        reservation: MemoryReservation,
+    ) -> Option<Self> {
+        let (left, top, right, bottom) = geometry.bounds()?;
+        Some(Self {
             geometry,
             bounds: (
                 saturating_u32(left.floor().clamp(0.0, f64::from(canvas.0))),
@@ -165,16 +218,17 @@ impl Selection {
             ),
             canvas,
             _reservation: reservation,
-        }))
+        })
     }
 
-    /// Restores validated history contours without clipping or re-quantizing their points.
+    /// Restores validated contours using the reservation for all their points.
     pub(crate) fn from_history_contours(
         contours: Vec<Vec<(f64, f64)>>,
         canvas: (u32, u32),
+        reservation: MemoryReservation,
     ) -> Result<Self, Error> {
         let geometry = PolygonSet::from_canonical_contours(contours)?;
-        Self::from_geometry(geometry, canvas)?.ok_or(Error::HistoryCorrupt)
+        Self::from_reserved_geometry(geometry, canvas, reservation).ok_or(Error::HistoryCorrupt)
     }
 
     /// Returns the size of the canvas this selection belongs to.

@@ -3,7 +3,9 @@ name: Re-queue CI jobs GitHub never started
 # ("The job was not acquired by Runner of type hosted even after multiple
 # attempts"), most often macOS arm64 under capacity constraints. That isn't a
 # test result, so re-run those jobs, at most twice per CI run. Any other
-# failure, or a run superseded by a newer commit, is left alone.
+# failure, or a run superseded by a newer commit, is left alone. The `ci-ok`
+# summary job fails whenever another job is cancelled, so it doesn't count
+# as a real failure (it blocked every re-queue until 2026-12-22).
 on:
   workflow_run:
     workflows: ["Desktop canvas and core"]
@@ -45,7 +47,10 @@ jobs:
               const { data } = await github.rest.checks.listAnnotations({ owner, repo, check_run_id: job.id });
               return data.some(a => a.message.includes('not acquired by Runner'));
             };
-            for (const job of failed) {
+            // ci-ok only summarizes the others and re-runs with them, unless it
+            // is the only failure (then it must itself have lacked a runner).
+            const others = failed.filter(j => j.name !== 'ci-ok');
+            for (const job of others.length ? others : failed) {
               if (!(await notAcquired(job))) return core.info(`${job.name} really failed; not re-running`);
             }
 
