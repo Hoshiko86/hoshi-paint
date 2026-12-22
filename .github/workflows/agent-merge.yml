@@ -71,14 +71,14 @@ jobs:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     # Up to 60 minutes waiting for CI and ~40 for code scanning, plus margin.
-    timeout-minutes: 110
+    timeout-minutes: 180
     permissions:
       contents: read
       pull-requests: write
       issues: write
       checks: read
       statuses: write
-      actions: read  # listWorkflowRunsForRepo (CI runs on the head)
+      actions: write  # list CI runs on the head; re-run starved macOS jobs
     outputs:
       number: ${{ steps.gate.outputs.number }}
       sha: ${{ steps.gate.outputs.sha }}
@@ -171,6 +171,33 @@ jobs:
               core.info(ci.length ? `Waiting for CI run ${ci[0].id} (${ci[0].status})` : 'Waiting for a CI run to start');
               await new Promise(r => setTimeout(r, 60_000));
               ci = await ciRuns();
+            }
+            // A run dispatched with GITHUB_TOKEN (fix pushes, main moved) fires no
+            // workflow_run, so ci-requeue.yml never sees its starved macOS jobs.
+            // Re-run them here when every failed job (ci-ok aside, which only
+            // mirrors the rest) was never acquired by a runner; at most 3 attempts.
+            const starvedOnly = async run => {
+              const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt,
+                { owner, repo, run_id: run.id, attempt_number: run.run_attempt, per_page: 100 });
+              const failed = jobs.filter(j => j.name !== 'ci-ok' && ['failure', 'cancelled', 'timed_out'].includes(j.conclusion));
+              if (!failed.length) return false;
+              for (const job of failed) {
+                const { data } = await github.rest.checks.listAnnotations({ owner, repo, check_run_id: job.id });
+                if (!data.some(a => (a.message || '').includes('not acquired by Runner'))) return false;
+              }
+              return true;
+            };
+            while (ci.length && ci[0].status === 'completed' && ci[0].conclusion !== 'success' &&
+                   ci[0].run_attempt < 3 && await starvedOnly(ci[0])) {
+              core.info(`CI run ${ci[0].id} attempt ${ci[0].run_attempt}: only starved runner jobs failed; re-running them`);
+              await github.rest.actions.reRunWorkflowFailedJobs({ owner, repo, run_id: ci[0].id });
+              const attempt = ci[0].run_attempt;
+              for (let i = 0; i < 60; i++) {
+                await new Promise(r => setTimeout(r, 60_000));
+                ci = await ciRuns();
+                if (ci.length && ci[0].run_attempt > attempt && ci[0].status === 'completed') break;
+              }
+              if (!ci.length || ci[0].run_attempt <= attempt) break;
             }
             if (!ci.length || ci[0].status !== 'completed') return skip('CI not finished on the head commit');
             if (ci[0].conclusion !== 'success') return skip(`CI ${ci[0].conclusion}`);
