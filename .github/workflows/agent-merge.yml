@@ -193,11 +193,14 @@ jobs:
             // A run dispatched with GITHUB_TOKEN (fix pushes, main moved) fires no
             // workflow_run, so ci-requeue.yml never sees its starved macOS jobs.
             // Re-run them here when every failed job (ci-ok aside, which only
-            // mirrors the rest) was never acquired by a runner; at most 3 attempts.
+            // mirrors the rest, unless it failed alone) was never acquired by a
+            // runner; at most 3 attempts. Same rule as ci-requeue.yml.
             const starvedOnly = async run => {
               const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt,
                 { owner, repo, run_id: run.id, attempt_number: run.run_attempt, per_page: 100 });
-              const failed = jobs.filter(j => j.name !== 'ci-ok' && ['failure', 'cancelled', 'timed_out'].includes(j.conclusion));
+              const all = jobs.filter(j => ['failure', 'cancelled', 'timed_out'].includes(j.conclusion));
+              const others = all.filter(j => j.name !== 'ci-ok');
+              const failed = others.length ? others : all;
               if (!failed.length) return false;
               for (const job of failed) {
                 const { data } = await github.rest.checks.listAnnotations({ owner, repo, check_run_id: job.id });
