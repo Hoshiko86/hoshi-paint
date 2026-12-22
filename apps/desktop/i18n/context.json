@@ -22,6 +22,7 @@
   "finish_shape": "Tool options confirmation tooltip. Verb meaning commit the editable shape. Two words.",
   "finish_pixels": "Move Pixels confirmation tooltip. Verb meaning commit the pixel transformation. Two words.",
   "rectangle_select": "Tools panel tooltip for making a rectangular selection. Short tool name.",
+  "ellipse_select": "Tools panel tooltip for making an elliptical selection. Short tool name.",
   "move_pixels": "Tools panel tooltip for moving selected pixel content. Short verb phrase.",
   "undo": "Toolbar and History tooltip for reversing an edit. One verb, shortcut added.",
   "menu_undo": "Edit command to reverse the latest edit. Keep to one short line. Menu item; keep one & before the access-key letter.",

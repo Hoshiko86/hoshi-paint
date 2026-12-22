@@ -123,6 +123,7 @@ catalog_keys! {
         editing_primary => set_editing_primary,
         editing_secondary => set_editing_secondary,
         ellipse => set_ellipse,
+        ellipse_select => set_ellipse_select,
         end_cap => set_end_cap,
         eraser => set_eraser,
         error_history_corrupt => set_error_history_corrupt,
@@ -921,6 +922,7 @@ fn apply_translations(translations: Translations<'_>, localizer: &Localizer) {
     translations.set_hint_color_picker(tool_hint(ToolId::ColorPicker));
     translations.set_hint_move_pixels(tool_hint(ToolId::MovePixels));
     translations.set_hint_rectangle_select(tool_hint(ToolId::RectangleSelect));
+    translations.set_hint_ellipse_select(tool_hint(ToolId::EllipseSelect));
     translations.set_hint_line_curve(tool_hint(ToolId::LineCurve));
     translations.set_hint_shapes(tool_hint(ToolId::Shapes));
     translations.set_hint_history(hint(Command::TogglePanel(Panel::History)));
@@ -1081,6 +1083,7 @@ mod tests {
             "hint-layers",
             "hint-move-pixels",
             "hint-rectangle-select",
+            "hint-ellipse-select",
             "hint-paintbrush",
             "hint-redo",
             "hint-reset-colors",

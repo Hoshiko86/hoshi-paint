@@ -40,6 +40,7 @@ identify Feather derivatives. For `move.svg`, the ISC entry follows the
 | apps/desktop/icons/shapes.svg | Lucide 1.71.0 shapes.svg | ISC |
 | apps/desktop/icons/sliders-horizontal.svg | Lucide 1.71.0 sliders-horizontal.svg | ISC |
 | apps/desktop/icons/square-dashed.svg | Lucide 1.71.0 square-dashed.svg | ISC |
+| apps/desktop/icons/circle-dashed.svg | Lucide 1.71.0 circle-dashed.svg | ISC |
 | apps/desktop/icons/swap-colors.svg | Hoshi Paint original artwork | GPL-3.0-only |
 | apps/desktop/icons/trash-2.svg | Lucide 1.71.0 trash-2.svg | MIT |
 | apps/desktop/icons/undo-2.svg | Lucide 1.71.0 undo-2.svg | ISC |

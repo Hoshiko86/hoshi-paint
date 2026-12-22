@@ -16,6 +16,7 @@ mod dock_positions;
 mod docking;
 mod documents;
 mod drawing_tools;
+mod ellipse_select;
 mod handles;
 mod history_panel;
 mod hostile_png;

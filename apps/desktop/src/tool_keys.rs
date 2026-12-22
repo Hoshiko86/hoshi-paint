@@ -7,6 +7,7 @@ pub(crate) fn tool_for(id: ToolId) -> Option<Tool> {
     match id {
         ToolId::MovePixels => Some(Tool::MovePixels),
         ToolId::RectangleSelect => Some(Tool::RectangleSelect),
+        ToolId::EllipseSelect => Some(Tool::EllipseSelect),
         ToolId::LineCurve => Some(Tool::LineCurve),
         ToolId::Shapes => Some(Tool::Rectangle),
         ToolId::Pan => Some(Tool::Pan),
@@ -67,6 +68,8 @@ mod tests {
             tool_for(ToolId::RectangleSelect),
             Some(Tool::RectangleSelect)
         );
+        assert!(rail.contains("root.choose-tool(\"ellipse-select\")"));
+        assert_eq!(tool_for(ToolId::EllipseSelect), Some(Tool::EllipseSelect));
         assert_eq!(tool_for(ToolId::LineCurve), Some(Tool::LineCurve));
         let main = include_str!("../ui/main-window.slint");
         assert!(main.contains("root.choose-tool(\"shapes\")"));
@@ -78,6 +81,7 @@ mod tests {
         for tool in [
             Tool::MovePixels,
             Tool::RectangleSelect,
+            Tool::EllipseSelect,
             Tool::LineCurve,
             Tool::Rectangle,
             Tool::Pan,
@@ -96,6 +100,7 @@ mod tests {
                 id,
                 ToolId::MovePixels
                     | ToolId::RectangleSelect
+                    | ToolId::EllipseSelect
                     | ToolId::LineCurve
                     | ToolId::Shapes
                     | ToolId::Pan

@@ -27,7 +27,7 @@ fn app() -> (AppWindow, SharedController) {
 }
 
 #[test]
-fn button_and_repeated_s_select_the_same_tool() {
+fn repeated_s_cycles_to_ellipse_select() {
     let (ui, state) = app();
     let text = ui.global::<Translations>();
     let button = ElementHandle::find_by_accessible_label(&ui, &text.get_rectangle_select())
@@ -39,10 +39,20 @@ fn button_and_repeated_s_select_the_same_tool() {
 
     ui.invoke_choose_tool("paintbrush".into());
     assert_eq!(button.accessible_checked(), Some(false));
-    for _ in 0..2 {
+    let ellipse = ElementHandle::find_by_accessible_label(&ui, &text.get_ellipse_select())
+        .find(|element| element.accessible_role() == Some(AccessibleRole::Button))
+        .unwrap();
+    for tool in [Tool::RectangleSelect, Tool::EllipseSelect] {
         assert!(ui.invoke_shortcut("s".into(), false, false, false, false));
-        assert_eq!(state.borrow().tool(), Tool::RectangleSelect);
-        assert_eq!(button.accessible_checked(), Some(true));
+        assert_eq!(state.borrow().tool(), tool);
+        assert_eq!(
+            button.accessible_checked(),
+            Some(tool == Tool::RectangleSelect)
+        );
+        assert_eq!(
+            ellipse.accessible_checked(),
+            Some(tool == Tool::EllipseSelect)
+        );
     }
 }
 
