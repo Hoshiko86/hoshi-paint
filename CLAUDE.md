@@ -250,8 +250,10 @@ Nits are fixed in the PR, not filed (owner, 2026-11-18):
   provider, model, commit and policy version. Claude answers every finding:
   accepted, resolved (cite the fix), declined (risk stays open) or deferred
   (issue). Take the auditor seriously: don't defend a design by reflex.
-  Advisory only: no status, label or merge gate without the owner's explicit
-  approval after an evaluation. The mandate in
+  Advisory, except that findings Claude accepts on a `codex/*` PR go to Codex
+  as a fix round and block the merge until re-checked; deferred ones are filed
+  as issues automatically (owner, 2026-12-22). Any other gate needs the
+  owner's explicit approval after an evaluation. The mandate in
   `.github/second-opinion/POLICY.md` is owner-controlled: never change it
   without the owner's approval.
 - Owner inbox: the `needs-owner` label (issues and PRs). Bots add it, with an

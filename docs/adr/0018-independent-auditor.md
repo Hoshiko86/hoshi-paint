@@ -65,12 +65,18 @@ focus from the v0.0.0 milestone (owner, 2026-12-21).
    or *unclear*. This is self-reported, never edited afterwards, and shown as
    such. Novelty alone doesn't show value; the owner spot-checks the
    "new and valid" findings, each linked to its audit comment.
-6. **Authority.** Advisory only. The auditor sets no commit status, adds no
-   label and doesn't delay or block a merge: its `independent-audit` check is
-   ignored by the auto-merge and by Claude's review, so even a crashed audit
-   only shows up as "not evaluated". Any blocking gate needs the
-   owner's explicit approval after an evaluation of the auditor's
-   effectiveness (§7).
+6. **Authority.** Advisory, with one owner-approved gate (2026-12-22). The
+   auditor itself sets no commit status and adds no label: its
+   `independent-audit` check is ignored by the auto-merge and by Claude's
+   review, so even a crashed audit only shows up as "not evaluated". But a
+   finding **the architect accepts** on a `codex/*` PR is fixed before merge:
+   the answer step sets `agent-review` to failure on the audited commit,
+   removes `agent-ready`, and sends the accepted findings to Codex as one fix
+   round (`agent-round.yml`); the merge waits for Claude's re-check of the
+   fix. `agent-merge` also refuses while the latest dispositions name the
+   head commit with accepted findings. Deferred findings without an issue are
+   filed automatically (label `second-opinion`). Any wider gate still needs
+   the owner's explicit approval after an evaluation (§7).
 7. **Evaluation.** After a few weeks of audits, Claude summarizes for the
    owner: audits run and not evaluated, findings by severity, dispositions,
    self-reported novelty, cost per audit where the provider reports it,

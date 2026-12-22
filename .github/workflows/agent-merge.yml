@@ -145,6 +145,18 @@ jobs:
               if (!review || review.state !== 'success') return skip('Claude has not marked this commit ready');
             }
 
+            // Accepted audit findings on this exact commit are fixed before merge
+            // (owner, 2026-12-22): a later Ready verdict doesn't override them.
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: number, per_page: 100 });
+            const dispositions = comments.filter(c => c.user?.login === 'github-actions[bot]' &&
+              (c.body || '').startsWith('<!-- second-opinion-dispositions ')).at(-1);
+            if (dispositions) {
+              try {
+                const d = JSON.parse(dispositions.body.slice('<!-- second-opinion-dispositions '.length, dispositions.body.indexOf(' -->')));
+                if (d.commit === sha && d.accepted > 0) return skip(`${d.accepted} accepted audit finding(s) not fixed yet`);
+              } catch (e) { core.warning(`unreadable dispositions comment: ${e.message}`); }
+            }
+
             const files = await github.paginate(github.rest.pulls.listFiles, { owner, repo, pull_number: number });
             // Renames count by their old path too: moving a file out of .github/
             // is an owner-only change.
