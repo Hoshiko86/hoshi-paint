@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-22T02:36:12+00:00",
+ "generated": "2026-12-22T02:36:58+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
- "active": 4,
+ "active": 3,
  "rows": [
   {
    "issue": 746,
@@ -57,24 +57,6 @@
    "finished": null,
    "run_started": "2026-12-22T02:26:56Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50927155142"
-  },
-  {
-   "issue": 773,
-   "title": "[DISPATCH-1] Dispatcher: start only owner-queued tasks, reserve safely, never drop files",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/773",
-   "pr": 780,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/780",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "started": "2026-12-22T02:25:45+00:00",
-   "finished": null,
-   "run_started": "2026-12-22T02:34:41Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50955247004"
   },
   {
    "issue": 697,
@@ -561,6 +543,24 @@
    "finished": "2026-12-21T23:45:48+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/775"
+  },
+  {
+   "issue": 773,
+   "title": "[DISPATCH-1] Dispatcher: start only owner-queued tasks, reserve safely, never drop files",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/773",
+   "pr": 780,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/780",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "started": "2026-12-22T02:25:45+00:00",
+   "finished": "2026-12-22T02:36:38+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/780"
   }
  ]
 }
