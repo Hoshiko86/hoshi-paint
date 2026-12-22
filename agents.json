@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-22T13:49:01+00:00",
+ "generated": "2026-12-22T16:45:14+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 2,
@@ -10,8 +10,8 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/769",
    "pr": 785,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/785",
-   "phase": "owner",
-   "label": "Waiting on you",
+   "phase": "ci",
+   "label": "CI is running",
    "agent": false,
    "questions": 1,
    "answers": 1,
@@ -26,12 +26,12 @@
     "deferred": 2,
     "answered_at": "2026-12-22T04:28:21+00:00"
    },
-   "active_seconds": 4692,
-   "elapsed_seconds": 35605,
+   "active_seconds": 3929,
+   "elapsed_seconds": 46178,
    "started": "2026-12-22T03:55:36+00:00",
    "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/785"
+   "run_started": "2026-12-22T16:42:24Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51069865413"
   },
   {
    "issue": 797,
@@ -39,8 +39,8 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/797",
    "pr": 805,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/805",
-   "phase": "review",
-   "label": "PR open, waiting for review",
+   "phase": "ci",
+   "label": "CI is running",
    "agent": false,
    "questions": 0,
    "answers": 0,
@@ -50,12 +50,12 @@
     "audits": 1,
     "findings": 2
    },
-   "active_seconds": 5415,
-   "elapsed_seconds": 30105,
+   "active_seconds": 5453,
+   "elapsed_seconds": 40678,
    "started": "2026-12-22T05:27:16+00:00",
    "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/805"
+   "run_started": "2026-12-22T16:42:26Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51069792929"
   },
   {
    "issue": 673,
@@ -547,7 +547,7 @@
     "deferred": 2,
     "answered_at": "2026-12-21T23:31:18+00:00"
    },
-   "active_seconds": 6285,
+   "active_seconds": 6090,
    "elapsed_seconds": 17223,
    "started": "2026-12-21T23:08:13+00:00",
    "finished": "2026-12-22T03:55:16+00:00",
