@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-22T18:22:19+00:00",
+ "generated": "2026-12-22T18:23:05+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 2,
@@ -22,7 +22,7 @@
     "findings": 2
    },
    "active_seconds": 6930,
-   "elapsed_seconds": 46503,
+   "elapsed_seconds": 46549,
    "started": "2026-12-22T05:27:16+00:00",
    "finished": null,
    "run_started": null,
@@ -35,19 +35,19 @@
    "pr": 811,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/811",
    "phase": "merging",
-   "label": "Merging",
+   "label": "Ready, waiting to merge",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 4262,
-   "elapsed_seconds": 4267,
+   "active_seconds": 4291,
+   "elapsed_seconds": 4313,
    "started": "2026-12-22T17:11:12+00:00",
    "finished": null,
-   "run_started": "2026-12-22T17:35:21Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51124747375"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/811"
   },
   {
    "issue": 673,
@@ -69,35 +69,6 @@
    "finished": "2026-12-21T18:37:29+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/736"
-  },
-  {
-   "issue": 725,
-   "title": "[RRECT-1] Rounded Rectangle shape in the core",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/725",
-   "pr": 738,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/738",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 1,
-   "answers": 1,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": {
-    "audits": 1,
-    "findings": 3,
-    "accepted": 0,
-    "resolved": 0,
-    "declined": 1,
-    "deferred": 2,
-    "answered_at": "2026-12-21T18:10:11+00:00"
-   },
-   "active_seconds": 0,
-   "elapsed_seconds": 2459,
-   "started": "2026-12-21T17:41:58+00:00",
-   "finished": "2026-12-21T18:22:57+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/738"
   },
   {
    "issue": 728,
@@ -618,7 +589,7 @@
     "deferred": 0,
     "answered_at": "2026-12-22T02:36:42+00:00"
    },
-   "active_seconds": 117,
+   "active_seconds": 73,
    "elapsed_seconds": 653,
    "started": "2026-12-22T02:25:45+00:00",
    "finished": "2026-12-22T02:36:38+00:00",
