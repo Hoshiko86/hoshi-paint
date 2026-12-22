@@ -32,18 +32,21 @@ on:
 
 permissions: {}
 
-# One dispatcher at a time, so two triggers can't start the same slot twice.
-# A newer pending run replaces an older one, which is fine: it sees fresher state.
-concurrency:
-  group: codex-dispatch
-  cancel-in-progress: false
-
 jobs:
   dispatch:
     if: >-
       (github.event_name != 'issues' || github.event.action == 'closed' || github.event.label.name == 'codex-queue') &&
       (github.event_name != 'workflow_run' || github.event.workflow_run.name != 'Desktop canvas and core' ||
-       github.event.workflow_run.head_branch == 'main')
+       (github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        contains(fromJSON('["push","workflow_dispatch"]'), github.event.workflow_run.event)))
+    # One dispatcher at a time, so two triggers can't start the same slot twice.
+    # A newer pending run replaces an older one, which is fine: it sees fresher
+    # state. Job-level, so skipped events (CI on other branches) can't take the
+    # pending slot from an eligible one.
+    concurrency:
+      group: codex-dispatch
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
