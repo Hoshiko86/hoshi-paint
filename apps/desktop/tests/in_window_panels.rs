@@ -367,6 +367,38 @@ fn assert_faded(ui: &AppWindow) {
 }
 
 #[test]
+fn reduced_motion_reaches_panel_opacity_without_advancing_time() {
+    let app = app(true);
+    let ui = &app.ui;
+    ui.set_reduce_motion(false);
+    let panel = show_colors_on_pasteboard(ui);
+    ui.invoke_pan_by(
+        panel.x - ui.get_canvas_layout_x() - ui.get_offset_x(),
+        panel.y - ui.get_canvas_layout_y() - ui.get_offset_y(),
+    );
+    settle_opacity(ui);
+    assert_faded(ui);
+
+    let distance = panel.width + 20.;
+    ui.invoke_pan_by(distance, 0.);
+    flush(ui);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(75));
+    flush(ui);
+    let opacity = ui.get_colors_float_opacity();
+    assert!(opacity > ui.global::<DesktopTheme>().get_floating_panel_opacity() && opacity < 1.);
+    settle_opacity(ui);
+    assert_eq!(ui.get_colors_float_opacity(), 1.);
+
+    ui.set_reduce_motion(true);
+    ui.invoke_pan_by(-distance, 0.);
+    flush(ui);
+    assert_faded(ui);
+    ui.invoke_pan_by(distance, 0.);
+    flush(ui);
+    assert_eq!(ui.get_colors_float_opacity(), 1.);
+}
+
+#[test]
 fn colors_fade_with_any_positive_image_overlap() {
     let app = app(true);
     let ui = &app.ui;

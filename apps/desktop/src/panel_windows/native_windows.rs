@@ -12,6 +12,31 @@ use windows_sys::Win32::{
     },
 };
 
+/// Returns whether Windows has disabled client-area animations.
+pub(crate) fn reduce_motion() -> Option<bool> {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        SPI_GETCLIENTAREAANIMATION, SystemParametersInfoW,
+    };
+
+    let mut enabled: windows_sys::core::BOOL = 0;
+    // SAFETY: This query writes one BOOL to the supplied live, aligned output.
+    let success = unsafe {
+        SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, (&raw mut enabled).cast(), 0)
+    };
+    client_area_motion(success, enabled)
+}
+
+fn client_area_motion(success: i32, enabled: i32) -> Option<bool> {
+    (success != 0).then_some(enabled == 0)
+}
+
+#[test]
+fn disabled_client_area_animation_requests_reduced_motion() {
+    assert_eq!(client_area_motion(1, 0), Some(true));
+    assert_eq!(client_area_motion(1, -1), Some(false));
+    assert_eq!(client_area_motion(0, 0), None);
+}
+
 pub(super) struct Panel(HWND);
 
 impl Panel {

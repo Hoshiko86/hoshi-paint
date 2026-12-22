@@ -37,6 +37,7 @@ mod layer_properties;
 mod layers;
 mod layout;
 mod localization;
+mod motion;
 pub mod palette_store;
 mod panel_hosts;
 mod panel_windows;
@@ -321,6 +322,7 @@ fn create_panels(
 ) -> Result<AppPanels, slint::PlatformError> {
     resources::initialize();
     let ui = AppWindow::new()?;
+    motion::MotionPolicy::refresh(&ui);
     let scheme = theme::system_scheme(&ui);
     let locale = localization::system_selection();
     let text = localization::Localizer::new(&locale);

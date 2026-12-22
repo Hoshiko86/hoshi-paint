@@ -31,13 +31,14 @@ export enum SelectionCommand { select-all, deselect, invert, erase, fill, crop }
 export struct FloatRect { x: length, y: length, width: length, height: length }
 
 component FloatingPanelSurface inherits Rectangle {
+    in property <bool> reduce-motion;
     in property <bool> opened;
     in property <bool> over-canvas;
     in-out property <bool> active;
     out property <bool> hovered: background-input.has-hover;
     pure callback faded(bool, bool, bool) -> bool;
     opacity: root.faded(root.over-canvas, root.hovered, root.active) ? DesktopTheme.floating-panel-opacity : 1;
-    animate opacity { duration: 150ms; }
+    animate opacity { duration: root.reduce-motion ? 0ms : 150ms; }
     visible: root.opened;
     private property <int> order;
     callback next-order() -> int;
@@ -53,6 +54,7 @@ component FloatingPanelSurface inherits Rectangle {
 }
 
 export component AppWindow inherits Window {
+    in property <bool> reduce-motion;
     in property <bool> in-window-panels;
     changed in-window-panels => { root.layout-panels(); }
     private property <int> floating-order;
@@ -734,6 +736,7 @@ export component AppWindow inherits Window {
                 width: parent.width; height: parent.height;
                 clip: true;
                 tools-surface := FloatingPanelSurface {
+                    reduce-motion: root.reduce-motion;
                     opened: root.tools-float-visible;
                     over-canvas: root.floating-overlaps(root.tools-float, root.image-rect);
                     faded(overlap, hover, active) => { return root.floating-faded(overlap, hover, active); }
@@ -757,6 +760,7 @@ export component AppWindow inherits Window {
                     }
                 }
                 colors-surface := FloatingPanelSurface {
+                    reduce-motion: root.reduce-motion;
                     opened: root.colors-float-visible;
                     over-canvas: root.floating-overlaps(root.colors-float, root.image-rect);
                     faded(overlap, hover, active) => { return root.floating-faded(overlap, hover, active); }
@@ -817,6 +821,7 @@ export component AppWindow inherits Window {
                     }
                 }
                 history-surface := FloatingPanelSurface {
+                    reduce-motion: root.reduce-motion;
                     opened: root.history-float-visible;
                     over-canvas: root.floating-overlaps(root.history-float, root.image-rect);
                     faded(overlap, hover, active) => { return root.floating-faded(overlap, hover, active); }
@@ -847,6 +852,7 @@ export component AppWindow inherits Window {
                     }
                 }
                 layers-surface := FloatingPanelSurface {
+                    reduce-motion: root.reduce-motion;
                     opened: root.layers-float-visible;
                     over-canvas: root.floating-overlaps(root.layers-float, root.image-rect);
                     faded(overlap, hover, active) => { return root.floating-faded(overlap, hover, active); }
