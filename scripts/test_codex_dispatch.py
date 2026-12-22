@@ -80,6 +80,21 @@ class QueueOrderTests(unittest.TestCase):
         self.assertEqual([i["number"] for i in d.queue_order(issues)], [12, 3, 9])
 
 
+class RaceHoldTests(unittest.TestCase):
+    def setUp(self):
+        self.race = {"number": 42, "state": "open", "labels": [{"name": "needs-owner"}],
+                     "title": "Check main after #39: another PR merged in between"}
+
+    def test_finds_open_race_issue(self):
+        self.assertEqual(d.race_hold([issue(1, ""), self.race]), 42)
+
+    def test_ignores_non_blockers(self):
+        for change in ({"state": "closed"}, {"labels": []},
+                       {"title": "Review Check main after #39"}, {"pull_request": {}}):
+            with self.subTest(change=change):
+                self.assertIsNone(d.race_hold([self.race | change]))
+
+
 class StaleRunningTests(unittest.TestCase):
     def test_running_issue_without_run_or_pr_is_stale(self):
         issues = [issue(1, "- `a/b`", ["codex-running"], title="one"),
@@ -155,6 +170,13 @@ class DispatchTests(unittest.TestCase):
         with patch.dict(os.environ, env, clear=True), patch.object(d, "gh", self.api), redirect_stdout(output):
             self.assertEqual(d.main(), 0)
         return output.getvalue()
+
+    def test_race_hold_leaves_queue_untouched(self):
+        self.issues.append(issue(2, "", ["needs-owner"], title="Check main after #39"))
+        self.assertEqual(self.dispatch(),
+                         "Main unverified after a merge race (#2): not starting anything.\n")
+        self.assertEqual(d.labels(self.task), {d.QUEUE, d.TASK})
+        self.assertFalse(self.comments)
 
     def test_requires_task_and_latest_trusted_queue_event(self):
         self.task["labels"].remove({"name": d.TASK})
