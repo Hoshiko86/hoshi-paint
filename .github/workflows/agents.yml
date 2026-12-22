@@ -24,7 +24,12 @@ permissions: {}
 
 concurrency:
   group: agents-view
-  cancel-in-progress: true # only the newest snapshot matters
+  # Let a running update finish. GitHub keeps at most one more run waiting
+  # in this group and cancels an older waiting one when a newer event
+  # arrives, so the newest event still gets its update and runs never pile
+  # up. Cancelling in-progress runs starved the page during event bursts
+  # (11 of 12 runs cancelled, about 10 minutes stale, 2026-12-22).
+  cancel-in-progress: false
 
 jobs:
   refresh:
@@ -53,6 +58,8 @@ jobs:
           git add agents.json agents.html
           git commit -q -m "Agents snapshot" || exit 0
           for attempt in 1 2 3 4; do
-            git push origin HEAD:health && break
+            git push origin HEAD:health && exit 0
             git pull -q --rebase origin health
           done
+          echo "::error::Could not publish agents.json after 4 attempts"
+          exit 1
