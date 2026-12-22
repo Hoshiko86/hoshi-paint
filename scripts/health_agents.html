@@ -140,7 +140,7 @@ h2 { font-size: 16px; margin: 26px 0 10px; color: var(--text-secondary); font-we
 
   const QUEUE_KIND = { next: "work", files: "wait", slot: "wait", stuck: "attention", held: "attention" };
   const MERGE_KIND = { merging: "done", owner_merge: "done", ci: "work", review: "work", fixes: "attention",
-    ci_failed: "attention", blocked: "attention", draft: "wait" };
+    ci_failed: "attention", refused: "attention", blocked: "attention", draft: "wait" };
 
   function row(pos, link, label, title, kind, why, extra = "") {
     return `<div class="row"><span class="pos">${esc(pos)}</span>
@@ -149,7 +149,7 @@ h2 { font-size: 16px; margin: 26px 0 10px; color: var(--text-secondary); font-we
   }
 
   // How long a PR has waited on its current step, and on a runner; amber past the limit.
-  const STEP_LIMIT = { ci: 60, review: 30, merging: 15, ci_failed: 30, fixes: 60 };
+  const STEP_LIMIT = { ci: 60, review: 30, merging: 15, ci_failed: 30, fixes: 60, refused: 1 };
   function waited(r) {
     const parts = [];
     if (r.since) {

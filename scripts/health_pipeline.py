@@ -94,7 +94,7 @@ def plan_queue(issues: list[dict], pr_files: dict[int, set[str]], linked: set[in
     return {"slots_used": min(used, max_runs), "slots": max_runs, "up_next": rows, "held": held}
 
 
-STAGES = ["merging", "owner_merge", "ci", "review", "fixes", "ci_failed", "blocked", "draft"]
+STAGES = ["merging", "owner_merge", "ci", "review", "fixes", "refused", "ci_failed", "blocked", "draft"]
 
 
 def step_since(stage: str, pr: dict, review: dict | None, checks: list[dict]) -> tuple[str | None, str | None]:
@@ -108,15 +108,30 @@ def step_since(stage: str, pr: dict, review: dict | None, checks: list[dict]) ->
     if stage == "ci_failed":
         return first(c.get("completed_at") for c in checks
                      if c.get("conclusion") in ("failure", "timed_out", "cancelled")), None
-    if stage in ("fixes", "merging", "owner_merge") and review:
+    if stage in ("fixes", "merging", "owner_merge", "refused") and review:
         return review.get("updated_at") or review.get("created_at"), None
     if stage == "review":
         return first(c.get("started_at") for c in checks) or pr.get("updated_at"), None
     return pr.get("updated_at"), None
 
 
-def merge_wait(pr: dict, files: set[str], review: dict | None, checks: list[dict]) -> tuple[str, str]:
+def latest_checks(checks: list[dict]) -> list[dict]:
+    """One check per name: the newest attempt. A commit carries every run's
+    checks, so a PR whose CI was dispatched again (after a fix push or a
+    starved macOS runner) also still shows the older, cancelled attempt."""
+    newest: dict[str, dict] = {}
+    for check in checks:
+        key = (check.get("started_at") or "", check.get("id") or 0)
+        held = newest.get(check["name"])
+        if held is None or key > (held.get("started_at") or "", held.get("id") or 0):
+            newest[check["name"]] = check
+    return list(newest.values())
+
+
+def merge_wait(pr: dict, files: set[str], review: dict | None, checks: list[dict],
+               required: list[str] | None = None, awaiting_approval: bool = False) -> tuple[str, str]:
     """(stage, what the PR waits on) for one open PR."""
+    checks = latest_checks(checks)
     names = {label["name"] for label in pr.get("labels", [])}
     auto = pr["head"]["ref"].startswith("codex/") and not any(OWNER_ONLY.match(f) for f in files) \
         and "hold" not in names
@@ -145,6 +160,13 @@ def merge_wait(pr: dict, files: set[str], review: dict | None, checks: list[dict
     if running:
         shown = ", ".join(running[:3]) + (f" and {len(running) - 3} more" if len(running) > 3 else "")
         return "ci", f"CI running: {shown}"
+    if pr.get("mergeable_state") == "blocked":
+        # Every gate we know is green, yet GitHub won't merge: a repository
+        # rule (a required check) isn't met for this PR.
+        why = f"required check {', '.join(required)} not met" if required else "a repository rule isn't met"
+        if awaiting_approval:
+            why += "; the PR's own CI run is waiting for approval"
+        return "refused", f"GitHub refuses the merge: {why}"
     if not auto:
         return "owner_merge", "Ready: waits for your merge"
     return "merging", "Ready: merges automatically"
@@ -154,8 +176,9 @@ def merge_line(entries: list[dict]) -> list[dict]:
     rows = []
     for entry in entries:
         pr = entry["pr"]
-        stage, waits = merge_wait(pr, entry["files"], entry["review"], entry["checks"])
-        since, runner = step_since(stage, pr, entry["review"], entry["checks"])
+        stage, waits = merge_wait(pr, entry["files"], entry["review"], entry["checks"],
+                                  entry.get("required"), entry.get("awaiting_approval", False))
+        since, runner = step_since(stage, pr, entry["review"], latest_checks(entry["checks"]))
         rows.append({"pr": pr["number"], "title": pr["title"], "url": pr["html_url"], "stage": stage,
                      "waits": waits, "auto": pr["head"]["ref"].startswith("codex/"),
                      "opened": pr["created_at"], "since": since, "runner_wait_since": runner,
@@ -185,6 +208,7 @@ def collect_pipeline(gh, runs: list[dict]) -> dict:
         jobs = gh.get(f"repos/{{repo}}/actions/runs/{finished[0]['id']}/jobs?per_page=100")["jobs"]
         main_red = dispatch.main_is_red(jobs)
 
+    required = required_checks(gh)
     entries = []
     for pr in pulls:
         detail = gh.get(f"repos/{{repo}}/pulls/{pr['number']}")
@@ -192,10 +216,23 @@ def collect_pipeline(gh, runs: list[dict]) -> dict:
         statuses = gh.get(f"repos/{{repo}}/commits/{sha}/status")["statuses"]
         review = next((s for s in statuses if s["context"] == "agent-review"), None)
         checks = gh.get(f"repos/{{repo}}/commits/{sha}/check-runs?per_page=100")["check_runs"]
-        entries.append({"pr": detail, "files": files[pr["number"]], "review": review, "checks": checks})
+        suites = gh.get(f"repos/{{repo}}/commits/{sha}/check-suites?per_page=100")["check_suites"]
+        entries.append({"pr": detail, "files": files[pr["number"]], "review": review, "checks": checks,
+                        "required": required,
+                        "awaiting_approval": any(x.get("conclusion") == "action_required" for x in suites)})
     line = merge_line(entries)
     add_blocks(line, queue["up_next"])
     return {**queue, "main_red": main_red, "codex_running": len(answer), "merge_line": line}
+
+
+def required_checks(gh) -> list[str]:
+    """Status checks main's rulesets require before a merge."""
+    try:
+        rules = gh.get("repos/{repo}/rules/branches/main")
+    except Exception:  # noqa: BLE001 - the stage still shows, just without the name
+        return []
+    return sorted({c["context"] for r in rules if r.get("type") == "required_status_checks"
+                   for c in (r.get("parameters") or {}).get("required_status_checks", [])})
 
 
 def add_blocks(line: list[dict], up_next: list[dict]) -> None:

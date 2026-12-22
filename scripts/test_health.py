@@ -698,3 +698,26 @@ class StallTests(unittest.TestCase):
         review = {"state": "success", "updated_at": "2026-12-22T16:47:00Z"}
         self.assertEqual(since("merging", {}, review, []), ("2026-12-22T16:47:00Z", None))
         self.assertEqual(since("review", {"updated_at": "u"}, None, []), ("u", None))
+
+
+class MergeLineGapTests(unittest.TestCase):
+    def test_newest_attempt_wins_over_a_cancelled_one(self):
+        checks = [
+            {"id": 1, "name": "core (macos-latest)", "status": "completed", "conclusion": "cancelled",
+             "started_at": "2026-12-22T21:40:16Z"},
+            {"id": 2, "name": "ci-ok", "status": "completed", "conclusion": "failure", "started_at": "2026-12-22T21:40:37Z"},
+            {"id": 3, "name": "core (macos-latest)", "status": "queued", "conclusion": None,
+             "started_at": "2026-12-22T22:12:00Z"},
+        ]
+        pr = PipelineTests.pr(None, 805)
+        stage, waits = health_pipeline.merge_wait(pr, {"a.rs"}, {"state": "success"}, checks)
+        self.assertEqual((stage, waits), ("ci", "CI running: core (macos-latest)"))
+
+    def test_refused_merge_names_the_rule(self):
+        done = [{"id": 1, "name": "ci-ok", "status": "completed", "conclusion": "success", "started_at": "t"}]
+        pr = PipelineTests.pr(None, 818, mergeable_state="blocked")
+        got = health_pipeline.merge_wait(pr, {"a.rs"}, {"state": "success"}, done, ["ci-ok"], True)
+        self.assertEqual(got, ("refused", "GitHub refuses the merge: required check ci-ok not met; "
+                                          "the PR's own CI run is waiting for approval"))
+        clean = PipelineTests.pr(None, 818, mergeable_state="clean")
+        self.assertEqual(health_pipeline.merge_wait(clean, {"a.rs"}, {"state": "success"}, done)[0], "merging")
