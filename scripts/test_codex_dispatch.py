@@ -112,6 +112,7 @@ class DispatchTests(unittest.TestCase):
     def setUp(self):
         self.task = issue(1, "`scripts/a.py`")
         self.issues = [self.task]
+        self.race_during_fetch = False
         self.now = datetime.now(timezone.utc).isoformat()
         self.events = {1: [self.event(d.QUEUE)], 2: [self.event(d.QUEUE)]}
         self.comments = []
@@ -136,6 +137,8 @@ class DispatchTests(unittest.TestCase):
         if path.endswith("/issues"):
             return json.loads(json.dumps(self.issues))
         if path.endswith("/pulls"):
+            if self.race_during_fetch:
+                self.issues.append(issue(2, "", ["needs-owner"], title="Check main after #39"))
             return []
         if path.endswith("/events"):
             return self.events[int(path.split("/")[-2])]
@@ -177,6 +180,19 @@ class DispatchTests(unittest.TestCase):
                          "Main unverified after a merge race (#2): not starting anything.\n")
         self.assertEqual(d.labels(self.task), {d.QUEUE, d.TASK})
         self.assertFalse(self.comments)
+
+    def test_late_race_hold_blocks_queued_task(self):
+        self.race_during_fetch = True
+        self.assertIn("Main unverified after a merge race (#2)", self.dispatch())
+        self.assertFalse(self.comments)
+        self.assertEqual(d.labels(self.task), {d.QUEUE, d.TASK})
+
+    def test_late_race_hold_blocks_recovered_reservation(self):
+        self.reserve()
+        self.race_during_fetch = True
+        self.assertIn("Main unverified after a merge race (#2)", self.dispatch())
+        self.assertFalse(self.comments)
+        self.assertEqual(d.labels(self.task), {d.RUNNING, d.TASK})
 
     def test_requires_task_and_latest_trusted_queue_event(self):
         self.task["labels"].remove({"name": d.TASK})

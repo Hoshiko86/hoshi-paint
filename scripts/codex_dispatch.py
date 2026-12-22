@@ -372,6 +372,11 @@ def main():
         print(f"#{number} waits: {reason}")
     for issue in recovered + started:
         number = issue["number"]
+        if not dry_run:
+            blocker = race_hold(paged(f"{base}?state=open", token))
+            if blocker is not None:
+                print(f"Main unverified after a merge race (#{blocker}): not starting anything.")
+                return 0
         print(f"Starting #{number}: {issue['title']}")
         if dry_run:
             continue
