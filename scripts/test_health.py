@@ -674,3 +674,27 @@ class CodeScanningTests(unittest.TestCase):
         got = health.summarize_scan_alerts(alerts)
         self.assertEqual(got, {"open": 2, "by_severity": {"warning": 1, "high": 1}})
         self.assertNotIn("Rule", json.dumps(got))
+
+
+class StallTests(unittest.TestCase):
+    def test_running_issue_with_pr_is_named_by_pr_and_pr_lists_what_it_blocks(self):
+        issue = PipelineTests.issue
+        issues = [issue(797, ["codex-task", "codex-running"], ["apps/desktop/src/workspace.rs"]),
+                  issue(794, ["codex-task", "codex-queue"], ["apps/desktop/src/workspace.rs"]),
+                  issue(807, ["codex-task", "codex-queue"], ["apps/desktop/src/workspace.rs", "crates/x.rs"])]
+        prs = health_pipeline.pr_for_issue([(805, "codex/797-open"), (811, "claude/x")])
+        self.assertEqual(prs, {797: 805})
+        plan = health_pipeline.plan_queue(issues, {805: {"apps/desktop/src/workspace.rs"}}, {797}, 0, 4, prs)
+        self.assertEqual([r["held_by"] for r in plan["up_next"]], [["PR 805"], ["PR 805"]])
+        line = [{"pr": 805}, {"pr": 811}]
+        health_pipeline.add_blocks(line, plan["up_next"])
+        self.assertEqual([r["blocks"] for r in line], [[794, 807], []])
+
+    def test_step_since(self):
+        since = health_pipeline.step_since
+        checks = [{"status": "completed", "conclusion": "success", "started_at": "2026-12-22T13:30:00Z"},
+                  {"status": "queued", "conclusion": None, "started_at": "2026-12-22T21:13:00Z"}]
+        self.assertEqual(since("ci", {}, None, checks), ("2026-12-22T21:13:00Z", "2026-12-22T21:13:00Z"))
+        review = {"state": "success", "updated_at": "2026-12-22T16:47:00Z"}
+        self.assertEqual(since("merging", {}, review, []), ("2026-12-22T16:47:00Z", None))
+        self.assertEqual(since("review", {"updated_at": "u"}, None, []), ("u", None))
