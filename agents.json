@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-22T16:50:01+00:00",
+ "generated": "2026-12-22T16:51:11+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 2,
@@ -10,8 +10,8 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/769",
    "pr": 785,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/785",
-   "phase": "merging",
-   "label": "Merging",
+   "phase": "review",
+   "label": "Claude is reviewing",
    "agent": false,
    "questions": 1,
    "answers": 1,
@@ -26,12 +26,12 @@
     "deferred": 2,
     "answered_at": "2026-12-22T04:28:21+00:00"
    },
-   "active_seconds": 4216,
-   "elapsed_seconds": 46465,
+   "active_seconds": 4286,
+   "elapsed_seconds": 46535,
    "started": "2026-12-22T03:55:36+00:00",
    "finished": null,
-   "run_started": "2026-12-22T16:46:56Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51113941551"
+   "run_started": "2026-12-22T16:50:47Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51114795710"
   },
   {
    "issue": 797,
@@ -50,8 +50,8 @@
     "audits": 1,
     "findings": 2
    },
-   "active_seconds": 5740,
-   "elapsed_seconds": 40965,
+   "active_seconds": 5810,
+   "elapsed_seconds": 41035,
    "started": "2026-12-22T05:27:16+00:00",
    "finished": null,
    "run_started": "2026-12-22T16:46:52Z",
