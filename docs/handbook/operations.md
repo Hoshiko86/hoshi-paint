@@ -7,6 +7,11 @@ Check this before changing the pipeline. Each line: symptom → cause → fix.
 - **PR green and ready but not merged** → the merge step ran before CI
   finished, or GitHub's merge API returned 500 → comment `@claude review`
   (a fresh ready verdict runs the merge step again).
+- **Ruleset refuses the merge over `ci-ok` after a fix push** → the fixer
+  pushes with `GITHUB_TOKEN`, so the PR's own CI run waits at
+  `action_required` and `ci-ok` never reports on that commit → update the
+  branch (merge `main` into it with the owner's token); the new commit gets
+  a normal CI run. The owner allows this on any `codex/*` PR stuck this way.
 - **Merge conflict on a `codex/*` PR** → merge `main` into the branch (no
   rebase, no force push) and push; `recheck-gate` re-reviews it.
 - **Main moved since the PR's CI** → auto-merge tests main merged into a
