@@ -24,30 +24,59 @@
   "main_red": false,
   "merge_line": [
    {
-    "pr": 805,
-    "title": "[AUDIT] Opening a file keeps the old tab's render cache while the new file loads",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/805",
-    "stage": "ci",
-    "waits": "CI running: core (macos-latest)",
-    "auto": true,
-    "opened": "2026-12-22T05:48:43Z"
-   },
-   {
     "pr": 818,
     "title": "[AUDIT] After a detected race the dispatcher still starts, and codex_dispatch.py only looks at completed CI runs, so an ",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/818",
-    "stage": "ci",
-    "waits": "CI running: Analyze (python), independent-audit, merge-after-review / gate and 1 more",
+    "stage": "fixes",
+    "waits": "Independent audit: 1 accepted finding(s) to fix",
     "auto": true,
     "opened": "2026-12-22T21:24:41Z"
+   },
+   {
+    "pr": 805,
+    "title": "[AUDIT] Opening a file keeps the old tab's render cache while the new file loads",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/805",
+    "stage": "ci_failed",
+    "waits": "CI cancelled, needs a re-run: core (macos-latest)",
+    "auto": true,
+    "opened": "2026-12-22T05:48:43Z"
    }
   ]
  },
- "generated": "2026-12-22T21:25:16+00:00",
+ "generated": "2026-12-22T21:27:46+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
  "active": 3,
  "rows": [
+  {
+   "issue": 810,
+   "title": "[AUDIT] After a detected race the dispatcher still starts, and codex_dispatch.py only looks at completed CI runs, so an ",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/810",
+   "pr": 818,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/818",
+   "phase": "auditfix",
+   "label": "Audit findings to fix",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": {
+    "audits": 1,
+    "findings": 2,
+    "accepted": 1,
+    "resolved": 0,
+    "declined": 0,
+    "deferred": 1,
+    "answered_at": "2026-12-22T21:26:28+00:00"
+   },
+   "active_seconds": 795,
+   "elapsed_seconds": 800,
+   "started": "2026-12-22T21:14:26+00:00",
+   "finished": null,
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/818"
+  },
   {
    "issue": 817,
    "title": "[BUCKET-1] Paint Bucket fill in core (flood region, one history entry)",
@@ -62,8 +91,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 647,
-   "elapsed_seconds": 647,
+   "active_seconds": 797,
+   "elapsed_seconds": 797,
    "started": "2026-12-22T21:14:29+00:00",
    "finished": null,
    "run_started": "2026-12-22T21:14:33Z",
@@ -86,33 +115,12 @@
     "audits": 1,
     "findings": 2
    },
-   "active_seconds": 7672,
-   "elapsed_seconds": 57480,
+   "active_seconds": 7822,
+   "elapsed_seconds": 57630,
    "started": "2026-12-22T05:27:16+00:00",
    "finished": null,
    "run_started": "2026-12-22T21:12:54Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51069792929"
-  },
-  {
-   "issue": 810,
-   "title": "[AUDIT] After a detected race the dispatcher still starts, and codex_dispatch.py only looks at completed CI runs, so an ",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/810",
-   "pr": 818,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/818",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 645,
-   "elapsed_seconds": 650,
-   "started": "2026-12-22T21:14:26+00:00",
-   "finished": null,
-   "run_started": "2026-12-22T21:24:49Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51173738976"
   },
   {
    "issue": 731,
@@ -336,7 +344,7 @@
     "deferred": 2,
     "answered_at": "2026-12-22T04:28:21+00:00"
    },
-   "active_seconds": 16984,
+   "active_seconds": 15157,
    "elapsed_seconds": 47708,
    "started": "2026-12-22T03:55:36+00:00",
    "finished": "2026-12-22T17:10:44+00:00",
