@@ -6,6 +6,8 @@ The owner works from a phone: keep replies short and scannable.
 
 Deeper references: `docs/ARCHITECTURE.md` (quality gate — binding),
 `.github/copilot-instructions.md`, `.github/pull_request_template.md`.
+How the whole factory runs, role by role, and how to rebuild it or swap an
+AI: `docs/handbook/` (untested as of 2026-12-22).
 
 ## System shape
 
@@ -109,9 +111,11 @@ Status lives in GitHub issues (`codex-task` label); this list is the plan.
   commits and previews (#364, #379), `ActiveEdit` (#418), floating pixels 7a
   (#429), scale/rotate 7b (#441), marching ants (#453), Move Pixels tool in
   the controller and desktop (#454, #469), Rectangle Select in the controller
-  (#468), Edit menu selection commands + keys (#484). Next: Rectangle Select
-  in the desktop → Erase/Fill/Crop → Move Selection → clipboard → other
-  selection tools.
+  (#468), Edit menu selection commands + keys (#484), Rectangle Select in
+  the desktop, Erase/Fill/Crop to Selection (#751), Magic Wand in core
+  (#774, #786), Ellipse Select in the desktop (#812). Next: see the open
+  `codex-task` issues (Magic Wand desktop, Move Selection, clipboard, other
+  selection tools).
 - **TOOL epic #51 (ADR 0003):** New tools (Line/Curve,
   Rounded Rectangle, Text, Gradient #24). Line/Curve (ADR 0015): core
   geometry (#466), core live edit (#485), controller 3a (#498) and 3b
