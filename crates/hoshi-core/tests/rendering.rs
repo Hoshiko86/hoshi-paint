@@ -946,6 +946,55 @@ fn rounded_rectangle_fill_clips_all_four_corners() {
 }
 
 #[test]
+fn huge_rounded_outlines_fit_the_default_budget() {
+    let size = 32_768;
+    assert_eq!(hoshi_core::memory_budget(), 1 << 30);
+    for radius in [0., 64.] {
+        let mut doc = Document::new(size, size).unwrap();
+        let mut shape = Shape::new(
+            ShapeKind::RoundedRectangle,
+            0,
+            0,
+            size,
+            size,
+            ShapeStyle::Outline {
+                color: RED,
+                width: 1.,
+            },
+        );
+        shape.corner_radius = radius;
+        doc.begin_shape(shape).unwrap();
+        assert!(doc.commit_shape().unwrap());
+        assert_eq!(doc.composite_pixel(0, size / 2, false), RED);
+        assert_eq!(
+            doc.composite_pixel(size / 2, size / 2, false),
+            Color::TRANSPARENT
+        );
+    }
+}
+
+#[test]
+fn rounded_outline_strips_match_full_preview() {
+    for (radius, rotation, width) in [(0., 0, 1.), (64., 0, 1.), (145.5, 90, 2.5), (500., 180, 1.)]
+    {
+        let mut shape = Shape::new(
+            ShapeKind::RoundedRectangle,
+            -11,
+            7,
+            351,
+            320,
+            ShapeStyle::Outline {
+                color: Color { a: 128, ..RED },
+                width,
+            },
+        );
+        shape.corner_radius = radius;
+        shape.rotation_degrees = rotation;
+        check_shape_preview(Document::new(350, 335).unwrap(), shape);
+    }
+}
+
+#[test]
 fn rounded_rectangle_zero_radius_matches_rotated_rectangle() {
     for style in [
         ShapeStyle::Fill(RED),
