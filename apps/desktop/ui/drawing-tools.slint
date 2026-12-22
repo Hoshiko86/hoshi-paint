@@ -10,7 +10,7 @@ export component DrawingTools inherits Rectangle {
     in property <int> columns: 1;
     callback choose-tool(string);
     callback choose-shapes();
-    out property <length> content-height: ceil(8 / root.columns) * root.step - root.gap;
+    out property <length> content-height: ceil(9 / root.columns) * root.step - root.gap;
     out property <int> fitting-columns: clamp(floor((root.width + root.gap) / root.step), 1, 4);
     out property <length> two-column-width: 2 * root.button-size + root.gap;
     out property <float> shapes-button-left: shapes.absolute-position.x / 1px;
@@ -41,6 +41,14 @@ export component DrawingTools inherits Rectangle {
     }
     IconButton {
         x: root.grid-offset + mod(2, root.columns) * root.step; y: floor(2 / root.columns) * root.step; width: root.button-size; height: root.button-size;
+        icon: @image-url("../icons/circle-dashed.svg");
+        accessible-label: Translations.ellipse-select;
+        checked: root.selected-tool == "ellipse-select"; enabled: root.enabled;
+        Tooltip { Text { text: Translations.hinted(Translations.ellipse-select, Translations.hint-ellipse-select); color: Palette.foreground; } }
+        clicked => { root.choose-tool("ellipse-select"); }
+    }
+    IconButton {
+        x: root.grid-offset + mod(3, root.columns) * root.step; y: floor(3 / root.columns) * root.step; width: root.button-size; height: root.button-size;
         icon: @image-url("../icons/line-curve.svg");
         accessible-label: Translations.line-curve;
         checked: root.selected-tool == "line-curve"; enabled: root.enabled;
@@ -48,7 +56,7 @@ export component DrawingTools inherits Rectangle {
         clicked => { root.choose-tool("line-curve"); }
     }
     shapes := IconButton {
-        x: root.grid-offset + mod(3, root.columns) * root.step; y: floor(3 / root.columns) * root.step; width: root.button-size; height: root.button-size;
+        x: root.grid-offset + mod(4, root.columns) * root.step; y: floor(4 / root.columns) * root.step; width: root.button-size; height: root.button-size;
         icon: @image-url("../icons/shapes.svg");
         accessible-label: Translations.shapes;
         checked: root.selected-tool == "shapes"; enabled: root.enabled;
@@ -66,8 +74,8 @@ export component DrawingTools inherits Rectangle {
         { id: "pencil", label: Translations.pencil, hint: Translations.hint-pencil, icon: @image-url("../icons/pencil.svg") },
         { id: "color-picker", label: Translations.eyedropper, hint: Translations.hint-color-picker, icon: @image-url("../icons/pipette.svg") }
     ]: IconButton {
-        x: root.grid-offset + mod(index + 4, root.columns) * root.step;
-        y: floor((index + 4) / root.columns) * root.step;
+        x: root.grid-offset + mod(index + 5, root.columns) * root.step;
+        y: floor((index + 5) / root.columns) * root.step;
         width: root.button-size; height: root.button-size;
         checked: root.selected-tool == tool.id;
         icon: tool.icon;
