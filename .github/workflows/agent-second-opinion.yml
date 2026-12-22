@@ -307,12 +307,18 @@ jobs:
               f.novelty === 'already_known' && !(f.known_at || '').trim() ? { ...f, novelty: 'unclear' } : f);
             // Deferred without an issue: file one now, so no deferral is left unfiled.
             const findings = [];
+            const known = await github.paginate(github.rest.issues.listForRepo,
+              { ...context.repo, labels: 'second-opinion', state: 'all', per_page: 100 });
             for (const f of findings0) {
               if (f.disposition === 'deferred' && !(f.issue > 0)) {
+                // One issue per PR, commit and finding, even if the audit re-runs.
+                const key = `<!-- audit-finding ${issue_number}:${process.env.SHA}:${String(f.id).replace(/[^\w-]/g, '')} -->`;
+                const dup = known.find(i => (i.body || '').includes(key));
+                if (dup) { findings.push({ ...f, issue: dup.number }); continue; }
                 try {
                   const { data: issue } = await github.rest.issues.create({ ...context.repo,
                     title: `[AUDIT] ${f.summary || f.id}`.slice(0, 120),
-                    body: `Deferred finding ${f.id} (${f.severity}) from the [independent audit](${process.env.AUDIT_URL}) of #${issue_number} at \`${process.env.SHA.slice(0, 7)}\`.\n\n**Scenario:** ${f.summary || '(see the audit)'}\n\n**Fix:** ${f.fix || '(see the audit)'}\n\nNot a Codex task yet: the architect adds Files, Tests and a stop condition before queueing it.`,
+                    body: `Deferred finding ${f.id} (${f.severity}) from the [independent audit](${process.env.AUDIT_URL}) of #${issue_number} at \`${process.env.SHA.slice(0, 7)}\`.\n\n**Scenario:** ${f.summary || '(see the audit)'}\n\n**Fix:** ${f.fix || '(see the audit)'}\n\nNot a Codex task yet: the architect adds Files, Tests and a stop condition before queueing it.\n${key}`,
                     labels: ['second-opinion'] });
                   findings.push({ ...f, issue: issue.number });
                   continue;
@@ -345,25 +351,44 @@ jobs:
             const filed = findings.filter((f, i) => f.issue > 0 && !(findings0[i].issue > 0));
             if (filed.length) body += `\n\nFiled for the deferred findings: ${filed.map(f => `${f.id} → #${f.issue}`).join(', ')}.`;
 
-            // Owner, 2026-12-22: on a codex/* PR, accepted findings are fixed before
-            // merge. Withdraw "ready" on the audited commit (agent-merge also refuses
-            // while the latest dispositions name this head with accepted findings) and
-            // hand the fixes to Codex in one round (the audit-fix job below).
-            const accepted = findings.filter(f => f.disposition === 'accepted');
-            if (accepted.length && (process.env.HEAD_REF || '').startsWith('codex/')) {
-              await github.rest.repos.createCommitStatus({ ...context.repo, sha: process.env.SHA, state: 'failure',
-                context: 'agent-review', description: `Independent audit: ${accepted.length} accepted finding(s) to fix` });
-              try { await github.rest.issues.removeLabel({ ...context.repo, issue_number, name: 'agent-ready' }); }
-              catch (e) { if (e.status !== 404) throw e; }
-              const request = [`Fix these findings from the independent audit (${process.env.AUDIT_URL}), accepted by the architect. Stay within the files this PR already changes.`,
-                ...accepted.map(f => `- ${f.id} (${f.severity}): ${f.summary}\n  Fix: ${f.fix}`)].join('\n');
-              core.setOutput('fixes', request);
-              body += `\n\n<!-- audit-fix-request ${JSON.stringify({ commit: process.env.SHA, findings: accepted.map(f => f.id) })} -->\nAccepted findings go to Codex now; this PR won't merge until the fix is re-checked.`;
-            }
             await github.rest.issues.createComment({ ...context.repo, issue_number, body: body.slice(0, 60000) });
 
-  # One Codex fix round for the accepted findings, then Claude's re-check (which
-  # marks ready and merges as usual). Owner, 2026-12-22.
+            // Owner, 2026-12-22: on a codex/* PR, accepted findings are fixed before
+            // merge. A compact marker in its own comment opens them; agent-merge
+            // refuses until a ready audit re-check posts `audit-fix-resolved`.
+            const accepted = findings.filter(f => f.disposition === 'accepted');
+            if (!accepted.length || !(process.env.HEAD_REF || '').startsWith('codex/')) return;
+            const ids = accepted.map(f => String(f.id).replace(/[^\w-]/g, ''));
+            // Let Claude's own review of this commit finish first: the audit round
+            // re-checks only its own fixes, so it may only follow a Ready review.
+            const sleep = ms => new Promise(r => setTimeout(r, ms));
+            let review;
+            for (let i = 0; i < 25; i++) {
+              const { data } = await github.rest.repos.getCombinedStatusForRef({ ...context.repo, ref: process.env.SHA });
+              review = data.statuses.find(s => s.context === 'agent-review');
+              if (review) break;
+              await sleep(60_000);
+            }
+            const reviewReady = review?.state === 'success';
+            await github.rest.repos.createCommitStatus({ ...context.repo, sha: process.env.SHA, state: 'failure',
+              context: 'agent-review', description: `Independent audit: ${ids.length} accepted finding(s) to fix` });
+            try { await github.rest.issues.removeLabel({ ...context.repo, issue_number, name: 'agent-ready' }); }
+            catch (e) { if (e.status !== 404) throw e; }
+            const marker = `<!-- audit-fix-request ${JSON.stringify({ commit: process.env.SHA, findings: ids })} -->`;
+            if (reviewReady) {
+              core.setOutput('fixes', [`Fix these findings from the independent audit (${process.env.AUDIT_URL}), accepted by the architect. Stay within the files this PR already changes.`,
+                ...accepted.map(f => `- ${f.id} (${f.severity}): ${f.summary}\n  Fix: ${f.fix}`)].join('\n'));
+              await github.rest.issues.createComment({ ...context.repo, issue_number,
+                body: `${marker}\nAccepted audit findings ${ids.join(', ')} go to Codex now; this PR won't merge until a re-check confirms them fixed.` });
+            } else {
+              await github.rest.issues.addLabels({ ...context.repo, issue_number, labels: ['needs-owner'] });
+              await github.rest.issues.createComment({ ...context.repo, issue_number,
+                body: `${marker}\n@Hoshiko86 accepted audit findings ${ids.join(', ')} were not sent to Codex because Claude's review of this commit ${review ? `came back \`${review.description}\`` : 'had not finished'}. Auto-merge stays blocked; this PR needs you.` });
+            }
+
+  # One Codex fix round for the accepted findings (only after a Ready review of
+  # the audited commit), then Claude's re-check: ready records the findings as
+  # fixed and merges as usual; anything else goes to the owner. Owner, 2026-12-22.
   audit-fix:
     needs: independent-audit
     if: always() && needs.independent-audit.outputs.fixes != ''
@@ -380,5 +405,6 @@ jobs:
       pr: ${{ github.event.pull_request.number }}
       request: ${{ needs.independent-audit.outputs.fixes }}
       round: 1
-      final: false
+      final: true
+      audit: true
     secrets: inherit
