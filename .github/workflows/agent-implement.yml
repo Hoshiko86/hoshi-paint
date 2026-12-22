@@ -296,9 +296,9 @@ jobs:
                 owner, repo, basehead: `${base}...${mainRef.object.sha}`, per_page: 100 });
               const moved = new Set((cmp.files || []).map(f => f.filename));
               for (const f of cmp.files || []) if (f.previous_filename) moved.add(f.previous_filename);
-              // The compare API lists at most 300 files: if it may have cut
-              // the list, assume an overlap.
-              const complete = cmp.status === 'ahead' && (cmp.files || []).length < 300;
+              // One page holds up to 100 files: a full page may hide more, so
+              // treat it as an overlap and keep Codex's base.
+              const complete = cmp.status === 'ahead' && (cmp.files || []).length < 100;
               const overlap = changes.filter(c => moved.has(c.path)).map(c => c.path);
               if (complete && !overlap.length) {
                 core.info(`Main moved ${cmp.ahead_by} commit(s) since ${base.slice(0, 7)} without touching Codex's files: building on ${mainRef.object.sha.slice(0, 7)}.`);
