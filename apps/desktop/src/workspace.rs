@@ -644,14 +644,21 @@ mod tests {
         if std::env::var_os("HOSHI_TAB_CACHE_CHILD").is_some() {
             return false;
         }
+        let output = std::process::Command::new(std::env::current_exe().unwrap())
+            .arg("--exact")
+            .arg(format!("workspace::tests::{test}"))
+            .env("HOSHI_TAB_CACHE_CHILD", "1")
+            .output()
+            .unwrap();
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        let stderr = String::from_utf8_lossy(&output.stderr);
         assert!(
-            std::process::Command::new(std::env::current_exe().unwrap())
-                .arg("--exact")
-                .arg(format!("workspace::tests::{test}"))
-                .env("HOSHI_TAB_CACHE_CHILD", "1")
-                .status()
-                .unwrap()
-                .success()
+            output.status.success(),
+            "isolated test `{test}` failed:\n{stdout}\n{stderr}"
+        );
+        assert!(
+            stdout.lines().any(|line| line.trim() == "running 1 test"),
+            "expected exactly one test for `{test}`:\n{stdout}"
         );
         true
     }
