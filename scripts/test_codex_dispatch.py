@@ -1,11 +1,17 @@
+from contextlib import redirect_stdout
+from datetime import datetime, timedelta, timezone
+import io
+import json
+import os
 import unittest
+from unittest.mock import patch
 
 import codex_dispatch as d
 
 
 def issue(number, files, extra_labels=(), title="t"):
     body = "## Why\nx\n\n## Files (only these)\n" + files + "\n\n## Do not touch\n`apps/x.rs`\n"
-    names = ["codex-queue", *extra_labels]
+    names = ["codex-queue", "codex-task", *extra_labels]
     return {"number": number, "title": title, "body": body,
             "labels": [{"name": n} for n in names]}
 
@@ -27,6 +33,18 @@ class IssueFilesTests(unittest.TestCase):
     def test_unnamed_files_are_conservative(self):
         body = issue(1, "- the 12 `.slint` files that set font-size\n- some `.toml` file")["body"]
         self.assertEqual(d.issue_files(body), {"apps/desktop/ui/", "*"})
+
+    def test_brace_lists_reserve_the_folder(self):
+        for files in ("`apps/desktop/src/lib.rs`, `{files.rs, documents.rs}`",
+                      "`apps/desktop/src/{files.rs, documents.rs}`",
+                      "`apps/desktop/src/lib.rs`, `{files.rs,` `documents.rs}`"):
+            self.assertIn("apps/desktop/src/", d.issue_files(issue(1, files)["body"]))
+        self.assertEqual(d.issue_files(issue(1, "`{files.rs, documents.rs}`")["body"]), {"*"})
+
+    def test_one_unknown_path_blocks_the_whole_issue(self):
+        for path in ("unknown/path.rs", "../x.rs", "apps/../x.rs", "missing.rs"):
+            candidate = issue(1, f"- `scripts/a.py`\n- `{path}`")
+            self.assertEqual(d.choose([candidate], set(), 1), ([], {1: "unparsed files"}))
 
     def test_no_files_section(self):
         self.assertEqual(d.issue_files("## Why\nnothing"), set())
@@ -68,9 +86,150 @@ class StaleRunningTests(unittest.TestCase):
                   issue(2, "- `a/c`", ["codex-running"], title="two"),
                   issue(3, "- `a/d`", ["codex-running"], title="three"),
                   issue(4, "- `a/e`", title="four")]
+        for item in issues:
+            item["running_since"] = datetime.now(timezone.utc) - timedelta(hours=4)
         pulls = [{"head": {"ref": "codex/2-two"}}]
-        runs = [{"display_title": "three"}]
+        runs = [{"display_title": "one", "head_branch": "codex/3-three"}]
         self.assertEqual([i["number"] for i in d.stale_running(issues, pulls, runs)], [1])
+
+
+class DispatchTests(unittest.TestCase):
+    def setUp(self):
+        self.task = issue(1, "`scripts/a.py`")
+        self.issues = [self.task]
+        self.now = datetime.now(timezone.utc).isoformat()
+        self.events = {1: [self.event(d.QUEUE)], 2: [self.event(d.QUEUE)]}
+        self.comments = []
+        self.runs = []
+        self.fail_post = False
+        self.lost_response = False
+
+    def event(self, label, actor="Hoshiko86"):
+        return {"event": "labeled", "label": {"name": label},
+                "actor": {"login": actor}, "created_at": self.now}
+
+    def reserve(self):
+        self.task["labels"] = [{"name": d.TASK}, {"name": d.RUNNING}]
+        self.events[1].append(self.event(d.RUNNING, "github-actions[bot]"))
+
+    def api(self, args, token, payload=None):
+        path = args[-1] if args[0] == "-X" else args[0].split("?")[0]
+        if "ci.yml" in path:
+            return {"workflow_runs": []}
+        if d.ISSUE_WORKFLOW in path:
+            return {"workflow_runs": self.runs if "in_progress" in args[0] else []}
+        if path.endswith("/issues"):
+            return json.loads(json.dumps(self.issues))
+        if path.endswith("/pulls"):
+            return []
+        if path.endswith("/events"):
+            return self.events[int(path.split("/")[-2])]
+        if path.endswith("/comments"):
+            if not payload:
+                return self.comments
+            self.assertEqual(token, "owner")
+            self.assertTrue(path.endswith("/issues/1/comments"))
+            self.assertEqual(json.loads(payload), {"body": d.COMMAND})
+            self.assertIn(d.RUNNING, d.labels(self.task))
+            self.assertNotIn(d.QUEUE, d.labels(self.task))
+            if not self.fail_post:
+                self.comments.append({"body": d.COMMAND, "author_association": "OWNER",
+                                      "created_at": self.now})
+            if self.fail_post or self.lost_response:
+                raise RuntimeError("post failed")
+            return
+        if path.endswith("/labels"):
+            label, = json.loads(payload)["labels"]
+            self.task["labels"].append({"name": label})
+            self.events[1].append(self.event(label, "github-actions[bot]"))
+            return
+        if args[:2] == ["-X", "DELETE"]:
+            self.task["labels"].remove({"name": path.split("/")[-1]})
+            return
+        self.fail(args)
+
+    def dispatch(self, limit=4):
+        env = dict(GITHUB_REPOSITORY="owner/repo", GITHUB_TOKEN="token",
+                   OWNER_TOKEN="owner", CODEX_MAX_RUNS=str(limit))
+        output = io.StringIO()
+        with patch.dict(os.environ, env, clear=True), patch.object(d, "gh", self.api), redirect_stdout(output):
+            self.assertEqual(d.main(), 0)
+        return output.getvalue()
+
+    def test_requires_task_and_latest_trusted_queue_event(self):
+        self.task["labels"].remove({"name": d.TASK})
+        self.dispatch()
+        self.task["labels"].append({"name": d.TASK})
+        self.events[1].append(self.event(d.QUEUE, "other"))
+        self.assertIn("untrusted", self.dispatch())
+        self.assertFalse(self.comments)
+
+    def test_unparsed_files_skip_with_reason(self):
+        self.task = issue(1, "`scripts/a.py` and `unknown/path.rs`")
+        self.issues = [self.task]
+        self.assertIn("#1 waits: unparsed files", self.dispatch())
+        self.assertFalse(self.comments)
+
+    def test_failed_post_rolls_back_and_retries_once(self):
+        self.fail_post = True
+        self.assertIn("post failed", self.dispatch())
+        self.assertEqual(d.labels(self.task), {d.QUEUE, d.TASK})
+        self.fail_post = False
+        self.dispatch()
+        self.dispatch()
+        self.assertEqual(len(self.comments), 1)
+
+    def test_lost_response_does_not_requeue(self):
+        self.lost_response = True
+        self.dispatch()
+        self.dispatch()
+        self.assertEqual(len(self.comments), 1)
+        self.assertEqual(d.labels(self.task), {d.RUNNING, d.TASK})
+
+    def test_recovers_before_or_after_queue_removal(self):
+        self.reserve()
+        self.task["labels"].append({"name": d.QUEUE})
+        self.dispatch()
+        self.dispatch()
+        self.assertEqual(len(self.comments), 1)
+
+    def test_older_command_does_not_suppress_recovery(self):
+        self.reserve()
+        old = datetime.now(timezone.utc) - timedelta(days=1)
+        self.comments.append({"body": d.COMMAND, "author_association": "OWNER",
+                              "created_at": old.isoformat()})
+        self.dispatch(limit=1)
+        self.dispatch(limit=1)
+        self.assertEqual(len(self.comments), 2)
+
+    def test_blocked_retry_still_reserves_files_and_capacity(self):
+        self.reserve()
+        self.task["body"] = issue(1, "`scripts/a.py`, `scripts/b.py`")["body"]
+        self.issues.append(issue(2, "`scripts/b.py`"))
+        self.issues.append(issue(3, "`scripts/a.py`", [d.RUNNING]))
+        self.runs = [{"head_branch": "codex/3-test"}]
+        self.assertIn("#2 waits: overlaps scripts/b.py", self.dispatch())
+        self.issues[1] = issue(2, "`scripts/c.py`")
+        self.dispatch(limit=2)
+        self.assertFalse(self.comments)
+
+    def test_unlinked_reservation_expires_after_three_hours(self):
+        self.reserve()
+        self.dispatch()
+        self.events[1][-1]["created_at"] = (datetime.now(timezone.utc) - timedelta(hours=3)).isoformat()
+        self.assertIn("stale reservation", self.dispatch())
+
+    def test_renamed_issue_keeps_files_and_slot(self):
+        self.reserve()
+        self.dispatch()
+        self.task["title"] = "renamed"
+        self.runs = [{"display_title": "t", "head_branch": "main"}]
+        self.issues.append(issue(2, "`scripts/a.py`"))
+        self.assertIn("overlaps scripts/a.py", self.dispatch())
+        self.runs = []
+        self.issues[1] = issue(2, "`scripts/b.py`")
+        self.assertIn("0 free slots", self.dispatch(limit=1))
+        self.assertEqual(len(self.comments), 1)
 
 
 class MainIsRedTests(unittest.TestCase):
