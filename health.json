@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-22T05:27:00+00:00",
+ "generated": "2026-12-22T14:37:58+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "14d1dfc",
+ "sha": "160e547",
  "metrics": {
   "coverage": {
    "crates": [
@@ -43,7 +43,7 @@
     {
      "kind": "Logic (unit)",
      "what": "core and controller unit tests in src/",
-     "count": 189
+     "count": 194
     },
     {
      "kind": "Integration",
@@ -66,7 +66,7 @@
      "count": 204
     }
    ],
-   "total": 1192,
+   "total": 1197,
    "ci": {
     "executed": 1043,
     "failures": 0,
@@ -324,12 +324,12 @@
    "done_percent": 23.6,
    "as_of": "2026-12-21",
    "doc_changed": "2026-12-22T02:24:36Z",
-   "merged_since": 12,
+   "merged_since": 15,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 285,
+    "issues": 286,
     "with_questions": 32,
     "percent_clean": 88.8,
     "questions": 42,
@@ -398,21 +398,21 @@
     ]
    },
    "cycle": {
-    "closed": 211,
+    "closed": 212,
     "median_hours": 0.53,
-    "p85_hours": 4.8,
+    "p85_hours": 5.14,
     "in_progress": [
+     {
+      "number": 807,
+      "title": "[AUDIT] Tab switch or file open can silently discard an active stroke under memory pressure",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/807",
+      "started": "2026-12-22T05:48:43+00:00"
+     },
      {
       "number": 797,
       "title": "[AUDIT] Opening a file keeps the old tab's render cache while the new file loads",
       "url": "https://github.com/Hoshiko86/hoshi-paint/issues/797",
       "started": "2026-12-21T21:34:45+00:00"
-     },
-     {
-      "number": 796,
-      "title": "[AUDIT] Dashed Rounded Rectangle spaces dashes unevenly around corners",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/796",
-      "started": "2026-12-21T18:07:13+00:00"
      },
      {
       "number": 795,
@@ -428,36 +428,6 @@
      }
     ],
     "recent": [
-     {
-      "number": 697,
-      "title": "[L10N-4a] Locale number formatting in the status bar (ADR 0016 L4)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/697",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-21T02:24:20+00:00",
-      "closed": "2026-12-21T02:49:09+00:00",
-      "cycle_hours": 0.41
-     },
-     {
-      "number": 698,
-      "title": "[L10N-6] Pseudo-locales en-XA and ar-XB for layout testing (ADR 0016 L6)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/698",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-21T02:56:04+00:00",
-      "closed": "2026-12-21T03:16:35+00:00",
-      "cycle_hours": 0.34
-     },
-     {
-      "number": 714,
-      "title": "[TEST-13] Replace the HistoryLabel count assertion with a completeness check",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/714",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-21T02:56:57+00:00",
-      "closed": "2026-12-21T03:26:20+00:00",
-      "cycle_hours": 0.49
-     },
      {
       "number": 664,
       "title": "[CCAST-3] Make palette, color, named_colors and editing cast-free (cast ratchet)",
@@ -727,6 +697,36 @@
       "started": "2026-12-21T23:29:26+00:00",
       "closed": "2026-12-22T04:40:45+00:00",
       "cycle_hours": 5.19
+     },
+     {
+      "number": 798,
+      "title": "[AUDIT] Magic Wand: count tracing and polygon-overlay memory against the budget",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/798",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T23:29:26+00:00",
+      "closed": "2026-12-22T05:58:37+00:00",
+      "cycle_hours": 6.49
+     },
+     {
+      "number": 796,
+      "title": "[AUDIT] Dashed Rounded Rectangle spaces dashes unevenly around corners",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/796",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T18:07:13+00:00",
+      "closed": "2026-12-22T06:05:13+00:00",
+      "cycle_hours": 11.97
+     },
+     {
+      "number": 799,
+      "title": "[AUDIT] Undo reserves selection memory only after building every contour",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/799",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-21T23:30:29+00:00",
+      "closed": "2026-12-22T13:48:30+00:00",
+      "cycle_hours": 14.3
      }
     ]
    },
@@ -737,11 +737,16 @@
    "window_days": 30,
    "runs": 600,
    "flaky": {
-    "count": 20,
-    "percent": 3.3,
+    "count": 21,
+    "percent": 3.5,
     "infra_reruns": 0,
     "reruns": 24,
     "recent": [
+     {
+      "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50984339778",
+      "branch": "codex/797-opening-a-file-keeps-the",
+      "date": "2026-12-22T05:48:46Z"
+     },
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50974673884",
       "branch": "main",
@@ -776,11 +781,6 @@
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50918626453",
       "branch": "claude/project-thread-f601u2",
       "date": "2026-12-21T22:50:34Z"
-     },
-     {
-      "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50877535161",
-      "branch": "codex/729-undo-the-export-flatten-when",
-      "date": "2026-12-21T19:11:22Z"
      }
     ]
    },
@@ -792,7 +792,7 @@
     "percent": 87.5,
     "last": "success"
    },
-   "red_first_try": 196,
+   "red_first_try": 195,
    "minutes": [
     {
      "job": "Linux",
@@ -834,22 +834,28 @@
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 211,
-    "ready_first": 193,
-    "percent": 91.5
+    "reviewed": 215,
+    "ready_first": 197,
+    "percent": 91.6
    },
    "stuck": {
     "open": [
      {
+      "number": 805,
+      "title": "[AUDIT] Opening a file keeps the old tab's render cache while the new file loads",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/805",
+      "hours": 8.8
+     },
+     {
       "number": 785,
       "title": "[ADJ-4] Effect preview and commit in core: one history entry, clipped to the selection (ADR 0002 slice 4)",
       "url": "https://github.com/Hoshiko86/hoshi-paint/pull/785",
-      "hours": 1.0
+      "hours": 10.2
      }
     ],
-    "count": 1,
+    "count": 2,
     "median_ready_to_merge_hours": 0.18,
-    "merged": 204
+    "merged": 207
    },
    "ok": true
   },
@@ -975,9 +981,15 @@
      "result": "evaluated",
      "commit": "802f18eaafcd113ee8c39e5aa50aa40beacae13b",
      "tokens": null
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/805#issuecomment-7938876302",
+     "result": "evaluated",
+     "commit": "93107b254af7b36fbc5c7df1d6e37bfeb4f50d64",
+     "tokens": null
     }
    ],
-   "evaluated": 20,
+   "evaluated": 21,
    "not_evaluated": 0,
    "severity": {
     "high": 16,
@@ -1266,8 +1278,15 @@
    "ok": true
   },
   "owner": {
-   "count": 1,
+   "count": 2,
    "items": [
+    {
+     "number": 785,
+     "title": "[ADJ-4] Effect preview and commit in core: one history entry, clipped to the selection (ADR 0002 slice 4)",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/785",
+     "kind": "PR",
+     "since": "2026-12-22T04:26:03Z"
+    },
     {
      "number": 12,
      "title": "[PERF-1] Reference hardware, budgets, bounded tile/delta history",
@@ -1281,8 +1300,8 @@
   "defects": {
    "window_days": 90,
    "bugs": 24,
-   "merged_prs": 447,
-   "per_10_prs": 0.54,
+   "merged_prs": 450,
+   "per_10_prs": 0.53,
    "open": [],
    "ok": true
   },
@@ -1338,12 +1357,12 @@
    "watchers": 0,
    "outside_issues_prs": 0,
    "configured": true,
-   "views_14d": 82,
-   "visitors_14d": 11,
-   "clones_14d": 4715,
-   "cloners_14d": 581,
-   "views_30d": 90,
-   "days_archived": 18,
+   "views_14d": 220,
+   "visitors_14d": 38,
+   "clones_14d": 7392,
+   "cloners_14d": 690,
+   "views_30d": 228,
+   "days_archived": 19,
    "daily": [
     {
      "date": "2026-12-03",
@@ -1470,44 +1489,51 @@
      "views_unique": 1,
      "clones": 361,
      "clones_unique": 109
+    },
+    {
+     "date": "2026-12-21",
+     "views": 138,
+     "views_unique": 28,
+     "clones": 2686,
+     "clones_unique": 261
     }
    ],
    "referrers": [
     {
      "referrer": "github.com",
-     "count": 1,
-     "uniques": 1
+     "count": 2,
+     "uniques": 2
     }
    ],
    "paths": [
     {
      "path": "/Hoshiko86/hoshi-paint/pulls",
-     "count": 33,
+     "count": 62,
      "uniques": 1
     },
     {
      "path": "/Hoshiko86/hoshi-paint/actions",
-     "count": 10,
+     "count": 14,
      "uniques": 1
     },
     {
      "path": "/Hoshiko86/hoshi-paint",
-     "count": 6,
+     "count": 10,
      "uniques": 5
     },
     {
-     "path": "/Hoshiko86/hoshi-paint/blob/main/docs/ARCHITECTURE.md",
-     "count": 2,
-     "uniques": 2
-    },
-    {
-     "path": "/Hoshiko86/hoshi-paint/issues",
-     "count": 2,
+     "path": "/Hoshiko86/hoshi-paint/actions/workflows/privacy-rewrite.yml",
+     "count": 7,
      "uniques": 1
     },
     {
-     "path": "/Hoshiko86/hoshi-paint/actions/runs/47985660412",
-     "count": 1,
+     "path": "/Hoshiko86/hoshi-paint/pull/467",
+     "count": 4,
+     "uniques": 1
+    },
+    {
+     "path": "/Hoshiko86/hoshi-paint/pull/506",
+     "count": 4,
      "uniques": 1
     }
    ],
@@ -1515,25 +1541,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 211,
+   "issues_closed": 212,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 131.9,
+     "usd": 136.25,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 62.0
+       "usd": 63.96
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 44.81
+       "usd": 46.57
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 23.11
+       "usd": 23.71
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -1545,7 +1571,7 @@
       },
       {
        "item": "gpt-6.3-astra, input",
-       "usd": 0.24
+       "usd": 0.25
       },
       {
        "item": "gpt-6.2-sol, output",
@@ -1564,7 +1590,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 180
+     "runs": 186
     },
     "anthropic": {
      "billing": "subscription",
@@ -1592,7 +1618,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 434,
+     "runs": 438,
      "price_since": "2026-12-21",
      "price_age_days": 1,
      "price_stale": false
@@ -1608,17 +1634,17 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 151,
-     "tokens": 4724750,
-     "usd": 127.78
+     "runs": 155,
+     "tokens": 4901381,
+     "usd": 130.3
     },
     {
      "provider": "openai",
      "role": "fix",
      "label": "Codex: fix a PR after review",
-     "runs": 29,
-     "tokens": 152437,
-     "usd": 4.12
+     "runs": 31,
+     "tokens": 223965,
+     "usd": 5.95
     },
     {
      "provider": "google",
@@ -1632,7 +1658,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 390,
+     "runs": 394,
      "tokens": null,
      "usd": null
     },
@@ -1784,14 +1810,14 @@
     },
     {
      "date": "2026-12-22",
-     "usd": 12.06
+     "usd": 16.41
     }
    ],
    "complete": true,
-   "usd_30d": 216.78,
-   "usd_7d": 130.14,
-   "usd_per_issue": 1.03,
-   "openai_tokens": 4877187,
+   "usd_30d": 221.13,
+   "usd_7d": 134.49,
+   "usd_per_issue": 1.04,
+   "openai_tokens": 5125346,
    "ok": true
   },
   "throughput": {
@@ -1857,10 +1883,10 @@
      "codex": 61,
      "claude": 38,
      "owner": 1,
-     "issues_closed": 68,
+     "issues_closed": 66,
      "questions": 0,
      "merged": 100,
-     "median_cycle_hours": 0.71,
+     "median_cycle_hours": 0.64,
      "partial": false
     },
     {
@@ -1887,13 +1913,13 @@
     },
     {
      "week": "2026-12-21",
-     "codex": 53,
+     "codex": 56,
      "claude": 29,
      "owner": 1,
-     "issues_closed": 53,
+     "issues_closed": 56,
      "questions": 11,
-     "merged": 83,
-     "median_cycle_hours": 0.52,
+     "merged": 86,
+     "median_cycle_hours": 0.56,
      "partial": true
     }
    ],
@@ -2108,7 +2134,7 @@
     },
     {
      "date": "2026-12-22",
-     "merged": 14
+     "merged": 17
     }
    ],
    "best_weeks": [
@@ -2122,12 +2148,12 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 447,
-    "codex": 268,
+    "merged": 450,
+    "codex": 271,
     "claude": 158,
     "owner": 21,
-    "issues_closed": 279,
-    "per_active_day": 15.4,
+    "issues_closed": 280,
+    "per_active_day": 15.5,
     "active_days": 29,
     "days": 53
    },

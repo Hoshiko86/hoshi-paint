@@ -727,18 +727,18 @@
  {
   "date": "2026-12-22",
   "coverage": 93.89,
-  "tests": 1192,
+  "tests": 1197,
   "mutation_score": 83.1,
   "parity": 35.6,
   "issues_clean": 88.8,
   "cycle_median_hours": 0.53,
-  "flaky_percent": 3.3,
+  "flaky_percent": 3.5,
   "main_green": 87.5,
-  "first_pass": 91.5,
-  "owner_inbox": 1,
-  "spend_7d": 130.14,
-  "visitors_14d": 11,
-  "merged_week": 83,
+  "first_pass": 91.6,
+  "owner_inbox": 2,
+  "spend_7d": 134.49,
+  "visitors_14d": 38,
+  "merged_week": 86,
   "stars": 0
  }
 ]
