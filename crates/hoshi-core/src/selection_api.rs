@@ -1,8 +1,18 @@
 use std::sync::Arc;
 
+use crate::flood::{self, FloodMode, Tolerance, ToleranceAlpha};
 use crate::geometry::{Frame, Point};
 use crate::selection::{CombineMode, Selection, SelectionShape};
 use crate::{Document, Error, HistoryLabel};
+
+/// Source of the seed and candidate colors for a flood selection.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FloodSampling {
+    /// Raw pixels of the selected layer.
+    Layer,
+    /// Composite of visible layers without previews.
+    Image,
+}
 
 /// How a new area combines with the current selection.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -110,10 +120,26 @@ impl Document {
         if next.as_ref() == self.selection() {
             return Ok(());
         }
-        self.finish_pixels()?;
-        let before = self.state.clone();
-        self.state.selection = next.map(Arc::new);
-        self.checkpoint(before, label)
+        let mut after = self.state.clone();
+        let finished = if let Some(floating) = after.floating.take() {
+            let layer = after
+                .layers
+                .get_mut(floating.layer)
+                .ok_or(Error::InvalidLayer)?;
+            layer.pixels = Arc::new(floating.finished_layer(&layer.pixels, self.pixel_resampling)?);
+            Some(after.clone())
+        } else {
+            None
+        };
+        after.selection = next.map(Arc::new);
+        self.history.checkpoint_with_finished_pixels(
+            &self.state,
+            finished.as_ref(),
+            &after,
+            label,
+        )?;
+        self.state = after;
+        Ok(())
     }
 
     /// Combines an area with the current selection in one history step if it changes.
@@ -122,6 +148,56 @@ impl Document {
         let mut coordinates = Vec::new();
         let (shape, label) = area.shape_and_label(&mut coordinates)?;
         self.combine_selection(shape, mode.into(), label)
+    }
+
+    /// Combines pixels matching the seed with the selection in one history step
+    /// if it changes. An out-of-canvas seed leaves the selection untouched.
+    pub fn select_flood(
+        &mut self,
+        seed: (u32, u32),
+        tolerance: Tolerance,
+        mode: FloodMode,
+        alpha: ToleranceAlpha,
+        sampling: FloodSampling,
+        combine: SelectionMode,
+    ) -> Result<(), flood::Error> {
+        self.editable(self.selected_layer())?;
+        let layer = self
+            .layers()
+            .get(self.selected_layer())
+            .ok_or(Error::InvalidLayer)?;
+        let floating = self
+            .state
+            .floating
+            .as_deref()
+            .filter(|floating| floating.layer == self.selected_layer());
+        let image = self.sampler(false);
+        let sample = |x, y| match sampling {
+            FloodSampling::Layer => {
+                let stored = layer.pixels.get(x, y);
+                floating.map_or(stored, |floating| {
+                    floating.pixel(stored, x, y, self.pixel_resampling)
+                })
+            }
+            FloodSampling::Image => image.pixel(x, y),
+        };
+        let mask = flood::flood_mask(
+            sample,
+            self.width(),
+            self.height(),
+            seed,
+            tolerance,
+            mode,
+            alpha,
+        )?;
+        let traced = flood::trace(&mask)?;
+        drop(mask);
+        self.combine_selection(
+            SelectionShape::Traced(&traced),
+            combine.into(),
+            HistoryLabel::MagicWand,
+        )?;
+        Ok(())
     }
 
     /// Selects the whole canvas in one history step if it changes.
@@ -353,14 +429,42 @@ mod tests {
     }
 
     #[test]
-    fn selection_manifest_budget_failure_rolls_back_the_edit() {
+    fn layer_wand_samples_the_floating_copy() {
+        let red = Color::rgba(255, 0, 0, 255);
+        let blue = Color::rgba(0, 0, 255, 255);
+        let pixels = crate::PixelStore::from_vec(3, 1, vec![red, blue, blue]).unwrap();
+        let mut doc = Document::from_pixels(3, 1, 96., pixels).unwrap();
+        doc.select(
+            SelectionArea::Rectangle {
+                x: 0.,
+                y: 0.,
+                width: 1.,
+                height: 1.,
+            },
+            SelectionMode::Replace,
+        )
+        .unwrap();
+        doc.move_pixels(1., 0., true).unwrap();
+        doc.select_flood(
+            (1, 0),
+            Tolerance::new(0).unwrap(),
+            FloodMode::Contiguous,
+            ToleranceAlpha::Premultiplied,
+            FloodSampling::Layer,
+            SelectionMode::Replace,
+        )
+        .unwrap();
+        assert_eq!(doc.selection_bounds(), Some((0, 0, 2, 1)));
+        assert_eq!(doc.layers()[0].pixels().get(1, 0), red);
+        assert!(!doc.has_floating());
+    }
+
+    fn run_budget_test(name: &str, test: impl FnOnce()) {
         const CHILD: &str = "HOSHI_SELECTION_MANIFEST_BUDGET_TEST";
         if std::env::var_os(CHILD).is_none() {
             let output = std::process::Command::new(std::env::current_exe().unwrap())
-                .args([
-                    "--exact",
-                    "selection_api::tests::selection_manifest_budget_failure_rolls_back_the_edit",
-                ])
+                .arg("--exact")
+                .arg(format!("selection_api::tests::{name}"))
                 .env(CHILD, "1")
                 .output()
                 .unwrap();
@@ -372,14 +476,67 @@ mod tests {
             assert!(String::from_utf8_lossy(&output.stdout).contains("1 passed"));
             return;
         }
-        let mut document = Document::new(24, 20).unwrap();
-        let next = selection(&document, rectangle());
-        configure_memory_budget(memory_usage() + 16).unwrap();
-        assert_eq!(
-            document.set_selection(Some(next), HistoryLabel::Rectangle),
-            Err(Error::MemoryLimit)
+        test();
+    }
+
+    #[test]
+    fn second_archive_failure_preserves_placement_and_redo() {
+        run_budget_test(
+            "second_archive_failure_preserves_placement_and_redo",
+            || {
+                let mut doc = Document::new(128, 20).unwrap();
+                doc.move_pixels(1., 0., true).unwrap();
+                let leave_one_kib = || {
+                    crate::MemoryReservation::new(crate::memory_budget() - memory_usage() - 1024)
+                        .unwrap()
+                };
+                // Prove that the finish alone fits, then keep it as the redo entry.
+                let limit = leave_one_kib();
+                assert!(doc.finish_pixels().unwrap());
+                drop(limit);
+                let redo = doc.snapshot();
+                assert!(doc.undo().unwrap());
+                let before = doc.snapshot();
+                let frame = doc.floating_frame().unwrap();
+                let history = doc.history_steps();
+
+                // Only the second manifest, with 128 zigzag vertices, exceeds 1 KiB.
+                let mut points: Vec<_> =
+                    (0..128).map(|x| (f64::from(x), f64::from(x % 2))).collect();
+                points.extend([(127., 20.), (0., 20.)]);
+                let next = selection(&doc, SelectionShape::Lasso(&points));
+                let limit = leave_one_kib();
+                assert_eq!(
+                    doc.set_selection(Some(next), HistoryLabel::LassoSelect),
+                    Err(Error::MemoryLimit)
+                );
+                drop(limit);
+
+                assert_eq!(doc.snapshot(), before);
+                assert_eq!(doc.floating_frame(), Some(frame));
+                assert_eq!(doc.history_steps(), history);
+                assert_eq!(doc.redo_len(), 1);
+                assert!(doc.redo().unwrap());
+                assert_eq!(doc.snapshot(), redo);
+            },
         );
-        assert_eq!(document.selection(), None);
-        assert_eq!(document.undo_len(), 0);
+    }
+
+    #[test]
+    fn selection_manifest_budget_failure_rolls_back_the_edit() {
+        run_budget_test(
+            "selection_manifest_budget_failure_rolls_back_the_edit",
+            || {
+                let mut document = Document::new(24, 20).unwrap();
+                let next = selection(&document, rectangle());
+                configure_memory_budget(memory_usage() + 16).unwrap();
+                assert_eq!(
+                    document.set_selection(Some(next), HistoryLabel::Rectangle),
+                    Err(Error::MemoryLimit)
+                );
+                assert_eq!(document.selection(), None);
+                assert_eq!(document.undo_len(), 0);
+            },
+        );
     }
 }

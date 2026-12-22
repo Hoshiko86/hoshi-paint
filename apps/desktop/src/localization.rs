@@ -421,6 +421,7 @@ catalog_keys! {
         history_lasso_select,
         history_layer_properties,
         history_line_curve,
+        history_magic_wand,
         history_move_pixels,
         history_oldest,
         history_pencil,

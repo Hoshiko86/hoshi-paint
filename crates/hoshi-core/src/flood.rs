@@ -1,11 +1,4 @@
 //! Shared binary coverage and pixel-edge geometry for selection and filling.
-#![cfg_attr(
-    not(test),
-    expect(
-        dead_code,
-        reason = "wand and bucket integration follows this private slice"
-    )
-)]
 
 use crate::{
     Color, MemoryReservation, TILE_SIZE,
@@ -16,25 +9,29 @@ use std::collections::HashSet;
 
 /// Which matching pixels belong to the fill.
 #[derive(Clone, Copy)]
-pub(crate) enum FloodMode {
+pub enum FloodMode {
+    /// Only the four-connected region containing the seed.
     Contiguous,
+    /// All matching pixels on the canvas.
     Global,
 }
 
 /// Premultiplication scales RGB by each pixel's own alpha before comparison.
 #[derive(Clone, Copy)]
-pub(crate) enum ToleranceAlpha {
+pub enum ToleranceAlpha {
+    /// Scale RGB by alpha for nonzero tolerances.
     Premultiplied,
+    /// Compare unscaled channels.
     Straight,
 }
 
 /// Inclusive percentage of the maximum RGBA channel difference.
 #[derive(Clone, Copy)]
-pub(crate) struct Tolerance(u8);
+pub struct Tolerance(u8);
 
 impl Tolerance {
     /// Rejects percentages above 100.
-    pub(crate) fn new(percent: u8) -> Result<Self, Error> {
+    pub fn new(percent: u8) -> Result<Self, Error> {
         if percent > 100 {
             return Err(Error::InvalidTolerance(percent));
         }
@@ -62,11 +59,14 @@ impl Tolerance {
 
 /// Invalid flood inputs or a failure in the underlying core storage.
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
-pub(crate) enum Error {
+pub enum Error {
+    /// The seed lies outside the document.
     #[error("seed outside canvas ({x}, {y})")]
     SeedOutsideCanvas { x: u32, y: u32 },
+    /// The percentage exceeds 100.
     #[error("invalid tolerance {0}")]
     InvalidTolerance(u8),
+    /// A core operation failed.
     #[error(transparent)]
     Core(#[from] crate::Error),
 }

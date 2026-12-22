@@ -1,7 +1,8 @@
 use hoshi_core::geometry::{Frame, Point};
 use hoshi_core::{
-    BrushTip, Color, Document, Error, HistoryLabel, SelectionArea, SelectionMode, Shape, ShapeKind,
-    ShapeStyle, StrokeBlend, StrokeStyle,
+    BrushTip, Color, Document, Error, FloodError, FloodMode, FloodSampling, HistoryLabel,
+    PixelStore, SelectionArea, SelectionMode, Shape, ShapeKind, ShapeStyle, StrokeBlend,
+    StrokeStyle, Tolerance, ToleranceAlpha,
 };
 
 fn rectangle(x: f64, y: f64, width: f64, height: f64) -> SelectionArea<'static> {
@@ -206,4 +207,125 @@ fn invalid_area_preserves_selection_and_history() {
     );
     assert_eq!(document.undo_len(), 1);
     assert_eq!(document.selection_contours(), original);
+}
+
+fn two_colors() -> Document {
+    let red = Color::rgba(255, 0, 0, 255);
+    let blue = Color::rgba(0, 0, 255, 255);
+    let pixels =
+        PixelStore::from_vec(4, 2, vec![red, blue, red, red, red, red, blue, red]).unwrap();
+    Document::from_pixels(4, 2, 96., pixels).unwrap()
+}
+
+fn wand(doc: &mut Document, mode: FloodMode, sampling: FloodSampling, combine: SelectionMode) {
+    doc.select_flood(
+        (0, 0),
+        Tolerance::new(0).unwrap(),
+        mode,
+        ToleranceAlpha::Premultiplied,
+        sampling,
+        combine,
+    )
+    .unwrap();
+}
+
+fn assert_mask(doc: &mut Document, expected: [&str; 2]) {
+    let marker = Color::rgba(0, 255, 0, 255);
+    assert!(doc.has_selection());
+    assert!(doc.fill_selection(marker).unwrap());
+    let pixels = doc.layers()[doc.selected_layer()].pixels();
+    for y in 0..doc.height() {
+        let row: String = (0..doc.width())
+            .map(|x| if pixels.get(x, y) == marker { '#' } else { '.' })
+            .collect();
+        assert_eq!(row, expected[y as usize]);
+    }
+    assert!(doc.undo().unwrap());
+}
+
+#[test]
+fn wand_contiguous_stops_at_diagonal_contacts_but_global_includes_both_regions() {
+    let mut doc = two_colors();
+    wand(
+        &mut doc,
+        FloodMode::Contiguous,
+        FloodSampling::Layer,
+        SelectionMode::Replace,
+    );
+    assert_mask(&mut doc, ["#...", "##.."]);
+    wand(
+        &mut doc,
+        FloodMode::Global,
+        FloodSampling::Layer,
+        SelectionMode::Replace,
+    );
+    assert_mask(&mut doc, ["#.##", "##.#"]);
+}
+
+#[test]
+fn wand_combines_with_rectangle_in_one_undoable_step() {
+    for (mode, mask) in [
+        (SelectionMode::Add, ["###.", "###."]),
+        (SelectionMode::Subtract, [".##.", "..#."]),
+    ] {
+        let mut doc = two_colors();
+        doc.select(rectangle(1., 0., 2., 2.), SelectionMode::Replace)
+            .unwrap();
+        let previous = doc.selection_contours();
+        let step = doc.undo_len() + 1;
+        wand(&mut doc, FloodMode::Contiguous, FloodSampling::Layer, mode);
+        assert_eq!(doc.undo_len(), step);
+        assert_eq!(
+            doc.history_step(step).unwrap().label,
+            HistoryLabel::MagicWand
+        );
+        assert_mask(&mut doc, mask);
+        assert!(doc.undo().unwrap());
+        assert_eq!(doc.selection_contours(), previous);
+    }
+}
+
+#[test]
+fn wand_image_samples_the_layer_covering_the_seed() {
+    let mut doc = two_colors();
+    doc.add_layer("cover").unwrap();
+    doc.select(rectangle(0., 0., 1., 1.), SelectionMode::Replace)
+        .unwrap();
+    doc.fill_selection(Color::rgba(0, 0, 255, 255)).unwrap();
+    doc.select_layer(0).unwrap();
+    wand(
+        &mut doc,
+        FloodMode::Global,
+        FloodSampling::Layer,
+        SelectionMode::Replace,
+    );
+    assert_mask(&mut doc, ["#.##", "##.#"]);
+    wand(
+        &mut doc,
+        FloodMode::Global,
+        FloodSampling::Image,
+        SelectionMode::Replace,
+    );
+    assert_mask(&mut doc, ["##..", "..#."]);
+}
+
+#[test]
+fn wand_outside_canvas_preserves_selection_and_history() {
+    let mut doc = two_colors();
+    doc.select_all().unwrap();
+    let previous = doc.selection_contours();
+    let steps = doc.undo_len();
+    assert_eq!(
+        doc.select_flood(
+            (4, 0),
+            Tolerance::new(100).unwrap(),
+            FloodMode::Global,
+            ToleranceAlpha::Straight,
+            FloodSampling::Image,
+            SelectionMode::Replace,
+        ),
+        Err(FloodError::SeedOutsideCanvas { x: 4, y: 0 })
+    );
+    assert_eq!(doc.selection_contours(), previous);
+    assert_eq!(doc.undo_len(), steps);
 }

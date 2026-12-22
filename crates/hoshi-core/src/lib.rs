@@ -30,6 +30,7 @@ mod document_layers;
 mod floating;
 mod flood;
 pub use color::Color;
+pub use flood::{Error as FloodError, FloodMode, Tolerance, ToleranceAlpha};
 mod composite_tile;
 pub use composite_tile::TileSignature;
 pub mod geometry;
@@ -56,7 +57,7 @@ use active_edit::ActiveEdit;
 use history::History;
 pub use history::HistoryLabel;
 use selection::Selection;
-pub use selection_api::{SelectionArea, SelectionMode};
+pub use selection_api::{FloodSampling, SelectionArea, SelectionMode};
 /// Defensive bound for project and history readers; the memory budget limits editing.
 pub const MAX_LAYERS: usize = 65_535;
 
