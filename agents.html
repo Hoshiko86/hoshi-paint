@@ -69,7 +69,7 @@ h2 { font-size: 16px; margin: 26px 0 10px; color: var(--text-secondary); font-we
   <div class="cards" id="active"></div>
   <h2>Finished in the last 24 hours</h2>
   <div class="cards" id="done"></div>
-  <p class="muted" style="margin-top:24px">Rows are codex-task issues Codex has started. Updated by the Agents workflow within a minute or two of any agent run starting or ending, or a new comment; this page checks for news every 30 seconds. Q&amp;A rounds count Codex's scope questions; fix rounds count Claude reviews that sent the PR back.</p>
+  <p class="muted" style="margin-top:24px">Rows are codex-task issues Codex has started. Updated by the Agents workflow within a minute or two of any agent run starting or ending, or a new comment; this page checks for news every 30 seconds. Q&amp;A rounds count Codex's scope questions. Fix rounds count every fix run on the PR: after a review or re-check sends it back, after an audit, or by hand (<code>/codex-fix</code>, <code>/gemini-fix</code>). Working is time any agent, review or CI run was going for the item (overlaps counted once, last 48 hours); waiting is the rest since Codex started. Audit findings come from the independent auditor, with how Claude answered them.</p>
 </main>
 <script>
 {
@@ -77,7 +77,7 @@ h2 { font-size: 16px; margin: 26px 0 10px; color: var(--text-secondary); font-we
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const KIND = { coding: "work", fixing: "work", answering: "work", starting: "work", review: "work", ci: "work", merging: "work",
-    owner: "attention", question: "attention", idle: "attention", merged: "done", closed: "wait" };
+    owner: "attention", auditfix: "attention", question: "attention", idle: "attention", merged: "done", closed: "wait" };
   let data = null;
 
   function span(ms) {
@@ -88,6 +88,18 @@ h2 { font-size: 16px; margin: 26px 0 10px; color: var(--text-secondary); font-we
     return `${m}m ${String(sec).padStart(2, "0")}s`;
   }
 
+  function work(r) {
+    if (r.active_seconds == null || !r.elapsed_seconds) return "";
+    const busy = Math.min(r.active_seconds, r.elapsed_seconds), idle = r.elapsed_seconds - busy;
+    return `<div class="meta"><span>working <b>${span(busy * 1000)}</b></span><span>waiting <b>${span(idle * 1000)}</b></span><span class="muted">as of the last update</span></div>`;
+  }
+
+  function audit(a) {
+    if (!a) return "";
+    const parts = ["accepted", "resolved", "declined", "deferred"].filter((k) => a[k]).map((k) => `${a[k]} ${k}`);
+    return `<div class="meta"><span>audit findings <b>${esc(a.findings)}</b>${parts.length ? ` (${esc(parts.join(", "))})` : ""}</span>${a.audits > 1 ? `<span>audits <b>${esc(a.audits)}</b></span>` : ""}</div>`;
+  }
+
   function card(r) {
     const end = r.finished ? Date.parse(r.finished) : null;
     const step = r.run_started && !r.finished ? `<span>this step <b class="clock" data-from="${esc(r.run_started)}"></b></span>` : "";
@@ -96,6 +108,7 @@ h2 { font-size: 16px; margin: 26px 0 10px; color: var(--text-secondary); font-we
       <div class="top"><span class="chip ${KIND[r.phase] || "wait"}">${esc(r.label)}</span>${end ? "" : `<span class="clock" title="Since Codex started" data-from="${esc(r.started)}"></span>`}</div>
       <div class="title"><a href="${esc(r.issue_url)}">#${esc(r.issue)}</a> ${esc(r.title)}</div>
       <div class="meta">${total}${step}<span>Q&amp;A rounds <b>${esc(r.questions)}</b></span><span>fix rounds <b>${esc(r.fix_rounds)}</b></span>${r.attempts > 1 ? `<span>runs started <b>${esc(r.attempts)}</b></span>` : ""}</div>
+      ${work(r)}${audit(r.audit)}
       <div class="links"><a href="${esc(r.link)}">${r.link === r.issue_url ? "Open issue" : r.link === r.pr_url ? "Open PR" : "Open the running workflow"}</a>${r.pr && r.link !== r.pr_url ? `<a href="${esc(r.pr_url)}">PR #${esc(r.pr)}</a>` : ""}</div>
     </div>`;
   }
