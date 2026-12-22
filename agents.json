@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 4,
   "slots": 4,
   "up_next": [
    {
@@ -28,7 +28,7 @@
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 2,
   "merge_line": [
    {
     "pr": 818,
@@ -43,14 +43,26 @@
     "blocks": []
    },
    {
+    "pr": 824,
+    "title": "Factory handbook: roles, rebuild and AI swap guide (untested)",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/824",
+    "stage": "owner_merge",
+    "waits": "Ready: waits for your merge",
+    "auto": false,
+    "opened": "2026-12-22T22:13:16Z",
+    "since": "2026-12-22T22:14:13Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
+   {
     "pr": 820,
     "title": "[BUCKET-1] Paint Bucket fill in core (flood region, one history entry)",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/820",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest)",
+    "waits": "CI running: core (macos-latest)",
     "auto": true,
     "opened": "2026-12-22T21:34:57Z",
-    "since": "2026-12-22T22:00:49Z",
+    "since": "2026-12-22T22:05:59Z",
     "runner_wait_since": null,
     "blocks": []
    },
@@ -71,11 +83,53 @@
    }
   ]
  },
- "generated": "2026-12-22T22:12:00+00:00",
+ "generated": "2026-12-22T22:14:37+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 0,
- "active": 3,
+ "agents_working": 2,
+ "active": 5,
  "rows": [
+  {
+   "issue": 825,
+   "title": "[CLEAN-9] Split core resampling.rs into kernel, regions and filter modules",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/825",
+   "pr": null,
+   "pr_url": null,
+   "phase": "coding",
+   "label": "Codex is implementing",
+   "agent": true,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 55,
+   "elapsed_seconds": 55,
+   "started": "2026-12-22T22:13:42+00:00",
+   "finished": null,
+   "run_started": "2026-12-22T22:13:45Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51183642604"
+  },
+  {
+   "issue": 826,
+   "title": "[CLEAN-10] Move the screen-pick and channel binders out of desktop colors.rs",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/826",
+   "pr": null,
+   "pr_url": null,
+   "phase": "coding",
+   "label": "Codex is implementing",
+   "agent": true,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 53,
+   "elapsed_seconds": 53,
+   "started": "2026-12-22T22:13:44+00:00",
+   "finished": null,
+   "run_started": "2026-12-22T22:13:47Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51183651530"
+  },
   {
    "issue": 810,
    "title": "[AUDIT] After a detected race the dispatcher still starts, and codex_dispatch.py only looks at completed CI runs, so an ",
@@ -99,7 +153,7 @@
     "answered_at": "2026-12-22T21:26:28+00:00"
    },
    "active_seconds": 2399,
-   "elapsed_seconds": 3454,
+   "elapsed_seconds": 3611,
    "started": "2026-12-22T21:14:26+00:00",
    "finished": null,
    "run_started": null,
@@ -122,8 +176,8 @@
     "audits": 1,
     "findings": 2
    },
-   "active_seconds": 6966,
-   "elapsed_seconds": 60284,
+   "active_seconds": 7123,
+   "elapsed_seconds": 60441,
    "started": "2026-12-22T05:27:16+00:00",
    "finished": null,
    "run_started": "2026-12-22T22:11:55Z",
@@ -151,8 +205,8 @@
     "deferred": 2,
     "answered_at": "2026-12-22T21:37:11+00:00"
    },
-   "active_seconds": 3451,
-   "elapsed_seconds": 3451,
+   "active_seconds": 3608,
+   "elapsed_seconds": 3608,
    "started": "2026-12-22T21:14:29+00:00",
    "finished": null,
    "run_started": "2026-12-22T21:35:02Z",
