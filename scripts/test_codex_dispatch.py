@@ -292,5 +292,64 @@ class MainCiRunsTests(unittest.TestCase):
         self.assertEqual(d.main_ci_runs(runs, "o/r"), runs[2:])
 
 
+class StarvedJobsTests(unittest.TestCase):
+    MAC = {"id": 1, "name": "core (macos-latest)", "conclusion": "cancelled"}
+    OK = {"id": 2, "name": "ci-ok", "conclusion": "failure"}
+    STARVED = ["The job was not acquired by Runner of type hosted even after multiple attempts"]
+
+    def test_starved_job_and_summary_are_rerun(self):
+        jobs = [self.MAC, self.OK, {"id": 3, "name": "core (ubuntu-latest)", "conclusion": "success"}]
+        self.assertEqual(d.starved_jobs(jobs, {1: self.STARVED}), [self.MAC, self.OK])
+
+    def test_real_failure_is_not_rerun(self):
+        real = {"id": 3, "name": "coverage", "conclusion": "failure"}
+        self.assertEqual(d.starved_jobs([self.MAC, real, self.OK], {1: self.STARVED, 3: ["exit 1"]}), [])
+
+    def test_cancel_without_annotation_is_not_rerun(self):
+        self.assertEqual(d.starved_jobs([self.MAC, self.OK], {}), [])
+
+    def test_summary_alone_needs_its_own_annotation(self):
+        self.assertEqual(d.starved_jobs([self.OK], {}), [])
+        self.assertEqual(d.starved_jobs([self.OK], {2: self.STARVED}), [self.OK])
+
+    def test_green_run_has_nothing_to_rerun(self):
+        self.assertEqual(d.starved_jobs([{"id": 3, "name": "ci-ok", "conclusion": "success"}], {}), [])
+
+    def test_requeue_reruns_only_finished_starved_runs(self):
+        pr = {"number": 7, "head": {"sha": "abc"}}
+        responses = {
+            "repos/o/r/actions/workflows/ci.yml/runs?head_sha=abc&per_page=20":
+                {"workflow_runs": [{"id": 9, "status": "completed", "conclusion": "failure",
+                                    "created_at": "2026-12-22T00:00:00Z", "run_attempt": 2}]},
+            "repos/o/r/actions/runs/9/jobs?per_page=100": {"jobs": [self.MAC, self.OK]},
+            "repos/o/r/check-runs/1/annotations": [{"message": self.STARVED[0]}],
+            "repos/o/r/check-runs/2/annotations": [],
+        }
+        calls = []
+
+        def fake(arguments, token, payload=None):
+            calls.append(arguments)
+            return responses.get(arguments[-1] if arguments[0] == "-X" else arguments[0])
+
+        with patch.object(d, "gh", side_effect=fake), redirect_stdout(io.StringIO()):
+            d.requeue_starved("o/r", [pr], "t", dry_run=False)
+        self.assertIn(["-X", "POST", "repos/o/r/actions/runs/9/rerun-failed-jobs"], calls)
+
+    def test_requeue_skips_running_and_exhausted_runs(self):
+        pr = {"number": 7, "head": {"sha": "abc"}}
+        for runs in ([{"id": 9, "status": "in_progress", "conclusion": None, "created_at": "x"}],
+                     [{"id": 9, "status": "completed", "conclusion": "failure", "created_at": "x",
+                       "run_attempt": d.MAX_CI_ATTEMPTS}]):
+            calls = []
+
+            def fake(arguments, token, payload=None, runs=runs):
+                calls.append(arguments)
+                return {"workflow_runs": runs}
+
+            with patch.object(d, "gh", side_effect=fake), redirect_stdout(io.StringIO()):
+                d.requeue_starved("o/r", [pr], "t", dry_run=False)
+            self.assertEqual(len(calls), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

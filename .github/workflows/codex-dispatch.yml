@@ -53,7 +53,9 @@ jobs:
       contents: read
       issues: write
       pull-requests: read
-      actions: read
+      # Re-runs CI on codex/* PRs whose only failed jobs never got a runner.
+      actions: write
+      checks: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Start queued Codex tasks
