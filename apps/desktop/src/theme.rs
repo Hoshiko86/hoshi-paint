@@ -271,11 +271,11 @@ mod tests {
     use super::*;
     use std::{collections::BTreeSet, error::Error};
 
-    fn declarations() -> BTreeMap<&'static str, &'static str> {
+    fn declarations(prefix: &str) -> BTreeMap<&'static str, &'static str> {
         include_str!("../ui/theme.slint")
             .lines()
             .filter_map(|line| {
-                let line = line.trim().strip_prefix("in-out property <color> ")?;
+                let line = line.trim().strip_prefix(prefix)?;
                 let (key, value) = line.split_once(':')?;
                 Some((key, value.trim().trim_end_matches(';')))
             })
@@ -284,7 +284,7 @@ mod tests {
 
     #[test]
     fn token_vocabulary_builtins_and_compiled_dark_defaults_match() {
-        let source = declarations();
+        let source = declarations("in-out property <color> ");
         let keys = Token::ALL
             .into_iter()
             .map(Token::key)
@@ -313,6 +313,43 @@ mod tests {
                 "{}",
                 token.key()
             );
+        }
+        let lengths = declarations("out property <length> ");
+        for (name, size) in [
+            ("font-small", "11px"),
+            ("font-note", "12px"),
+            ("font-body", "13px"),
+            ("font-symbol", "18px"),
+            ("font-panel-heading", "20px"),
+            ("font-heading", "22px"),
+            ("font-title", "24px"),
+            ("min-target", "24px"),
+        ] {
+            assert_eq!(lengths[name], size, "{name}");
+        }
+        check_font_bindings();
+    }
+
+    fn check_font_bindings() {
+        let ui = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("ui");
+        for entry in std::fs::read_dir(ui).unwrap() {
+            let path = entry.unwrap().path();
+            if !path.ends_with("theme.slint") && path.extension().is_some_and(|ext| ext == "slint")
+            {
+                let source = std::fs::read_to_string(&path).unwrap();
+                // Includes default-font-size and both sizes in conditional bindings.
+                for suffix in source.split("font-size").skip(1) {
+                    let Some(binding) = suffix.trim_start().strip_prefix(':') else {
+                        continue;
+                    };
+                    let (value, _) = binding.split_once(';').unwrap();
+                    assert!(
+                        value.contains("DesktopTheme.font-") && !value.contains("px"),
+                        "{}: font-size:{value}",
+                        path.display()
+                    );
+                }
+            }
         }
     }
     fn luminance(color: Color) -> f64 {

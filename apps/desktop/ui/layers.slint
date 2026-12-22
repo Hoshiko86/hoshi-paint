@@ -181,7 +181,7 @@ export component LayersWindow inherits Window {
     title: Translations.layers;
     preferred-width: 300px; preferred-height: 440px;
     min-width: 260px; min-height: 200px;
-    background: DesktopTheme.panel-background; default-font-size: 13px;
+    background: DesktopTheme.panel-background; default-font-size: DesktopTheme.font-body;
     in property <[LayerRow]> rows <=> panel.rows;
     in property <bool> has-document <=> panel.has-document;
     in property <bool> can-add <=> panel.can-add;

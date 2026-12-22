@@ -164,7 +164,7 @@ export component ToolPanelFrame inherits Rectangle {
         padding: ColorLayout.padding; spacing: ColorLayout.gap;
         if !root.narrow: HorizontalLayout {
             height: root.header-height; spacing: root.expandable && !root.expanded ? ColorLayout.control-gap : ColorLayout.gap;
-            Text { text: root.title; font-size: root.compact-title ? 13px : 20px; font-weight: 700; color: DesktopTheme.text; overflow: elide; }
+            Text { text: root.title; font-size: root.compact-title ? DesktopTheme.font-body : DesktopTheme.font-panel-heading; font-weight: 700; color: DesktopTheme.text; overflow: elide; }
             if root.expandable: Button {
                 text: root.expanded ? Translations.colors-less : Translations.colors-more;
                 accessible-label: self.text;
@@ -489,7 +489,7 @@ export component ColorPickerWindow inherits Window {
     preferred-width: panel.preferred-width; preferred-height: root.preferred-panel-height * 1px;
     min-width: panel.preferred-width;
     min-height: root.expanded ? ColorLayout.expanded-min-height : ColorLayout.compact-window-height;
-    background: DesktopTheme.panel-background; default-font-size: 13px;
+    background: DesktopTheme.panel-background; default-font-size: DesktopTheme.font-body;
     init => { Palette.color-scheme = ColorScheme.dark; }
     in property <[PaletteSwatch]> swatches <=> panel.swatches;
     in-out property <string> color-name-query <=> panel.color-name-query;
