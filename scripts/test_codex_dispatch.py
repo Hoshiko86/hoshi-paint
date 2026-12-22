@@ -315,40 +315,64 @@ class StarvedJobsTests(unittest.TestCase):
     def test_green_run_has_nothing_to_rerun(self):
         self.assertEqual(d.starved_jobs([{"id": 3, "name": "ci-ok", "conclusion": "success"}], {}), [])
 
-    def test_requeue_reruns_only_finished_starved_runs(self):
-        pr = {"number": 7, "head": {"sha": "abc"}}
-        responses = {
-            "repos/o/r/actions/workflows/ci.yml/runs?head_sha=abc&per_page=20":
-                {"workflow_runs": [{"id": 9, "status": "completed", "conclusion": "failure",
-                                    "created_at": "2026-12-22T00:00:00Z", "run_attempt": 2}]},
-            "repos/o/r/actions/runs/9/jobs?per_page=100": {"jobs": [self.MAC, self.OK]},
-            "repos/o/r/check-runs/1/annotations": [{"message": self.STARVED[0]}],
-            "repos/o/r/check-runs/2/annotations": [],
-        }
+    PR = {"number": 7, "head": {"sha": "abc", "ref": "codex/7-x", "repo": {"full_name": "o/r"}}}
+
+    def make_run(self, **extra):
+        return {"id": 9, "status": "completed", "conclusion": "failure", "created_at": "2026-12-22T00:00:00Z",
+                "run_attempt": 2, "head_branch": "codex/7-x", "head_repository": {"full_name": "o/r"}, **extra}
+
+    def sweep(self, responses, pulls=None):
         calls = []
 
         def fake(arguments, token, payload=None):
             calls.append(arguments)
-            return responses.get(arguments[-1] if arguments[0] == "-X" else arguments[0])
+            key = arguments[-1] if arguments[0] == "-X" else arguments[0]
+            value = responses.get(key)
+            if isinstance(value, Exception):
+                raise value
+            return value
 
         with patch.object(d, "gh", side_effect=fake), redirect_stdout(io.StringIO()):
-            d.requeue_starved("o/r", [pr], "t", dry_run=False)
-        self.assertIn(["-X", "POST", "repos/o/r/actions/runs/9/rerun-failed-jobs"], calls)
+            d.requeue_starved("o/r", pulls or [self.PR], "t", dry_run=False)
+        return calls
 
-    def test_requeue_skips_running_and_exhausted_runs(self):
-        pr = {"number": 7, "head": {"sha": "abc"}}
-        for runs in ([{"id": 9, "status": "in_progress", "conclusion": None, "created_at": "x"}],
-                     [{"id": 9, "status": "completed", "conclusion": "failure", "created_at": "x",
-                       "run_attempt": d.MAX_CI_ATTEMPTS}]):
-            calls = []
+    def responses(self, run=None, head="abc", latest=None):
+        run = run or self.make_run()
+        return {
+            "repos/o/r/actions/workflows/ci.yml/runs?head_sha=abc&per_page=20": {"workflow_runs": [run]},
+            "repos/o/r/actions/runs/9/jobs?per_page=100": {"jobs": [self.MAC, self.OK]},
+            "repos/o/r/check-runs/1/annotations": [{"message": self.STARVED[0]}],
+            "repos/o/r/check-runs/2/annotations": [],
+            "repos/o/r/pulls/7": {"head": {"sha": head}},
+            "repos/o/r/actions/runs/9": latest or run,
+        }
 
-            def fake(arguments, token, payload=None, runs=runs):
-                calls.append(arguments)
-                return {"workflow_runs": runs}
+    RERUN = ["-X", "POST", "repos/o/r/actions/runs/9/rerun-failed-jobs"]
 
-            with patch.object(d, "gh", side_effect=fake), redirect_stdout(io.StringIO()):
-                d.requeue_starved("o/r", [pr], "t", dry_run=False)
-            self.assertEqual(len(calls), 1)
+    def test_requeue_reruns_finished_starved_runs(self):
+        self.assertIn(self.RERUN, self.sweep(self.responses()))
+        self.assertIn(self.RERUN, self.sweep(self.responses(self.make_run(conclusion="cancelled"))))
+
+    def test_requeue_skips_running_exhausted_and_foreign_runs(self):
+        for run in (self.make_run(status="in_progress", conclusion=None),
+                    self.make_run(run_attempt=d.MAX_CI_ATTEMPTS),
+                    self.make_run(head_branch="other"),
+                    self.make_run(head_repository={"full_name": "fork/r"})):
+            self.assertNotIn(self.RERUN, self.sweep(self.responses(run)))
+
+    def test_requeue_skips_fork_prs(self):
+        fork = {"number": 7, "head": {"sha": "abc", "ref": "codex/7-x", "repo": {"full_name": "fork/r"}}}
+        self.assertEqual(self.sweep(self.responses(), [fork]), [])
+
+    def test_requeue_skips_superseded_runs(self):
+        self.assertNotIn(self.RERUN, self.sweep(self.responses(head="def")))
+        self.assertNotIn(self.RERUN, self.sweep(self.responses(latest=self.make_run(run_attempt=3))))
+
+    def test_one_failing_pr_does_not_stop_the_sweep(self):
+        other = {"number": 8, "head": {"sha": "zzz", "ref": "codex/8-y", "repo": {"full_name": "o/r"}}}
+        responses = self.responses()
+        responses["repos/o/r/actions/workflows/ci.yml/runs?head_sha=zzz&per_page=20"] = RuntimeError("boom")
+        self.assertIn(self.RERUN, self.sweep(responses, [other, self.PR]))
 
 
 if __name__ == "__main__":

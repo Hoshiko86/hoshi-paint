@@ -53,7 +53,7 @@ The workflows add labels but don't create them: create these first.
 | `CLAUDE_CODE_OAUTH_TOKEN` | Claude Code OAuth token from the owner's Claude subscription (`claude setup-token`) | reviewer, architect, auditor's answer step | Active subscription |
 | `OPENAI_API_KEY` | OpenAI API key (billed per token) | implementer, fixer, auditor (openai) | Prepaid credit / spend limit on the OpenAI account |
 | `GEMINI_API_KEY` | Google AI Studio key (free tier) | fixer fallback, auditor (gemini) | Free-tier quota |
-| `CODEX_TRIGGER_TOKEN` | Owner's fine-grained PAT, this repository only | opens Codex PRs so review/CI start; dispatcher posts `/codex-implement` as the owner | Pull requests and Issues read/write, Contents read (check against the token's current settings) |
+| `CODEX_TRIGGER_TOKEN` | Owner's fine-grained PAT, this repository only | opens Codex PRs and pushes Codex fixes so review/CI start; dispatcher posts `/codex-implement` as the owner | Pull requests and Issues read/write; Contents read/write so Codex fix pushes start the PR's own CI (without write, fix pushes fall back to `GITHUB_TOKEN` and the ruleset can refuse the merge); check against the token's current settings |
 | `OPENAI_ADMIN_KEY` | OpenAI admin key | dashboard AI spend (Costs API) | Read-only admin scope |
 | `HEALTH_TRAFFIC_TOKEN` | Fine-grained PAT | dashboard traffic | Administration: read |
 | `HOSHI_PROJECTS_TOKEN` | Classic PAT, `project` scope | `project-sync.yml` (manual) | See `docs/PROJECT_SETUP.md` |

@@ -347,26 +347,47 @@ def requeue_starved(repo, pulls, token, dry_run):
 
     Runs triggered by a merge or a fix push fire no workflow_run, so
     ci-requeue.yml never sees them; this catches them on every dispatch.
+    A failure on one PR is logged and the sweep goes on.
     """
     for pr in pulls:
-        sha = pr["head"]["sha"]
-        runs = gh([f"repos/{repo}/actions/workflows/{CI_WORKFLOW}/runs?head_sha={sha}&per_page=20"], token)
-        done = [r for r in runs["workflow_runs"] if r["status"] == "completed"]
-        if not done or len(done) < len(runs["workflow_runs"]):
-            continue  # Nothing finished yet, or a run is still going.
-        run = max(done, key=lambda r: r["created_at"])
-        if run["conclusion"] != "failure" or run.get("run_attempt", 1) >= MAX_CI_ATTEMPTS:
-            continue
-        jobs = gh([f"repos/{repo}/actions/runs/{run['id']}/jobs?per_page=100"], token)["jobs"]
-        failed = [j for j in jobs if j.get("conclusion") in ("failure", "cancelled", "timed_out")]
-        notes = {j["id"]: [a.get("message") or "" for a in
-                           gh([f"repos/{repo}/check-runs/{j['id']}/annotations"], token) or []]
-                 for j in failed}
-        if not starved_jobs(jobs, notes):
-            continue
-        print(f"PR #{pr['number']}: CI run {run['id']} failed only on jobs that never got a runner; re-running.")
-        if not dry_run:
-            gh(["-X", "POST", f"repos/{repo}/actions/runs/{run['id']}/rerun-failed-jobs"], token)
+        try:
+            _requeue_pr(repo, pr, token, dry_run)
+        except RuntimeError as error:
+            print(f"::warning::PR #{pr['number']}: could not check for starved CI: {error}")
+
+
+def _requeue_pr(repo, pr, token, dry_run):
+    head = pr["head"]
+    if (head.get("repo") or {}).get("full_name") != repo:
+        return  # Same-repository PRs only.
+    sha, ref = head["sha"], head["ref"]
+    runs = [r for r in gh([f"repos/{repo}/actions/workflows/{CI_WORKFLOW}/runs?head_sha={sha}&per_page=20"],
+                          token)["workflow_runs"]
+            if r.get("head_branch") == ref
+            and (r.get("head_repository") or {}).get("full_name") == repo]
+    done = [r for r in runs if r["status"] == "completed"]
+    if not done or len(done) < len(runs):
+        return  # Nothing finished yet, or a run is still going.
+    run = max(done, key=lambda r: r["created_at"])
+    if run["conclusion"] not in ("failure", "cancelled") or run.get("run_attempt", 1) >= MAX_CI_ATTEMPTS:
+        return
+    jobs = gh([f"repos/{repo}/actions/runs/{run['id']}/jobs?per_page=100"], token)["jobs"]
+    failed = [j for j in jobs if j.get("conclusion") in ("failure", "cancelled", "timed_out")]
+    notes = {j["id"]: [a.get("message") or "" for a in
+                       gh([f"repos/{repo}/check-runs/{j['id']}/annotations"], token) or []]
+             for j in failed}
+    if not starved_jobs(jobs, notes):
+        return
+    # Re-read just before acting: a newer push or retry supersedes this run,
+    # and re-running an old run could cancel CI for the new head.
+    fresh = gh([f"repos/{repo}/pulls/{pr['number']}"], token)
+    latest = gh([f"repos/{repo}/actions/runs/{run['id']}"], token)
+    if (fresh["head"]["sha"] != sha or latest["status"] != "completed"
+            or latest.get("run_attempt") != run.get("run_attempt")):
+        return
+    print(f"PR #{pr['number']}: CI run {run['id']} failed only on jobs that never got a runner; re-running.")
+    if not dry_run:
+        gh(["-X", "POST", f"repos/{repo}/actions/runs/{run['id']}/rerun-failed-jobs"], token)
 
 
 def main():
