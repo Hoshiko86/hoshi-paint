@@ -62,6 +62,7 @@ fn label_key(label: HistoryLabel) -> &'static str {
         HistoryLabel::EllipseSelect => "history_ellipse_select",
         HistoryLabel::LassoSelect => "history_lasso_select",
         HistoryLabel::MagicWand => "history_magic_wand",
+        HistoryLabel::PaintBucket => "history_paint_bucket",
         HistoryLabel::InvertColors => "history_invert_colors",
         HistoryLabel::BlackAndWhite => "history_black_and_white",
         HistoryLabel::BrightnessContrast => "history_brightness_contrast",
