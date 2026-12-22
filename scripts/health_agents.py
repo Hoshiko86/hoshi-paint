@@ -16,6 +16,7 @@ import json
 import re
 
 import health
+import health_pipeline
 from health import parse_time
 
 COMMENT_DAYS = 14
@@ -271,7 +272,12 @@ def collect_agents(gh: health.GitHub, now: dt.datetime) -> dict:
         jobs = gh.get(f"repos/{{repo}}/actions/runs/{run['id']}/jobs?per_page=50")["jobs"]
         run["job_names"] = [j["name"] for j in jobs if j["status"] != "completed"]
     rows = build_rows(issues, pulls, comments, runs, now, history + runs)
+    try:
+        pipeline = health_pipeline.collect_pipeline(gh, runs)
+    except Exception as error:  # noqa: BLE001 - the cards still publish without it
+        pipeline = {"error": f"{type(error).__name__}: {error}"}
     return {
+        "pipeline": pipeline,
         "generated": now.isoformat(timespec="seconds"), "repo": gh.repo,
         "agents_working": sum(1 for r in rows if r["agent"]),
         "active": sum(1 for r in rows if not r["finished"]),
