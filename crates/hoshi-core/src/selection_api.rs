@@ -161,15 +161,7 @@ impl Document {
         sampling: FloodSampling,
         combine: SelectionMode,
     ) -> Result<(), flood::Error> {
-        self.editable(self.selected_layer())?;
-        let layer = self
-            .layers()
-            .get(self.selected_layer())
-            .ok_or(Error::InvalidLayer)?;
-        let (x, y) = seed;
-        if x >= self.width() || y >= self.height() {
-            return Err(flood::Error::SeedOutsideCanvas { x, y });
-        }
+        let mask = self.flood_region(seed, tolerance, mode, alpha, sampling)?;
         if tolerance.is_full() {
             self.combine_selection(
                 self.canvas_selection(),
@@ -178,6 +170,34 @@ impl Document {
             )?;
             return Ok(());
         }
+        let next = {
+            let (traced, _reservation) = flood::trace(&mask)?;
+            drop(mask);
+            Selection::combine(
+                self.selection(),
+                SelectionShape::Traced(&traced),
+                combine.into(),
+                (self.width(), self.height()),
+            )?
+        };
+        self.set_selection(next, HistoryLabel::MagicWand)?;
+        Ok(())
+    }
+
+    /// Samples the committed image or active layer, including floating pixels.
+    pub(crate) fn flood_region(
+        &self,
+        seed: (u32, u32),
+        tolerance: Tolerance,
+        mode: FloodMode,
+        alpha: ToleranceAlpha,
+        sampling: FloodSampling,
+    ) -> Result<crate::mask::MaskStore, flood::Error> {
+        self.editable(self.selected_layer())?;
+        let layer = self
+            .layers()
+            .get(self.selected_layer())
+            .ok_or(Error::InvalidLayer)?;
         let floating = self
             .state
             .floating
@@ -193,7 +213,7 @@ impl Document {
             }
             FloodSampling::Image => image.pixel(x, y),
         };
-        let mask = flood::flood_mask(
+        flood::flood_mask(
             sample,
             self.width(),
             self.height(),
@@ -201,19 +221,7 @@ impl Document {
             tolerance,
             mode,
             alpha,
-        )?;
-        let next = {
-            let (traced, _reservation) = flood::trace(&mask)?;
-            drop(mask);
-            Selection::combine(
-                self.selection(),
-                SelectionShape::Traced(&traced),
-                combine.into(),
-                (self.width(), self.height()),
-            )?
-        };
-        self.set_selection(next, HistoryLabel::MagicWand)?;
-        Ok(())
+        )
     }
 
     /// Selects the whole canvas in one history step if it changes.

@@ -20,6 +20,7 @@ pub const MAX_DIMENSION: u32 = 262_144;
 mod active_edit;
 mod blend;
 pub use blend::{BlendMode, blend_pixel};
+mod bucket;
 mod clip;
 mod color;
 pub mod convert;

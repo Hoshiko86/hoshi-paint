@@ -79,11 +79,13 @@ pub enum HistoryLabel {
     BlackAndWhite,
     /// Adjusted brightness and contrast.
     BrightnessContrast,
+    /// Filled pixels matching a seed color.
+    PaintBucket,
 }
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 44] = [
+    pub const ALL: [Self; 45] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -128,6 +130,7 @@ impl HistoryLabel {
         Self::InvertColors,
         Self::BlackAndWhite,
         Self::BrightnessContrast,
+        Self::PaintBucket,
     ];
 }
 
@@ -380,6 +383,7 @@ mod tests {
             HistoryLabel::InvertColors => 41,
             HistoryLabel::BlackAndWhite => 42,
             HistoryLabel::BrightnessContrast => 43,
+            HistoryLabel::PaintBucket => 44,
         }
     }
 

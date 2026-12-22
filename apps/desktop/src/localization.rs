@@ -428,6 +428,7 @@ catalog_keys! {
         history_magic_wand,
         history_move_pixels,
         history_oldest,
+        history_paint_bucket,
         history_pencil,
         history_rectangle,
         history_rectangle_select,
