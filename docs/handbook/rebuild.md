@@ -16,18 +16,32 @@ providers' consoles.
 - Keep branches named `*-screenshots` and `codex-assets/*`: they host images
   used in issue and PR bodies.
 
-## 2. Ruleset on `main`
+## 2. Rulesets
 
-One active branch ruleset, "main branch protections", target the default
-branch:
+Two active rulesets.
+
+**"main branch protections"** (branch, target the default branch):
 
 - Restrict deletions.
 - Block force pushes.
 - Require status check `ci-ok` from GitHub Actions (not strict).
-- Bypass: repository admin role, always.
+- Code quality: block on findings of severity "errors".
+- Bypass: repository admin role, **for pull requests only**. A direct push
+  to `main` is refused even for the owner and for the owner's token.
 
 `ci-ok` is the summary job in `ci.yml`; it fails if any CI job failed or was
 cancelled, so it covers the macOS job.
+
+**"Protect version tags"** (tag, include `refs/tags/v*`, lower-case `v` to
+match the `v*.*.*` trigger in `release.yml`):
+
+- Restrict creations, updates and deletions.
+- Block force pushes.
+- Bypass list empty. Before a release the owner adds themselves, pushes
+  the tag, then removes the bypass again.
+
+This ruleset is what keeps `CODEX_TRIGGER_TOKEN` (Contents write) from
+starting a release.
 
 ## 3. Labels
 
@@ -53,7 +67,7 @@ The workflows add labels but don't create them: create these first.
 | `CLAUDE_CODE_OAUTH_TOKEN` | Claude Code OAuth token from the owner's Claude subscription (`claude setup-token`) | reviewer, architect, auditor's answer step | Active subscription |
 | `OPENAI_API_KEY` | OpenAI API key (billed per token) | implementer, fixer, auditor (openai) | Prepaid credit / spend limit on the OpenAI account |
 | `GEMINI_API_KEY` | Google AI Studio key (free tier) | fixer fallback, auditor (gemini) | Free-tier quota |
-| `CODEX_TRIGGER_TOKEN` | Owner's fine-grained PAT, this repository only | opens Codex PRs and pushes Codex fixes so review/CI start; dispatcher posts `/codex-implement` as the owner | Pull requests and Issues read/write; Contents read/write so Codex fix pushes start the PR's own CI (without write, fix pushes fall back to `GITHUB_TOKEN` and the ruleset can refuse the merge); check against the token's current settings |
+| `CODEX_TRIGGER_TOKEN` | Owner's fine-grained PAT, this repository only | opens Codex PRs and pushes Codex fixes so review/CI start; dispatcher posts `/codex-implement` as the owner | Pull requests and Issues read/write; Contents read/write so Codex fix pushes start the PR's own CI (without write, fix pushes fall back to `GITHUB_TOKEN` and the ruleset can refuse the merge); Workflows permission off; check against the token's current settings. Set the rulesets in section 2 before giving it Contents write |
 | `OPENAI_ADMIN_KEY` | OpenAI admin key | dashboard AI spend (Costs API) | Read-only admin scope |
 | `HEALTH_TRAFFIC_TOKEN` | Fine-grained PAT | dashboard traffic | Administration: read |
 | `HOSHI_PROJECTS_TOKEN` | Classic PAT, `project` scope | `project-sync.yml` (manual) | See `docs/PROJECT_SETUP.md` |
@@ -91,7 +105,7 @@ See [dashboard.md](dashboard.md).
 
 1. Repository settings, labels, variables.
 2. Secrets (owner).
-3. Ruleset.
+3. Rulesets.
 4. Pages; run "Project health" and "Agents view" once.
 5. Coordinator and its three recurring jobs.
 6. Smoke test: queue one small `codex-task` issue and watch it go from
