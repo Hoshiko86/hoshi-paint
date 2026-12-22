@@ -39,6 +39,15 @@ for non-Codex or `.github/`/ADR PRs). Merging has no fixed order: PRs merge one
 at a time, whichever finishes first, so the list is sorted by how close each
 one is (`scripts/health_pipeline.py`).
 
+Stalls show on their own: the header works out the data's age in the
+browser (so it keeps growing when nothing refreshes `agents.json`) and turns
+amber after 30 minutes and red after 2 hours. Each PR shows how long it has
+waited on its current step and on a runner (amber past a limit, 45 minutes
+for a runner) and which queued issues it blocks. A banner appears when work
+is queued but no Codex run is going and nothing can start, naming what holds
+the queue (for example "all blocked by PR 805"). A running issue that
+already has a PR is named by the PR, since that is what has to merge.
+
 Phases come from the in-progress workflow runs and their running jobs:
 Codex implementing (`Claude and Codex (issues)` → `implement`), Claude
 answering a question (`answer`), Claude reviewing, Codex fixing review

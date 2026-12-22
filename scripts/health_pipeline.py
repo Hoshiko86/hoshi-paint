@@ -21,16 +21,30 @@ OWNER_ONLY = re.compile(r"^(\.github/|docs/adr/)")
 NOT_FAILURES = {"ci-ok"}  # summary job: fails whenever another job was cancelled
 
 
-def holders(running: list[dict], pr_files: dict[int, set[str]]) -> dict[str, str]:
-    """Busy path -> what holds it, exactly as the dispatcher counts it."""
+def pr_for_issue(pr_numbers) -> dict[int, int]:
+    """Issue number -> its open codex/N- PR."""
+    out = {}
+    for number, ref in pr_numbers:
+        if m := re.match(r"codex/(\d+)-", ref or ""):
+            out[int(m[1])] = number
+    return out
+
+
+def holders(running: list[dict], pr_files: dict[int, set[str]],
+            prs: dict[int, int] | None = None) -> dict[str, str]:
+    """Busy path -> what holds it, exactly as the dispatcher counts it.
+    A running issue that already has a PR is named by the PR, which is
+    what has to merge to free its files."""
     busy = {}
+    prs = prs or {}
     for issue in running:
         try:
             files = dispatch.issue_files(issue.get("body")) or {"*"}
         except ValueError:
             files = {"*"}
+        label = f"PR {prs[issue['number']]}" if issue["number"] in prs else f"#{issue['number']}"
         for path in files:
-            busy.setdefault(path, f"#{issue['number']}")
+            busy.setdefault(path, label)
     for number, files in pr_files.items():
         for path in files:
             busy.setdefault(path, f"PR {number}")
@@ -38,13 +52,13 @@ def holders(running: list[dict], pr_files: dict[int, set[str]]) -> dict[str, str
 
 
 def plan_queue(issues: list[dict], pr_files: dict[int, set[str]], linked: set[int],
-               answer_runs: int, max_runs: int) -> dict:
+               answer_runs: int, max_runs: int, prs: dict[int, int] | None = None) -> dict:
     """What the dispatcher would start next, and why the rest wait."""
     running = [i for i in issues if dispatch.RUNNING in dispatch.labels(i) and "pull_request" not in i]
     reserved = {i["number"] for i in running}
     used = answer_runs + len(reserved - linked)
     free = max(0, max_runs - used)
-    busy = holders(running, pr_files)
+    busy = holders(running, pr_files, prs)
     rows = []
     for issue in dispatch.queue_order(issues):
         number = issue["number"]
@@ -62,7 +76,7 @@ def plan_queue(issues: list[dict], pr_files: dict[int, set[str]], linked: set[in
             row.update(state="stuck", waits="It has no Files section")
         elif hits := dispatch.overlaps(files, set(busy)):
             by = sorted({holder for path, holder in busy.items() if dispatch.overlaps({path}, hits)})
-            row.update(state="files", waits=f"{', '.join(sorted(hits))} in use by {', '.join(by)}")
+            row.update(state="files", waits=f"{', '.join(sorted(hits))} in use by {', '.join(by)}", held_by=by)
         elif free > 0:
             free -= 1
             row.update(state="next", waits="Starts at the next dispatch")
@@ -81,6 +95,24 @@ def plan_queue(issues: list[dict], pr_files: dict[int, set[str]], linked: set[in
 
 
 STAGES = ["merging", "owner_merge", "ci", "review", "fixes", "ci_failed", "blocked", "draft"]
+
+
+def step_since(stage: str, pr: dict, review: dict | None, checks: list[dict]) -> tuple[str | None, str | None]:
+    """(when the current step began, when a check started waiting for a runner)."""
+    def first(times):
+        times = [t for t in times if t]
+        return min(times) if times else None
+    queued = first(c.get("started_at") for c in checks if c.get("status") == "queued")
+    if stage == "ci":
+        return first(c.get("started_at") for c in checks if c.get("status") != "completed"), queued
+    if stage == "ci_failed":
+        return first(c.get("completed_at") for c in checks
+                     if c.get("conclusion") in ("failure", "timed_out", "cancelled")), None
+    if stage in ("fixes", "merging", "owner_merge") and review:
+        return review.get("updated_at") or review.get("created_at"), None
+    if stage == "review":
+        return first(c.get("started_at") for c in checks) or pr.get("updated_at"), None
+    return pr.get("updated_at"), None
 
 
 def merge_wait(pr: dict, files: set[str], review: dict | None, checks: list[dict]) -> tuple[str, str]:
@@ -123,9 +155,11 @@ def merge_line(entries: list[dict]) -> list[dict]:
     for entry in entries:
         pr = entry["pr"]
         stage, waits = merge_wait(pr, entry["files"], entry["review"], entry["checks"])
+        since, runner = step_since(stage, pr, entry["review"], entry["checks"])
         rows.append({"pr": pr["number"], "title": pr["title"], "url": pr["html_url"], "stage": stage,
                      "waits": waits, "auto": pr["head"]["ref"].startswith("codex/"),
-                     "opened": pr["created_at"]})
+                     "opened": pr["created_at"], "since": since, "runner_wait_since": runner,
+                     "blocks": []})
     return sorted(rows, key=lambda r: (STAGES.index(r["stage"]), r["opened"]))
 
 
@@ -140,7 +174,9 @@ def collect_pipeline(gh, runs: list[dict]) -> dict:
     answer = [r for r in runs if r.get("path") == ISSUE_WORKFLOW_PATH]
     linked = dispatch._linked_issues(codex, answer)  # same matching the dispatcher uses
     max_runs = int(os.environ.get("CODEX_MAX_RUNS") or 4)
-    queue = plan_queue(issues, {pr["number"]: files[pr["number"]] for pr in codex}, linked, len(answer), max_runs)
+    prs = pr_for_issue((pr["number"], pr["head"]["ref"]) for pr in codex)
+    queue = plan_queue(issues, {pr["number"]: files[pr["number"]] for pr in codex}, linked, len(answer),
+                       max_runs, prs)
 
     main_red = False
     recent = gh.get(f"repos/{{repo}}/actions/workflows/{dispatch.CI_WORKFLOW}/runs?branch=main&status=completed&per_page=30")
@@ -157,4 +193,12 @@ def collect_pipeline(gh, runs: list[dict]) -> dict:
         review = next((s for s in statuses if s["context"] == "agent-review"), None)
         checks = gh.get(f"repos/{{repo}}/commits/{sha}/check-runs?per_page=100")["check_runs"]
         entries.append({"pr": detail, "files": files[pr["number"]], "review": review, "checks": checks})
-    return {**queue, "main_red": main_red, "merge_line": merge_line(entries)}
+    line = merge_line(entries)
+    add_blocks(line, queue["up_next"])
+    return {**queue, "main_red": main_red, "codex_running": len(answer), "merge_line": line}
+
+
+def add_blocks(line: list[dict], up_next: list[dict]) -> None:
+    """Each PR lists the queued issues waiting for its files."""
+    for row in line:
+        row["blocks"] = [q["issue"] for q in up_next if f"PR {row['pr']}" in q.get("held_by", [])]
