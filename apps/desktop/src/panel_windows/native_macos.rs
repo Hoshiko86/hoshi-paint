@@ -3,6 +3,12 @@ use objc2::{MainThreadMarker, rc::Retained};
 use objc2_app_kit::{NSView, NSWindow, NSWindowOrderingMode, NSWindowStyleMask};
 use raw_window_handle::RawWindowHandle;
 
+/// Reads the accessibility preference only on the AppKit main thread.
+pub(crate) fn reduce_motion() -> Option<bool> {
+    let _main_thread = MainThreadMarker::new()?;
+    Some(objc2_app_kit::NSWorkspace::sharedWorkspace().accessibilityDisplayShouldReduceMotion())
+}
+
 pub(super) struct Panel(Retained<NSWindow>);
 
 impl Panel {
