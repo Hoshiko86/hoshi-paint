@@ -1,0 +1,118 @@
+use std::sync::Arc;
+
+use crate::active_edit::{ActiveEdit, EffectPreview};
+use crate::effects::{Effect, EffectError, Params, render_layer};
+use crate::{Document, Error};
+
+impl Document {
+    /// Renders the selected layer and captures selection coverage for a live preview.
+    pub fn begin_effect(
+        &mut self,
+        effect: &'static dyn Effect,
+        params: Params,
+    ) -> Result<(), EffectError> {
+        self.reject_live_edit()?;
+        let layer = self.selected_layer();
+        let finished = if let Some(floating) = self.state.floating.as_deref() {
+            let mut state = Box::new(self.state.clone());
+            let target = state
+                .layers
+                .get_mut(floating.layer)
+                .ok_or(Error::InvalidLayer)?;
+            target.pixels =
+                Arc::new(floating.finished_layer(&target.pixels, self.pixel_resampling)?);
+            state.floating = None;
+            Some(state)
+        } else {
+            None
+        };
+        let source = finished
+            .as_deref()
+            .unwrap_or(&self.state)
+            .layers
+            .get(layer)
+            .ok_or(Error::InvalidLayer)?;
+        let rendered = render_layer(effect, &params, source.pixels())?;
+        let preview_clip = self.build_preview_clip()?;
+        self.active = Some(ActiveEdit::Effect(EffectPreview {
+            layer,
+            effect,
+            params,
+            preview_clip,
+            finished,
+            rendered,
+        }));
+        Ok(())
+    }
+
+    /// Re-renders from the original placement, keeping the previous preview on failure.
+    pub fn set_effect_params(&mut self, params: Params) -> Result<(), EffectError> {
+        let Some(ActiveEdit::Effect(active)) = &mut self.active else {
+            return Err(Error::NoActiveEffect.into());
+        };
+        let source = active
+            .finished
+            .as_deref()
+            .unwrap_or(&self.state)
+            .layers
+            .get(active.layer)
+            .ok_or(Error::InvalidLayer)?;
+        active.rendered = render_layer(active.effect, &params, source.pixels())?;
+        active.params = params;
+        Ok(())
+    }
+
+    /// Commits one clipped adjustment, returning false for an unchanged layer.
+    /// A failed commit keeps the preview available for retry.
+    pub fn commit_effect(&mut self) -> Result<bool, EffectError> {
+        let Some(ActiveEdit::Effect(active)) = &self.active else {
+            return Err(Error::NoActiveEffect.into());
+        };
+        if self.live_edit_bounds().is_none() {
+            self.cancel_effect();
+            return Ok(false);
+        }
+        let placement = active.finished.as_deref().unwrap_or(&self.state);
+        let source = placement
+            .layers
+            .get(active.layer)
+            .ok_or(Error::InvalidLayer)?
+            .pixels();
+        // Share the rendered tiles with the preview until the checkpoint succeeds.
+        let pixels = self.clip_to_selection(
+            source,
+            active.rendered.clone(),
+            active.preview_clip.as_ref(),
+        )?;
+        let changed = &pixels != source;
+        if changed {
+            let mut after = placement.clone();
+            after
+                .layers
+                .get_mut(active.layer)
+                .ok_or(Error::InvalidLayer)?
+                .pixels = Arc::new(pixels);
+            self.history.checkpoint_with_finished_pixels(
+                &self.state,
+                active.finished.as_deref(),
+                &after,
+                active.effect.history_label(),
+            )?;
+            self.state = after;
+        }
+        self.cancel_effect();
+        Ok(changed)
+    }
+
+    /// Discards only an effect preview without recording history.
+    pub fn cancel_effect(&mut self) {
+        if self.has_effect_preview() {
+            self.active = None;
+        }
+    }
+
+    /// Returns whether an adjustment is being previewed.
+    pub fn has_effect_preview(&self) -> bool {
+        matches!(self.active, Some(ActiveEdit::Effect(_)))
+    }
+}

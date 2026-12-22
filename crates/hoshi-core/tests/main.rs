@@ -9,6 +9,7 @@ mod canvas;
 mod composite_tile;
 mod disk_history;
 mod editing;
+mod effect_edit;
 mod effects;
 mod failure_paths;
 mod floating;
