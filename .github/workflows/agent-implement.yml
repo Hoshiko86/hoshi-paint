@@ -294,12 +294,15 @@ jobs:
             if (mainRef.object.sha !== base) {
               const { data: cmp } = await github.rest.repos.compareCommitsWithBasehead({
                 owner, repo, basehead: `${base}...${mainRef.object.sha}`, per_page: 100 });
-              const moved = new Set((cmp.files || []).map(f => f.filename));
-              for (const f of cmp.files || []) if (f.previous_filename) moved.add(f.previous_filename);
+              const files = Array.isArray(cmp.files) ? cmp.files : null;
+              const moved = (files || []).flatMap(f => [f.filename, f.previous_filename].filter(Boolean));
+              // A path clashes with an equal path, or with one inside it either
+              // way (a file where main added a folder, or the reverse).
+              const clashes = (a, b) => a === b || a.startsWith(`${b}/`) || b.startsWith(`${a}/`);
               // One page holds up to 100 files: a full page may hide more, so
               // treat it as an overlap and keep Codex's base.
-              const complete = cmp.status === 'ahead' && (cmp.files || []).length < 100;
-              const overlap = changes.filter(c => moved.has(c.path)).map(c => c.path);
+              const complete = cmp.status === 'ahead' && files !== null && files.length < 100;
+              const overlap = changes.filter(c => moved.some(m => clashes(c.path, m))).map(c => c.path);
               if (complete && !overlap.length) {
                 core.info(`Main moved ${cmp.ahead_by} commit(s) since ${base.slice(0, 7)} without touching Codex's files: building on ${mainRef.object.sha.slice(0, 7)}.`);
                 base = mainRef.object.sha;
@@ -312,8 +315,28 @@ jobs:
             const { data: issueData } = await github.rest.issues.get({ owner, repo, issue_number: issue });
             const { data: commit } = await github.rest.git.createCommit({ owner, repo,
               message: `${issueData.title} (#${issue})`, tree: newTree.sha, parents: [base] });
-            // Fails if the branch already exists: never overwrite someone's work.
-            await github.rest.git.createRef({ owner, repo, ref: `refs/heads/${branch}`, sha: commit.sha });
+            // Never overwrite someone's work. If the branch already exists, it is
+            // this work only when its head commit has the same message and every
+            // changed path holds exactly the saved content (an earlier publish
+            // that created the branch but failed to open the PR); then reuse it.
+            try {
+              await github.rest.git.createRef({ owner, repo, ref: `refs/heads/${branch}`, sha: commit.sha });
+            } catch (e) {
+              if (e.status !== 422) throw e;
+              const { data: ref } = await github.rest.git.getRef({ owner, repo, ref: `heads/${branch}` });
+              const { data: head } = await github.rest.git.getCommit({ owner, repo, commit_sha: ref.object.sha });
+              const { data: headTree } = await github.rest.git.getTree({ owner, repo, tree_sha: head.tree.sha, recursive: 'true' });
+              const shas = new Map(headTree.tree.map(t => [t.path, t.sha]));
+              const same = !headTree.truncated && head.message === `${issueData.title} (#${issue})` &&
+                tree.every(t => t.sha === null ? !shas.has(t.path) : shas.get(t.path) === t.sha);
+              if (!same) throw e;
+              core.info(`${branch} already holds this run's changes (${ref.object.sha.slice(0, 7)}): reusing it.`);
+            }
+            const { data: existing } = await github.rest.pulls.list({ owner, repo, state: 'open', head: `${owner}:${branch}` });
+            if (existing.length) {
+              core.info(`PR #${existing[0].number} is already open for ${branch}.`);
+              return core.setOutput('pr', String(existing[0].number));
+            }
 
             let report = '';
             try { report = fs.readFileSync(path.join(process.env.IN, 'codex-report.md'), 'utf8').slice(0, 50000); } catch {}

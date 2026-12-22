@@ -47,10 +47,10 @@ jobs:
               const { data } = await github.rest.checks.listAnnotations({ owner, repo, check_run_id: job.id });
               return data.some(a => a.message.includes('not acquired by Runner'));
             };
-            // ci-ok only summarizes the others; it re-runs with them.
-            const real = failed.filter(j => j.name !== 'ci-ok');
-            if (!real.length) return core.info('only ci-ok failed; not re-running');
-            for (const job of real) {
+            // ci-ok only summarizes the others and re-runs with them, unless it
+            // is the only failure (then it must itself have lacked a runner).
+            const others = failed.filter(j => j.name !== 'ci-ok');
+            for (const job of others.length ? others : failed) {
               if (!(await notAcquired(job))) return core.info(`${job.name} really failed; not re-running`);
             }
 
