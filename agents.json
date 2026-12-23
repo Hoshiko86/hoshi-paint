@@ -6,25 +6,12 @@
   "held": [],
   "main_red": false,
   "codex_running": 1,
-  "merge_line": [
-   {
-    "pr": 847,
-    "title": "[CLEAN-11] Split core stroke.rs into tip and segment modules",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/847",
-    "stage": "ci",
-    "waits": "CI running: merge-after-review / recheck",
-    "auto": true,
-    "opened": "2026-12-23T04:04:59Z",
-    "since": "2026-12-23T04:46:24Z",
-    "runner_wait_since": null,
-    "blocks": []
-   }
-  ]
+  "merge_line": []
  },
- "generated": "2026-12-23T04:46:46+00:00",
+ "generated": "2026-12-23T04:48:27+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
- "active": 2,
+ "active": 1,
  "rows": [
   {
    "issue": 848,
@@ -40,33 +27,12 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 400,
-   "elapsed_seconds": 400,
+   "active_seconds": 501,
+   "elapsed_seconds": 501,
    "started": "2026-12-23T04:40:06+00:00",
    "finished": null,
    "run_started": "2026-12-23T04:40:10Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51249017559"
-  },
-  {
-   "issue": 844,
-   "title": "[CLEAN-11] Split core stroke.rs into tip and segment modules",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/844",
-   "pr": 847,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/847",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 3890,
-   "elapsed_seconds": 3890,
-   "started": "2026-12-23T03:41:56+00:00",
-   "finished": null,
-   "run_started": "2026-12-23T04:05:02Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51243569808"
   },
   {
    "issue": 769,
@@ -446,6 +412,27 @@
    "finished": "2026-12-23T04:08:08+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/842"
+  },
+  {
+   "issue": 844,
+   "title": "[CLEAN-11] Split core stroke.rs into tip and segment modules",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/844",
+   "pr": 847,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/847",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 3971,
+   "elapsed_seconds": 3971,
+   "started": "2026-12-23T03:41:56+00:00",
+   "finished": "2026-12-23T04:48:07+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/847"
   },
   {
    "issue": 845,
