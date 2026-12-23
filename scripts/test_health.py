@@ -186,6 +186,18 @@ class CiAndReviewTests(unittest.TestCase):
         self.assertEqual(detail["rerun_kind"], "runner")
         self.assertEqual(detail["rerun_delay_minutes"], 40.0)
 
+    def test_main_red_without_runner_is_not_counted(self):
+        main = [{"conclusion": "failure", "red_kind": "runner"},
+                {"conclusion": "failure", "red_kind": "flaky"},
+                {"conclusion": "success"}, {"conclusion": "success"}, {"conclusion": "success"},
+                {"conclusion": "cancelled"}]
+        result = health.summarize_main(main)
+        self.assertEqual((result["green"], result["red"], result["red_no_runner"],
+                          result["cancelled"]), (3, 1, 1, 1))
+        self.assertEqual(result["percent"], 75.0)
+        self.assertEqual(result["percent_with_no_runner"], 60.0)
+        self.assertEqual(result["last"], "failure")
+
     def test_platform_names(self):
         self.assertEqual(health.job_platform("core (macos-latest)"), "macOS")
         self.assertEqual(health.job_platform("coverage"), "coverage")
