@@ -246,16 +246,27 @@ function render(report, history) {
 
   // 7–8. CI
   const ci = m.ci;
-  if (err(ci)) { tiles.push(tile({ label: "Flaky CI rate", error: err(ci) })); tiles.push(tile({ label: "Main CI health", error: err(ci) })); }
+  if (err(ci)) { tiles.push(tile({ label: "Flaky tests", error: err(ci) })); tiles.push(tile({ label: "CI runs with no machine", error: err(ci) })); tiles.push(tile({ label: "Main CI health", error: err(ci) })); }
   else {
-    tiles.push(tile({ label: "Flaky CI rate", value: `${fmt(ci.flaky.percent)}<small>%</small>`, status: grade(ci.flaky.percent, 2, 5, true),
-      sub: `${ci.flaky.count} of ${ci.runs} runs failed, then passed on re-run · ${ci.flaky.infra_reruns} runner re-queues · 30 days`, history, key: "flaky_percent", unit: "%" }));
+    const fl = ci.flaky, starved = fl.runner || { count: 0, by_platform: [] }, otherInfra = fl.infra ? fl.infra.count : fl.infra_reruns;
+    const hours = (min) => min >= 90 ? `${fmt(min / 60)} h` : `${fmt(min)} min`;
+    tiles.push(tile({ label: "Flaky tests", value: `${fmt(fl.percent)}<small>%</small>`, status: grade(fl.percent, 2, 5, true),
+      sub: `${fl.count} of ${ci.runs} runs had a test fail, then pass on re-run · ${starved.count} never got a runner · ${otherInfra} other infrastructure · 30 days`, history, key: "flaky_percent", unit: "%" }));
+    const waitMin = (starved.by_platform || []).reduce((sum, p) => sum + (p.delay_minutes || 0), 0);
+    tiles.push(tile({ label: "CI runs with no machine", value: `${fmt(starved.percent)}<small>%</small>`, status: grade(starved.percent, 2, 5, true),
+      sub: `${starved.count} runs re-run because a job never got a runner (${(starved.by_platform || []).map((p) => `${esc(p.platform)} ${p.count}`).join(", ") || "none"}) · ${hours(waitMin)} added delay · 30 days`, history, key: "runner_wait_percent", unit: "%" }));
     tiles.push(tile({ label: "Main CI green", value: `${fmt(ci.main.percent)}<small>%</small>`, status: grade(ci.main.percent, 95, 85),
-      sub: `${ci.main.green} green, ${ci.main.red} red on main (${ci.main.cancelled} cancelled, not counted) · last ${esc(ci.main.last || "–")}`, history, key: "main_green", unit: "%" }));
+      sub: `${ci.main.green} green, ${ci.main.red} red on main · not counted: ${ci.main.red_no_runner ?? 0} red only because a job never got a machine, ${ci.main.cancelled} cancelled · last ${esc(ci.main.last || "–")}`, history, key: "main_green", unit: "%" }));
     const maxMin = Math.max(1, ...ci.minutes.map((j) => j.median || 0));
     panels.push(`<div class="panel"><h3>CI minutes per job (median, green main runs)</h3><table><tr><th>Job</th><th></th><th class="num">min</th></tr>
       ${ci.minutes.map((j) => `<tr><td>${esc(j.job)}</td><td style="width:45%"><div class="bar"><span style="width:${(100 * (j.median || 0)) / maxMin}%"></span></div></td><td class="num">${fmt(j.median)}</td></tr>`).join("")}</table>
-      ${ci.flaky.recent.length ? `<p class="muted">Recent flaky runs:</p><ul class="items">${ci.flaky.recent.map((f) => `<li><a href="${esc(f.url)}">${esc(f.branch)}</a> ${esc(f.date.slice(0, 10))}</li>`).join("")}</ul>` : ""}</div>`);
+      </div>`);
+    panels.push(`<div class="panel"><h3>Why CI runs needed a re-run (30 days)</h3><table><tr><th>Cause</th><th class="num">Runs</th><th class="num">%</th><th class="num">Delay</th></tr>
+      <tr><td>A test failed, then passed</td><td class="num">${fl.count}</td><td class="num">${fmt(fl.percent)}</td><td class="num">–</td></tr>
+      ${(starved.by_platform || []).map((p) => `<tr><td>Never got a ${esc(p.platform)} machine</td><td class="num">${p.count}</td><td class="num">${fmt(ci.runs ? (100 * p.count) / ci.runs : null)}</td><td class="num">${hours(p.delay_minutes)}</td></tr>`).join("")}
+      <tr><td>Other infrastructure (setup, downloads)</td><td class="num">${otherInfra}</td><td class="num">${fmt(fl.infra ? fl.infra.percent : null)}</td><td class="num">–</td></tr></table>
+      <p class="muted">Delay: time from the first red result to the green re-run, added up. It includes time waiting for someone or something to start the re-run.</p>
+      ${fl.recent.length ? `<p class="muted">Recent flaky tests:</p><ul class="items">${fl.recent.map((f) => `<li><a href="${esc(f.url)}">${esc(f.branch)}</a> ${esc(f.date.slice(0, 10))}${(f.tests || []).map((t) => ` · ${esc(t.job)}: ${esc(t.step)}`).join("")}</li>`).join("")}</ul>` : ""}</div>`);
   }
 
   // 9–10. Reviews and stuck PRs
