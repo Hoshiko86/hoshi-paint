@@ -1,8 +1,25 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 2,
   "slots": 4,
-  "up_next": [],
+  "up_next": [
+   {
+    "issue": 863,
+    "title": "[CLEAN-12] Split desktop files.rs into decode and save modules",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/863",
+    "first": false,
+    "state": "next",
+    "waits": "Starts at the next dispatch"
+   },
+   {
+    "issue": 864,
+    "title": "[VIEW-3] Zoom to Selection in the controller",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/864",
+    "first": false,
+    "state": "next",
+    "waits": "Starts at the next dispatch"
+   }
+  ],
   "held": [],
   "main_red": false,
   "codex_running": 0,
@@ -11,21 +28,42 @@
     "pr": 860,
     "title": "ci: dispatcher re-runs starved macOS jobs on main's CI",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/860",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
+    "stage": "ci",
+    "waits": "CI running: independent-audit",
     "auto": false,
     "opened": "2026-12-23T16:57:29Z",
-    "since": "2026-12-23T16:57:35Z",
+    "since": "2026-12-23T16:57:43Z",
     "runner_wait_since": null,
     "blocks": []
    }
   ]
  },
- "generated": "2026-12-23T16:57:46+00:00",
+ "generated": "2026-12-23T16:58:30+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 0,
+ "active": 1,
  "rows": [
+  {
+   "issue": 861,
+   "title": "[LASSO-2] Lasso Select tool in the controller",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/861",
+   "pr": null,
+   "pr_url": null,
+   "phase": "idle",
+   "label": "Started, nothing running",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 0,
+   "elapsed_seconds": -7,
+   "started": "2026-12-23T16:58:38+00:00",
+   "finished": null,
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/861"
+  },
   {
    "issue": 769,
    "title": "[ADJ-4] Effect preview and commit in core: one history entry, clipped to the selection (ADR 0002 slice 4)",
@@ -72,7 +110,7 @@
     "audits": 1,
     "findings": 2
    },
-   "active_seconds": 2113,
+   "active_seconds": 0,
    "elapsed_seconds": 70322,
    "started": "2026-12-22T05:27:16+00:00",
    "finished": "2026-12-23T00:59:18+00:00",
@@ -164,7 +202,7 @@
     "deferred": 1,
     "answered_at": "2026-12-22T21:26:28+00:00"
    },
-   "active_seconds": 364,
+   "active_seconds": 0,
    "elapsed_seconds": 4937,
    "started": "2026-12-22T21:14:26+00:00",
    "finished": "2026-12-22T22:36:43+00:00",
