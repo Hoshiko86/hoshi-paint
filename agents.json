@@ -1,28 +1,17 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 1,
   "slots": 4,
   "up_next": [
-   {
-    "issue": 794,
-    "title": "[AUDIT] Saving must not write a document with an unapplied effect preview",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/794",
-    "first": true,
-    "state": "files",
-    "waits": "apps/desktop/src/workspace.rs in use by PR 805",
-    "held_by": [
-     "PR 805"
-    ]
-   },
    {
     "issue": 807,
     "title": "[AUDIT] Tab switch or file open can silently discard an active stroke under memory pressure",
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/807",
     "first": false,
     "state": "files",
-    "waits": "apps/desktop/src/workspace.rs in use by PR 805",
+    "waits": "apps/desktop/src/workspace.rs in use by #794",
     "held_by": [
-     "PR 805"
+     "#794"
     ]
    }
   ],
@@ -30,21 +19,6 @@
   "main_red": false,
   "codex_running": 0,
   "merge_line": [
-   {
-    "pr": 805,
-    "title": "[AUDIT] Opening a file keeps the old tab's render cache while the new file loads",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/805",
-    "stage": "merging",
-    "waits": "Ready: merges automatically",
-    "auto": true,
-    "opened": "2026-12-22T05:48:43Z",
-    "since": "2026-12-22T22:31:49Z",
-    "runner_wait_since": null,
-    "blocks": [
-     794,
-     807
-    ]
-   },
    {
     "pr": 837,
     "title": "docs(handbook): record the main and version-tag rulesets",
@@ -59,34 +33,31 @@
    }
   ]
  },
- "generated": "2026-12-23T00:58:25+00:00",
+ "generated": "2026-12-23T00:59:40+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
  "rows": [
   {
-   "issue": 797,
-   "title": "[AUDIT] Opening a file keeps the old tab's render cache while the new file loads",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/797",
-   "pr": 805,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/805",
-   "phase": "merging",
-   "label": "Ready, waiting to merge",
+   "issue": 794,
+   "title": "[AUDIT] Saving must not write a document with an unapplied effect preview",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/794",
+   "pr": null,
+   "pr_url": null,
+   "phase": "idle",
+   "label": "Started, nothing running",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
-   "fix_rounds": 1,
-   "audit": {
-    "audits": 1,
-    "findings": 2
-   },
-   "active_seconds": 4689,
-   "elapsed_seconds": 70269,
-   "started": "2026-12-22T05:27:16+00:00",
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 0,
+   "elapsed_seconds": -2,
+   "started": "2026-12-23T00:59:43+00:00",
    "finished": null,
    "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/805"
+   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/794"
   },
   {
    "issue": 746,
@@ -258,6 +229,30 @@
    "finished": "2026-12-22T06:05:09+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/806"
+  },
+  {
+   "issue": 797,
+   "title": "[AUDIT] Opening a file keeps the old tab's render cache while the new file loads",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/797",
+   "pr": 805,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/805",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 1,
+   "audit": {
+    "audits": 1,
+    "findings": 2
+   },
+   "active_seconds": 3758,
+   "elapsed_seconds": 70322,
+   "started": "2026-12-22T05:27:16+00:00",
+   "finished": "2026-12-23T00:59:18+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/805"
   },
   {
    "issue": 798,
