@@ -1,38 +1,51 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
-  "merge_line": []
+  "codex_running": 0,
+  "merge_line": [
+   {
+    "pr": 842,
+    "title": "[AUDIT] Tab switch or file open can silently discard an active stroke under memory pressure",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/842",
+    "stage": "ci",
+    "waits": "CI running: Analyze (actions), Analyze (python), Analyze (rust) and 7 more",
+    "auto": true,
+    "opened": "2026-12-23T03:03:19Z",
+    "since": "2026-12-23T03:03:29Z",
+    "runner_wait_since": "2026-12-23T03:04:00Z",
+    "blocks": []
+   }
+  ]
  },
- "generated": "2026-12-23T02:55:49+00:00",
+ "generated": "2026-12-23T03:03:48+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
+ "agents_working": 0,
  "active": 1,
  "rows": [
   {
    "issue": 807,
    "title": "[AUDIT] Tab switch or file open can silently discard an active stroke under memory pressure",
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/807",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
+   "pr": 842,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/842",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 799,
-   "elapsed_seconds": 803,
+   "active_seconds": 1278,
+   "elapsed_seconds": 1282,
    "started": "2026-12-23T02:42:26+00:00",
    "finished": null,
-   "run_started": "2026-12-23T02:42:30Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51230635281"
+   "run_started": "2026-12-23T03:03:22Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51233923512"
   },
   {
    "issue": 746,
