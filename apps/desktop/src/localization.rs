@@ -439,6 +439,7 @@ catalog_keys! {
         history_move_pixels,
         history_oldest,
         history_paint_bucket,
+        history_paste,
         history_pencil,
         history_rectangle,
         history_rectangle_select,

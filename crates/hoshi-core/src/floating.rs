@@ -24,6 +24,8 @@ pub(crate) struct Floating {
     inverse: Affine,
     integer_translation: bool,
     pub(crate) keep_original: bool,
+    /// External pixels must composite even at their original position.
+    pub(crate) pasted: bool,
     moved_mask: Option<MaskStore>,
     moved: Option<Arc<Selection>>,
     whole_canvas: bool,
@@ -46,6 +48,7 @@ impl PartialEq for Floating {
             && self.origin == other.origin
             && self.transform == other.transform
             && self.keep_original == other.keep_original
+            && self.pasted == other.pasted
     }
 }
 
@@ -124,6 +127,7 @@ impl Floating {
             inverse: Affine::IDENTITY,
             integer_translation: false,
             keep_original,
+            pasted: false,
             mask: Arc::new(mask),
             whole_canvas,
             moved: None,
@@ -173,6 +177,7 @@ impl Floating {
             inverse: self.inverse,
             integer_translation: self.integer_translation,
             keep_original: self.keep_original,
+            pasted: self.pasted,
             moved_mask: None,
             moved: None,
             whole_canvas: self.whole_canvas,
@@ -194,7 +199,11 @@ impl Floating {
     }
 
     fn placed_pixel(&self, x: u32, y: u32, resampling: Resampling) -> Color {
-        let coverage = self.moved_mask.as_ref().map_or(0, |mask| mask.get(x, y));
+        let coverage = if self.transform == Affine::IDENTITY {
+            self.mask.get(x, y)
+        } else {
+            self.moved_mask.as_ref().map_or(0, |mask| mask.get(x, y))
+        };
         if coverage == 0 {
             return Color::TRANSPARENT;
         }
@@ -261,7 +270,7 @@ impl Floating {
 
     /// Samples the layer with the hole and transformed source applied.
     pub(crate) fn pixel(&self, original: Color, x: u32, y: u32, resampling: Resampling) -> Color {
-        if self.transform == Affine::IDENTITY {
+        if !self.pasted && self.transform == Affine::IDENTITY {
             return original;
         }
         let base = if self.keep_original {
@@ -293,7 +302,7 @@ impl Floating {
         layer: &PixelStore,
         resampling: Resampling,
     ) -> Result<PixelStore, Error> {
-        if self.transform == Affine::IDENTITY {
+        if !self.pasted && self.transform == Affine::IDENTITY {
             return Ok(layer.clone());
         }
         let clear = self.whole_canvas && !self.keep_original;
@@ -402,6 +411,64 @@ impl Document {
         Floating::placement_inverse(&transform)?;
         let base = self.pixel_move_base(copy)?;
         self.commit_pixel_move(Arc::new(base.transformed(transform)?))
+    }
+
+    /// Places a fitting image as a floating selection, finishing any previous
+    /// placement in the same undo step. Errors leave the document unchanged.
+    pub fn paste_pixels(&mut self, pixels: &PixelStore, at: (u32, u32)) -> Result<(), Error> {
+        self.reject_live_edit()?;
+        let (width, height) = (pixels.width(), pixels.height());
+        let canvas = (self.width(), self.height());
+        if pixels.is_empty() {
+            return Err(Error::InvalidDimensions);
+        }
+        if width > canvas.0 || height > canvas.1 {
+            return Err(Error::PasteTooLarge { width, height });
+        }
+        if at.0 > canvas.0 - width || at.1 > canvas.1 - height {
+            return Err(Error::InvalidDimensions);
+        }
+        let origin = Selection::combine(
+            None,
+            SelectionShape::Rect {
+                x: f64::from(at.0),
+                y: f64::from(at.1),
+                width: f64::from(width),
+                height: f64::from(height),
+            },
+            CombineMode::Replace,
+            canvas,
+        )?
+        .ok_or(Error::InvalidShape)?;
+        let mut source = PixelStore::new(canvas.0, canvas.1, Color::TRANSPARENT);
+        for y in 0..height {
+            for x in 0..width {
+                source.set(at.0 + x, at.1 + y, pixels.get(x, y))?;
+            }
+        }
+
+        let mut next = self.state.clone();
+        if let Some(previous) = next.floating.take() {
+            let layer = next
+                .layers
+                .get_mut(previous.layer)
+                .ok_or(Error::InvalidLayer)?;
+            layer.pixels = Arc::new(previous.finished_layer(&layer.pixels, self.pixel_resampling)?);
+        }
+        let mut floating = Floating::restore(
+            next.selected,
+            source,
+            Arc::new(origin),
+            Affine::IDENTITY,
+            true,
+        )?;
+        floating.pasted = true;
+        next.selection = Some(Arc::clone(&floating.origin));
+        next.floating = Some(Arc::new(floating));
+        self.history
+            .checkpoint(&self.state, &next, HistoryLabel::Paste)?;
+        self.state = next;
+        Ok(())
     }
 
     fn pixel_move_base(&self, copy: bool) -> Result<Arc<Floating>, Error> {
