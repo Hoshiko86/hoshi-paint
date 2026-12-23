@@ -584,6 +584,9 @@ pub fn save_atomic(
     format: FileFormat,
     jpeg_quality: u8,
 ) -> Result<(), FileError> {
+    if document.has_effect_preview() {
+        return Err(FileError::InvalidImage(hoshi_core::Error::ActiveEffect));
+    }
     if document.active_shape().is_some() {
         return Err(FileError::ActiveShape);
     }
@@ -713,6 +716,26 @@ fn sync_parent(_: &Path) -> Result<(), FileError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn save_atomic_preserves_destination_with_effect_preview() {
+        use hoshi_core::effects::{Effect, adjustments, defaults};
+
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("image.png");
+        fs::write(&path, b"original").unwrap();
+        let mut document = Document::new(1, 1).unwrap();
+        let invert = &adjustments()[2];
+        document
+            .begin_effect(invert, defaults(invert.schema()))
+            .unwrap();
+
+        assert!(matches!(
+            save_atomic(&path, &document, FileFormat::Png, 95),
+            Err(FileError::InvalidImage(hoshi_core::Error::ActiveEffect))
+        ));
+        assert_eq!(fs::read(path).unwrap(), b"original");
+    }
 
     #[test]
     fn sync_parent_accepts_directory_and_empty_parent() {
