@@ -101,6 +101,7 @@ pub(crate) enum Zoom {
     In,
     Out,
     Window,
+    Selection,
     Actual,
 }
 
@@ -275,6 +276,7 @@ const TABLE: &[(Chord, Command)] = &[
     (Chord::ctrl_shift('+'), Command::Zoom(Zoom::In)),
     (Chord::ctrl('-'), Command::Zoom(Zoom::Out)),
     (Chord::ctrl('b'), Command::Zoom(Zoom::Window)),
+    (Chord::ctrl_shift('b'), Command::Zoom(Zoom::Selection)),
     (Chord::ctrl('0'), Command::Zoom(Zoom::Actual)),
     (Chord::ctrl('r'), Command::Resize),
     (Chord::ctrl_shift('r'), Command::CanvasSize),
@@ -773,6 +775,7 @@ fn run(
                     zoom == Zoom::In,
                 ),
                 Zoom::Window => ui.invoke_fit_canvas(),
+                Zoom::Selection => ui.invoke_zoom_to_selection(),
                 Zoom::Actual => ui.invoke_action(4),
             }
         }
@@ -1167,6 +1170,7 @@ mod tests {
             ("menu-zoom-in", Command::Zoom(Zoom::In)),
             ("menu-zoom-out", Command::Zoom(Zoom::Out)),
             ("menu-zoom-window", Command::Zoom(Zoom::Window)),
+            ("menu-zoom-selection", Command::Zoom(Zoom::Selection)),
             ("menu-actual-size", Command::Zoom(Zoom::Actual)),
             ("menu-resize", Command::Resize),
             ("menu-canvas-size", Command::CanvasSize),
@@ -1438,6 +1442,7 @@ mod tests {
             ("+", true, true, false, Command::Zoom(Zoom::In)),
             ("-", true, false, false, Command::Zoom(Zoom::Out)),
             ("b", true, false, false, Command::Zoom(Zoom::Window)),
+            ("B", true, true, false, Command::Zoom(Zoom::Selection)),
             ("0", true, false, false, Command::Zoom(Zoom::Actual)),
             ("r", true, false, false, Command::Resize),
             ("R", true, true, false, Command::CanvasSize),

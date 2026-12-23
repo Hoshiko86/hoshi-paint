@@ -270,6 +270,7 @@
   "menu_zoom_in": "Zoom &In",
   "menu_zoom_out": "Z&oom Out",
   "menu_zoom_window": "Zoom to &Window",
+  "menu_zoom_selection": "Zoom to &Selection",
   "menu_actual_size": "&Actual Size",
   "menu_pixel_grid": "&Pixel Grid",
   "menu_image": "&Image",

@@ -715,6 +715,63 @@ fn zoom_accelerators_match_the_view_actions_once_per_press() {
 }
 
 #[test]
+fn zoom_to_selection_centers_the_rectangle_from_view_canvas_and_history() {
+    use hoshi_core::{SelectionArea, SelectionMode};
+
+    let app = app();
+    let ui = &app.ui;
+    app.controller
+        .borrow_mut()
+        .active_mut()
+        .unwrap()
+        .select(
+            SelectionArea::Rectangle {
+                x: 40.,
+                y: 30.,
+                width: 80.,
+                height: 40.,
+            },
+            SelectionMode::Replace,
+        )
+        .unwrap();
+    refresh_workspace(ui, &app.controller);
+    ui.invoke_fit_canvas();
+    let fitted = app.controller.borrow().viewport();
+    let check_selection = || {
+        assert!(ui.get_zoom() > 1.);
+        let view = app.controller.borrow().viewport();
+        let (x, y) = view.to_document(
+            f64::from(ui.get_canvas_width()) / 2.,
+            f64::from(ui.get_canvas_height()) / 2.,
+        );
+        assert!((x - 80.).abs() < 1e-8 && (y - 50.).abs() < 1e-8);
+        layer_chord(ui, "b", &[Key::Control]);
+        assert_eq!(app.controller.borrow().viewport(), fitted);
+    };
+
+    ui.invoke_focus_canvas();
+    #[cfg(target_os = "linux")]
+    {
+        let text = ui.global::<Translations>();
+        for label in [text.get_menu_view(), text.get_menu_zoom_selection()] {
+            ElementHandle::find_by_accessible_label(ui, &label)
+                .next()
+                .unwrap()
+                .mock_single_click(PointerEventButton::Left);
+            ui.window().take_snapshot().unwrap();
+        }
+        check_selection();
+    }
+    layer_chord(ui, "B", &[Key::Control, Key::Shift]);
+    check_selection();
+    app.history.show().unwrap();
+    layer_chord(app.history.as_ref(), "B", &[Key::Control, Key::Shift]);
+    check_selection();
+    app.history.hide().unwrap();
+    ui.hide().unwrap();
+}
+
+#[test]
 fn zoom_shortcuts_are_disabled_in_about_and_without_a_document() {
     let app = app();
     let ui = &app.ui;
@@ -726,6 +783,11 @@ fn zoom_shortcuts_are_disabled_in_about_and_without_a_document() {
             assert!(!ui.invoke_shortcut(text.into(), true, false, false, false));
             assert_eq!(ui.get_zoom(), zoom);
         }
+        key(ui, Key::Shift, true);
+        tap(ui, "B");
+        assert!(!ui.invoke_shortcut("B".into(), true, true, false, false));
+        assert_eq!(ui.get_zoom(), zoom);
+        key(ui, Key::Shift, false);
         key(ui, Key::Control, false);
     };
     ui.invoke_show_about();

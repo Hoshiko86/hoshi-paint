@@ -270,6 +270,7 @@
   "menu_zoom_in": "&Acercar",
   "menu_zoom_out": "A&lejar",
   "menu_zoom_window": "Ajustar a la &ventana",
+  "menu_zoom_selection": "Zoom a la &selección",
   "menu_actual_size": "&Tamaño real",
   "menu_pixel_grid": "&Cuadrícula de píxeles",
   "menu_image": "&Imagen",
