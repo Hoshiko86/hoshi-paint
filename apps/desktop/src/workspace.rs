@@ -761,6 +761,74 @@ mod tests {
         assert_eq!(render(&workspace).rgba, before.rgba);
     }
 
+    fn start_stroke(workspace: &mut Workspace) {
+        let controller = workspace.active_mut().unwrap();
+        controller.set_tool(hoshi_controller::Tool::Brush).unwrap();
+        controller.pointer_down(4.5, 8.5).unwrap();
+        controller.pointer_move(20.5, 8.5).unwrap();
+        assert!(controller.document().has_active_stroke());
+    }
+
+    #[test]
+    fn tab_callback_releases_cache_before_committing_stroke() {
+        if run_in_child("tab_callback_releases_cache_before_committing_stroke") {
+            return;
+        }
+        i_slint_backend_testing::init_no_event_loop();
+        let (ui, state) = crate::create_app().unwrap();
+        let first = state.borrow().active_id().unwrap();
+        {
+            let mut workspace = state.borrow_mut();
+            workspace
+                .new_image(512, 512, 96., Color::TRANSPARENT)
+                .unwrap();
+            start_stroke(&mut workspace);
+            let controller = workspace.active().unwrap();
+            let before = memory_usage();
+            controller.cached_document_into::<PreviewImage>();
+            assert!(memory_usage() > before);
+        }
+        let reservation =
+            hoshi_core::MemoryReservation::new(hoshi_core::memory_budget() - memory_usage())
+                .unwrap();
+        ui.invoke_activate_document(first.cast_signed());
+        drop(reservation);
+
+        let workspace = state.borrow();
+        assert!(ui.get_file_error().is_empty());
+        assert_eq!(workspace.active_id(), Some(first));
+        let painted = &workspace.tabs()[1];
+        assert!(painted.dirty());
+        assert_eq!(painted.controller.document().undo_len(), 1);
+        assert!(!painted.controller.document().has_active_stroke());
+    }
+
+    #[test]
+    fn open_callback_reports_stroke_failure_before_loading() {
+        if run_in_child("open_callback_reports_stroke_failure_before_loading") {
+            return;
+        }
+        i_slint_backend_testing::init_no_event_loop();
+        let (ui, state) = crate::create_app().unwrap();
+        let first = state.borrow().active_id();
+        start_stroke(&mut state.borrow_mut());
+        state.borrow_mut().active_mut().unwrap().release_caches();
+        let reservation =
+            hoshi_core::MemoryReservation::new(hoshi_core::memory_budget() - memory_usage())
+                .unwrap();
+        ui.invoke_open_document("missing.hoshi".into());
+        drop(reservation);
+
+        let workspace = state.borrow();
+        assert_eq!(
+            ui.get_file_error(),
+            workspace.text().text("error_memory_limit")
+        );
+        assert_eq!(workspace.active_id(), first);
+        assert!(!workspace.any_dirty());
+        assert_eq!(workspace.active().unwrap().document().undo_len(), 0);
+    }
+
     #[test]
     fn switching_tabs_releases_background_cache() {
         if run_in_child("switching_tabs_releases_background_cache") {
