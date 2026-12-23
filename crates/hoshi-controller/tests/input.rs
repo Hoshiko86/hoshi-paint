@@ -1,7 +1,7 @@
 use hoshi_controller::{
     Controller, ControllerError, HandleKind, ResizeHandle, ScrollAnchor, Tool, ZoomStep,
 };
-use hoshi_core::Color;
+use hoshi_core::{Color, SelectionArea, SelectionMode};
 
 fn draw(controller: &mut Controller) {
     controller.pointer_down(2.0, 3.0).unwrap();
@@ -709,6 +709,51 @@ fn fit_viewport_centers_with_adaptive_margins_and_zoom_limits() {
 }
 
 #[test]
+fn zoom_to_selection_fits_and_centers_bounds_without_changing_history() {
+    for (width, height, window, zoom) in [
+        (32., 8., (288., 160.), 8.),
+        (128., 256., (160., 96.), 0.25),
+        (8., 4., (48., 32.), 4.),
+        (1., 1., (800., 600.), 64.),
+        (128., 64., (1. / 64., 1. / 64.), 1. / 4096.),
+    ] {
+        let mut c = Controller::new(320, 320).unwrap();
+        let (x, y) = (37., 19.);
+        c.select(
+            SelectionArea::Rectangle {
+                x,
+                y,
+                width,
+                height,
+            },
+            SelectionMode::Replace,
+        )
+        .unwrap();
+        let history = c.history_steps();
+        c.zoom_to_selection(window.0, window.1).unwrap();
+        let v = c.viewport();
+        assert_eq!(v.zoom, zoom);
+        assert_eq!(
+            v.to_logical(x + width / 2., y + height / 2.),
+            (window.0 / 2., window.1 / 2.)
+        );
+        assert_eq!(c.history_steps(), history);
+    }
+}
+
+#[test]
+fn zoom_to_selection_without_selection_matches_fit_viewport() {
+    let mut c = Controller::new(128, 80).unwrap();
+    for (width, height) in [(800., 600.), (48., 32.)] {
+        c.fit_viewport(width, height).unwrap();
+        let expected = c.viewport();
+        c.reset_view();
+        c.zoom_to_selection(width, height).unwrap();
+        assert_eq!(c.viewport(), expected);
+    }
+}
+
+#[test]
 fn center_viewport_splits_spare_space_or_overflow_at_current_zoom() {
     // Hand-computed half-differences, retaining fractional pixels on each axis.
     for (image, workspace, zoom, offsets) in [
@@ -728,10 +773,16 @@ fn center_viewport_splits_spare_space_or_overflow_at_current_zoom() {
 #[test]
 fn invalid_workspace_dimensions_leave_the_view_unchanged() {
     let mut c = Controller::new(80, 40).unwrap();
+    c.select_all().unwrap();
     c.zoom_at(12., 17., 2.).unwrap();
     let before = c.viewport();
     for bad in [0., -1., f64::NAN, f64::INFINITY, f64::NEG_INFINITY, 3e9] {
         for (w, h) in [(bad, 100.), (200., bad)] {
+            assert!(matches!(
+                c.zoom_to_selection(w, h),
+                Err(ControllerError::InvalidInput)
+            ));
+            assert_eq!(c.viewport(), before);
             assert!(matches!(
                 c.fit_viewport(w, h),
                 Err(ControllerError::InvalidInput)

@@ -226,23 +226,36 @@ impl Controller {
 
     /// Fit the image with a workspace margin without enlarging it above 100%.
     pub fn fit_viewport(&mut self, width: f64, height: f64) -> Result<(), ControllerError> {
+        let bounds = (0, 0, self.document.width(), self.document.height());
+        self.fit_bounds(width, height, bounds, 1.)
+    }
+
+    /// Fit and center the selection, falling back to fitting the image when empty.
+    pub fn zoom_to_selection(&mut self, width: f64, height: f64) -> Result<(), ControllerError> {
+        let Some(bounds) = self.selection_bounds() else {
+            return self.fit_viewport(width, height);
+        };
+        self.fit_bounds(width, height, bounds, MAX_ZOOM)
+    }
+
+    fn fit_bounds(
+        &mut self,
+        width: f64,
+        height: f64,
+        (left, top, right, bottom): (u32, u32, u32, u32),
+        max_zoom: f64,
+    ) -> Result<(), ControllerError> {
         if !width.is_finite() || !height.is_finite() || width <= 0. || height <= 0. {
             return Err(ControllerError::InvalidInput);
         }
         let margin = 16.0_f64.min(width / 4.).min(height / 4.);
-        let zoom = ((width - margin * 2.) / f64::from(self.document.width()))
-            .min((height - margin * 2.) / f64::from(self.document.height()))
-            .clamp(MIN_ZOOM, 1.);
-        let x = (width - f64::from(self.document.width()) * zoom) / 2.;
-        let y = (height - f64::from(self.document.height()) * zoom) / 2.;
-        if x.abs() > MAX_VIEW_OFFSET || y.abs() > MAX_VIEW_OFFSET {
-            return Err(ControllerError::InvalidInput);
-        }
-        self.viewport = Viewport {
-            zoom,
-            offset_x: x,
-            offset_y: y,
-        };
+        let zoom = ((width - margin * 2.) / f64::from(right - left))
+            .min((height - margin * 2.) / f64::from(bottom - top))
+            .clamp(MIN_ZOOM, max_zoom);
+        let x = (width - (f64::from(left) + f64::from(right)) * zoom) / 2.;
+        let y = (height - (f64::from(top) + f64::from(bottom)) * zoom) / 2.;
+        self.viewport.set_offset(x, y)?;
+        self.viewport.zoom = zoom;
         Ok(())
     }
 
