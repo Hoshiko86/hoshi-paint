@@ -1,11 +1,11 @@
 {
  "pipeline": {
-  "slots_used": 4,
+  "slots_used": 2,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 2,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 842,
@@ -18,12 +18,24 @@
     "since": "2026-12-23T03:58:52Z",
     "runner_wait_since": null,
     "blocks": []
+   },
+   {
+    "pr": 846,
+    "title": "[WAND-2] Magic Wand tool in the controller",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/846",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-23T04:00:14Z",
+    "since": "2026-12-23T04:00:19Z",
+    "runner_wait_since": null,
+    "blocks": []
    }
   ]
  },
- "generated": "2026-12-23T03:59:40+00:00",
+ "generated": "2026-12-23T04:00:29+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 2,
+ "agents_working": 1,
  "active": 3,
  "rows": [
   {
@@ -40,8 +52,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1064,
-   "elapsed_seconds": 1064,
+   "active_seconds": 1113,
+   "elapsed_seconds": 1113,
    "started": "2026-12-23T03:41:56+00:00",
    "finished": null,
    "run_started": "2026-12-23T03:41:59Z",
@@ -51,22 +63,22 @@
    "issue": 845,
    "title": "[WAND-2] Magic Wand tool in the controller",
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/845",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
+   "pr": 846,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/846",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
    "questions": 1,
    "answers": 1,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1061,
-   "elapsed_seconds": 1061,
+   "active_seconds": 1110,
+   "elapsed_seconds": 1110,
    "started": "2026-12-23T03:41:59+00:00",
    "finished": null,
-   "run_started": "2026-12-23T03:42:02Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51240065864"
+   "run_started": "2026-12-23T04:00:18Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51242814511"
   },
   {
    "issue": 807,
@@ -90,8 +102,8 @@
     "deferred": 1,
     "answered_at": "2026-12-23T03:05:48+00:00"
    },
-   "active_seconds": 4630,
-   "elapsed_seconds": 4634,
+   "active_seconds": 4679,
+   "elapsed_seconds": 4683,
    "started": "2026-12-23T02:42:26+00:00",
    "finished": null,
    "run_started": "2026-12-23T03:58:47Z",
