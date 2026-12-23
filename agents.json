@@ -32,20 +32,6 @@
     "blocks": []
    },
    {
-    "pr": 869,
-    "title": "[LASSO-2] Lasso Select tool in the controller",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/869",
-    "stage": "ci",
-    "waits": "CI running: core (macos-latest)",
-    "auto": true,
-    "opened": "2026-12-23T17:17:22Z",
-    "since": "2026-12-23T20:39:46Z",
-    "runner_wait_since": "2026-12-23T20:39:46Z",
-    "blocks": [
-     866
-    ]
-   },
-   {
     "pr": 890,
     "title": "[VIEW-4] Zoom to Selection in the desktop View menu (Ctrl+Shift+B)",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/890",
@@ -56,6 +42,20 @@
     "since": "2026-12-23T20:35:08Z",
     "runner_wait_since": "2026-12-23T20:50:12Z",
     "blocks": []
+   },
+   {
+    "pr": 869,
+    "title": "[LASSO-2] Lasso Select tool in the controller",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/869",
+    "stage": "ci_failed",
+    "waits": "CI cancelled, needs a re-run: core (macos-latest)",
+    "auto": true,
+    "opened": "2026-12-23T17:17:22Z",
+    "since": "2026-12-23T20:54:47Z",
+    "runner_wait_since": null,
+    "blocks": [
+     866
+    ]
    },
    {
     "pr": 888,
@@ -83,7 +83,7 @@
    }
   ]
  },
- "generated": "2026-12-23T20:52:17+00:00",
+ "generated": "2026-12-23T20:55:14+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 4,
@@ -94,20 +94,20 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/861",
    "pr": 869,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/869",
-   "phase": "ci",
-   "label": "CI is running",
+   "phase": "merging",
+   "label": "Ready, waiting to merge",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 4792,
-   "elapsed_seconds": 14019,
+   "active_seconds": 4954,
+   "elapsed_seconds": 14196,
    "started": "2026-12-23T16:58:38+00:00",
    "finished": null,
-   "run_started": "2026-12-23T20:39:44Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51392287434"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/869"
   },
   {
    "issue": 886,
@@ -124,7 +124,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 4268,
-   "elapsed_seconds": 4321,
+   "elapsed_seconds": 4498,
    "started": "2026-12-23T19:40:16+00:00",
    "finished": null,
    "run_started": null,
@@ -145,7 +145,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 4122,
-   "elapsed_seconds": 4317,
+   "elapsed_seconds": 4494,
    "started": "2026-12-23T19:40:20+00:00",
    "finished": null,
    "run_started": null,
@@ -165,8 +165,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2809,
-   "elapsed_seconds": 2813,
+   "active_seconds": 2986,
+   "elapsed_seconds": 2990,
    "started": "2026-12-23T20:05:24+00:00",
    "finished": null,
    "run_started": "2026-12-23T20:34:07Z",
