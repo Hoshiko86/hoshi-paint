@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [
    {
@@ -20,15 +20,15 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/877",
     "first": false,
     "state": "files",
-    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs, apps/desktop/ui/localization.slint in use by #865",
+    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs, apps/desktop/ui/localization.slint in use by PR 879",
     "held_by": [
-     "#865"
+     "PR 879"
     ]
    }
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
    {
     "pr": 867,
@@ -40,6 +40,32 @@
     "opened": "2026-12-23T17:05:45Z",
     "since": "2026-12-23T17:07:12Z",
     "runner_wait_since": null,
+    "blocks": []
+   },
+   {
+    "pr": 869,
+    "title": "[LASSO-2] Lasso Select tool in the controller",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/869",
+    "stage": "ci",
+    "waits": "CI running: core (macos-latest)",
+    "auto": true,
+    "opened": "2026-12-23T17:17:22Z",
+    "since": "2026-12-23T18:34:31Z",
+    "runner_wait_since": "2026-12-23T18:34:31Z",
+    "blocks": [
+     866
+    ]
+   },
+   {
+    "pr": 870,
+    "title": "[CLEAN-12] Split desktop files.rs into decode and save modules",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/870",
+    "stage": "ci",
+    "waits": "CI running: core (macos-latest)",
+    "auto": true,
+    "opened": "2026-12-23T17:22:44Z",
+    "since": "2026-12-23T18:34:29Z",
+    "runner_wait_since": "2026-12-23T18:34:29Z",
     "blocks": []
    },
    {
@@ -67,58 +93,46 @@
     "blocks": []
    },
    {
-    "pr": 869,
-    "title": "[LASSO-2] Lasso Select tool in the controller",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/869",
-    "stage": "ci_failed",
-    "waits": "CI cancelled, needs a re-run: core (macos-latest)",
+    "pr": 879,
+    "title": "[PASTE-3] Paste into New Layer in core and the controller",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/879",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
     "auto": true,
-    "opened": "2026-12-23T17:17:22Z",
-    "since": "2026-12-23T18:25:51Z",
+    "opened": "2026-12-23T18:33:52Z",
+    "since": "2026-12-23T18:33:56Z",
     "runner_wait_since": null,
     "blocks": [
-     866
+     877
     ]
-   },
-   {
-    "pr": 870,
-    "title": "[CLEAN-12] Split desktop files.rs into decode and save modules",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/870",
-    "stage": "ci_failed",
-    "waits": "CI cancelled, needs a re-run: core (macos-latest)",
-    "auto": true,
-    "opened": "2026-12-23T17:22:44Z",
-    "since": "2026-12-23T18:25:48Z",
-    "runner_wait_since": null,
-    "blocks": []
    }
   ]
  },
- "generated": "2026-12-23T18:27:02+00:00",
+ "generated": "2026-12-23T18:34:08+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
+ "agents_working": 0,
  "active": 3,
  "rows": [
   {
    "issue": 865,
    "title": "[PASTE-3] Paste into New Layer in core and the controller",
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/865",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
+   "pr": 879,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/879",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 962,
-   "elapsed_seconds": 966,
+   "active_seconds": 1388,
+   "elapsed_seconds": 1392,
    "started": "2026-12-23T18:10:56+00:00",
    "finished": null,
-   "run_started": "2026-12-23T18:11:00Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51403347195"
+   "run_started": "2026-12-23T18:33:55Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51408078574"
   },
   {
    "issue": 861,
@@ -135,7 +149,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 4956,
-   "elapsed_seconds": 5304,
+   "elapsed_seconds": 5730,
    "started": "2026-12-23T16:58:38+00:00",
    "finished": null,
    "run_started": null,
@@ -164,7 +178,7 @@
     "answered_at": "2026-12-23T17:24:42+00:00"
    },
    "active_seconds": 5209,
-   "elapsed_seconds": 5278,
+   "elapsed_seconds": 5704,
    "started": "2026-12-23T16:59:04+00:00",
    "finished": null,
    "run_started": null,
