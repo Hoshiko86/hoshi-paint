@@ -31,18 +31,6 @@
   "codex_running": 0,
   "merge_line": [
    {
-    "pr": 867,
-    "title": "Dashboard: split CI re-runs into flaky tests, runs with no machine and other infra",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/867",
-    "stage": "owner_merge",
-    "waits": "Ready: waits for your merge",
-    "auto": false,
-    "opened": "2026-12-23T17:05:45Z",
-    "since": "2026-12-23T17:07:12Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
     "pr": 869,
     "title": "[LASSO-2] Lasso Select tool in the controller",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/869",
@@ -69,32 +57,6 @@
     "blocks": []
    },
    {
-    "pr": 879,
-    "title": "[PASTE-3] Paste into New Layer in core and the controller",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/879",
-    "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 4 more",
-    "auto": true,
-    "opened": "2026-12-23T18:33:52Z",
-    "since": "2026-12-23T18:34:03Z",
-    "runner_wait_since": "2026-12-23T18:34:20Z",
-    "blocks": [
-     877
-    ]
-   },
-   {
-    "pr": 860,
-    "title": "ci: dispatcher re-runs starved macOS jobs on main's CI",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/860",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
-    "auto": false,
-    "opened": "2026-12-23T16:57:29Z",
-    "since": "2026-12-23T17:02:09Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
     "pr": 868,
     "title": "Dashboard: don't count main runs that only lacked a runner as red",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/868",
@@ -102,13 +64,27 @@
     "waits": "Waiting for Claude's review",
     "auto": false,
     "opened": "2026-12-23T17:10:39Z",
-    "since": "2026-12-23T17:11:09Z",
+    "since": "2026-12-23T18:40:40Z",
     "runner_wait_since": null,
     "blocks": []
+   },
+   {
+    "pr": 879,
+    "title": "[PASTE-3] Paste into New Layer in core and the controller",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/879",
+    "stage": "fixes",
+    "waits": "Independent audit: 3 accepted finding(s) to fix",
+    "auto": true,
+    "opened": "2026-12-23T18:33:52Z",
+    "since": "2026-12-23T18:36:20Z",
+    "runner_wait_since": null,
+    "blocks": [
+     877
+    ]
    }
   ]
  },
- "generated": "2026-12-23T18:35:22+00:00",
+ "generated": "2026-12-23T18:40:36+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 3,
@@ -127,8 +103,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 4092,
-   "elapsed_seconds": 5804,
+   "active_seconds": 4406,
+   "elapsed_seconds": 6118,
    "started": "2026-12-23T16:58:38+00:00",
    "finished": null,
    "run_started": "2026-12-23T18:34:29Z",
@@ -156,8 +132,8 @@
     "deferred": 3,
     "answered_at": "2026-12-23T17:24:42+00:00"
    },
-   "active_seconds": 4347,
-   "elapsed_seconds": 5778,
+   "active_seconds": 4661,
+   "elapsed_seconds": 6092,
    "started": "2026-12-23T16:59:04+00:00",
    "finished": null,
    "run_started": "2026-12-23T18:34:26Z",
@@ -176,9 +152,17 @@
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 1462,
-   "elapsed_seconds": 1466,
+   "audit": {
+    "audits": 1,
+    "findings": 4,
+    "accepted": 3,
+    "resolved": 0,
+    "declined": 0,
+    "deferred": 1,
+    "answered_at": "2026-12-23T18:36:19+00:00"
+   },
+   "active_seconds": 1776,
+   "elapsed_seconds": 1780,
    "started": "2026-12-23T18:10:56+00:00",
    "finished": null,
    "run_started": "2026-12-23T18:33:55Z",
@@ -385,7 +369,7 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2084,
+   "active_seconds": 602,
    "elapsed_seconds": 2084,
    "started": "2026-12-22T23:55:48+00:00",
    "finished": "2026-12-23T00:30:32+00:00",
