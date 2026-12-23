@@ -1,6 +1,6 @@
 # Paint.NET parity inventory
 
-As of **2026-12-22**. Compares Paint.NET **5.2** (released 2026-11-10) with Hoshi
+As of **2026-12-23**. Compares Paint.NET **5.2** (released 2026-11-10) with Hoshi
 Paint at current `main` (the Slint desktop app `apps/desktop`, ADR 0006, + `hoshi-core` + `hoshi-controller`).
 
 Hoshi Paint is *inspired by* Paint.NET's workflow. It is an original
@@ -84,13 +84,13 @@ enum also has `Pan`, which has no button.
 | Tool keys | S (cycles Rect/Lasso/Ellipse/Wand), M, Z, H, F, G, B, E, P, K, L, R, T, O (Line/Curve, then Shapes) | 🟡 | Letters with Paint.NET's cycling for the tools that exist (#404, ADR 0011 slice 3); the rest arrive with their tools |
 | [Rectangle Select](https://www.getpaint.net/doc/latest/RectangleSelectionTool.html) | Normal / Fixed Ratio / Fixed Size; Shift = square | 🟡 | Tools button and S key in the desktop (#610), on the controller tool (#468). Missing: Fixed Ratio / Fixed Size |
 | [Ellipse Select](https://www.getpaint.net/doc/latest/EllipseSelectionTool.html) | Shift = circle | ✅ | Tools button and the repeated-S cycle in the desktop (#812), on the controller tool with Shift circles and all five selection modes (#705) |
-| [Lasso Select](https://www.getpaint.net/doc/latest/LassoSelectionTool.html) | Freeform outline | 📋 | #52 (roadmap 0.1.0) |
-| [Magic Wand](https://www.getpaint.net/doc/latest/MagicWand.html) | Tolerance; Contiguous/Global flood (Shift = global); Layer/Image sampling | 🟡 | Core only: tolerance, flood modes and sampling (#774), fast path at 100% (#786). Missing: controller tool, Tools button and options (#52) |
+| [Lasso Select](https://www.getpaint.net/doc/latest/LassoSelectionTool.html) | Freeform outline | 🟡 | Controller tool with all selection modes (#869). Missing: Tools button and S cycle in the desktop (#52) |
+| [Magic Wand](https://www.getpaint.net/doc/latest/MagicWand.html) | Tolerance; Contiguous/Global flood (Shift = global); Layer/Image sampling | ✅ | Tools button and S key (#851), Flood mode, Sampling and Tolerance in the tool options bar (#853), controller tool (#846), core (#774, #786) |
 | [Move Pixels](https://www.getpaint.net/doc/latest/MoveTools.html) (renamed 5.2) | Move/resize/rotate pixels, Ctrl = copy; resampling incl. Nearest Neighbor (Antialiased) (5.2) | 🟡 | Tool in the desktop (#469): lift, move, Ctrl-copy, scale, rotate, Finish Pixels, one undo step (#429, #441, #454). Missing: resampling choice |
 | [Move Selection](https://www.getpaint.net/doc/latest/MoveTools.html) | Edits the outline only | 📋 | #52 (roadmap 0.1.0) |
 | [Zoom tool](https://www.getpaint.net/doc/latest/ViewTools.html) | Left click in, right click out | 🟡 | Zoom buttons, View menu and Ctrl++/−/B/0 (#395), wheel zoom at the pointer; no Zoom tool |
 | [Pan tool](https://www.getpaint.net/doc/latest/ViewTools.html) | H; Space+drag from any tool; middle drag | 🟡 | Middle-drag, Space+drag and H (#404); no Pan tool button |
-| [Paint Bucket](https://www.getpaint.net/doc/latest/PaintBucket.html) | Tolerance, flood mode, Layer/Image sampling, Ctrl = Image (5.2); fill style, AA, blend mode | 🟡 | Core only: flood fill sharing Magic Wand's sampling, clipped to the selection, one history entry (#820). Missing: controller tool, Tools button and options (roadmap 0.2.0) |
+| [Paint Bucket](https://www.getpaint.net/doc/latest/PaintBucket.html) | Tolerance, flood mode, Layer/Image sampling, Ctrl = Image (5.2); fill style, AA, blend mode | 🟡 | Tools button and F key (#851), Flood mode, Sampling and Tolerance in the tool options bar (#853), controller tool (#849), core (#820). Missing: fill style, antialiasing, blend mode |
 | [Gradient](https://www.getpaint.net/doc/latest/GradientTool.html) | 7 types: Linear, Linear (Reflected), Diamond, Radial, Conical, Spiral (Clockwise), Spiral (Anticlockwise); Color/Transparency mode; repeat modes; editable nubs | 📋 | #24 (multi-stop gradient, enhancement) |
 | [Paintbrush](https://www.getpaint.net/doc/latest/Paintbrush.html) | Decimal size, pressure (5.0), hardness, spacing (5.0), smoothing (5.0), fill style, AA, blend mode | 🟡 | Size, Hardness, Spacing, Fill, Path smoothing and AA in the tool options bar (ADR 0010, #377); Primary/Secondary by button; one history entry per stroke. B key (#404). Missing: pressure in the desktop (the controller takes it, #694; ADR 0005), blend mode |
 | [Eraser](https://www.getpaint.net/doc/latest/EraserTool.html) | Size, pressure, hardness; fill pattern (5.2) | 🟡 | Shares the brush settings in the bar (#377); E key (#404). Missing: pressure in the desktop (controller: #694) |
@@ -118,7 +118,7 @@ Docs: [SelectionTools](https://www.getpaint.net/doc/latest/SelectionTools.html),
 
 | Feature | Paint.NET notes | Hoshi status | Issue/notes |
 | --- | --- | --- | --- |
-| Rect / ellipse / lasso / wand selections | See Tools | 📋 | #52. Core: `Selection` combine/mask/transform (#168, #170, #200); selection in undo history #314; public commands #327; tools: ADR 0001 slice 11 |
+| Rect / ellipse / lasso / wand selections | See Tools | 🟡 | Rectangle (#610), Ellipse (#812) and Magic Wand (#851) in the desktop; Lasso in the controller only (#869) |
 | Selection modes | Replace, Add (union), Subtract, Intersect, Invert; Ctrl/Alt with left or right drag | 📋 | #52; `combine` modes: #168 |
 | Selection clipping | Pixelated / Antialiased | 📋 | #52. Core clips committed edits and live previews to an antialiased mask (#364, #379); no Pixelated/Antialiased setting yet (no selection UI) |
 | Select All / Deselect | Ctrl+A / Ctrl+D (or Enter) | ✅ | Edit menu + Ctrl+A/D (#484); Enter commits a live edit, then deselects (ADR 0011 slice 6) |
@@ -126,7 +126,7 @@ Docs: [SelectionTools](https://www.getpaint.net/doc/latest/SelectionTools.html),
 | Erase Selection / Fill Selection | Delete / Backspace | ✅ | Edit menu, Delete / Backspace (#751) |
 | Copy Selection / Paste Selection | Ctrl+Alt+Shift+C / V; polygon JSON; Paste combine modes | 📋 | #52 |
 | Crop to Selection | Image menu, Ctrl+Shift+X | ✅ | Image menu and Ctrl+Shift+X (#751) |
-| Zoom to Selection | Ctrl+Shift+B | ❌ | |
+| Zoom to Selection | Ctrl+Shift+B | ✅ | View menu and Ctrl+Shift+B; Zoom to Window when nothing is selected (#890) |
 | Selection-limited adjustments/effects | Applies only inside the selection | 📋 | #52 (one `clip` path, ADR 0001) |
 
 ## Edit & clipboard
@@ -138,9 +138,9 @@ Docs: [EditMenu](https://www.getpaint.net/doc/latest/EditMenu.html),
 | --- | --- | --- | --- |
 | Edit menu | Present | 🟡 | Undo and Redo (#395); clipboard and selection items come with #52 |
 | Undo / Redo | Ctrl+Z / Ctrl+Y | ✅ | Plus toolbar and History. **Note:** Paint.NET binds Ctrl+Shift+Z to Layers → Rotate / Zoom, not Redo. Hoshi follows Paint.NET: Ctrl+Shift+Z is unbound, reserved for Rotate / Zoom; Caps Lock fixed (#41) |
-| Cut / Copy / Paste | Ctrl+X/C/V; Copy with no selection copies the layer; Paste selects and activates Move Pixels | 🟡 | Copy and Cut in core and the controller (#736). Missing: menu items and keys in the desktop, Paste (#564) |
-| Copy Flattened (renamed 5.2) | Ctrl+Shift+C, all layers | 🟡 | Core and controller (#736). Missing: menu item and key in the desktop |
-| Paste into New Layer | Ctrl+Shift+V | 📋 | #52 |
+| Cut / Copy / Paste | Ctrl+X/C/V; Copy with no selection copies the layer; Paste selects and activates Move Pixels | ✅ | Edit menu and keys with the system clipboard (#855, #859); Paste floats the pixels in Move Pixels (#857) |
+| Copy Flattened (renamed 5.2) | Ctrl+Shift+C, all layers | ✅ | Edit menu and Ctrl+Shift+C (#855) |
+| Paste into New Layer | Ctrl+Shift+V | 🟡 | Core and controller, one undo step (#879). Missing: menu item and Ctrl+Shift+V in the desktop |
 | Paste into New Image | Ctrl+Alt+V, sized to the clipboard | 📋 | #52 |
 | Paste canvas-resize prompt | Offered when the paste is larger than the canvas | ❌ | |
 | New image sized from clipboard | File → New defaults to the clipboard image size | ❌ | IMAGE_MENU.md "clipboard-based defaults" |
@@ -240,7 +240,7 @@ preview, the controller job runner and the dialog are the next ADR 0002 slices.
 | Exposure (5.0) | | ❌ | |
 | Highlights / Shadows (5.0) | | ❌ | |
 | Hue / Saturation | Ctrl+Shift+U; hue, saturation, lightness | ❌ | Roadmap 0.3.0 |
-| Invert Alpha | Ctrl+Alt+I | ❌ | |
+| Invert Alpha | Ctrl+Alt+I | 🟡 | Core only (#875); no menu yet |
 | Invert Colors | Ctrl+Shift+I | 🟡 | Core only (#511); no menu yet |
 | Levels | Ctrl+L; per-channel input/output/gamma, Auto | ❌ | Roadmap 0.3.0 |
 | Posterize | Ctrl+Shift+P; 2–64 levels; alpha (5.0) | ❌ | |
@@ -512,24 +512,24 @@ Counts are per table row in each area. Hoshi-only extras are not counted.
 
 | Area | ✅ | 🟡 | 📋 | ❌ | Rows |
 | --- | --- | --- | --- | --- | --- |
-| Tools | 6 | 16 | 3 | 4 | 29 |
-| Selection | 4 | 0 | 5 | 1 | 10 |
-| Edit & clipboard | 1 | 3 | 2 | 2 | 8 |
+| Tools | 7 | 16 | 2 | 4 | 29 |
+| Selection | 5 | 1 | 4 | 0 | 10 |
+| Edit & clipboard | 3 | 2 | 1 | 2 | 8 |
 | View | 2 | 8 | 1 | 3 | 14 |
 | Image menu | 4 | 4 | 0 | 1 | 9 |
 | Layers (incl. blend modes) | 10 | 1 | 2 | 4 | 17 |
-| Adjustments | 0 | 4 | 0 | 10 | 14 |
+| Adjustments | 0 | 5 | 0 | 9 | 14 |
 | Effects | 0 | 0 | 0 | 50 | 50 |
 | Colors & palettes | 9 | 3 | 0 | 0 | 12 |
 | History | 8 | 0 | 0 | 0 | 8 |
 | File formats | 3 | 10 | 0 | 12 | 25 |
 | Settings, shortcuts, plugins | 3 | 4 | 1 | 9 | 17 |
 | Platform | 4 | 3 | 1 | 4 | 12 |
-| **Total** | **54** | **56** | **15** | **100** | **225** |
+| **Total** | **58** | **57** | **12** | **98** | **225** |
 
 The largest gaps (2026-12-18), in the order planned:
-1. **Selections in the UI** (#52): Move Selection, the clipboard in the desktop, Magic Wand in the UI (core done, #774) and Lasso Select. Rectangle Select (#610), Ellipse Select (#812), Erase/Fill/Crop to Selection (#751), Move Pixels, marching ants and the Edit menu's selection commands have shipped (#469, #453, #484).
-2. **Missing tools**: Paint Bucket in the UI (core done, #820), Text, Gradient (#24), Clone Stamp, Recolor (tracker #565). Line/Curve and Pencil have shipped except their blend modes.
+1. **Selections in the UI** (#52): Move Selection, Paste into New Layer/Image in the desktop and Lasso Select's Tools button (controller done, #869). Rectangle Select (#610), Ellipse Select (#812), Magic Wand (#851, #853), Cut/Copy/Paste (#855, #859), Erase/Fill/Crop to Selection (#751), Move Pixels, marching ants and the Edit menu's selection commands have shipped (#469, #453, #484).
+2. **Missing tools**: Paint Bucket's fill style, antialiasing and blend mode (the tool shipped, #851), Text, Gradient (#24), Clone Stamp, Recolor (tracker #565). Line/Curve and Pencil have shipped except their blend modes.
 3. **Layer blend modes on real layers** (ADR 0004 formulas done, #351): FP32 multi-layer compositing via ADR 0013's tile cache, the blend property, `.hoshi` V3; also Rotate / Zoom.
 4. **Adjustments and effects** (ADR 0002): core has the parameter schema, three adjustments (#511) and the preview/commit path (#785); next the job runner, the dialog and the Adjustments menu.
 5. **View polish**: Pixel Grid done (#449, View menu only); next Rulers, Units, keyboard scrolling, zoom steps, and a Pixel Grid toolbar toggle.
