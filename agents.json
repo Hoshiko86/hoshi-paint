@@ -23,11 +23,11 @@
     "pr": 839,
     "title": "[AUDIT] Saving must not write a document with an unapplied effect preview",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/839",
-    "stage": "ci_failed",
-    "waits": "CI failed: merge-after-review / gate",
+    "stage": "ci",
+    "waits": "CI running: merge-after-review / recheck",
     "auto": true,
     "opened": "2026-12-23T01:20:51Z",
-    "since": "2026-12-23T01:32:05Z",
+    "since": "2026-12-23T02:40:18Z",
     "runner_wait_since": null,
     "blocks": [
      807
@@ -35,7 +35,7 @@
    }
   ]
  },
- "generated": "2026-12-23T01:40:02+00:00",
+ "generated": "2026-12-23T02:40:12+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -47,7 +47,7 @@
    "pr": 839,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/839",
    "phase": "merging",
-   "label": "Ready, waiting to merge",
+   "label": "Merging",
    "agent": false,
    "questions": 0,
    "answers": 0,
@@ -62,12 +62,12 @@
     "deferred": 2,
     "answered_at": "2026-12-23T01:22:32+00:00"
    },
-   "active_seconds": 1940,
-   "elapsed_seconds": 2419,
+   "active_seconds": 1941,
+   "elapsed_seconds": 6029,
    "started": "2026-12-23T00:59:43+00:00",
    "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/839"
+   "run_started": "2026-12-23T02:39:53Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51217451475"
   },
   {
    "issue": 746,
@@ -139,35 +139,6 @@
    "finished": "2026-12-22T02:43:30+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/778"
-  },
-  {
-   "issue": 773,
-   "title": "[DISPATCH-1] Dispatcher: start only owner-queued tasks, reserve safely, never drop files",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/773",
-   "pr": 780,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/780",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": {
-    "audits": 1,
-    "findings": 5,
-    "accepted": 5,
-    "resolved": 0,
-    "declined": 0,
-    "deferred": 0,
-    "answered_at": "2026-12-22T02:36:42+00:00"
-   },
-   "active_seconds": 0,
-   "elapsed_seconds": 653,
-   "started": "2026-12-22T02:25:45+00:00",
-   "finished": "2026-12-22T02:36:38+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/780"
   },
   {
    "issue": 769,
