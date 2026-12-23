@@ -744,18 +744,18 @@
  {
   "date": "2026-12-23",
   "coverage": 93.94,
-  "tests": 1264,
+  "tests": 1286,
   "mutation_score": 83.1,
   "parity": 36.4,
-  "issues_clean": 88.3,
+  "issues_clean": 88.1,
   "cycle_median_hours": 0.56,
-  "flaky_percent": 5.8,
-  "main_green": 82.8,
-  "first_pass": 92.1,
+  "flaky_percent": 6.3,
+  "main_green": 82.5,
+  "first_pass": 92.3,
   "owner_inbox": 1,
-  "spend_7d": 155.48,
-  "visitors_14d": 38,
-  "merged_week": 112,
+  "spend_7d": 167.5,
+  "visitors_14d": 39,
+  "merged_week": 116,
   "stars": 0
  }
 ]
