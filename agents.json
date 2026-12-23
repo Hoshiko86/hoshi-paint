@@ -11,17 +11,17 @@
     "pr": 857,
     "title": "[PASTE-1] Paste as floating pixels in core and the controller",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/857",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
+    "stage": "ci",
+    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 3 more",
     "auto": true,
     "opened": "2026-12-23T12:01:59Z",
-    "since": "2026-12-23T12:22:42Z",
-    "runner_wait_since": null,
+    "since": "2026-12-23T12:22:50Z",
+    "runner_wait_since": "2026-12-23T12:23:08Z",
     "blocks": []
    }
   ]
  },
- "generated": "2026-12-23T12:22:54+00:00",
+ "generated": "2026-12-23T12:23:42+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -48,8 +48,8 @@
     "deferred": 0,
     "answered_at": "2026-12-23T12:04:27+00:00"
    },
-   "active_seconds": 2489,
-   "elapsed_seconds": 2490,
+   "active_seconds": 2537,
+   "elapsed_seconds": 2538,
    "started": "2026-12-23T11:41:24+00:00",
    "finished": null,
    "run_started": "2026-12-23T12:22:41Z",
