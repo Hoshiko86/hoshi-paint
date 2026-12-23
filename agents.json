@@ -46,12 +46,12 @@
     "pr": 805,
     "title": "[AUDIT] Opening a file keeps the old tab's render cache while the new file loads",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/805",
-    "stage": "ci",
-    "waits": "CI running: core (macos-latest)",
+    "stage": "ci_failed",
+    "waits": "CI cancelled, needs a re-run: core (macos-latest)",
     "auto": true,
     "opened": "2026-12-22T05:48:43Z",
-    "since": "2026-12-22T23:55:18Z",
-    "runner_wait_since": "2026-12-22T23:55:18Z",
+    "since": "2026-12-23T00:10:20Z",
+    "runner_wait_since": null,
     "blocks": [
      794,
      807
@@ -59,7 +59,7 @@
    }
   ]
  },
- "generated": "2026-12-23T00:09:39+00:00",
+ "generated": "2026-12-23T00:10:53+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
  "active": 2,
@@ -78,8 +78,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 831,
-   "elapsed_seconds": 831,
+   "active_seconds": 905,
+   "elapsed_seconds": 905,
    "started": "2026-12-22T23:55:48+00:00",
    "finished": null,
    "run_started": "2026-12-22T23:55:51Z",
@@ -91,8 +91,8 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/797",
    "pr": 805,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/805",
-   "phase": "ci",
-   "label": "CI is running",
+   "phase": "merging",
+   "label": "Ready, waiting to merge",
    "agent": false,
    "questions": 0,
    "answers": 0,
@@ -102,12 +102,12 @@
     "audits": 1,
     "findings": 2
    },
-   "active_seconds": 5295,
-   "elapsed_seconds": 67343,
+   "active_seconds": 5356,
+   "elapsed_seconds": 67417,
    "started": "2026-12-22T05:27:16+00:00",
    "finished": null,
-   "run_started": "2026-12-22T23:55:14Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51186485703"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/805"
   },
   {
    "issue": 746,
