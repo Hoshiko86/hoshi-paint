@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [
    {
@@ -19,31 +19,14 @@
     "title": "[VIEW-4] Zoom to Selection in the desktop View menu (Ctrl+Shift+B)",
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/877",
     "first": false,
-    "state": "files",
-    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs, apps/desktop/ui/localization.slint in use by PR 879",
-    "held_by": [
-     "PR 879"
-    ]
+    "state": "next",
+    "waits": "Starts at the next dispatch"
    }
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
-   {
-    "pr": 879,
-    "title": "[PASTE-3] Paste into New Layer in core and the controller",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/879",
-    "stage": "merging",
-    "waits": "Ready: merges automatically",
-    "auto": true,
-    "opened": "2026-12-23T18:33:52Z",
-    "since": "2026-12-23T18:56:16Z",
-    "runner_wait_since": null,
-    "blocks": [
-     877
-    ]
-   },
    {
     "pr": 882,
     "title": "Dashboard: shorter auditor card with pages and plain titles",
@@ -69,6 +52,18 @@
     "blocks": []
    },
    {
+    "pr": 889,
+    "title": "[CLEAN-16] Split controller preview.rs into sampling and overlay modules",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/889",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-23T20:04:08Z",
+    "since": "2026-12-23T20:04:12Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
+   {
     "pr": 869,
     "title": "[LASSO-2] Lasso Select tool in the controller",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/869",
@@ -84,32 +79,11 @@
    }
   ]
  },
- "generated": "2026-12-23T20:03:01+00:00",
+ "generated": "2026-12-23T20:04:26+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
+ "agents_working": 0,
  "active": 4,
  "rows": [
-  {
-   "issue": 886,
-   "title": "[CLEAN-16] Split controller preview.rs into sampling and overlay modules",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/886",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 1365,
-   "elapsed_seconds": 1365,
-   "started": "2026-12-23T19:40:16+00:00",
-   "finished": null,
-   "run_started": "2026-12-23T19:40:20Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51421424725"
-  },
   {
    "issue": 865,
    "title": "[PASTE-3] Paste into New Layer in core and the controller",
@@ -133,11 +107,32 @@
     "answered_at": "2026-12-23T18:36:19+00:00"
    },
    "active_seconds": 6144,
-   "elapsed_seconds": 6725,
+   "elapsed_seconds": 6810,
    "started": "2026-12-23T18:10:56+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/879"
+  },
+  {
+   "issue": 886,
+   "title": "[CLEAN-16] Split controller preview.rs into sampling and overlay modules",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/886",
+   "pr": 889,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/889",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 1450,
+   "elapsed_seconds": 1450,
+   "started": "2026-12-23T19:40:16+00:00",
+   "finished": null,
+   "run_started": "2026-12-23T20:04:11Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51426143328"
   },
   {
    "issue": 861,
@@ -154,7 +149,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 4955,
-   "elapsed_seconds": 11063,
+   "elapsed_seconds": 11148,
    "started": "2026-12-23T16:58:38+00:00",
    "finished": null,
    "run_started": null,
@@ -174,8 +169,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1361,
-   "elapsed_seconds": 1361,
+   "active_seconds": 1446,
+   "elapsed_seconds": 1446,
    "started": "2026-12-23T19:40:20+00:00",
    "finished": null,
    "run_started": "2026-12-23T20:01:47Z",
