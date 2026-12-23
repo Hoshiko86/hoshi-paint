@@ -147,7 +147,9 @@ impl Manager {
             };
             // This first stroke commit shares the render cache's memory budget.
             active.release_caches();
-            active.pointer_up().and(active.set_aspect_lock(false))
+            active
+                .pointer_up()
+                .and_then(|()| active.set_aspect_lock(false))
         };
         if let Err(error) = result {
             self.error(ui, crate::error_text::controller(&self.text, &error));
@@ -174,7 +176,7 @@ impl Manager {
             self.error(ui, failures.join("\n"))
         }
     }
-    fn begin(&self, ui: &AppWindow, goal: Goal, ids: Vec<u32>) {
+    fn begin(&self, ui: &AppWindow, goal: Goal, ids: impl FnOnce(&Workspace) -> VecDeque<u32>) {
         // Preparing the close flow hides the panels, so snapshot their live state first.
         let exit_layout = (goal == Goal::Exit)
             .then(|| crate::layout::capture(ui))
@@ -184,15 +186,21 @@ impl Manager {
         }
         *self.flow.borrow_mut() = Flow {
             goal: Some(goal),
-            queue: ids.into(),
+            queue: ids(&self.state.borrow()),
             exit_layout,
             save: None,
         };
         self.advance(ui);
     }
     fn begin_all(&self, ui: &AppWindow, goal: Goal) {
-        let ids = self.state.borrow().tabs().iter().map(|t| t.id).collect();
-        self.begin(ui, goal, ids);
+        self.begin(ui, goal, |state| {
+            state
+                .tabs()
+                .iter()
+                .filter(|tab| goal != Goal::SaveAll || tab.dirty())
+                .map(|tab| tab.id)
+                .collect()
+        });
     }
     fn advance(&self, ui: &AppWindow) {
         loop {
@@ -285,12 +293,12 @@ impl Manager {
             });
             (tab.id, supported, suggested)
         };
+        if !self.prepare(ui) {
+            return;
+        }
         let path = if !force_as && existing.is_some() {
             existing
         } else {
-            if !self.prepare(ui) {
-                return;
-            }
             ui.set_file_busy(true);
             let picked = self.dialogs.save(ui.window(), &suggested);
             ui.set_file_busy(false);
@@ -390,21 +398,11 @@ impl Manager {
             }
             FileAction::Save => self.save(ui, false),
             FileAction::SaveAs => self.save(ui, true),
-            FileAction::SaveAll => {
-                let ids = self
-                    .state
-                    .borrow()
-                    .tabs()
-                    .iter()
-                    .filter(|t| t.dirty())
-                    .map(|t| t.id)
-                    .collect();
-                self.begin(ui, Goal::SaveAll, ids)
-            }
+            FileAction::SaveAll => self.begin_all(ui, Goal::SaveAll),
             FileAction::Close => {
                 let id = self.state.borrow().active_id();
                 if let Some(id) = id {
-                    self.begin(ui, Goal::Close, vec![id])
+                    self.begin(ui, Goal::Close, |_| VecDeque::from([id]))
                 }
             }
             FileAction::CloseAll => self.begin_all(ui, Goal::Close),
@@ -481,7 +479,7 @@ pub(super) fn bind(
         if let Some(ui) = main.upgrade()
             && !ui.get_modal_visible()
         {
-            m.begin(&ui, Goal::Close, vec![id.cast_unsigned()])
+            m.begin(&ui, Goal::Close, |_| VecDeque::from([id.cast_unsigned()]))
         }
     });
     let (main, m) = (ui.as_weak(), manager.clone());
