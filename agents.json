@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 3,
+  "slots_used": 2,
   "slots": 4,
   "up_next": [
    {
@@ -28,7 +28,7 @@
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 2,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 867,
@@ -47,7 +47,7 @@
     "title": "[LASSO-2] Lasso Select tool in the controller",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/869",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 3 more",
+    "waits": "CI running: Analyze (rust), core (macos-latest), core (windows-latest) and 2 more",
     "auto": true,
     "opened": "2026-12-23T17:17:22Z",
     "since": "2026-12-23T17:17:44Z",
@@ -55,6 +55,30 @@
     "blocks": [
      866
     ]
+   },
+   {
+    "pr": 870,
+    "title": "[CLEAN-12] Split desktop files.rs into decode and save modules",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/870",
+    "stage": "ci",
+    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 3 more",
+    "auto": true,
+    "opened": "2026-12-23T17:22:44Z",
+    "since": "2026-12-23T17:23:09Z",
+    "runner_wait_since": "2026-12-23T17:23:09Z",
+    "blocks": []
+   },
+   {
+    "pr": 871,
+    "title": "[VIEW-3] Zoom to Selection in the controller",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/871",
+    "stage": "ci",
+    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 3 more",
+    "auto": true,
+    "opened": "2026-12-23T17:22:56Z",
+    "since": "2026-12-23T17:23:16Z",
+    "runner_wait_since": "2026-12-23T17:23:37Z",
+    "blocks": []
    },
    {
     "pr": 860,
@@ -79,34 +103,10 @@
     "since": "2026-12-23T17:11:09Z",
     "runner_wait_since": null,
     "blocks": []
-   },
-   {
-    "pr": 870,
-    "title": "[CLEAN-12] Split desktop files.rs into decode and save modules",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/870",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
-    "auto": true,
-    "opened": "2026-12-23T17:22:44Z",
-    "since": "2026-12-23T17:22:48Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
-    "pr": 871,
-    "title": "[VIEW-3] Zoom to Selection in the controller",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/871",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
-    "auto": true,
-    "opened": "2026-12-23T17:22:56Z",
-    "since": "2026-12-23T17:23:00Z",
-    "runner_wait_since": null,
-    "blocks": []
    }
   ]
  },
- "generated": "2026-12-23T17:23:00+00:00",
+ "generated": "2026-12-23T17:24:22+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
  "active": 4,
@@ -125,54 +125,12 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1455,
-   "elapsed_seconds": 1459,
+   "active_seconds": 1537,
+   "elapsed_seconds": 1541,
    "started": "2026-12-23T16:58:41+00:00",
    "finished": null,
    "run_started": "2026-12-23T16:58:46Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51388314837"
-  },
-  {
-   "issue": 864,
-   "title": "[VIEW-3] Zoom to Selection in the controller",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/864",
-   "pr": 871,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/871",
-   "phase": "starting",
-   "label": "Starting Codex",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 1430,
-   "elapsed_seconds": 1433,
-   "started": "2026-12-23T16:59:07+00:00",
-   "finished": null,
-   "run_started": "2026-12-23T16:59:11Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51388399431"
-  },
-  {
-   "issue": 863,
-   "title": "[CLEAN-12] Split desktop files.rs into decode and save modules",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/863",
-   "pr": 870,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/870",
-   "phase": "review",
-   "label": "Claude is reviewing",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 1436,
-   "elapsed_seconds": 1436,
-   "started": "2026-12-23T16:59:04+00:00",
-   "finished": null,
-   "run_started": "2026-12-23T17:22:47Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51393416564"
   },
   {
    "issue": 861,
@@ -188,12 +146,57 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1462,
-   "elapsed_seconds": 1462,
+   "active_seconds": 1544,
+   "elapsed_seconds": 1544,
    "started": "2026-12-23T16:58:38+00:00",
    "finished": null,
    "run_started": "2026-12-23T17:17:26Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51392287433"
+  },
+  {
+   "issue": 863,
+   "title": "[CLEAN-12] Split desktop files.rs into decode and save modules",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/863",
+   "pr": 870,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/870",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": {
+    "audits": 1,
+    "findings": 3
+   },
+   "active_seconds": 1518,
+   "elapsed_seconds": 1518,
+   "started": "2026-12-23T16:59:04+00:00",
+   "finished": null,
+   "run_started": "2026-12-23T17:22:47Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51393416564"
+  },
+  {
+   "issue": 864,
+   "title": "[VIEW-3] Zoom to Selection in the controller",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/864",
+   "pr": 871,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/871",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 1512,
+   "elapsed_seconds": 1515,
+   "started": "2026-12-23T16:59:07+00:00",
+   "finished": null,
+   "run_started": "2026-12-23T17:22:59Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51393457709"
   },
   {
    "issue": 797,
