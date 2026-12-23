@@ -256,6 +256,7 @@ catalog_keys! {
         menu_view => set_menu_view / get_menu_view,
         menu_zoom_in => set_menu_zoom_in / get_menu_zoom_in,
         menu_zoom_out => set_menu_zoom_out / get_menu_zoom_out,
+        menu_zoom_selection => set_menu_zoom_selection / get_menu_zoom_selection,
         menu_zoom_window => set_menu_zoom_window / get_menu_zoom_window,
         more_options => set_more_options,
         move_pixels => set_move_pixels,

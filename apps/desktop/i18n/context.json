@@ -270,6 +270,7 @@
   "menu_zoom_in": "View command to increase magnification. Keep to one short line. Menu item; keep one & before the access-key letter.",
   "menu_zoom_out": "View command to reduce magnification. Keep to one short line. Menu item; keep one & before the access-key letter.",
   "menu_zoom_window": "View command to fit the canvas in the window. Keep to one short line. Menu item; keep one & before the access-key letter.",
+  "menu_zoom_selection": "View command to fit the selection in the window, or the whole canvas if nothing is selected. Keep to one short line. Menu item; keep one & before the access-key letter.",
   "menu_actual_size": "View command to show the image at 100% zoom. Keep to one short line. Menu item; keep one & before the access-key letter.",
   "menu_pixel_grid": "View checkbox for grid lines between pixels. Keep to one short line. Menu item; keep one & before the access-key letter.",
   "menu_image": "Menu bar heading for whole image operations. One short word. Menu item; keep one & before the access-key letter.",

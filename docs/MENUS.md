@@ -61,7 +61,7 @@ Hoshi extra: **Close All** (Ctrl+Shift+W).
 | Zoom In | Ctrl++ | ✅ |
 | Zoom Out | Ctrl+− | ✅ |
 | Zoom to Window | Ctrl+B | ✅ |
-| Zoom to Selection | Ctrl+Shift+B | ❌ |
+| Zoom to Selection | Ctrl+Shift+B | ✅ |
 | Actual Size | Ctrl+0 | ✅ |
 | Pixel grid (toggle) | | ✅ |
 | Rulers (toggle) | | ❌ |

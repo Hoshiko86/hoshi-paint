@@ -1,5 +1,5 @@
 use hoshi_controller::Tool;
-use hoshi_desktop::{AppWindow, create_app};
+use hoshi_desktop::{AppWindow, SharedController, create_app};
 use slint::platform::{Key, PointerEventButton as Button, WindowEvent};
 use slint::{ComponentHandle, LogicalPosition, LogicalSize};
 
@@ -38,8 +38,7 @@ fn wheel(ui: &AppWindow, x: f32, y: f32, dx: f32, dy: f32) {
     });
 }
 
-#[test]
-fn temporary_pan_wheel_navigation_and_text_focus_preserve_editing() {
+fn app() -> (AppWindow, SharedController) {
     slint::platform::set_platform(Box::new(i_slint_backend_testing::TestingBackend::new(
         i_slint_backend_testing::TestingBackendOptions {
             mock_time: true,
@@ -53,6 +52,25 @@ fn temporary_pan_wheel_navigation_and_text_focus_preserve_editing() {
     ui.show().unwrap();
     ui.window().take_snapshot().unwrap();
     ui.invoke_close_tools();
+    (ui, state)
+}
+
+#[test]
+fn zoom_to_selection_without_a_selection_fits_the_whole_canvas() {
+    let (ui, state) = app();
+    assert!(!ui.get_has_selection());
+    ui.invoke_fit_canvas();
+    let fitted = state.borrow().viewport();
+    ui.invoke_zoom_step(0., 0., true);
+    assert_ne!(state.borrow().viewport(), fitted);
+    ui.invoke_zoom_to_selection();
+    assert_eq!(state.borrow().viewport(), fitted);
+    ui.hide().unwrap();
+}
+
+#[test]
+fn temporary_pan_wheel_navigation_and_text_focus_preserve_editing() {
+    let (ui, state) = app();
     down(&ui, 40.0, 50.0, Button::Left);
     moved(&ui, 120.0, 90.0);
     up(&ui, 120.0, 90.0, Button::Left);

@@ -88,6 +88,7 @@ export component AppWindow inherits Window {
     callback render-viewport();
     callback initialize-canvas-view();
     callback fit-canvas();
+    callback zoom-to-selection();
     in property <[ControlPoint]> control-points;
     in property <float> zoom: 1;
     in property <float> offset-x;
@@ -497,6 +498,7 @@ export component AppWindow inherits Window {
             MenuItem { title: Translations.menu-zoom-in; shortcut: @keys(Control + Plus); enabled: root.has-document && !root.modal-visible; activated => { root.zoom-step(root.canvas-width / 2, root.canvas-height / 2, true); } }
             MenuItem { title: Translations.menu-zoom-out; shortcut: @keys(Control + HyphenMinus); enabled: root.has-document && !root.modal-visible; activated => { root.zoom-step(root.canvas-width / 2, root.canvas-height / 2, false); } }
             MenuItem { title: Translations.menu-zoom-window; shortcut: @keys(Control + B); enabled: root.has-document && !root.modal-visible; activated => { root.fit-canvas(); } }
+            MenuItem { title: Translations.menu-zoom-selection; shortcut: @keys(Control + Shift + B); enabled: root.has-document && !root.modal-visible; activated => { root.zoom-to-selection(); } }
             MenuItem { title: Translations.menu-actual-size; shortcut: @keys(Control + "0"); enabled: root.has-document && !root.modal-visible; activated => { root.action(4); } }
             MenuItem { title: Translations.menu-pixel-grid; checkable: true; checked <=> root.pixel-grid; enabled: root.has-document && !root.modal-visible; activated => { root.refresh-pixel-grid(); } }
             MenuSeparator { }

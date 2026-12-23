@@ -154,24 +154,12 @@ fn bind_rendering(ui: &AppWindow, state: SharedController) {
             }
         });
     });
-    let weak = ui.as_weak();
-    let fit_state = state.clone();
-    ui.on_fit_canvas(move || {
-        if let Some(ui) = weak.upgrade()
-            && !ui.get_modal_visible()
-            && let Ok(mut state) = fit_state.try_borrow_mut()
-            && let Some(controller) = state.active_mut()
-        {
-            let result = controller.fit_viewport(
-                f64::from(ui.get_canvas_width()),
-                f64::from(ui.get_canvas_height()),
-            );
-            refresh(&ui, &state);
-            if let Err(error) = result {
-                ui.set_status(error_text::controller(state.text(), &error).into());
-            }
-        }
-    });
+    ui.on_fit_canvas(fit_callback(ui, state.clone(), Controller::fit_viewport));
+    ui.on_zoom_to_selection(fit_callback(
+        ui,
+        state.clone(),
+        Controller::zoom_to_selection,
+    ));
     let weak = ui.as_weak();
     ui.on_render_viewport(move || {
         if let Some(ui) = weak.upgrade()
@@ -180,6 +168,31 @@ fn bind_rendering(ui: &AppWindow, state: SharedController) {
             render_canvas(&ui, state.active());
         }
     });
+}
+
+fn fit_callback(
+    ui: &AppWindow,
+    state: SharedController,
+    fit: fn(&mut Controller, f64, f64) -> Result<(), ControllerError>,
+) -> impl Fn() + use<> {
+    let weak = ui.as_weak();
+    move || {
+        if let Some(ui) = weak.upgrade()
+            && !ui.get_modal_visible()
+            && let Ok(mut state) = state.try_borrow_mut()
+            && let Some(controller) = state.active_mut()
+        {
+            let result = fit(
+                controller,
+                f64::from(ui.get_canvas_width()),
+                f64::from(ui.get_canvas_height()),
+            );
+            refresh(&ui, &state);
+            if let Err(error) = result {
+                ui.set_status(error_text::controller(state.text(), &error).into());
+            }
+        }
+    }
 }
 
 fn update(
