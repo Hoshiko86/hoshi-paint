@@ -1,38 +1,51 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
-  "merge_line": []
+  "codex_running": 0,
+  "merge_line": [
+   {
+    "pr": 857,
+    "title": "[PASTE-1] Paste as floating pixels in core and the controller",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/857",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-23T12:01:59Z",
+    "since": "2026-12-23T12:02:04Z",
+    "runner_wait_since": null,
+    "blocks": []
+   }
+  ]
  },
- "generated": "2026-12-23T11:42:20+00:00",
+ "generated": "2026-12-23T12:02:16+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
+ "agents_working": 0,
  "active": 1,
  "rows": [
   {
    "issue": 856,
    "title": "[PASTE-1] Paste as floating pixels in core and the controller",
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/856",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
-   "questions": 0,
-   "answers": 0,
+   "pr": 857,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/857",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
+   "questions": 1,
+   "answers": 1,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 55,
-   "elapsed_seconds": 56,
+   "active_seconds": 1251,
+   "elapsed_seconds": 1252,
    "started": "2026-12-23T11:41:24+00:00",
    "finished": null,
-   "run_started": "2026-12-23T11:41:29Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51323428559"
+   "run_started": "2026-12-23T12:02:03Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51327236905"
   },
   {
    "issue": 769,
