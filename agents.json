@@ -46,12 +46,12 @@
     "pr": 805,
     "title": "[AUDIT] Opening a file keeps the old tab's render cache while the new file loads",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/805",
-    "stage": "ci",
-    "waits": "CI running: core (macos-latest)",
+    "stage": "ci_failed",
+    "waits": "CI cancelled, needs a re-run: core (macos-latest)",
     "auto": true,
     "opened": "2026-12-22T05:48:43Z",
-    "since": "2026-12-23T00:18:10Z",
-    "runner_wait_since": "2026-12-23T00:18:10Z",
+    "since": "2026-12-23T00:33:12Z",
+    "runner_wait_since": null,
     "blocks": [
      794,
      807
@@ -59,7 +59,7 @@
    }
   ]
  },
- "generated": "2026-12-23T00:31:13+00:00",
+ "generated": "2026-12-23T00:33:35+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -70,8 +70,8 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/797",
    "pr": 805,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/805",
-   "phase": "ci",
-   "label": "CI is running",
+   "phase": "merging",
+   "label": "Ready, waiting to merge",
    "agent": false,
    "questions": 0,
    "answers": 0,
@@ -81,12 +81,12 @@
     "audits": 1,
     "findings": 2
    },
-   "active_seconds": 4378,
-   "elapsed_seconds": 68637,
+   "active_seconds": 4508,
+   "elapsed_seconds": 68779,
    "started": "2026-12-22T05:27:16+00:00",
    "finished": null,
-   "run_started": "2026-12-23T00:18:07Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51186485703"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/805"
   },
   {
    "issue": 746,
@@ -294,7 +294,7 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 969,
+   "active_seconds": 0,
    "elapsed_seconds": 2186,
    "started": "2026-12-22T13:11:59+00:00",
    "finished": "2026-12-22T13:48:25+00:00",
