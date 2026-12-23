@@ -32,6 +32,7 @@ pub(crate) fn tool_key(tool: Tool) -> &'static str {
         Tool::MovePixels => ToolId::MovePixels,
         Tool::RectangleSelect => ToolId::RectangleSelect,
         Tool::EllipseSelect => ToolId::EllipseSelect,
+        Tool::MagicWand => ToolId::MagicWand,
     }
     .key()
 }
@@ -74,6 +75,12 @@ mod tests {
         let main = include_str!("../ui/main-window.slint");
         assert!(main.contains("root.choose-tool(\"shapes\")"));
         assert_eq!(tool_for(ToolId::Shapes), Some(Tool::Rectangle));
+    }
+
+    #[test]
+    fn magic_wand_has_a_key_but_is_not_enabled() {
+        assert_eq!(tool_key(Tool::MagicWand), ToolId::MagicWand.key());
+        assert_eq!(tool_for(ToolId::MagicWand), None);
     }
 
     #[test]
