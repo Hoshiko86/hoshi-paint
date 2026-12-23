@@ -5,19 +5,32 @@ use hoshi_desktop::{
 };
 use i_slint_backend_testing::{TestingBackend, TestingBackendOptions};
 use slint::{
-    ComponentHandle, LogicalSize,
+    ComponentHandle, LogicalSize, Model,
     platform::{Key, WindowEvent},
 };
 use std::sync::mpsc::{self, Receiver, Sender};
 
 struct MemoryClipboard {
+    content: ClipContent,
     writes: Sender<ClipImage>,
     failure: Option<ClipboardError>,
 }
 
+fn copy_image(image: &ClipImage) -> Result<ClipImage, ClipboardError> {
+    let (width, height, pixels) = image.parts();
+    ClipImage::new(width, height, pixels.iter().copied())
+}
+
 impl Clipboard for MemoryClipboard {
     fn read(&mut self) -> Result<ClipContent, ClipboardError> {
-        panic!("unexpected read")
+        if let Some(error) = self.failure.take() {
+            return Err(error);
+        }
+        match &self.content {
+            ClipContent::Image(image) => copy_image(image).map(ClipContent::Image),
+            ClipContent::Text(text) => Ok(ClipContent::Text(text.clone())),
+            ClipContent::Empty => Ok(ClipContent::Empty),
+        }
     }
 
     fn write_image(&mut self, image: &ClipImage, text: Option<&str>) -> Result<(), ClipboardError> {
@@ -25,9 +38,8 @@ impl Clipboard for MemoryClipboard {
         if let Some(error) = self.failure.take() {
             return Err(error);
         }
-        let (width, height, pixels) = image.parts();
-        let copy = ClipImage::new(width, height, pixels.iter().copied())?;
-        self.writes.send(copy).unwrap();
+        self.content = ClipContent::Image(copy_image(image)?);
+        self.writes.send(copy_image(image)?).unwrap();
         Ok(())
     }
 }
@@ -37,6 +49,13 @@ fn pixels() -> [Color; 6] {
 }
 
 fn app(failure: Option<ClipboardError>) -> (AppPanels, Receiver<ClipImage>) {
+    app_with_content(ClipContent::Empty, failure)
+}
+
+fn app_with_content(
+    content: ClipContent,
+    failure: Option<ClipboardError>,
+) -> (AppPanels, Receiver<ClipImage>) {
     slint::platform::set_platform(Box::new(TestingBackend::new(TestingBackendOptions {
         mock_time: true,
         threading: false,
@@ -44,7 +63,12 @@ fn app(failure: Option<ClipboardError>) -> (AppPanels, Receiver<ClipImage>) {
     })))
     .unwrap();
     let (writes, images) = mpsc::channel();
-    let app = create_app_with_clipboard(Box::new(MemoryClipboard { writes, failure })).unwrap();
+    let app = create_app_with_clipboard(Box::new(MemoryClipboard {
+        content,
+        writes,
+        failure,
+    }))
+    .unwrap();
     let doc = Document::from_rgba(3, 2, 96., pixels().to_vec()).unwrap();
     app.controller.borrow_mut().replace_document(doc);
     refresh_workspace(&app.ui, &app.controller);
@@ -210,4 +234,139 @@ fn clipboard_keys_copy_active_and_flattened_layers_and_cut_from_both_windows() {
     exercise(&app.ui, &app, &images, &layer, &composite);
     app.history.show().unwrap();
     exercise(app.history.as_ref(), &app, &images, &layer, &composite);
+}
+
+fn image(width: u32, colors: &[Color]) -> ClipContent {
+    ClipContent::Image(ClipImage::new(width, 1, colors.iter().copied()).unwrap())
+}
+
+#[test]
+fn paste_floats_on_the_active_layer_undoes_in_one_step_and_finishes_after_redo() {
+    let ink = Color::rgba(210, 18, 45, 255);
+    let (app, _) = app_with_content(image(2, &[ink, ink]), None);
+    let ui = &app.ui;
+    app.controller.borrow_mut().add_layer("ink").unwrap();
+    refresh_workspace(ui, &app.controller);
+    let before = app.controller.borrow().document().snapshot();
+    ui.invoke_clipboard_command(ClipboardCommand::Paste);
+    assert!(ui.get_has_floating());
+    assert_eq!(ui.get_selected_tool(), "move-pixels");
+    {
+        let state = app.controller.borrow();
+        assert_eq!(state.selection_bounds(), Some((0, 0, 2, 1)));
+        assert_eq!(state.document().floating_bounds(), Some((0, 0, 2, 1)));
+        assert_eq!(state.document().layers()[1].pixels().get(0, 0).a, 0);
+        assert_eq!(state.document().composite_pixel(0, 0, false), ink);
+        let row = ui
+            .get_history_rows()
+            .row_data(state.history_position())
+            .unwrap();
+        assert_eq!(row.label, "Paste");
+    }
+    ui.invoke_action(0);
+    assert_eq!(app.controller.borrow().document().snapshot(), before);
+    ui.invoke_action(1);
+    ui.invoke_action(2);
+    assert!(!ui.get_has_floating());
+    {
+        let state = app.controller.borrow();
+        let layers = state.document().layers();
+        assert_eq!(layers[1].pixels().get(0, 0), ink);
+        assert_eq!(layers[1].pixels().get(1, 0), ink);
+        assert_eq!(layers[0].pixels().get(0, 0), pixels()[0]);
+    }
+    // Finish Pixels has its own history entry.
+    ui.invoke_action(0);
+    assert!(ui.get_has_floating());
+    assert_eq!(
+        app.controller.borrow().document().layers()[1]
+            .pixels()
+            .get(0, 0)
+            .a,
+        0
+    );
+}
+
+#[test]
+fn copy_then_paste_preserves_selected_pixels_in_row_order() {
+    let (app, images) = app(None);
+    select(&app);
+    app.ui.invoke_clipboard_command(ClipboardCommand::Copy);
+    let [_, b, c, _, e, f] = pixels();
+    assert_image(&images, 2, &[b, c, e, f]);
+    app.ui.invoke_clipboard_command(ClipboardCommand::Paste);
+    assert!(app.ui.get_has_floating());
+    app.ui.invoke_action(2);
+    assert_eq!(app.controller.borrow().composite(), [b, c, c, e, f, f]);
+}
+
+fn assert_rejected_paste(app: &AppPanels, expected: &str) {
+    select(app);
+    let before = app.controller.borrow().document().snapshot();
+    let position = app.controller.borrow().history_position();
+    let tool = app.ui.get_selected_tool();
+    app.ui.invoke_clipboard_command(ClipboardCommand::Paste);
+    assert_eq!(app.ui.get_status(), expected);
+    assert_eq!(app.ui.get_selected_tool(), tool);
+    assert_eq!(app.controller.borrow().document().snapshot(), before);
+    assert_eq!(app.controller.borrow().history_position(), position);
+}
+
+#[test]
+fn paste_empty_clipboard_reports_no_image() {
+    let (app, _) = app(None);
+    assert_rejected_paste(
+        &app,
+        &app.ui
+            .global::<Translations>()
+            .get_error_clipboard_no_image(),
+    );
+}
+
+#[test]
+fn paste_text_reports_no_image() {
+    let (app, _) = app_with_content(ClipContent::Text("text".into()), None);
+    assert_rejected_paste(
+        &app,
+        &app.ui
+            .global::<Translations>()
+            .get_error_clipboard_no_image(),
+    );
+}
+
+#[test]
+fn paste_reports_read_failure() {
+    let (app, _) = app(Some(ClipboardError::Unavailable));
+    assert_rejected_paste(
+        &app,
+        &app.ui.global::<Translations>().get_error_clipboard_read(),
+    );
+}
+
+#[test]
+fn paste_reports_memory_limit() {
+    let (app, _) = app(Some(ClipboardError::MemoryLimit));
+    assert_rejected_paste(
+        &app,
+        &app.ui.global::<Translations>().get_error_memory_limit(),
+    );
+}
+
+#[test]
+fn paste_rejects_image_wider_than_canvas() {
+    let (app, _) = app_with_content(image(6, &pixels()), None);
+    assert_rejected_paste(&app, "The clipboard image is larger than the canvas.");
+}
+
+#[test]
+fn ctrl_v_pastes_from_main_window_and_floating_panel() {
+    let (app, _) = app_with_content(image(1, &[pixels()[5]]), None);
+    chord(&app.ui, "v", false);
+    assert!(app.ui.get_has_floating());
+    app.ui.invoke_action(0);
+    assert!(!app.ui.get_has_floating());
+    app.history.show().unwrap();
+    chord(app.history.as_ref(), "v", false);
+    assert!(app.ui.get_has_floating());
+    assert_eq!(app.controller.borrow().composite()[0], pixels()[5]);
 }

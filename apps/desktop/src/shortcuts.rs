@@ -3,10 +3,11 @@
 use crate::layout::{self, Panel};
 use crate::tool_keys::tool_for;
 use crate::{
-    AppWindow, ClipImage, Clipboard, ClipboardCommand, ClipboardError, FileAction, ImageDialog,
-    SelectionCommand, SharedController,
+    AppWindow, ClipContent, ClipImage, Clipboard, ClipboardCommand, ClipboardError, FileAction,
+    ImageDialog, SelectionCommand, SharedController,
 };
 use hoshi_controller::{ScrollAnchor, ToolId};
+use hoshi_core::{Color, PixelStore};
 use slint::{ComponentHandle, Model, SharedString};
 use std::cell::{Cell, RefCell};
 use std::time::{Duration, Instant};
@@ -240,6 +241,10 @@ const TABLE: &[(Chord, Command)] = &[
         Command::Clipboard(ClipboardCommand::CopyFlattened),
     ),
     (Chord::ctrl('c'), Command::Clipboard(ClipboardCommand::Copy)),
+    (
+        Chord::ctrl('v'),
+        Command::Clipboard(ClipboardCommand::Paste),
+    ),
     (Chord::ctrl('x'), Command::Clipboard(ClipboardCommand::Cut)),
     (
         Chord::ctrl('a'),
@@ -498,6 +503,35 @@ fn text_input_has_focus(window: &slint::Window) -> bool {
     slint::private_unstable_api::re_exports::WindowInner::from_pub(window).text_input_focused()
 }
 
+fn clipboard_pixels(image: ClipImage) -> Result<PixelStore, hoshi_core::Error> {
+    let (width, height, colors) = image.parts();
+    // Populate tiles directly so we don't need a second full RGBA buffer.
+    let mut pixels = PixelStore::new(width, height, Color::TRANSPARENT);
+    for (y, row) in (0..height).zip(colors.chunks_exact(width as usize)) {
+        for (x, &color) in (0..width).zip(row) {
+            pixels.set(x, y, color)?;
+        }
+    }
+    Ok(pixels)
+}
+
+fn paste(ui: &AppWindow, state: &SharedController, content: Result<ClipContent, ClipboardError>) {
+    let translations = ui.global::<crate::Translations>();
+    let message = match content {
+        Ok(ClipContent::Image(image)) => {
+            let pixels = clipboard_pixels(image);
+            crate::update(&ui.as_weak(), state, |active| active.paste(&pixels?));
+            return;
+        }
+        Ok(ClipContent::Text(_) | ClipContent::Empty) => {
+            translations.get_error_clipboard_no_image()
+        }
+        Err(ClipboardError::MemoryLimit) => translations.get_error_memory_limit(),
+        Err(_) => translations.get_error_clipboard_read(),
+    };
+    report_clipboard_error(ui, state, message);
+}
+
 fn bind_clipboard(ui: &AppWindow, state: SharedController, clipboard: RefCell<Box<dyn Clipboard>>) {
     let weak = ui.as_weak();
     ui.on_clipboard_command(move |command| {
@@ -505,14 +539,20 @@ fn bind_clipboard(ui: &AppWindow, state: SharedController, clipboard: RefCell<Bo
         if ui.get_modal_visible() || !ui.get_has_document() {
             return;
         }
+        if command == ClipboardCommand::Paste {
+            let content = clipboard.borrow_mut().read();
+            paste(&ui, &state, content);
+            return;
+        }
         let copied = {
             let mut workspace = state.borrow_mut();
             let Some(active) = workspace.active_mut() else {
                 return;
             };
-            match command {
-                ClipboardCommand::CopyFlattened => active.copy_flattened(),
-                ClipboardCommand::Cut | ClipboardCommand::Copy => active.copy(),
+            if command == ClipboardCommand::CopyFlattened {
+                active.copy_flattened()
+            } else {
+                active.copy()
             }
         };
         // Release both pixel buffers before cut reserves its own copy.
@@ -1098,6 +1138,7 @@ mod tests {
                 Command::Clipboard(ClipboardCommand::CopyFlattened),
             ),
             ("menu-copy", Command::Clipboard(ClipboardCommand::Copy)),
+            ("menu-paste", Command::Clipboard(ClipboardCommand::Paste)),
             ("menu-cut", Command::Clipboard(ClipboardCommand::Cut)),
             (
                 "menu-select-all",
@@ -1322,6 +1363,13 @@ mod tests {
             ),
             ("z", true, false, false, Command::Undo),
             ("Y", true, false, false, Command::Redo),
+            (
+                "v",
+                true,
+                false,
+                false,
+                Command::Clipboard(ClipboardCommand::Paste),
+            ),
             (
                 "x",
                 true,
