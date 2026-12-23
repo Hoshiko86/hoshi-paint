@@ -4,14 +4,6 @@
   "slots": 4,
   "up_next": [
    {
-    "issue": 866,
-    "title": "[CLEAN-13] Split controller lib.rs: errors, history and color accessors",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/866",
-    "first": false,
-    "state": "next",
-    "waits": "Starts at the next dispatch"
-   },
-   {
     "issue": 894,
     "title": "[PASTE-5] Paste into New Image in the desktop Edit menu (Ctrl+Alt+V)",
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/894",
@@ -25,7 +17,7 @@
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
    {
     "pr": 882,
@@ -55,12 +47,12 @@
     "pr": 896,
     "title": "[CLEAN-19] Move Colors panel window binders out of desktop colors.rs",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/896",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
+    "stage": "ci",
+    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 3 more",
     "auto": true,
     "opened": "2026-12-23T23:04:38Z",
-    "since": "2026-12-23T23:04:42Z",
-    "runner_wait_since": null,
+    "since": "2026-12-23T23:04:58Z",
+    "runner_wait_since": "2026-12-23T23:05:04Z",
     "blocks": []
    },
    {
@@ -79,31 +71,31 @@
    }
   ]
  },
- "generated": "2026-12-23T23:04:55+00:00",
+ "generated": "2026-12-23T23:06:26+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 3,
+ "active": 4,
  "rows": [
   {
    "issue": 891,
    "title": "[PASTE-4] Paste into New Layer in the desktop Edit menu (Ctrl+Shift+V)",
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/891",
-   "pr": null,
-   "pr_url": null,
-   "phase": "starting",
-   "label": "Starting Codex",
+   "pr": 897,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/897",
+   "phase": "merging",
+   "label": "Merging",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1476,
-   "elapsed_seconds": 1476,
+   "active_seconds": 1567,
+   "elapsed_seconds": 1567,
    "started": "2026-12-23T22:40:19+00:00",
    "finished": null,
-   "run_started": "2026-12-23T22:40:22Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51455488883"
+   "run_started": "2026-12-23T23:05:09Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51459752699"
   },
   {
    "issue": 892,
@@ -119,8 +111,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1472,
-   "elapsed_seconds": 1472,
+   "active_seconds": 1563,
+   "elapsed_seconds": 1563,
    "started": "2026-12-23T22:40:23+00:00",
    "finished": null,
    "run_started": "2026-12-23T23:01:31Z",
@@ -140,12 +132,33 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1448,
-   "elapsed_seconds": 1450,
+   "active_seconds": 1539,
+   "elapsed_seconds": 1541,
    "started": "2026-12-23T22:40:45+00:00",
    "finished": null,
    "run_started": "2026-12-23T23:04:41Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51459671416"
+  },
+  {
+   "issue": 866,
+   "title": "[CLEAN-13] Split controller lib.rs: errors, history and color accessors",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/866",
+   "pr": null,
+   "pr_url": null,
+   "phase": "idle",
+   "label": "Started, nothing running",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 55,
+   "elapsed_seconds": 58,
+   "started": "2026-12-23T23:05:28+00:00",
+   "finished": null,
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/866"
   },
   {
    "issue": 797,
@@ -461,7 +474,7 @@
     "deferred": 0,
     "answered_at": "2026-12-23T12:04:27+00:00"
    },
-   "active_seconds": 3650,
+   "active_seconds": 2412,
    "elapsed_seconds": 3651,
    "started": "2026-12-23T11:41:24+00:00",
    "finished": "2026-12-23T12:42:15+00:00",
