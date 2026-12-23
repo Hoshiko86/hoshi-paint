@@ -87,8 +87,8 @@
     "waits": "CI running: core (macos-latest), merge-after-review / gate",
     "auto": true,
     "opened": "2026-12-23T17:24:55Z",
-    "since": "2026-12-23T17:25:35Z",
-    "runner_wait_since": "2026-12-23T17:25:35Z",
+    "since": "2026-12-23T17:27:40Z",
+    "runner_wait_since": "2026-12-23T17:42:50Z",
     "blocks": [
      865,
      877
@@ -120,7 +120,7 @@
    }
   ]
  },
- "generated": "2026-12-23T17:40:38+00:00",
+ "generated": "2026-12-23T17:42:46+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
  "active": 4,
@@ -139,8 +139,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 28,
-   "elapsed_seconds": 31,
+   "active_seconds": 156,
+   "elapsed_seconds": 159,
    "started": "2026-12-23T17:40:07+00:00",
    "finished": null,
    "run_started": "2026-12-23T17:40:12Z",
@@ -160,8 +160,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2520,
-   "elapsed_seconds": 2520,
+   "active_seconds": 2648,
+   "elapsed_seconds": 2648,
    "started": "2026-12-23T16:58:38+00:00",
    "finished": null,
    "run_started": "2026-12-23T17:17:26Z",
@@ -189,8 +189,8 @@
     "deferred": 0,
     "answered_at": "2026-12-23T17:26:33+00:00"
    },
-   "active_seconds": 2513,
-   "elapsed_seconds": 2517,
+   "active_seconds": 2641,
+   "elapsed_seconds": 2645,
    "started": "2026-12-23T16:58:41+00:00",
    "finished": null,
    "run_started": "2026-12-23T17:24:59Z",
@@ -218,8 +218,8 @@
     "deferred": 3,
     "answered_at": "2026-12-23T17:24:42+00:00"
    },
-   "active_seconds": 2494,
-   "elapsed_seconds": 2494,
+   "active_seconds": 2622,
+   "elapsed_seconds": 2622,
    "started": "2026-12-23T16:59:04+00:00",
    "finished": null,
    "run_started": "2026-12-23T17:22:47Z",
