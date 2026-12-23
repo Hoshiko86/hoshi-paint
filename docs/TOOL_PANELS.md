@@ -25,8 +25,7 @@ like Paint.NET's Tools window.
 Press M for Move Pixels or P for Pencil. Press S repeatedly in quick succession
 to cycle through Rectangle Select, Ellipse Select and Magic Wand. Press F for
 Paint Bucket. Left-click to fill with the primary color or right-click to fill
-with the secondary color. Both Magic Wand and Paint Bucket match contiguous
-pixels on the active layer at 50% tolerance.
+with the secondary color.
 
 The Primary and Secondary swatches are in the Colors panel. X (swap) and D
 (reset) work while the canvas has focus.
@@ -47,6 +46,12 @@ Missing features aren't shown as disabled placeholders.
 - **Shapes:** shape type (Rectangle, Ellipse), draw mode, outline width, line
   style, fill pattern, antialiasing and **Finish**. Changing the shape type
   also changes the active shape.
+- **Magic Wand and Paint Bucket** share three settings. **Flood mode** matches
+  connected pixels by default (**Contiguous**). Choose **Global** to include
+  disconnected matches. **Sampling** reads the active **Layer** by default or
+  the composite of visible layers with **Image**. **Tolerance** runs from 0%
+  (exact matches) to 100% (all colors) and defaults to 50%. Hold Shift for
+  Global or, with Paint Bucket, Ctrl for Image on a single click.
 - **Color Picker:** sampling (layer, image or screen), sample size and what
   happens after a click. With **Screen** selected, **Pick from screen** starts
   the operating system's screen picker. Clicking the canvas still samples the

@@ -1,7 +1,7 @@
 export { DesktopTheme } from "theme.slint";
 export { Palette } from "std-widgets.slint";
-import { ToolOptionsBar, ShapeKindChoice, PickerSamplingChoice, PickerSizeChoice, PickerAfterClickChoice } from "tool-options-bar.slint";
-export { ShapeKindChoice, PickerSamplingChoice, PickerSizeChoice, PickerAfterClickChoice } from "tool-options-bar.slint";
+import { ToolOptionsBar, ShapeKindChoice, FloodModeChoice, FloodSamplingChoice, PickerSamplingChoice, PickerSizeChoice, PickerAfterClickChoice } from "tool-options-bar.slint";
+export { ShapeKindChoice, FloodModeChoice, FloodSamplingChoice, PickerSamplingChoice, PickerSizeChoice, PickerAfterClickChoice } from "tool-options-bar.slint";
 // Main window. Rust binds its callbacks and properties (`lib.rs`,
 // `refresh` and the per-panel modules); `build.rs` compiles this file.
 import { ToolsPanel } from "tools.slint";
@@ -125,6 +125,12 @@ export component AppWindow inherits Window {
     changed shape-bounds-locked => { root.bounds-lock-changed(root.shape-bounds-locked); }
     in property <ShapeKindChoice> shape-kind; in property <float> corner-radius;
     callback select-shape-kind(ShapeKindChoice); callback edit-corner-radius(string);
+    in property <FloodModeChoice> flood-mode;
+    in property <FloodSamplingChoice> flood-sampling;
+    in property <int> flood-tolerance;
+    callback select-flood-mode(FloodModeChoice);
+    callback select-flood-sampling(FloodSamplingChoice);
+    callback edit-flood-tolerance(int);
     in property <PickerSamplingChoice> picker-sampling;
     in property <PickerSizeChoice> picker-size;
     in property <PickerAfterClickChoice> picker-after-click;
@@ -578,6 +584,12 @@ export component AppWindow inherits Window {
             line-start-cap: root.line-start-cap;
             line-end-cap: root.line-end-cap;
             line-style: root.line-style; fill-pattern: root.fill-pattern;
+            flood-mode: root.flood-mode;
+            flood-sampling: root.flood-sampling;
+            flood-tolerance: root.flood-tolerance;
+            select-flood-mode(value) => { root.select-flood-mode(value); }
+            select-flood-sampling(value) => { root.select-flood-sampling(value); }
+            edit-flood-tolerance(value) => { root.edit-flood-tolerance(value); }
             picker-sampling: root.picker-sampling; picker-size: root.picker-size; picker-after-click: root.picker-after-click;
             brush-hardness: root.brush-hardness;
             edit-brush-hardness(value) => { root.edit-brush-hardness(value); }

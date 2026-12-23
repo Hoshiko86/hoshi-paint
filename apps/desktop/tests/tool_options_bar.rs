@@ -1,7 +1,9 @@
 use hoshi_controller::{
     AfterClick, FillPattern, LineStyle, PickerSampling, SampleSize, ShapeMode, Tool,
 };
-use hoshi_core::{CurveKind, HistoryLabel, LineCap, ShapeKind};
+use hoshi_core::{
+    CurveKind, FloodMode, FloodSampling, HistoryLabel, LineCap, ShapeKind, Tolerance,
+};
 use hoshi_desktop::{
     AppWindow, PickerAfterClickChoice, PickerSamplingChoice, PickerSizeChoice, ShapeKindChoice,
     SharedController, Translations, create_app_with_colors, refresh_workspace,
@@ -76,6 +78,11 @@ fn sections_follow_the_tool_without_moving_the_canvas() {
                 field(&ui, &labels.get_picker_sample_size()).is_some(),
             ],
             expected,
+            "{tool}"
+        );
+        assert!(field(&ui, &labels.get_flood_mode()).is_none(), "{tool}");
+        assert!(
+            field(&ui, &labels.get_flood_tolerance()).is_none(),
             "{tool}"
         );
         assert_eq!(ui.get_canvas_top(), top, "{tool}");
@@ -809,5 +816,58 @@ fn shapes_show_shared_line_options() {
         );
     }
     assert_eq!(antialias().accessible_checked(), Some(false));
+    ui.hide().unwrap();
+}
+
+#[test]
+fn wand_and_bucket_share_flood_options_and_reject_invalid_tolerance() {
+    let (ui, state, _) = app();
+    ui.invoke_choose_tool("magic-wand".into());
+    ui.window().take_snapshot().unwrap();
+    let text = ui.global::<Translations>();
+    let tolerance = || control(&ui, &text.get_flood_tolerance(), AccessibleRole::TextInput);
+    let assert_options = |mode, sampling, percent: &str| {
+        assert_eq!(
+            field(&ui, &text.get_flood_mode())
+                .unwrap()
+                .accessible_value(),
+            Some(mode)
+        );
+        assert_eq!(
+            field(&ui, &text.get_picker_sampling())
+                .unwrap()
+                .accessible_value(),
+            Some(sampling)
+        );
+        assert_eq!(tolerance().accessible_value().as_deref(), Some(percent));
+    };
+    assert_options(
+        text.get_flood_contiguous(),
+        text.get_picker_sampling_layer(),
+        "50 %",
+    );
+    enter_percent(&ui, &tolerance(), "35");
+    for bad in ["-1", "101"] {
+        enter_percent(&ui, &tolerance(), bad);
+        assert_eq!(
+            state.borrow().settings().flood.tolerance,
+            Tolerance::new(35).unwrap()
+        );
+        assert_eq!(tolerance().accessible_value().as_deref(), Some("35"));
+    }
+    choose(&ui, &text.get_flood_mode(), 1);
+    choose(&ui, &text.get_picker_sampling(), 1);
+    let flood = state.borrow().settings().flood;
+    assert_eq!(flood.mode, FloodMode::Global);
+    assert_eq!(flood.sampling, FloodSampling::Image);
+    assert_eq!(flood.tolerance, Tolerance::new(35).unwrap());
+    ui.invoke_choose_tool("paint-bucket".into());
+    ui.window().take_snapshot().unwrap();
+    assert_options(
+        text.get_flood_global(),
+        text.get_picker_sampling_image(),
+        "35 %",
+    );
+    assert_eq!(state.borrow().document().undo_len(), 0);
     ui.hide().unwrap();
 }

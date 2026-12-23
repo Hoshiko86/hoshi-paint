@@ -1,6 +1,8 @@
 use hoshi_controller::{Color, Tool};
 use hoshi_core::{Document, PixelStore};
-use hoshi_desktop::{AppPanels, AppWindow, Translations, refresh_workspace};
+use hoshi_desktop::{
+    AppPanels, AppWindow, FloodModeChoice, FloodSamplingChoice, Translations, refresh_workspace,
+};
 use i_slint_backend_testing::{
     AccessibleRole, ElementHandle, TestingBackend, TestingBackendOptions,
 };
@@ -12,6 +14,10 @@ const WHITE: Color = Color::rgba(255, 255, 255, 255);
 const BLACK: Color = Color::rgba(0, 0, 0, 255);
 
 fn app() -> AppPanels {
+    app_with_stripe(BLACK)
+}
+
+fn app_with_stripe(stripe: Color) -> AppPanels {
     slint::platform::set_platform(Box::new(TestingBackend::new(TestingBackendOptions {
         mock_time: true,
         threading: false,
@@ -20,10 +26,10 @@ fn app() -> AppPanels {
     .unwrap();
     let now = Instant::now();
     let app = hoshi_desktop::create_app_with_shortcut_clock(move || now).unwrap();
-    // The white regions on either side of the black stripe are disconnected.
+    // The white regions on either side of the stripe are disconnected.
     let mut pixels = PixelStore::new(180, 120, WHITE);
     for y in 0..120 {
-        pixels.set(80, y, BLACK).unwrap();
+        pixels.set(80, y, stripe).unwrap();
     }
     let document = Document::from_pixels(180, 120, 96., pixels).unwrap();
     app.controller.borrow_mut().replace_document(document);
@@ -141,5 +147,52 @@ fn bucket_fills_with_each_color_and_undo_restores_the_region() {
         assert_history(&app, "Paint Bucket");
         app.ui.invoke_history_undo();
         assert_pixels(&app, WHITE);
+    }
+}
+
+#[test]
+fn zero_tolerance_stops_the_wand_at_a_one_channel_difference() {
+    let app = app_with_stripe(Color::rgba(254, 255, 255, 255));
+    app.ui.invoke_choose_tool("magic-wand".into());
+    app.ui.invoke_edit_flood_tolerance(0);
+    click_canvas(&app.ui, PointerEventButton::Left);
+    assert_eq!(
+        app.controller.borrow().selection_bounds(),
+        Some((0, 0, 80, 120))
+    );
+}
+
+#[test]
+fn global_wand_selects_both_white_regions_and_skips_the_stripe() {
+    let app = app();
+    app.ui.invoke_choose_tool("magic-wand".into());
+    app.ui.invoke_select_flood_mode(FloodModeChoice::Global);
+    click_canvas(&app.ui, PointerEventButton::Left);
+    let state = app.controller.borrow();
+    assert_eq!(state.selection_bounds(), Some((0, 0, 180, 120)));
+    assert_eq!(state.selection_contours().len(), 2);
+}
+
+#[test]
+fn image_sampling_uses_the_lower_stripe_to_bound_a_fill_on_a_transparent_layer() {
+    let app = app();
+    app.layers.invoke_add_layer();
+    let color = Color::rgba(200, 10, 50, 255);
+    app.controller
+        .borrow_mut()
+        .set_primary_color(color)
+        .unwrap();
+    app.ui.invoke_choose_tool("paint-bucket".into());
+    app.ui
+        .invoke_select_flood_sampling(FloodSamplingChoice::Image);
+    click_canvas(&app.ui, PointerEventButton::Left);
+    assert_pixels(&app, WHITE);
+    let state = app.controller.borrow();
+    let top = state.document().layers()[1].pixels();
+    for y in 0..120 {
+        for x in 0..180 {
+            let expected = if x < 80 { color } else { Color::TRANSPARENT };
+            assert_eq!(top.get(x, y), expected, "pixel ({x}, {y})");
+        }
     }
 }

@@ -5,6 +5,8 @@ import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
 
 export enum ShapeKindChoice { rectangle, rounded-rectangle, ellipse }
+export enum FloodModeChoice { contiguous, global }
+export enum FloodSamplingChoice { layer, image }
 export enum PickerSamplingChoice { layer, image, screen }
 export enum PickerSizeChoice { single, square3, square5, square11, square31, square51 }
 export enum PickerAfterClickChoice { do-not-switch, previous-tool }
@@ -181,6 +183,12 @@ export component ToolOptionsBar inherits Rectangle {
     in property <int> line-end-cap;
     in property <int> line-style;
     in property <int> fill-pattern;
+    in property <FloodModeChoice> flood-mode;
+    in property <FloodSamplingChoice> flood-sampling;
+    in property <int> flood-tolerance;
+    callback select-flood-mode(FloodModeChoice);
+    callback select-flood-sampling(FloodSamplingChoice);
+    callback edit-flood-tolerance(int);
     in property <PickerSamplingChoice> picker-sampling;
     in property <PickerSizeChoice> picker-size;
     in property <PickerAfterClickChoice> picker-after-click;
@@ -418,6 +426,27 @@ export component ToolOptionsBar inherits Rectangle {
                 selected-index(index) => { root.select-fill-pattern(index); } }
             Separator { }
             AntialiasingOption { enabled: root.has-document; value: root.antialiasing; changed-value(value) => { root.toggle-shape-antialiasing(value); } }
+        }
+    }
+    if root.selected-tool == "magic-wand" || root.selected-tool == "paint-bucket": flood-scroll := ScrollView {
+        width: parent.width; height: parent.height;
+        vertical-scrollbar-policy: always-off;
+        content-width: max(self.visible-width, flood-options.preferred-width + 12px);
+        content-height: self.visible-height;
+        flood-options := HorizontalLayout {
+            x: 6px; y: 2px; width: flood-scroll.content-width - 12px; height: 32px; spacing: 6px; alignment: start;
+            ChoiceField { enabled: root.has-document; label: Translations.flood-mode; input-label: Translations.flood-mode;
+                choices: [Translations.flood-contiguous, Translations.flood-global];
+                selected: root.flood-mode == FloodModeChoice.contiguous ? 0 : 1;
+                selected-index(index) => { root.select-flood-mode(index == 0 ? FloodModeChoice.contiguous : FloodModeChoice.global); } }
+            Separator { }
+            ChoiceField { enabled: root.has-document; label: Translations.picker-sampling; input-label: Translations.picker-sampling;
+                choices: [Translations.picker-sampling-layer, Translations.picker-sampling-image];
+                selected: root.flood-sampling == FloodSamplingChoice.layer ? 0 : 1;
+                selected-index(index) => { root.select-flood-sampling(index == 0 ? FloodSamplingChoice.layer : FloodSamplingChoice.image); } }
+            Separator { }
+            PercentField { enabled: root.has-document; label: Translations.flood-tolerance; value: root.flood-tolerance;
+                minimum: 0; maximum: 100; committed(value) => { root.edit-flood-tolerance(value); } }
         }
     }
     if root.selected-tool == "color-picker": picker-scroll := ScrollView {
