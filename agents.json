@@ -43,6 +43,20 @@
     "blocks": []
    },
    {
+    "pr": 869,
+    "title": "[LASSO-2] Lasso Select tool in the controller",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/869",
+    "stage": "ci",
+    "waits": "CI running: core (macos-latest)",
+    "auto": true,
+    "opened": "2026-12-23T17:17:22Z",
+    "since": "2026-12-23T19:36:19Z",
+    "runner_wait_since": "2026-12-23T19:36:19Z",
+    "blocks": [
+     866
+    ]
+   },
+   {
     "pr": 879,
     "title": "[PASTE-3] Paste into New Layer in core and the controller",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/879",
@@ -55,24 +69,10 @@
     "blocks": [
      877
     ]
-   },
-   {
-    "pr": 869,
-    "title": "[LASSO-2] Lasso Select tool in the controller",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/869",
-    "stage": "ci_failed",
-    "waits": "CI cancelled, needs a re-run: core (macos-latest)",
-    "auto": true,
-    "opened": "2026-12-23T17:17:22Z",
-    "since": "2026-12-23T19:26:48Z",
-    "runner_wait_since": null,
-    "blocks": [
-     866
-    ]
    }
   ]
  },
- "generated": "2026-12-23T19:28:08+00:00",
+ "generated": "2026-12-23T19:36:08+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 2,
@@ -99,8 +99,8 @@
     "deferred": 1,
     "answered_at": "2026-12-23T18:36:19+00:00"
    },
-   "active_seconds": 4628,
-   "elapsed_seconds": 4632,
+   "active_seconds": 5108,
+   "elapsed_seconds": 5112,
    "started": "2026-12-23T18:10:56+00:00",
    "finished": null,
    "run_started": "2026-12-23T19:26:58Z",
@@ -120,8 +120,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 4957,
-   "elapsed_seconds": 8970,
+   "active_seconds": 4039,
+   "elapsed_seconds": 9450,
    "started": "2026-12-23T16:58:38+00:00",
    "finished": null,
    "run_started": null,
