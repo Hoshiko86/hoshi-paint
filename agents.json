@@ -13,12 +13,37 @@
     "held_by": [
      "PR 869"
     ]
+   },
+   {
+    "issue": 894,
+    "title": "[PASTE-5] Paste into New Image in the desktop Edit menu (Ctrl+Alt+V)",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/894",
+    "first": false,
+    "state": "files",
+    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs, apps/desktop/src/shortcuts.rs, apps/desktop/tests/clipboard.rs, apps/desktop/tests/shortcuts.rs, apps/desktop/ui/localization.slint, apps/desktop/ui/main-window.slint, docs/MENUS.md in use by #891",
+    "held_by": [
+     "#891"
+    ]
    }
   ],
   "held": [],
   "main_red": false,
   "codex_running": 3,
   "merge_line": [
+   {
+    "pr": 869,
+    "title": "[LASSO-2] Lasso Select tool in the controller",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/869",
+    "stage": "merging",
+    "waits": "Ready: merges automatically",
+    "auto": true,
+    "opened": "2026-12-23T17:17:22Z",
+    "since": "2026-12-23T17:18:32Z",
+    "runner_wait_since": null,
+    "blocks": [
+     866
+    ]
+   },
    {
     "pr": 882,
     "title": "Dashboard: shorter auditor card with pages and plain titles",
@@ -30,24 +55,10 @@
     "since": "2026-12-23T18:48:09Z",
     "runner_wait_since": null,
     "blocks": []
-   },
-   {
-    "pr": 869,
-    "title": "[LASSO-2] Lasso Select tool in the controller",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/869",
-    "stage": "ci",
-    "waits": "CI running: core (macos-latest)",
-    "auto": true,
-    "opened": "2026-12-23T17:17:22Z",
-    "since": "2026-12-23T22:39:44Z",
-    "runner_wait_since": null,
-    "blocks": [
-     866
-    ]
    }
   ]
  },
- "generated": "2026-12-23T22:41:38+00:00",
+ "generated": "2026-12-23T22:46:59+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 3,
  "active": 4,
@@ -66,8 +77,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 79,
-   "elapsed_seconds": 79,
+   "active_seconds": 400,
+   "elapsed_seconds": 400,
    "started": "2026-12-23T22:40:19+00:00",
    "finished": null,
    "run_started": "2026-12-23T22:40:22Z",
@@ -87,8 +98,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 75,
-   "elapsed_seconds": 75,
+   "active_seconds": 396,
+   "elapsed_seconds": 396,
    "started": "2026-12-23T22:40:23+00:00",
    "finished": null,
    "run_started": "2026-12-23T22:40:26Z",
@@ -108,8 +119,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 51,
-   "elapsed_seconds": 53,
+   "active_seconds": 372,
+   "elapsed_seconds": 374,
    "started": "2026-12-23T22:40:45+00:00",
    "finished": null,
    "run_started": "2026-12-23T22:40:49Z",
@@ -121,20 +132,20 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/861",
    "pr": 869,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/869",
-   "phase": "ci",
-   "label": "CI is running",
+   "phase": "merging",
+   "label": "Ready, waiting to merge",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 4159,
-   "elapsed_seconds": 20580,
+   "active_seconds": 4466,
+   "elapsed_seconds": 20901,
    "started": "2026-12-23T16:58:38+00:00",
    "finished": null,
-   "run_started": "2026-12-23T22:39:38Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51392287434"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/869"
   },
   {
    "issue": 797,
@@ -159,35 +170,6 @@
    "finished": "2026-12-23T00:59:18+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/805"
-  },
-  {
-   "issue": 817,
-   "title": "[BUCKET-1] Paint Bucket fill in core (flood region, one history entry)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/817",
-   "pr": 820,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/820",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 1,
-   "audit": {
-    "audits": 1,
-    "findings": 4,
-    "accepted": 2,
-    "resolved": 0,
-    "declined": 0,
-    "deferred": 2,
-    "answered_at": "2026-12-22T21:37:11+00:00"
-   },
-   "active_seconds": 0,
-   "elapsed_seconds": 5458,
-   "started": "2026-12-22T21:14:29+00:00",
-   "finished": "2026-12-22T22:45:27+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/820"
   },
   {
    "issue": 825,
@@ -450,7 +432,7 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1988,
+   "active_seconds": 1985,
    "elapsed_seconds": 1988,
    "started": "2026-12-23T10:40:27+00:00",
    "finished": "2026-12-23T11:13:35+00:00",
