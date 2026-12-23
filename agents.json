@@ -20,18 +20,6 @@
   "codex_running": 0,
   "merge_line": [
    {
-    "pr": 888,
-    "title": "[CLEAN-17] Move panel window-rect helpers out of panel_windows/owned.rs",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/888",
-    "stage": "merging",
-    "waits": "Ready: merges automatically",
-    "auto": true,
-    "opened": "2026-12-23T20:01:42Z",
-    "since": "2026-12-23T20:02:41Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
     "pr": 882,
     "title": "Dashboard: shorter auditor card with pages and plain titles",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/882",
@@ -83,10 +71,10 @@
    }
   ]
  },
- "generated": "2026-12-23T22:00:11+00:00",
+ "generated": "2026-12-23T22:01:38+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 4,
+ "active": 3,
  "rows": [
   {
    "issue": 886,
@@ -102,8 +90,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 4513,
-   "elapsed_seconds": 8395,
+   "active_seconds": 4600,
+   "elapsed_seconds": 8482,
    "started": "2026-12-23T19:40:16+00:00",
    "finished": null,
    "run_started": "2026-12-23T21:56:06Z",
@@ -123,8 +111,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 4812,
-   "elapsed_seconds": 6887,
+   "active_seconds": 4899,
+   "elapsed_seconds": 6974,
    "started": "2026-12-23T20:05:24+00:00",
    "finished": null,
    "run_started": "2026-12-23T21:56:03Z",
@@ -145,32 +133,11 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 4958,
-   "elapsed_seconds": 18093,
+   "elapsed_seconds": 18180,
    "started": "2026-12-23T16:58:38+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/869"
-  },
-  {
-   "issue": 887,
-   "title": "[CLEAN-17] Move panel window-rect helpers out of panel_windows/owned.rs",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/887",
-   "pr": 888,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/888",
-   "phase": "merging",
-   "label": "Ready, waiting to merge",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 5266,
-   "elapsed_seconds": 8391,
-   "started": "2026-12-23T19:40:20+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/888"
   },
   {
    "issue": 797,
@@ -729,6 +696,27 @@
    "finished": "2026-12-23T19:16:39+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/883"
+  },
+  {
+   "issue": 887,
+   "title": "[CLEAN-17] Move panel window-rect helpers out of panel_windows/owned.rs",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/887",
+   "pr": 888,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/888",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 5266,
+   "elapsed_seconds": 8456,
+   "started": "2026-12-23T19:40:20+00:00",
+   "finished": "2026-12-23T22:01:16+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/888"
   }
  ]
 }
