@@ -20,6 +20,8 @@ mod native_macos;
 mod native_windows;
 #[cfg(any(target_os = "windows", target_os = "macos"))]
 mod owned;
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+mod window_rect;
 
 #[cfg(target_os = "macos")]
 use native_macos as native;
