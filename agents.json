@@ -59,32 +59,11 @@
    }
   ]
  },
- "generated": "2026-12-23T00:30:17+00:00",
+ "generated": "2026-12-23T00:31:13+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 2,
+ "active": 1,
  "rows": [
-  {
-   "issue": 836,
-   "title": "TEST-2: make desktop tool-letter repeat timing deterministic in tests",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/836",
-   "pr": 838,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/838",
-   "phase": "review",
-   "label": "Claude is reviewing",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2069,
-   "elapsed_seconds": 2069,
-   "started": "2026-12-22T23:55:48+00:00",
-   "finished": null,
-   "run_started": "2026-12-23T00:20:30Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51207078796"
-  },
   {
    "issue": 797,
    "title": "[AUDIT] Opening a file keeps the old tab's render cache while the new file loads",
@@ -102,8 +81,8 @@
     "audits": 1,
     "findings": 2
    },
-   "active_seconds": 4322,
-   "elapsed_seconds": 68581,
+   "active_seconds": 4378,
+   "elapsed_seconds": 68637,
    "started": "2026-12-22T05:27:16+00:00",
    "finished": null,
    "run_started": "2026-12-23T00:18:07Z",
@@ -231,7 +210,7 @@
     "deferred": 2,
     "answered_at": "2026-12-22T04:28:21+00:00"
    },
-   "active_seconds": 13236,
+   "active_seconds": 1428,
    "elapsed_seconds": 47708,
    "started": "2026-12-22T03:55:36+00:00",
    "finished": "2026-12-22T17:10:44+00:00",
@@ -505,6 +484,27 @@
    "finished": "2026-12-23T00:09:20+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/834"
+  },
+  {
+   "issue": 836,
+   "title": "TEST-2: make desktop tool-letter repeat timing deterministic in tests",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/836",
+   "pr": 838,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/838",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 2084,
+   "elapsed_seconds": 2084,
+   "started": "2026-12-22T23:55:48+00:00",
+   "finished": "2026-12-23T00:30:32+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/838"
   }
  ]
 }
