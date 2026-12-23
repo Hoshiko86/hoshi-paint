@@ -13,6 +13,17 @@
     "held_by": [
      "PR 897"
     ]
+   },
+   {
+    "issue": 900,
+    "title": "[CLEAN-20] Move handles, hover cursors and keyboard transforms out of controller editing.rs",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/900",
+    "first": false,
+    "state": "files",
+    "waits": "crates/hoshi-controller/src/lib.rs in use by PR 898",
+    "held_by": [
+     "PR 898"
+    ]
    }
   ],
   "held": [],
@@ -28,6 +39,18 @@
     "auto": false,
     "opened": "2026-12-23T18:46:51Z",
     "since": "2026-12-23T18:48:09Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
+   {
+    "pr": 899,
+    "title": "Parity: daily update 2026-12-23 (Magic Wand, Paint Bucket, clipboard, Zoom to Selection)",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/899",
+    "stage": "owner_merge",
+    "waits": "Ready: waits for your merge",
+    "auto": false,
+    "opened": "2026-12-23T23:38:57Z",
+    "since": "2026-12-23T23:39:45Z",
     "runner_wait_since": null,
     "blocks": []
    },
@@ -50,28 +73,18 @@
     "title": "[CLEAN-13] Split controller lib.rs: errors, history and color accessors",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/898",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (windows-latest) and 1 more",
+    "waits": "CI running: Analyze (rust), core (macos-latest), merge-after-review / gate",
     "auto": true,
     "opened": "2026-12-23T23:32:16Z",
     "since": "2026-12-23T23:32:41Z",
     "runner_wait_since": "2026-12-23T23:32:41Z",
-    "blocks": []
-   },
-   {
-    "pr": 899,
-    "title": "Parity: daily update 2026-12-23 (Magic Wand, Paint Bucket, clipboard, Zoom to Selection)",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/899",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
-    "auto": false,
-    "opened": "2026-12-23T23:38:57Z",
-    "since": "2026-12-23T23:39:01Z",
-    "runner_wait_since": null,
-    "blocks": []
+    "blocks": [
+     900
+    ]
    }
   ]
  },
- "generated": "2026-12-23T23:39:12+00:00",
+ "generated": "2026-12-23T23:40:18+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 2,
@@ -90,8 +103,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 3533,
-   "elapsed_seconds": 3533,
+   "active_seconds": 3599,
+   "elapsed_seconds": 3599,
    "started": "2026-12-23T22:40:19+00:00",
    "finished": null,
    "run_started": "2026-12-23T23:05:09Z",
@@ -111,8 +124,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2021,
-   "elapsed_seconds": 2024,
+   "active_seconds": 2087,
+   "elapsed_seconds": 2090,
    "started": "2026-12-23T23:05:28+00:00",
    "finished": null,
    "run_started": "2026-12-23T23:32:19Z",
