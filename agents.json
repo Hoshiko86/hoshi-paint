@@ -69,23 +69,11 @@
     "blocks": []
    },
    {
-    "pr": 871,
-    "title": "[VIEW-3] Zoom to Selection in the controller",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/871",
-    "stage": "ci",
-    "waits": "CI running: Analyze (rust), merge-after-review / gate",
-    "auto": true,
-    "opened": "2026-12-23T17:22:56Z",
-    "since": "2026-12-23T17:23:16Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
     "pr": 875,
     "title": "[ADJ-5] Invert Alpha adjustment in core",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/875",
     "stage": "ci",
-    "waits": "CI running: core (macos-latest), coverage, merge-after-review / gate",
+    "waits": "CI running: core (macos-latest), merge-after-review / gate",
     "auto": true,
     "opened": "2026-12-23T17:24:55Z",
     "since": "2026-12-23T17:25:35Z",
@@ -120,10 +108,10 @@
    }
   ]
  },
- "generated": "2026-12-23T17:35:31+00:00",
+ "generated": "2026-12-23T17:37:43+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 4,
+ "active": 3,
  "rows": [
   {
    "issue": 861,
@@ -139,8 +127,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2213,
-   "elapsed_seconds": 2213,
+   "active_seconds": 2345,
+   "elapsed_seconds": 2345,
    "started": "2026-12-23T16:58:38+00:00",
    "finished": null,
    "run_started": "2026-12-23T17:17:26Z",
@@ -168,8 +156,8 @@
     "deferred": 0,
     "answered_at": "2026-12-23T17:26:33+00:00"
    },
-   "active_seconds": 2206,
-   "elapsed_seconds": 2210,
+   "active_seconds": 2338,
+   "elapsed_seconds": 2342,
    "started": "2026-12-23T16:58:41+00:00",
    "finished": null,
    "run_started": "2026-12-23T17:24:59Z",
@@ -197,33 +185,12 @@
     "deferred": 3,
     "answered_at": "2026-12-23T17:24:42+00:00"
    },
-   "active_seconds": 2187,
-   "elapsed_seconds": 2187,
+   "active_seconds": 2319,
+   "elapsed_seconds": 2319,
    "started": "2026-12-23T16:59:04+00:00",
    "finished": null,
    "run_started": "2026-12-23T17:22:47Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51393416564"
-  },
-  {
-   "issue": 864,
-   "title": "[VIEW-3] Zoom to Selection in the controller",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/864",
-   "pr": 871,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/871",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2181,
-   "elapsed_seconds": 2184,
-   "started": "2026-12-23T16:59:07+00:00",
-   "finished": null,
-   "run_started": "2026-12-23T17:22:59Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51393457709"
   },
   {
    "issue": 797,
@@ -687,6 +654,27 @@
    "finished": "2026-12-23T16:54:03+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/859"
+  },
+  {
+   "issue": 864,
+   "title": "[VIEW-3] Zoom to Selection in the controller",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/864",
+   "pr": 871,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/871",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 2275,
+   "elapsed_seconds": 2278,
+   "started": "2026-12-23T16:59:07+00:00",
+   "finished": "2026-12-23T17:37:05+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/871"
   }
  ]
 }
