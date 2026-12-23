@@ -44,8 +44,8 @@ pub use tool_id::ToolId;
 pub use tools::color_picker::{AfterClick, PickerSampling, PickerSettings, SampleSize};
 pub use tools::line_curve::NubIndex;
 pub use tools::settings::{
-    BrushSettings, BrushWidth, ColorSlot, ColorState, LineSettings, ShapeMode, ShapeSettings,
-    ToolSettings,
+    BrushSettings, BrushWidth, ColorSlot, ColorState, FloodSettings, LineSettings, ShapeMode,
+    ShapeSettings, ToolSettings,
 };
 use tools::{
     PointerInput, ToolCx, ToolState,
@@ -107,6 +107,8 @@ pub enum Tool {
     RectangleSelect,
     /// Select the ellipse inscribed in the drag bounds.
     EllipseSelect,
+    /// Select pixels matching the color under the pointer.
+    MagicWand,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -115,17 +117,26 @@ pub enum ControllerError {
     InvalidLayerName,
     NoActiveShape,
     Core(Error),
+    /// A flood operation failed.
+    Flood(hoshi_core::FloodError),
 }
 
 impl std::fmt::Display for ControllerError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            Self::Flood(e) => std::fmt::Display::fmt(e, f),
             Self::Core(e) => std::fmt::Display::fmt(e, f),
             _ => write!(f, "{self:?}"),
         }
     }
 }
 impl std::error::Error for ControllerError {}
+
+impl From<hoshi_core::FloodError> for ControllerError {
+    fn from(value: hoshi_core::FloodError) -> Self {
+        Self::Flood(value)
+    }
+}
 
 impl From<Error> for ControllerError {
     fn from(value: Error) -> Self {
@@ -461,7 +472,7 @@ impl Controller {
             self.finish_stroke().map(|_| ())
         } else if matches!(
             self.tool,
-            Tool::MovePixels | Tool::RectangleSelect | Tool::EllipseSelect
+            Tool::MovePixels | Tool::RectangleSelect | Tool::EllipseSelect | Tool::MagicWand
         ) || matches!(self.legacy_gesture(), Some(Gesture::Sample))
             || matches!(
                 self.drag,
@@ -485,8 +496,10 @@ impl Controller {
 
     /// Finishes the current edit, or deselects with an idle selection tool.
     pub fn commit(&mut self) -> Result<bool, ControllerError> {
-        let deselect = matches!(self.tool, Tool::RectangleSelect | Tool::EllipseSelect)
-            && !self.is_dragging()
+        let deselect = matches!(
+            self.tool,
+            Tool::RectangleSelect | Tool::EllipseSelect | Tool::MagicWand
+        ) && !self.is_dragging()
             && self.has_selection();
         let changed = self.finish_edit()?;
         if deselect {

@@ -7,7 +7,7 @@ use super::tools::{
     brush::BrushTool,
     line_curve::LineCurveTool,
     move_pixels::{self, CENTER, MovePixelsTool, PixelGesture},
-    select::{SelectShape, SelectTool},
+    select::{SelectShape, SelectTool, selection_mode},
     shapes::ShapeGesture,
 };
 use super::{
@@ -17,7 +17,7 @@ use super::{
 use crate::convert;
 use crate::tools::color_picker::ColorPick;
 use hoshi_core::geometry::{Affine, Frame, Point, ResizeHandle};
-use hoshi_core::{Pressure, Shape, ShapeKind};
+use hoshi_core::{FloodMode, Pressure, Shape, ShapeKind};
 #[derive(Clone, Copy, Default)]
 pub(super) struct EditState {
     pub pivot: Option<Point>,
@@ -347,6 +347,34 @@ impl Controller {
         self.pointer_down_with_pressure(x, y, button, Pressure::FULL)
     }
 
+    fn select_flood(&mut self, point: Point, button: PointerButton) -> Result<(), ControllerError> {
+        if !(0. ..f64::from(self.document.width())).contains(&point.x)
+            || !(0. ..f64::from(self.document.height())).contains(&point.y)
+        {
+            return Ok(());
+        }
+        self.finish_edit()?;
+        let seed = (
+            convert::saturating_u32(point.x.floor()),
+            convert::saturating_u32(point.y.floor()),
+        );
+        let flood = self.settings.flood;
+        let mode = if self.modifiers.shift {
+            FloodMode::Global
+        } else {
+            flood.mode
+        };
+        self.document.select_flood(
+            seed,
+            flood.tolerance,
+            mode,
+            flood.alpha,
+            flood.sampling,
+            selection_mode(button, self.modifiers),
+        )?;
+        Ok(())
+    }
+
     /// Starts a logical pointer gesture with pressure for Brush and Eraser.
     pub fn pointer_down_with_pressure(
         &mut self,
@@ -423,6 +451,7 @@ impl Controller {
                 let tool = SelectTool::new(shape, button, self.modifiers);
                 self.begin_tool(ToolState::Select(tool), input, false)?;
             }
+            Tool::MagicWand => self.select_flood(point, button)?,
             Tool::Pencil => {
                 self.commit()?;
                 let color = match button {

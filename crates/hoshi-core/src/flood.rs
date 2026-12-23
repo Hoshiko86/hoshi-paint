@@ -8,7 +8,7 @@ use crate::{
 use std::collections::HashSet;
 
 /// Which matching pixels belong to the fill.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FloodMode {
     /// Only the four-connected region containing the seed.
     Contiguous,
@@ -17,7 +17,7 @@ pub enum FloodMode {
 }
 
 /// Premultiplication scales RGB by each pixel's own alpha before comparison.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ToleranceAlpha {
     /// Scale RGB by alpha for nonzero tolerances.
     Premultiplied,
@@ -26,10 +26,13 @@ pub enum ToleranceAlpha {
 }
 
 /// Inclusive percentage of the maximum RGBA channel difference.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Tolerance(u8);
 
 impl Tolerance {
+    /// The 50 % default used by flood tools.
+    pub const DEFAULT: Self = Self(50);
+
     /// Rejects percentages above 100.
     pub fn new(percent: u8) -> Result<Self, Error> {
         if percent > 100 {
@@ -63,7 +66,7 @@ impl Tolerance {
 }
 
 /// Invalid flood inputs or a failure in the underlying core storage.
-#[derive(Debug, thiserror::Error, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, thiserror::Error, PartialEq, Eq)]
 pub enum Error {
     /// The seed lies outside the document.
     #[error("seed outside canvas ({x}, {y})")]

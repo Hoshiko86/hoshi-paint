@@ -18,6 +18,17 @@ pub(crate) struct SelectTool {
     area: Option<SelectionArea<'static>>,
 }
 
+/// Resolves the combination mode at press time for all selection tools.
+pub(crate) fn selection_mode(button: PointerButton, modifiers: InputModifiers) -> SelectionMode {
+    match (button, modifiers.control, modifiers.alt) {
+        (PointerButton::Primary, true, _) => SelectionMode::Add,
+        (PointerButton::Secondary, true, _) => SelectionMode::Invert,
+        (PointerButton::Primary, false, true) => SelectionMode::Subtract,
+        (PointerButton::Secondary, false, true) => SelectionMode::Intersect,
+        _ => SelectionMode::Replace,
+    }
+}
+
 impl SelectTool {
     /// Creates a gesture for the pressed button and modifiers.
     pub(crate) fn new(
@@ -25,16 +36,9 @@ impl SelectTool {
         button: PointerButton,
         modifiers: InputModifiers,
     ) -> Self {
-        let mode = match (button, modifiers.control, modifiers.alt) {
-            (PointerButton::Primary, true, _) => SelectionMode::Add,
-            (PointerButton::Secondary, true, _) => SelectionMode::Invert,
-            (PointerButton::Primary, false, true) => SelectionMode::Subtract,
-            (PointerButton::Secondary, false, true) => SelectionMode::Intersect,
-            _ => SelectionMode::Replace,
-        };
         Self {
             shape,
-            mode,
+            mode: selection_mode(button, modifiers),
             anchor: None,
             area: None,
         }

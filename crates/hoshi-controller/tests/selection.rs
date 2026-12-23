@@ -812,3 +812,101 @@ fn clipboard_commands_finish_live_edits_and_only_cut_adds_history() {
     assert!(controller.undo().unwrap());
     assert_eq!(controller.copy().unwrap(), copied);
 }
+
+fn wand_controller() -> Controller {
+    // One opaque pixel separates two transparent regions.
+    let mut c = Controller::new(5, 1).unwrap();
+    c.set_tool(Tool::Pencil).unwrap();
+    c.pointer_down(2.5, 0.5).unwrap();
+    c.pointer_up().unwrap();
+    c.set_tool(Tool::MagicWand).unwrap();
+    c
+}
+
+#[test]
+fn wand_selects_once_on_press_and_idle_commit_deselects() {
+    let mut c = wand_controller();
+    let before = c.document().undo_len();
+    c.pointer_down(1.9, 0.5).unwrap();
+    assert_eq!(c.selection_bounds(), Some((0, 0, 2, 1)));
+    assert_eq!(c.document().undo_len(), before + 1);
+    assert_eq!(
+        c.history_steps().last().unwrap().label,
+        HistoryLabel::MagicWand
+    );
+    assert!(!c.is_dragging());
+    c.pointer_move(4., 0.).unwrap();
+    c.pointer_up().unwrap();
+    assert_eq!(c.selection_bounds(), Some((0, 0, 2, 1)));
+    c.pointer_down(0., 0.).unwrap();
+    c.cancel_pointer().unwrap();
+    assert_eq!(c.document().undo_len(), before + 1);
+    assert_eq!(c.selection_bounds(), Some((0, 0, 2, 1)));
+    assert!(c.commit().unwrap());
+    assert!(!c.has_selection());
+}
+
+#[test]
+fn wand_shift_overrides_mode_for_one_click() {
+    let mut c = wand_controller();
+    c.set_input_modifiers(InputModifiers {
+        shift: true,
+        ..Default::default()
+    })
+    .unwrap();
+    c.pointer_down(4., 0.).unwrap();
+    c.pointer_up().unwrap();
+    assert_eq!(c.selection_bounds(), Some((0, 0, 5, 1)));
+    assert_eq!(c.selection_contours().len(), 2);
+    c.set_input_modifiers(InputModifiers::default()).unwrap();
+    c.pointer_down(4., 0.).unwrap();
+    assert_eq!(c.selection_bounds(), Some((3, 0, 5, 1)));
+}
+
+#[test]
+fn wand_combines_regions_with_control_and_alt() {
+    let mut c = wand_controller();
+    c.pointer_down(0., 0.).unwrap();
+    c.pointer_up().unwrap();
+    c.set_input_modifiers(InputModifiers {
+        control: true,
+        ..Default::default()
+    })
+    .unwrap();
+    c.pointer_down(4., 0.).unwrap();
+    c.pointer_up().unwrap();
+    assert_eq!(c.selection_contours().len(), 2);
+    c.set_input_modifiers(InputModifiers {
+        alt: true,
+        ..Default::default()
+    })
+    .unwrap();
+    c.pointer_down(0., 0.).unwrap();
+    assert_eq!(c.selection_bounds(), Some((3, 0, 5, 1)));
+}
+
+#[test]
+fn wand_ignores_outside_clicks_and_finishes_live_edits_before_sampling() {
+    let mut c = controller_with_live_rectangle();
+    c.set_tool(Tool::MagicWand).unwrap();
+    for (x, y) in [(-0.1, 0.), (0., -0.1), (16., 0.), (0., 16.)] {
+        c.pointer_down(x, y).unwrap();
+        c.pointer_up().unwrap();
+    }
+    assert!(c.document().active_shape().is_some());
+    assert_eq!(c.document().undo_len(), 0);
+    c.pointer_down(4., 5.).unwrap();
+    assert_eq!(c.selection_bounds(), Some((2, 3, 10, 12)));
+    assert_eq!(c.document().undo_len(), 2);
+}
+
+#[test]
+fn wand_full_tolerance_selects_the_entire_canvas() {
+    let mut c = wand_controller();
+    let mut settings = c.settings();
+    settings.flood.tolerance = hoshi_core::Tolerance::new(100).unwrap();
+    c.set_settings(settings).unwrap();
+    c.pointer_down(2., 0.).unwrap();
+    assert_eq!(c.selection_bounds(), Some((0, 0, 5, 1)));
+    assert_eq!(c.selection_contours().len(), 1);
+}

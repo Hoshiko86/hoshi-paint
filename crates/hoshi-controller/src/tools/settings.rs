@@ -1,8 +1,8 @@
 //! Validated shared toolbar values and independent workspace colors.
 use super::color_picker::PickerSettings;
 use hoshi_core::{
-    Color, CurveKind, Error, FillPattern, Hardness, LineCap, LineStyle, Resampling, Spacing,
-    TipShape,
+    Color, CurveKind, Error, FillPattern, FloodMode, FloodSampling, Hardness, LineCap, LineStyle,
+    Resampling, Spacing, TipShape, Tolerance, ToleranceAlpha,
 };
 
 /// Drawing style retained for the next shape as well as the active preview.
@@ -89,6 +89,30 @@ pub struct LineSettings {
     /// End endpoint treatment.
     pub end_cap: LineCap,
 }
+/// Shared color matching options for flood tools.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct FloodSettings {
+    /// Maximum color difference as a percentage.
+    pub tolerance: Tolerance,
+    /// Whether matches must be connected to the seed.
+    pub mode: FloodMode,
+    /// How transparency affects color comparisons.
+    pub alpha: ToleranceAlpha,
+    /// Source of the colors being compared.
+    pub sampling: FloodSampling,
+}
+
+impl Default for FloodSettings {
+    fn default() -> Self {
+        Self {
+            tolerance: Tolerance::DEFAULT,
+            mode: FloodMode::Contiguous,
+            alpha: ToleranceAlpha::Premultiplied,
+            sampling: FloodSampling::Layer,
+        }
+    }
+}
+
 /// Validated toolbar values shared by tools, independent of colors.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ToolSettings {
@@ -102,6 +126,8 @@ pub struct ToolSettings {
     pub shape: ShapeSettings,
     /// Line and curve options.
     pub line: LineSettings,
+    /// Flood tool options.
+    pub flood: FloodSettings,
     /// Canvas Color Picker options.
     pub picker: PickerSettings,
     /// Kernel used to preview and finish lifted pixels.
@@ -118,6 +144,7 @@ impl Default for ToolSettings {
                 line_style: LineStyle::Solid,
             },
             line: LineSettings::default(),
+            flood: FloodSettings::default(),
             picker: PickerSettings::default(),
             pixel_resampling: Resampling::Bicubic,
         }

@@ -1,7 +1,9 @@
 use hoshi_controller::{
-    BrushSettings, BrushWidth, Color, ColorSlot, ColorState, Controller, FillPattern, LineStyle,
-    ShapeMode, ShapeSettings, ShapeStyle, ToolSettings,
+    BrushSettings, BrushWidth, Color, ColorSlot, ColorState, Controller, FillPattern,
+    FloodSettings, LineStyle, ShapeMode, ShapeSettings, ShapeStyle, ToolSettings,
 };
+
+use hoshi_core::{FloodMode, FloodSampling, Tolerance, ToleranceAlpha};
 
 fn custom_settings() -> ToolSettings {
     ToolSettings {
@@ -11,6 +13,12 @@ fn custom_settings() -> ToolSettings {
         },
         fill: FillPattern::Cross,
         antialias: false,
+        flood: FloodSettings {
+            tolerance: Tolerance::new(15).unwrap(),
+            mode: FloodMode::Global,
+            alpha: ToleranceAlpha::Straight,
+            sampling: FloodSampling::Image,
+        },
         picker: hoshi_controller::PickerSettings::default(),
         line: hoshi_controller::LineSettings::default(),
         pixel_resampling: hoshi_controller::Resampling::Nearest,
@@ -25,6 +33,15 @@ fn custom_settings() -> ToolSettings {
 fn defaults_and_round_trip_match_legacy_queries() {
     let mut c = Controller::new(64, 64).unwrap();
     assert_eq!(c.settings(), ToolSettings::default());
+    assert_eq!(
+        c.settings().flood,
+        FloodSettings {
+            tolerance: Tolerance::new(50).unwrap(),
+            mode: FloodMode::Contiguous,
+            alpha: ToleranceAlpha::Premultiplied,
+            sampling: FloodSampling::Layer,
+        }
+    );
     assert_eq!(c.colors(), ColorState::default());
     assert_eq!(c.stroke_width_pixels(), 2.);
     assert_eq!(c.stroke_width(), 2);
