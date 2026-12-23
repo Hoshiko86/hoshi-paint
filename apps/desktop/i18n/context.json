@@ -34,6 +34,7 @@
   "menu_copy": "Edit menu command. Copy pixels from the active layer to the clipboard. Keep one & before the access-key letter.",
   "menu_copy_flattened": "Edit menu command. Copy the visible composite to the clipboard. Keep one & before the access-key letter.",
   "menu_paste": "Edit menu command. Paste the clipboard image as floating pixels on the active layer. Keep one & before the access-key letter.",
+  "menu_paste_into_new_layer": "Edit menu command. Paste the clipboard image as floating pixels on a new layer above the active layer. Keep one & before the access-key letter.",
   "menu_select_all": "Edit command to select the entire canvas. Keep to one short line. Menu item; keep one & before the access-key letter.",
   "menu_deselect": "Edit command to clear the selection. Keep to one short line. Menu item; keep one & before the access-key letter.",
   "menu_invert_selection": "Edit command to exchange selected and unselected areas. Keep to one short line. Menu item; keep one & before the access-key letter.",
