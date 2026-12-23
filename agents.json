@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 1,
   "slots": 4,
   "up_next": [],
   "held": [],
@@ -8,11 +8,32 @@
   "codex_running": 0,
   "merge_line": []
  },
- "generated": "2026-12-23T07:22:54+00:00",
+ "generated": "2026-12-23T07:40:34+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 0,
+ "active": 1,
  "rows": [
+  {
+   "issue": 852,
+   "title": "[FLOOD-4] Flood mode, sampling and tolerance options for Magic Wand and Paint Bucket",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/852",
+   "pr": null,
+   "pr_url": null,
+   "phase": "idle",
+   "label": "Started, nothing running",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 14,
+   "elapsed_seconds": 14,
+   "started": "2026-12-23T07:40:20+00:00",
+   "finished": null,
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/852"
+  },
   {
    "issue": 769,
    "title": "[ADJ-4] Effect preview and commit in core: one history entry, clipped to the selection (ADR 0002 slice 4)",
