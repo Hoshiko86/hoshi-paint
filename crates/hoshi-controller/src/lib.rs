@@ -22,8 +22,11 @@ mod bounds;
 pub use bounds::BoundsField;
 mod clipboard;
 pub mod color;
+mod colors_api;
 mod composite_cache;
 mod editing;
+mod error;
+mod history_api;
 mod input;
 mod layers;
 pub mod named_colors;
@@ -36,6 +39,7 @@ mod tool_id;
 mod tools;
 mod viewport;
 use editing::{EditState, Gesture};
+pub use error::ControllerError;
 pub use hoshi_core::convert;
 pub use hoshi_core::geometry::ResizeHandle;
 pub use input::{EditCursor, InputModifiers, PointerButton};
@@ -113,39 +117,6 @@ pub enum Tool {
     MagicWand,
     /// Fill pixels matching the color under the pointer.
     PaintBucket,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ControllerError {
-    InvalidInput,
-    InvalidLayerName,
-    NoActiveShape,
-    Core(Error),
-    /// A flood operation failed.
-    Flood(hoshi_core::FloodError),
-}
-
-impl std::fmt::Display for ControllerError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Self::Flood(e) => std::fmt::Display::fmt(e, f),
-            Self::Core(e) => std::fmt::Display::fmt(e, f),
-            _ => write!(f, "{self:?}"),
-        }
-    }
-}
-impl std::error::Error for ControllerError {}
-
-impl From<hoshi_core::FloodError> for ControllerError {
-    fn from(value: hoshi_core::FloodError) -> Self {
-        Self::Flood(value)
-    }
-}
-
-impl From<Error> for ControllerError {
-    fn from(value: Error) -> Self {
-        Self::Core(value)
-    }
 }
 
 /// Exactly one legacy gesture or migrated tool may own the current drag.
@@ -228,38 +199,11 @@ impl Controller {
         self.document.has_floating()
     }
 
-    pub fn history_steps(&self) -> Vec<HistoryStep> {
-        self.document.history_steps()
-    }
-
-    pub fn history_position(&self) -> usize {
-        self.document.history_position()
-    }
-
-    pub fn go_to_history_step(&mut self, index: usize) -> Result<bool, ControllerError> {
-        // Reject live previews before ending any active gesture. History row
-        // navigation is explicit, unlike the toolbar's commit-then-undo action.
-        let changed = self.document.go_to_history_step(index)?;
-        self.composite_cache.get_mut().sync_size(&self.document);
-        self.clear_gesture();
-        self.pick = None;
-        self.modifiers = InputModifiers::default();
-        self.last_pointer = None;
-        self.edit_state = EditState::default();
-        Ok(changed)
-    }
-
     pub fn viewport(&self) -> Viewport {
         self.viewport
     }
     pub fn tool(&self) -> Tool {
         self.tool
-    }
-    pub fn primary_color(&self) -> Color {
-        self.colors.primary
-    }
-    pub fn selected_color(&self) -> Color {
-        self.colors.selected()
     }
     pub fn is_dragging(&self) -> bool {
         self.drag.is_some()
@@ -558,32 +502,6 @@ impl Controller {
         self.edit_state = EditState::default();
     }
 
-    pub fn undo(&mut self) -> Result<bool, ControllerError> {
-        self.finish_stroke()?;
-        self.end_move_pixels_drag()?;
-        self.clear_gesture();
-        self.pick = None;
-        let changed = self.document.undo()?;
-        self.composite_cache.get_mut().sync_size(&self.document);
-        if changed {
-            self.edit_state.pixel_pivot = None;
-        }
-        Ok(changed)
-    }
-
-    pub fn redo(&mut self) -> Result<bool, ControllerError> {
-        self.finish_stroke()?;
-        self.end_move_pixels_drag()?;
-        self.clear_gesture();
-        self.pick = None;
-        let changed = self.document.redo()?;
-        self.composite_cache.get_mut().sync_size(&self.document);
-        if changed {
-            self.edit_state.pixel_pivot = None;
-        }
-        Ok(changed)
-    }
-
     pub fn nudge_shape(&mut self, dx: i32, dy: i32) -> Result<(), ControllerError> {
         let mut shape = self
             .document
@@ -635,22 +553,6 @@ impl Controller {
         Ok(())
     }
 
-    pub fn color_slot(&self) -> ColorSlot {
-        self.colors.slot
-    }
-    pub fn secondary_color(&self) -> Color {
-        self.colors.secondary
-    }
-    pub fn shape_mode(&self) -> ShapeMode {
-        self.settings.shape.mode
-    }
-    pub fn stroke_width(&self) -> u32 {
-        convert::saturating_u32(self.settings.brush.width.get().ceil())
-    }
-    pub fn set_color_slot(&mut self, target: ColorSlot) {
-        self.colors.slot = target;
-    }
-
     fn drawing_style(&self) -> ShapeStyle {
         let (primary, secondary) = if self.edit_state.secondary_colors {
             (self.colors.secondary, self.colors.primary)
@@ -678,79 +580,6 @@ impl Controller {
             self.document.adjust_shape(shape)?;
         } else if self.tool == Tool::LineCurve {
             self.refresh_line_style()?;
-        }
-        Ok(())
-    }
-
-    pub fn set_shape_mode(&mut self, mode: ShapeMode) -> Result<(), ControllerError> {
-        self.set_settings(ToolSettings {
-            shape: ShapeSettings {
-                mode,
-                ..self.settings.shape
-            },
-            ..self.settings
-        })
-    }
-
-    /// Integer compatibility adapter; decimal-aware callers use set_stroke_width_pixels.
-    pub fn set_stroke_width(&mut self, width: u32) -> Result<(), ControllerError> {
-        self.set_stroke_width_pixels(f64::from(width))
-    }
-
-    /// Set Primary regardless of which workspace slot is selected.
-    pub fn set_primary_color(&mut self, color: Color) -> Result<(), ControllerError> {
-        self.set_colors(ColorState {
-            primary: color,
-            ..self.colors
-        })
-    }
-    pub fn set_secondary_color(&mut self, color: Color) -> Result<(), ControllerError> {
-        self.set_colors(ColorState {
-            secondary: color,
-            ..self.colors
-        })
-    }
-    pub fn swap_colors(&mut self) -> Result<(), ControllerError> {
-        self.set_colors(self.colors.swapped())
-    }
-    pub fn reset_colors(&mut self) -> Result<(), ControllerError> {
-        self.set_colors(ColorState {
-            slot: self.colors.slot,
-            ..ColorState::default()
-        })
-    }
-    /// Color inputs and sampling edit this slot without changing tool semantics.
-    pub fn set_selected_color(&mut self, color: Color) -> Result<(), ControllerError> {
-        let mut colors = self.colors;
-        colors.set_selected(color);
-        self.set_colors(colors)
-    }
-
-    /// Return the validated shared toolbar values.
-    pub fn settings(&self) -> ToolSettings {
-        self.settings
-    }
-    /// Restyle the preview, restoring toolbar values if adjustment fails.
-    pub fn set_settings(&mut self, settings: ToolSettings) -> Result<(), ControllerError> {
-        let previous = std::mem::replace(&mut self.settings, settings);
-        if let Err(error) = self.refresh_preview_style() {
-            self.settings = previous;
-            return Err(error);
-        }
-        self.document
-            .set_pixel_resampling(settings.pixel_resampling);
-        Ok(())
-    }
-    /// Return the independent workspace color state.
-    pub fn colors(&self) -> ColorState {
-        self.colors
-    }
-    /// Recolor the preview, restoring colors if adjustment fails.
-    pub fn set_colors(&mut self, colors: ColorState) -> Result<(), ControllerError> {
-        let previous = std::mem::replace(&mut self.colors, colors);
-        if let Err(error) = self.refresh_preview_style() {
-            self.colors = previous;
-            return Err(error);
         }
         Ok(())
     }
