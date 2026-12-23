@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 1,
   "slots": 4,
   "up_next": [
    {
@@ -23,6 +23,17 @@
     "waits": "crates/hoshi-controller/src/lib.rs in use by PR 869",
     "held_by": [
      "PR 869"
+    ]
+   },
+   {
+    "issue": 877,
+    "title": "[VIEW-4] Zoom to Selection in the desktop View menu (Ctrl+Shift+B)",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/877",
+    "first": false,
+    "state": "files",
+    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs, apps/desktop/ui/localization.slint in use by PR 875",
+    "held_by": [
+     "PR 875"
     ]
    }
   ],
@@ -61,11 +72,11 @@
     "title": "[CLEAN-12] Split desktop files.rs into decode and save modules",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/870",
     "stage": "ci",
-    "waits": "CI running: merge-after-review / gate",
+    "waits": "CI running: core (macos-latest), merge-after-review / gate",
     "auto": true,
     "opened": "2026-12-23T17:22:44Z",
     "since": "2026-12-23T17:24:09Z",
-    "runner_wait_since": null,
+    "runner_wait_since": "2026-12-23T17:39:17Z",
     "blocks": []
    },
    {
@@ -79,7 +90,8 @@
     "since": "2026-12-23T17:25:35Z",
     "runner_wait_since": "2026-12-23T17:25:35Z",
     "blocks": [
-     865
+     865,
+     877
     ]
    },
    {
@@ -108,7 +120,7 @@
    }
   ]
  },
- "generated": "2026-12-23T17:38:43+00:00",
+ "generated": "2026-12-23T17:39:44+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 3,
@@ -127,8 +139,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2405,
-   "elapsed_seconds": 2405,
+   "active_seconds": 2466,
+   "elapsed_seconds": 2466,
    "started": "2026-12-23T16:58:38+00:00",
    "finished": null,
    "run_started": "2026-12-23T17:17:26Z",
@@ -156,8 +168,8 @@
     "deferred": 0,
     "answered_at": "2026-12-23T17:26:33+00:00"
    },
-   "active_seconds": 2398,
-   "elapsed_seconds": 2402,
+   "active_seconds": 2459,
+   "elapsed_seconds": 2463,
    "started": "2026-12-23T16:58:41+00:00",
    "finished": null,
    "run_started": "2026-12-23T17:24:59Z",
@@ -185,8 +197,8 @@
     "deferred": 3,
     "answered_at": "2026-12-23T17:24:42+00:00"
    },
-   "active_seconds": 2379,
-   "elapsed_seconds": 2379,
+   "active_seconds": 2440,
+   "elapsed_seconds": 2440,
    "started": "2026-12-23T16:59:04+00:00",
    "finished": null,
    "run_started": "2026-12-23T17:22:47Z",
