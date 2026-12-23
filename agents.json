@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [
    {
@@ -28,7 +28,7 @@
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
    {
     "pr": 882,
@@ -64,8 +64,8 @@
     "waits": "CI running: core (macos-latest)",
     "auto": true,
     "opened": "2026-12-23T17:22:44Z",
-    "since": "2026-12-23T18:56:13Z",
-    "runner_wait_since": "2026-12-23T18:56:13Z",
+    "since": "2026-12-23T19:01:18Z",
+    "runner_wait_since": null,
     "blocks": []
    },
    {
@@ -73,43 +73,34 @@
     "title": "[PASTE-3] Paste into New Layer in core and the controller",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/879",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 2 more",
+    "waits": "CI running: core (macos-latest), core (windows-latest)",
     "auto": true,
     "opened": "2026-12-23T18:33:52Z",
-    "since": "2026-12-23T18:55:27Z",
+    "since": "2026-12-23T18:56:07Z",
     "runner_wait_since": "2026-12-23T18:56:07Z",
     "blocks": [
      877
     ]
+   },
+   {
+    "pr": 883,
+    "title": "[CLEAN-15] Split desktop documents.rs into dialogs and view modules",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/883",
+    "stage": "ci",
+    "waits": "CI running: Analyze (python), Analyze (rust), core (macos-latest) and 5 more",
+    "auto": true,
+    "opened": "2026-12-23T19:03:40Z",
+    "since": "2026-12-23T19:03:52Z",
+    "runner_wait_since": null,
+    "blocks": []
    }
   ]
  },
- "generated": "2026-12-23T18:58:16+00:00",
+ "generated": "2026-12-23T19:04:16+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
+ "agents_working": 0,
  "active": 4,
  "rows": [
-  {
-   "issue": 881,
-   "title": "[CLEAN-15] Split desktop documents.rs into dialogs and view modules",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/881",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 946,
-   "elapsed_seconds": 947,
-   "started": "2026-12-23T18:42:29+00:00",
-   "finished": null,
-   "run_started": "2026-12-23T18:42:32Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51409807504"
-  },
   {
    "issue": 861,
    "title": "[LASSO-2] Lasso Select tool in the controller",
@@ -124,8 +115,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 4161,
-   "elapsed_seconds": 7178,
+   "active_seconds": 4521,
+   "elapsed_seconds": 7538,
    "started": "2026-12-23T16:58:38+00:00",
    "finished": null,
    "run_started": "2026-12-23T18:56:14Z",
@@ -153,8 +144,8 @@
     "deferred": 3,
     "answered_at": "2026-12-23T17:24:42+00:00"
    },
-   "active_seconds": 4417,
-   "elapsed_seconds": 7152,
+   "active_seconds": 4777,
+   "elapsed_seconds": 7512,
    "started": "2026-12-23T16:59:04+00:00",
    "finished": null,
    "run_started": "2026-12-23T18:56:10Z",
@@ -167,7 +158,7 @@
    "pr": 879,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/879",
    "phase": "ci",
-   "label": "Code scanning is running",
+   "label": "CI is running",
    "agent": false,
    "questions": 0,
    "answers": 0,
@@ -182,12 +173,33 @@
     "deferred": 1,
     "answered_at": "2026-12-23T18:36:19+00:00"
    },
-   "active_seconds": 2836,
-   "elapsed_seconds": 2840,
+   "active_seconds": 3196,
+   "elapsed_seconds": 3200,
    "started": "2026-12-23T18:10:56+00:00",
    "finished": null,
    "run_started": "2026-12-23T18:54:59Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51412291569"
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51412291572"
+  },
+  {
+   "issue": 881,
+   "title": "[CLEAN-15] Split desktop documents.rs into dialogs and view modules",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/881",
+   "pr": 883,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/883",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 1306,
+   "elapsed_seconds": 1307,
+   "started": "2026-12-23T18:42:29+00:00",
+   "finished": null,
+   "run_started": "2026-12-23T19:03:44Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51414041634"
   },
   {
    "issue": 797,
@@ -212,27 +224,6 @@
    "finished": "2026-12-23T00:59:18+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/805"
-  },
-  {
-   "issue": 795,
-   "title": "[AUDIT] Rounded Rectangle outline on a huge canvas preflights 4 GiB of memory",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/795",
-   "pr": 811,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/811",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 0,
-   "elapsed_seconds": 6646,
-   "started": "2026-12-22T17:11:12+00:00",
-   "finished": "2026-12-22T19:01:58+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/811"
   },
   {
    "issue": 801,
