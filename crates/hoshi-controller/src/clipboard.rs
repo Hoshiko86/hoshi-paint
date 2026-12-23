@@ -1,11 +1,26 @@
 use crate::{Controller, ControllerError, Tool};
-use hoshi_core::{CopySource, PixelStore};
+use hoshi_core::{CopySource, PixelStore, convert};
 
 impl Controller {
-    /// Finishes live edits and switches to Move Pixels after pasting at the canvas origin.
+    /// Pastes at the top-left of the visible canvas, keeping the image within bounds.
     pub fn paste(&mut self, pixels: &PixelStore) -> Result<(), ControllerError> {
-        self.finish_edit()?;
-        self.document.paste_pixels(pixels, (0, 0))?;
+        self.finish_stroke()?;
+        self.finish_selection_drag()?;
+        self.document.commit_line()?;
+        self.document.commit_shape()?;
+
+        // When the canvas origin is visible, both viewport coordinates clamp to zero.
+        let (x, y) = self.viewport.to_document(0., 0.);
+        let max_x = self.document.width().saturating_sub(pixels.width());
+        let max_y = self.document.height().saturating_sub(pixels.height());
+        let at = (
+            convert::saturating_u32(x.floor()).min(max_x),
+            convert::saturating_u32(y.floor()).min(max_y),
+        );
+        self.document.paste_pixels(pixels, at)?;
+        self.clear_gesture();
+        self.pick = None;
+        self.edit_state = Default::default();
         self.set_tool(Tool::MovePixels)
     }
 

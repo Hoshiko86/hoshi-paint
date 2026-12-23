@@ -428,8 +428,6 @@ impl Document {
         if at.0 > canvas.0 - width || at.1 > canvas.1 - height {
             return Err(Error::InvalidDimensions);
         }
-        let bytes = u64::from(canvas.0) * u64::from(canvas.1) * 4;
-        drop(crate::MemoryReservation::new(bytes)?);
         let origin = Selection::combine(
             None,
             SelectionShape::Rect {

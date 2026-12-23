@@ -746,3 +746,17 @@ fn translucent_paste_still_blends_after_moving_back_to_its_origin() {
     doc.finish_pixels().unwrap();
     assert_eq!(doc.layers()[0].pixels().get(0, 0), blended);
 }
+
+#[test]
+fn one_pixel_paste_fits_on_maximum_sparse_canvas() {
+    let size = hoshi_core::MAX_DIMENSION;
+    let mut doc = Document::new_with_background(size, size, 96., CLEAR).unwrap();
+    let edge = size - 1;
+    doc.paste_pixels(&PixelStore::new(1, 1, RED), (edge, edge))
+        .unwrap();
+    assert_eq!(
+        doc.floating_bounds(),
+        Some((i64::from(edge), i64::from(edge), 1, 1))
+    );
+    assert_eq!(doc.composite_pixel(edge, edge, false), RED);
+}

@@ -448,3 +448,34 @@ fn rejected_paste_keeps_the_tool_and_finishes_the_live_edit_only() {
     assert_eq!(c.document().snapshot(), before);
     assert_eq!(c.history_position(), position + 1);
 }
+
+#[test]
+fn oversized_paste_preserves_floating_placement_and_redo() {
+    let mut c = Controller::new(160, 120).unwrap();
+    let ink = Color::rgba(20, 60, 90, 255);
+    c.paste(&PixelStore::new(40, 40, ink)).unwrap();
+    move_drag(&mut c, (12., 12.), (62., 42.));
+    assert!(c.undo().unwrap());
+
+    assert!(c.paste(&PixelStore::new(161, 1, ink)).is_err());
+    assert_eq!(c.document().floating_bounds(), Some((0, 0, 40, 40)));
+    assert_eq!(last(&c), HistoryLabel::Paste);
+    assert!(c.redo().unwrap());
+    assert_eq!(c.document().floating_bounds(), Some((50, 30, 40, 40)));
+}
+
+#[test]
+fn paste_uses_visible_corner_and_clamps_to_canvas_after_pan_and_zoom() {
+    let mut c = Controller::new(160, 120).unwrap();
+    c.zoom_at(0., 0., 2.).unwrap();
+    c.pan(-81., -211.).unwrap();
+    let image = PixelStore::new(30, 20, Color::rgba(20, 60, 90, 255));
+    c.paste(&image).unwrap();
+    assert_eq!(c.document().floating_bounds(), Some((40, 100, 30, 20)));
+
+    c.pan(100., 220.).unwrap();
+    c.paste(&image).unwrap();
+    assert_eq!(c.document().floating_bounds(), Some((0, 0, 30, 20)));
+    assert!(c.undo().unwrap());
+    assert_eq!(c.document().floating_bounds(), Some((40, 100, 30, 20)));
+}
