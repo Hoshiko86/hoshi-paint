@@ -6,47 +6,13 @@
   "held": [],
   "main_red": false,
   "codex_running": 0,
-  "merge_line": [
-   {
-    "pr": 853,
-    "title": "[FLOOD-4] Flood mode, sampling and tolerance options for Magic Wand and Paint Bucket",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/853",
-    "stage": "merging",
-    "waits": "Ready: merges automatically",
-    "auto": true,
-    "opened": "2026-12-23T08:01:16Z",
-    "since": "2026-12-23T08:02:09Z",
-    "runner_wait_since": null,
-    "blocks": []
-   }
-  ]
+  "merge_line": []
  },
- "generated": "2026-12-23T09:53:30+00:00",
+ "generated": "2026-12-23T09:54:17+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
-  {
-   "issue": 852,
-   "title": "[FLOOD-4] Flood mode, sampling and tolerance options for Magic Wand and Paint Bucket",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/852",
-   "pr": 853,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/853",
-   "phase": "merging",
-   "label": "Ready, waiting to merge",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 4896,
-   "elapsed_seconds": 7990,
-   "started": "2026-12-23T07:40:20+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/853"
-  },
   {
    "issue": 769,
    "title": "[ADJ-4] Effect preview and commit in core: one history entry, clipped to the selection (ADR 0002 slice 4)",
@@ -467,6 +433,27 @@
    "finished": "2026-12-23T07:21:46+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/851"
+  },
+  {
+   "issue": 852,
+   "title": "[FLOOD-4] Flood mode, sampling and tolerance options for Magic Wand and Paint Bucket",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/852",
+   "pr": 853,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/853",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 4896,
+   "elapsed_seconds": 8021,
+   "started": "2026-12-23T07:40:20+00:00",
+   "finished": "2026-12-23T09:54:01+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/853"
   }
  ]
 }
