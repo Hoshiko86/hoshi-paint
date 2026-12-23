@@ -69,18 +69,6 @@
     "blocks": []
    },
    {
-    "pr": 878,
-    "title": "[CLEAN-14] Move palette_store.rs file helpers into an io module",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/878",
-    "stage": "ci",
-    "waits": "CI running: merge-after-review / recheck",
-    "auto": true,
-    "opened": "2026-12-23T18:00:42Z",
-    "since": "2026-12-23T18:17:04Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
     "pr": 860,
     "title": "ci: dispatcher re-runs starved macOS jobs on main's CI",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/860",
@@ -106,10 +94,10 @@
    }
   ]
  },
- "generated": "2026-12-23T18:17:31+00:00",
+ "generated": "2026-12-23T18:19:03+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
- "active": 4,
+ "active": 3,
  "rows": [
   {
    "issue": 865,
@@ -125,8 +113,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 391,
-   "elapsed_seconds": 395,
+   "active_seconds": 483,
+   "elapsed_seconds": 487,
    "started": "2026-12-23T18:10:56+00:00",
    "finished": null,
    "run_started": "2026-12-23T18:11:00Z",
@@ -146,8 +134,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 4443,
-   "elapsed_seconds": 4733,
+   "active_seconds": 4535,
+   "elapsed_seconds": 4825,
    "started": "2026-12-23T16:58:38+00:00",
    "finished": null,
    "run_started": "2026-12-23T18:10:47Z",
@@ -175,33 +163,12 @@
     "deferred": 3,
     "answered_at": "2026-12-23T17:24:42+00:00"
    },
-   "active_seconds": 4699,
-   "elapsed_seconds": 4707,
+   "active_seconds": 4791,
+   "elapsed_seconds": 4799,
    "started": "2026-12-23T16:59:04+00:00",
    "finished": null,
    "run_started": "2026-12-23T18:10:43Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51393416610"
-  },
-  {
-   "issue": 876,
-   "title": "[CLEAN-14] Move palette_store.rs file helpers into an io module",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/876",
-   "pr": 878,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/878",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2241,
-   "elapsed_seconds": 2244,
-   "started": "2026-12-23T17:40:07+00:00",
-   "finished": null,
-   "run_started": "2026-12-23T18:00:47Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51401228544"
   },
   {
    "issue": 797,
@@ -226,27 +193,6 @@
    "finished": "2026-12-23T00:59:18+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/805"
-  },
-  {
-   "issue": 784,
-   "title": "[ELLIPSE-2] Ellipse Select in the desktop app: Tools button and the S cycle",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/784",
-   "pr": 812,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/812",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 1,
-   "answers": 1,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 0,
-   "elapsed_seconds": 4071,
-   "started": "2026-12-22T17:11:09+00:00",
-   "finished": "2026-12-22T18:19:00+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/812"
   },
   {
    "issue": 795,
@@ -715,6 +661,27 @@
    "finished": "2026-12-23T17:37:05+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/871"
+  },
+  {
+   "issue": 876,
+   "title": "[CLEAN-14] Move palette_store.rs file helpers into an io module",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/876",
+   "pr": 878,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/878",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 2312,
+   "elapsed_seconds": 2315,
+   "started": "2026-12-23T17:40:07+00:00",
+   "finished": "2026-12-23T18:18:42+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/878"
   }
  ]
 }
