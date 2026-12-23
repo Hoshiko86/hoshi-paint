@@ -179,8 +179,10 @@ fn floating_tools_has_two_buttons_per_row() {
         pixels,
         select,
         ellipse,
+        wand,
         line,
         shapes,
+        bucket,
         brush,
         eraser,
         pencil,
@@ -189,8 +191,10 @@ fn floating_tools_has_two_buttons_per_row() {
         text.get_move_pixels(),
         text.get_rectangle_select(),
         text.get_ellipse_select(),
+        text.get_magic_wand(),
         text.get_line_curve(),
         text.get_shapes(),
+        text.get_paint_bucket(),
         text.get_brush(),
         text.get_eraser(),
         text.get_pencil(),
@@ -199,8 +203,9 @@ fn floating_tools_has_two_buttons_per_row() {
     .map(|label| button(ui, &label).absolute_position());
     for (left, right) in [
         (pixels, select),
-        (ellipse, line),
-        (shapes, brush),
+        (ellipse, wand),
+        (line, shapes),
+        (bucket, brush),
         (eraser, pencil),
     ] {
         assert_eq!(left.y, right.y);
@@ -208,7 +213,7 @@ fn floating_tools_has_two_buttons_per_row() {
         assert_eq!(left.x, pixels.x);
         assert_eq!(right.x, select.x);
     }
-    assert!(pixels.y < ellipse.y && ellipse.y < shapes.y && shapes.y < eraser.y);
+    assert!(pixels.y < ellipse.y && ellipse.y < line.y && line.y < bucket.y && bucket.y < eraser.y);
     assert!(eraser.y < picker.y);
     assert_eq!(picker.x, pixels.x);
     button(ui, &text.get_eraser()).mock_single_click(PointerEventButton::Left);

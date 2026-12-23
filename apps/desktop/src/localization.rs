@@ -188,6 +188,7 @@ catalog_keys! {
         lock_ratio => set_lock_ratio,
         lock_ratio_label => set_lock_ratio_label,
         lock_ratio_tooltip => set_lock_ratio_tooltip,
+        magic_wand => set_magic_wand,
         maintain_aspect => set_maintain_aspect,
         menu_about => set_menu_about / get_menu_about,
         menu_actual_size => set_menu_actual_size / get_menu_actual_size,
@@ -257,6 +258,7 @@ catalog_keys! {
         outline => set_outline,
         outline_width => set_outline_width,
         outline_width_label => set_outline_width_label,
+        paint_bucket => set_paint_bucket,
         palette_size_tooltip => set_palette_size_tooltip,
         path_smoothing => set_path_smoothing,
         pattern_backward_diagonal => set_pattern_backward_diagonal,
@@ -924,6 +926,8 @@ fn apply_translations(translations: Translations<'_>, localizer: &Localizer) {
     translations.set_hint_move_pixels(tool_hint(ToolId::MovePixels));
     translations.set_hint_rectangle_select(tool_hint(ToolId::RectangleSelect));
     translations.set_hint_ellipse_select(tool_hint(ToolId::EllipseSelect));
+    translations.set_hint_magic_wand(tool_hint(ToolId::MagicWand));
+    translations.set_hint_paint_bucket(tool_hint(ToolId::PaintBucket));
     translations.set_hint_line_curve(tool_hint(ToolId::LineCurve));
     translations.set_hint_shapes(tool_hint(ToolId::Shapes));
     translations.set_hint_history(hint(Command::TogglePanel(Panel::History)));
@@ -1085,6 +1089,8 @@ mod tests {
             "hint-move-pixels",
             "hint-rectangle-select",
             "hint-ellipse-select",
+            "hint-magic-wand",
+            "hint-paint-bucket",
             "hint-paintbrush",
             "hint-redo",
             "hint-reset-colors",
