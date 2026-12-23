@@ -27,7 +27,7 @@
    }
   ],
   "held": [],
-  "main_red": false,
+  "main_red": true,
   "codex_running": 1,
   "merge_line": [
    {
@@ -71,7 +71,7 @@
    }
   ]
  },
- "generated": "2026-12-23T00:01:15+00:00",
+ "generated": "2026-12-23T00:02:28+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
  "active": 3,
@@ -90,8 +90,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 327,
-   "elapsed_seconds": 327,
+   "active_seconds": 400,
+   "elapsed_seconds": 400,
    "started": "2026-12-22T23:55:48+00:00",
    "finished": null,
    "run_started": "2026-12-22T23:55:51Z",
@@ -114,8 +114,8 @@
     "audits": 1,
     "findings": 2
    },
-   "active_seconds": 5868,
-   "elapsed_seconds": 66839,
+   "active_seconds": 5940,
+   "elapsed_seconds": 66912,
    "started": "2026-12-22T05:27:16+00:00",
    "finished": null,
    "run_started": "2026-12-22T23:55:14Z",
@@ -135,8 +135,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 4849,
-   "elapsed_seconds": 4901,
+   "active_seconds": 4922,
+   "elapsed_seconds": 4974,
    "started": "2026-12-22T22:39:34+00:00",
    "finished": null,
    "run_started": "2026-12-22T23:52:54Z",
