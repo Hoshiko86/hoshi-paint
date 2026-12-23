@@ -30,6 +30,7 @@ mod document_history;
 mod document_layers;
 mod floating;
 mod flood;
+mod paste;
 pub use color::Color;
 pub use flood::{Error as FloodError, FloodMode, Tolerance, ToleranceAlpha};
 mod composite_tile;
