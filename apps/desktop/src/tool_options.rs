@@ -1,12 +1,13 @@
 //! Bind the context bar to shared tool settings.
 use crate::{
-    AppWindow, PickerAfterClickChoice, PickerSamplingChoice, PickerSizeChoice, ShapeKindChoice,
-    SharedController, shape_rendering::FILLS, update_workspace, workspace::Workspace,
+    AppWindow, FloodModeChoice, FloodSamplingChoice, PickerAfterClickChoice, PickerSamplingChoice,
+    PickerSizeChoice, ShapeKindChoice, SharedController, shape_rendering::FILLS, update_workspace,
+    workspace::Workspace,
 };
 use hoshi_controller::{
     AfterClick, ControllerError, PickerSampling, PickerSettings, SampleSize, ToolSettings,
 };
-use hoshi_core::{Resampling, ShapeKind};
+use hoshi_core::{FloodMode, FloodSampling, Resampling, ShapeKind, Tolerance};
 use slint::ComponentHandle;
 
 const PIXEL_RESAMPLING: [Resampling; 3] = [
@@ -36,6 +37,19 @@ pub(super) fn refresh(ui: &AppWindow, state: &Workspace) {
     ui.set_brush_smoothing(brush.smoothing);
     ui.set_shape_kind(shape_choice(state.shape_kind()));
     ui.set_corner_radius(hoshi_controller::convert::unit_f32(state.corner_radius()));
+    let flood = settings.flood;
+    ui.set_flood_mode(match flood.mode {
+        FloodMode::Contiguous => FloodModeChoice::Contiguous,
+        FloodMode::Global => FloodModeChoice::Global,
+    });
+    ui.set_flood_sampling(match flood.sampling {
+        FloodSampling::Layer => FloodSamplingChoice::Layer,
+        FloodSampling::Image => FloodSamplingChoice::Image,
+    });
+    // Tolerance exposes only construction and equality over the 101 percentages.
+    if let Some(percent) = (0..=100).find(|&n| Tolerance::new(n).ok() == Some(flood.tolerance)) {
+        ui.set_flood_tolerance(i32::from(percent));
+    }
     let picker = settings.picker;
     ui.set_picker_sampling(if ui.get_picker_screen_sampling() {
         PickerSamplingChoice::Screen
@@ -104,6 +118,7 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController) {
             })
         });
     });
+    bind_flood(ui, state.clone());
     bind_brush(ui, state.clone());
     let weak = ui.as_weak();
     ui.on_select_picker_after_click(move |value| {
@@ -119,6 +134,41 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController) {
         });
     });
 }
+
+fn bind_flood(ui: &AppWindow, state: SharedController) {
+    let (weak, controller) = (ui.as_weak(), state.clone());
+    ui.on_select_flood_mode(move |value| {
+        update_workspace(&weak, &controller, |w| {
+            let mut settings = w.settings();
+            settings.flood.mode = match value {
+                FloodModeChoice::Contiguous => FloodMode::Contiguous,
+                FloodModeChoice::Global => FloodMode::Global,
+            };
+            w.set_settings(settings)
+        });
+    });
+    let (weak, controller) = (ui.as_weak(), state.clone());
+    ui.on_select_flood_sampling(move |value| {
+        update_workspace(&weak, &controller, |w| {
+            let mut settings = w.settings();
+            settings.flood.sampling = match value {
+                FloodSamplingChoice::Layer => FloodSampling::Layer,
+                FloodSamplingChoice::Image => FloodSampling::Image,
+            };
+            w.set_settings(settings)
+        });
+    });
+    let weak = ui.as_weak();
+    ui.on_edit_flood_tolerance(move |value| {
+        update_workspace(&weak, &state, |w| {
+            let mut settings = w.settings();
+            let percent = u8::try_from(value).map_err(|_| ControllerError::InvalidInput)?;
+            settings.flood.tolerance = Tolerance::new(percent).map_err(ControllerError::from)?;
+            w.set_settings(settings)
+        });
+    });
+}
+
 fn bind_brush(ui: &AppWindow, state: SharedController) {
     let (weak, controller) = (ui.as_weak(), state.clone());
     ui.on_edit_brush_hardness(move |value| {
