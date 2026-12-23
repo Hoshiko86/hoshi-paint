@@ -6,9 +6,22 @@
   "held": [],
   "main_red": false,
   "codex_running": 0,
-  "merge_line": []
+  "merge_line": [
+   {
+    "pr": 860,
+    "title": "ci: dispatcher re-runs starved macOS jobs on main's CI",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/860",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": false,
+    "opened": "2026-12-23T16:57:29Z",
+    "since": "2026-12-23T16:57:35Z",
+    "runner_wait_since": null,
+    "blocks": []
+   }
+  ]
  },
- "generated": "2026-12-23T16:54:46+00:00",
+ "generated": "2026-12-23T16:57:46+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 0,
@@ -180,7 +193,7 @@
     "deferred": 2,
     "answered_at": "2026-12-22T21:37:11+00:00"
    },
-   "active_seconds": 1055,
+   "active_seconds": 0,
    "elapsed_seconds": 5458,
    "started": "2026-12-22T21:14:29+00:00",
    "finished": "2026-12-22T22:45:27+00:00",
