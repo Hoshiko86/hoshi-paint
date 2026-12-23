@@ -31,6 +31,18 @@
   "codex_running": 1,
   "merge_line": [
    {
+    "pr": 834,
+    "title": "[TEST-1] Isolate core tests that read or change the global memory counter",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/834",
+    "stage": "merging",
+    "waits": "Ready: merges automatically",
+    "auto": true,
+    "opened": "2026-12-22T23:04:41Z",
+    "since": "2026-12-22T23:05:33Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
+   {
     "pr": 837,
     "title": "docs(handbook): record the main and version-tag rulesets",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/837",
@@ -56,22 +68,10 @@
      794,
      807
     ]
-   },
-   {
-    "pr": 834,
-    "title": "[TEST-1] Isolate core tests that read or change the global memory counter",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/834",
-    "stage": "ci",
-    "waits": "CI running: core (macos-latest)",
-    "auto": true,
-    "opened": "2026-12-22T23:04:41Z",
-    "since": "2026-12-22T23:58:01Z",
-    "runner_wait_since": null,
-    "blocks": []
    }
   ]
  },
- "generated": "2026-12-23T00:03:19+00:00",
+ "generated": "2026-12-23T00:07:49+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
  "active": 3,
@@ -90,8 +90,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 451,
-   "elapsed_seconds": 451,
+   "active_seconds": 721,
+   "elapsed_seconds": 721,
    "started": "2026-12-22T23:55:48+00:00",
    "finished": null,
    "run_started": "2026-12-22T23:55:51Z",
@@ -114,8 +114,8 @@
     "audits": 1,
     "findings": 2
    },
-   "active_seconds": 5991,
-   "elapsed_seconds": 66963,
+   "active_seconds": 5185,
+   "elapsed_seconds": 67233,
    "started": "2026-12-22T05:27:16+00:00",
    "finished": null,
    "run_started": "2026-12-22T23:55:14Z",
@@ -127,20 +127,20 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/830",
    "pr": 834,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/834",
-   "phase": "ci",
-   "label": "CI is running",
+   "phase": "merging",
+   "label": "Ready, waiting to merge",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 4973,
-   "elapsed_seconds": 5025,
+   "active_seconds": 5216,
+   "elapsed_seconds": 5295,
    "started": "2026-12-22T22:39:34+00:00",
    "finished": null,
-   "run_started": "2026-12-22T23:52:54Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51193428508"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/834"
   },
   {
    "issue": 746,
@@ -264,7 +264,7 @@
     "deferred": 2,
     "answered_at": "2026-12-22T04:28:21+00:00"
    },
-   "active_seconds": 13239,
+   "active_seconds": 13237,
    "elapsed_seconds": 47708,
    "started": "2026-12-22T03:55:36+00:00",
    "finished": "2026-12-22T17:10:44+00:00",
