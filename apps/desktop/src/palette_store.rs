@@ -4,14 +4,16 @@
 //! unsaved edits and a saved baseline, so editing a loaded palette never silently
 //! overwrites its original file. Every state change is prepared before replacing
 //! the in-memory library.
-use hoshi_controller::{
-    Color,
-    palette::{Palette, PaletteError},
+mod io;
+
+use hoshi_controller::{Color, palette::Palette};
+use io::{
+    absolute, atomic_write, identity, install, load_palette, parse_palette, read_bytes, read_text,
+    stage_file,
 };
 use serde_json::{Value, json};
 use std::{
     fs,
-    io::{Read, Write},
     path::{Path, PathBuf},
 };
 
@@ -91,7 +93,6 @@ pub enum PaletteStoreError {
         rollback: Box<PaletteStoreError>,
     },
 }
-const MAX_TEXT_BYTES: u64 = 1024 * 1024;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SavedPalette {
@@ -447,106 +448,4 @@ fn sort_entries(entries: &mut [SavedPalette]) {
             );
         }
     }
-}
-fn absolute(path: &Path) -> Result<PathBuf, PaletteStoreError> {
-    let full = if path.is_absolute() {
-        path.to_path_buf()
-    } else {
-        std::env::current_dir()?.join(path)
-    };
-    if let Some(parent) = full.parent()
-        && let Ok(parent) = fs::canonicalize(parent)
-        && let Some(name) = full.file_name()
-    {
-        return Ok(parent.join(name));
-    }
-    let mut normalized = PathBuf::new();
-    for component in full.components() {
-        match component {
-            std::path::Component::CurDir => (),
-            std::path::Component::ParentDir => {
-                normalized.pop();
-            }
-            component => normalized.push(component.as_os_str()),
-        }
-    }
-    Ok(normalized)
-}
-fn identity(path: &Path) -> Result<PathBuf, PaletteStoreError> {
-    match fs::canonicalize(path) {
-        Ok(path) => Ok(path),
-        Err(_) => absolute(path),
-    }
-}
-fn parse_palette(text: &str) -> Result<Palette, PaletteStoreError> {
-    Palette::parse_paint_net(text).map_err(|error| match error {
-        PaletteError::InvalidColor { line } => PaletteStoreError::InvalidColor { line },
-        PaletteError::InvalidIndex { .. } => PaletteStoreError::InvalidSlot,
-    })
-}
-fn load_palette(path: &Path) -> Result<Palette, PaletteStoreError> {
-    parse_palette(&read_text(path)?)
-}
-fn read_bytes(path: &Path) -> Result<Vec<u8>, PaletteStoreError> {
-    let read = |source| PaletteStoreError::Read {
-        path: path.to_path_buf(),
-        source,
-    };
-    let file = fs::File::open(path).map_err(read)?;
-    let mut bytes = Vec::new();
-    file.take(MAX_TEXT_BYTES + 1)
-        .read_to_end(&mut bytes)
-        .map_err(read)?;
-    if bytes.len() as u64 > MAX_TEXT_BYTES {
-        return Err(PaletteStoreError::TooLarge);
-    }
-    Ok(bytes)
-}
-fn read_text(path: &Path) -> Result<String, PaletteStoreError> {
-    String::from_utf8(read_bytes(path)?).map_err(|_| PaletteStoreError::NotUtf8)
-}
-fn stage_file(path: &Path, bytes: &[u8]) -> Result<tempfile::NamedTempFile, PaletteStoreError> {
-    let write = |source| PaletteStoreError::Write {
-        path: path.to_path_buf(),
-        source,
-    };
-    let parent = path
-        .parent()
-        .filter(|p| !p.as_os_str().is_empty())
-        .unwrap_or(Path::new("."));
-    let permissions = match fs::metadata(path) {
-        Ok(metadata) => {
-            if metadata.is_dir() {
-                return Err(PaletteStoreError::IsFolder);
-            }
-            if metadata.permissions().readonly() {
-                return Err(PaletteStoreError::ReadOnly);
-            }
-            Some(metadata.permissions())
-        }
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
-        Err(error) => return Err(write(error)),
-    };
-    let mut temporary = tempfile::NamedTempFile::new_in(parent).map_err(write)?;
-    temporary.write_all(bytes).map_err(write)?;
-    if let Some(permissions) = permissions {
-        temporary
-            .as_file()
-            .set_permissions(permissions)
-            .map_err(write)?;
-    }
-    temporary.as_file().sync_all().map_err(write)?;
-    Ok(temporary)
-}
-fn install(temporary: tempfile::NamedTempFile, path: &Path) -> Result<(), PaletteStoreError> {
-    temporary
-        .persist(path)
-        .map_err(|e| PaletteStoreError::Write {
-            path: path.to_path_buf(),
-            source: e.error,
-        })?;
-    Ok(())
-}
-fn atomic_write(path: &Path, bytes: &[u8]) -> Result<(), PaletteStoreError> {
-    install(stage_file(path, bytes)?, path)
 }
