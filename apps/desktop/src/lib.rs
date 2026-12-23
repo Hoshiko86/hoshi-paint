@@ -42,6 +42,8 @@ pub mod palette_store;
 mod panel_hosts;
 mod panel_windows;
 mod platform;
+use platform::clipboard::SystemClipboard;
+pub use platform::clipboard::{ClipContent, ClipImage, Clipboard, ClipboardError};
 mod resources;
 /// Native screen sampling (public so every platform build sees its full error type).
 pub mod screen_pick;
@@ -320,20 +322,38 @@ fn create_panels(
     dialogs: Option<Rc<dyn documents::FileDialogs>>,
     palette_root: Option<std::path::PathBuf>,
 ) -> Result<AppPanels, slint::PlatformError> {
-    create_panels_with_clock(dialogs, palette_root, std::time::Instant::now)
+    create_panels_with_services(
+        dialogs,
+        palette_root,
+        std::time::Instant::now,
+        Box::<SystemClipboard>::default(),
+    )
 }
 
 /// Creates all panels with a monotonic clock for shortcut repeat timing in integration tests.
 pub fn create_app_with_shortcut_clock(
     now: impl Fn() -> std::time::Instant + Copy + 'static,
 ) -> Result<AppPanels, slint::PlatformError> {
-    create_panels_with_clock(None, default_palette_root(), now)
+    create_panels_with_services(
+        None,
+        default_palette_root(),
+        now,
+        Box::<SystemClipboard>::default(),
+    )
 }
 
-fn create_panels_with_clock(
+/// Creates all panels with a single injected clipboard shared by their commands.
+pub fn create_app_with_clipboard(
+    clipboard: Box<dyn Clipboard>,
+) -> Result<AppPanels, slint::PlatformError> {
+    create_panels_with_services(None, None, std::time::Instant::now, clipboard)
+}
+
+fn create_panels_with_services(
     dialogs: Option<Rc<dyn documents::FileDialogs>>,
     palette_root: Option<std::path::PathBuf>,
     now: impl Fn() -> std::time::Instant + Copy + 'static,
+    clipboard: Box<dyn Clipboard>,
 ) -> Result<AppPanels, slint::PlatformError> {
     resources::initialize();
     let ui = AppWindow::new()?;
@@ -358,7 +378,7 @@ fn create_panels_with_clock(
     selection_overlay::bind(&ui, controller.clone());
     bind_rendering(&ui, controller.clone());
     floating_hosts::bind(&ui);
-    shortcuts::bind(&ui, controller.clone(), now);
+    shortcuts::bind(&ui, controller.clone(), now, clipboard);
     refresh(&ui, &controller.borrow());
     input::bind(&ui, controller.clone());
     shape_rendering::bind(&ui, controller.clone());
@@ -463,9 +483,9 @@ fn create_panels_with_clock(
         theme::apply(&theme, &ui, &history, &picker, &layers, &tools);
     }
     documents::bind(&ui, controller.clone(), dialogs, text);
-    picker.on_shortcut(shortcuts::forward(ui.as_weak()));
-    history.on_shortcut(shortcuts::forward(ui.as_weak()));
-    layers.on_shortcut(shortcuts::forward(ui.as_weak()));
+    picker.on_shortcut(shortcuts::forward_from(ui.as_weak(), picker.as_weak()));
+    history.on_shortcut(shortcuts::forward_from(ui.as_weak(), history.as_weak()));
+    layers.on_shortcut(shortcuts::forward_from(ui.as_weak(), layers.as_weak()));
     panel_hosts::bind(&ui);
     Ok(AppPanels {
         ui,
