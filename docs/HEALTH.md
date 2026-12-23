@@ -77,13 +77,16 @@ trend lines from `history.json`.
 
 The card counts audits posted in the last 90 days, including PR comments and
 manual repository audits filed as issues. Only markers posted by GitHub Actions
-or the owner count. The card separates evaluated runs from
-those the auditor could not evaluate. Expand **Tokens per audit** for the
-recorded count or **unknown** when the provider supplied no count.
+or the owner count. Two short summary lines give the totals; below them,
+**Findings, newest first** and **Audited PRs** show five at a time with
+Newer/Older buttons. Each finding shows its severity, the architect's
+one-line summary, the PR it was found on (by title, links to the audit) and
+what happened to it (fixed in the PR, already fixed, deferred with its issue,
+or declined). Each audited PR shows its date, finding count, and tokens when
+the provider recorded them.
 
 The architect's first dispositions marker for each audit supplies severity
 and novelty. **New to the architect** is self-reported by the architect.
-Each new and valid finding links to the original audit for spot-checking.
 Later answers can update a finding's disposition without changing novelty.
 Accepted, resolved, declined and deferred findings are counted separately,
 with a count of deferrals still missing an issue.

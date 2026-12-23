@@ -69,6 +69,15 @@ td.num, th.num { text-align: right; }
 .bar > span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--series-1); border-radius: 4px; }
 .bar > b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--text-primary); }
 ul.items { margin: 0; padding-left: 18px; font-size: 13px; } ul.items li { margin: 3px 0; }
+ul.cards { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+ul.cards li { display: flex; gap: 8px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--border); }
+ul.cards li > div { min-width: 0; flex: 1; } ul.cards small { display: block; margin-top: 2px; color: var(--text-secondary); overflow-wrap: anywhere; }
+.panel h4 { margin: 14px 0 4px; font-size: 13px; }
+.sev { flex: none; width: 58px; text-align: center; font-size: 11px; font-weight: 600; text-transform: uppercase; border: 1px solid currentColor; border-radius: 4px; padding: 1px 0; margin-top: 1px; }
+.sev-high { color: var(--critical-text); } .sev-medium { color: var(--warning-text); } .sev-low, .sev-none { color: var(--text-secondary); }
+.pager-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 13px; color: var(--text-secondary); }
+.pager-nav button { min-height: 44px; min-width: 96px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-1); color: var(--text-primary); font: inherit; }
+.pager-nav button:disabled { opacity: .4; }
 #tip { position: fixed; pointer-events: none; background: var(--text-primary); color: var(--surface-1);
   font-size: 12px; padding: 4px 8px; border-radius: 6px; display: none; z-index: 9; white-space: nowrap; }
 .error { color: var(--critical-text); }
@@ -135,25 +144,52 @@ function stackBar(parts) {
   return `<div class="stack" role="img" aria-label="${esc(parts.map((p) => `${p.label} ${p.value}`).join(", "))}">${bars}</div><div class="legend">${legend}</div>`;
 }
 
+// A list shown a page at a time; the buttons swap the list in place.
+const pagers = {};
+function pager(id, items, renderItem, size = 5) {
+  pagers[id] = { items, renderItem, size, page: 0 };
+  return `<div id="pager-${id}">${pagerBody(id)}</div>`;
+}
+function pagerBody(id) {
+  const p = pagers[id];
+  const pages = Math.max(1, Math.ceil(p.items.length / p.size));
+  const start = p.page * p.size, stop = Math.min(start + p.size, p.items.length);
+  const nav = pages > 1 ? `<div class="pager-nav">
+    <button type="button" data-pager="${id}" data-step="-1" ${p.page === 0 ? "disabled" : ""} aria-label="Newer">‹ Newer</button>
+    <span aria-live="polite">${start + 1}–${stop} of ${p.items.length}</span>
+    <button type="button" data-pager="${id}" data-step="1" ${p.page >= pages - 1 ? "disabled" : ""} aria-label="Older">Older ›</button></div>` : "";
+  return `<ul class="cards">${p.items.slice(start, stop).map(p.renderItem).join("")}</ul>${nav}`;
+}
+document.addEventListener("click", (e) => {
+  const button = e.target.closest("[data-pager]");
+  if (!button) return;
+  const id = button.dataset.pager, p = pagers[id];
+  p.page = Math.max(0, p.page + Number(button.dataset.step));
+  document.getElementById(`pager-${id}`).innerHTML = pagerBody(id);
+});
+
+// "[PASTE-3] Paste into New Layer" → "Paste into New Layer"
+const plainTitle = (t) => (t || "").replace(/^\s*\[[^\]]*\]\s*/, "") || "Untitled";
+const OUTCOME = { accepted: "Accepted, fixed in the PR", resolved: "Already fixed", declined: "Declined (risk accepted)", deferred: "Deferred to an issue" };
+
 function auditorPanel(a) {
   const title = "<h3>Independent auditor</h3>";
   if (!a?.ok) return `<div class="panel">${title}<p class="muted">No data yet. ${esc(a?.error)}</p></div>`;
   const s = a.severity, d = a.dispositions, n = a.novelty;
+  const total = s.high + s.medium + s.low;
+  const where = (x) => `<a href="${esc(x.audit || x.url)}">${x.number ? `#${x.number} ` : ""}${esc(plainTitle(x.title))}</a>`;
+  const finding = (f) => `<li><span class="sev sev-${esc(f.severity || "none")}">${esc(f.severity || "?")}</span><div>
+    ${esc(f.summary || `Finding ${f.id}`)}
+    <small>${where(f)} · ${esc(OUTCOME[f.disposition] || "Not answered yet")}${f.issue ? ` <a href="${esc(f.audit.replace(/\/(pull|issues)\/.*$/, ""))}/issues/${f.issue}">#${f.issue}</a>` : ""}</small></div></li>`;
+  const audit = (r) => `<li><div>${where(r)}
+    <small>${esc((r.date || "").slice(0, 10))} · ${r.result === "evaluated" ? `${r.findings ?? 0} finding${r.findings === 1 ? "" : "s"}` : "Not evaluated"}${r.tokens == null ? "" : ` · ${fmt(r.tokens, 0)} tokens`}</small></div></li>`;
+  const findings = a.findings || [];
   return `<div class="panel">${title}
-    <p class="muted">Last ${a.window_days} days · ${a.evaluated} evaluated · ${a.not_evaluated} not evaluated</p>
-    <table>
-      <tr><th>Severity</th><td>${s.high} high · ${s.medium} medium · ${s.low} low</td></tr>
-      <tr><th>Dispositions</th><td>${d.accepted} accepted · ${d.resolved} resolved · ${d.declined} declined · ${d.deferred} deferred (${a.deferred_unfiled} without an issue)</td></tr>
-      <tr><th>New to the architect<br><small>self-reported by the architect</small></th>
-        <td>${n.new_valid} new and valid · ${n.new_invalid} new but invalid · ${n.already_known} already known · ${n.unclear} unclear</td></tr>
-    </table>
-    ${a.new_valid.length ? `<p class="muted">New and valid findings</p><ul class="items">
-      ${a.new_valid.map(f => `<li><a href="${esc(f.audit)}">${esc(f.id)}</a></li>`).join("")}</ul>` : ""}
-    ${a.audits.length ? `<details><summary>Tokens per audit</summary><table>
-      ${a.audits.map(row => `<tr><td><a href="${esc(row.url)}">${esc(row.commit?.slice(0, 7) || "Audit")}</a></td>
-        <td>${row.result === "evaluated" ? "Evaluated" : "Not evaluated"}</td>
-        <td class="num">${row.tokens == null ? "unknown" : fmt(row.tokens, 0)}</td></tr>`).join("")}
-    </table></details>` : ""}
+    <p class="muted">${a.evaluated} PR${a.evaluated === 1 ? "" : "s"} audited in ${a.window_days} days${a.not_evaluated ? `, ${a.not_evaluated} not evaluated` : ""}. ${total} finding${total === 1 ? "" : "s"}: <b>${s.high} high</b>, ${s.medium} medium, ${s.low} low.</p>
+    <p class="muted">${d.accepted} fixed in their PR · ${d.resolved} already fixed · ${d.deferred} deferred to issues${a.deferred_unfiled ? ` (<b>${a.deferred_unfiled} without an issue</b>)` : ""} · ${d.declined} declined.
+      Architect's own view: ${n.new_valid} were new and valid, ${n.already_known} already known, ${n.new_invalid} wrong.</p>
+    ${findings.length ? `<h4>Findings, newest first</h4>${pager("findings", findings, finding)}` : ""}
+    ${a.audits.length ? `<h4>Audited PRs</h4>${pager("audits", a.audits, audit)}` : ""}
   </div>`;
 }
 
