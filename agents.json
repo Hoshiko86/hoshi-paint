@@ -31,6 +31,21 @@
   "codex_running": 0,
   "merge_line": [
    {
+    "pr": 805,
+    "title": "[AUDIT] Opening a file keeps the old tab's render cache while the new file loads",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/805",
+    "stage": "merging",
+    "waits": "Ready: merges automatically",
+    "auto": true,
+    "opened": "2026-12-22T05:48:43Z",
+    "since": "2026-12-22T22:31:49Z",
+    "runner_wait_since": null,
+    "blocks": [
+     794,
+     807
+    ]
+   },
+   {
     "pr": 837,
     "title": "docs(handbook): record the main and version-tag rulesets",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/837",
@@ -41,25 +56,10 @@
     "since": "2026-12-23T00:00:23Z",
     "runner_wait_since": null,
     "blocks": []
-   },
-   {
-    "pr": 805,
-    "title": "[AUDIT] Opening a file keeps the old tab's render cache while the new file loads",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/805",
-    "stage": "ci",
-    "waits": "CI running: core (macos-latest)",
-    "auto": true,
-    "opened": "2026-12-22T05:48:43Z",
-    "since": "2026-12-23T00:39:04Z",
-    "runner_wait_since": "2026-12-23T00:39:04Z",
-    "blocks": [
-     794,
-     807
-    ]
    }
   ]
  },
- "generated": "2026-12-23T00:39:40+00:00",
+ "generated": "2026-12-23T00:57:32+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -70,8 +70,8 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/797",
    "pr": 805,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/805",
-   "phase": "ci",
-   "label": "CI is running",
+   "phase": "merging",
+   "label": "Ready, waiting to merge",
    "agent": false,
    "questions": 0,
    "answers": 0,
@@ -81,12 +81,12 @@
     "audits": 1,
     "findings": 2
    },
-   "active_seconds": 3630,
-   "elapsed_seconds": 69144,
+   "active_seconds": 4689,
+   "elapsed_seconds": 70216,
    "started": "2026-12-22T05:27:16+00:00",
    "finished": null,
-   "run_started": "2026-12-23T00:39:02Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51186485703"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/805"
   },
   {
    "issue": 746,
