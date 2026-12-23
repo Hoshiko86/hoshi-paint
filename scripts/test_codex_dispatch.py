@@ -379,7 +379,8 @@ class StarvedMainTests(unittest.TestCase):
     MAC = StarvedJobsTests.MAC
     OK = StarvedJobsTests.OK
     STARVED = StarvedJobsTests.STARVED
-    RUNS = "repos/o/r/actions/workflows/ci.yml/runs?branch=main&per_page=10"
+    PUSH = "repos/o/r/actions/workflows/ci.yml/runs?branch=main&event=push&per_page=5"
+    DISPATCH = "repos/o/r/actions/workflows/ci.yml/runs?branch=main&event=workflow_dispatch&per_page=5"
     RERUN = ["-X", "POST", "repos/o/r/actions/runs/9/rerun-failed-jobs"]
 
     def make_run(self, **extra):
@@ -387,10 +388,11 @@ class StarvedMainTests(unittest.TestCase):
                 "run_attempt": 1, "event": "workflow_dispatch", "head_sha": "abc",
                 "head_repository": {"full_name": "o/r"}, **extra}
 
-    def responses(self, runs=None, head="abc", latest=None, annotations=None):
+    def responses(self, runs=None, head="abc", latest=None, annotations=None, pushes=None):
         run = self.make_run()
         return {
-            self.RUNS: {"workflow_runs": runs if runs is not None else [run]},
+            self.DISPATCH: {"workflow_runs": runs if runs is not None else [run]},
+            self.PUSH: {"workflow_runs": pushes or []},
             "repos/o/r/actions/runs/9/jobs?per_page=100": {"jobs": [self.MAC, self.OK]},
             "repos/o/r/check-runs/1/annotations": annotations if annotations is not None
             else [{"message": self.STARVED[0]}],
@@ -401,11 +403,18 @@ class StarvedMainTests(unittest.TestCase):
 
     def sweep(self, responses):
         calls = []
+        seen = {}
 
         def fake(arguments, token, payload=None):
             calls.append(arguments)
             key = arguments[-1] if arguments[0] == "-X" else arguments[0]
-            return responses.get(key)
+            value = responses.get(key)
+            if isinstance(value, list) and value and isinstance(value[0], dict) and "workflow_runs" in value[0]:
+                # A list of successive answers for one URL.
+                index = seen.get(key, 0)
+                seen[key] = index + 1
+                return value[min(index, len(value) - 1)]
+            return value
 
         with patch.object(d, "gh", side_effect=fake), redirect_stdout(io.StringIO()):
             d.requeue_starved_main("o/r", "t", dry_run=False)
@@ -414,6 +423,10 @@ class StarvedMainTests(unittest.TestCase):
     def test_reruns_newest_starved_main_run(self):
         self.assertIn(self.RERUN, self.sweep(self.responses()))
 
+    def test_reruns_a_cancelled_main_run(self):
+        run = self.make_run(conclusion="cancelled")
+        self.assertIn(self.RERUN, self.sweep(self.responses([run], latest=run)))
+
     def test_skips_real_failures_and_unannotated_cancels(self):
         self.assertNotIn(self.RERUN, self.sweep(self.responses(annotations=[])))
 
@@ -421,15 +434,25 @@ class StarvedMainTests(unittest.TestCase):
         for run in (self.make_run(status="in_progress", conclusion=None),
                     self.make_run(conclusion="success"),
                     self.make_run(run_attempt=d.MAX_CI_ATTEMPTS),
-                    self.make_run(event="pull_request"),
                     self.make_run(head_repository={"full_name": "fork/r"})):
             self.assertNotIn(self.RERUN, self.sweep(self.responses([run])))
 
+    def test_queries_push_and_dispatch_events_separately(self):
+        calls = self.sweep(self.responses())
+        self.assertIn([self.PUSH], calls)
+        self.assertIn([self.DISPATCH], calls)
+
     def test_skips_when_a_newer_run_exists_or_main_moved(self):
         newer = self.make_run(id=10, created_at="2026-12-23T01:00:00Z", status="queued", conclusion=None)
-        self.assertNotIn(self.RERUN, self.sweep(self.responses([self.make_run(), newer])))
+        self.assertNotIn(self.RERUN, self.sweep(self.responses(pushes=[newer])))
         self.assertNotIn(self.RERUN, self.sweep(self.responses(head="def")))
         self.assertNotIn(self.RERUN, self.sweep(self.responses(latest=self.make_run(run_attempt=2))))
+
+    def test_skips_when_a_newer_run_appears_before_the_rerun(self):
+        newer = self.make_run(id=10, created_at="2026-12-23T01:00:00Z", status="queued", conclusion=None)
+        responses = self.responses()
+        responses[self.PUSH] = [{"workflow_runs": []}, {"workflow_runs": [newer]}]
+        self.assertNotIn(self.RERUN, self.sweep(responses))
 
 
 if __name__ == "__main__":

@@ -395,6 +395,20 @@ def _only_starved(repo, run, token):
     return bool(starved_jobs(jobs, notes))
 
 
+def _newest_main_run(repo, token):
+    """Main's newest push or dispatch CI run, or None.
+
+    Each event is queried on its own: `?branch=main` alone also matches
+    pull requests from a fork's `main`, which could crowd out main's runs.
+    """
+    runs = []
+    for event in ("push", "workflow_dispatch"):
+        runs += [r for r in gh([f"repos/{repo}/actions/workflows/{CI_WORKFLOW}/runs"
+                                f"?branch=main&event={event}&per_page=5"], token)["workflow_runs"]
+                 if (r.get("head_repository") or {}).get("full_name") == repo]
+    return max(runs, key=lambda r: r["created_at"], default=None)
+
+
 def requeue_starved_main(repo, token, dry_run):
     """Re-run main's newest CI run if its only failures never got a runner.
 
@@ -403,22 +417,19 @@ def requeue_starved_main(repo, token, dry_run):
     someone re-runs it by hand. Only the newest run for main's current head
     is re-run: re-running an older one could cancel a newer run.
     """
-    runs = [r for r in gh([f"repos/{repo}/actions/workflows/{CI_WORKFLOW}/runs?branch=main&per_page=10"],
-                          token)["workflow_runs"]
-            if r.get("event") in ("push", "workflow_dispatch")
-            and (r.get("head_repository") or {}).get("full_name") == repo]
-    if not runs:
-        return
-    run = max(runs, key=lambda r: r["created_at"])
-    if (run["status"] != "completed" or run["conclusion"] != "failure"
+    run = _newest_main_run(repo, token)
+    if (run is None or run["status"] != "completed" or run["conclusion"] not in ("failure", "cancelled")
             or run.get("run_attempt", 1) >= MAX_CI_ATTEMPTS):
         return
     if not _only_starved(repo, run, token):
         return
+    # Re-read just before acting: main may have moved, or a newer run or
+    # retry may have started while the annotations were read.
     head = gh([f"repos/{repo}/commits/main"], token)["sha"]
+    newest = _newest_main_run(repo, token)
     latest = gh([f"repos/{repo}/actions/runs/{run['id']}"], token)
-    if (head != run["head_sha"] or latest["status"] != "completed"
-            or latest.get("run_attempt") != run.get("run_attempt")):
+    if (head != run["head_sha"] or newest is None or newest["id"] != run["id"]
+            or latest["status"] != "completed" or latest.get("run_attempt") != run.get("run_attempt")):
         return
     print(f"Main: CI run {run['id']} failed only on jobs that never got a runner; re-running.")
     if not dry_run:
