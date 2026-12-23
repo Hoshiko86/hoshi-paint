@@ -76,10 +76,13 @@ def ci_as_of(runs: list[dict], when: dt.datetime) -> dict:
     since = when - dt.timedelta(days=WINDOW_DAYS)
     window = [r for r in runs if since <= parse_time(r["created_at"]) <= when]
     flaky = sum(1 for r in window if r.get("rerun_kind") == "flaky")
+    starved = sum(1 for r in window if r.get("rerun_kind") == "runner")
     main = [r for r in window if r["head_branch"] == "main" and r["event"] == "push"]
     green = sum(1 for r in main if r["conclusion"] == "success")
     red = sum(1 for r in main if r["conclusion"] in ("failure", "timed_out"))
-    return {"flaky_percent": ratio(flaky, len(window)), "main_green": ratio(green, green + red)}
+    return {"flaky_percent": ratio(flaky, len(window)),
+            "runner_wait_percent": ratio(starved, len(window)),
+            "main_green": ratio(green, green + red)}
 
 
 def first_pass_as_of(pulls: list[dict], when: dt.datetime) -> float | None:

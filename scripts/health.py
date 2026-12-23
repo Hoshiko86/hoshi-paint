@@ -488,8 +488,17 @@ def collect_throughput(gh: GitHub, now: dt.datetime, stories: list[dict] | None)
 # ------------------------------------------------------- CI health, flakes
 
 
+# Steps that install tools or fetch code: a failure there is infrastructure,
+# not a test. Anything else that fails (tests, smokes, coverage) is a test.
+SETUP_STEP = re.compile(r"prerequisites|^set up|^install|^checkout|^download|^run actions/|cache",
+                        re.IGNORECASE)
+AGGREGATE_JOBS = {"ci-ok"}
+
+
 def classify_rerun(first_conclusion: str | None, final_conclusion: str | None) -> str | None:
-    """A re-run that went green: flaky after a failure, infra after a cancel."""
+    """A re-run that went green: flaky after a failure, infra after a cancel.
+
+    `classify_attempt` refines this from the first attempt's jobs."""
     if final_conclusion != "success":
         return None
     if first_conclusion == "failure":
@@ -497,6 +506,35 @@ def classify_rerun(first_conclusion: str | None, final_conclusion: str | None) -
     if first_conclusion in ("cancelled", "startup_failure"):
         return "infra"
     return None
+
+
+def classify_attempt(jobs: list[dict]) -> dict:
+    """Why a first attempt went red, from its jobs.
+
+    `runner`: every broken job was cancelled before a step ran (no machine).
+    `infra`: a setup step failed, or a job was cancelled mid-run.
+    `flaky`: a real test step failed (and the re-run passed).
+    """
+    broken = [j for j in jobs if j.get("name") not in AGGREGATE_JOBS
+              and j.get("conclusion") not in ("success", "skipped", "neutral", None)]
+    tests, infra, runner = [], [], []
+    for job in broken:
+        steps = job.get("steps") or []
+        failed = [st["name"] for st in steps if st.get("conclusion") == "failure"]
+        if not any(st.get("conclusion") for st in steps if st.get("name") != "Set up job") \
+                and job.get("conclusion") == "cancelled":
+            runner.append(job)
+        elif failed and not all(SETUP_STEP.search(name) for name in failed):
+            tests.append({"job": job["name"], "step": next(
+                (n for n in failed if not SETUP_STEP.search(n)), failed[0]),
+                "url": job.get("html_url")})
+        else:
+            infra.append(job)
+    if tests:
+        return {"kind": "flaky", "tests": tests}
+    if infra or not runner:
+        return {"kind": "infra"}
+    return {"kind": "runner", "platforms": sorted({job_platform(j["name"]) for j in runner})}
 
 
 def job_platform(name: str) -> str:
@@ -516,21 +554,62 @@ def fetch_ci_runs(gh: GitHub, since: dt.datetime, limit: int = 6) -> list[dict]:
         if run.get("run_attempt", 1) > 1:
             first = gh.get(f"repos/{{repo}}/actions/runs/{run['id']}/attempts/1")
             run["rerun_kind"] = classify_rerun(first.get("conclusion"), run.get("conclusion"))
+            if run["rerun_kind"] is None:
+                continue
+            jobs = gh.get(f"repos/{{repo}}/actions/runs/{run['id']}/attempts/1/jobs?per_page=100")
+            run.update(rerun_detail(jobs.get("jobs", []), first, run))
     return runs
 
 
-def collect_ci(gh: GitHub, now: dt.datetime) -> dict:
-    runs = fetch_ci_runs(gh, now - dt.timedelta(days=WINDOW_DAYS))
-    flaky, infra, reruns = [], 0, 0
+def rerun_detail(jobs: list[dict], first: dict, final: dict) -> dict:
+    """Cause of a green re-run plus the delay it added (first red to final green)."""
+    detail = classify_attempt(jobs)
+    out = {"rerun_kind": detail["kind"], "rerun_tests": detail.get("tests", []),
+           "rerun_platforms": detail.get("platforms", [])}
+    start, end = parse_time(first.get("updated_at")), parse_time(final.get("updated_at"))
+    if start and end and end > start:
+        out["rerun_delay_minutes"] = round((end - start).total_seconds() / 60, 1)
+    return out
+
+
+def summarize_reruns(runs: list[dict]) -> dict:
+    """Green re-runs split by cause: real test flakes, runner waits, other infra.
+
+    `percent` counts only real test flakes; machines that never started and
+    setup failures get their own counts so they can't pass for flaky tests."""
+    flaky, infra = [], 0
+    runner: dict[str, dict] = {}
+    reruns = 0
     for run in runs:
-        if run.get("run_attempt", 1) > 1:
-            reruns += 1
-            kind = run.get("rerun_kind")
-            if kind == "flaky":
-                flaky.append({"url": run["html_url"], "branch": run["head_branch"],
-                              "date": run["created_at"]})
-            elif kind == "infra":
-                infra += 1
+        if run.get("run_attempt", 1) <= 1:
+            continue
+        reruns += 1
+        kind = run.get("rerun_kind")
+        if kind == "flaky":
+            flaky.append({"url": run["html_url"], "branch": run["head_branch"],
+                          "date": run["created_at"], "tests": run.get("rerun_tests", [])})
+        elif kind == "runner":
+            for platform in run.get("rerun_platforms") or ["unknown"]:
+                entry = runner.setdefault(platform, {"platform": platform, "count": 0,
+                                                     "delay_minutes": 0.0})
+                entry["count"] += 1
+                entry["delay_minutes"] = round(
+                    entry["delay_minutes"] + run.get("rerun_delay_minutes", 0.0), 1)
+        elif kind == "infra":
+            infra += 1
+    runner_runs = sum(1 for r in runs if r.get("run_attempt", 1) > 1
+                      and r.get("rerun_kind") == "runner")
+    return {"count": len(flaky), "percent": ratio(len(flaky), len(runs)),
+            "runner": {"count": runner_runs, "percent": ratio(runner_runs, len(runs)),
+                       "by_platform": sorted(runner.values(), key=lambda e: -e["count"])},
+            "infra": {"count": infra, "percent": ratio(infra, len(runs))},
+            "infra_reruns": infra + runner_runs, "reruns": reruns, "recent": flaky[:8]}
+
+
+def collect_ci(gh: GitHub, now: dt.datetime) -> dict:
+    # ~35 runs a day; GitHub lists at most 1,000 runs (10 pages), about 30 days now.
+    runs = fetch_ci_runs(gh, now - dt.timedelta(days=WINDOW_DAYS), limit=10)
+    rerun_summary = summarize_reruns(runs)
     main = [r for r in runs if r["head_branch"] == "main" and r["event"] == "push"]
     main_green = sum(1 for r in main if r["conclusion"] == "success")
     main_red = sum(1 for r in main if r["conclusion"] in ("failure", "timed_out"))
@@ -546,8 +625,7 @@ def collect_ci(gh: GitHub, now: dt.datetime) -> dict:
                                  and r.get("run_attempt", 1) == 1)
     return {
         "window_days": WINDOW_DAYS, "runs": len(runs),
-        "flaky": {"count": len(flaky), "percent": ratio(len(flaky), len(runs)),
-                  "infra_reruns": infra, "reruns": reruns, "recent": flaky[:8]},
+        "flaky": rerun_summary,
         "main": {"runs": len(main), "green": main_green, "red": main_red,
                  "cancelled": len(main) - main_green - main_red,
                  "percent": ratio(main_green, main_green + main_red),
@@ -1117,6 +1195,7 @@ def headline(report: dict) -> dict:
         "issues_clean": pick("issues", "quality", "percent_clean"),
         "cycle_median_hours": pick("issues", "cycle", "median_hours"),
         "flaky_percent": pick("ci", "flaky", "percent"),
+        "runner_wait_percent": pick("ci", "flaky", "runner", "percent"),
         "main_green": pick("ci", "main", "percent"),
         "first_pass": pick("reviews", "first_pass", "percent"),
         "owner_inbox": pick("owner", "count"),

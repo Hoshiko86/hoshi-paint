@@ -137,6 +137,55 @@ class CiAndReviewTests(unittest.TestCase):
         self.assertEqual(health.classify_rerun("cancelled", "success"), "infra")
         self.assertIsNone(health.classify_rerun("failure", "failure"))
 
+    def test_attempt_causes(self):
+        starved = {"name": "core (macos-latest)", "conclusion": "cancelled", "steps": []}
+        green = {"name": "core (ubuntu-latest)", "conclusion": "success", "steps": []}
+        gate = {"name": "ci-ok", "conclusion": "failure",
+                "steps": [{"name": "Run echo", "conclusion": "failure"}]}
+        self.assertEqual(health.classify_attempt([starved, green, gate]),
+                         {"kind": "runner", "platforms": ["macOS"]})
+        apt = {"name": "core (ubuntu-latest)", "conclusion": "failure",
+               "steps": [{"name": "Linux desktop prerequisites", "conclusion": "failure"}]}
+        self.assertEqual(health.classify_attempt([apt, starved, gate])["kind"], "infra")
+        smoke = {"name": "core (macos-latest)", "conclusion": "failure", "html_url": "u",
+                 "steps": [{"name": "Set up job", "conclusion": "success"},
+                           {"name": "Native desktop smoke suite", "conclusion": "failure"}]}
+        result = health.classify_attempt([smoke, apt, gate])
+        self.assertEqual(result["kind"], "flaky")
+        self.assertEqual(result["tests"], [{"job": "core (macos-latest)",
+                                            "step": "Native desktop smoke suite", "url": "u"}])
+        midrun = {"name": "coverage", "conclusion": "cancelled",
+                  "steps": [{"name": "Set up job", "conclusion": "success"},
+                            {"name": "Build", "conclusion": "cancelled"}]}
+        self.assertEqual(health.classify_attempt([midrun])["kind"], "infra")
+        self.assertEqual(health.classify_attempt([gate])["kind"], "infra")
+
+    def test_reruns_split_by_cause(self):
+        def run(kind, **extra):
+            return {"run_attempt": 2, "rerun_kind": kind, "html_url": "u", "head_branch": "b",
+                    "created_at": "2026-12-22T00:00:00Z", **extra}
+        runs = [run("flaky", rerun_tests=[{"job": "coverage", "step": "x", "url": "j"}]),
+                run("runner", rerun_platforms=["macOS"], rerun_delay_minutes=30.0),
+                run("runner", rerun_platforms=["macOS"], rerun_delay_minutes=45.5),
+                run("infra"), {"run_attempt": 1}] + [{"run_attempt": 1}] * 5
+        result = health.summarize_reruns(runs)
+        self.assertEqual((result["count"], result["percent"]), (1, 10.0))
+        self.assertEqual(result["runner"]["count"], 2)
+        self.assertEqual(result["runner"]["percent"], 20.0)
+        self.assertEqual(result["runner"]["by_platform"],
+                         [{"platform": "macOS", "count": 2, "delay_minutes": 75.5}])
+        self.assertEqual(result["infra"], {"count": 1, "percent": 10.0})
+        self.assertEqual(result["infra_reruns"], 3)
+        self.assertEqual(result["recent"][0]["tests"][0]["job"], "coverage")
+
+    def test_rerun_delay(self):
+        detail = health.rerun_detail([{"name": "core (macos-latest)", "conclusion": "cancelled",
+                                       "steps": []}],
+                                     {"updated_at": "2026-12-22T01:00:00Z"},
+                                     {"updated_at": "2026-12-22T01:40:00Z"})
+        self.assertEqual(detail["rerun_kind"], "runner")
+        self.assertEqual(detail["rerun_delay_minutes"], 40.0)
+
     def test_platform_names(self):
         self.assertEqual(health.job_platform("core (macos-latest)"), "macOS")
         self.assertEqual(health.job_platform("coverage"), "coverage")
@@ -300,12 +349,13 @@ class BackfillTests(unittest.TestCase):
             {"created_at": "2026-12-10T01:00:00Z", "head_branch": "main", "event": "push",
              "conclusion": "success", "rerun_kind": "flaky"},
             {"created_at": "2026-12-09T01:00:00Z", "head_branch": "main", "event": "push",
-             "conclusion": "failure"},
+             "conclusion": "failure", "rerun_kind": "runner"},
             {"created_at": "2026-12-11T01:00:00Z", "head_branch": "main", "event": "push",
              "conclusion": "failure"},
         ]
         self.assertEqual(health_backfill.ci_as_of(runs, when),
-                         {"flaky_percent": 50.0, "main_green": 50.0})
+                         {"flaky_percent": 50.0, "runner_wait_percent": 50.0,
+                          "main_green": 50.0})
         early = dt.datetime(2026, 12, 10, 1, tzinfo=dt.timezone.utc)
         late = dt.datetime(2026, 12, 12, 1, tzinfo=dt.timezone.utc)
         pulls = [{"created_at": "2026-12-09T00:00:00Z", "verdicts": [(early, "Needs fixes")]},
