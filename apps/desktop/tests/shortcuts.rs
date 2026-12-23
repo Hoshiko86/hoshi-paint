@@ -197,6 +197,10 @@ fn layer_name_keeps_text_input_and_escape_does_not_commit() {
     assert_eq!(app.controller.borrow().primary_color(), primary);
     assert_eq!(app.controller.borrow().secondary_color(), secondary);
 
+    ui.on_clipboard_command(|_| panic!("image shortcut while editing text"));
+    for (key, shift) in [("x", false), ("c", false), ("C", true)] {
+        assert!(!ui.invoke_shortcut(key.into(), true, shift, false, false));
+    }
     let had_shape = ui.get_has_shape();
     layer_chord(ui, "a", &[Key::Control]);
     assert_eq!(ui.get_has_shape(), had_shape);
@@ -249,7 +253,7 @@ fn unmatched_chords_and_resize_without_a_document_are_rejected() {
     app.controller.borrow_mut().close_discard(id).unwrap();
     refresh_workspace(ui, &app.controller);
     assert!(!ui.get_has_document());
-    for key in ["a", "d", "i", "h", "g"] {
+    for key in ["a", "d", "i", "h", "g", "c", "x"] {
         assert!(!ui.invoke_shortcut(key.into(), true, false, false, false));
     }
     assert!(!ui.invoke_shortcut("r".into(), true, false, false, false));
@@ -904,6 +908,10 @@ fn floating_layers_tooltip_shows_add_shortcut_and_rename_keeps_editing_keys() {
         .next()
         .unwrap()
         .mock_single_click(PointerEventButton::Left);
+    ui.on_clipboard_command(|_| panic!("image shortcut while renaming a layer"));
+    for (key, shift) in [("x", false), ("c", false), ("C", true)] {
+        assert!(!panel.invoke_shortcut(key.into(), true, shift, false, false));
+    }
     let before = app.controller.borrow().document().layers()[1]
         .name()
         .to_owned();
@@ -1104,7 +1112,14 @@ fn edit_menu_shows_selection_shortcuts_and_activates_select_all() {
         .unwrap()
         .mock_single_click(PointerEventButton::Left);
     ui.window().take_snapshot().unwrap();
-    for hint in ["Ctrl+A", "Ctrl+D", "Ctrl+I"] {
+    for hint in [
+        "Ctrl+X",
+        "Ctrl+C",
+        "Ctrl+Shift+C",
+        "Ctrl+A",
+        "Ctrl+D",
+        "Ctrl+I",
+    ] {
         let item = ElementHandle::find_by_accessible_label(ui, hint)
             .next()
             .unwrap();

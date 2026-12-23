@@ -1,22 +1,20 @@
 //! Image-first clipboard access for desktop commands.
-#![expect(
-    dead_code,
-    reason = "clipboard commands follow in a later slice of #564"
-)]
 
 use arboard::ImageData;
 use hoshi_core::{Color, Document, MemoryReservation};
 use thiserror::Error;
 
 /// Reads prefer images. Text can serve as a fallback on image writes.
-pub(crate) trait Clipboard {
+pub trait Clipboard {
+    /// Returns the preferred supported content without changing it.
     fn read(&mut self) -> Result<ClipContent, ClipboardError>;
+    /// Writes an image, optionally falling back to text if the format is unsupported.
     fn write_image(&mut self, image: &ClipImage, text: Option<&str>) -> Result<(), ClipboardError>;
 }
 
 /// The preferred supported format, or empty when neither is available.
 #[derive(Debug)]
-pub(crate) enum ClipContent {
+pub enum ClipContent {
     Image(ClipImage),
     Text(String),
     Empty,
@@ -24,7 +22,7 @@ pub(crate) enum ClipContent {
 
 /// Row-major straight RGBA8 pixels charged to the shared budget for their lifetime.
 #[derive(Debug)]
-pub(crate) struct ClipImage {
+pub struct ClipImage {
     width: u32,
     height: u32,
     pixels: Vec<Color>,
@@ -33,23 +31,20 @@ pub(crate) struct ClipImage {
 
 impl ClipImage {
     /// Reserve before consuming the pixel source, which must fill the image exactly.
-    pub(crate) fn new(
+    pub fn new(
         width: u32,
         height: u32,
-        pixels: impl ExactSizeIterator<Item = Color>,
+        mut pixels: impl Iterator<Item = Color>,
     ) -> Result<Self, ClipboardError> {
         Document::validate_image_size(width, height).map_err(|_| ClipboardError::InvalidImage)?;
         let count = width as usize * height as usize;
         let reservation = reserve_pixels(count)?;
-        if pixels.len() != count {
-            return Err(ClipboardError::InvalidImage);
-        }
         let mut buffer = Vec::new();
         buffer
             .try_reserve_exact(count)
             .map_err(|_| ClipboardError::MemoryLimit)?;
-        buffer.extend(pixels.take(count));
-        if buffer.len() != count {
+        buffer.extend(pixels.by_ref().take(count));
+        if buffer.len() != count || pixels.next().is_some() {
             return Err(ClipboardError::InvalidImage);
         }
         Ok(Self {
@@ -58,6 +53,11 @@ impl ClipImage {
             pixels: buffer,
             _reservation: reservation,
         })
+    }
+
+    /// Returns the width, height and row-major pixels of this image.
+    pub fn parts(&self) -> (u32, u32, &[Color]) {
+        (self.width, self.height, &self.pixels)
     }
 
     fn from_rgba(data: ImageData<'_>) -> Result<Self, ClipboardError> {
@@ -81,7 +81,7 @@ fn reserve_pixels(count: usize) -> Result<MemoryReservation, ClipboardError> {
 
 /// Typed failures for the command layer to localize.
 #[derive(Debug, Error)]
-pub(crate) enum ClipboardError {
+pub enum ClipboardError {
     #[error("clipboard unavailable")]
     Unavailable,
     #[error("clipboard memory limit")]

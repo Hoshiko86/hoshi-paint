@@ -40,9 +40,9 @@ Hoshi extra: **Close All** (Ctrl+Shift+W).
 | --- | --- | --- |
 | Undo | Ctrl+Z | ✅ |
 | Redo | Ctrl+Y | ✅ |
-| Cut | Ctrl+X | ❌ |
-| Copy | Ctrl+C | ❌ |
-| Copy Flattened | Ctrl+Shift+C | ❌ |
+| Cut | Ctrl+X | ✅ |
+| Copy | Ctrl+C | ✅ |
+| Copy Flattened | Ctrl+Shift+C | ✅ |
 | Paste | Ctrl+V | ❌ |
 | Paste into New Layer | Ctrl+Shift+V | ❌ |
 | Paste into New Image | Ctrl+Alt+V | ❌ |

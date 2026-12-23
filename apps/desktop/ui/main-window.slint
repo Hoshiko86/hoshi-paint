@@ -27,6 +27,7 @@ import { Button, AboutSlint, Palette, ComboBox, SpinBox } from "std-widgets.slin
 export { DocumentTabRow } from "app-chrome.slint";
 export { Translations } from "localization.slint";
 export enum FloatingPanel { tools, colors, history, layers }
+export enum ClipboardCommand { cut, copy, copy-flattened }
 export enum SelectionCommand { select-all, deselect, invert, erase, fill, crop }
 export struct FloatRect { x: length, y: length, width: length, height: length }
 
@@ -180,6 +181,7 @@ export component AppWindow inherits Window {
     in property <bool> file-busy;
     callback file-action(FileAction);
     callback shortcut(string, bool, bool, bool, bool) -> bool;
+    callback clipboard-command(ClipboardCommand);
     callback selection-command(SelectionCommand);
     callback activate-document(int);
     callback close-document(int);
@@ -479,6 +481,10 @@ export component AppWindow inherits Window {
         Menu { title: Translations.menu-edit;
             MenuItem { title: Translations.menu-undo; shortcut: @keys(Control + Z); enabled: !root.modal-visible && (root.can-undo || root.has-shape); activated => { root.action(0); } }
             MenuItem { title: Translations.menu-redo; shortcut: @keys(Control + Y); enabled: !root.modal-visible && root.can-redo && !root.has-shape; activated => { root.action(1); } }
+            MenuSeparator { }
+            MenuItem { title: Translations.menu-cut; shortcut: !TextInputInterface.text-input-focused ? @keys(Control + X) : @keys(); enabled: root.has-document && !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.cut); } }
+            MenuItem { title: Translations.menu-copy; shortcut: !TextInputInterface.text-input-focused ? @keys(Control + C) : @keys(); enabled: root.has-document && !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.copy); } }
+            MenuItem { title: Translations.menu-copy-flattened; shortcut: !TextInputInterface.text-input-focused ? @keys(Control + Shift + C) : @keys(); enabled: root.has-document && !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.copy-flattened); } }
             MenuSeparator { }
             MenuItem { title: Translations.menu-select-all; shortcut: @keys(Control + A); enabled: root.has-document && !root.modal-visible && !TextInputInterface.text-input-focused; activated => { root.selection-command(SelectionCommand.select-all); } }
             MenuItem { title: Translations.menu-deselect; shortcut: @keys(Control + D); enabled: root.selection-enabled; activated => { root.selection-command(SelectionCommand.deselect); } }

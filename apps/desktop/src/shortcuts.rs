@@ -2,10 +2,13 @@
 
 use crate::layout::{self, Panel};
 use crate::tool_keys::tool_for;
-use crate::{AppWindow, FileAction, ImageDialog, SelectionCommand, SharedController};
+use crate::{
+    AppWindow, ClipImage, Clipboard, ClipboardCommand, ClipboardError, FileAction, ImageDialog,
+    SelectionCommand, SharedController,
+};
 use hoshi_controller::{ScrollAnchor, ToolId};
 use slint::{ComponentHandle, Model, SharedString};
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::time::{Duration, Instant};
 
 /// A single key with its normalized modifiers.
@@ -141,6 +144,7 @@ pub(crate) enum Command {
     },
     Undo,
     Redo,
+    Clipboard(ClipboardCommand),
     Selection(SelectionCommand),
     Resize,
     CanvasSize,
@@ -231,6 +235,12 @@ const TABLE: &[(Chord, Command)] = &[
     ),
     (Chord::ctrl('z'), Command::Undo),
     (Chord::ctrl('y'), Command::Redo),
+    (
+        Chord::ctrl_shift('c'),
+        Command::Clipboard(ClipboardCommand::CopyFlattened),
+    ),
+    (Chord::ctrl('c'), Command::Clipboard(ClipboardCommand::Copy)),
+    (Chord::ctrl('x'), Command::Clipboard(ClipboardCommand::Cut)),
     (
         Chord::ctrl('a'),
         Command::Selection(SelectionCommand::SelectAll),
@@ -488,12 +498,67 @@ fn text_input_has_focus(window: &slint::Window) -> bool {
     slint::private_unstable_api::re_exports::WindowInner::from_pub(window).text_input_focused()
 }
 
+fn bind_clipboard(ui: &AppWindow, state: SharedController, clipboard: RefCell<Box<dyn Clipboard>>) {
+    let weak = ui.as_weak();
+    ui.on_clipboard_command(move |command| {
+        let Some(ui) = weak.upgrade() else { return };
+        if ui.get_modal_visible() || !ui.get_has_document() {
+            return;
+        }
+        let copied = {
+            let mut workspace = state.borrow_mut();
+            let Some(active) = workspace.active_mut() else {
+                return;
+            };
+            match command {
+                ClipboardCommand::CopyFlattened => active.copy_flattened(),
+                ClipboardCommand::Cut | ClipboardCommand::Copy => active.copy(),
+            }
+        };
+        // Release both pixel buffers before cut reserves its own copy.
+        let result = match copied {
+            Ok(pixels) => {
+                let image = ClipImage::new(pixels.width(), pixels.height(), pixels.iter().copied());
+                drop(pixels);
+                image.and_then(|image| clipboard.borrow_mut().write_image(&image, None))
+            }
+            Err(error) => {
+                let message = crate::error_text::controller(state.borrow().text(), &error);
+                report_clipboard_error(&ui, &state, message.into());
+                return;
+            }
+        };
+        if let Err(error) = result {
+            let translations = ui.global::<crate::Translations>();
+            let message = match error {
+                ClipboardError::MemoryLimit => translations.get_error_memory_limit(),
+                _ => translations.get_error_clipboard_write(),
+            };
+            report_clipboard_error(&ui, &state, message);
+            return;
+        }
+        crate::update(&weak, &state, |active| match command {
+            ClipboardCommand::Cut => active.cut().map(drop),
+            _ => Ok(()),
+        });
+    });
+}
+
+fn report_clipboard_error(ui: &AppWindow, state: &SharedController, message: SharedString) {
+    crate::refresh_workspace(ui, state);
+    crate::panel_hosts::close_adjustment_panels(ui);
+    ui.set_file_error(message.clone());
+    ui.set_status(message);
+}
+
 /// Sends an unhandled main-window key through the shortcut table.
 pub(crate) fn bind(
     ui: &AppWindow,
     controller: SharedController,
     clock: impl Fn() -> Instant + Copy + 'static,
+    clipboard: Box<dyn Clipboard>,
 ) {
+    bind_clipboard(ui, controller.clone(), RefCell::new(clipboard));
     let weak = ui.as_weak();
     let navigation = controller.clone();
     ui.on_selection_command(move |command| {
@@ -551,6 +616,32 @@ pub(crate) fn bind(
     });
 }
 
+/// Keeps clipboard keys in the originating panel when editing text.
+pub(crate) fn forward_from<T: ComponentHandle + 'static>(
+    main: slint::Weak<AppWindow>,
+    source: slint::Weak<T>,
+) -> impl Fn(SharedString, bool, bool, bool, bool) -> bool + 'static {
+    let forward = forward(main);
+    move |text, control, shift, alt, meta| {
+        if (control || meta)
+            && source
+                .upgrade()
+                .is_some_and(|panel| text_input_has_focus(panel.window()))
+        {
+            let resolved =
+                crate::key_position::resolve(&text, crate::key_position::take_last_position());
+            if matches!(
+                Chord::from_event(&resolved, control, shift, alt, meta).and_then(command),
+                Some(Command::Clipboard(_))
+            ) {
+                return false;
+            }
+            return forward(resolved.as_ref().into(), control, shift, alt, meta);
+        }
+        forward(text, control, shift, alt, meta)
+    }
+}
+
 /// Forwards a secondary window's unhandled keys to the main window's dispatcher.
 pub(crate) fn forward(
     main: slint::Weak<AppWindow>,
@@ -579,6 +670,12 @@ fn run(
         Command::CycleDocument { backward } => ui.invoke_cycle_document(backward),
         Command::Undo => ui.invoke_action(0),
         Command::Redo => ui.invoke_action(1),
+        Command::Clipboard(command) => {
+            if !ui.get_has_document() || text_input_has_focus(ui.window()) {
+                return false;
+            }
+            ui.invoke_clipboard_command(command);
+        }
         Command::Selection(selection) => {
             if !ui.get_has_document()
                 || (!ui.get_has_selection()
@@ -997,6 +1094,12 @@ mod tests {
             ("menu-undo", Command::Undo),
             ("menu-redo", Command::Redo),
             (
+                "menu-copy-flattened",
+                Command::Clipboard(ClipboardCommand::CopyFlattened),
+            ),
+            ("menu-copy", Command::Clipboard(ClipboardCommand::Copy)),
+            ("menu-cut", Command::Clipboard(ClipboardCommand::Cut)),
+            (
                 "menu-select-all",
                 Command::Selection(SelectionCommand::SelectAll),
             ),
@@ -1220,6 +1323,27 @@ mod tests {
             ("z", true, false, false, Command::Undo),
             ("Y", true, false, false, Command::Redo),
             (
+                "x",
+                true,
+                false,
+                false,
+                Command::Clipboard(ClipboardCommand::Cut),
+            ),
+            (
+                "c",
+                true,
+                false,
+                false,
+                Command::Clipboard(ClipboardCommand::Copy),
+            ),
+            (
+                "C",
+                true,
+                true,
+                false,
+                Command::Clipboard(ClipboardCommand::CopyFlattened),
+            ),
+            (
                 "a",
                 true,
                 false,
@@ -1339,10 +1463,10 @@ mod tests {
             ('z', true, true, false),
             ('o', true, true, false),
             ('y', true, true, false),
-            ('c', true, false, false),
+            ('c', true, false, true),
             ('c', false, true, false),
             ('c', false, false, true),
-            ('x', true, false, false),
+            ('x', true, false, true),
             ('x', false, true, false),
             ('d', false, false, true),
             ('s', true, true, true),
