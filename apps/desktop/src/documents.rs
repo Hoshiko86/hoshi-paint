@@ -135,17 +135,32 @@ impl Manager {
         refresh_app(ui, &self.state.borrow());
         ui.set_file_error(error.into());
     }
-    fn prepare(&self, ui: &AppWindow) {
+    #[must_use]
+    fn prepare(&self, ui: &AppWindow) -> bool {
         crate::panel_hosts::close_adjustment_panels(ui);
         ui.invoke_clear_navigation_state();
         ui.invoke_focus_canvas();
-        if let Some(active) = self.state.borrow_mut().active_mut() {
-            let _ = active.pointer_up();
-            let _ = active.set_aspect_lock(false);
+        let result = {
+            let mut state = self.state.borrow_mut();
+            let Some(active) = state.active_mut() else {
+                return true;
+            };
+            // This first stroke commit shares the render cache's memory budget.
+            active.release_caches();
+            active
+                .pointer_up()
+                .and_then(|()| active.set_aspect_lock(false))
+        };
+        if let Err(error) = result {
+            self.error(ui, crate::error_text::controller(&self.text, &error));
+            return false;
         }
+        true
     }
     fn open(&self, ui: &AppWindow, paths: Vec<PathBuf>) {
-        self.prepare(ui);
+        if !self.prepare(ui) {
+            return;
+        }
         let mut failures = Vec::new();
         for path in paths {
             if let Err(e) = self.state.borrow_mut().open_path(&path) {
@@ -161,23 +176,31 @@ impl Manager {
             self.error(ui, failures.join("\n"))
         }
     }
-    fn begin(&self, ui: &AppWindow, goal: Goal, ids: Vec<u32>) {
+    fn begin(&self, ui: &AppWindow, goal: Goal, ids: impl FnOnce(&Workspace) -> VecDeque<u32>) {
         // Preparing the close flow hides the panels, so snapshot their live state first.
         let exit_layout = (goal == Goal::Exit)
             .then(|| crate::layout::capture(ui))
             .flatten();
-        self.prepare(ui);
+        if !self.prepare(ui) {
+            return;
+        }
         *self.flow.borrow_mut() = Flow {
             goal: Some(goal),
-            queue: ids.into(),
+            queue: ids(&self.state.borrow()),
             exit_layout,
             save: None,
         };
         self.advance(ui);
     }
     fn begin_all(&self, ui: &AppWindow, goal: Goal) {
-        let ids = self.state.borrow().tabs().iter().map(|t| t.id).collect();
-        self.begin(ui, goal, ids);
+        self.begin(ui, goal, |state| {
+            state
+                .tabs()
+                .iter()
+                .filter(|tab| goal != Goal::SaveAll || tab.dirty())
+                .map(|tab| tab.id)
+                .collect()
+        });
     }
     fn advance(&self, ui: &AppWindow) {
         loop {
@@ -270,10 +293,12 @@ impl Manager {
             });
             (tab.id, supported, suggested)
         };
+        if !self.prepare(ui) {
+            return;
+        }
         let path = if !force_as && existing.is_some() {
             existing
         } else {
-            self.prepare(ui);
             ui.set_file_busy(true);
             let picked = self.dialogs.save(ui.window(), &suggested);
             ui.set_file_busy(false);
@@ -302,7 +327,9 @@ impl Manager {
         }
         let flatten = self.state.borrow().requires_flatten(format);
         if format == FileFormat::Jpeg || flatten {
-            self.prepare(ui);
+            if !self.prepare(ui) {
+                return;
+            }
             let quality = {
                 let state = self.state.borrow();
                 let Some(tab) = state.active_tab() else {
@@ -359,7 +386,9 @@ impl Manager {
         }
         match action {
             FileAction::Open => {
-                self.prepare(ui);
+                if !self.prepare(ui) {
+                    return;
+                }
                 ui.set_file_busy(true);
                 let paths = self.dialogs.open(ui.window());
                 ui.set_file_busy(false);
@@ -369,21 +398,11 @@ impl Manager {
             }
             FileAction::Save => self.save(ui, false),
             FileAction::SaveAs => self.save(ui, true),
-            FileAction::SaveAll => {
-                let ids = self
-                    .state
-                    .borrow()
-                    .tabs()
-                    .iter()
-                    .filter(|t| t.dirty())
-                    .map(|t| t.id)
-                    .collect();
-                self.begin(ui, Goal::SaveAll, ids)
-            }
+            FileAction::SaveAll => self.begin_all(ui, Goal::SaveAll),
             FileAction::Close => {
                 let id = self.state.borrow().active_id();
                 if let Some(id) = id {
-                    self.begin(ui, Goal::Close, vec![id])
+                    self.begin(ui, Goal::Close, |_| VecDeque::from([id]))
                 }
             }
             FileAction::CloseAll => self.begin_all(ui, Goal::Close),
@@ -433,8 +452,8 @@ pub(super) fn bind(
     ui.on_activate_document(move |id| {
         if let Some(ui) = main.upgrade()
             && !ui.get_modal_visible()
+            && m.prepare(&ui)
         {
-            m.prepare(&ui);
             let result = m.state.borrow_mut().activate(id.cast_unsigned());
             match result {
                 Ok(()) => refresh_app(&ui, &m.state.borrow()),
@@ -446,8 +465,8 @@ pub(super) fn bind(
     ui.on_cycle_document(move |backward| {
         if let Some(ui) = main.upgrade()
             && !ui.get_modal_visible()
+            && m.prepare(&ui)
         {
-            m.prepare(&ui);
             let result = m.state.borrow_mut().cycle(backward);
             match result {
                 Ok(()) => refresh_app(&ui, &m.state.borrow()),
@@ -460,7 +479,7 @@ pub(super) fn bind(
         if let Some(ui) = main.upgrade()
             && !ui.get_modal_visible()
         {
-            m.begin(&ui, Goal::Close, vec![id.cast_unsigned()])
+            m.begin(&ui, Goal::Close, |_| VecDeque::from([id.cast_unsigned()]))
         }
     });
     let (main, m) = (ui.as_weak(), manager.clone());
