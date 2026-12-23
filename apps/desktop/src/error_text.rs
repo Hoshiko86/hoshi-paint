@@ -52,6 +52,7 @@ pub(crate) const KEYS: &[&str] = &[
     "error_memory_limit",
     "error_no_document_to_save",
     "error_open_limit",
+    "error_paste_too_large",
     "error_path_open_in_tab",
     "error_project_checksum",
     "error_project_invalid_data",
@@ -247,6 +248,7 @@ pub(crate) fn controller(text: &Localizer, error: &ControllerError) -> String {
     let key = match error {
         ControllerError::Core(CoreError::HistoryIo) => "error_history_io",
         ControllerError::Core(CoreError::HistoryCorrupt) => "error_history_corrupt",
+        ControllerError::Core(CoreError::PasteTooLarge { .. }) => "error_paste_too_large",
         ControllerError::Core(CoreError::MemoryLimit) => "error_memory_limit",
         other => {
             return text.format(

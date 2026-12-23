@@ -198,7 +198,7 @@ fn layer_name_keeps_text_input_and_escape_does_not_commit() {
     assert_eq!(app.controller.borrow().secondary_color(), secondary);
 
     ui.on_clipboard_command(|_| panic!("image shortcut while editing text"));
-    for (key, shift) in [("x", false), ("c", false), ("C", true)] {
+    for (key, shift) in [("x", false), ("c", false), ("C", true), ("v", false)] {
         assert!(!ui.invoke_shortcut(key.into(), true, shift, false, false));
     }
     let had_shape = ui.get_has_shape();
@@ -909,7 +909,7 @@ fn floating_layers_tooltip_shows_add_shortcut_and_rename_keeps_editing_keys() {
         .unwrap()
         .mock_single_click(PointerEventButton::Left);
     ui.on_clipboard_command(|_| panic!("image shortcut while renaming a layer"));
-    for (key, shift) in [("x", false), ("c", false), ("C", true)] {
+    for (key, shift) in [("x", false), ("c", false), ("C", true), ("v", false)] {
         assert!(!panel.invoke_shortcut(key.into(), true, shift, false, false));
     }
     let before = app.controller.borrow().document().layers()[1]
