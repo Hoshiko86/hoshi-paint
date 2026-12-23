@@ -100,7 +100,7 @@ with a count of deferrals still missing an issue.
 | Cycle time | Start = first of `/codex-implement`, a Codex connector comment, or a linked PR; end = closed as completed. Median and 85th percentile | issue comments + timeline | closed in 30 days |
 | Flaky tests | CI runs whose first attempt failed in a real test step (tests, smokes, coverage) and a re-run passed, ÷ all CI runs. The first attempt's jobs decide the cause; the `ci-ok` gate job is ignored | Actions runs and attempt-1 jobs | 30 days |
 | CI runs with no machine | Green re-runs whose first attempt only lost jobs cancelled before any step ran (no runner), ÷ all CI runs, per OS. Delay = first red result to the green re-run, summed; it includes waiting for the re-run to start. Setup failures (apt, downloads, checkout) and mid-run cancels are a third count, "other infrastructure" | Actions runs and attempt-1 jobs | 30 days |
-| Main CI green | Green ÷ (green + red) pushes to `main`; cancelled runs are not counted. Plus median minutes per job | Actions runs and jobs | 30 days |
+| Main CI green | Green ÷ (green + red) pushes to `main`. Not counted: cancelled runs, and red runs whose only broken job never got a runner (shown beside it). Plus median minutes per job | Actions runs and jobs | 30 days |
 | First-pass review | `codex/*` PRs whose first Claude verdict was Ready | PR comments (`**Verdict:**`) | 90 days |
 | Stuck PRs | Open PRs labelled `agent-ready` more than 1 h after the Ready verdict; plus median Ready → merged | PRs | now |
 | Waiting on you | Open issues and PRs labelled `needs-owner` | labels | now |
