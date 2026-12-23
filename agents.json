@@ -8,32 +8,11 @@
   "codex_running": 0,
   "merge_line": []
  },
- "generated": "2026-12-23T16:53:59+00:00",
+ "generated": "2026-12-23T16:54:46+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
-  {
-   "issue": 858,
-   "title": "[PASTE-2] Paste from the system clipboard in the desktop Edit menu",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/858",
-   "pr": 859,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/859",
-   "phase": "merging",
-   "label": "Ready, waiting to merge",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 5046,
-   "elapsed_seconds": 11609,
-   "started": "2026-12-23T13:40:30+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/859"
-  },
   {
    "issue": 769,
    "title": "[ADJ-4] Effect preview and commit in core: one history entry, clipped to the selection (ADR 0002 slice 4)",
@@ -504,6 +483,27 @@
    "finished": "2026-12-23T12:42:15+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/857"
+  },
+  {
+   "issue": 858,
+   "title": "[PASTE-2] Paste from the system clipboard in the desktop Edit menu",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/858",
+   "pr": 859,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/859",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 5046,
+   "elapsed_seconds": 11613,
+   "started": "2026-12-23T13:40:30+00:00",
+   "finished": "2026-12-23T16:54:03+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/859"
   }
  ]
 }
