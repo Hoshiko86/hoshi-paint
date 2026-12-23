@@ -8,6 +8,8 @@ pub(crate) fn tool_for(id: ToolId) -> Option<Tool> {
         ToolId::MovePixels => Some(Tool::MovePixels),
         ToolId::RectangleSelect => Some(Tool::RectangleSelect),
         ToolId::EllipseSelect => Some(Tool::EllipseSelect),
+        ToolId::MagicWand => Some(Tool::MagicWand),
+        ToolId::PaintBucket => Some(Tool::PaintBucket),
         ToolId::LineCurve => Some(Tool::LineCurve),
         ToolId::Shapes => Some(Tool::Rectangle),
         ToolId::Pan => Some(Tool::Pan),
@@ -57,6 +59,7 @@ mod tests {
         assert_eq!(
             tools,
             [
+                ToolId::PaintBucket,
                 ToolId::Paintbrush,
                 ToolId::Eraser,
                 ToolId::Pencil,
@@ -72,6 +75,7 @@ mod tests {
         );
         assert!(rail.contains("root.choose-tool(\"ellipse-select\")"));
         assert_eq!(tool_for(ToolId::EllipseSelect), Some(Tool::EllipseSelect));
+        assert!(rail.contains("root.choose-tool(\"magic-wand\")"));
         assert_eq!(tool_for(ToolId::LineCurve), Some(Tool::LineCurve));
         let main = include_str!("../ui/main-window.slint");
         assert!(main.contains("root.choose-tool(\"shapes\")"));
@@ -79,11 +83,11 @@ mod tests {
     }
 
     #[test]
-    fn flood_tools_have_keys_but_are_not_enabled() {
+    fn flood_tools_have_stable_keys_and_are_enabled() {
         assert_eq!(tool_key(Tool::MagicWand), ToolId::MagicWand.key());
-        assert_eq!(tool_for(ToolId::MagicWand), None);
+        assert_eq!(tool_for(ToolId::MagicWand), Some(Tool::MagicWand));
         assert_eq!(tool_key(Tool::PaintBucket), ToolId::PaintBucket.key());
-        assert_eq!(tool_for(ToolId::PaintBucket), None);
+        assert_eq!(tool_for(ToolId::PaintBucket), Some(Tool::PaintBucket));
     }
 
     #[test]
@@ -92,6 +96,8 @@ mod tests {
             Tool::MovePixels,
             Tool::RectangleSelect,
             Tool::EllipseSelect,
+            Tool::MagicWand,
+            Tool::PaintBucket,
             Tool::LineCurve,
             Tool::Rectangle,
             Tool::Pan,
@@ -111,6 +117,8 @@ mod tests {
                 ToolId::MovePixels
                     | ToolId::RectangleSelect
                     | ToolId::EllipseSelect
+                    | ToolId::MagicWand
+                    | ToolId::PaintBucket
                     | ToolId::LineCurve
                     | ToolId::Shapes
                     | ToolId::Pan

@@ -23,6 +23,8 @@
   "finish_pixels": "Finish pixels",
   "rectangle_select": "Rectangle Select",
   "ellipse_select": "Ellipse Select",
+  "magic_wand": "Magic Wand",
+  "paint_bucket": "Paint Bucket",
   "move_pixels": "Move Pixels",
   "undo": "Undo",
   "menu_undo": "&Undo",

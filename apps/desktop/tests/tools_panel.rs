@@ -26,13 +26,15 @@ fn button(ui: &impl ComponentHandle, label: &str) -> ElementHandle {
         .unwrap_or_else(|| panic!("missing button {label}"))
 }
 
-fn labels(translations: &Translations<'_>) -> [SharedString; 9] {
+fn labels(translations: &Translations<'_>) -> [SharedString; 11] {
     [
         translations.get_move_pixels(),
         translations.get_rectangle_select(),
         translations.get_ellipse_select(),
+        translations.get_magic_wand(),
         translations.get_line_curve(),
         translations.get_shapes(),
+        translations.get_paint_bucket(),
         translations.get_brush(),
         translations.get_eraser(),
         translations.get_pencil(),
@@ -164,8 +166,10 @@ fn assert_two_column_grid(ui: &impl ComponentHandle, text: &Translations<'_>) {
         pixels,
         select,
         ellipse,
+        wand,
         line,
         shapes,
+        bucket,
         brush,
         eraser,
         pencil,
@@ -173,15 +177,16 @@ fn assert_two_column_grid(ui: &impl ComponentHandle, text: &Translations<'_>) {
     ] = labels(text).map(|label| button(ui, &label).absolute_position());
     for (left, right) in [
         (pixels, select),
-        (ellipse, line),
-        (shapes, brush),
+        (ellipse, wand),
+        (line, shapes),
+        (bucket, brush),
         (eraser, pencil),
     ] {
         assert!((left.y - right.y).abs() < 1. && right.x > left.x);
         assert!((left.x - pixels.x).abs() < 1.);
         assert!((right.x - select.x).abs() < 1.);
     }
-    assert!(pixels.y < ellipse.y && ellipse.y < shapes.y && shapes.y < eraser.y);
+    assert!(pixels.y < ellipse.y && ellipse.y < line.y && line.y < bucket.y && bucket.y < eraser.y);
     assert!(eraser.y < picker.y);
     assert_eq!(picker.x, pixels.x);
 }
@@ -195,8 +200,10 @@ fn assert_tool_buttons_select(
         Tool::MovePixels,
         Tool::RectangleSelect,
         Tool::EllipseSelect,
+        Tool::MagicWand,
         Tool::LineCurve,
         Tool::Rectangle,
+        Tool::PaintBucket,
         Tool::Brush,
         Tool::Eraser,
         Tool::Pencil,

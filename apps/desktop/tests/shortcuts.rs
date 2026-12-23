@@ -91,6 +91,8 @@ fn tool_letters_select_from_canvas_and_floating_windows_but_respect_about() {
         ("m", "move-pixels"),
         ("s", "rectangle-select"),
         ("s", "ellipse-select"),
+        ("s", "magic-wand"),
+        ("f", "paint-bucket"),
         ("b", "paintbrush"),
         ("e", "eraser"),
         ("p", "pencil"),
@@ -111,7 +113,7 @@ fn tool_letters_select_from_canvas_and_floating_windows_but_respect_about() {
     app.history.show().unwrap();
     tap(app.history.as_ref(), "h");
     assert_eq!(ui.get_selected_tool(), "pan");
-    for text in ["z", "f", "g", "l", "r", "t"] {
+    for text in ["z", "g", "l", "r", "t"] {
         assert!(!ui.invoke_shortcut(text.into(), false, false, false, false));
     }
 
@@ -612,7 +614,7 @@ fn paintbrush_tooltip_displays_its_letter_in_both_tools_hosts() {
     ui.set_in_window_panels(false);
     ui.invoke_show_tools();
     let floating = app.tools.as_ref();
-    floating.window().set_size(LogicalSize::new(220., 220.));
+    floating.window().set_size(LogicalSize::new(220., 380.));
     floating.window().take_snapshot().unwrap();
     assert_eq!(floating.global::<Translations>().get_hint_paintbrush(), "B");
     assert_paintbrush_hint(floating, &label, "floating");
