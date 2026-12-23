@@ -8,40 +8,11 @@
   "codex_running": 0,
   "merge_line": []
  },
- "generated": "2026-12-23T12:42:01+00:00",
+ "generated": "2026-12-23T12:42:45+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
-  {
-   "issue": 856,
-   "title": "[PASTE-1] Paste as floating pixels in core and the controller",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/856",
-   "pr": 857,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/857",
-   "phase": "review",
-   "label": "PR open, waiting for review",
-   "agent": false,
-   "questions": 1,
-   "answers": 1,
-   "attempts": 1,
-   "fix_rounds": 1,
-   "audit": {
-    "audits": 1,
-    "findings": 3,
-    "accepted": 3,
-    "resolved": 0,
-    "declined": 0,
-    "deferred": 0,
-    "answered_at": "2026-12-23T12:04:27+00:00"
-   },
-   "active_seconds": 3636,
-   "elapsed_seconds": 3637,
-   "started": "2026-12-23T11:41:24+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/857"
-  },
   {
    "issue": 769,
    "title": "[ADJ-4] Effect preview and commit in core: one history entry, clipped to the selection (ADR 0002 slice 4)",
@@ -504,6 +475,35 @@
    "finished": "2026-12-23T11:13:35+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/855"
+  },
+  {
+   "issue": 856,
+   "title": "[PASTE-1] Paste as floating pixels in core and the controller",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/856",
+   "pr": 857,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/857",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 1,
+   "answers": 1,
+   "attempts": 1,
+   "fix_rounds": 1,
+   "audit": {
+    "audits": 1,
+    "findings": 3,
+    "accepted": 3,
+    "resolved": 0,
+    "declined": 0,
+    "deferred": 0,
+    "answered_at": "2026-12-23T12:04:27+00:00"
+   },
+   "active_seconds": 3650,
+   "elapsed_seconds": 3651,
+   "started": "2026-12-23T11:41:24+00:00",
+   "finished": "2026-12-23T12:42:15+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/857"
   }
  ]
 }
