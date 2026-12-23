@@ -16,7 +16,7 @@ fn document() -> Document {
 }
 
 fn invert() -> &'static dyn Effect {
-    &adjustments()[2]
+    &adjustments()[3]
 }
 
 fn begin(doc: &mut Document) -> Result<(), EffectError> {

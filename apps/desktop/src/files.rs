@@ -725,7 +725,7 @@ mod tests {
         let path = dir.path().join("image.png");
         fs::write(&path, b"original").unwrap();
         let mut document = Document::new(1, 1).unwrap();
-        let invert = &adjustments()[2];
+        let invert = &adjustments()[3];
         document
             .begin_effect(invert, defaults(invert.schema()))
             .unwrap();

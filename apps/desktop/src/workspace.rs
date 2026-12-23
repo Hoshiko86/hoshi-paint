@@ -687,7 +687,7 @@ mod tests {
         assert!(!workspace.active_tab().unwrap().dirty());
 
         let mut document = red_image();
-        let invert = &adjustments()[2];
+        let invert = &adjustments()[3];
         document
             .begin_effect(invert, defaults(invert.schema()))
             .unwrap();
