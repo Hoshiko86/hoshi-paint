@@ -1,3 +1,4 @@
+use super::segment::edge_coverage;
 use super::*;
 
 #[test]
