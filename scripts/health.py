@@ -490,8 +490,8 @@ def collect_throughput(gh: GitHub, now: dt.datetime, stories: list[dict] | None)
 
 # Steps that install tools or fetch code: a failure there is infrastructure,
 # not a test. Anything else that fails (tests, smokes, coverage) is a test.
-SETUP_STEP = re.compile(r"prerequisites|^set up|^install|^checkout|^download|^run actions/|cache",
-                        re.IGNORECASE)
+SETUP_STEP = re.compile(r"prerequisites|^set up|^install|^checkout|^download|^run actions/|"
+                        r"rust-cache|^(restore |save )?cache\b", re.IGNORECASE)
 AGGREGATE_JOBS = {"ci-ok"}
 
 
@@ -545,7 +545,8 @@ def job_platform(name: str) -> str:
 
 
 def fetch_ci_runs(gh: GitHub, since: dt.datetime, limit: int = 6) -> list[dict]:
-    """Completed CI runs since `since`, newest first; re-runs get `rerun_kind`."""
+    """Completed CI runs since `since`, newest first; green re-runs get
+    `rerun_kind`, red pushes to main get `red_kind` (see `classify_attempt`)."""
     runs = gh.pages("repos/{repo}/actions/workflows/ci.yml/runs?status=completed",
                     key="workflow_runs", limit=limit,
                     stop=lambda r: parse_time(r["created_at"]) < since)
@@ -554,11 +555,35 @@ def fetch_ci_runs(gh: GitHub, since: dt.datetime, limit: int = 6) -> list[dict]:
         if run.get("run_attempt", 1) > 1:
             first = gh.get(f"repos/{{repo}}/actions/runs/{run['id']}/attempts/1")
             run["rerun_kind"] = classify_rerun(first.get("conclusion"), run.get("conclusion"))
-            if run["rerun_kind"] is None:
-                continue
-            jobs = gh.get(f"repos/{{repo}}/actions/runs/{run['id']}/attempts/1/jobs?per_page=100")
-            run.update(rerun_detail(jobs.get("jobs", []), first, run))
+            if run["rerun_kind"] is not None:
+                jobs = gh.get(
+                    f"repos/{{repo}}/actions/runs/{run['id']}/attempts/1/jobs?per_page=100")
+                run.update(rerun_detail(jobs.get("jobs", []), first, run))
+        if is_main_push(run) and run.get("conclusion") in RED:
+            jobs = gh.get(f"repos/{{repo}}/actions/runs/{run['id']}/jobs?per_page=100")
+            run["red_kind"] = classify_attempt(jobs.get("jobs", []))["kind"]
     return runs
+
+
+RED = ("failure", "timed_out")
+
+
+def is_main_push(run: dict) -> bool:
+    return run.get("head_branch") == "main" and run.get("event") == "push"
+
+
+def summarize_main(main: list[dict]) -> dict:
+    """Main CI health. A red run whose only problem was a job that never got a
+    runner says nothing about the code, so it is counted apart, like cancels."""
+    green = sum(1 for r in main if r["conclusion"] == "success")
+    red = [r for r in main if r["conclusion"] in RED]
+    starved = sum(1 for r in red if r.get("red_kind") == "runner")
+    real = len(red) - starved
+    return {"runs": len(main), "green": green, "red": real, "red_no_runner": starved,
+            "cancelled": len(main) - green - len(red),
+            "percent": ratio(green, green + real),
+            "percent_with_no_runner": ratio(green, green + len(red)),
+            "last": main[0]["conclusion"] if main else None}
 
 
 def rerun_detail(jobs: list[dict], first: dict, final: dict) -> dict:
@@ -610,9 +635,7 @@ def collect_ci(gh: GitHub, now: dt.datetime) -> dict:
     # ~35 runs a day; GitHub lists at most 1,000 runs (10 pages), about 30 days now.
     runs = fetch_ci_runs(gh, now - dt.timedelta(days=WINDOW_DAYS), limit=10)
     rerun_summary = summarize_reruns(runs)
-    main = [r for r in runs if r["head_branch"] == "main" and r["event"] == "push"]
-    main_green = sum(1 for r in main if r["conclusion"] == "success")
-    main_red = sum(1 for r in main if r["conclusion"] in ("failure", "timed_out"))
+    main = [r for r in runs if is_main_push(r)]
     durations: dict[str, list[float]] = {}
     for run in main[:15]:
         jobs = gh.get(f"repos/{{repo}}/actions/runs/{run['id']}/jobs?per_page=100")["jobs"]
@@ -626,10 +649,7 @@ def collect_ci(gh: GitHub, now: dt.datetime) -> dict:
     return {
         "window_days": WINDOW_DAYS, "runs": len(runs),
         "flaky": rerun_summary,
-        "main": {"runs": len(main), "green": main_green, "red": main_red,
-                 "cancelled": len(main) - main_green - main_red,
-                 "percent": ratio(main_green, main_green + main_red),
-                 "last": main[0]["conclusion"] if main else None},
+        "main": summarize_main(main),
         "red_first_try": first_attempt_failures,
         "minutes": [{"job": k, "median": median(v), "runs": len(v)}
                     for k, v in sorted(durations.items())],

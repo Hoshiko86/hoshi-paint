@@ -292,7 +292,7 @@ function render(report, history) {
     tiles.push(tile({ label: "CI runs with no machine", value: `${fmt(starved.percent)}<small>%</small>`, status: grade(starved.percent, 2, 5, true),
       sub: `${starved.count} runs re-run because a job never got a runner (${(starved.by_platform || []).map((p) => `${esc(p.platform)} ${p.count}`).join(", ") || "none"}) · ${hours(waitMin)} added delay · 30 days`, history, key: "runner_wait_percent", unit: "%" }));
     tiles.push(tile({ label: "Main CI green", value: `${fmt(ci.main.percent)}<small>%</small>`, status: grade(ci.main.percent, 95, 85),
-      sub: `${ci.main.green} green, ${ci.main.red} red on main (${ci.main.cancelled} cancelled, not counted) · last ${esc(ci.main.last || "–")}`, history, key: "main_green", unit: "%" }));
+      sub: `${ci.main.green} green, ${ci.main.red} red on main · not counted: ${ci.main.red_no_runner ?? 0} red only because a job never got a machine, ${ci.main.cancelled} cancelled · last ${esc(ci.main.last || "–")}`, history, key: "main_green", unit: "%" }));
     const maxMin = Math.max(1, ...ci.minutes.map((j) => j.median || 0));
     panels.push(`<div class="panel"><h3>CI minutes per job (median, green main runs)</h3><table><tr><th>Job</th><th></th><th class="num">min</th></tr>
       ${ci.minutes.map((j) => `<tr><td>${esc(j.job)}</td><td style="width:45%"><div class="bar"><span style="width:${(100 * (j.median || 0)) / maxMin}%"></span></div></td><td class="num">${fmt(j.median)}</td></tr>`).join("")}</table>
