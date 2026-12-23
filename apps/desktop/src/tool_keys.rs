@@ -33,6 +33,7 @@ pub(crate) fn tool_key(tool: Tool) -> &'static str {
         Tool::RectangleSelect => ToolId::RectangleSelect,
         Tool::EllipseSelect => ToolId::EllipseSelect,
         Tool::MagicWand => ToolId::MagicWand,
+        Tool::PaintBucket => ToolId::PaintBucket,
     }
     .key()
 }
@@ -78,9 +79,11 @@ mod tests {
     }
 
     #[test]
-    fn magic_wand_has_a_key_but_is_not_enabled() {
+    fn flood_tools_have_keys_but_are_not_enabled() {
         assert_eq!(tool_key(Tool::MagicWand), ToolId::MagicWand.key());
         assert_eq!(tool_for(ToolId::MagicWand), None);
+        assert_eq!(tool_key(Tool::PaintBucket), ToolId::PaintBucket.key());
+        assert_eq!(tool_for(ToolId::PaintBucket), None);
     }
 
     #[test]
