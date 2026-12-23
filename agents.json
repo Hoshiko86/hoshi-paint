@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 1,
+  "slots_used": 2,
   "slots": 4,
   "up_next": [
    {
@@ -17,7 +17,7 @@
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 837,
@@ -33,9 +33,9 @@
    }
   ]
  },
- "generated": "2026-12-23T00:59:40+00:00",
+ "generated": "2026-12-23T01:00:22+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 0,
+ "agents_working": 1,
  "active": 1,
  "rows": [
   {
@@ -44,20 +44,20 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/794",
    "pr": null,
    "pr_url": null,
-   "phase": "idle",
-   "label": "Started, nothing running",
-   "agent": false,
+   "phase": "coding",
+   "label": "Codex is implementing",
+   "agent": true,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 0,
-   "elapsed_seconds": -2,
+   "active_seconds": 36,
+   "elapsed_seconds": 39,
    "started": "2026-12-23T00:59:43+00:00",
    "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/794"
+   "run_started": "2026-12-23T00:59:46Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51213846226"
   },
   {
    "issue": 746,
