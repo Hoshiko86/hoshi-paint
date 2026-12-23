@@ -479,3 +479,21 @@ fn paste_uses_visible_corner_and_clamps_to_canvas_after_pan_and_zoom() {
     assert!(c.undo().unwrap());
     assert_eq!(c.document().floating_bounds(), Some((40, 100, 30, 20)));
 }
+
+#[test]
+fn paste_into_new_layer_selects_it_and_finishes_at_the_visible_corner() {
+    let mut c = Controller::new(160, 120).unwrap();
+    c.zoom_at(0., 0., 2.).unwrap();
+    c.pan(-81., -211.).unwrap();
+    let ink = Color::rgba(20, 60, 90, 255);
+    c.paste_into_new_layer(&PixelStore::new(30, 20, ink), "new")
+        .unwrap();
+    assert_eq!(c.tool(), Tool::MovePixels);
+    assert_eq!(last(&c), HistoryLabel::PasteIntoNewLayer);
+    assert_eq!(c.document().selected_layer(), 1);
+    assert_eq!(c.document().layers()[1].name(), "new");
+    assert_eq!(c.document().floating_bounds(), Some((40, 100, 30, 20)));
+    assert!(c.commit().unwrap());
+    assert!(!c.has_floating());
+    assert_eq!(c.document().layers()[1].pixels().get(40, 100), ink);
+}

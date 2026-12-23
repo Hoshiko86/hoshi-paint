@@ -445,6 +445,7 @@ catalog_keys! {
         history_oldest,
         history_paint_bucket,
         history_paste,
+        history_paste_into_new_layer,
         history_pencil,
         history_rectangle,
         history_rectangle_select,

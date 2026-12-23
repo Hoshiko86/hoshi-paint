@@ -4,6 +4,23 @@ use hoshi_core::{CopySource, PixelStore, convert};
 impl Controller {
     /// Pastes at the top-left of the visible canvas, keeping the image within bounds.
     pub fn paste(&mut self, pixels: &PixelStore) -> Result<(), ControllerError> {
+        self.paste_at_visible_corner(pixels, None)
+    }
+
+    /// Pastes floating pixels on a new layer above the selection and activates Move Pixels.
+    pub fn paste_into_new_layer(
+        &mut self,
+        pixels: &PixelStore,
+        name: &str,
+    ) -> Result<(), ControllerError> {
+        self.paste_at_visible_corner(pixels, Some(name))
+    }
+
+    fn paste_at_visible_corner(
+        &mut self,
+        pixels: &PixelStore,
+        new_layer: Option<&str>,
+    ) -> Result<(), ControllerError> {
         self.finish_stroke()?;
         self.finish_selection_drag()?;
         self.document.commit_line()?;
@@ -17,7 +34,10 @@ impl Controller {
             convert::saturating_u32(x.floor()).min(max_x),
             convert::saturating_u32(y.floor()).min(max_y),
         );
-        self.document.paste_pixels(pixels, at)?;
+        match new_layer {
+            Some(name) => self.document.paste_into_new_layer(pixels, at, name)?,
+            None => self.document.paste_pixels(pixels, at)?,
+        }
         self.clear_gesture();
         self.pick = None;
         self.edit_state = Default::default();
