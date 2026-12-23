@@ -6,47 +6,13 @@
   "held": [],
   "main_red": false,
   "codex_running": 0,
-  "merge_line": [
-   {
-    "pr": 851,
-    "title": "[FLOOD-3] Magic Wand and Paint Bucket buttons and letters in the desktop app",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/851",
-    "stage": "ci",
-    "waits": "CI running: Analyze (rust), merge-after-review / gate",
-    "auto": true,
-    "opened": "2026-12-23T07:07:56Z",
-    "since": "2026-12-23T07:08:20Z",
-    "runner_wait_since": null,
-    "blocks": []
-   }
-  ]
+  "merge_line": []
  },
- "generated": "2026-12-23T07:20:12+00:00",
+ "generated": "2026-12-23T07:22:08+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
-  {
-   "issue": 850,
-   "title": "[FLOOD-3] Magic Wand and Paint Bucket buttons and letters in the desktop app",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/850",
-   "pr": 851,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/851",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2406,
-   "elapsed_seconds": 2408,
-   "started": "2026-12-23T06:40:04+00:00",
-   "finished": null,
-   "run_started": "2026-12-23T07:07:59Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51272739207"
-  },
   {
    "issue": 769,
    "title": "[ADJ-4] Effect preview and commit in core: one history entry, clipped to the selection (ADR 0002 slice 4)",
@@ -446,6 +412,27 @@
    "finished": "2026-12-23T05:21:34+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/849"
+  },
+  {
+   "issue": 850,
+   "title": "[FLOOD-3] Magic Wand and Paint Bucket buttons and letters in the desktop app",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/850",
+   "pr": 851,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/851",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 2500,
+   "elapsed_seconds": 2502,
+   "started": "2026-12-23T06:40:04+00:00",
+   "finished": "2026-12-23T07:21:46+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/851"
   }
  ]
 }
