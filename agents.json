@@ -43,32 +43,6 @@
     "blocks": []
    },
    {
-    "pr": 869,
-    "title": "[LASSO-2] Lasso Select tool in the controller",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/869",
-    "stage": "ci",
-    "waits": "CI running: core (macos-latest)",
-    "auto": true,
-    "opened": "2026-12-23T17:17:22Z",
-    "since": "2026-12-23T18:10:49Z",
-    "runner_wait_since": "2026-12-23T18:10:49Z",
-    "blocks": [
-     866
-    ]
-   },
-   {
-    "pr": 870,
-    "title": "[CLEAN-12] Split desktop files.rs into decode and save modules",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/870",
-    "stage": "ci",
-    "waits": "CI running: core (macos-latest)",
-    "auto": true,
-    "opened": "2026-12-23T17:22:44Z",
-    "since": "2026-12-23T18:10:46Z",
-    "runner_wait_since": "2026-12-23T18:10:46Z",
-    "blocks": []
-   },
-   {
     "pr": 860,
     "title": "ci: dispatcher re-runs starved macOS jobs on main's CI",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/860",
@@ -91,10 +65,36 @@
     "since": "2026-12-23T17:11:09Z",
     "runner_wait_since": null,
     "blocks": []
+   },
+   {
+    "pr": 869,
+    "title": "[LASSO-2] Lasso Select tool in the controller",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/869",
+    "stage": "ci_failed",
+    "waits": "CI cancelled, needs a re-run: core (macos-latest)",
+    "auto": true,
+    "opened": "2026-12-23T17:17:22Z",
+    "since": "2026-12-23T18:25:51Z",
+    "runner_wait_since": null,
+    "blocks": [
+     866
+    ]
+   },
+   {
+    "pr": 870,
+    "title": "[CLEAN-12] Split desktop files.rs into decode and save modules",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/870",
+    "stage": "ci_failed",
+    "waits": "CI cancelled, needs a re-run: core (macos-latest)",
+    "auto": true,
+    "opened": "2026-12-23T17:22:44Z",
+    "since": "2026-12-23T18:25:48Z",
+    "runner_wait_since": null,
+    "blocks": []
    }
   ]
  },
- "generated": "2026-12-23T18:20:01+00:00",
+ "generated": "2026-12-23T18:26:14+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
  "active": 3,
@@ -113,8 +113,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 541,
-   "elapsed_seconds": 545,
+   "active_seconds": 914,
+   "elapsed_seconds": 918,
    "started": "2026-12-23T18:10:56+00:00",
    "finished": null,
    "run_started": "2026-12-23T18:11:00Z",
@@ -126,20 +126,20 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/861",
    "pr": 869,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/869",
-   "phase": "ci",
-   "label": "CI is running",
+   "phase": "merging",
+   "label": "Ready, waiting to merge",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 4593,
-   "elapsed_seconds": 4883,
+   "active_seconds": 4956,
+   "elapsed_seconds": 5256,
    "started": "2026-12-23T16:58:38+00:00",
    "finished": null,
-   "run_started": "2026-12-23T18:10:47Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51392287434"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/869"
   },
   {
    "issue": 863,
@@ -147,8 +147,8 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/863",
    "pr": 870,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/870",
-   "phase": "ci",
-   "label": "CI is running",
+   "phase": "merging",
+   "label": "Ready, waiting to merge",
    "agent": false,
    "questions": 0,
    "answers": 0,
@@ -163,12 +163,12 @@
     "deferred": 3,
     "answered_at": "2026-12-23T17:24:42+00:00"
    },
-   "active_seconds": 4849,
-   "elapsed_seconds": 4857,
+   "active_seconds": 5209,
+   "elapsed_seconds": 5230,
    "started": "2026-12-23T16:59:04+00:00",
    "finished": null,
-   "run_started": "2026-12-23T18:10:43Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51393416610"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/870"
   },
   {
    "issue": 797,
