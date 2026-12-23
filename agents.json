@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 4,
+  "slots_used": 1,
   "slots": 4,
   "up_next": [
    {
@@ -8,8 +8,8 @@
     "title": "[CLEAN-13] Split controller lib.rs: errors, history and color accessors",
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/866",
     "first": false,
-    "state": "slot",
-    "waits": "Waits for a free Codex slot"
+    "state": "next",
+    "waits": "Starts at the next dispatch"
    },
    {
     "issue": 894,
@@ -17,15 +17,15 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/894",
     "first": false,
     "state": "files",
-    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs, apps/desktop/src/shortcuts.rs, apps/desktop/tests/clipboard.rs, apps/desktop/tests/shortcuts.rs, apps/desktop/ui/localization.slint, apps/desktop/ui/main-window.slint, docs/MENUS.md in use by #891",
+    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs, apps/desktop/src/shortcuts.rs, apps/desktop/tests/clipboard.rs, apps/desktop/tests/shortcuts.rs, apps/desktop/ui/localization.slint, apps/desktop/ui/main-window.slint, docs/MENUS.md in use by PR 897",
     "held_by": [
-     "#891"
+     "PR 897"
     ]
    }
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 2,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 882,
@@ -50,12 +50,38 @@
     "since": "2026-12-23T23:01:51Z",
     "runner_wait_since": "2026-12-23T23:01:57Z",
     "blocks": []
+   },
+   {
+    "pr": 896,
+    "title": "[CLEAN-19] Move Colors panel window binders out of desktop colors.rs",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/896",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-23T23:04:38Z",
+    "since": "2026-12-23T23:04:42Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
+   {
+    "pr": 897,
+    "title": "[PASTE-4] Paste into New Layer in the desktop Edit menu (Ctrl+Shift+V)",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/897",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-23T23:05:06Z",
+    "since": "2026-12-23T23:05:10Z",
+    "runner_wait_since": null,
+    "blocks": [
+     894
+    ]
    }
   ]
  },
- "generated": "2026-12-23T23:02:28+00:00",
+ "generated": "2026-12-23T23:04:55+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 2,
+ "agents_working": 0,
  "active": 3,
  "rows": [
   {
@@ -64,41 +90,20 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/891",
    "pr": null,
    "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
+   "phase": "starting",
+   "label": "Starting Codex",
+   "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1329,
-   "elapsed_seconds": 1329,
+   "active_seconds": 1476,
+   "elapsed_seconds": 1476,
    "started": "2026-12-23T22:40:19+00:00",
    "finished": null,
    "run_started": "2026-12-23T22:40:22Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51455488883"
-  },
-  {
-   "issue": 893,
-   "title": "[CLEAN-19] Move Colors panel window binders out of desktop colors.rs",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/893",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 1301,
-   "elapsed_seconds": 1303,
-   "started": "2026-12-23T22:40:45+00:00",
-   "finished": null,
-   "run_started": "2026-12-23T22:40:49Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51455564547"
   },
   {
    "issue": 892,
@@ -114,12 +119,33 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1325,
-   "elapsed_seconds": 1325,
+   "active_seconds": 1472,
+   "elapsed_seconds": 1472,
    "started": "2026-12-23T22:40:23+00:00",
    "finished": null,
    "run_started": "2026-12-23T23:01:31Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51459127960"
+  },
+  {
+   "issue": 893,
+   "title": "[CLEAN-19] Move Colors panel window binders out of desktop colors.rs",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/893",
+   "pr": 896,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/896",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 1448,
+   "elapsed_seconds": 1450,
+   "started": "2026-12-23T22:40:45+00:00",
+   "finished": null,
+   "run_started": "2026-12-23T23:04:41Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51459671416"
   },
   {
    "issue": 797,
