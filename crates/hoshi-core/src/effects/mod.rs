@@ -174,7 +174,7 @@ pub trait PixelOp: Sync {
     }
     /// Parameter order and constraints.
     fn schema(&self) -> &'static [ParamSpec];
-    /// Uses this operation's parameters, preserving alpha and canonicalizing transparent pixels.
+    /// Transforms the stored RGBA channels using this operation's parameters.
     fn apply(&self, params: &Params, c: Color) -> Color;
 }
 
@@ -183,6 +183,7 @@ pub fn adjustments() -> &'static [&'static dyn PixelOp] {
     &[
         &adjust::BlackAndWhite,
         &adjust::BrightnessContrast,
+        &adjust::InvertAlpha,
         &adjust::InvertColors,
     ]
 }

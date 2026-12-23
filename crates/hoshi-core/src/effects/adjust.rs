@@ -9,6 +9,23 @@ fn intensity(c: Color) -> u8 {
     channel_u8(weighted >> 16)
 }
 
+/// Complements alpha while preserving stored RGB, even for transparent pixels.
+pub(super) struct InvertAlpha;
+impl PixelOp for InvertAlpha {
+    fn history_label(&self) -> HistoryLabel {
+        HistoryLabel::InvertAlpha
+    }
+    fn id(&self) -> EffectId {
+        EffectId("adjust.invert-alpha")
+    }
+    fn schema(&self) -> &'static [ParamSpec] {
+        &[]
+    }
+    fn apply(&self, _: &Params, c: Color) -> Color {
+        Color::rgba(c.r, c.g, c.b, 255 - c.a)
+    }
+}
+
 /// Complements each visible RGB channel.
 pub(super) struct InvertColors;
 impl PixelOp for InvertColors {

@@ -63,6 +63,7 @@
   "history_flip_layer_horizontal": "Voltear capa horizontalmente",
   "history_flip_layer_vertical": "Voltear capa verticalmente",
   "history_rotate_layer_180": "Girar capa 180°",
+  "history_invert_alpha": "Invertir alfa",
   "history_invert_colors": "Invertir colores",
   "history_invert_selection": "Invertir selección",
   "history_lasso_select": "Selección de lazo",

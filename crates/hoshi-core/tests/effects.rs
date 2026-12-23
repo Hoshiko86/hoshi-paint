@@ -1,5 +1,4 @@
 use ParamValue::*;
-use hoshi_core::HistoryLabel;
 use hoshi_core::{
     Color, PixelStore,
     effects::{
@@ -7,6 +6,7 @@ use hoshi_core::{
         SourceView, TileBuf, adjustments, defaults, render_layer, validate,
     },
 };
+use hoshi_core::{Document, HistoryLabel, SelectionArea, SelectionMode};
 
 const SCHEMA: &[ParamSpec] = &[
     ParamSpec {
@@ -98,21 +98,69 @@ fn menu_and_transparency() {
         [
             "adjust.black-and-white",
             "adjust.brightness-contrast",
+            "adjust.invert-alpha",
             "adjust.invert-colors"
         ]
     );
     for op in ops {
         assert_eq!(op.category(), Category::Adjustment);
+        let expected = match op.id().0 {
+            "adjust.invert-alpha" => Color::rgba(1, 2, 3, 255),
+            _ => Color::TRANSPARENT,
+        };
         assert_eq!(
             op.apply(&defaults(op.schema()), Color::rgba(1, 2, 3, 0)),
-            Color::TRANSPARENT
+            expected
         );
     }
 }
 
 #[test]
-fn invert_twice() {
+fn invert_alpha_preserves_stored_rgb_and_is_its_own_inverse() {
     let op = adjustments()[2];
+    let params = validate(op.schema(), &[]).unwrap();
+    for (alpha, expected) in [(255, 0), (0, 255), (128, 127)] {
+        let original = Color::rgba(12, 34, 56, alpha);
+        let inverted = op.apply(&params, original);
+        assert_eq!(inverted, Color::rgba(12, 34, 56, expected));
+        assert_eq!(op.apply(&params, inverted), original);
+    }
+}
+
+#[test]
+fn invert_alpha_commits_only_the_selection_in_one_history_step() {
+    let original = Color::rgba(12, 34, 56, 255);
+    let pixels = PixelStore::new(2, 1, original);
+    let mut doc = Document::from_pixels(2, 1, 96., pixels).unwrap();
+    doc.select(
+        SelectionArea::Rectangle {
+            x: 0.,
+            y: 0.,
+            width: 1.,
+            height: 1.,
+        },
+        SelectionMode::Replace,
+    )
+    .unwrap();
+    let before = doc.undo_len();
+    let op = &adjustments()[2];
+    doc.begin_effect(op, defaults(op.schema())).unwrap();
+    assert!(doc.commit_effect().unwrap());
+    assert_eq!(doc.undo_len(), before + 1);
+    assert_eq!(
+        doc.history_step(before + 1).unwrap().label,
+        HistoryLabel::InvertAlpha
+    );
+    let pixels = doc.layers()[0].pixels();
+    assert_eq!(pixels.get(0, 0), Color::rgba(12, 34, 56, 0));
+    assert_eq!(pixels.get(1, 0), original);
+    assert!(doc.undo().unwrap());
+    assert_eq!(doc.layers()[0].pixels().get(0, 0), original);
+}
+
+#[test]
+fn invert_twice() {
+    let op = adjustments()[3];
     let p = validate(op.schema(), &[]).unwrap();
     for a in [1, 127, 255] {
         for r in 0..=255u8 {
@@ -213,7 +261,7 @@ fn rendered_adjustments_match_individual_pixels() {
 #[test]
 fn huge_adjusted_layer_stays_sparse() {
     let mut source = PixelStore::new(262_144, 262_144, Color::TRANSPARENT);
-    let op = adjustments()[2];
+    let op = adjustments()[3];
     let params = defaults(op.schema());
     let empty = render_layer(&op, &params, &source).unwrap();
     assert!(empty.is_uniform());
