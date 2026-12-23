@@ -16,12 +16,12 @@
     "auto": true,
     "opened": "2026-12-23T08:01:16Z",
     "since": "2026-12-23T08:02:06Z",
-    "runner_wait_since": "2026-12-23T08:17:21Z",
+    "runner_wait_since": "2026-12-23T08:32:49Z",
     "blocks": []
    }
   ]
  },
- "generated": "2026-12-23T08:18:01+00:00",
+ "generated": "2026-12-23T08:32:46+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -40,8 +40,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2261,
-   "elapsed_seconds": 2261,
+   "active_seconds": 3146,
+   "elapsed_seconds": 3146,
    "started": "2026-12-23T07:40:20+00:00",
    "finished": null,
    "run_started": "2026-12-23T08:01:20Z",
