@@ -23,9 +23,11 @@ Check this before changing the pipeline. Each line: symptom → cause → fix.
 ## CI
 
 - **macOS job cancelled: "job was not acquired by Runner"** → GitHub had no
-  runner. `ci-requeue.yml` retries twice; after that, re-run failed jobs by
-  hand (`POST …/actions/runs/{id}/rerun-failed-jobs`). Never make the macOS
-  job optional: it has caught real bugs.
+  runner. `ci-requeue.yml` retries pull-request runs twice. The dispatcher
+  (`scripts/codex_dispatch.py`) re-runs starved jobs on open `codex/*` PRs
+  and on main's newest CI run, on every dispatch, up to 8 attempts. After
+  that, re-run failed jobs by hand (`POST …/actions/runs/{id}/rerun-failed-jobs`).
+  Never make the macOS job optional: it has caught real bugs.
 - **Linux `apt` 403** → transient mirror error; re-run.
 - **Cancelled-only runs** don't count as red main for the dispatcher.
 
