@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 4,
   "slots": 4,
   "up_next": [
    {
@@ -39,7 +39,7 @@
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 2,
   "merge_line": [
    {
     "pr": 882,
@@ -50,18 +50,6 @@
     "auto": false,
     "opened": "2026-12-23T18:46:51Z",
     "since": "2026-12-23T18:48:09Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
-    "pr": 899,
-    "title": "Parity: daily update 2026-12-23 (Magic Wand, Paint Bucket, clipboard, Zoom to Selection)",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/899",
-    "stage": "owner_merge",
-    "waits": "Ready: waits for your merge",
-    "auto": false,
-    "opened": "2026-12-23T23:38:57Z",
-    "since": "2026-12-23T23:39:45Z",
     "runner_wait_since": null,
     "blocks": []
    },
@@ -96,11 +84,53 @@
    }
   ]
  },
- "generated": "2026-12-23T23:41:14+00:00",
+ "generated": "2026-12-23T23:42:18+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 0,
- "active": 2,
+ "agents_working": 2,
+ "active": 4,
  "rows": [
+  {
+   "issue": 901,
+   "title": "[CLEAN-21] Split core line_curve.rs: cap geometry and prepared stroke sampling",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/901",
+   "pr": null,
+   "pr_url": null,
+   "phase": "coding",
+   "label": "Codex is implementing",
+   "agent": true,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 54,
+   "elapsed_seconds": 54,
+   "started": "2026-12-23T23:41:24+00:00",
+   "finished": null,
+   "run_started": "2026-12-23T23:41:27Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51465794521"
+  },
+  {
+   "issue": 902,
+   "title": "[CLEAN-22] Move floating-pixel sampling out of core floating.rs",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/902",
+   "pr": null,
+   "pr_url": null,
+   "phase": "coding",
+   "label": "Codex is implementing",
+   "agent": true,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 48,
+   "elapsed_seconds": 51,
+   "started": "2026-12-23T23:41:27+00:00",
+   "finished": null,
+   "run_started": "2026-12-23T23:41:30Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51465801745"
+  },
   {
    "issue": 891,
    "title": "[PASTE-4] Paste into New Layer in the desktop Edit menu (Ctrl+Shift+V)",
@@ -115,8 +145,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 3655,
-   "elapsed_seconds": 3655,
+   "active_seconds": 3719,
+   "elapsed_seconds": 3719,
    "started": "2026-12-23T22:40:19+00:00",
    "finished": null,
    "run_started": "2026-12-23T23:05:09Z",
@@ -136,8 +166,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2143,
-   "elapsed_seconds": 2146,
+   "active_seconds": 2207,
+   "elapsed_seconds": 2210,
    "started": "2026-12-23T23:05:28+00:00",
    "finished": null,
    "run_started": "2026-12-23T23:32:19Z",
