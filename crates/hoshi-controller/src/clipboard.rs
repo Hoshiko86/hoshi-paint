@@ -1,7 +1,14 @@
-use crate::{Controller, ControllerError};
+use crate::{Controller, ControllerError, Tool};
 use hoshi_core::{CopySource, PixelStore};
 
 impl Controller {
+    /// Finishes live edits and switches to Move Pixels after pasting at the canvas origin.
+    pub fn paste(&mut self, pixels: &PixelStore) -> Result<(), ControllerError> {
+        self.finish_edit()?;
+        self.document.paste_pixels(pixels, (0, 0))?;
+        self.set_tool(Tool::MovePixels)
+    }
+
     /// Finishes live edits and copies the selection or the entire active layer.
     pub fn copy(&mut self) -> Result<PixelStore, ControllerError> {
         self.finish_edit()?;

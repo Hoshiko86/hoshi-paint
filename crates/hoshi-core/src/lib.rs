@@ -73,6 +73,11 @@ pub use rendering::{FillPattern, LineStyle, RenderOptions, Shape, ShapeKind, Sha
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {
     InvalidDimensions,
+    /// The pasted image exceeds at least one canvas dimension.
+    PasteTooLarge {
+        width: u32,
+        height: u32,
+    },
     InvalidLayer,
     /// The layer name is blank or longer than the project format allows.
     InvalidLayerName,

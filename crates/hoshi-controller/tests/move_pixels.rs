@@ -3,7 +3,7 @@ use hoshi_controller::{
     Resampling, ResizeHandle, Tool, ToolSettings,
 };
 use hoshi_core::geometry::Point;
-use hoshi_core::{SelectionArea, SelectionMode};
+use hoshi_core::{PixelStore, SelectionArea, SelectionMode};
 
 fn selected_pixels() -> Controller {
     let mut c = Controller::new(160, 120).unwrap();
@@ -407,4 +407,44 @@ fn pixel_arrows_translate_the_raster_in_document_units() {
             }
         }
     }
+}
+
+#[test]
+fn paste_switches_to_move_pixels_and_drag_then_finish_places_the_image() {
+    let mut c = Controller::new(160, 120).unwrap();
+    c.new_image(160, 120, 96., Color::TRANSPARENT).unwrap();
+    let ink = Color::rgba(20, 60, 90, 255);
+    c.paste(&PixelStore::new(40, 40, ink)).unwrap();
+    assert_eq!(c.tool(), Tool::MovePixels);
+    assert_eq!(last(&c), HistoryLabel::Paste);
+    assert_eq!(c.document().floating_bounds(), Some((0, 0, 40, 40)));
+    move_drag(&mut c, (12., 12.), (62., 42.));
+    assert_eq!(c.document().floating_bounds(), Some((50, 30, 40, 40)));
+    assert_eq!(
+        c.document().composite_pixel(12, 12, false),
+        Color::TRANSPARENT
+    );
+    assert_eq!(c.document().composite_pixel(62, 42, false), ink);
+    assert!(c.commit().unwrap());
+    assert!(!c.has_floating());
+    assert_eq!(c.document().layers()[0].pixels().get(62, 42), ink);
+}
+
+#[test]
+fn rejected_paste_keeps_the_tool_and_finishes_the_live_edit_only() {
+    let mut c = Controller::new(160, 120).unwrap();
+    c.set_tool(Tool::Brush).unwrap();
+    let position = c.history_position();
+    c.pointer_down(20., 20.).unwrap();
+    c.pointer_move(40., 40.).unwrap();
+    let oversized = PixelStore::new(c.document().width() + 1, 1, Color::TRANSPARENT);
+    assert!(c.paste(&oversized).is_err());
+    assert_eq!(c.tool(), Tool::Brush);
+    assert_eq!(c.history_position(), position + 1);
+    assert_eq!(last(&c), HistoryLabel::Brush);
+    assert!(!c.has_floating());
+    let before = c.document().snapshot();
+    assert!(c.paste(&oversized).is_err());
+    assert_eq!(c.document().snapshot(), before);
+    assert_eq!(c.history_position(), position + 1);
 }

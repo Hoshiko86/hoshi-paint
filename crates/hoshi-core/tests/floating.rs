@@ -177,7 +177,9 @@ fn failed_finish_leaves_pixels_selection_and_history_unchanged() {
     let budget = hoshi_core::memory_budget();
     configure_memory_budget(memory_usage()).unwrap();
     let result = doc.rename_layer(0, "must not run");
+    let paste = doc.paste_pixels(&PixelStore::new(1, 1, RED), (0, 0));
     configure_memory_budget(budget).unwrap();
+    assert_eq!(paste, Err(Error::MemoryLimit));
     assert_eq!(result, Err(Error::MemoryLimit));
     assert!(doc.has_floating());
     assert_eq!(doc.try_composite(false).unwrap(), before);
@@ -634,4 +636,113 @@ fn snapshot_equality_includes_each_floating_field() {
     assert_ne!(base, snapshot(0, CLEAR, 1., 2., false));
     assert_ne!(base, snapshot(0, CLEAR, 0., 3., false));
     assert_ne!(base, snapshot(0, CLEAR, 0., 2., true));
+}
+
+#[test]
+fn paste_selects_the_offset_rectangle_and_round_trips_before_finish() {
+    let mut doc = fixture(false);
+    let before = doc.snapshot();
+    let mut image = PixelStore::new(2, 2, CLEAR);
+    image.set(1, 0, RED).unwrap();
+    image.set(0, 1, BLUE).unwrap();
+    doc.paste_pixels(&image, (2, 3)).unwrap();
+    assert_eq!(label(&doc), HistoryLabel::Paste);
+    assert_eq!(doc.selection_bounds(), Some((2, 3, 4, 5)));
+    assert_eq!(doc.floating_bounds(), Some((2, 3, 2, 2)));
+    assert_eq!(doc.layers()[0].pixels().get(3, 3), BLUE);
+    assert_eq!(doc.composite_pixel(3, 3, false), RED);
+    assert_eq!(doc.composite_pixel(2, 4, false), BLUE);
+    let pasted = doc.snapshot();
+    assert!(doc.undo().unwrap());
+    assert_eq!(doc.snapshot(), before);
+    assert!(doc.redo().unwrap());
+    assert_eq!(doc.snapshot(), pasted);
+    assert_eq!(doc.composite_pixel(3, 3, false), RED);
+    assert!(doc.finish_pixels().unwrap());
+    let layer = doc.layers()[0].pixels();
+    assert_eq!(layer.get(2, 3), RED);
+    assert_eq!(layer.get(3, 3), RED);
+    assert_eq!(layer.get(2, 4), BLUE);
+}
+
+#[test]
+fn paste_finishes_previous_placement_in_the_same_step() {
+    let mut doc = fixture(true);
+    doc.move_pixels(10., 5., false).unwrap();
+    let before = doc.snapshot();
+    let position = doc.history_position();
+    doc.paste_pixels(&PixelStore::new(1, 1, BLUE), (19, 15))
+        .unwrap();
+    assert_eq!(doc.history_position(), position + 1);
+    assert_eq!(doc.layers()[0].pixels().get(12, 8), RED);
+    assert_eq!(doc.layers()[0].pixels().get(2, 3), CLEAR);
+    assert_eq!(doc.composite_pixel(19, 15, false), BLUE);
+    assert!(doc.undo().unwrap());
+    assert_eq!(doc.snapshot(), before);
+}
+
+#[test]
+fn rejected_pastes_preserve_floating_pixels_history_and_live_drag() {
+    let mut doc = fixture(true);
+    doc.move_pixels(10., 5., false).unwrap();
+    let before = doc.snapshot();
+    let position = doc.history_position();
+    for (width, height, at, error) in [
+        (0, 1, (0, 0), Error::InvalidDimensions),
+        (1, 0, (0, 0), Error::InvalidDimensions),
+        (
+            21,
+            1,
+            (0, 0),
+            Error::PasteTooLarge {
+                width: 21,
+                height: 1,
+            },
+        ),
+        (
+            1,
+            17,
+            (0, 0),
+            Error::PasteTooLarge {
+                width: 1,
+                height: 17,
+            },
+        ),
+        (2, 1, (19, 0), Error::InvalidDimensions),
+        (1, 1, (0, u32::MAX), Error::InvalidDimensions),
+    ] {
+        assert_eq!(
+            doc.paste_pixels(&PixelStore::new(width, height, RED), at),
+            Err(error)
+        );
+        assert_eq!(doc.snapshot(), before);
+        assert_eq!(doc.history_position(), position);
+    }
+    doc.begin_pixel_drag(false).unwrap();
+    doc.update_pixel_drag(1., 2.).unwrap();
+    assert_eq!(
+        doc.paste_pixels(&PixelStore::new(1, 1, RED), (0, 0)),
+        Err(Error::ActivePixelDrag)
+    );
+    assert_eq!(doc.composite_pixel(13, 10, true), RED);
+    doc.cancel_pixel_drag();
+    assert_eq!(doc.snapshot(), before);
+    assert_eq!(doc.history_position(), position);
+}
+
+#[test]
+fn translucent_paste_still_blends_after_moving_back_to_its_origin() {
+    let ink = Color::rgba(200, 100, 50, 128);
+    let mut doc = Document::new_with_background(3, 3, 96., ink).unwrap();
+    doc.paste_pixels(&PixelStore::new(3, 3, ink), (0, 0))
+        .unwrap();
+    doc.move_pixels(1., 0., false).unwrap();
+    assert_eq!(doc.composite_pixel(0, 0, false), ink);
+    doc.move_pixels(-1., 0., false).unwrap();
+    assert!(doc.undo().unwrap());
+    assert!(doc.redo().unwrap());
+    let blended = Color::rgba(200, 100, 50, 192);
+    assert_eq!(doc.composite_pixel(0, 0, false), blended);
+    doc.finish_pixels().unwrap();
+    assert_eq!(doc.layers()[0].pixels().get(0, 0), blended);
 }

@@ -81,11 +81,13 @@ pub enum HistoryLabel {
     BrightnessContrast,
     /// Filled pixels matching a seed color.
     PaintBucket,
+    /// Placed external pixels as a floating selection.
+    Paste,
 }
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 45] = [
+    pub const ALL: [Self; 46] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -131,6 +133,7 @@ impl HistoryLabel {
         Self::BlackAndWhite,
         Self::BrightnessContrast,
         Self::PaintBucket,
+        Self::Paste,
     ];
 }
 
@@ -138,6 +141,19 @@ struct Entry {
     record: StateRecord,
     label: HistoryLabel,
     selected: usize,
+    // The disk record stores keep_original for both copy lifts and pastes.
+    pasted: bool,
+}
+
+impl Entry {
+    fn new(record: StateRecord, label: HistoryLabel, state: &State) -> Self {
+        Self {
+            record,
+            label,
+            selected: state.selected,
+            pasted: state.floating.as_ref().is_some_and(|f| f.pasted),
+        }
+    }
 }
 pub(crate) struct History {
     store: Option<HistoryStore>,
@@ -249,11 +265,7 @@ impl History {
                     .nth(1)
                     .copied()
                     .ok_or(Error::HistoryIo)?;
-                Ok::<_, Error>(Entry {
-                    record,
-                    label: HistoryLabel::FinishPixels,
-                    selected: state.selected,
-                })
+                Ok::<_, Error>(Entry::new(record, HistoryLabel::FinishPixels, state))
             })
             .transpose()?;
         let (Some(&first), Some(&after_record)) = (records.first(), records.last()) else {
@@ -261,11 +273,11 @@ impl History {
         };
         let branched = self.redo_len() > 0;
         if self.entries.is_empty() {
-            self.entries.push(Entry {
-                record: first,
-                label: HistoryLabel::OldestAvailableState,
-                selected: before.selected,
-            })
+            self.entries.push(Entry::new(
+                first,
+                HistoryLabel::OldestAvailableState,
+                before,
+            ))
         } else {
             // Layer selection is navigation metadata, not an image edit.
             self.entries[self.cursor].selected = before.selected;
@@ -277,11 +289,7 @@ impl History {
         if let Some(entry) = finished_entry {
             self.entries.push(entry);
         }
-        self.entries.push(Entry {
-            record: after_record,
-            label,
-            selected: after.selected,
-        });
+        self.entries.push(Entry::new(after_record, label, after));
         let added = 1 + usize::from(finished.is_some());
         self.cursor += added;
         self.generation = self.generation.wrapping_add(added as u64);
@@ -306,6 +314,14 @@ impl History {
         let mut state = store.restore(self.entries[target].record)?;
         if self.entries[target].selected >= state.layers.len() {
             return Err(Error::HistoryCorrupt);
+        }
+        if self.entries[target].pasted {
+            let floating = state
+                .floating
+                .as_mut()
+                .and_then(std::sync::Arc::get_mut)
+                .ok_or(Error::HistoryCorrupt)?;
+            floating.pasted = true;
         }
         state.selected = self.entries[target].selected;
         self.entries[self.cursor].selected = current.selected;
@@ -384,6 +400,7 @@ mod tests {
             HistoryLabel::BlackAndWhite => 42,
             HistoryLabel::BrightnessContrast => 43,
             HistoryLabel::PaintBucket => 44,
+            HistoryLabel::Paste => 45,
         }
     }
 
