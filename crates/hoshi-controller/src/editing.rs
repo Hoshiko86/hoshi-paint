@@ -286,7 +286,7 @@ impl Controller {
         }
     }
 
-    /// Both tools use a rectangular drag to define their bounds.
+    /// Returns the active selection drag for preview and cancellation.
     pub(super) fn rectangle_select_gesture(&self) -> Option<&SelectTool> {
         match &self.drag {
             Some(ActiveDrag::Tool {
@@ -464,12 +464,12 @@ impl Controller {
                 };
                 self.begin_move_pixels(input, gesture)?;
             }
-            Tool::RectangleSelect | Tool::EllipseSelect => {
+            Tool::RectangleSelect | Tool::EllipseSelect | Tool::LassoSelect => {
                 self.finish_edit()?;
-                let shape = if self.tool == Tool::EllipseSelect {
-                    SelectShape::Ellipse
-                } else {
-                    SelectShape::Rectangle
+                let shape = match self.tool {
+                    Tool::LassoSelect => SelectShape::Lasso(Vec::new()),
+                    Tool::EllipseSelect => SelectShape::Ellipse,
+                    _ => SelectShape::Rectangle,
                 };
                 let tool = SelectTool::new(shape, button, self.modifiers);
                 self.begin_tool(ToolState::Select(tool), input, false)?;

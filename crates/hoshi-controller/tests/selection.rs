@@ -573,6 +573,120 @@ fn ellipse_select_includes_interior_pixel_centres_and_excludes_corners() {
     }
 }
 
+fn lasso_controller() -> Controller {
+    let mut controller = Controller::new(16, 16).unwrap();
+    controller.set_tool(Tool::LassoSelect).unwrap();
+    controller
+}
+
+fn trace_triangle(controller: &mut Controller) {
+    controller.pointer_down(2., 2.).unwrap();
+    controller.pointer_move(14., 2.).unwrap();
+    controller.pointer_move(2., 14.).unwrap();
+}
+
+#[test]
+fn lasso_closes_the_triangle_and_commits_the_preview_once() {
+    let mut controller = lasso_controller();
+    trace_triangle(&mut controller);
+    let preview = controller.selection_contours();
+    assert_eq!(preview.len(), 1);
+    assert_eq!(controller.document().undo_len(), 0);
+    controller.pointer_up().unwrap();
+    assert_eq!(controller.selection_contours(), preview);
+    assert_eq!(controller.document().undo_len(), 1);
+    assert_eq!(
+        controller.history_steps()[1].label,
+        HistoryLabel::LassoSelect
+    );
+
+    controller.fill_selection().unwrap();
+    let pixels = controller.document().layers()[0].pixels();
+    for (x, y) in [(3, 3), (10, 3), (3, 10)] {
+        assert_ne!(pixels.get(x, y).a, 0);
+    }
+    for (x, y) in [(1, 1), (10, 10), (13, 13)] {
+        assert_eq!(pixels.get(x, y).a, 0);
+    }
+}
+
+#[test]
+fn lasso_needs_three_distinct_vertices_and_only_replace_clears() {
+    for moves in [vec![], vec![(12., 2.)], vec![(12., 2.), (2., 2.)]] {
+        let mut controller = lasso_controller();
+        controller.select_all().unwrap();
+        for control in [true, false] {
+            controller
+                .set_input_modifiers(InputModifiers {
+                    control,
+                    ..Default::default()
+                })
+                .unwrap();
+            controller.pointer_down(2., 2.).unwrap();
+            for &(x, y) in &moves {
+                controller.pointer_move(x, y).unwrap();
+            }
+            controller.pointer_up().unwrap();
+            assert_eq!(controller.has_selection(), control);
+            assert_eq!(
+                controller.document().undo_len(),
+                if control { 1 } else { 2 }
+            );
+        }
+        assert_eq!(
+            controller.history_steps()[2].label,
+            HistoryLabel::DeselectAll
+        );
+    }
+}
+
+#[test]
+fn lasso_thins_from_the_last_kept_point_in_document_pixels() {
+    for (offset, kept) in [(0.49, false), (0.5, true)] {
+        let mut controller = lasso_controller();
+        controller.zoom_at(0., 0., 2.).unwrap();
+        controller.pointer_down(4.5, 4.).unwrap();
+        controller.pointer_move(5., 4.).unwrap();
+        controller.pointer_move(4.5 + offset * 2., 4.).unwrap();
+        controller.pointer_move(4.5, 28.).unwrap();
+        controller.pointer_up().unwrap();
+        assert_eq!(controller.has_selection(), kept);
+    }
+}
+
+#[test]
+fn lasso_discards_on_focus_loss_finishes_on_escape_and_deselects_on_idle_commit() {
+    let mut controller = lasso_controller();
+    controller.select_all().unwrap();
+    let original = controller.selection_contours();
+    trace_triangle(&mut controller);
+    let preview = controller.selection_contours();
+    assert_ne!(preview, original);
+    controller.cancel_pointer().unwrap();
+    assert!(!controller.is_dragging());
+    assert_eq!(controller.selection_contours(), original);
+    assert_eq!(controller.document().undo_len(), 1);
+
+    trace_triangle(&mut controller);
+    controller.cancel();
+    assert!(!controller.is_dragging());
+    assert_eq!(controller.selection_contours(), preview);
+    assert_eq!(controller.document().undo_len(), 2);
+    assert!(controller.commit().unwrap());
+    assert!(!controller.has_selection());
+    assert!(!controller.commit().unwrap());
+}
+
+#[test]
+fn lasso_latches_all_five_modes_and_previews_the_combined_outline() {
+    let points = [
+        Point::new(8., 2.),
+        Point::new(20., 2.),
+        Point::new(20., 12.),
+    ];
+    check_selection_modes(Tool::LassoSelect, SelectionArea::Lasso(&points));
+}
+
 #[test]
 fn rectangle_select_latches_all_five_modes_and_previews_the_combined_outline() {
     check_selection_modes(Tool::RectangleSelect, rectangle(8., 2., 12., 10.));
@@ -614,6 +728,9 @@ fn check_selection_modes(tool: Tool, area: SelectionArea<'_>) {
         controller
             .set_input_modifiers(InputModifiers::default())
             .unwrap();
+        if tool == Tool::LassoSelect {
+            controller.pointer_move(20., 2.).unwrap();
+        }
         controller.pointer_move(20., 12.).unwrap();
 
         assert_eq!(controller.selection_bounds(), Some((2, 4, 12, 14)));
