@@ -55,34 +55,6 @@
     "blocks": []
    },
    {
-    "pr": 869,
-    "title": "[LASSO-2] Lasso Select tool in the controller",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/869",
-    "stage": "ci",
-    "waits": "CI running: core (macos-latest)",
-    "auto": true,
-    "opened": "2026-12-23T17:17:22Z",
-    "since": "2026-12-23T18:56:17Z",
-    "runner_wait_since": "2026-12-23T18:56:17Z",
-    "blocks": [
-     866
-    ]
-   },
-   {
-    "pr": 879,
-    "title": "[PASTE-3] Paste into New Layer in core and the controller",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/879",
-    "stage": "ci",
-    "waits": "CI running: core (macos-latest)",
-    "auto": true,
-    "opened": "2026-12-23T18:33:52Z",
-    "since": "2026-12-23T18:56:07Z",
-    "runner_wait_since": "2026-12-23T18:56:07Z",
-    "blocks": [
-     877
-    ]
-   },
-   {
     "pr": 883,
     "title": "[CLEAN-15] Split desktop documents.rs into dialogs and view modules",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/883",
@@ -93,10 +65,38 @@
     "since": "2026-12-23T19:04:08Z",
     "runner_wait_since": null,
     "blocks": []
+   },
+   {
+    "pr": 869,
+    "title": "[LASSO-2] Lasso Select tool in the controller",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/869",
+    "stage": "ci_failed",
+    "waits": "CI cancelled, needs a re-run: core (macos-latest)",
+    "auto": true,
+    "opened": "2026-12-23T17:17:22Z",
+    "since": "2026-12-23T19:11:23Z",
+    "runner_wait_since": null,
+    "blocks": [
+     866
+    ]
+   },
+   {
+    "pr": 879,
+    "title": "[PASTE-3] Paste into New Layer in core and the controller",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/879",
+    "stage": "ci_failed",
+    "waits": "CI cancelled, needs a re-run: core (macos-latest)",
+    "auto": true,
+    "opened": "2026-12-23T18:33:52Z",
+    "since": "2026-12-23T19:11:09Z",
+    "runner_wait_since": null,
+    "blocks": [
+     877
+    ]
    }
   ]
  },
- "generated": "2026-12-23T19:09:44+00:00",
+ "generated": "2026-12-23T19:10:47+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 4,
@@ -115,8 +115,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 4849,
-   "elapsed_seconds": 7866,
+   "active_seconds": 4912,
+   "elapsed_seconds": 7929,
    "started": "2026-12-23T16:58:38+00:00",
    "finished": null,
    "run_started": "2026-12-23T18:56:14Z",
@@ -144,8 +144,8 @@
     "deferred": 1,
     "answered_at": "2026-12-23T18:36:19+00:00"
    },
-   "active_seconds": 3524,
-   "elapsed_seconds": 3528,
+   "active_seconds": 3587,
+   "elapsed_seconds": 3591,
    "started": "2026-12-23T18:10:56+00:00",
    "finished": null,
    "run_started": "2026-12-23T18:54:59Z",
@@ -174,7 +174,7 @@
     "answered_at": "2026-12-23T17:24:42+00:00"
    },
    "active_seconds": 5091,
-   "elapsed_seconds": 7840,
+   "elapsed_seconds": 7903,
    "started": "2026-12-23T16:59:04+00:00",
    "finished": null,
    "run_started": null,
@@ -202,8 +202,8 @@
     "deferred": 2,
     "answered_at": "2026-12-23T19:06:30+00:00"
    },
-   "active_seconds": 1634,
-   "elapsed_seconds": 1635,
+   "active_seconds": 1697,
+   "elapsed_seconds": 1698,
    "started": "2026-12-23T18:42:29+00:00",
    "finished": null,
    "run_started": "2026-12-23T19:03:44Z",
