@@ -490,8 +490,8 @@ def collect_throughput(gh: GitHub, now: dt.datetime, stories: list[dict] | None)
 
 # Steps that install tools or fetch code: a failure there is infrastructure,
 # not a test. Anything else that fails (tests, smokes, coverage) is a test.
-SETUP_STEP = re.compile(r"prerequisites|^set up|^install|^checkout|^download|^run actions/|cache",
-                        re.IGNORECASE)
+SETUP_STEP = re.compile(r"prerequisites|^set up|^install|^checkout|^download|^run actions/|"
+                        r"rust-cache|^(restore |save )?cache\b", re.IGNORECASE)
 AGGREGATE_JOBS = {"ci-ok"}
 
 

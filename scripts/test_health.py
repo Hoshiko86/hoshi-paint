@@ -186,6 +186,13 @@ class CiAndReviewTests(unittest.TestCase):
         self.assertEqual(detail["rerun_kind"], "runner")
         self.assertEqual(detail["rerun_delay_minutes"], 40.0)
 
+    def test_setup_steps_vs_tests_named_cache(self):
+        for name in ("Run Swatinem/rust-cache@v2", "Cache cargo", "Restore cache",
+                     "Linux desktop prerequisites", "Set up job"):
+            self.assertTrue(health.SETUP_STEP.search(name), name)
+        for name in ("Run cargo test composite_cache", "Native desktop smoke suite"):
+            self.assertFalse(health.SETUP_STEP.search(name), name)
+
     def test_main_red_without_runner_is_not_counted(self):
         main = [{"conclusion": "failure", "red_kind": "runner"},
                 {"conclusion": "failure", "red_kind": "flaky"},
