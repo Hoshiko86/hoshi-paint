@@ -734,7 +734,16 @@ impl Controller {
         Ok(())
     }
 
+    /// Refuses saving or exporting until the active effect is applied or canceled.
+    pub fn check_save_preview(&self) -> Result<(), ControllerError> {
+        if self.document.has_effect_preview() {
+            return Err(Error::ActiveEffect.into());
+        }
+        Ok(())
+    }
+
     pub fn flatten_for_export(&mut self, matte: Option<Color>) -> Result<(), ControllerError> {
+        self.check_save_preview()?;
         self.pointer_up()?;
         self.finish_edit()?;
         self.document.flatten_for_save(matte)?;

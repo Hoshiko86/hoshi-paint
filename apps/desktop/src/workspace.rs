@@ -111,7 +111,7 @@ impl DocumentTab {
             cache.0 = snapshot;
             self.generation.set(self.generation.get().wrapping_add(1));
         }
-        cache.1 || document.active_shape().is_some()
+        cache.1 || document.active_shape().is_some() || document.has_effect_preview()
     }
     pub fn generation(&self) -> u32 {
         self.dirty();
@@ -502,7 +502,9 @@ impl Workspace {
         quality: u8,
         allow_flatten: bool,
     ) -> Result<(), WorkspaceError> {
-        let document = self.active().ok_or(WorkspaceError::NoDocument)?.document();
+        let controller = self.active().ok_or(WorkspaceError::NoDocument)?;
+        controller.check_save_preview()?;
+        let document = controller.document();
         let path = files::absolute_path(path)?;
         let format = FileFormat::for_path(&path)?;
         if self
@@ -661,6 +663,50 @@ mod tests {
             "expected exactly one test for `{test}`:\n{stdout}"
         );
         true
+    }
+
+    #[test]
+    fn save_refuses_effect_preview_and_keeps_tab_dirty() {
+        use super::{ControllerError, WorkspaceError};
+        use hoshi_core::effects::{Effect, adjustments, defaults};
+        use hoshi_core::{Document, Error, PixelStore};
+
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("image.png");
+        let mut workspace = Workspace::default();
+        let red_image = || {
+            let pixels = PixelStore::new(1, 1, Color::rgba(255, 0, 0, 255));
+            Document::from_pixels(1, 1, 96., pixels).unwrap()
+        };
+        workspace
+            .active_mut()
+            .unwrap()
+            .replace_document(red_image());
+        let saved = dir.path().join("saved.png");
+        workspace.save_to(&saved, 95, true).unwrap();
+        assert!(!workspace.active_tab().unwrap().dirty());
+
+        let mut document = red_image();
+        let invert = &adjustments()[2];
+        document
+            .begin_effect(invert, defaults(invert.schema()))
+            .unwrap();
+        workspace.active_mut().unwrap().replace_document(document);
+
+        assert!(matches!(
+            workspace.save_to(&path, 95, true),
+            Err(WorkspaceError::Controller(ControllerError::Core(
+                Error::ActiveEffect
+            )))
+        ));
+        assert!(!path.exists());
+        let tab = workspace.active_tab().unwrap();
+        assert!(tab.dirty());
+        assert!(tab.controller.document().has_effect_preview());
+        assert_eq!(
+            tab.path.as_deref(),
+            Some(saved.canonicalize().unwrap().as_path())
+        );
     }
 
     #[test]
