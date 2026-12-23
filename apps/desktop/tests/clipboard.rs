@@ -288,6 +288,41 @@ fn paste_floats_on_the_active_layer_undoes_in_one_step_and_finishes_after_redo()
 }
 
 #[test]
+fn paste_into_new_layer_inserts_above_the_selected_layer_in_one_undo_step() {
+    let ink = Color::rgba(210, 18, 45, 255);
+    let (app, _) = app_with_content(image(1, &[ink]), None);
+    let ui = &app.ui;
+    {
+        let mut state = app.controller.borrow_mut();
+        state.add_layer("top").unwrap();
+        state.select_layer(0).unwrap();
+    }
+    refresh_workspace(ui, &app.controller);
+    let before = app.controller.borrow().document().snapshot();
+    ui.invoke_clipboard_command(ClipboardCommand::PasteIntoNewLayer);
+    assert!(ui.get_has_floating());
+    assert_eq!(ui.get_selected_tool(), "move-pixels");
+    {
+        let state = app.controller.borrow();
+        let doc = state.document();
+        assert_eq!(doc.layers().len(), 3);
+        assert_eq!(doc.selected_layer(), 1);
+        assert_eq!(doc.layers()[1].name(), "Layer 3");
+        assert_eq!(doc.layers()[2].name(), "top");
+        assert_eq!(doc.floating_bounds(), Some((0, 0, 1, 1)));
+        assert_eq!(doc.layers()[1].pixels().get(0, 0).a, 0);
+        assert_eq!(doc.composite_pixel(0, 0, false), ink);
+        let row = ui
+            .get_history_rows()
+            .row_data(state.history_position())
+            .unwrap();
+        assert_eq!(row.label, "Paste Into New Layer");
+    }
+    ui.invoke_action(0);
+    assert_eq!(app.controller.borrow().document().snapshot(), before);
+}
+
+#[test]
 fn copy_then_paste_preserves_selected_pixels_in_row_order() {
     let (app, images) = app(None);
     select(&app);
@@ -300,38 +335,38 @@ fn copy_then_paste_preserves_selected_pixels_in_row_order() {
     assert_eq!(app.controller.borrow().composite(), [b, c, c, e, f, f]);
 }
 
-fn assert_rejected_paste(app: &AppPanels, expected: &str) {
+fn assert_rejected_paste(app: &AppPanels, command: ClipboardCommand, expected: &str) {
     select(app);
     let before = app.controller.borrow().document().snapshot();
     let position = app.controller.borrow().history_position();
     let tool = app.ui.get_selected_tool();
-    app.ui.invoke_clipboard_command(ClipboardCommand::Paste);
+    app.ui.invoke_clipboard_command(command);
     assert_eq!(app.ui.get_status(), expected);
     assert_eq!(app.ui.get_selected_tool(), tool);
     assert_eq!(app.controller.borrow().document().snapshot(), before);
     assert_eq!(app.controller.borrow().history_position(), position);
 }
 
+fn assert_no_image(app: &AppPanels) {
+    let message = app
+        .ui
+        .global::<Translations>()
+        .get_error_clipboard_no_image();
+    assert_rejected_paste(app, ClipboardCommand::Paste, &message);
+    app.ui.invoke_dismiss_file_error();
+    assert_rejected_paste(app, ClipboardCommand::PasteIntoNewLayer, &message);
+}
+
 #[test]
 fn paste_empty_clipboard_reports_no_image() {
     let (app, _) = app(None);
-    assert_rejected_paste(
-        &app,
-        &app.ui
-            .global::<Translations>()
-            .get_error_clipboard_no_image(),
-    );
+    assert_no_image(&app);
 }
 
 #[test]
 fn paste_text_reports_no_image() {
     let (app, _) = app_with_content(ClipContent::Text("text".into()), None);
-    assert_rejected_paste(
-        &app,
-        &app.ui
-            .global::<Translations>()
-            .get_error_clipboard_no_image(),
-    );
+    assert_no_image(&app);
 }
 
 #[test]
@@ -339,6 +374,7 @@ fn paste_reports_read_failure() {
     let (app, _) = app(Some(ClipboardError::Unavailable));
     assert_rejected_paste(
         &app,
+        ClipboardCommand::Paste,
         &app.ui.global::<Translations>().get_error_clipboard_read(),
     );
 }
@@ -348,6 +384,7 @@ fn paste_reports_memory_limit() {
     let (app, _) = app(Some(ClipboardError::MemoryLimit));
     assert_rejected_paste(
         &app,
+        ClipboardCommand::Paste,
         &app.ui.global::<Translations>().get_error_memory_limit(),
     );
 }
@@ -355,7 +392,11 @@ fn paste_reports_memory_limit() {
 #[test]
 fn paste_rejects_image_wider_than_canvas() {
     let (app, _) = app_with_content(image(6, &pixels()), None);
-    assert_rejected_paste(&app, "The clipboard image is larger than the canvas.");
+    assert_rejected_paste(
+        &app,
+        ClipboardCommand::Paste,
+        "The clipboard image is larger than the canvas.",
+    );
 }
 
 #[test]
@@ -369,4 +410,21 @@ fn ctrl_v_pastes_from_main_window_and_floating_panel() {
     chord(app.history.as_ref(), "v", false);
     assert!(app.ui.get_has_floating());
     assert_eq!(app.controller.borrow().composite()[0], pixels()[5]);
+}
+
+#[test]
+fn ctrl_shift_v_pastes_into_a_new_layer_from_main_window_and_floating_panel() {
+    let (app, _) = app_with_content(image(1, &[pixels()[5]]), None);
+    let check = || {
+        assert!(app.ui.get_has_floating());
+        assert_eq!(app.controller.borrow().document().layers().len(), 2);
+        assert_eq!(app.controller.borrow().composite()[0], pixels()[5]);
+    };
+    chord(&app.ui, "V", true);
+    check();
+    app.ui.invoke_action(0);
+    assert_eq!(app.controller.borrow().document().layers().len(), 1);
+    app.history.show().unwrap();
+    chord(app.history.as_ref(), "V", true);
+    check();
 }

@@ -246,6 +246,10 @@ const TABLE: &[(Chord, Command)] = &[
         Chord::ctrl('v'),
         Command::Clipboard(ClipboardCommand::Paste),
     ),
+    (
+        Chord::ctrl_shift('v'),
+        Command::Clipboard(ClipboardCommand::PasteIntoNewLayer),
+    ),
     (Chord::ctrl('x'), Command::Clipboard(ClipboardCommand::Cut)),
     (
         Chord::ctrl('a'),
@@ -517,12 +521,27 @@ fn clipboard_pixels(image: ClipImage) -> Result<PixelStore, hoshi_core::Error> {
     Ok(pixels)
 }
 
-fn paste(ui: &AppWindow, state: &SharedController, content: Result<ClipContent, ClipboardError>) {
+fn paste(
+    ui: &AppWindow,
+    state: &SharedController,
+    command: ClipboardCommand,
+    text: &crate::localization::Localizer,
+    content: Result<ClipContent, ClipboardError>,
+) {
     let translations = ui.global::<crate::Translations>();
     let message = match content {
         Ok(ClipContent::Image(image)) => {
             let pixels = clipboard_pixels(image);
-            crate::update(&ui.as_weak(), state, |active| active.paste(&pixels?));
+            crate::update(&ui.as_weak(), state, |active| {
+                let pixels = pixels?;
+                if command == ClipboardCommand::PasteIntoNewLayer {
+                    let number = (active.document().layers().len() + 1).to_string();
+                    let name = text.format("layer_numbered", &[("number", &number)]);
+                    active.paste_into_new_layer(&pixels, &name)
+                } else {
+                    active.paste(&pixels)
+                }
+            });
             return;
         }
         Ok(ClipContent::Text(_) | ClipContent::Empty) => {
@@ -536,14 +555,19 @@ fn paste(ui: &AppWindow, state: &SharedController, content: Result<ClipContent, 
 
 fn bind_clipboard(ui: &AppWindow, state: SharedController, clipboard: RefCell<Box<dyn Clipboard>>) {
     let weak = ui.as_weak();
+    // The callback owns the selected catalog for its lifetime.
+    let text = state.borrow().text().clone();
     ui.on_clipboard_command(move |command| {
         let Some(ui) = weak.upgrade() else { return };
         if ui.get_modal_visible() || !ui.get_has_document() {
             return;
         }
-        if command == ClipboardCommand::Paste {
+        if matches!(
+            command,
+            ClipboardCommand::Paste | ClipboardCommand::PasteIntoNewLayer
+        ) {
             let content = clipboard.borrow_mut().read();
-            paste(&ui, &state, content);
+            paste(&ui, &state, command, &text, content);
             return;
         }
         let copied = {
@@ -1142,6 +1166,10 @@ mod tests {
             ),
             ("menu-copy", Command::Clipboard(ClipboardCommand::Copy)),
             ("menu-paste", Command::Clipboard(ClipboardCommand::Paste)),
+            (
+                "menu-paste-into-new-layer",
+                Command::Clipboard(ClipboardCommand::PasteIntoNewLayer),
+            ),
             ("menu-cut", Command::Clipboard(ClipboardCommand::Cut)),
             (
                 "menu-select-all",
@@ -1373,6 +1401,13 @@ mod tests {
                 false,
                 false,
                 Command::Clipboard(ClipboardCommand::Paste),
+            ),
+            (
+                "V",
+                true,
+                true,
+                false,
+                Command::Clipboard(ClipboardCommand::PasteIntoNewLayer),
             ),
             (
                 "x",

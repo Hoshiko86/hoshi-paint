@@ -34,6 +34,7 @@
   "menu_copy": "&Copy",
   "menu_copy_flattened": "Copy &Flattened",
   "menu_paste": "&Paste",
+  "menu_paste_into_new_layer": "Paste into New &Layer",
   "menu_select_all": "Select &All",
   "menu_deselect": "&Deselect",
   "menu_invert_selection": "&Invert Selection",
