@@ -85,11 +85,13 @@ pub enum HistoryLabel {
     InvertAlpha,
     /// Placed external pixels as a floating selection.
     Paste,
+    /// Placed floating pixels on a newly inserted layer.
+    PasteIntoNewLayer,
 }
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 47] = [
+    pub const ALL: [Self; 48] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -137,6 +139,7 @@ impl HistoryLabel {
         Self::PaintBucket,
         Self::InvertAlpha,
         Self::Paste,
+        Self::PasteIntoNewLayer,
     ];
 }
 
@@ -405,6 +408,7 @@ mod tests {
             HistoryLabel::PaintBucket => 44,
             HistoryLabel::InvertAlpha => 45,
             HistoryLabel::Paste => 46,
+            HistoryLabel::PasteIntoNewLayer => 47,
         }
     }
 

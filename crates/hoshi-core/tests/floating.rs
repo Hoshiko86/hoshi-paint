@@ -1,7 +1,8 @@
 use hoshi_core::geometry::{Affine, Point};
 use hoshi_core::{
-    BrushTip, Color, Document, Error, HistoryLabel, ImageTransform, PixelStore, Resampling,
-    SelectionArea, SelectionMode, StrokeBlend, StrokeStyle, configure_memory_budget, memory_usage,
+    BrushTip, Color, Document, Error, HistoryLabel, ImageTransform, MAX_LAYERS, PixelStore,
+    Resampling, SelectionArea, SelectionMode, StrokeBlend, StrokeStyle, configure_memory_budget,
+    memory_usage,
 };
 
 const RED: Color = Color::rgba(255, 0, 0, 255);
@@ -682,6 +683,72 @@ fn paste_finishes_previous_placement_in_the_same_step() {
 }
 
 #[test]
+fn paste_into_new_layer_inserts_above_selection_and_undo_removes_both() {
+    let mut doc = fixture(false);
+    doc.add_layer("top").unwrap();
+    doc.select_layer(0).unwrap();
+    let before = doc.snapshot();
+    let position = doc.history_position();
+    doc.paste_into_new_layer(&PixelStore::new(1, 1, BLUE), (2, 3), "middle")
+        .unwrap();
+    assert_eq!(doc.history_position(), position + 1);
+    assert_eq!(label(&doc), HistoryLabel::PasteIntoNewLayer);
+    assert_eq!(doc.layers().len(), 3);
+    assert_eq!(doc.selected_layer(), 1);
+    assert_eq!(doc.layers()[1].name(), "middle");
+    assert_eq!(doc.layers()[2].name(), "top");
+    assert_eq!(doc.layers()[0].pixels().get(2, 3), RED);
+    assert_eq!(doc.layers()[1].pixels().get(2, 3), CLEAR);
+    assert_eq!(doc.floating_bounds(), Some((2, 3, 1, 1)));
+    assert_eq!(doc.composite_pixel(2, 3, false), BLUE);
+    assert!(doc.undo().unwrap());
+    assert_eq!(doc.snapshot(), before);
+    assert_eq!(doc.selected_layer(), 0);
+    assert!(doc.redo().unwrap());
+    assert!(doc.finish_pixels().unwrap());
+    assert_eq!(doc.layers()[1].pixels().get(2, 3), BLUE);
+    assert_eq!(doc.layers()[0].pixels().get(2, 3), RED);
+}
+
+#[test]
+fn paste_into_new_layer_finishes_previous_pixels_in_the_same_step() {
+    let mut doc = fixture(true);
+    doc.move_pixels(10., 5., false).unwrap();
+    let before = doc.snapshot();
+    let image = PixelStore::new(1, 1, BLUE);
+    assert_eq!(
+        doc.paste_into_new_layer(&image, (0, 0), " "),
+        Err(Error::InvalidLayerName)
+    );
+    assert_eq!(doc.snapshot(), before);
+    doc.paste_into_new_layer(&image, (0, 0), "new").unwrap();
+    assert_eq!(doc.layers()[0].pixels().get(12, 8), RED);
+    assert_eq!(doc.layers()[0].pixels().get(2, 3), CLEAR);
+    assert!(doc.undo().unwrap());
+    assert_eq!(doc.snapshot(), before);
+}
+
+#[test]
+fn paste_at_layer_limit_preserves_document_and_history() {
+    // Repeat a single V2 layer record to avoid building MAX_LAYERS undo entries.
+    let project = Document::new(1, 1).unwrap().encode_project().unwrap();
+    let mut bytes = project[..28].to_vec();
+    bytes.extend_from_slice(&u32::try_from(MAX_LAYERS).unwrap().to_le_bytes());
+    bytes.extend_from_slice(&project[32..project.len() - 4].repeat(MAX_LAYERS));
+    bytes.extend_from_slice(&crc32fast::hash(&bytes).to_le_bytes());
+    let mut doc = Document::decode_project(&bytes).unwrap();
+    let before = doc.snapshot();
+    let history = doc.history_len();
+    assert_eq!(
+        doc.paste_into_new_layer(&PixelStore::new(1, 1, BLUE), (0, 0), "new"),
+        Err(Error::LayerLimit)
+    );
+    assert_eq!(doc.snapshot(), before);
+    assert_eq!(doc.selected_layer(), 0);
+    assert_eq!(doc.history_len(), history);
+}
+
+#[test]
 fn rejected_pastes_preserve_floating_pixels_history_and_live_drag() {
     let mut doc = fixture(true);
     doc.move_pixels(10., 5., false).unwrap();
@@ -711,10 +778,9 @@ fn rejected_pastes_preserve_floating_pixels_history_and_live_drag() {
         (2, 1, (19, 0), Error::InvalidDimensions),
         (1, 1, (0, u32::MAX), Error::InvalidDimensions),
     ] {
-        assert_eq!(
-            doc.paste_pixels(&PixelStore::new(width, height, RED), at),
-            Err(error)
-        );
+        let image = PixelStore::new(width, height, RED);
+        assert_eq!(doc.paste_pixels(&image, at), Err(error));
+        assert_eq!(doc.paste_into_new_layer(&image, at, "new"), Err(error));
         assert_eq!(doc.snapshot(), before);
         assert_eq!(doc.history_position(), position);
     }
@@ -722,6 +788,10 @@ fn rejected_pastes_preserve_floating_pixels_history_and_live_drag() {
     doc.update_pixel_drag(1., 2.).unwrap();
     assert_eq!(
         doc.paste_pixels(&PixelStore::new(1, 1, RED), (0, 0)),
+        Err(Error::ActivePixelDrag)
+    );
+    assert_eq!(
+        doc.paste_into_new_layer(&PixelStore::new(1, 1, RED), (0, 0), "new"),
         Err(Error::ActivePixelDrag)
     );
     assert_eq!(doc.composite_pixel(13, 10, true), RED);

@@ -479,3 +479,66 @@ fn paste_uses_visible_corner_and_clamps_to_canvas_after_pan_and_zoom() {
     assert!(c.undo().unwrap());
     assert_eq!(c.document().floating_bounds(), Some((40, 100, 30, 20)));
 }
+
+#[test]
+fn paste_into_new_layer_selects_it_and_finishes_at_the_visible_corner() {
+    let mut c = Controller::new(160, 120).unwrap();
+    c.zoom_at(0., 0., 2.).unwrap();
+    c.pan(-81., -211.).unwrap();
+    let ink = Color::rgba(20, 60, 90, 255);
+    c.paste_into_new_layer(&PixelStore::new(30, 20, ink), "new")
+        .unwrap();
+    assert_eq!(c.tool(), Tool::MovePixels);
+    assert_eq!(last(&c), HistoryLabel::PasteIntoNewLayer);
+    assert_eq!(c.document().selected_layer(), 1);
+    assert_eq!(c.document().layers()[1].name(), "new");
+    assert_eq!(c.document().floating_bounds(), Some((40, 100, 30, 20)));
+    assert!(c.commit().unwrap());
+    assert!(!c.has_floating());
+    assert_eq!(c.document().layers()[1].pixels().get(40, 100), ink);
+}
+
+#[test]
+fn invalid_paste_layer_names_preserve_preview_history_and_redo() {
+    let mut c = Controller::new(160, 120).unwrap();
+    c.add_layer("redo").unwrap();
+    assert!(c.undo().unwrap());
+    let position = c.history_position();
+    c.set_tool(Tool::Rectangle).unwrap();
+    move_drag(&mut c, (20., 20.), (40., 40.));
+    let preview = c.document().active_shape().unwrap();
+    let pixels = PixelStore::new(1, 1, Color::TRANSPARENT);
+
+    for name in ["   ", &"a".repeat(129)] {
+        assert_eq!(
+            c.paste_into_new_layer(&pixels, name),
+            Err(hoshi_controller::ControllerError::InvalidLayerName)
+        );
+        assert_eq!(c.document().active_shape(), Some(preview));
+        assert_eq!(c.history_position(), position);
+    }
+    c.cancel();
+    assert!(c.redo().unwrap());
+    assert_eq!(c.document().layers()[1].name(), "redo");
+}
+
+#[test]
+fn oversized_paste_ends_the_committed_rectangle_drag() {
+    let mut c = Controller::new(160, 120).unwrap();
+    c.set_tool(Tool::Rectangle).unwrap();
+    let position = c.history_position();
+    c.pointer_down(20., 20.).unwrap();
+    c.pointer_move(40., 40.).unwrap();
+    assert!(c.document().active_shape().is_some());
+
+    let oversized = PixelStore::new(161, 1, Color::TRANSPARENT);
+    assert!(c.paste(&oversized).is_err());
+    assert_eq!(c.tool(), Tool::Rectangle);
+    assert_eq!(c.history_position(), position + 1);
+    assert!(c.document().active_shape().is_none());
+
+    c.pointer_move(60., 60.).unwrap();
+    c.pointer_up().unwrap();
+    assert!(c.document().active_shape().is_none());
+    assert_eq!(c.history_position(), position + 1);
+}
