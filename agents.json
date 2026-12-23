@@ -46,11 +46,11 @@
     "pr": 879,
     "title": "[PASTE-3] Paste into New Layer in core and the controller",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/879",
-    "stage": "fixes",
-    "waits": "Independent audit: 3 accepted finding(s) to fix",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
     "auto": true,
     "opened": "2026-12-23T18:33:52Z",
-    "since": "2026-12-23T18:36:20Z",
+    "since": "2026-12-23T18:55:00Z",
     "runner_wait_since": null,
     "blocks": [
      877
@@ -84,7 +84,7 @@
    }
   ]
  },
- "generated": "2026-12-23T18:50:36+00:00",
+ "generated": "2026-12-23T18:55:13+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
  "active": 4,
@@ -103,8 +103,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 486,
-   "elapsed_seconds": 487,
+   "active_seconds": 763,
+   "elapsed_seconds": 764,
    "started": "2026-12-23T18:42:29+00:00",
    "finished": null,
    "run_started": "2026-12-23T18:42:32Z",
@@ -125,7 +125,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 4962,
-   "elapsed_seconds": 6718,
+   "elapsed_seconds": 6995,
    "started": "2026-12-23T16:58:38+00:00",
    "finished": null,
    "run_started": null,
@@ -154,7 +154,7 @@
     "answered_at": "2026-12-23T17:24:42+00:00"
    },
    "active_seconds": 5218,
-   "elapsed_seconds": 6692,
+   "elapsed_seconds": 6969,
    "started": "2026-12-23T16:59:04+00:00",
    "finished": null,
    "run_started": null,
@@ -172,7 +172,7 @@
    "questions": 0,
    "answers": 0,
    "attempts": 1,
-   "fix_rounds": 0,
+   "fix_rounds": 1,
    "audit": {
     "audits": 1,
     "findings": 4,
@@ -182,8 +182,8 @@
     "deferred": 1,
     "answered_at": "2026-12-23T18:36:19+00:00"
    },
-   "active_seconds": 2376,
-   "elapsed_seconds": 2380,
+   "active_seconds": 2653,
+   "elapsed_seconds": 2657,
    "started": "2026-12-23T18:10:56+00:00",
    "finished": null,
    "run_started": "2026-12-23T18:33:55Z",
