@@ -84,10 +84,10 @@
    }
   ]
  },
- "generated": "2026-12-23T19:11:40+00:00",
+ "generated": "2026-12-23T19:12:49+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 4,
+ "active": 3,
  "rows": [
   {
    "issue": 861,
@@ -103,8 +103,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 4039,
-   "elapsed_seconds": 7982,
+   "active_seconds": 4105,
+   "elapsed_seconds": 8051,
    "started": "2026-12-23T16:58:38+00:00",
    "finished": null,
    "run_started": "2026-12-23T19:11:43Z",
@@ -132,41 +132,12 @@
     "deferred": 1,
     "answered_at": "2026-12-23T18:36:19+00:00"
    },
-   "active_seconds": 3640,
-   "elapsed_seconds": 3644,
+   "active_seconds": 3709,
+   "elapsed_seconds": 3713,
    "started": "2026-12-23T18:10:56+00:00",
    "finished": null,
    "run_started": "2026-12-23T19:11:26Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51412291572"
-  },
-  {
-   "issue": 863,
-   "title": "[CLEAN-12] Split desktop files.rs into decode and save modules",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/863",
-   "pr": 870,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/870",
-   "phase": "merging",
-   "label": "Ready, waiting to merge",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": {
-    "audits": 1,
-    "findings": 3,
-    "accepted": 0,
-    "resolved": 0,
-    "declined": 0,
-    "deferred": 3,
-    "answered_at": "2026-12-23T17:24:42+00:00"
-   },
-   "active_seconds": 5091,
-   "elapsed_seconds": 7956,
-   "started": "2026-12-23T16:59:04+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/870"
   },
   {
    "issue": 881,
@@ -190,8 +161,8 @@
     "deferred": 2,
     "answered_at": "2026-12-23T19:06:30+00:00"
    },
-   "active_seconds": 1750,
-   "elapsed_seconds": 1751,
+   "active_seconds": 1819,
+   "elapsed_seconds": 1820,
    "started": "2026-12-23T18:42:29+00:00",
    "finished": null,
    "run_started": "2026-12-23T19:03:44Z",
@@ -646,6 +617,35 @@
    "finished": "2026-12-23T18:10:21+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/875"
+  },
+  {
+   "issue": 863,
+   "title": "[CLEAN-12] Split desktop files.rs into decode and save modules",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/863",
+   "pr": 870,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/870",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": {
+    "audits": 1,
+    "findings": 3,
+    "accepted": 0,
+    "resolved": 0,
+    "declined": 0,
+    "deferred": 3,
+    "answered_at": "2026-12-23T17:24:42+00:00"
+   },
+   "active_seconds": 5091,
+   "elapsed_seconds": 7963,
+   "started": "2026-12-23T16:59:04+00:00",
+   "finished": "2026-12-23T19:11:47+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/870"
   },
   {
    "issue": 864,
