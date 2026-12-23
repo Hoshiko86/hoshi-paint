@@ -43,36 +43,36 @@
     "blocks": []
    },
    {
-    "pr": 869,
-    "title": "[LASSO-2] Lasso Select tool in the controller",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/869",
-    "stage": "ci",
-    "waits": "CI running: core (macos-latest)",
-    "auto": true,
-    "opened": "2026-12-23T17:17:22Z",
-    "since": "2026-12-23T19:36:19Z",
-    "runner_wait_since": "2026-12-23T19:36:19Z",
-    "blocks": [
-     866
-    ]
-   },
-   {
     "pr": 879,
     "title": "[PASTE-3] Paste into New Layer in core and the controller",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/879",
-    "stage": "ci_failed",
-    "waits": "CI cancelled, needs a re-run: core (macos-latest)",
+    "stage": "ci",
+    "waits": "CI running: core (macos-latest)",
     "auto": true,
     "opened": "2026-12-23T18:33:52Z",
-    "since": "2026-12-23T19:42:02Z",
+    "since": "2026-12-23T19:52:00Z",
     "runner_wait_since": null,
     "blocks": [
      877
     ]
+   },
+   {
+    "pr": 869,
+    "title": "[LASSO-2] Lasso Select tool in the controller",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/869",
+    "stage": "ci_failed",
+    "waits": "CI cancelled, needs a re-run: core (macos-latest)",
+    "auto": true,
+    "opened": "2026-12-23T17:17:22Z",
+    "since": "2026-12-23T19:51:21Z",
+    "runner_wait_since": null,
+    "blocks": [
+     866
+    ]
    }
   ]
  },
- "generated": "2026-12-23T19:43:34+00:00",
+ "generated": "2026-12-23T19:52:03+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 2,
  "active": 4,
@@ -91,8 +91,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 198,
-   "elapsed_seconds": 198,
+   "active_seconds": 707,
+   "elapsed_seconds": 707,
    "started": "2026-12-23T19:40:16+00:00",
    "finished": null,
    "run_started": "2026-12-23T19:40:20Z",
@@ -112,8 +112,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 194,
-   "elapsed_seconds": 194,
+   "active_seconds": 703,
+   "elapsed_seconds": 703,
    "started": "2026-12-23T19:40:20+00:00",
    "finished": null,
    "run_started": "2026-12-23T19:40:25Z",
@@ -125,8 +125,8 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/865",
    "pr": 879,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/879",
-   "phase": "review",
-   "label": "PR open, waiting for review",
+   "phase": "ci",
+   "label": "CI is running",
    "agent": false,
    "questions": 0,
    "answers": 0,
@@ -141,12 +141,12 @@
     "deferred": 1,
     "answered_at": "2026-12-23T18:36:19+00:00"
    },
-   "active_seconds": 5514,
-   "elapsed_seconds": 5558,
+   "active_seconds": 5524,
+   "elapsed_seconds": 6067,
    "started": "2026-12-23T18:10:56+00:00",
    "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/879"
+   "run_started": "2026-12-23T19:51:53Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51412291572"
   },
   {
    "issue": 861,
@@ -154,20 +154,20 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/861",
    "pr": 869,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/869",
-   "phase": "ci",
-   "label": "CI is running",
+   "phase": "merging",
+   "label": "Ready, waiting to merge",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 4477,
-   "elapsed_seconds": 9896,
+   "active_seconds": 4955,
+   "elapsed_seconds": 10405,
    "started": "2026-12-23T16:58:38+00:00",
    "finished": null,
-   "run_started": "2026-12-23T19:36:16Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51392287434"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/869"
   },
   {
    "issue": 797,
@@ -428,7 +428,7 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 3971,
+   "active_seconds": 2585,
    "elapsed_seconds": 3971,
    "started": "2026-12-23T03:41:56+00:00",
    "finished": "2026-12-23T04:48:07+00:00",
@@ -449,7 +449,7 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1862,
+   "active_seconds": 764,
    "elapsed_seconds": 1862,
    "started": "2026-12-23T03:41:59+00:00",
    "finished": "2026-12-23T04:13:01+00:00",
