@@ -489,7 +489,11 @@ fn text_input_has_focus(window: &slint::Window) -> bool {
 }
 
 /// Sends an unhandled main-window key through the shortcut table.
-pub(crate) fn bind(ui: &AppWindow, controller: SharedController) {
+pub(crate) fn bind(
+    ui: &AppWindow,
+    controller: SharedController,
+    clock: impl Fn() -> Instant + Copy + 'static,
+) {
     let weak = ui.as_weak();
     let navigation = controller.clone();
     ui.on_selection_command(move |command| {
@@ -522,7 +526,7 @@ pub(crate) fn bind(ui: &AppWindow, controller: SharedController) {
         if let Some(ui) = weak.upgrade()
             && !ui.get_modal_visible()
         {
-            run(&ui, Command::ResetLayout, &Cell::new(None), &state);
+            run(&ui, Command::ResetLayout, &Cell::new(None), &state, clock());
         }
     });
     let weak = ui.as_weak();
@@ -541,8 +545,9 @@ pub(crate) fn bind(ui: &AppWindow, controller: SharedController) {
             corner.set(None);
             return false;
         }
-        command(repeated_corner(chord, &corner, Instant::now()))
-            .is_some_and(|command| run(&ui, command, &cycle, &navigation))
+        let now = clock();
+        command(repeated_corner(chord, &corner, now))
+            .is_some_and(|command| run(&ui, command, &cycle, &navigation, now))
     });
 }
 
@@ -564,10 +569,11 @@ fn run(
     command: Command,
     cycle: &Cell<Option<ToolCycle>>,
     controller: &SharedController,
+    now: Instant,
 ) -> bool {
     match command {
         Command::Tool { letter, reverse } => {
-            return run_tool(ui, cycle, letter, reverse, Instant::now());
+            return run_tool(ui, cycle, letter, reverse, now);
         }
         Command::File(action) => ui.invoke_file_action(action),
         Command::CycleDocument { backward } => ui.invoke_cycle_document(backward),

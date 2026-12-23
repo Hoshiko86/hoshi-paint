@@ -2,14 +2,19 @@ use hoshi_core::{Color, Document};
 use hoshi_desktop::key_position::simulate_press;
 use hoshi_desktop::{AppPanels, AppWindow, ImageDialog, Translations, refresh_workspace};
 use i_slint_backend_testing::{
-    AccessibleRole, ElementHandle, TestingBackend, TestingBackendOptions,
+    AccessibleRole, ElementHandle, TestingBackend, TestingBackendOptions, get_mocked_time,
+    mock_elapsed_time,
 };
 use slint::{
     ComponentHandle, LogicalPosition, LogicalSize, SharedString,
     platform::{Key, PointerEventButton, WindowEvent},
     winit_030::winit::keyboard::KeyCode,
 };
-use std::{cell::Cell, rc::Rc};
+use std::{
+    cell::Cell,
+    rc::Rc,
+    time::{Duration, Instant},
+};
 
 fn app() -> AppPanels {
     slint::platform::set_platform(Box::new(TestingBackend::new(TestingBackendOptions {
@@ -18,7 +23,12 @@ fn app() -> AppPanels {
         renderer_name: Some("software".into()),
     })))
     .unwrap();
-    let app = hoshi_desktop::create_app_with_all_panels().unwrap();
+    // Only Slint's mock clock advances from this fixed origin.
+    let origin = Instant::now();
+    let app = hoshi_desktop::create_app_with_shortcut_clock(move || {
+        origin + Duration::from_millis(get_mocked_time())
+    })
+    .unwrap();
     app.ui.window().set_size(LogicalSize::new(1120., 850.));
     app.ui.show().unwrap();
     app.ui.window().take_snapshot().unwrap();
@@ -76,6 +86,7 @@ fn tool_letters_select_from_canvas_and_floating_windows_but_respect_about() {
     press(ui, position);
     release(ui, position);
 
+    // Keep mock time fixed through the forward and reverse repeats.
     for (letter, tool) in [
         ("m", "move-pixels"),
         ("s", "rectangle-select"),
@@ -91,6 +102,10 @@ fn tool_letters_select_from_canvas_and_floating_windows_but_respect_about() {
         assert_eq!(ui.get_selected_tool(), tool);
     }
     layer_chord(ui, "O", &[Key::Shift]);
+    assert_eq!(ui.get_selected_tool(), "line-curve");
+
+    mock_elapsed_time(Duration::from_millis(1_001));
+    tap(ui, "o");
     assert_eq!(ui.get_selected_tool(), "line-curve");
 
     app.history.show().unwrap();

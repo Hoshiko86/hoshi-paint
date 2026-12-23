@@ -320,6 +320,21 @@ fn create_panels(
     dialogs: Option<Rc<dyn documents::FileDialogs>>,
     palette_root: Option<std::path::PathBuf>,
 ) -> Result<AppPanels, slint::PlatformError> {
+    create_panels_with_clock(dialogs, palette_root, std::time::Instant::now)
+}
+
+/// Creates all panels with a monotonic clock for shortcut repeat timing in integration tests.
+pub fn create_app_with_shortcut_clock(
+    now: impl Fn() -> std::time::Instant + Copy + 'static,
+) -> Result<AppPanels, slint::PlatformError> {
+    create_panels_with_clock(None, default_palette_root(), now)
+}
+
+fn create_panels_with_clock(
+    dialogs: Option<Rc<dyn documents::FileDialogs>>,
+    palette_root: Option<std::path::PathBuf>,
+    now: impl Fn() -> std::time::Instant + Copy + 'static,
+) -> Result<AppPanels, slint::PlatformError> {
     resources::initialize();
     let ui = AppWindow::new()?;
     motion::MotionPolicy::refresh(&ui);
@@ -343,7 +358,7 @@ fn create_panels(
     selection_overlay::bind(&ui, controller.clone());
     bind_rendering(&ui, controller.clone());
     floating_hosts::bind(&ui);
-    shortcuts::bind(&ui, controller.clone());
+    shortcuts::bind(&ui, controller.clone(), now);
     refresh(&ui, &controller.borrow());
     input::bind(&ui, controller.clone());
     shape_rendering::bind(&ui, controller.clone());
