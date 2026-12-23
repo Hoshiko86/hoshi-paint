@@ -17,7 +17,7 @@ use super::{
 use crate::convert;
 use crate::tools::color_picker::ColorPick;
 use hoshi_core::geometry::{Affine, Frame, Point, ResizeHandle};
-use hoshi_core::{FloodMode, Pressure, Shape, ShapeKind};
+use hoshi_core::{Color, FloodMode, FloodSampling, Pressure, Shape, ShapeKind};
 #[derive(Clone, Copy, Default)]
 pub(super) struct EditState {
     pub pivot: Option<Point>,
@@ -347,7 +347,14 @@ impl Controller {
         self.pointer_down_with_pressure(x, y, button, Pressure::FULL)
     }
 
-    fn select_flood(&mut self, point: Point, button: PointerButton) -> Result<(), ControllerError> {
+    fn button_color(&self, button: PointerButton) -> Color {
+        match button {
+            PointerButton::Primary => self.colors.primary,
+            PointerButton::Secondary => self.colors.secondary,
+        }
+    }
+
+    fn flood_click(&mut self, point: Point, button: PointerButton) -> Result<(), ControllerError> {
         if !(0. ..f64::from(self.document.width())).contains(&point.x)
             || !(0. ..f64::from(self.document.height())).contains(&point.y)
         {
@@ -364,14 +371,30 @@ impl Controller {
         } else {
             flood.mode
         };
-        self.document.select_flood(
-            seed,
-            flood.tolerance,
-            mode,
-            flood.alpha,
-            flood.sampling,
-            selection_mode(button, self.modifiers),
-        )?;
+        if self.tool == Tool::PaintBucket {
+            let sampling = if self.modifiers.control {
+                FloodSampling::Image
+            } else {
+                flood.sampling
+            };
+            self.document.paint_bucket(
+                seed,
+                self.button_color(button),
+                flood.tolerance,
+                mode,
+                flood.alpha,
+                sampling,
+            )?;
+        } else {
+            self.document.select_flood(
+                seed,
+                flood.tolerance,
+                mode,
+                flood.alpha,
+                flood.sampling,
+                selection_mode(button, self.modifiers),
+            )?;
+        }
         Ok(())
     }
 
@@ -451,14 +474,10 @@ impl Controller {
                 let tool = SelectTool::new(shape, button, self.modifiers);
                 self.begin_tool(ToolState::Select(tool), input, false)?;
             }
-            Tool::MagicWand => self.select_flood(point, button)?,
+            Tool::MagicWand | Tool::PaintBucket => self.flood_click(point, button)?,
             Tool::Pencil => {
                 self.commit()?;
-                let color = match button {
-                    PointerButton::Primary => self.colors.primary,
-                    PointerButton::Secondary => self.colors.secondary,
-                };
-                let tool = BrushTool::pencil(color, point)?;
+                let tool = BrushTool::pencil(self.button_color(button), point)?;
                 self.begin_tool(ToolState::Brush(tool), input, false)?;
             }
             Tool::Brush | Tool::Eraser => self.begin_paint(input, button)?,

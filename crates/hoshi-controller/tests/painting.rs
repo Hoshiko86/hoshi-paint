@@ -1,5 +1,5 @@
 use hoshi_controller::{
-    Color, Controller, EditCursor, FillPattern, HistoryLabel, PointerButton, Tool,
+    Color, Controller, EditCursor, FillPattern, HistoryLabel, InputModifiers, PointerButton, Tool,
 };
 use hoshi_core::{BrushTip, Pressure, StrokeBlend, StrokeStyle, TipShape, geometry::Point};
 
@@ -519,4 +519,99 @@ fn initial_dab_uses_pointer_down_pressure() {
             .count(),
         3
     );
+}
+
+fn bucket_controller() -> Controller {
+    let mut c = Controller::new(5, 1).unwrap();
+    c.set_tool(Tool::Pencil).unwrap();
+    c.pointer_down(2.5, 0.5).unwrap();
+    c.pointer_up().unwrap();
+    c.set_primary_color(Color::rgba(255, 0, 0, 255)).unwrap();
+    c.set_tool(Tool::PaintBucket).unwrap();
+    c
+}
+
+#[test]
+fn bucket_fills_contiguous_pixels_once_on_press_and_undo_restores_them() {
+    let mut c = bucket_controller();
+    let before = c.composite();
+    let entries = c.document().undo_len();
+    c.pointer_down(1.9, 0.5).unwrap();
+    assert!(!c.is_dragging());
+    assert_eq!(&c.composite()[..2], &[c.primary_color(); 2]);
+    c.pointer_move(4., 0.).unwrap();
+    c.pointer_up().unwrap();
+    assert_eq!(&c.composite()[2..], &before[2..]);
+    assert_eq!(c.document().undo_len(), entries + 1);
+    assert_eq!(
+        c.history_steps().last().unwrap().label,
+        HistoryLabel::PaintBucket
+    );
+    assert!(c.undo().unwrap());
+    assert_eq!(c.composite(), before);
+}
+
+#[test]
+fn bucket_shift_fills_globally_with_secondary_on_right_click() {
+    let mut c = bucket_controller();
+    let middle = c.composite()[2];
+    let color = Color::rgba(0, 255, 0, 255);
+    c.set_secondary_color(color).unwrap();
+    let flood = c.settings().flood;
+    c.set_input_modifiers(InputModifiers {
+        shift: true,
+        ..Default::default()
+    })
+    .unwrap();
+    c.pointer_down_with_button(4., 0., PointerButton::Secondary)
+        .unwrap();
+    assert_eq!(c.composite(), [color, color, middle, color, color]);
+    assert_eq!(c.settings().flood, flood);
+}
+
+#[test]
+fn bucket_control_samples_the_image_and_paints_only_the_active_layer() {
+    let mut c = bucket_controller();
+    let top = c.add_layer("top").unwrap();
+    let flood = c.settings().flood;
+    c.set_input_modifiers(InputModifiers {
+        control: true,
+        ..Default::default()
+    })
+    .unwrap();
+    c.pointer_down(4., 0.).unwrap();
+    let pixels = c.document().layers()[top].pixels();
+    assert_eq!(pixels.get(1, 0), Color::TRANSPARENT);
+    assert_eq!(pixels.get(2, 0), Color::TRANSPARENT);
+    assert_eq!(pixels.get(3, 0), c.primary_color());
+    assert_eq!(c.settings().flood, flood);
+}
+
+#[test]
+fn bucket_clips_to_selection_and_keeps_it_on_focus_loss_and_commit() {
+    let mut c = painter(Tool::RectangleSelect);
+    c.pointer_down(2., 2.).unwrap();
+    c.pointer_move(6., 6.).unwrap();
+    c.pointer_up().unwrap();
+    c.set_tool(Tool::PaintBucket).unwrap();
+    c.pointer_down(3., 3.).unwrap();
+    c.cancel_pointer().unwrap();
+    assert!(!c.commit().unwrap());
+    assert_eq!(c.selection_bounds(), Some((2, 2, 6, 6)));
+    let pixels = c.document().layers()[0].pixels();
+    assert_eq!(pixels.get(5, 5), c.primary_color());
+    assert_eq!(pixels.get(6, 5), Color::TRANSPARENT);
+}
+
+#[test]
+fn bucket_outside_and_unchanged_fills_add_no_history() {
+    let mut c = bucket_controller();
+    c.pointer_down(0., 0.).unwrap();
+    c.pointer_up().unwrap();
+    let entries = c.document().undo_len();
+    for (x, y) in [(-0.1, 0.), (5., 0.), (4., 1.), (1., 0.)] {
+        c.pointer_down(x, y).unwrap();
+        c.pointer_up().unwrap();
+    }
+    assert_eq!(c.document().undo_len(), entries);
 }

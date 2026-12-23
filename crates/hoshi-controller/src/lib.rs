@@ -109,6 +109,8 @@ pub enum Tool {
     EllipseSelect,
     /// Select pixels matching the color under the pointer.
     MagicWand,
+    /// Fill pixels matching the color under the pointer.
+    PaintBucket,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
