@@ -93,7 +93,7 @@ th { color: var(--text-secondary); font-weight: 600; }
   const hours = (h) => h == null ? "–" : h < 48 ? `${fmt(h)} h` : `${fmt(h / 24)} d`;
   const TRENDS = [["tests", "Tests", ""], ["parity", "Paint.NET parity", "%"], ["cycle_median_hours", "Cycle time (median, 30 d)", " h"],
     ["first_pass", "Codex PRs ready on first review", "%"], ["issues_clean", "Issues without scope questions", "%"],
-    ["main_green", "Main CI green", "%"], ["flaky_percent", "Flaky CI", "%"], ["coverage", "Coverage", "%"], ["mutation_score", "Mutation score", "%"]];
+    ["main_green", "Main CI green", "%"], ["flaky_percent", "Flaky tests", "%"], ["runner_wait_percent", "CI runs with no runner", "%"], ["coverage", "Coverage", "%"], ["mutation_score", "Mutation score", "%"]];
 
   function render(report, history) {
     const t = report.metrics.throughput;
