@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 3,
+  "slots_used": 2,
   "slots": 4,
   "up_next": [
    {
@@ -31,6 +31,18 @@
   "codex_running": 1,
   "merge_line": [
    {
+    "pr": 837,
+    "title": "docs(handbook): record the main and version-tag rulesets",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/837",
+    "stage": "owner_merge",
+    "waits": "Ready: waits for your merge",
+    "auto": false,
+    "opened": "2026-12-22T23:59:07Z",
+    "since": "2026-12-23T00:00:23Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
+   {
     "pr": 805,
     "title": "[AUDIT] Opening a file keeps the old tab's render cache while the new file loads",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/805",
@@ -56,25 +68,13 @@
     "since": "2026-12-22T23:58:01Z",
     "runner_wait_since": null,
     "blocks": []
-   },
-   {
-    "pr": 837,
-    "title": "docs(handbook): record the main and version-tag rulesets",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/837",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
-    "auto": false,
-    "opened": "2026-12-22T23:59:07Z",
-    "since": "2026-12-22T23:59:12Z",
-    "runner_wait_since": null,
-    "blocks": []
    }
   ]
  },
- "generated": "2026-12-22T23:59:39+00:00",
+ "generated": "2026-12-23T00:00:30+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
- "active": 4,
+ "active": 3,
  "rows": [
   {
    "issue": 836,
@@ -90,8 +90,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 231,
-   "elapsed_seconds": 231,
+   "active_seconds": 282,
+   "elapsed_seconds": 282,
    "started": "2026-12-22T23:55:48+00:00",
    "finished": null,
    "run_started": "2026-12-22T23:55:51Z",
@@ -114,8 +114,8 @@
     "audits": 1,
     "findings": 2
    },
-   "active_seconds": 5772,
-   "elapsed_seconds": 66743,
+   "active_seconds": 5823,
+   "elapsed_seconds": 66794,
    "started": "2026-12-22T05:27:16+00:00",
    "finished": null,
    "run_started": "2026-12-22T23:55:14Z",
@@ -135,33 +135,12 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 4753,
-   "elapsed_seconds": 4805,
+   "active_seconds": 4804,
+   "elapsed_seconds": 4856,
    "started": "2026-12-22T22:39:34+00:00",
    "finished": null,
    "run_started": "2026-12-22T23:52:54Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51193428508"
-  },
-  {
-   "issue": 825,
-   "title": "[CLEAN-9] Split core resampling.rs into kernel, regions and filter modules",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/825",
-   "pr": 828,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/828",
-   "phase": "merging",
-   "label": "Ready, waiting to merge",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 3446,
-   "elapsed_seconds": 6357,
-   "started": "2026-12-22T22:13:42+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/828"
   },
   {
    "issue": 746,
@@ -369,7 +348,7 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2184,
+   "active_seconds": 2182,
    "elapsed_seconds": 2186,
    "started": "2026-12-22T13:11:59+00:00",
    "finished": "2026-12-22T13:48:25+00:00",
@@ -496,6 +475,27 @@
    "finished": "2026-12-22T22:45:27+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/820"
+  },
+  {
+   "issue": 825,
+   "title": "[CLEAN-9] Split core resampling.rs into kernel, regions and filter modules",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/825",
+   "pr": 828,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/828",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 3446,
+   "elapsed_seconds": 6376,
+   "started": "2026-12-22T22:13:42+00:00",
+   "finished": "2026-12-22T23:59:58+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/828"
   },
   {
    "issue": 826,
