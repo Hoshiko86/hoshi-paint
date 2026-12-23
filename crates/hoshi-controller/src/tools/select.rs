@@ -1,13 +1,14 @@
-//! Rectangle and ellipse selection gestures in document pixels.
+//! Selection gestures in document pixels.
 use super::{PointerInput, ToolBehavior, ToolCx};
 use crate::{ControllerError, InputModifiers, PointerButton};
 use hoshi_core::geometry::{Frame, Point};
 use hoshi_core::{Document, SelectionArea, SelectionMode};
 
-/// Shape inscribed in the drag bounds.
+/// Selection shape and any freehand vertices collected during the drag.
 pub(crate) enum SelectShape {
     Rectangle,
     Ellipse,
+    Lasso(Vec<Point>),
 }
 
 /// A selection drag with the combination mode fixed at press time.
@@ -15,7 +16,7 @@ pub(crate) struct SelectTool {
     shape: SelectShape,
     mode: SelectionMode,
     anchor: Option<Point>,
-    area: Option<SelectionArea<'static>>,
+    bounds: Option<(f64, f64, f64, f64)>,
 }
 
 /// Resolves the combination mode at press time for all selection tools.
@@ -40,20 +41,54 @@ impl SelectTool {
             shape,
             mode: selection_mode(button, modifiers),
             anchor: None,
-            area: None,
+            bounds: None,
+        }
+    }
+
+    fn area(&self) -> Option<SelectionArea<'_>> {
+        match &self.shape {
+            SelectShape::Lasso(points) => {
+                // Thinning guarantees that the first two vertices differ.
+                let [a, b, rest @ ..] = points.as_slice() else {
+                    return None;
+                };
+                rest.iter()
+                    .any(|p| p != a && p != b)
+                    .then_some(SelectionArea::Lasso(points))
+            }
+            SelectShape::Rectangle => {
+                let (x, y, width, height) = self.bounds?;
+                Some(SelectionArea::Rectangle {
+                    x,
+                    y,
+                    width,
+                    height,
+                })
+            }
+            SelectShape::Ellipse => {
+                let (x, y, width, height) = self.bounds?;
+                Some(SelectionArea::Ellipse(Frame {
+                    center: Point::new(x + width / 2., y + height / 2.),
+                    width,
+                    height,
+                    angle_degrees: 0.,
+                    flip_horizontal: false,
+                    flip_vertical: false,
+                }))
+            }
         }
     }
 
     /// Computes the combined outline for a nonempty drag.
     pub(crate) fn contours(&self, document: &Document) -> Option<Vec<Vec<Point>>> {
         document
-            .preview_selection_contours(self.area?, self.mode)
+            .preview_selection_contours(self.area()?, self.mode)
             .ok()
     }
 
     /// Applies the area, or deselects on a replace-mode click.
     pub(crate) fn finish(&self, document: &mut Document) -> Result<(), ControllerError> {
-        if let Some(area) = self.area {
+        if let Some(area) = self.area() {
             document.select(area, self.mode)?;
         } else if self.mode == SelectionMode::Replace {
             document.deselect_all()?;
@@ -75,6 +110,9 @@ impl ToolBehavior for SelectTool {
         );
         self.anchor =
             ((0. ..width).contains(&x) && (0. ..height).contains(&y)).then_some(Point::new(x, y));
+        if let (SelectShape::Lasso(points), Some(anchor)) = (&mut self.shape, self.anchor) {
+            points.push(anchor);
+        }
         Ok(())
     }
 
@@ -85,6 +123,13 @@ impl ToolBehavior for SelectTool {
     ) -> Result<(), ControllerError> {
         if let Some(anchor) = self.anchor {
             let (end_x, end_y) = cx.viewport.to_document(p.x, p.y);
+            if let SelectShape::Lasso(points) = &mut self.shape {
+                let next = Point::new(end_x, end_y);
+                if points.last().is_some_and(|last| last.distance(next) >= 0.5) {
+                    points.push(next);
+                }
+                return Ok(());
+            }
             let (width, height) = (
                 f64::from(cx.document.width()),
                 f64::from(cx.document.height()),
@@ -107,29 +152,17 @@ impl ToolBehavior for SelectTool {
                 }
                 (w, h) = (size, size);
             }
-            self.area = (w > 0. && h > 0.).then(|| match self.shape {
-                SelectShape::Rectangle => SelectionArea::Rectangle {
-                    x,
-                    y,
-                    width: w,
-                    height: h,
-                },
-                SelectShape::Ellipse => SelectionArea::Ellipse(Frame {
-                    center: Point::new(x + w / 2., y + h / 2.),
-                    width: w,
-                    height: h,
-                    angle_degrees: 0.,
-                    flip_horizontal: false,
-                    flip_vertical: false,
-                }),
-            });
+            self.bounds = (w > 0. && h > 0.).then_some((x, y, w, h));
         }
         Ok(())
     }
 
     fn pointer_up(&mut self, _cx: &mut ToolCx<'_>) {
         self.anchor = None;
-        self.area = None;
+        self.bounds = None;
+        if let SelectShape::Lasso(points) = &mut self.shape {
+            points.clear();
+        }
     }
 }
 

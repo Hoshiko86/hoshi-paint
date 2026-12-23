@@ -34,6 +34,7 @@ pub(crate) fn tool_key(tool: Tool) -> &'static str {
         Tool::MovePixels => ToolId::MovePixels,
         Tool::RectangleSelect => ToolId::RectangleSelect,
         Tool::EllipseSelect => ToolId::EllipseSelect,
+        Tool::LassoSelect => ToolId::LassoSelect,
         Tool::MagicWand => ToolId::MagicWand,
         Tool::PaintBucket => ToolId::PaintBucket,
     }
@@ -88,6 +89,12 @@ mod tests {
         assert_eq!(tool_for(ToolId::MagicWand), Some(Tool::MagicWand));
         assert_eq!(tool_key(Tool::PaintBucket), ToolId::PaintBucket.key());
         assert_eq!(tool_for(ToolId::PaintBucket), Some(Tool::PaintBucket));
+    }
+
+    #[test]
+    fn lasso_has_a_stable_key_but_is_disabled() {
+        assert_eq!(tool_key(Tool::LassoSelect), ToolId::LassoSelect.key());
+        assert_eq!(tool_for(ToolId::LassoSelect), None);
     }
 
     #[test]

@@ -107,6 +107,8 @@ pub enum Tool {
     RectangleSelect,
     /// Select the ellipse inscribed in the drag bounds.
     EllipseSelect,
+    /// Select the region enclosed by a freehand path.
+    LassoSelect,
     /// Select pixels matching the color under the pointer.
     MagicWand,
     /// Fill pixels matching the color under the pointer.
@@ -474,7 +476,11 @@ impl Controller {
             self.finish_stroke().map(|_| ())
         } else if matches!(
             self.tool,
-            Tool::MovePixels | Tool::RectangleSelect | Tool::EllipseSelect | Tool::MagicWand
+            Tool::MovePixels
+                | Tool::RectangleSelect
+                | Tool::EllipseSelect
+                | Tool::LassoSelect
+                | Tool::MagicWand
         ) || matches!(self.legacy_gesture(), Some(Gesture::Sample))
             || matches!(
                 self.drag,
@@ -500,7 +506,7 @@ impl Controller {
     pub fn commit(&mut self) -> Result<bool, ControllerError> {
         let deselect = matches!(
             self.tool,
-            Tool::RectangleSelect | Tool::EllipseSelect | Tool::MagicWand
+            Tool::RectangleSelect | Tool::EllipseSelect | Tool::LassoSelect | Tool::MagicWand
         ) && !self.is_dragging()
             && self.has_selection();
         let changed = self.finish_edit()?;
