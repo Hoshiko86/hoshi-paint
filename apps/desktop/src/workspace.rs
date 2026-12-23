@@ -393,10 +393,10 @@ impl Workspace {
         if index == self.active {
             return Ok(());
         }
+        self.release_active_caches();
         self.finish()?;
         self.shared = self.shared_settings();
         self.shared.apply(&mut self.tabs[index].controller)?;
-        self.release_active_caches();
         self.active = index;
         Ok(())
     }
@@ -424,6 +424,7 @@ impl Workspace {
         let document = Document::new_with_background(width, height, resolution, background)
             .map_err(ControllerError::from)?
             .with_layer_name(self.text.text(BACKGROUND_LAYER));
+        self.release_active_caches();
         self.add(document, None)
             .map_err(|_| ControllerError::InvalidInput)?;
         Ok(())
@@ -450,7 +451,6 @@ impl Workspace {
         };
         let id = self.next_id;
         self.next_id += 1;
-        self.release_active_caches();
         self.tabs.push(DocumentTab::new(id, c, path, name));
         self.active = self.tabs.len() - 1;
         Ok(id)
@@ -469,6 +469,9 @@ impl Workspace {
         if self.tabs.len() >= MAX_DOCUMENTS {
             return Err(WorkspaceError::OpenLimit);
         }
+        // Decoding and committing pending edits share the render budget.
+        // If loading fails, the active tab rebuilds its cache on the next render.
+        self.release_active_caches();
         let document = files::load(&path, self.text.text(BACKGROUND_LAYER))?;
         let id = self.add(document, Some(path.clone()))?;
         self.remember(path);
@@ -633,30 +636,90 @@ mod locale_tests {
 #[cfg(test)]
 mod tests {
     use super::Workspace;
-    use hoshi_controller::{ColorSlot, ColorState, SampleSize};
-    use hoshi_core::{Color, FillPattern, Hardness, ShapeKind, Spacing};
+    use hoshi_controller::{ColorSlot, ColorState, PreviewImage, SampleSize};
+    use hoshi_core::{Color, FillPattern, Hardness, ShapeKind, Spacing, memory_usage};
+
+    // Isolate the process-wide memory budget from parallel tests.
+    fn run_in_child(test: &str) -> bool {
+        if std::env::var_os("HOSHI_TAB_CACHE_CHILD").is_some() {
+            return false;
+        }
+        let output = std::process::Command::new(std::env::current_exe().unwrap())
+            .arg("--exact")
+            .arg(format!("workspace::tests::{test}"))
+            .env("HOSHI_TAB_CACHE_CHILD", "1")
+            .output()
+            .unwrap();
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(
+            output.status.success(),
+            "isolated test `{test}` failed:\n{stdout}\n{stderr}"
+        );
+        assert!(
+            stdout.lines().any(|line| line.trim() == "running 1 test"),
+            "expected exactly one test for `{test}`:\n{stdout}"
+        );
+        true
+    }
+
+    #[test]
+    fn opening_releases_cache_before_loading() {
+        use super::{FileError, FileFormat, files};
+        use hoshi_core::{Document, PixelStore, ProjectError, configure_memory_budget};
+
+        if run_in_child("opening_releases_cache_before_loading") {
+            return;
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("image.hoshi");
+        let pixels = (0..512 * 512)
+            .map(|i| Color::rgba((i % 251) as u8, 20, 30, 255))
+            .collect();
+        let store = PixelStore::from_vec(512, 512, pixels).unwrap();
+        let document = Document::from_pixels(512, 512, 96., store).unwrap();
+        files::save_atomic(&path, &document, FileFormat::Project, 95).unwrap();
+        drop(document);
+
+        // Leave 128 KiB beyond the 1 MiB project, less than the rendered cache.
+        configure_memory_budget(1152 * 1024).unwrap();
+        let mut workspace = Workspace::default();
+        workspace
+            .active()
+            .unwrap()
+            .cached_document_into::<PreviewImage>();
+        assert!(matches!(
+            files::load(&path, "Background"),
+            Err(FileError::InvalidProject(ProjectError::MemoryLimit))
+        ));
+        let id = workspace.open_path(&path).unwrap();
+        assert_eq!(workspace.active_id(), Some(id));
+        assert_eq!(workspace.tabs().len(), 2);
+    }
+
+    #[test]
+    fn failed_open_preserves_the_active_tab_and_its_pixels() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("broken.hoshi");
+        std::fs::write(&path, b"invalid").unwrap();
+        let mut workspace = Workspace::default();
+        workspace
+            .new_image(32, 32, 96., Color::rgba(10, 20, 30, 255))
+            .unwrap();
+        let id = workspace.active_id();
+        let render = |w: &Workspace| w.active().unwrap().cached_document_into::<PreviewImage>();
+        let before = render(&workspace);
+        assert!(workspace.open_path(&path).is_err());
+        assert_eq!(workspace.active_id(), id);
+        assert_eq!(workspace.tabs().len(), 2);
+        assert_eq!(render(&workspace).rgba, before.rgba);
+    }
 
     #[test]
     fn switching_tabs_releases_background_cache() {
-        use hoshi_controller::PreviewImage;
-        use hoshi_core::memory_usage;
-
-        // Isolate the process-wide memory counter from parallel tests.
-        if std::env::var_os("HOSHI_TAB_CACHE_CHILD").is_none() {
-            assert!(
-                std::process::Command::new(std::env::current_exe().unwrap())
-                    .args([
-                        "--exact",
-                        "workspace::tests::switching_tabs_releases_background_cache"
-                    ])
-                    .env("HOSHI_TAB_CACHE_CHILD", "1")
-                    .status()
-                    .unwrap()
-                    .success()
-            );
+        if run_in_child("switching_tabs_releases_background_cache") {
             return;
         }
-
         let mut workspace = Workspace::default();
         let first = workspace.active_id().unwrap();
         workspace
