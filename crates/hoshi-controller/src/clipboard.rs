@@ -1,5 +1,5 @@
-use crate::{Controller, ControllerError, Tool};
-use hoshi_core::{CopySource, PixelStore, convert};
+use crate::{Controller, ControllerError, MAX_LAYER_NAME_CHARS, Tool};
+use hoshi_core::{CopySource, Error, MAX_LAYERS, PixelStore, convert};
 
 impl Controller {
     /// Pastes at the top-left of the visible canvas, keeping the image within bounds.
@@ -13,6 +13,15 @@ impl Controller {
         pixels: &PixelStore,
         name: &str,
     ) -> Result<(), ControllerError> {
+        // Match add_layer before finishing a preview can discard redo history.
+        if name.trim().is_empty()
+            || name.chars().take(MAX_LAYER_NAME_CHARS + 1).count() > MAX_LAYER_NAME_CHARS
+        {
+            return Err(ControllerError::InvalidLayerName);
+        }
+        if self.document.layers().len() >= MAX_LAYERS {
+            return Err(Error::LayerLimit.into());
+        }
         self.paste_at_visible_corner(pixels, Some(name))
     }
 
@@ -25,6 +34,9 @@ impl Controller {
         self.finish_selection_drag()?;
         self.document.commit_line()?;
         self.document.commit_shape()?;
+        self.clear_gesture();
+        self.pick = None;
+        self.edit_state = Default::default();
 
         // When the canvas origin is visible, both viewport coordinates clamp to zero.
         let (x, y) = self.viewport.to_document(0., 0.);
@@ -38,9 +50,6 @@ impl Controller {
             Some(name) => self.document.paste_into_new_layer(pixels, at, name)?,
             None => self.document.paste_pixels(pixels, at)?,
         }
-        self.clear_gesture();
-        self.pick = None;
-        self.edit_state = Default::default();
         self.set_tool(Tool::MovePixels)
     }
 
