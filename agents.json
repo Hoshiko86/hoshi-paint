@@ -18,25 +18,13 @@
     "since": "2026-12-23T18:48:09Z",
     "runner_wait_since": null,
     "blocks": []
-   },
-   {
-    "pr": 973,
-    "title": "[SELJSON-2] Desktop: clipboard text writes and the selection JSON codec",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/973",
-    "stage": "ci",
-    "waits": "CI running: merge-after-review / recheck",
-    "auto": true,
-    "opened": "2026-12-24T07:06:08Z",
-    "since": "2026-12-24T07:21:52Z",
-    "runner_wait_since": null,
-    "blocks": []
    }
   ]
  },
- "generated": "2026-12-24T07:21:37+00:00",
+ "generated": "2026-12-24T07:23:23+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
- "active": 2,
+ "active": 1,
  "rows": [
   {
    "issue": 969,
@@ -52,54 +40,12 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 70,
-   "elapsed_seconds": 73,
+   "active_seconds": 176,
+   "elapsed_seconds": 179,
    "started": "2026-12-24T07:20:24+00:00",
    "finished": null,
    "run_started": "2026-12-24T07:20:27Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51534891149"
-  },
-  {
-   "issue": 970,
-   "title": "[SELJSON-2] Desktop: clipboard text writes and the selection JSON codec",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/970",
-   "pr": 973,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/973",
-   "phase": "merging",
-   "label": "Ready, waiting to merge",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2416,
-   "elapsed_seconds": 2416,
-   "started": "2026-12-24T06:41:21+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/973"
-  },
-  {
-   "issue": 850,
-   "title": "[FLOOD-3] Magic Wand and Paint Bucket buttons and letters in the desktop app",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/850",
-   "pr": 851,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/851",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 0,
-   "elapsed_seconds": 2502,
-   "started": "2026-12-23T06:40:04+00:00",
-   "finished": "2026-12-23T07:21:46+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/851"
   },
   {
    "issue": 852,
@@ -1196,6 +1142,27 @@
    "finished": "2026-12-24T07:17:37+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/972"
+  },
+  {
+   "issue": 970,
+   "title": "[SELJSON-2] Desktop: clipboard text writes and the selection JSON codec",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/970",
+   "pr": 973,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/973",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 2500,
+   "elapsed_seconds": 2500,
+   "started": "2026-12-24T06:41:21+00:00",
+   "finished": "2026-12-24T07:23:01+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/973"
   }
  ]
 }
