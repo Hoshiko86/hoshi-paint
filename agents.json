@@ -20,18 +20,6 @@
     "blocks": []
    },
    {
-    "pr": 1004,
-    "title": "Parity: daily update 2026-12-24 (Clone Stamp, Lasso, paste variants, Import From File)",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1004",
-    "stage": "owner_merge",
-    "waits": "Ready: waits for your merge",
-    "auto": false,
-    "opened": "2026-12-24T23:38:19Z",
-    "since": "2026-12-24T23:39:17Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
     "pr": 996,
     "title": "ADR 0019 (proposed): split catalogs, translations and UI state by area",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/996",
@@ -45,7 +33,7 @@
    }
   ]
  },
- "generated": "2026-12-24T23:39:35+00:00",
+ "generated": "2026-12-24T23:42:14+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 0,
