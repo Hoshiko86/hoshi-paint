@@ -1,5 +1,6 @@
 //! Validated shared toolbar values and independent workspace colors.
 use super::color_picker::PickerSettings;
+use crate::ControllerError;
 use hoshi_core::{
     Color, CurveKind, Error, FillPattern, FloodMode, FloodSampling, Hardness, LineCap, LineStyle,
     Resampling, Spacing, TipShape, Tolerance, ToleranceAlpha,
@@ -113,6 +114,58 @@ impl Default for FloodSettings {
     }
 }
 
+/// Sizing rule for rectangle and ellipse selections.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum SelectSize {
+    /// Follow the drag, with Shift constraining it to a square.
+    #[default]
+    Normal,
+    /// Preserve a positive width-to-height ratio.
+    FixedRatio {
+        /// Horizontal part of the ratio.
+        width: f64,
+        /// Vertical part of the ratio.
+        height: f64,
+    },
+    /// Place a fixed footprint at the pointer.
+    FixedSize {
+        /// Width in document pixels.
+        width: u32,
+        /// Height in document pixels.
+        height: u32,
+    },
+}
+
+/// Validated sizing options for rectangle and ellipse selections.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct SelectSettings {
+    size: SelectSize,
+}
+
+impl SelectSettings {
+    /// Require finite positive ratio parts or pixel counts within the core axis limit.
+    pub fn new(size: SelectSize) -> Result<Self, ControllerError> {
+        let valid = match size {
+            SelectSize::Normal => true,
+            SelectSize::FixedRatio { width, height } => [width, height]
+                .into_iter()
+                .all(|part| part.is_finite() && part > 0.),
+            SelectSize::FixedSize { width, height } => [width, height]
+                .into_iter()
+                .all(|part| (1..=hoshi_core::MAX_DIMENSION).contains(&part)),
+        };
+        if !valid {
+            return Err(ControllerError::InvalidInput);
+        }
+        Ok(Self { size })
+    }
+
+    /// Return the validated sizing rule.
+    pub fn size(self) -> SelectSize {
+        self.size
+    }
+}
+
 /// Validated toolbar values shared by tools, independent of colors.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ToolSettings {
@@ -126,6 +179,8 @@ pub struct ToolSettings {
     pub shape: ShapeSettings,
     /// Line and curve options.
     pub line: LineSettings,
+    /// Rectangle and ellipse selection options.
+    pub select: SelectSettings,
     /// Flood tool options.
     pub flood: FloodSettings,
     /// Canvas Color Picker options.
@@ -144,6 +199,7 @@ impl Default for ToolSettings {
                 line_style: LineStyle::Solid,
             },
             line: LineSettings::default(),
+            select: SelectSettings::default(),
             flood: FloodSettings::default(),
             picker: PickerSettings::default(),
             pixel_resampling: Resampling::Bicubic,

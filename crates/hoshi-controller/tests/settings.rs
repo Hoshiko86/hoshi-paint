@@ -1,6 +1,7 @@
 use hoshi_controller::{
-    BrushSettings, BrushWidth, Color, ColorSlot, ColorState, Controller, FillPattern,
-    FloodSettings, LineStyle, ShapeMode, ShapeSettings, ShapeStyle, ToolSettings,
+    BrushSettings, BrushWidth, Color, ColorSlot, ColorState, Controller, ControllerError,
+    FillPattern, FloodSettings, LineStyle, SelectSettings, SelectSize, ShapeMode, ShapeSettings,
+    ShapeStyle, ToolSettings,
 };
 
 use hoshi_core::{FloodMode, FloodSampling, Tolerance, ToleranceAlpha};
@@ -19,6 +20,11 @@ fn custom_settings() -> ToolSettings {
             alpha: ToleranceAlpha::Straight,
             sampling: FloodSampling::Image,
         },
+        select: SelectSettings::new(SelectSize::FixedRatio {
+            width: 2.,
+            height: 1.,
+        })
+        .unwrap(),
         picker: hoshi_controller::PickerSettings::default(),
         line: hoshi_controller::LineSettings::default(),
         pixel_resampling: hoshi_controller::Resampling::Nearest,
@@ -181,4 +187,45 @@ fn legacy_color_setters_change_only_their_field_and_keep_settings() {
     expected.primary = b;
     assert_eq!(c.colors(), expected);
     assert_eq!(c.settings(), settings);
+}
+
+#[test]
+fn selection_sizes_validate_both_axes_and_round_trip() {
+    use hoshi_core::MAX_DIMENSION;
+    let mut c = Controller::new(16, 16).unwrap();
+    assert_eq!(c.settings().select.size(), SelectSize::Normal);
+    for size in [
+        SelectSize::FixedSize {
+            width: 1,
+            height: MAX_DIMENSION,
+        },
+        SelectSize::FixedRatio {
+            width: 0.5,
+            height: 1.5,
+        },
+        SelectSize::Normal,
+    ] {
+        c.set_settings(ToolSettings {
+            select: SelectSettings::new(size).unwrap(),
+            ..c.settings()
+        })
+        .unwrap();
+        assert_eq!(c.settings().select.size(), size);
+    }
+    for bad in [0., -1., f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        for (width, height) in [(bad, 1.), (1., bad)] {
+            assert_eq!(
+                SelectSettings::new(SelectSize::FixedRatio { width, height }),
+                Err(ControllerError::InvalidInput)
+            );
+        }
+    }
+    for bad in [0, MAX_DIMENSION + 1] {
+        for (width, height) in [(bad, 1), (1, bad)] {
+            assert_eq!(
+                SelectSettings::new(SelectSize::FixedSize { width, height }),
+                Err(ControllerError::InvalidInput)
+            );
+        }
+    }
 }

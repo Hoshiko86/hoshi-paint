@@ -1,6 +1,6 @@
 //! Selection gestures in document pixels.
 use super::{PointerInput, ToolBehavior, ToolCx};
-use crate::{ControllerError, InputModifiers, PointerButton};
+use crate::{ControllerError, InputModifiers, PointerButton, SelectSettings, SelectSize};
 use hoshi_core::geometry::{Frame, Point};
 use hoshi_core::{Document, SelectionArea, SelectionMode};
 
@@ -15,6 +15,7 @@ pub(crate) enum SelectShape {
 pub(crate) struct SelectTool {
     shape: SelectShape,
     mode: SelectionMode,
+    size: SelectSize,
     anchor: Option<Point>,
     bounds: Option<(f64, f64, f64, f64)>,
 }
@@ -36,9 +37,11 @@ impl SelectTool {
         shape: SelectShape,
         button: PointerButton,
         modifiers: InputModifiers,
+        settings: SelectSettings,
     ) -> Self {
         Self {
             shape,
+            size: settings.size(),
             mode: selection_mode(button, modifiers),
             anchor: None,
             bounds: None,
@@ -112,6 +115,8 @@ impl ToolBehavior for SelectTool {
             ((0. ..width).contains(&x) && (0. ..height).contains(&y)).then_some(Point::new(x, y));
         if let (SelectShape::Lasso(points), Some(anchor)) = (&mut self.shape, self.anchor) {
             points.push(anchor);
+        } else if matches!(self.size, SelectSize::FixedSize { .. }) {
+            return self.pointer_move(cx, p);
         }
         Ok(())
     }
@@ -134,23 +139,40 @@ impl ToolBehavior for SelectTool {
                 f64::from(cx.document.width()),
                 f64::from(cx.document.height()),
             );
+            let ratio = match self.size {
+                SelectSize::Normal => cx.modifiers.shift.then_some(1.),
+                SelectSize::FixedRatio { width, height } => Some(width / height),
+                SelectSize::FixedSize {
+                    width: w,
+                    height: h,
+                } => {
+                    let w = f64::from(w).min(width);
+                    let h = f64::from(h).min(height);
+                    let x = end_x.floor().clamp(0., width - w);
+                    let y = end_y.floor().clamp(0., height - h);
+                    self.bounds = Some((x, y, w, h));
+                    return Ok(());
+                }
+            };
             let (left, right) = axis_bounds(anchor.x, end_x.clamp(0., width));
             let (top, bottom) = axis_bounds(anchor.y, end_y.clamp(0., height));
             let (mut x, mut y, mut w, mut h) = (left, top, right - left, bottom - top);
-            if cx.modifiers.shift {
-                // Cap both extents together to keep the square inside the canvas.
+            if let Some(ratio) = ratio {
+                // Cap both extents together to keep the selection inside the canvas.
                 let leftward = end_x < anchor.x;
                 let upward = end_y < anchor.y;
                 let available_x = if leftward { right } else { width - left };
                 let available_y = if upward { bottom } else { height - top };
-                let size = w.max(h).min(available_x).min(available_y);
+                (w, h) = (
+                    w.max(h * ratio).min(available_x).min(available_y * ratio),
+                    h.max(w / ratio).min(available_y).min(available_x / ratio),
+                );
                 if leftward {
-                    x = right - size;
+                    x = right - w;
                 }
                 if upward {
-                    y = bottom - size;
+                    y = bottom - h;
                 }
-                (w, h) = (size, size);
             }
             self.bounds = (w > 0. && h > 0.).then_some((x, y, w, h));
         }
