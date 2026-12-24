@@ -147,3 +147,30 @@ fn import_label_survives_disk_history_navigation() {
         HistoryLabel::ImportFromFile
     );
 }
+
+#[test]
+fn clone_stamp_label_survives_disk_history_navigation() {
+    use hoshi_core::{BrushTip, Pressure, StrokeBlend, StrokeStyle, geometry::Point};
+    let mut doc = Document::new_with_background(2, 2, 96., Color::rgba(1, 2, 3, 255)).unwrap();
+    doc.add_layer("Top").unwrap();
+    let before = doc.layers()[1].pixels().clone();
+    let bytes = doc.history_storage_bytes();
+    let style = StrokeStyle {
+        tip: BrushTip::DEFAULT,
+        blend: StrokeBlend::Erase,
+    };
+    doc.begin_clone_stroke(style, Point::new(1., 1.), Pressure::FULL, 0, (0, 0))
+        .unwrap();
+    assert!(doc.commit_stroke().unwrap());
+    let after = doc.layers()[1].pixels().clone();
+    assert_ne!(before, after);
+    assert!(doc.history_storage_bytes() > bytes);
+    assert!(doc.undo().unwrap());
+    assert_eq!(doc.layers()[1].pixels(), &before);
+    assert!(doc.redo().unwrap());
+    assert_eq!(doc.layers()[1].pixels(), &after);
+    assert_eq!(
+        doc.history_step(doc.history_position()).unwrap().label,
+        HistoryLabel::CloneStamp
+    );
+}

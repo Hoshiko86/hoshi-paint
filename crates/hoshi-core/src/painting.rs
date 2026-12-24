@@ -1,19 +1,25 @@
-//! Brush/eraser stroke lifecycle: an isolated preview that commits as one
+//! Stroke lifecycle: an isolated preview that commits as one
 //! history entry, mirroring the shape draw → commit contract.
 
 use crate::active_edit::ActiveEdit;
 use crate::geometry::Point;
 use crate::mask::MaskStore;
 use crate::stroke::{CoverageMask, Pressure, StrokeBlend, StrokeStyle};
-use crate::{Color, Document, Error, HistoryLabel};
+use crate::{Color, Document, Error, HistoryLabel, PixelStore};
 use std::sync::Arc;
+
+// A clone source starts as a layer index and becomes a snapshot after preview setup.
+enum StrokeKind<T> {
+    Standard(HistoryLabel),
+    CloneStamp { source: T, offset: (i64, i64) },
+}
 
 /// A stroke in progress. Its coverage lives outside layer pixels until commit,
 /// so the preview never changes committed state.
 pub(crate) struct ActiveStroke {
     layer: usize,
     style: StrokeStyle,
-    label: HistoryLabel,
+    kind: StrokeKind<Arc<PixelStore>>,
     last: Point,
     pressure: Pressure,
     carry: f64,
@@ -39,9 +45,24 @@ impl ActiveStroke {
 
     /// The previewed color of `(x, y)` on the stroke's layer.
     pub(crate) fn apply(&self, x: u32, y: u32, destination: Color) -> Color {
-        self.style
-            .blend
-            .apply(destination, self.mask.coverage(x, y))
+        let blend = match &self.kind {
+            StrokeKind::Standard(_) => self.style.blend,
+            StrokeKind::CloneStamp {
+                source,
+                offset: (dx, dy),
+            } => {
+                let sx = i64::from(x).saturating_add(*dx);
+                let sy = i64::from(y).saturating_add(*dy);
+                let color = match (u32::try_from(sx), u32::try_from(sy)) {
+                    (Ok(sx), Ok(sy)) if sx < source.width() && sy < source.height() => {
+                        source.get(sx, sy)
+                    }
+                    _ => Color::TRANSPARENT,
+                };
+                StrokeBlend::Paint(color)
+            }
+        };
+        blend.apply(destination, self.mask.coverage(x, y))
     }
 }
 
@@ -64,12 +85,38 @@ impl Document {
             StrokeBlend::Paint(_) => HistoryLabel::Brush,
             StrokeBlend::Erase => HistoryLabel::Eraser,
         };
-        self.start_stroke(style, at, pressure, label)
+        self.start_stroke(style, at, pressure, StrokeKind::Standard(label))
     }
 
     /// Starts a full-pressure stroke recorded as Pencil on commit.
     pub fn begin_pencil_stroke(&mut self, style: StrokeStyle, at: Point) -> Result<(), Error> {
-        self.start_stroke(style, at, Pressure::FULL, HistoryLabel::Pencil)
+        self.start_stroke(
+            style,
+            at,
+            Pressure::FULL,
+            StrokeKind::Standard(HistoryLabel::Pencil),
+        )
+    }
+
+    /// Paints from a snapshot of `source_layer`, ignoring `style.blend`.
+    /// The fixed offset is source minus destination in document pixels.
+    pub fn begin_clone_stroke(
+        &mut self,
+        style: StrokeStyle,
+        at: Point,
+        pressure: Pressure,
+        source_layer: usize,
+        offset: (i64, i64),
+    ) -> Result<(), Error> {
+        self.start_stroke(
+            style,
+            at,
+            pressure,
+            StrokeKind::CloneStamp {
+                source: source_layer,
+                offset,
+            },
+        )
     }
 
     fn start_stroke(
@@ -77,19 +124,34 @@ impl Document {
         style: StrokeStyle,
         at: Point,
         pressure: Pressure,
-        label: HistoryLabel,
+        kind: StrokeKind<usize>,
     ) -> Result<(), Error> {
         if !(at.x.is_finite() && at.y.is_finite()) {
             return Err(Error::InvalidStroke);
         }
         self.reject_active_stroke()?;
+        if let StrokeKind::CloneStamp { source, .. } = kind
+            && source >= self.state.layers.len()
+        {
+            return Err(Error::InvalidLayer);
+        }
         let mut mask = CoverageMask::new(self.width(), self.height());
         mask.stamp_segment(at, at, style.tip.scaled(pressure))?;
         let preview_clip = self.prepare_preview()?;
+        let kind = match kind {
+            StrokeKind::Standard(label) => StrokeKind::Standard(label),
+            StrokeKind::CloneStamp { source, offset } => {
+                let layer = self.state.layers.get(source).ok_or(Error::InvalidLayer)?;
+                StrokeKind::CloneStamp {
+                    source: Arc::clone(&layer.pixels),
+                    offset,
+                }
+            }
+        };
         self.active = Some(ActiveEdit::Stroke(ActiveStroke {
             layer: self.state.selected,
             style,
-            label,
+            kind,
             last: at,
             pressure,
             carry: 0.,
@@ -144,12 +206,21 @@ impl Document {
         // One rectangle per touched tile; collected so the stroke can be put
         // back on failure while iterating.
         let rects: Vec<_> = stroke.mask.covered_rects().collect();
+        let clip = stroke.preview_clip();
         let mut changed = false;
         for (left, top, right, bottom) in rects {
             for y in top..bottom {
                 for x in left..right {
+                    let coverage = clip.map_or(255, |mask| mask.get(x, y));
+                    if coverage == 0 {
+                        continue;
+                    }
                     let previous = pixels.get(x, y);
-                    let next = stroke.apply(x, y, previous);
+                    let edited = stroke.apply(x, y, previous);
+                    if edited == previous {
+                        continue;
+                    }
+                    let next = crate::clip::clip_color(previous, edited, coverage);
                     if next != previous {
                         if let Err(error) = pixels.set(x, y, next) {
                             self.active = Some(ActiveEdit::Stroke(stroke));
@@ -163,19 +234,13 @@ impl Document {
         if !changed {
             return Ok(false);
         }
-        let pixels = match self.clip_to_selection(&layer.pixels, pixels, stroke.preview_clip()) {
-            Ok(pixels) => pixels,
-            Err(error) => {
-                self.active = Some(ActiveEdit::Stroke(stroke));
-                return Err(error);
-            }
-        };
-        if *layer.pixels == pixels {
-            return Ok(false);
-        }
         let before = self.state.clone();
         self.state.layers[stroke.layer].pixels = Arc::new(pixels);
-        if let Err(error) = self.checkpoint(before, stroke.label) {
+        let label = match stroke.kind {
+            StrokeKind::Standard(label) => label,
+            StrokeKind::CloneStamp { .. } => HistoryLabel::CloneStamp,
+        };
+        if let Err(error) = self.checkpoint(before, label) {
             self.active = Some(ActiveEdit::Stroke(stroke));
             return Err(error);
         }

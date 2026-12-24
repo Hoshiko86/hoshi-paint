@@ -270,3 +270,197 @@ fn increasing_pressure_preserves_the_entire_final_dab_in_reverse() {
     doc.begin_stroke(style, center).unwrap();
     assert_eq!(preview, doc.composite(true));
 }
+
+#[test]
+fn clone_stamp_copies_only_the_offset_square_in_one_undoable_edit() {
+    let mut pixels = hoshi_core::PixelStore::new(18, 8, Color::TRANSPARENT);
+    for y in 2..6 {
+        for x in 12..16 {
+            pixels.set(x, y, RED).unwrap();
+        }
+    }
+    let mut doc = Document::from_pixels(18, 8, 96., pixels).unwrap();
+    let before = doc.composite(false);
+    let mut expected = before.clone();
+    for y in 2..6 {
+        expected[y * 18 + 2..y * 18 + 6].fill(RED);
+    }
+    let style = StrokeStyle {
+        tip: BrushTip::new(8., false).unwrap(),
+        blend: StrokeBlend::Erase,
+    };
+    doc.begin_clone_stroke(style, Point::new(4., 4.), Pressure::FULL, 0, (10, 0))
+        .unwrap();
+    assert_eq!(doc.composite(true), expected);
+    assert_eq!(doc.composite(false), before);
+    assert!(doc.commit_stroke().unwrap());
+    assert_eq!(doc.composite(false), expected);
+    assert_eq!(doc.undo_len(), 1);
+    assert_eq!(last_label(&doc), HistoryLabel::CloneStamp);
+    assert!(doc.undo().unwrap());
+    assert_eq!(doc.composite(false), before);
+}
+
+#[test]
+fn clone_stamp_across_tiles_commits_only_the_single_selected_pixel() {
+    use hoshi_core::{SelectionArea, SelectionMode, TILE_SIZE};
+    let width = 3 * TILE_SIZE;
+    let mut doc = Document::new_with_background(width, 3, 96., RED).unwrap();
+    doc.add_layer("Top").unwrap();
+    doc.select(
+        SelectionArea::Rectangle {
+            x: f64::from(TILE_SIZE),
+            y: 1.,
+            width: 1.,
+            height: 1.,
+        },
+        SelectionMode::Replace,
+    )
+    .unwrap();
+    doc.begin_clone_stroke(
+        brush(WHITE),
+        Point::new(0.5, 1.5),
+        Pressure::FULL,
+        0,
+        (0, 0),
+    )
+    .unwrap();
+    doc.extend_stroke(Point::new(f64::from(width) - 0.5, 1.5))
+        .unwrap();
+    assert!(doc.commit_stroke().unwrap());
+    let pixels = doc.layers()[1].pixels();
+    assert!(pixels.tile_positions().eq([(1, 0)]));
+    let mut expected = hoshi_core::PixelStore::new(width, 3, Color::TRANSPARENT);
+    expected.set(TILE_SIZE, 1, RED).unwrap();
+    assert_eq!(pixels, &expected);
+}
+
+#[test]
+fn clone_stamp_clips_only_the_destination_on_another_layer() {
+    use hoshi_core::{SelectionArea, SelectionMode};
+    let mut pixels = hoshi_core::PixelStore::new(6, 6, Color::TRANSPARENT);
+    pixels.set(2, 4, RED).unwrap();
+    pixels.set(3, 4, WHITE).unwrap();
+    let mut doc = Document::from_pixels(6, 6, 96., pixels).unwrap();
+    doc.add_layer("Top").unwrap();
+    doc.select(
+        SelectionArea::Rectangle {
+            x: 2.,
+            y: 1.,
+            width: 1.,
+            height: 1.,
+        },
+        SelectionMode::Replace,
+    )
+    .unwrap();
+    doc.begin_clone_stroke(
+        brush(WHITE),
+        Point::new(2.5, 1.5),
+        Pressure::FULL,
+        0,
+        (0, 3),
+    )
+    .unwrap();
+    let preview = doc.composite(true);
+    assert_eq!(&preview[8..10], &[RED, Color::TRANSPARENT]);
+    assert!(doc.commit_stroke().unwrap());
+    assert_eq!(doc.composite(false), preview);
+    assert_eq!(doc.layers()[1].pixels().get(2, 1), RED);
+    assert_eq!(doc.layers()[1].pixels().get(3, 1), Color::TRANSPARENT);
+}
+
+#[test]
+fn clone_stamp_outside_source_is_transparent_even_for_extreme_offsets() {
+    let mut doc = Document::new_with_background(4, 4, 96., WHITE).unwrap();
+    let before = doc.composite(false);
+    for offset in [(4, 0), (0, -4), (i64::MAX, i64::MIN)] {
+        doc.begin_clone_stroke(eraser(), Point::new(2., 2.), Pressure::FULL, 0, offset)
+            .unwrap();
+        assert_eq!(doc.composite(true), before);
+        assert!(!doc.commit_stroke().unwrap());
+    }
+    assert_eq!(doc.undo_len(), 0);
+}
+
+#[test]
+fn extending_clone_stamp_never_samples_its_own_output() {
+    let mut pixels = hoshi_core::PixelStore::new(5, 1, Color::TRANSPARENT);
+    pixels.set(0, 0, RED).unwrap();
+    let mut doc = Document::from_pixels(5, 1, 96., pixels).unwrap();
+    let style = StrokeStyle {
+        tip: BrushTip::new(1., false).unwrap(),
+        blend: StrokeBlend::Paint(WHITE),
+    };
+    let at = Point::new(1.5, 0.5);
+    doc.begin_clone_stroke(style, at, Pressure::FULL, 0, (-1, 0))
+        .unwrap();
+    assert_eq!(doc.composite(true)[1], RED);
+    assert_eq!(
+        doc.begin_clone_stroke(style, at, Pressure::FULL, 0, (0, 0)),
+        Err(Error::ActiveStroke)
+    );
+    doc.extend_stroke(Point::new(4.5, 0.5)).unwrap();
+    let clear = Color::TRANSPARENT;
+    let expected = [RED, RED, clear, clear, clear];
+    assert_eq!(doc.composite(true), expected);
+    assert!(doc.commit_stroke().unwrap());
+    assert_eq!(doc.composite(false), expected);
+}
+
+#[test]
+fn clone_stamp_validates_before_committing_a_shape_and_snapshots_afterward() {
+    let mut doc = Document::new(8, 4).unwrap();
+    let shape = Shape::new(ShapeKind::Rectangle, 4, 0, 4, 4, ShapeStyle::Fill(RED));
+    doc.begin_shape(shape).unwrap();
+    let before = doc.snapshot();
+    let at = Point::new(1.5, 1.5);
+    assert_eq!(
+        doc.begin_clone_stroke(eraser(), at, Pressure::FULL, 1, (4, 0)),
+        Err(Error::InvalidLayer)
+    );
+    assert_eq!(doc.snapshot(), before);
+    assert_eq!(doc.active_shape(), Some(shape));
+    assert_eq!(doc.undo_len(), 0);
+    doc.begin_clone_stroke(eraser(), at, Pressure::FULL, 0, (4, 0))
+        .unwrap();
+    assert_eq!(doc.composite(true)[9], RED);
+    doc.cancel_stroke();
+    assert_eq!(doc.composite(true)[9], Color::TRANSPARENT);
+    assert_eq!(doc.undo_len(), 1);
+    assert_eq!(last_label(&doc), HistoryLabel::Rectangle);
+}
+
+#[test]
+fn clone_stamp_matches_paint_for_translucent_pixels_and_partial_coverage() {
+    let ink = Color::rgba(255, 0, 0, 128);
+    let mut pixels = hoshi_core::PixelStore::new(12, 6, WHITE);
+    for y in 0..6 {
+        for x in 6..12 {
+            pixels.set(x, y, ink).unwrap();
+        }
+    }
+    let mut doc = Document::from_pixels(12, 6, 96., pixels).unwrap();
+    let style = StrokeStyle {
+        tip: BrushTip::new(5., true).unwrap(),
+        blend: StrokeBlend::Paint(ink),
+    };
+    let at = Point::new(3., 3.);
+    let pressure = Pressure::new(0.8).unwrap();
+    doc.begin_stroke_with_pressure(style, at, pressure).unwrap();
+    let expected = doc.composite(true);
+    doc.cancel_stroke();
+    doc.begin_clone_stroke(
+        StrokeStyle {
+            blend: StrokeBlend::Erase,
+            ..style
+        },
+        at,
+        pressure,
+        0,
+        (6, 0),
+    )
+    .unwrap();
+    assert_eq!(doc.composite(true), expected);
+    assert!(doc.commit_stroke().unwrap());
+    assert_eq!(doc.composite(false), expected);
+}
