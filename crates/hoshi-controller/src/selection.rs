@@ -3,6 +3,7 @@ use hoshi_core::geometry::Point;
 use hoshi_core::{Error, SelectionArea, SelectionMode};
 
 fn validate_area(area: SelectionArea<'_>) -> Result<(), Error> {
+    let finite = |point: &Point| point.x.is_finite() && point.y.is_finite();
     let valid = match area {
         SelectionArea::Rectangle {
             x,
@@ -29,9 +30,13 @@ fn validate_area(area: SelectionArea<'_>) -> Result<(), Error> {
                 .into_iter()
                 .all(f64::is_finite)
         }
-        SelectionArea::Lasso(points) => points
-            .iter()
-            .all(|point| point.x.is_finite() && point.y.is_finite()),
+        SelectionArea::Lasso(points) => points.iter().all(finite),
+        SelectionArea::Polygons(polygons) => {
+            !polygons.is_empty()
+                && polygons
+                    .iter()
+                    .all(|points| points.len() >= 3 && points.iter().all(finite))
+        }
     };
     if !valid {
         return Err(Error::InvalidShape);
@@ -49,6 +54,20 @@ impl Controller {
         validate_area(area)?;
         self.finish_edit()?;
         Ok(self.document.select(area, mode)?)
+    }
+
+    /// Commits a live edit before combining valid pasted outlines with the selection.
+    pub fn paste_selection(
+        &mut self,
+        polygons: &[Vec<Point>],
+        mode: SelectionMode,
+    ) -> Result<(), ControllerError> {
+        self.select(SelectionArea::Polygons(polygons), mode)
+    }
+
+    /// Returns the committed selection outlines, including oppositely wound holes.
+    pub fn selection_polygons(&self) -> Vec<Vec<Point>> {
+        self.document.selection_contours()
     }
 
     /// Commits a live edit, then selects the whole canvas.
