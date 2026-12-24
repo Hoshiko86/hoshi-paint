@@ -542,9 +542,6 @@ fn paste(
         Ok(ClipContent::Image(image)) => {
             if command == ClipboardCommand::PasteIntoNewImage {
                 crate::update_workspace(&ui.as_weak(), state, |workspace| {
-                    if workspace.tabs().len() >= crate::workspace::MAX_DOCUMENTS {
-                        return Err(crate::workspace::WorkspaceError::DocumentLimit);
-                    }
                     let pixels =
                         clipboard_pixels(image).map_err(hoshi_controller::ControllerError::from)?;
                     Ok(workspace.new_image_from_pixels(&pixels)?)
@@ -588,6 +585,14 @@ fn bind_clipboard(ui: &AppWindow, state: SharedController, clipboard: RefCell<Bo
                 | ClipboardCommand::PasteIntoNewLayer
                 | ClipboardCommand::PasteIntoNewImage
         ) {
+            if command == ClipboardCommand::PasteIntoNewImage
+                && state.borrow().tabs().len() >= crate::workspace::MAX_DOCUMENTS
+            {
+                crate::update_workspace(&weak, &state, |_| {
+                    Err(crate::workspace::WorkspaceError::DocumentLimit)
+                });
+                return;
+            }
             let content = clipboard.borrow_mut().read();
             paste(&ui, &state, command, &text, content);
             return;
@@ -951,6 +956,41 @@ fn toggle_panel(ui: &AppWindow, panel: Panel) {
 mod tests {
     use super::*;
     use slint::platform::Key;
+
+    #[test]
+    fn paste_into_new_image_skips_clipboard_read_at_document_limit() {
+        struct UnusedClipboard;
+
+        impl Clipboard for UnusedClipboard {
+            fn read(&mut self) -> Result<ClipContent, ClipboardError> {
+                panic!("unexpected clipboard read");
+            }
+
+            fn write_image(
+                &mut self,
+                _: &ClipImage,
+                _: Option<&str>,
+            ) -> Result<(), ClipboardError> {
+                panic!("unexpected clipboard write");
+            }
+        }
+
+        i_slint_backend_testing::init_no_event_loop();
+        let app = crate::create_app_with_clipboard(Box::new(UnusedClipboard)).unwrap();
+        {
+            let mut workspace = app.controller.borrow_mut();
+            for _ in workspace.tabs().len()..crate::workspace::MAX_DOCUMENTS {
+                workspace.new_image(1, 1, 96., Color::TRANSPARENT).unwrap();
+            }
+        }
+        crate::refresh_workspace(&app.ui, &app.controller);
+        app.ui
+            .invoke_clipboard_command(ClipboardCommand::PasteIntoNewImage);
+        assert_eq!(
+            app.ui.get_status(),
+            crate::describe_error(&crate::workspace::WorkspaceError::DocumentLimit)
+        );
+    }
 
     const ENGLISH: KeyNames<'_> = KeyNames {
         ctrl: "Ctrl",
