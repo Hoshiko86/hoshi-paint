@@ -8,18 +8,6 @@
   "codex_running": 0,
   "merge_line": [
    {
-    "pr": 995,
-    "title": "[IMPORT-2] Layers menu: Import From File\u2026",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/995",
-    "stage": "merging",
-    "waits": "Ready: merges automatically",
-    "auto": true,
-    "opened": "2026-12-24T13:40:49Z",
-    "since": "2026-12-24T14:07:07Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
     "pr": 882,
     "title": "Dashboard: shorter auditor card with pages and plain titles",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/882",
@@ -45,40 +33,11 @@
    }
   ]
  },
- "generated": "2026-12-24T14:23:12+00:00",
+ "generated": "2026-12-24T14:24:57+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
-  {
-   "issue": 986,
-   "title": "[IMPORT-2] Layers menu: Import From File\u2026",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/986",
-   "pr": 995,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/995",
-   "phase": "review",
-   "label": "PR open, waiting for review",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 1,
-   "audit": {
-    "audits": 1,
-    "findings": 5,
-    "accepted": 2,
-    "resolved": 0,
-    "declined": 1,
-    "deferred": 2,
-    "answered_at": "2026-12-24T13:43:12+00:00"
-   },
-   "active_seconds": 4269,
-   "elapsed_seconds": 4272,
-   "started": "2026-12-24T13:12:00+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/995"
-  },
   {
    "issue": 858,
    "title": "[PASTE-2] Paste from the system clipboard in the desktop Edit menu",
@@ -1337,6 +1296,35 @@
    "finished": "2026-12-24T12:12:35+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/991"
+  },
+  {
+   "issue": 986,
+   "title": "[IMPORT-2] Layers menu: Import From File\u2026",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/986",
+   "pr": 995,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/995",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 1,
+   "audit": {
+    "audits": 1,
+    "findings": 5,
+    "accepted": 2,
+    "resolved": 0,
+    "declined": 1,
+    "deferred": 2,
+    "answered_at": "2026-12-24T13:43:12+00:00"
+   },
+   "active_seconds": 4331,
+   "elapsed_seconds": 4334,
+   "started": "2026-12-24T13:12:00+00:00",
+   "finished": "2026-12-24T14:24:14+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/995"
   },
   {
    "issue": 994,
