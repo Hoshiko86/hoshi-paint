@@ -43,6 +43,21 @@
     "blocks": []
    },
    {
+    "pr": 978,
+    "title": "[IMPORT-1] Import From File as a new layer: core and controller",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/978",
+    "stage": "ci",
+    "waits": "CI running: core (macos-latest)",
+    "auto": true,
+    "opened": "2026-12-24T07:41:54Z",
+    "since": "2026-12-24T08:19:38Z",
+    "runner_wait_since": "2026-12-24T08:19:38Z",
+    "blocks": [
+     974,
+     975
+    ]
+   },
+   {
     "pr": 979,
     "title": "[CLEAN-42] Move panel follow and snap motion out of panel_windows/owned.rs",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/979",
@@ -58,57 +73,21 @@
     "pr": 980,
     "title": "[CLEAN-43] Move history_store unit tests into history_store/tests.rs",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/980",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
+    "stage": "ci",
+    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 3 more",
     "auto": true,
     "opened": "2026-12-24T08:18:29Z",
-    "since": "2026-12-24T08:18:33Z",
+    "since": "2026-12-24T08:18:58Z",
     "runner_wait_since": null,
     "blocks": []
-   },
-   {
-    "pr": 978,
-    "title": "[IMPORT-1] Import From File as a new layer: core and controller",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/978",
-    "stage": "ci_failed",
-    "waits": "CI cancelled, needs a re-run: core (macos-latest)",
-    "auto": true,
-    "opened": "2026-12-24T07:41:54Z",
-    "since": "2026-12-24T08:19:14Z",
-    "runner_wait_since": null,
-    "blocks": [
-     974,
-     975
-    ]
    }
   ]
  },
- "generated": "2026-12-24T08:18:43+00:00",
+ "generated": "2026-12-24T08:19:32+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 3,
  "rows": [
-  {
-   "issue": 977,
-   "title": "[CLEAN-43] Move history_store unit tests into history_store/tests.rs",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/977",
-   "pr": 980,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/980",
-   "phase": "review",
-   "label": "Claude is reviewing",
-   "agent": false,
-   "questions": 1,
-   "answers": 1,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2253,
-   "elapsed_seconds": 2253,
-   "started": "2026-12-24T07:41:10+00:00",
-   "finished": null,
-   "run_started": "2026-12-24T08:18:32Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51544074330"
-  },
   {
    "issue": 969,
    "title": "[IMPORT-1] Import From File as a new layer: core and controller",
@@ -131,11 +110,11 @@
     "deferred": 0,
     "answered_at": "2026-12-24T07:44:10+00:00"
    },
-   "active_seconds": 3496,
-   "elapsed_seconds": 3499,
+   "active_seconds": 3545,
+   "elapsed_seconds": 3548,
    "started": "2026-12-24T07:20:24+00:00",
    "finished": null,
-   "run_started": "2026-12-24T08:03:17Z",
+   "run_started": "2026-12-24T08:19:36Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51541579043"
   },
   {
@@ -152,12 +131,36 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2252,
-   "elapsed_seconds": 2255,
+   "active_seconds": 2301,
+   "elapsed_seconds": 2304,
    "started": "2026-12-24T07:41:08+00:00",
    "finished": null,
    "run_started": "2026-12-24T08:04:28Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51541765233"
+  },
+  {
+   "issue": 977,
+   "title": "[CLEAN-43] Move history_store unit tests into history_store/tests.rs",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/977",
+   "pr": 980,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/980",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
+   "questions": 1,
+   "answers": 1,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": {
+    "audits": 1,
+    "findings": 1
+   },
+   "active_seconds": 2302,
+   "elapsed_seconds": 2302,
+   "started": "2026-12-24T07:41:10+00:00",
+   "finished": null,
+   "run_started": "2026-12-24T08:18:32Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51544074330"
   },
   {
    "issue": 852,
