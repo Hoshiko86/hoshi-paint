@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [
    {
@@ -28,7 +28,7 @@
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
    {
     "pr": 882,
@@ -43,59 +43,71 @@
     "blocks": []
    },
    {
-    "pr": 978,
-    "title": "[IMPORT-1] Import From File as a new layer: core and controller",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/978",
-    "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 2 more",
-    "auto": true,
-    "opened": "2026-12-24T07:41:54Z",
-    "since": "2026-12-24T08:03:35Z",
-    "runner_wait_since": "2026-12-24T08:04:12Z",
-    "blocks": [
-     974,
-     975
-    ]
-   },
-   {
     "pr": 979,
     "title": "[CLEAN-42] Move panel follow and snap motion out of panel_windows/owned.rs",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/979",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 3 more",
+    "waits": "CI running: core (macos-latest), merge-after-review / gate",
     "auto": true,
     "opened": "2026-12-24T08:04:24Z",
-    "since": "2026-12-24T08:04:51Z",
-    "runner_wait_since": "2026-12-24T08:04:51Z",
+    "since": "2026-12-24T08:05:14Z",
+    "runner_wait_since": null,
     "blocks": []
+   },
+   {
+    "pr": 980,
+    "title": "[CLEAN-43] Move history_store unit tests into history_store/tests.rs",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/980",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-24T08:18:29Z",
+    "since": "2026-12-24T08:18:33Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
+   {
+    "pr": 978,
+    "title": "[IMPORT-1] Import From File as a new layer: core and controller",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/978",
+    "stage": "ci_failed",
+    "waits": "CI cancelled, needs a re-run: core (macos-latest)",
+    "auto": true,
+    "opened": "2026-12-24T07:41:54Z",
+    "since": "2026-12-24T08:19:14Z",
+    "runner_wait_since": null,
+    "blocks": [
+     974,
+     975
+    ]
    }
   ]
  },
- "generated": "2026-12-24T08:06:00+00:00",
+ "generated": "2026-12-24T08:18:43+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
+ "agents_working": 0,
  "active": 3,
  "rows": [
   {
    "issue": 977,
    "title": "[CLEAN-43] Move history_store unit tests into history_store/tests.rs",
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/977",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
+   "pr": 980,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/980",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
    "questions": 1,
    "answers": 1,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1490,
-   "elapsed_seconds": 1490,
+   "active_seconds": 2253,
+   "elapsed_seconds": 2253,
    "started": "2026-12-24T07:41:10+00:00",
    "finished": null,
-   "run_started": "2026-12-24T07:41:13Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51538158693"
+   "run_started": "2026-12-24T08:18:32Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51544074330"
   },
   {
    "issue": 969,
@@ -104,7 +116,7 @@
    "pr": 978,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/978",
    "phase": "ci",
-   "label": "Code scanning is running",
+   "label": "CI is running",
    "agent": false,
    "questions": 0,
    "answers": 0,
@@ -119,12 +131,12 @@
     "deferred": 0,
     "answered_at": "2026-12-24T07:44:10+00:00"
    },
-   "active_seconds": 2733,
-   "elapsed_seconds": 2736,
+   "active_seconds": 3496,
+   "elapsed_seconds": 3499,
    "started": "2026-12-24T07:20:24+00:00",
    "finished": null,
    "run_started": "2026-12-24T08:03:17Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51541579020"
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51541579043"
   },
   {
    "issue": 976,
@@ -140,8 +152,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1489,
-   "elapsed_seconds": 1492,
+   "active_seconds": 2252,
+   "elapsed_seconds": 2255,
    "started": "2026-12-24T07:41:08+00:00",
    "finished": null,
    "run_started": "2026-12-24T08:04:28Z",
