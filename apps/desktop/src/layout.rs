@@ -7,7 +7,7 @@ use crate::{AppWindow, FloatRect, floating_hosts, panel_windows};
 use slint::ComponentHandle;
 use std::cell::RefCell;
 use std::path::PathBuf;
-pub(crate) use store::{LayoutError, LayoutStore};
+pub(crate) use store::LayoutStore;
 
 /// A floating panel identified by its command rail entry.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
