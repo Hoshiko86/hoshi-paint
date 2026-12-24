@@ -1,8 +1,9 @@
 use crate::{
     AppWindow, ClipContent, ClipImage, Clipboard, ClipboardCommand, ClipboardError,
-    SharedController,
+    SharedController, selection_json,
 };
-use hoshi_core::{Color, PixelStore};
+use hoshi_controller::ControllerError;
+use hoshi_core::{Color, PixelStore, SelectionMode};
 use slint::{ComponentHandle, SharedString};
 use std::cell::RefCell;
 
@@ -20,7 +21,42 @@ fn clipboard_pixels(image: ClipImage) -> Result<PixelStore, hoshi_core::Error> {
 
 pub(super) fn clipboard_enabled(ui: &AppWindow, command: ClipboardCommand) -> bool {
     !ui.get_modal_visible()
+        && (command != ClipboardCommand::CopySelection || ui.get_has_selection())
         && (ui.get_has_document() || command == ClipboardCommand::PasteIntoNewImage)
+}
+
+fn paste_selection(
+    ui: &AppWindow,
+    state: &SharedController,
+    content: ClipContent,
+    mode: SelectionMode,
+) {
+    let no_selection = ui
+        .global::<crate::Translations>()
+        .get_clipboard_no_selection();
+    let ClipContent::Text(json) = content else {
+        return report_clipboard_error(ui, state, no_selection);
+    };
+    let Ok(polygons) = selection_json::decode(&json) else {
+        return report_clipboard_error(ui, state, no_selection);
+    };
+    let result = {
+        let mut workspace = state.borrow_mut();
+        let Some(active) = workspace.active_mut() else {
+            return;
+        };
+        active.paste_selection(&polygons, mode)
+    };
+    match result {
+        Ok(()) => crate::refresh_workspace(ui, state),
+        Err(ControllerError::Core(hoshi_core::Error::InvalidShape)) => {
+            report_clipboard_error(ui, state, no_selection);
+        }
+        Err(error) => {
+            let message = crate::error_text::controller(state.borrow().text(), &error);
+            report_clipboard_error(ui, state, message.into());
+        }
+    }
 }
 
 fn paste(
@@ -31,8 +67,17 @@ fn paste(
     content: Result<ClipContent, ClipboardError>,
 ) {
     let translations = ui.global::<crate::Translations>();
-    let message = match content {
-        Ok(ClipContent::Image(image)) => {
+    let mode = match command {
+        ClipboardCommand::PasteSelectionReplace => Some(SelectionMode::Replace),
+        ClipboardCommand::PasteSelectionAdd => Some(SelectionMode::Add),
+        ClipboardCommand::PasteSelectionExclude => Some(SelectionMode::Subtract),
+        ClipboardCommand::PasteSelectionIntersect => Some(SelectionMode::Intersect),
+        ClipboardCommand::PasteSelectionInvert => Some(SelectionMode::Invert),
+        _ => None,
+    };
+    let message = match (mode, content) {
+        (Some(mode), Ok(content)) => return paste_selection(ui, state, content, mode),
+        (None, Ok(ClipContent::Image(image))) => {
             if command == ClipboardCommand::PasteIntoNewImage {
                 crate::update_workspace(&ui.as_weak(), state, |workspace| {
                     let pixels =
@@ -54,11 +99,11 @@ fn paste(
             });
             return;
         }
-        Ok(ClipContent::Text(_) | ClipContent::Empty) => {
+        (None, Ok(ClipContent::Text(_) | ClipContent::Empty)) => {
             translations.get_error_clipboard_no_image()
         }
-        Err(ClipboardError::MemoryLimit) => translations.get_error_memory_limit(),
-        Err(_) => translations.get_error_clipboard_read(),
+        (_, Err(ClipboardError::MemoryLimit)) => translations.get_error_memory_limit(),
+        (_, Err(_)) => translations.get_error_clipboard_read(),
     };
     report_clipboard_error(ui, state, message);
 }
@@ -76,62 +121,91 @@ pub(super) fn bind_clipboard(
         if !clipboard_enabled(&ui, command) {
             return;
         }
-        if matches!(
-            command,
-            ClipboardCommand::Paste
-                | ClipboardCommand::PasteIntoNewLayer
-                | ClipboardCommand::PasteIntoNewImage
-        ) {
-            if command == ClipboardCommand::PasteIntoNewImage
-                && state.borrow().tabs().len() >= crate::workspace::MAX_DOCUMENTS
-            {
-                crate::update_workspace(&weak, &state, |_| {
-                    Err(crate::workspace::WorkspaceError::DocumentLimit)
-                });
-                return;
+        match command {
+            ClipboardCommand::CopySelection => {
+                let Some(polygons) = state
+                    .borrow()
+                    .active()
+                    .map(|active| active.selection_polygons())
+                else {
+                    return;
+                };
+                if polygons.is_empty() {
+                    return;
+                }
+                let result = clipboard
+                    .borrow_mut()
+                    .write_text(&selection_json::encode(&polygons));
+                if let Err(error) = result {
+                    report_write_error(&ui, &state, error);
+                }
             }
-            let content = clipboard.borrow_mut().read();
-            paste(&ui, &state, command, &text, content);
-            return;
+            ClipboardCommand::Cut | ClipboardCommand::Copy | ClipboardCommand::CopyFlattened => {
+                copy_image(&ui, &state, command, &clipboard);
+            }
+            _ => {
+                if command == ClipboardCommand::PasteIntoNewImage
+                    && state.borrow().tabs().len() >= crate::workspace::MAX_DOCUMENTS
+                {
+                    crate::update_workspace(&weak, &state, |_| {
+                        Err(crate::workspace::WorkspaceError::DocumentLimit)
+                    });
+                    return;
+                }
+                let content = clipboard.borrow_mut().read();
+                paste(&ui, &state, command, &text, content);
+            }
         }
-        let copied = {
-            let mut workspace = state.borrow_mut();
-            let Some(active) = workspace.active_mut() else {
-                return;
-            };
-            if command == ClipboardCommand::CopyFlattened {
-                active.copy_flattened()
-            } else {
-                active.copy()
-            }
-        };
-        // Release both pixel buffers before cut reserves its own copy.
-        let result = match copied {
-            Ok(pixels) => {
-                let image = ClipImage::new(pixels.width(), pixels.height(), pixels.iter().copied());
-                drop(pixels);
-                image.and_then(|image| clipboard.borrow_mut().write_image(&image, None))
-            }
-            Err(error) => {
-                let message = crate::error_text::controller(state.borrow().text(), &error);
-                report_clipboard_error(&ui, &state, message.into());
-                return;
-            }
-        };
-        if let Err(error) = result {
-            let translations = ui.global::<crate::Translations>();
-            let message = match error {
-                ClipboardError::MemoryLimit => translations.get_error_memory_limit(),
-                _ => translations.get_error_clipboard_write(),
-            };
-            report_clipboard_error(&ui, &state, message);
-            return;
-        }
-        crate::update(&weak, &state, |active| match command {
-            ClipboardCommand::Cut => active.cut().map(drop),
-            _ => Ok(()),
-        });
     });
+}
+
+fn copy_image(
+    ui: &AppWindow,
+    state: &SharedController,
+    command: ClipboardCommand,
+    clipboard: &RefCell<Box<dyn Clipboard>>,
+) {
+    let copied = {
+        let mut workspace = state.borrow_mut();
+        let Some(active) = workspace.active_mut() else {
+            return;
+        };
+        if command == ClipboardCommand::CopyFlattened {
+            active.copy_flattened()
+        } else {
+            active.copy()
+        }
+    };
+    // Release both pixel buffers before cut reserves its own copy.
+    let result = match copied {
+        Ok(pixels) => {
+            let image = ClipImage::new(pixels.width(), pixels.height(), pixels.iter().copied());
+            drop(pixels);
+            image.and_then(|image| clipboard.borrow_mut().write_image(&image, None))
+        }
+        Err(error) => {
+            let message = crate::error_text::controller(state.borrow().text(), &error);
+            report_clipboard_error(ui, state, message.into());
+            return;
+        }
+    };
+    if let Err(error) = result {
+        report_write_error(ui, state, error);
+        return;
+    }
+    crate::update(&ui.as_weak(), state, |active| match command {
+        ClipboardCommand::Cut => active.cut().map(drop),
+        _ => Ok(()),
+    });
+}
+
+fn report_write_error(ui: &AppWindow, state: &SharedController, error: ClipboardError) {
+    let translations = ui.global::<crate::Translations>();
+    let message = match error {
+        ClipboardError::MemoryLimit => translations.get_error_memory_limit(),
+        _ => translations.get_error_clipboard_write(),
+    };
+    report_clipboard_error(ui, state, message);
 }
 
 fn report_clipboard_error(ui: &AppWindow, state: &SharedController, message: SharedString) {

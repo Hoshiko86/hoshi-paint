@@ -258,6 +258,14 @@ const TABLE: &[(Chord, Command)] = &[
         Chord::ctrl_alt('v', false),
         Command::Clipboard(ClipboardCommand::PasteIntoNewImage),
     ),
+    (
+        Chord::ctrl_alt('c', true),
+        Command::Clipboard(ClipboardCommand::CopySelection),
+    ),
+    (
+        Chord::ctrl_alt('v', true),
+        Command::Clipboard(ClipboardCommand::PasteSelectionReplace),
+    ),
     (Chord::ctrl('x'), Command::Clipboard(ClipboardCommand::Cut)),
     (
         Chord::ctrl('a'),
@@ -697,6 +705,14 @@ mod tests {
                 "menu-paste-into-new-image",
                 Command::Clipboard(ClipboardCommand::PasteIntoNewImage),
             ),
+            (
+                "menu-copy-selection",
+                Command::Clipboard(ClipboardCommand::CopySelection),
+            ),
+            (
+                "menu-paste-selection-replace",
+                Command::Clipboard(ClipboardCommand::PasteSelectionReplace),
+            ),
             ("menu-cut", Command::Clipboard(ClipboardCommand::Cut)),
             (
                 "menu-select-all",
@@ -942,6 +958,20 @@ mod tests {
                 false,
                 true,
                 Command::Clipboard(ClipboardCommand::PasteIntoNewImage),
+            ),
+            (
+                "C",
+                true,
+                true,
+                true,
+                Command::Clipboard(ClipboardCommand::CopySelection),
+            ),
+            (
+                "V",
+                true,
+                true,
+                true,
+                Command::Clipboard(ClipboardCommand::PasteSelectionReplace),
             ),
             (
                 "x",

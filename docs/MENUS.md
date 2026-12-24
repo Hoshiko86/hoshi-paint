@@ -46,13 +46,17 @@ Hoshi extra: **Close All** (Ctrl+Shift+W).
 | Paste | Ctrl+V | ✅ |
 | Paste into New Layer | Ctrl+Shift+V | ✅ |
 | Paste into New Image | Ctrl+Alt+V | ✅ |
-| Copy Selection | Ctrl+Alt+Shift+C | ❌ |
-| Paste Selection ▸ Replace / Add (union) / Exclude / Intersect / Invert ("xor") | Ctrl+Alt+Shift+V (Replace) | ❌ |
+| Copy Selection | Ctrl+Alt+Shift+C | ✅ |
+| Paste Selection ▸ Replace / Add (union) / Exclude / Intersect / Invert ("xor") | Ctrl+Alt+Shift+V (Replace) | ✅ |
 | Erase Selection | Del | ✅ |
 | Fill Selection | Backspace | ✅ |
 | Invert Selection | Ctrl+I | ✅ |
 | Select All | Ctrl+A | ✅ |
 | Deselect | Ctrl+D (or Enter) | ✅ |
+
+In Edit, Copy Selection and Paste Selection use **O** and **N** in English,
+**L** and **G** in Spanish. In both languages the submenu uses **R** for
+Replace, **A** for Add, **X** for Exclude, **I** for Intersect and **V** for Invert.
 
 ## View
 
