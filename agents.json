@@ -28,7 +28,7 @@
     "auto": true,
     "opened": "2026-12-24T03:01:18Z",
     "since": "2026-12-24T03:02:18Z",
-    "runner_wait_since": "2026-12-24T03:17:31Z",
+    "runner_wait_since": null,
     "blocks": []
    },
    {
@@ -36,7 +36,7 @@
     "title": "[CLEAN-30] Move palette saved-state handling out of desktop palette_store.rs",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/928",
     "stage": "ci",
-    "waits": "CI running: core (macos-latest), merge-after-review / gate",
+    "waits": "CI running: merge-after-review / gate",
     "auto": true,
     "opened": "2026-12-24T03:02:23Z",
     "since": "2026-12-24T03:04:41Z",
@@ -45,7 +45,7 @@
    }
   ]
  },
- "generated": "2026-12-24T03:19:27+00:00",
+ "generated": "2026-12-24T03:22:06+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 2,
@@ -64,8 +64,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2217,
-   "elapsed_seconds": 2217,
+   "active_seconds": 2376,
+   "elapsed_seconds": 2376,
    "started": "2026-12-24T02:42:30+00:00",
    "finished": null,
    "run_started": "2026-12-24T03:01:21Z",
@@ -85,8 +85,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2211,
-   "elapsed_seconds": 2211,
+   "active_seconds": 2370,
+   "elapsed_seconds": 2370,
    "started": "2026-12-24T02:42:36+00:00",
    "finished": null,
    "run_started": "2026-12-24T03:02:26Z",
