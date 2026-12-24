@@ -132,3 +132,18 @@ fn paste_selection_label_survives_disk_history_navigation() {
         HistoryLabel::PasteSelection
     );
 }
+
+#[test]
+fn import_label_survives_disk_history_navigation() {
+    let mut doc = Document::new(1, 1).unwrap();
+    let pixels = hoshi_core::PixelStore::new(2, 3, Color::rgba(1, 2, 3, 255));
+    doc.import_layer(&pixels, "Photo").unwrap();
+    assert!(doc.history_storage_bytes() > 0);
+    assert!(doc.undo().unwrap());
+    assert!(doc.redo().unwrap());
+    assert_eq!(doc.layers()[1].pixels(), &pixels);
+    assert_eq!(
+        doc.history_step(doc.history_position()).unwrap().label,
+        HistoryLabel::ImportFromFile
+    );
+}

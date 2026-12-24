@@ -1,4 +1,4 @@
-use hoshi_core::{Color, Document, Error, Shape, ShapeKind, ShapeStyle};
+use hoshi_core::{Color, Document, Error, PixelStore, Shape, ShapeKind, ShapeStyle};
 
 const RED: Color = Color::rgba(255, 0, 0, 255);
 const BLUE: Color = Color::rgba(0, 0, 255, 255);
@@ -510,4 +510,131 @@ fn merge_down_budget_failure_preserves_floating_pixels_and_redo() {
     assert_eq!(doc.history_steps(), history);
     assert_eq!(doc.history_generation(), generation);
     assert!(doc.redo().unwrap());
+}
+
+#[test]
+fn import_inserts_at_top_left_above_selected_layer_without_shrinking() {
+    let mut doc = Document::new(3, 2).unwrap();
+    doc.add_layer("Top").unwrap();
+    doc.select_layer(0).unwrap();
+    doc.select_all().unwrap();
+    let mut pixels = PixelStore::new(2, 1, RED);
+    pixels.set(1, 0, BLUE).unwrap();
+    doc.import_layer(&pixels, "Photo").unwrap();
+    assert_eq!((doc.width(), doc.height()), (3, 2));
+    assert!(doc.has_selection());
+    assert_eq!(doc.selected_layer(), 1);
+    assert_eq!(doc.layers()[2].name(), "Top");
+    let layer = &doc.layers()[1];
+    assert_eq!(layer.name(), "Photo");
+    assert!(layer.visible());
+    assert_eq!(layer.opacity(), 255);
+    let clear = Color::TRANSPARENT;
+    assert_eq!(layer.pixels(), vec![RED, BLUE, clear, clear, clear, clear]);
+}
+
+#[test]
+fn import_grows_only_required_axis_and_undo_restores_layers_and_selection() {
+    let mut doc = Document::new_with_background(2, 2, 96., RED).unwrap();
+    doc.add_layer("Ink").unwrap();
+    doc.begin_shape(rectangle(1, 1, 1, 1, BLUE)).unwrap();
+    doc.commit_shape().unwrap();
+    doc.select_all().unwrap();
+    let before = doc.snapshot();
+    let position = doc.history_position();
+    doc.import_layer(&PixelStore::new(3, 1, BLUE), "Photo")
+        .unwrap();
+    assert_eq!((doc.width(), doc.height()), (3, 2));
+    assert!(!doc.has_selection());
+    assert_eq!(doc.selected_layer(), 2);
+    let clear = Color::TRANSPARENT;
+    assert_eq!(
+        doc.layers()[0].pixels(),
+        vec![RED, RED, clear, RED, RED, clear]
+    );
+    assert_eq!(
+        doc.layers()[1].pixels(),
+        vec![clear, clear, clear, clear, BLUE, clear]
+    );
+    assert_eq!(
+        doc.layers()[2].pixels(),
+        vec![BLUE, BLUE, BLUE, clear, clear, clear]
+    );
+    assert_eq!(doc.history_position(), position + 1);
+    assert!(doc.undo().unwrap());
+    assert_eq!(doc.snapshot(), before);
+    assert_eq!(doc.selected_layer(), 1);
+    assert!(doc.has_selection());
+}
+
+#[test]
+fn failed_import_preserves_floating_pixels_and_redo() {
+    use hoshi_core::MAX_DIMENSION;
+
+    let mut doc = Document::new(2, 2).unwrap();
+    doc.paste_pixels(&PixelStore::new(1, 1, RED), (0, 0))
+        .unwrap();
+    doc.finish_pixels().unwrap();
+    doc.undo().unwrap();
+    let before = doc.snapshot();
+    let history = doc.history_steps();
+    for (w, h, name, error) in [
+        (3, 3, " ", Error::InvalidLayerName),
+        (0, 1, "Empty", Error::InvalidDimensions),
+        (1, MAX_DIMENSION + 1, "Tall", Error::InvalidDimensions),
+    ] {
+        let pixels = PixelStore::new(w, h, BLUE);
+        assert_eq!(doc.import_layer(&pixels, name), Err(error));
+        assert!(before.same_storage_as(&doc));
+        assert_eq!(doc.selected_layer(), 0);
+        assert_eq!(doc.history_steps(), history);
+    }
+}
+
+#[test]
+fn import_at_layer_limit_preserves_document_and_history() {
+    use hoshi_core::MAX_LAYERS;
+
+    // Repeat a single V2 layer record without creating thousands of undo entries.
+    let project = Document::new(1, 1).unwrap().encode_project().unwrap();
+    let mut bytes = project[..28].to_vec();
+    bytes.extend_from_slice(&u32::try_from(MAX_LAYERS).unwrap().to_le_bytes());
+    bytes.extend_from_slice(&project[32..project.len() - 4].repeat(MAX_LAYERS));
+    bytes.extend_from_slice(&crc32fast::hash(&bytes).to_le_bytes());
+    let mut doc = Document::decode_project(&bytes).unwrap();
+    let before = doc.snapshot();
+    let history = doc.history_steps();
+    assert_eq!(
+        doc.import_layer(&PixelStore::new(2, 2, BLUE), "Photo"),
+        Err(Error::LayerLimit)
+    );
+    assert!(before.same_storage_as(&doc));
+    assert_eq!(doc.selected_layer(), 0);
+    assert_eq!(doc.history_steps(), history);
+}
+
+#[test]
+fn import_growth_over_budget_leaves_uniform_layer_untouched() {
+    let mut doc = Document::new_with_background(20_000, 20_000, 96., RED).unwrap();
+    let before = doc.snapshot();
+    let history = doc.history_steps();
+    let pixels = PixelStore::new(20_001, 1, BLUE);
+    assert_eq!(doc.import_layer(&pixels, "Wide"), Err(Error::MemoryLimit));
+    assert!(before.same_storage_as(&doc));
+    assert_eq!(doc.history_steps(), history);
+}
+
+#[test]
+fn import_finishes_floating_pixels_before_inserting_the_layer() {
+    let mut doc = Document::new(2, 2).unwrap();
+    let pixels = PixelStore::new(1, 1, RED);
+    doc.paste_pixels(&pixels, (1, 1)).unwrap();
+    doc.import_layer(&pixels, "Photo").unwrap();
+    assert!(!doc.has_floating());
+    assert_eq!(doc.layers()[0].pixels().get(1, 1), RED);
+    assert!(doc.undo().unwrap());
+    assert!(!doc.has_floating());
+    assert_eq!(doc.layers().len(), 1);
+    assert!(doc.undo().unwrap());
+    assert!(doc.has_floating());
 }
