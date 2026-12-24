@@ -1,6 +1,6 @@
 use hoshi_core::{
-    Color, Document, FloodError, FloodMode, FloodSampling, HistoryLabel, PixelStore, SelectionArea,
-    SelectionMode, Tolerance, ToleranceAlpha,
+    Color, Document, FillPattern, FloodError, FloodMode, FloodSampling, HistoryLabel, PixelStore,
+    SelectionArea, SelectionMode, Tolerance, ToleranceAlpha,
 };
 
 const RED: Color = Color::rgba(255, 0, 0, 255);
@@ -21,7 +21,7 @@ fn row(doc: &Document) -> [Color; 3] {
 fn fill(doc: &mut Document, color: Color, mode: FloodMode, sampling: FloodSampling) -> bool {
     doc.paint_bucket(
         (0, 0),
-        color,
+        (FillPattern::Solid, color, BLUE),
         Tolerance::new(0).unwrap(),
         mode,
         ToleranceAlpha::Straight,
@@ -92,7 +92,7 @@ fn full_tolerance_crosses_color_boundaries_and_blends_source_over() {
     let changed = doc
         .paint_bucket(
             (0, 0),
-            Color::rgba(0, 0, 255, 128),
+            (FillPattern::Solid, Color::rgba(0, 0, 255, 128), GREEN),
             Tolerance::new(100).unwrap(),
             FloodMode::Contiguous,
             ToleranceAlpha::Premultiplied,
@@ -202,7 +202,7 @@ fn unchanged_color_and_invalid_seed_preserve_document_and_redo() {
     assert_eq!(
         doc.paint_bucket(
             (3, 0),
-            GREEN,
+            (FillPattern::Solid, GREEN, BLUE),
             Tolerance::new(100).unwrap(),
             FloodMode::Global,
             ToleranceAlpha::Straight,
@@ -250,7 +250,7 @@ fn memory_failure_preserves_floating_pixels_and_redo() {
     assert_eq!(
         doc.paint_bucket(
             (0, 0),
-            GREEN,
+            (FillPattern::Solid, GREEN, BLUE),
             Tolerance::new(100).unwrap(),
             FloodMode::Global,
             ToleranceAlpha::Straight,
@@ -263,4 +263,83 @@ fn memory_failure_preserves_floating_pixels_and_redo() {
     assert_eq!(doc.floating_frame(), Some(frame));
     assert_eq!(doc.history_steps(), history);
     assert!(doc.redo().unwrap());
+}
+
+fn horizontal(doc: &mut Document, seed: (u32, u32), foreground: Color, background: Color) -> bool {
+    doc.paint_bucket(
+        seed,
+        (FillPattern::Horizontal, foreground, background),
+        Tolerance::new(0).unwrap(),
+        FloodMode::Contiguous,
+        ToleranceAlpha::Straight,
+        FloodSampling::Layer,
+    )
+    .unwrap()
+}
+
+#[test]
+fn horizontal_hatch_paints_two_colors_in_one_history_step() {
+    let mut doc = Document::new(16, 16).unwrap();
+    assert!(horizontal(&mut doc, (5, 3), RED, BLUE));
+    let pixels = doc.layers()[0].pixels();
+    for y in 0..16 {
+        let expected = if matches!(y, 0 | 8) { RED } else { BLUE };
+        for x in 0..16 {
+            assert_eq!(pixels.get(x, y), expected);
+        }
+    }
+    assert_eq!(doc.undo_len(), 1);
+    assert_eq!(
+        doc.history_step(1).unwrap().label,
+        HistoryLabel::PaintBucket
+    );
+    assert!(doc.undo().unwrap());
+    assert_eq!(doc.layers()[0].pixels().get(0, 0), Color::TRANSPARENT);
+    assert_eq!(doc.layers()[0].pixels().get(0, 1), Color::TRANSPARENT);
+}
+
+#[test]
+fn separate_fills_keep_the_same_hatch_across_a_selection_boundary() {
+    let mut doc = Document::new(2, 10).unwrap();
+    doc.select(
+        SelectionArea::Rectangle {
+            x: 1.,
+            y: 3.,
+            width: 1.,
+            height: 7.,
+        },
+        SelectionMode::Replace,
+    )
+    .unwrap();
+    assert!(horizontal(&mut doc, (1, 3), RED, BLUE));
+    let pixels = doc.layers()[0].pixels();
+    assert_eq!(pixels.get(0, 8), Color::TRANSPARENT);
+    assert_eq!(pixels.get(1, 2), Color::TRANSPARENT);
+    assert_eq!(pixels.get(1, 3), BLUE);
+    assert_eq!(pixels.get(1, 8), RED);
+
+    doc.select_all().unwrap();
+    assert!(horizontal(&mut doc, (0, 6), RED, BLUE));
+    for y in 0..10 {
+        let expected = if matches!(y, 0 | 8) { RED } else { BLUE };
+        for x in 0..2 {
+            assert_eq!(doc.layers()[0].pixels().get(x, y), expected);
+        }
+    }
+}
+
+#[test]
+fn transparent_hatch_skips_only_the_transparent_color() {
+    let hidden = Color::rgba(12, 34, 56, 0);
+    let pixels = PixelStore::from_vec(1, 2, vec![hidden; 2]).unwrap();
+    let mut doc = Document::from_pixels(1, 2, 96., pixels).unwrap();
+    assert!(!horizontal(
+        &mut doc,
+        (0, 0),
+        Color::TRANSPARENT,
+        Color::TRANSPARENT
+    ));
+    assert!(horizontal(&mut doc, (0, 0), Color::TRANSPARENT, BLUE));
+    assert_eq!(doc.layers()[0].pixels().get(0, 0), hidden);
+    assert_eq!(doc.layers()[0].pixels().get(0, 1), BLUE);
 }

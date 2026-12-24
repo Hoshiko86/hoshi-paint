@@ -90,7 +90,7 @@ pub struct LineSettings {
     /// End endpoint treatment.
     pub end_cap: LineCap,
 }
-/// Shared color matching options for flood tools.
+/// Options for flood matching and bucket painting.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FloodSettings {
     /// Maximum color difference as a percentage.
@@ -101,6 +101,8 @@ pub struct FloodSettings {
     pub alpha: ToleranceAlpha,
     /// Source of the colors being compared.
     pub sampling: FloodSampling,
+    /// Document-anchored paint pattern, ignored by Magic Wand.
+    pub fill: FillPattern,
 }
 
 impl Default for FloodSettings {
@@ -110,6 +112,7 @@ impl Default for FloodSettings {
             mode: FloodMode::Contiguous,
             alpha: ToleranceAlpha::Premultiplied,
             sampling: FloodSampling::Layer,
+            fill: FillPattern::Solid,
         }
     }
 }
