@@ -43,35 +43,35 @@
     "blocks": []
    },
    {
-    "pr": 978,
-    "title": "[IMPORT-1] Import From File as a new layer: core and controller",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/978",
-    "stage": "ci",
-    "waits": "CI running: core (macos-latest)",
-    "auto": true,
-    "opened": "2026-12-24T07:41:54Z",
-    "since": "2026-12-24T09:04:01Z",
-    "runner_wait_since": "2026-12-24T09:04:01Z",
-    "blocks": [
-     974,
-     975
-    ]
-   },
-   {
     "pr": 983,
     "title": "[BUCKET-3] Paint Bucket fill style: hatch patterns in core and controller",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/983",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 3 more",
+    "waits": "CI running: core (macos-latest), merge-after-review / gate",
     "auto": true,
     "opened": "2026-12-24T09:03:22Z",
-    "since": "2026-12-24T09:03:42Z",
-    "runner_wait_since": "2026-12-24T09:03:47Z",
+    "since": "2026-12-24T09:04:27Z",
+    "runner_wait_since": null,
     "blocks": []
+   },
+   {
+    "pr": 978,
+    "title": "[IMPORT-1] Import From File as a new layer: core and controller",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/978",
+    "stage": "ci_failed",
+    "waits": "CI cancelled, needs a re-run: core (macos-latest)",
+    "auto": true,
+    "opened": "2026-12-24T07:41:54Z",
+    "since": "2026-12-24T09:19:03Z",
+    "runner_wait_since": null,
+    "blocks": [
+     974,
+     975
+    ]
    }
   ]
  },
- "generated": "2026-12-24T09:04:42+00:00",
+ "generated": "2026-12-24T09:19:12+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 2,
@@ -82,8 +82,8 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/969",
    "pr": 978,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/978",
-   "phase": "ci",
-   "label": "CI is running",
+   "phase": "review",
+   "label": "PR open, waiting for review",
    "agent": false,
    "questions": 0,
    "answers": 0,
@@ -98,12 +98,12 @@
     "deferred": 0,
     "answered_at": "2026-12-24T07:44:10+00:00"
    },
-   "active_seconds": 5503,
-   "elapsed_seconds": 6258,
+   "active_seconds": 6373,
+   "elapsed_seconds": 7128,
    "started": "2026-12-24T07:20:24+00:00",
    "finished": null,
-   "run_started": "2026-12-24T09:03:59Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51541579043"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/978"
   },
   {
    "issue": 982,
@@ -119,8 +119,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1457,
-   "elapsed_seconds": 1457,
+   "active_seconds": 2327,
+   "elapsed_seconds": 2327,
    "started": "2026-12-24T08:40:25+00:00",
    "finished": null,
    "run_started": "2026-12-24T09:03:25Z",
@@ -763,7 +763,7 @@
     "deferred": 1,
     "answered_at": "2026-12-24T02:15:52+00:00"
    },
-   "active_seconds": 2303,
+   "active_seconds": 82,
    "elapsed_seconds": 3570,
    "started": "2026-12-24T01:53:26+00:00",
    "finished": "2026-12-24T02:52:56+00:00",
@@ -792,7 +792,7 @@
     "deferred": 0,
     "answered_at": "2026-12-24T02:13:18+00:00"
    },
-   "active_seconds": 749,
+   "active_seconds": 0,
    "elapsed_seconds": 1998,
    "started": "2026-12-24T01:53:29+00:00",
    "finished": "2026-12-24T02:26:47+00:00",
