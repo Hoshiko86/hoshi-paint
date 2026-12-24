@@ -47,7 +47,7 @@
     "title": "[BUCKET-3] Paint Bucket fill style: hatch patterns in core and controller",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/983",
     "stage": "ci",
-    "waits": "CI running: core (macos-latest), merge-after-review / gate",
+    "waits": "CI running: merge-after-review / gate",
     "auto": true,
     "opened": "2026-12-24T09:03:22Z",
     "since": "2026-12-24T09:04:27Z",
@@ -71,7 +71,7 @@
    }
   ]
  },
- "generated": "2026-12-24T09:20:00+00:00",
+ "generated": "2026-12-24T09:29:10+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 2,
@@ -99,7 +99,7 @@
     "answered_at": "2026-12-24T07:44:10+00:00"
    },
    "active_seconds": 6375,
-   "elapsed_seconds": 7176,
+   "elapsed_seconds": 7726,
    "started": "2026-12-24T07:20:24+00:00",
    "finished": null,
    "run_started": null,
@@ -119,8 +119,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2375,
-   "elapsed_seconds": 2375,
+   "active_seconds": 2925,
+   "elapsed_seconds": 2925,
    "started": "2026-12-24T08:40:25+00:00",
    "finished": null,
    "run_started": "2026-12-24T09:03:25Z",
