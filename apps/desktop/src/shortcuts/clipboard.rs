@@ -154,6 +154,10 @@ mod tests {
                 panic!("unexpected clipboard read");
             }
 
+            fn write_text(&mut self, _: &str) -> Result<(), ClipboardError> {
+                panic!("unexpected clipboard write");
+            }
+
             fn write_image(
                 &mut self,
                 _: &ClipImage,

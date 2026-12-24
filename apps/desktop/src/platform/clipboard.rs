@@ -8,6 +8,8 @@ use thiserror::Error;
 pub trait Clipboard {
     /// Returns the preferred supported content without changing it.
     fn read(&mut self) -> Result<ClipContent, ClipboardError>;
+    /// Replaces clipboard content with plain text.
+    fn write_text(&mut self, text: &str) -> Result<(), ClipboardError>;
     /// Writes an image, optionally falling back to text if the format is unsupported.
     fn write_image(&mut self, image: &ClipImage, text: Option<&str>) -> Result<(), ClipboardError>;
 }
@@ -125,6 +127,10 @@ impl Clipboard for SystemClipboard {
         }
     }
 
+    fn write_text(&mut self, text: &str) -> Result<(), ClipboardError> {
+        self.open()?.set_text(text).map_err(Into::into)
+    }
+
     fn write_image(&mut self, image: &ClipImage, text: Option<&str>) -> Result<(), ClipboardError> {
         let clipboard = self.open()?;
         let _scratch = reserve_pixels(image.pixels.len())?;
@@ -177,6 +183,12 @@ impl Clipboard for FakeClipboard {
             .text
             .clone()
             .map_or(ClipContent::Empty, ClipContent::Text))
+    }
+
+    fn write_text(&mut self, text: &str) -> Result<(), ClipboardError> {
+        self.text = Some(text.to_owned());
+        self.image = None;
+        Ok(())
     }
 
     fn write_image(&mut self, image: &ClipImage, text: Option<&str>) -> Result<(), ClipboardError> {
@@ -257,6 +269,11 @@ mod tests {
             read.pixels,
             [Color::rgba(1, 2, 3, 4), Color::rgba(5, 6, 7, 0)]
         );
+        clipboard.write_text("replacement").unwrap();
+        assert!(
+            matches!(clipboard.read().unwrap(), ClipContent::Text(text) if text == "replacement")
+        );
+        clipboard.write_image(&read, Some("sample")).unwrap();
         clipboard.image = None;
         assert!(matches!(clipboard.read().unwrap(), ClipContent::Text(text) if text == "sample"));
     }

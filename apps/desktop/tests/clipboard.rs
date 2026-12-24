@@ -34,6 +34,14 @@ impl Clipboard for MemoryClipboard {
         }
     }
 
+    fn write_text(&mut self, text: &str) -> Result<(), ClipboardError> {
+        if let Some(error) = self.failure.take() {
+            return Err(error);
+        }
+        self.content = ClipContent::Text(text.to_owned());
+        Ok(())
+    }
+
     fn write_image(&mut self, image: &ClipImage, text: Option<&str>) -> Result<(), ClipboardError> {
         assert_eq!(text, None);
         if let Some(error) = self.failure.take() {
@@ -43,6 +51,18 @@ impl Clipboard for MemoryClipboard {
         self.writes.send(copy_image(image)?).unwrap();
         Ok(())
     }
+}
+
+#[test]
+fn clipboard_round_trips_plain_text() {
+    let mut clipboard = MemoryClipboard {
+        content: ClipContent::Empty,
+        writes: mpsc::channel().0,
+        failure: None,
+    };
+    let selection = r#"{"polygonList":["3,4,9,4,9,19,3,19,3,4"]}"#;
+    clipboard.write_text(selection).unwrap();
+    assert!(matches!(clipboard.read().unwrap(), ClipContent::Text(text) if text == selection));
 }
 
 fn pixels() -> [Color; 6] {
