@@ -1,11 +1,23 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 4,
   "slots": 4,
-  "up_next": [],
+  "up_next": [
+   {
+    "issue": 961,
+    "title": "[SELJSON-1] Paste Selection geometry: polygon selection area in core and controller",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/961",
+    "first": false,
+    "state": "files",
+    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs in use by PR 958",
+    "held_by": [
+     "PR 958"
+    ]
+   }
+  ],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 2,
   "merge_line": [
    {
     "pr": 882,
@@ -24,7 +36,7 @@
     "title": "[CLEAN-38] Move pointer-up, commit and cancel out of controller lib.rs",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/957",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 3 more",
+    "waits": "CI running: Analyze (rust), core (windows-latest), merge-after-review / gate",
     "auto": true,
     "opened": "2026-12-24T05:33:09Z",
     "since": "2026-12-24T05:33:29Z",
@@ -41,15 +53,59 @@
     "opened": "2026-12-24T05:33:27Z",
     "since": "2026-12-24T05:34:21Z",
     "runner_wait_since": null,
-    "blocks": []
+    "blocks": [
+     961
+    ]
    }
   ]
  },
- "generated": "2026-12-24T05:34:20+00:00",
+ "generated": "2026-12-24T05:41:44+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
- "active": 2,
+ "agents_working": 3,
+ "active": 4,
  "rows": [
+  {
+   "issue": 959,
+   "title": "[CLEAN-39] Move command runners out of desktop shortcuts.rs",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/959",
+   "pr": null,
+   "pr_url": null,
+   "phase": "coding",
+   "label": "Codex is implementing",
+   "agent": true,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 23,
+   "elapsed_seconds": 26,
+   "started": "2026-12-24T05:41:18+00:00",
+   "finished": null,
+   "run_started": "2026-12-24T05:41:21Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51519836550"
+  },
+  {
+   "issue": 960,
+   "title": "[CLEAN-40] Move the Move Pixels document API out of core floating.rs",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/960",
+   "pr": null,
+   "pr_url": null,
+   "phase": "coding",
+   "label": "Codex is implementing",
+   "agent": true,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 20,
+   "elapsed_seconds": 23,
+   "started": "2026-12-24T05:41:21+00:00",
+   "finished": null,
+   "run_started": "2026-12-24T05:41:24Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51519843997"
+  },
   {
    "issue": 935,
    "title": "[MOVE-2] Move Pixels: Resampling choice in the tool options bar",
@@ -64,8 +120,8 @@
    "attempts": 1,
    "fix_rounds": 1,
    "audit": null,
-   "active_seconds": 1804,
-   "elapsed_seconds": 1807,
+   "active_seconds": 2248,
+   "elapsed_seconds": 2251,
    "started": "2026-12-24T05:04:13+00:00",
    "finished": null,
    "run_started": "2026-12-24T05:33:30Z",
@@ -85,8 +141,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1802,
-   "elapsed_seconds": 1804,
+   "active_seconds": 2246,
+   "elapsed_seconds": 2248,
    "started": "2026-12-24T05:04:16+00:00",
    "finished": null,
    "run_started": "2026-12-24T05:33:11Z",
@@ -545,7 +601,7 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1950,
+   "active_seconds": 689,
    "elapsed_seconds": 1950,
    "started": "2026-12-23T23:41:24+00:00",
    "finished": "2026-12-24T00:13:54+00:00",
@@ -566,7 +622,7 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2090,
+   "active_seconds": 941,
    "elapsed_seconds": 2093,
    "started": "2026-12-23T23:41:27+00:00",
    "finished": "2026-12-24T00:16:20+00:00",
