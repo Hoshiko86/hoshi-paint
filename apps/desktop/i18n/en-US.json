@@ -384,6 +384,7 @@
   "ellipse": "Ellipse",
   "pick_from_screen": "Pick from screen",
   "picker_after_click": "After click",
+  "picker_after_pencil": "Switch to Pencil tool",
   "picker_after_previous": "Switch to previous tool",
   "picker_after_stay": "Do not switch tool",
   "picker_sample_size": "Sample size",

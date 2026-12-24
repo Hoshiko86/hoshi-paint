@@ -384,6 +384,7 @@
   "ellipse": "Shape selector option for an oval figure. One geometric noun.",
   "pick_from_screen": "Color Picker tool button starting desktop sampling. Short verb phrase.",
   "picker_after_click": "Color Picker options label for tool behavior after sampling. Two words.",
+  "picker_after_pencil": "Color Picker option to select the Pencil tool after sampling. Short command.",
   "picker_after_previous": "Color Picker option to return to the previously active tool. Short command.",
   "picker_after_stay": "Color Picker option to keep the picker active after sampling. Short command.",
   "picker_sample_size": "Color Picker label for the pixel region used per sample. Two words.",

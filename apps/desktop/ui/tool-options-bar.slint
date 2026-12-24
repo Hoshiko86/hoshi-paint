@@ -9,7 +9,7 @@ export enum FloodModeChoice { contiguous, global }
 export enum FloodSamplingChoice { layer, image }
 export enum PickerSamplingChoice { layer, image, screen }
 export enum PickerSizeChoice { single, square3, square5, square11, square31, square51 }
-export enum PickerAfterClickChoice { do-not-switch, previous-tool }
+export enum PickerAfterClickChoice { do-not-switch, previous-tool, switch-to-pencil }
 
 component ChoiceField inherits HorizontalLayout {
     in property <bool> enabled: true;
@@ -230,8 +230,8 @@ export component ToolOptionsBar inherits Rectangle {
     pure function sampling-at(index: int) -> PickerSamplingChoice { return index == 0 ? PickerSamplingChoice.layer : index == 1 ? PickerSamplingChoice.image : PickerSamplingChoice.screen; }
     pure function size-index(value: PickerSizeChoice) -> int { return value == PickerSizeChoice.single ? 0 : value == PickerSizeChoice.square3 ? 1 : value == PickerSizeChoice.square5 ? 2 : value == PickerSizeChoice.square11 ? 3 : value == PickerSizeChoice.square31 ? 4 : 5; }
     pure function size-at(index: int) -> PickerSizeChoice { return index == 0 ? PickerSizeChoice.single : index == 1 ? PickerSizeChoice.square3 : index == 2 ? PickerSizeChoice.square5 : index == 3 ? PickerSizeChoice.square11 : index == 4 ? PickerSizeChoice.square31 : PickerSizeChoice.square51; }
-    pure function after-index(value: PickerAfterClickChoice) -> int { return value == PickerAfterClickChoice.do-not-switch ? 0 : 1; }
-    pure function after-at(index: int) -> PickerAfterClickChoice { return index == 0 ? PickerAfterClickChoice.do-not-switch : PickerAfterClickChoice.previous-tool; }
+    pure function after-index(value: PickerAfterClickChoice) -> int { return value == PickerAfterClickChoice.do-not-switch ? 0 : value == PickerAfterClickChoice.previous-tool ? 1 : 2; }
+    pure function after-at(index: int) -> PickerAfterClickChoice { return index == 0 ? PickerAfterClickChoice.do-not-switch : index == 1 ? PickerAfterClickChoice.previous-tool : PickerAfterClickChoice.switch-to-pencil; }
     private property <[string]> fill-choices: [Translations.pattern-solid, Translations.pattern-horizontal, Translations.pattern-vertical, Translations.pattern-forward-diagonal, Translations.pattern-backward-diagonal, Translations.pattern-cross, Translations.pattern-diagonal-cross, Translations.pattern-checkerboard];
     if root.selected-tool == "paintbrush" || root.selected-tool == "eraser": brush-bar := Rectangle {
         x: 6px; y: 2px; width: parent.width - 12px; height: 32px;
@@ -465,7 +465,7 @@ export component ToolOptionsBar inherits Rectangle {
                 selected-index(index) => { root.select-picker-size(root.size-at(index)); } }
             Separator { }
             ChoiceField { enabled: root.has-document; label: Translations.picker-after-click; input-label: Translations.picker-after-click;
-                choices: [Translations.picker-after-stay, Translations.picker-after-previous]; selected: root.after-index(root.picker-after-click);
+                choices: [Translations.picker-after-stay, Translations.picker-after-previous, Translations.picker-after-pencil]; selected: root.after-index(root.picker-after-click);
                 selected-index(index) => { root.select-picker-after-click(root.after-at(index)); } }
             if root.picker-sampling == PickerSamplingChoice.screen: Button {
                 enabled: root.has-document;

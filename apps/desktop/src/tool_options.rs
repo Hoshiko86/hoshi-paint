@@ -259,11 +259,13 @@ fn after(value: PickerAfterClickChoice) -> AfterClick {
     match value {
         PickerAfterClickChoice::DoNotSwitch => AfterClick::DoNotSwitch,
         PickerAfterClickChoice::PreviousTool => AfterClick::PreviousTool,
+        PickerAfterClickChoice::SwitchToPencil => AfterClick::SwitchToPencil,
     }
 }
 fn after_choice(value: AfterClick) -> PickerAfterClickChoice {
     match value {
         AfterClick::DoNotSwitch => PickerAfterClickChoice::DoNotSwitch,
         AfterClick::PreviousTool => PickerAfterClickChoice::PreviousTool,
+        AfterClick::SwitchToPencil => PickerAfterClickChoice::SwitchToPencil,
     }
 }

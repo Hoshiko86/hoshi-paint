@@ -287,6 +287,7 @@ catalog_keys! {
         pencil => set_pencil,
         pick_from_screen => set_pick_from_screen,
         picker_after_click => set_picker_after_click,
+        picker_after_pencil => set_picker_after_pencil,
         picker_after_previous => set_picker_after_previous,
         picker_after_stay => set_picker_after_stay,
         picker_editing_shape => set_picker_editing_shape,
