@@ -207,6 +207,7 @@ fn layer_name_keeps_text_input_and_escape_does_not_commit() {
     ] {
         assert!(!ui.invoke_shortcut(key.into(), true, shift, false, false));
     }
+    assert!(!ui.invoke_shortcut("v".into(), true, false, true, false));
     let had_shape = ui.get_has_shape();
     layer_chord(ui, "a", &[Key::Control]);
     assert_eq!(ui.get_has_shape(), had_shape);
@@ -986,6 +987,7 @@ fn floating_layers_tooltip_shows_add_shortcut_and_rename_keeps_editing_keys() {
     ] {
         assert!(!panel.invoke_shortcut(key.into(), true, shift, false, false));
     }
+    assert!(!panel.invoke_shortcut("v".into(), true, false, true, false));
     let before = app.controller.borrow().document().layers()[1]
         .name()
         .to_owned();

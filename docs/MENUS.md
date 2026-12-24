@@ -45,7 +45,7 @@ Hoshi extra: **Close All** (Ctrl+Shift+W).
 | Copy Flattened | Ctrl+Shift+C | ✅ |
 | Paste | Ctrl+V | ✅ |
 | Paste into New Layer | Ctrl+Shift+V | ✅ |
-| Paste into New Image | Ctrl+Alt+V | ❌ |
+| Paste into New Image | Ctrl+Alt+V | ✅ |
 | Copy Selection | Ctrl+Alt+Shift+C | ❌ |
 | Paste Selection ▸ Replace / Add (union) / Exclude / Intersect / Invert ("xor") | Ctrl+Alt+Shift+V (Replace) | ❌ |
 | Erase Selection | Del | ✅ |
