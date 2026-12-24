@@ -1,45 +1,24 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 3,
   "slots": 4,
   "up_next": [
-   {
-    "issue": 985,
-    "title": "[CLONE-1] Clone Stamp stroke in core: copy pixels from a source offset",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/985",
-    "first": false,
-    "state": "files",
-    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs in use by PR 989",
-    "held_by": [
-     "PR 989"
-    ]
-   },
    {
     "issue": 986,
     "title": "[IMPORT-2] Layers menu: Import From File\u2026",
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/986",
     "first": false,
     "state": "files",
-    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs, apps/desktop/ui/localization.slint, apps/desktop/ui/main-window.slint in use by PR 989",
+    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs, apps/desktop/ui/main-window.slint in use by #985, #987",
     "held_by": [
-     "PR 989"
-    ]
-   },
-   {
-    "issue": 987,
-    "title": "[BUCKET-4] Paint Bucket Fill choice in the tool options bar",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/987",
-    "first": false,
-    "state": "files",
-    "waits": "apps/desktop/ui/main-window.slint in use by PR 989",
-    "held_by": [
-     "PR 989"
+     "#985",
+     "#987"
     ]
    }
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 882,
@@ -52,50 +31,55 @@
     "since": "2026-12-23T18:48:09Z",
     "runner_wait_since": null,
     "blocks": []
-   },
-   {
-    "pr": 989,
-    "title": "[PASTE-7] Prompt to expand the canvas when a paste is larger than the image",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/989",
-    "stage": "ci",
-    "waits": "CI running: merge-after-review / recheck",
-    "auto": true,
-    "opened": "2026-12-24T10:53:53Z",
-    "since": "2026-12-24T11:34:36Z",
-    "runner_wait_since": null,
-    "blocks": [
-     985,
-     986,
-     987
-    ]
    }
   ]
  },
- "generated": "2026-12-24T11:34:52+00:00",
+ "generated": "2026-12-24T11:36:12+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 0,
- "active": 1,
+ "agents_working": 1,
+ "active": 2,
  "rows": [
   {
-   "issue": 975,
-   "title": "[PASTE-7] Prompt to expand the canvas when a paste is larger than the image",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/975",
-   "pr": 989,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/989",
-   "phase": "merging",
-   "label": "Merging",
+   "issue": 985,
+   "title": "[CLONE-1] Clone Stamp stroke in core: copy pixels from a source offset",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/985",
+   "pr": null,
+   "pr_url": null,
+   "phase": "coding",
+   "label": "Codex is implementing",
+   "agent": true,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 0,
+   "elapsed_seconds": -3,
+   "started": "2026-12-24T11:36:16+00:00",
+   "finished": null,
+   "run_started": "2026-12-24T11:36:18Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51576731396"
+  },
+  {
+   "issue": 987,
+   "title": "[BUCKET-4] Paint Bucket Fill choice in the tool options bar",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/987",
+   "pr": null,
+   "pr_url": null,
+   "phase": "idle",
+   "label": "Started, nothing running",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 3704,
-   "elapsed_seconds": 3708,
-   "started": "2026-12-24T10:33:04+00:00",
+   "active_seconds": 0,
+   "elapsed_seconds": -5,
+   "started": "2026-12-24T11:36:18+00:00",
    "finished": null,
-   "run_started": "2026-12-24T10:53:56Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51569857739"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/987"
   },
   {
    "issue": 856,
@@ -1292,6 +1276,27 @@
    "finished": "2026-12-24T10:32:26+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/984"
+  },
+  {
+   "issue": 975,
+   "title": "[PASTE-7] Prompt to expand the canvas when a paste is larger than the image",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/975",
+   "pr": 989,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/989",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 3763,
+   "elapsed_seconds": 3767,
+   "started": "2026-12-24T10:33:04+00:00",
+   "finished": "2026-12-24T11:35:51+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/989"
   },
   {
    "issue": 988,
