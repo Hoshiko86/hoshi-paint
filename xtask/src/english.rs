@@ -6,8 +6,9 @@
 //! by a lowercase word, and fails on any not in `ALLOWED`.
 //!
 //! Not flagged: comments, `#[error(..)]` developer text, `eprintln!` logs,
-//! `expect`/`panic!`/`debug_assert` messages, and `#[cfg(test)]` modules (a
-//! file is scanned up to its first test module). Write developer-only text in
+//! `expect`/`panic!`/`debug_assert` messages, and test modules. The scan skips
+//! external `tests.rs` modules and stops at the first `#[cfg(test)]` module
+//! in each remaining file. Write developer-only text in
 //! lowercase so it never looks like UI copy.
 //!
 //! A second test applies a stricter rule to the Slint layouts in
@@ -286,6 +287,9 @@ mod tests {
                     .unwrap()
                     .to_string_lossy()
                     .replace('\\', "/");
+                if relative.ends_with("/tests.rs") {
+                    continue;
+                }
                 let source = std::fs::read_to_string(&file).unwrap();
                 let lines: Vec<&str> = source.lines().collect();
                 for (index, line) in lines.iter().enumerate() {
