@@ -24,10 +24,10 @@
     "title": "[IMPORT-2] Layers menu: Import From File\u2026",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/995",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest)",
+    "waits": "CI running: core (macos-latest)",
     "auto": true,
     "opened": "2026-12-24T13:40:49Z",
-    "since": "2026-12-24T14:06:05Z",
+    "since": "2026-12-24T14:11:53Z",
     "runner_wait_since": null,
     "blocks": []
    },
@@ -45,10 +45,10 @@
    }
   ]
  },
- "generated": "2026-12-24T14:16:34+00:00",
+ "generated": "2026-12-24T14:17:23+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 2,
+ "active": 1,
  "rows": [
   {
    "issue": 986,
@@ -57,7 +57,7 @@
    "pr": 995,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/995",
    "phase": "ci",
-   "label": "Code scanning is running",
+   "label": "CI is running",
    "agent": false,
    "questions": 0,
    "answers": 0,
@@ -72,33 +72,12 @@
     "deferred": 2,
     "answered_at": "2026-12-24T13:43:12+00:00"
    },
-   "active_seconds": 3871,
-   "elapsed_seconds": 3874,
+   "active_seconds": 3920,
+   "elapsed_seconds": 3923,
    "started": "2026-12-24T13:12:00+00:00",
    "finished": null,
    "run_started": "2026-12-24T14:05:46Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51600926715"
-  },
-  {
-   "issue": 994,
-   "title": "[CLONE-2] Clone Stamp tool in the controller: Ctrl+click source, locked offset",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/994",
-   "pr": 999,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/999",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2156,
-   "elapsed_seconds": 2156,
-   "started": "2026-12-24T13:40:38+00:00",
-   "finished": null,
-   "run_started": "2026-12-24T14:01:49Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51600258331"
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51600926762"
   },
   {
    "issue": 858,
@@ -1358,6 +1337,27 @@
    "finished": "2026-12-24T12:12:35+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/991"
+  },
+  {
+   "issue": 994,
+   "title": "[CLONE-2] Clone Stamp tool in the controller: Ctrl+click source, locked offset",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/994",
+   "pr": 999,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/999",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 2172,
+   "elapsed_seconds": 2172,
+   "started": "2026-12-24T13:40:38+00:00",
+   "finished": "2026-12-24T14:16:50+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/999"
   }
  ]
 }
