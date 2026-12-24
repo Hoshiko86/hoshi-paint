@@ -46,23 +46,11 @@
     "blocks": []
    },
    {
-    "pr": 972,
-    "title": "[CLEAN-41] Move pointer-down and pointer-move out of controller editing.rs",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/972",
-    "stage": "ci",
-    "waits": "CI running: merge-after-review / recheck",
-    "auto": true,
-    "opened": "2026-12-24T07:04:48Z",
-    "since": "2026-12-24T07:16:21Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
     "pr": 973,
     "title": "[SELJSON-2] Desktop: clipboard text writes and the selection JSON codec",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/973",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (windows-latest) and 2 more",
+    "waits": "CI running: Analyze (rust), coverage, merge-after-review / gate",
     "auto": true,
     "opened": "2026-12-24T07:06:08Z",
     "since": "2026-12-24T07:07:42Z",
@@ -71,10 +59,10 @@
    }
   ]
  },
- "generated": "2026-12-24T07:16:49+00:00",
+ "generated": "2026-12-24T07:17:57+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 3,
+ "active": 2,
  "rows": [
   {
    "issue": 961,
@@ -98,33 +86,12 @@
     "deferred": 2,
     "answered_at": "2026-12-24T06:35:56+00:00"
    },
-   "active_seconds": 3962,
-   "elapsed_seconds": 3965,
+   "active_seconds": 4030,
+   "elapsed_seconds": 4033,
    "started": "2026-12-24T06:10:44+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/964"
-  },
-  {
-   "issue": 968,
-   "title": "[CLEAN-41] Move pointer-down and pointer-move out of controller editing.rs",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/968",
-   "pr": 972,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/972",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2147,
-   "elapsed_seconds": 2149,
-   "started": "2026-12-24T06:41:00+00:00",
-   "finished": null,
-   "run_started": "2026-12-24T07:04:51Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51532421859"
   },
   {
    "issue": 970,
@@ -140,8 +107,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2128,
-   "elapsed_seconds": 2128,
+   "active_seconds": 2196,
+   "elapsed_seconds": 2196,
    "started": "2026-12-24T06:41:21+00:00",
    "finished": null,
    "run_started": "2026-12-24T07:06:10Z",
@@ -755,7 +722,7 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 3083,
+   "active_seconds": 1904,
    "elapsed_seconds": 3085,
    "started": "2026-12-24T01:02:44+00:00",
    "finished": "2026-12-24T01:54:09+00:00",
@@ -1213,6 +1180,27 @@
    "finished": "2026-12-24T07:15:55+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/971"
+  },
+  {
+   "issue": 968,
+   "title": "[CLEAN-41] Move pointer-down and pointer-move out of controller editing.rs",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/968",
+   "pr": 972,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/972",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 2195,
+   "elapsed_seconds": 2197,
+   "started": "2026-12-24T06:41:00+00:00",
+   "finished": "2026-12-24T07:17:37+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/972"
   }
  ]
 }
