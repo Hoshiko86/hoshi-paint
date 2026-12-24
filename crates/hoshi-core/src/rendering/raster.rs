@@ -1,8 +1,12 @@
 //! Pixel coverage and premultiplied sampling, shared by preview and commit.
+
+mod perimeter;
+mod rectangle;
+
 use super::{FillPattern, LineStyle, Shape, ShapeKind, ShapeStyle};
 use crate::{
     Color,
-    convert::{index_f64, saturating_u8, saturating_usize},
+    convert::index_f64,
     geometry::{Frame, Point, PreparedTransform},
 };
 const ARC_STEPS: usize = 128;
@@ -11,31 +15,6 @@ fn outline_width(style: ShapeStyle) -> Option<f64> {
     match style {
         ShapeStyle::Fill(_) => None,
         ShapeStyle::Outline { width, .. } | ShapeStyle::Both { width, .. } => Some(width),
-    }
-}
-
-// Clockwise from the top-left tangent. The arc centers are at (±x, ±y).
-fn rounded_perimeter_distance(p: Point, x: f64, y: f64, radius: f64) -> f64 {
-    let horizontal = 2. * x;
-    let vertical = 2. * y;
-    let arc = radius * std::f64::consts::FRAC_PI_2;
-    let half = horizontal + vertical + 2. * arc;
-    let dx = p.x.abs() - x;
-    let dy = p.y.abs() - y;
-    if dx > 0. && dy > 0. {
-        let from_horizontal = radius * dx.atan2(dy);
-        match (p.x > 0., p.y > 0.) {
-            (true, false) => horizontal + from_horizontal,
-            (true, true) => half - from_horizontal,
-            (false, true) => half + horizontal + from_horizontal,
-            (false, false) => 2. * half - from_horizontal,
-        }
-    } else if dy >= dx {
-        if p.y <= 0. { x + p.x } else { half + x - p.x }
-    } else if p.x >= 0. {
-        horizontal + arc + y + p.y
-    } else {
-        half + horizontal + arc + y - p.y
     }
 }
 
@@ -124,56 +103,6 @@ impl RasterShape {
         outline_width(self.shape.style)
     }
 
-    fn perimeter_distance(&self, p: Point, width: f64) -> f64 {
-        match self.shape.kind {
-            ShapeKind::Rectangle | ShapeKind::RoundedRectangle => {
-                // Project onto the closest centerline edge, running clockwise
-                // from the top-left. Width is inset, preserving existing bounds.
-                let (rx, ry) = (
-                    (f64::from(self.shape.width) - width).max(0.) / 2.,
-                    (f64::from(self.shape.height) - width).max(0.) / 2.,
-                );
-                if self.shape.kind == ShapeKind::RoundedRectangle {
-                    let radius = self.shape.inset_radius(width / 2.);
-                    if radius > 0. {
-                        return rounded_perimeter_distance(p, rx - radius, ry - radius, radius);
-                    }
-                }
-                let x = p.x.clamp(-rx, rx) + rx;
-                let y = p.y.clamp(-ry, ry) + ry;
-                let edges = [
-                    (p.y + ry).abs(),
-                    (p.x - rx).abs(),
-                    (p.y - ry).abs(),
-                    (p.x + rx).abs(),
-                ];
-                let mut edge = 0;
-                for candidate in 1..edges.len() {
-                    if edges[candidate].total_cmp(&edges[edge]).is_lt() {
-                        edge = candidate;
-                    }
-                }
-                match edge {
-                    0 => x,
-                    1 => 2. * rx + y,
-                    2 => 4. * rx + 2. * ry - x,
-                    _ => 4. * rx + 4. * ry - y,
-                }
-            }
-            ShapeKind::Ellipse => {
-                let (rx, ry) = self.ellipse_radii;
-                let angle = (p.x / rx)
-                    .atan2(-p.y / ry)
-                    .rem_euclid(std::f64::consts::TAU);
-                let position = angle * index_f64(ARC_STEPS) / std::f64::consts::TAU;
-                let index = saturating_usize(position.floor()).min(ARC_STEPS - 1);
-                self.arc_lengths[index]
-                    + (self.arc_lengths[index + 1] - self.arc_lengths[index])
-                        * (position - index_f64(index))
-            }
-        }
-    }
-
     fn fill_at(&self, p: Point, color: Color) -> Color {
         let x = p.x + f64::from(self.shape.width) / 2.;
         let y = p.y + f64::from(self.shape.height) / 2.;
@@ -214,106 +143,6 @@ impl RasterShape {
                 }
             }
         }
-    }
-
-    // Exact polygon/pixel intersection keeps even sub-sample-width rectangle
-    // strokes visible. The clipped polygon has at most eight vertices; fixed
-    // stack buffers avoid allocating memory for each boundary pixel.
-    fn rectangle_coverage(&self, x: u32, y: u32, inset: f64) -> f64 {
-        let rx = f64::from(self.shape.width) / 2. - inset;
-        let ry = f64::from(self.shape.height) / 2. - inset;
-        if rx <= 0. || ry <= 0. {
-            return 0.;
-        }
-        let mut input = [Point::default(); 12];
-        for (point, (dx, dy)) in input
-            .iter_mut()
-            .zip([(0., 0.), (1., 0.), (1., 1.), (0., 1.)])
-        {
-            *point = self
-                .transform
-                .to_local(Point::new(f64::from(x) + dx, f64::from(y) + dy));
-        }
-        let mut count = 4;
-        for (axis, sign, limit) in [(0, 1., rx), (0, -1., rx), (1, 1., ry), (1, -1., ry)] {
-            if count == 0 {
-                return 0.;
-            }
-            let coordinate = |p: Point| if axis == 0 { p.x * sign } else { p.y * sign };
-            let mut output = [Point::default(); 12];
-            let mut length = 0;
-            let mut previous = input[count - 1];
-            for &current in &input[..count] {
-                let from = coordinate(previous);
-                let to = coordinate(current);
-                if (from <= limit) != (to <= limit) {
-                    let t = (limit - from) / (to - from);
-                    output[length] = Point::new(
-                        previous.x + t * (current.x - previous.x),
-                        previous.y + t * (current.y - previous.y),
-                    );
-                    length += 1;
-                }
-                if to <= limit {
-                    output[length] = current;
-                    length += 1;
-                }
-                previous = current;
-            }
-            input = output;
-            count = length;
-        }
-        if count < 3 {
-            return 0.;
-        }
-        let mut twice_area = 0.;
-        // Translate before the shoelace sum to avoid cancellation in huge
-        // document coordinates when a pixel covers only a tiny sliver.
-        let origin = input[0];
-        for i in 1..count - 1 {
-            let a = Point::new(input[i].x - origin.x, input[i].y - origin.y);
-            let b = Point::new(input[i + 1].x - origin.x, input[i + 1].y - origin.y);
-            twice_area += a.x * b.y - a.y * b.x;
-        }
-        (twice_area.abs() / 2.).clamp(0., 1.)
-    }
-    fn rectangle_color_at(&self, x: u32, y: u32) -> Option<Color> {
-        let outer = self.rectangle_coverage(x, y, 0.);
-        let (first, first_coverage, second, second_coverage) = match self.shape.style {
-            ShapeStyle::Fill(color) => (color, outer, Color::TRANSPARENT, 0.),
-            ShapeStyle::Outline { color, width } => (
-                color,
-                (outer - self.rectangle_coverage(x, y, width)).max(0.),
-                Color::TRANSPARENT,
-                0.,
-            ),
-            ShapeStyle::Both {
-                fill,
-                outline,
-                width,
-            } => {
-                let inner = self.rectangle_coverage(x, y, width);
-                (fill, inner, outline, (outer - inner).max(0.))
-            }
-        };
-        let weights = [
-            f64::from(first.a) * first_coverage,
-            f64::from(second.a) * second_coverage,
-        ];
-        let alpha = weights[0] + weights[1];
-        if alpha.round() == 0. {
-            return None;
-        }
-        let channel = |a: u8, b: u8| {
-            let weighted = f64::from(a) * weights[0] + f64::from(b) * weights[1];
-            saturating_u8((weighted / alpha).round())
-        };
-        Some(Color::rgba(
-            channel(first.r, second.r),
-            channel(first.g, second.g),
-            channel(first.b, second.b),
-            saturating_u8(alpha.round()),
-        ))
     }
 
     pub(crate) fn color_at(&self, x: u32, y: u32) -> Option<Color> {
@@ -383,7 +212,7 @@ impl RasterShape {
 mod tests {
     use super::*;
 
-    fn dashed_rectangle(height: u32, radius: f64) -> RasterShape {
+    pub(super) fn dashed_rectangle(height: u32, radius: f64) -> RasterShape {
         let mut shape = Shape::new(
             ShapeKind::RoundedRectangle,
             0,
@@ -408,25 +237,5 @@ mod tests {
         assert!((first - 48. * std::f64::consts::FRAC_PI_4).abs() < 1e-9);
         // A horizontal pixel projects onto the 45-degree tangent.
         assert!((next - first - std::f64::consts::FRAC_1_SQRT_2).abs() < 0.01);
-    }
-
-    #[test]
-    fn dash_distance_accumulates_straights_and_quarter_circles() {
-        let raster = dashed_rectangle(60, 12.);
-        let arc = 10. * std::f64::consts::FRAC_PI_2;
-        let half = 76. + 36. + 2. * arc;
-        for (x, y, distance) in [
-            (-38., -28., 0.),
-            (38., -28., 76.),
-            (48., -18., 76. + arc),
-            (48., 18., 112. + arc),
-            (38., 28., half),
-            (-38., 28., half + 76.),
-            (-48., 18., half + 76. + arc),
-            (-48., -18., half + 112. + arc),
-        ] {
-            let actual = raster.perimeter_distance(Point::new(x, y), 4.);
-            assert!((actual - distance).abs() < 1e-9);
-        }
     }
 }
