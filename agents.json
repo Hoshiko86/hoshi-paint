@@ -1,38 +1,12 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 1,
   "slots": 4,
-  "up_next": [
-   {
-    "issue": 986,
-    "title": "[IMPORT-2] Layers menu: Import From File\u2026",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/986",
-    "first": false,
-    "state": "files",
-    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs in use by PR 992",
-    "held_by": [
-     "PR 992"
-    ]
-   }
-  ],
+  "up_next": [],
   "held": [],
   "main_red": false,
   "codex_running": 0,
   "merge_line": [
-   {
-    "pr": 992,
-    "title": "[CLONE-1] Clone Stamp stroke in core: copy pixels from a source offset",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/992",
-    "stage": "merging",
-    "waits": "Ready: merges automatically",
-    "auto": true,
-    "opened": "2026-12-24T12:03:04Z",
-    "since": "2026-12-24T12:25:28Z",
-    "runner_wait_since": null,
-    "blocks": [
-     986
-    ]
-   },
    {
     "pr": 882,
     "title": "Dashboard: shorter auditor card with pages and plain titles",
@@ -47,39 +21,31 @@
    }
   ]
  },
- "generated": "2026-12-24T13:11:00+00:00",
+ "generated": "2026-12-24T13:12:01+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
  "rows": [
   {
-   "issue": 985,
-   "title": "[CLONE-1] Clone Stamp stroke in core: copy pixels from a source offset",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/985",
-   "pr": 992,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/992",
-   "phase": "review",
-   "label": "PR open, waiting for review",
+   "issue": 986,
+   "title": "[IMPORT-2] Layers menu: Import From File\u2026",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/986",
+   "pr": null,
+   "pr_url": null,
+   "phase": "idle",
+   "label": "Started, nothing running",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
-   "fix_rounds": 1,
-   "audit": {
-    "audits": 1,
-    "findings": 3,
-    "accepted": 2,
-    "resolved": 0,
-    "declined": 0,
-    "deferred": 1,
-    "answered_at": "2026-12-24T12:05:15+00:00"
-   },
-   "active_seconds": 5682,
-   "elapsed_seconds": 5684,
-   "started": "2026-12-24T11:36:16+00:00",
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 0,
+   "elapsed_seconds": 1,
+   "started": "2026-12-24T13:12:00+00:00",
    "finished": null,
    "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/992"
+   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/986"
   },
   {
    "issue": 858,
@@ -831,7 +797,7 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1383,
+   "active_seconds": 0,
    "elapsed_seconds": 2601,
    "started": "2026-12-24T03:41:44+00:00",
    "finished": "2026-12-24T04:25:05+00:00",
@@ -1289,6 +1255,35 @@
    "finished": "2026-12-24T11:29:07+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/990"
+  },
+  {
+   "issue": 985,
+   "title": "[CLONE-1] Clone Stamp stroke in core: copy pixels from a source offset",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/985",
+   "pr": 992,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/992",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 1,
+   "audit": {
+    "audits": 1,
+    "findings": 3,
+    "accepted": 2,
+    "resolved": 0,
+    "declined": 0,
+    "deferred": 1,
+    "answered_at": "2026-12-24T12:05:15+00:00"
+   },
+   "active_seconds": 5720,
+   "elapsed_seconds": 5722,
+   "started": "2026-12-24T11:36:16+00:00",
+   "finished": "2026-12-24T13:11:38+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/992"
   },
   {
    "issue": 987,
