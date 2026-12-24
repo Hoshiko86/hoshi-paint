@@ -1,3 +1,5 @@
+//! JSON file store for the panel layout.
+
 use super::{Layout, Panel, PanelState};
 use crate::FloatRect;
 use crate::snap::{Anchor, Edge};
@@ -49,8 +51,6 @@ impl LayoutStore {
 
     /// Atomically replaces the saved layout and workspace, if persistence is enabled.
     pub(crate) fn save(&self, layout: &Layout, workspace: FloatRect) -> Result<(), LayoutError> {
-        use super::LayoutError;
-
         let Some(path) = &self.path else {
             return Ok(());
         };
