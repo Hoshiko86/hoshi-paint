@@ -46,8 +46,18 @@ impl Controller {
             self.document.width().max(pixels.width()),
             self.document.height().max(pixels.height()),
         )?;
-        self.commit()?;
+        self.composite_cache.get_mut().clear();
+        self.end_move_pixels_drag()?;
+        // finish_edit would publish floating pixels before core can stage them
+        // with the import, discarding redo even if the import fails.
+        if self.has_floating() {
+            self.clear_gesture();
+            self.pick = None;
+        } else {
+            self.finish_edit()?;
+        }
         self.document.import_layer(pixels, name)?;
+        self.edit_state.pixel_pivot = None;
         self.composite_cache.get_mut().sync_size(&self.document);
         Ok(())
     }

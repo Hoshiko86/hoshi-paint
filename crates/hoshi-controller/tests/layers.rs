@@ -405,3 +405,81 @@ fn import_commits_live_shape_and_resizes_cached_composite() {
     c.undo().unwrap();
     assert_eq!(c.composite(), preview);
 }
+
+#[test]
+fn failed_import_preserves_floating_pixels_and_redo() {
+    use hoshi_core::{Color, PixelStore};
+
+    let mut c = Controller::new(160, 20_001).unwrap();
+    let ink = Color::rgba(20, 60, 90, 255);
+    c.paste(&PixelStore::new(40, 40, ink)).unwrap();
+    c.pointer_down(12., 12.).unwrap();
+    c.pointer_move(62., 42.).unwrap();
+    c.pointer_up().unwrap();
+    assert!(c.undo().unwrap());
+    assert_eq!(c.document().floating_bounds(), Some((0, 0, 40, 40)));
+
+    // Padding this uniform image by one row exceeds the default memory budget.
+    let pixels = PixelStore::new(20_000, 20_000, ink);
+    assert_eq!(
+        c.import_layer(&pixels, "Photo"),
+        Err(ControllerError::Core(Error::MemoryLimit))
+    );
+    assert_eq!(c.document().floating_bounds(), Some((0, 0, 40, 40)));
+    assert!(c.redo().unwrap());
+    assert_eq!(c.document().floating_bounds(), Some((50, 30, 40, 40)));
+}
+
+#[test]
+fn import_with_idle_selection_tool_leaves_selection_changes_to_core() {
+    use hoshi_core::{Color, PixelStore};
+
+    for width in [8, 20] {
+        let mut c = Controller::new(16, 16).unwrap();
+        c.set_tool(Tool::RectangleSelect).unwrap();
+        c.select_all().unwrap();
+        let selection = c.selection_bounds();
+        let before = c.document().undo_len();
+        let pixels = PixelStore::new(width, 8, Color::TRANSPARENT);
+        c.import_layer(&pixels, "Photo").unwrap();
+        assert_eq!(
+            c.selection_bounds(),
+            if width <= 16 { selection } else { None }
+        );
+        assert_eq!(c.document().undo_len(), before + 1);
+        assert!(c.undo().unwrap());
+        assert_eq!(c.selection_bounds(), selection);
+    }
+}
+
+#[test]
+fn growing_import_reclaims_cached_composite_under_memory_pressure() {
+    use hoshi_controller::PreviewImage;
+    use hoshi_core::{Color, PixelStore, TILE_SIZE, configure_memory_budget, memory_usage};
+
+    // Isolate the process-wide budget from other tests.
+    if std::env::var_os("HOSHI_IMPORT_CHILD").is_none() {
+        let status = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", std::thread::current().name().unwrap()])
+            .env("HOSHI_IMPORT_CHILD", "1")
+            .status()
+            .unwrap();
+        assert!(status.success());
+        return;
+    }
+
+    let mut c = Controller::new(TILE_SIZE, TILE_SIZE).unwrap();
+    let ink = Color::rgba(20, 60, 90, 255);
+    c.new_image(TILE_SIZE, TILE_SIZE, 96., ink).unwrap();
+    let before = memory_usage();
+    c.cached_document_into::<PreviewImage>();
+    let cached = memory_usage() - before;
+    assert!(cached > 0);
+    // Allow one padded tile plus raw and compressed history buffers, with
+    // half a tile of headroom. Keeping the cached tile would exceed this.
+    configure_memory_budget(before + 3 * cached + cached / 2).unwrap();
+    let pixels = PixelStore::new(TILE_SIZE + 1, TILE_SIZE, Color::TRANSPARENT);
+    c.import_layer(&pixels, "Photo").unwrap();
+    assert_eq!(c.document().width(), TILE_SIZE + 1);
+    assert_eq!(c.document().composite_pixel(0, 0, false), ink);
+}
