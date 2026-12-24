@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use crate::flood::{self, FloodMode, Tolerance, ToleranceAlpha};
 use crate::geometry::{Frame, Point};
+use crate::polygon::PolygonSet;
 use crate::selection::{CombineMode, Selection, SelectionShape};
 use crate::{Document, Error, HistoryLabel};
 
@@ -59,14 +60,23 @@ pub enum SelectionArea<'a> {
     Ellipse(Frame),
     /// Freehand outline, closed implicitly.
     Lasso(&'a [Point]),
+    /// One or more implicitly closed contours with non-zero fill and oppositely wound holes.
+    Polygons(&'a [Vec<Point>]),
 }
 
 impl SelectionArea<'_> {
-    fn shape_and_label(
+    /// Largest absolute polygon coordinate accepted by the geometry backend.
+    pub const MAX_POLYGON_COORDINATE: f64 =
+        <f64 as i_overlay::i_float::float::number::FloatNumber>::MAX_COORDINATE;
+
+    fn combine(
         self,
-        coordinates: &mut Vec<(f64, f64)>,
-    ) -> Result<(SelectionShape<'_>, HistoryLabel), Error> {
-        Ok(match self {
+        document: &Document,
+        mode: SelectionMode,
+    ) -> Result<(Option<Selection>, HistoryLabel), Error> {
+        let coordinates;
+        let traced;
+        let (shape, label) = match self {
             SelectionArea::Rectangle {
                 x,
                 y,
@@ -85,17 +95,45 @@ impl SelectionArea<'_> {
                 (SelectionShape::Ellipse(frame), HistoryLabel::EllipseSelect)
             }
             SelectionArea::Lasso(points) => {
-                coordinates
-                    .try_reserve_exact(points.len())
-                    .map_err(|_| Error::MemoryLimit)?;
-                coordinates.extend(points.iter().map(|point| (point.x, point.y)));
+                coordinates = copy_points(points)?;
                 (
-                    SelectionShape::Lasso(coordinates),
+                    SelectionShape::Lasso(&coordinates),
                     HistoryLabel::LassoSelect,
                 )
             }
-        })
+            SelectionArea::Polygons(polygons) => {
+                if polygons.is_empty() || polygons.iter().any(|points| points.len() < 3) {
+                    return Err(Error::InvalidShape);
+                }
+                let mut contours = Vec::new();
+                contours
+                    .try_reserve_exact(polygons.len())
+                    .map_err(|_| Error::MemoryLimit)?;
+                for points in polygons {
+                    contours.push(copy_points(points)?);
+                }
+                // The traced path resolves non-zero winding during canvas clipping.
+                traced = PolygonSet::from_canonical_contours(contours)
+                    .map_err(|_| Error::InvalidShape)?;
+                (
+                    SelectionShape::Traced(&traced),
+                    HistoryLabel::PasteSelection,
+                )
+            }
+        };
+        let canvas = (document.width(), document.height());
+        let next = Selection::combine(document.selection(), shape, mode.into(), canvas)?;
+        Ok((next, label))
     }
+}
+
+fn copy_points(points: &[Point]) -> Result<Vec<(f64, f64)>, Error> {
+    let mut coordinates = Vec::new();
+    coordinates
+        .try_reserve_exact(points.len())
+        .map_err(|_| Error::MemoryLimit)?;
+    coordinates.extend(points.iter().map(|point| (point.x, point.y)));
+    Ok(coordinates)
 }
 
 impl Document {
@@ -145,9 +183,8 @@ impl Document {
     /// Combines an area with the current selection in one history step if it changes.
     pub fn select(&mut self, area: SelectionArea<'_>, mode: SelectionMode) -> Result<(), Error> {
         self.editable(self.selected_layer())?;
-        let mut coordinates = Vec::new();
-        let (shape, label) = area.shape_and_label(&mut coordinates)?;
-        self.combine_selection(shape, mode.into(), label)
+        let (next, label) = area.combine(self, mode)?;
+        self.set_selection(next, label)
     }
 
     /// Combines pixels matching the seed with the selection in one history step
@@ -274,14 +311,7 @@ impl Document {
         area: SelectionArea<'_>,
         mode: SelectionMode,
     ) -> Result<Vec<Vec<Point>>, Error> {
-        let mut coordinates = Vec::new();
-        let (shape, _) = area.shape_and_label(&mut coordinates)?;
-        let next = Selection::combine(
-            self.selection(),
-            shape,
-            mode.into(),
-            (self.width(), self.height()),
-        )?;
+        let (next, _) = area.combine(self, mode)?;
         Ok(next
             .iter()
             .flat_map(Selection::contours)

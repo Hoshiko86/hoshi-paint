@@ -111,3 +111,24 @@ fn previews_noops_and_toolbar_undo_keep_existing_history_contract() {
     doc.go_to_history_step(1).unwrap();
     assert_eq!(doc.composite(false)[0], Color::rgba(255, 0, 0, 255));
 }
+
+#[test]
+fn paste_selection_label_survives_disk_history_navigation() {
+    use hoshi_core::{SelectionArea, SelectionMode};
+    let mut doc = Document::new(8, 8).unwrap();
+    doc.select_all().unwrap();
+    let contours = doc.selection_contours();
+    doc.deselect_all().unwrap();
+    let bytes = doc.history_storage_bytes();
+    doc.select(SelectionArea::Polygons(&contours), SelectionMode::Replace)
+        .unwrap();
+    assert!(doc.history_storage_bytes() > bytes);
+    assert!(doc.undo().unwrap());
+    assert!(!doc.has_selection());
+    assert!(doc.redo().unwrap());
+    assert_eq!(doc.selection_contours(), contours);
+    assert_eq!(
+        doc.history_step(doc.history_position()).unwrap().label,
+        HistoryLabel::PasteSelection
+    );
+}

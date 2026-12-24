@@ -1123,3 +1123,40 @@ fn wand_full_tolerance_selects_the_entire_canvas() {
     assert_eq!(c.selection_bounds(), Some((0, 0, 5, 1)));
     assert_eq!(c.selection_contours().len(), 1);
 }
+
+#[test]
+fn pasting_selection_commits_the_live_rectangle_before_one_paste_step() {
+    let mut controller = controller_with_live_rectangle();
+    for invalid in [
+        vec![Point::new(0., 0.); 2],
+        vec![
+            Point::new(0., 0.),
+            Point::new(1., 0.),
+            Point::new(0., f64::MAX),
+        ],
+    ] {
+        assert_eq!(
+            controller.paste_selection(&[invalid], SelectionMode::Replace),
+            Err(ControllerError::Core(Error::InvalidShape))
+        );
+        assert!(controller.document().active_shape().is_some());
+        assert_eq!(controller.document().undo_len(), 0);
+    }
+
+    let mut source = Controller::new(16, 16).unwrap();
+    source
+        .select(rectangle(1., 2., 5., 6.), SelectionMode::Replace)
+        .unwrap();
+    let polygons = source.selection_polygons();
+    controller
+        .paste_selection(&polygons, SelectionMode::Replace)
+        .unwrap();
+    assert!(controller.document().active_shape().is_none());
+    assert_eq!(controller.document().undo_len(), 2);
+    assert_eq!(controller.history_steps()[1].label, HistoryLabel::Rectangle);
+    assert_eq!(
+        controller.history_steps()[2].label,
+        HistoryLabel::PasteSelection
+    );
+    assert_eq!(controller.selection_polygons(), polygons);
+}

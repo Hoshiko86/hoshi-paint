@@ -405,3 +405,127 @@ fn full_wand_keeps_a_large_canvas_sparse() {
     let pixels = doc.layers()[doc.selected_layer()].pixels();
     assert_eq!(pixels.tile_positions().count(), 1);
 }
+
+fn polygon_test_ellipse() -> SelectionArea<'static> {
+    SelectionArea::Ellipse(Frame {
+        center: Point::new(8., 8.),
+        width: 12.,
+        height: 8.,
+        angle_degrees: 24.,
+        flip_horizontal: false,
+        flip_vertical: false,
+    })
+}
+
+fn selection_mask(doc: &mut Document) -> Vec<Color> {
+    assert!(doc.fill_selection(Color::rgba(0, 255, 0, 255)).unwrap());
+    let pixels = doc.layers()[0].pixels();
+    let mask = (0..doc.height())
+        .flat_map(|y| (0..doc.width()).map(move |x| pixels.get(x, y)))
+        .collect();
+    assert!(doc.undo().unwrap());
+    mask
+}
+
+#[test]
+fn selection_contours_round_trip_through_polygons() {
+    let lasso = [Point::new(1., 3.), Point::new(17., 7.), Point::new(4., 15.)];
+    let outer = rectangle(1., 1., 17., 16.);
+    for (area, hole) in [
+        (outer, false),
+        (polygon_test_ellipse(), false),
+        (SelectionArea::Lasso(&lasso), false),
+        (outer, true),
+    ] {
+        let mut doc = Document::new(20, 20).unwrap();
+        doc.select(area, SelectionMode::Replace).unwrap();
+        if hole {
+            doc.select(rectangle(4., 4., 6., 5.), SelectionMode::Subtract)
+                .unwrap();
+            assert_eq!(doc.selection_contours().len(), 2);
+        }
+        let contours = doc.selection_contours();
+        let bounds = doc.selection_bounds();
+        let mask = selection_mask(&mut doc);
+        let mut rebuilt = Document::new(20, 20).unwrap();
+        rebuilt
+            .select(SelectionArea::Polygons(&contours), SelectionMode::Replace)
+            .unwrap();
+        assert_eq!(rebuilt.selection_bounds(), bounds);
+        assert_eq!(rebuilt.undo_len(), 1);
+        assert_eq!(
+            rebuilt.history_step(1).unwrap().label,
+            HistoryLabel::PasteSelection
+        );
+        assert_eq!(selection_mask(&mut rebuilt), mask);
+    }
+}
+
+#[test]
+fn polygon_add_unions_with_an_ellipse() {
+    let mut doc = Document::new(20, 20).unwrap();
+    doc.select(polygon_test_ellipse(), SelectionMode::Replace)
+        .unwrap();
+    let expected = doc
+        .preview_selection_contours(rectangle(8., 6., 10., 4.), SelectionMode::Add)
+        .unwrap();
+    let polygons = [vec![
+        Point::new(8., 6.),
+        Point::new(18., 6.),
+        Point::new(18., 10.),
+        Point::new(8., 10.),
+        Point::new(8., 6.),
+    ]];
+    doc.select(SelectionArea::Polygons(&polygons), SelectionMode::Add)
+        .unwrap();
+    assert_eq!(doc.selection_contours(), expected);
+}
+
+#[test]
+fn invalid_polygons_leave_selection_and_redo_intact() {
+    let mut doc = Document::new(20, 20).unwrap();
+    doc.select_all().unwrap();
+    doc.deselect_all().unwrap();
+    assert!(doc.undo().unwrap());
+    let before = doc.selection_contours();
+    let history = doc.history_steps();
+    let a = Point::new(1., 1.);
+    let b = Point::new(3., 1.);
+    for polygons in [
+        vec![],
+        vec![vec![a, b]],
+        vec![before[0].clone(), vec![a, b, Point::new(2., f64::NAN)]],
+    ] {
+        assert_eq!(
+            doc.select(SelectionArea::Polygons(&polygons), SelectionMode::Replace),
+            Err(Error::InvalidShape)
+        );
+        assert_eq!(doc.selection_contours(), before);
+        assert_eq!(doc.history_steps(), history);
+    }
+}
+
+#[test]
+fn polygons_clip_to_the_canvas_and_empty_replace_deselects() {
+    let mut doc = Document::new(4, 2).unwrap();
+    for x in [-1., 5.] {
+        let polygons = [vec![
+            Point::new(x, 0.),
+            Point::new(x + 3., 0.),
+            Point::new(x + 3., 3.),
+            Point::new(x, 3.),
+        ]];
+        let area = SelectionArea::Polygons(&polygons);
+        let preview = doc
+            .preview_selection_contours(area, SelectionMode::Replace)
+            .unwrap();
+        doc.select(area, SelectionMode::Replace).unwrap();
+        assert_eq!(doc.selection_contours(), preview);
+        if x < 0. {
+            assert_eq!(doc.selection_bounds(), Some((0, 0, 2, 2)));
+            assert_mask(&mut doc, ["##..", "##.."]);
+        } else {
+            assert!(!doc.has_selection());
+        }
+    }
+}
