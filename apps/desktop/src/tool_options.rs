@@ -11,20 +11,28 @@ use hoshi_controller::{
 use hoshi_core::{FloodMode, FloodSampling, Resampling, ShapeKind, Tolerance};
 use slint::ComponentHandle;
 
-const PIXEL_RESAMPLING: [Resampling; 3] = [
-    Resampling::Nearest,
-    Resampling::Bilinear,
+// Match the Resize Image dialog and the Move Pixels choice list.
+const PIXEL_RESAMPLING: [Resampling; 8] = [
     Resampling::Bicubic,
+    Resampling::BicubicSmooth,
+    Resampling::Bilinear,
+    Resampling::BilinearLowQuality,
+    Resampling::AdaptiveSharp,
+    Resampling::Lanczos,
+    Resampling::Fant,
+    Resampling::Nearest,
 ];
 
 /// Project controller settings while retaining the session's screen source.
 pub(super) fn refresh(ui: &AppWindow, state: &Workspace) {
     let settings = state.settings();
-    ui.set_pixel_resampling(match settings.pixel_resampling {
-        Resampling::Nearest => 0,
-        Resampling::Bilinear => 1,
-        _ => 2,
-    });
+    ui.set_pixel_resampling(
+        PIXEL_RESAMPLING
+            .iter()
+            .position(|&method| method == settings.pixel_resampling)
+            .and_then(|index| i32::try_from(index).ok())
+            .unwrap_or(0),
+    );
     let brush = settings.brush;
     ui.set_brush_hardness(i32::from(brush.hardness.get()));
     ui.set_brush_spacing(i32::from(brush.spacing.get()));

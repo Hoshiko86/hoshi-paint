@@ -279,8 +279,9 @@ fn copy_rotate_resize_and_resample_use_the_canvas_and_shared_settings() {
     )
     .unwrap()
     .mock_single_click(PointerEventButton::Left);
-    key(&ui, Key::UpArrow.into());
-    key(&ui, Key::UpArrow.into());
+    for _ in 0..7 {
+        key(&ui, Key::DownArrow.into());
+    }
     key(&ui, Key::Return.into());
     assert_eq!(
         state.borrow().settings().pixel_resampling,
@@ -299,6 +300,7 @@ fn copy_rotate_resize_and_resample_use_the_canvas_and_shared_settings() {
         state.borrow().document().pixel_resampling(),
         Resampling::Nearest
     );
+    ui.invoke_select_pixel_resampling(0); // Switch to Bicubic in the new tab.
     ui.invoke_activate_document(previous as i32);
     assert_eq!(ui.get_pixel_resampling(), 0);
     ui.hide().unwrap();

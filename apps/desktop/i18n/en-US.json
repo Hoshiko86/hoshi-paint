@@ -452,6 +452,7 @@
   "maintain_aspect": "Maintain aspect ratio",
   "resolution": "Resolution",
   "resolution_label": "Resolution in pixels per inch",
+  "pixel_resampling": "Resampling",
   "pixels_per_inch": "pixels/inch",
   "resampling": "Resampling",
   "resample_bicubic": "Bicubic",

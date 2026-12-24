@@ -452,6 +452,7 @@
   "maintain_aspect": "Mantener la relación de aspecto",
   "resolution": "Resolución",
   "resolution_label": "Resolución en píxeles por pulgada",
+  "pixel_resampling": "Remuestreo",
   "pixels_per_inch": "píxeles/pulgada",
   "resampling": "Remuestreo",
   "resample_bicubic": "Bicúbico",
