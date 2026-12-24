@@ -18,25 +18,13 @@
     "since": "2026-12-23T18:48:09Z",
     "runner_wait_since": null,
     "blocks": []
-   },
-   {
-    "pr": 956,
-    "title": "[CLEAN-37] Move color library binders out of desktop color_library.rs",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/956",
-    "stage": "ci",
-    "waits": "CI running: merge-after-review / merge",
-    "auto": true,
-    "opened": "2026-12-24T05:05:48Z",
-    "since": "2026-12-24T05:27:23Z",
-    "runner_wait_since": null,
-    "blocks": []
    }
   ]
  },
- "generated": "2026-12-24T05:27:02+00:00",
+ "generated": "2026-12-24T05:27:50+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 2,
- "active": 3,
+ "active": 2,
  "rows": [
   {
    "issue": 935,
@@ -52,8 +40,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1366,
-   "elapsed_seconds": 1369,
+   "active_seconds": 1414,
+   "elapsed_seconds": 1417,
    "started": "2026-12-24T05:04:13+00:00",
    "finished": null,
    "run_started": "2026-12-24T05:04:16Z",
@@ -73,33 +61,12 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1364,
-   "elapsed_seconds": 1366,
+   "active_seconds": 1412,
+   "elapsed_seconds": 1414,
    "started": "2026-12-24T05:04:16+00:00",
    "finished": null,
    "run_started": "2026-12-24T05:04:18Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51514411743"
-  },
-  {
-   "issue": 948,
-   "title": "[CLEAN-37] Move color library binders out of desktop color_library.rs",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/948",
-   "pr": 956,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/956",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2761,
-   "elapsed_seconds": 2764,
-   "started": "2026-12-24T04:40:58+00:00",
-   "finished": null,
-   "run_started": "2026-12-24T05:05:51Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51514636371"
   },
   {
    "issue": 850,
@@ -1041,6 +1008,27 @@
    "finished": "2026-12-24T05:13:57+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/950"
+  },
+  {
+   "issue": 948,
+   "title": "[CLEAN-37] Move color library binders out of desktop color_library.rs",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/948",
+   "pr": 956,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/956",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 2789,
+   "elapsed_seconds": 2792,
+   "started": "2026-12-24T04:40:58+00:00",
+   "finished": "2026-12-24T05:27:30+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/956"
   }
  ]
 }
