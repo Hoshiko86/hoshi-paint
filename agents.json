@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 1,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [
    {
@@ -9,9 +9,8 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/986",
     "first": false,
     "state": "files",
-    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs, apps/desktop/ui/main-window.slint in use by #987, PR 992",
+    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs in use by PR 992",
     "held_by": [
-     "#987",
      "PR 992"
     ]
    }
@@ -48,10 +47,10 @@
    }
   ]
  },
- "generated": "2026-12-24T12:12:16+00:00",
+ "generated": "2026-12-24T12:12:59+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 2,
+ "active": 1,
  "rows": [
   {
    "issue": 985,
@@ -75,33 +74,12 @@
     "deferred": 1,
     "answered_at": "2026-12-24T12:05:15+00:00"
    },
-   "active_seconds": 2158,
-   "elapsed_seconds": 2160,
+   "active_seconds": 2201,
+   "elapsed_seconds": 2203,
    "started": "2026-12-24T11:36:16+00:00",
    "finished": null,
    "run_started": "2026-12-24T12:03:06Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51580953930"
-  },
-  {
-   "issue": 987,
-   "title": "[BUCKET-4] Paint Bucket Fill choice in the tool options bar",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/987",
-   "pr": 991,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/991",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2155,
-   "elapsed_seconds": 2158,
-   "started": "2026-12-24T11:36:18+00:00",
-   "finished": null,
-   "run_started": "2026-12-24T12:00:27Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51580515707"
   },
   {
    "issue": 856,
@@ -1340,6 +1318,27 @@
    "finished": "2026-12-24T11:29:07+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/990"
+  },
+  {
+   "issue": 987,
+   "title": "[BUCKET-4] Paint Bucket Fill choice in the tool options bar",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/987",
+   "pr": 991,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/991",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 2174,
+   "elapsed_seconds": 2177,
+   "started": "2026-12-24T11:36:18+00:00",
+   "finished": "2026-12-24T12:12:35+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/991"
   }
  ]
 }
