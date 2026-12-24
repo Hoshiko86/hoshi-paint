@@ -441,6 +441,7 @@ catalog_keys! {
         history_brightness_contrast,
         history_brush,
         history_canvas_size,
+        history_clone_stamp,
         history_crop_to_selection,
         history_cut,
         history_delete_layer,

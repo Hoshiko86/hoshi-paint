@@ -93,6 +93,7 @@
   "history_move_pixels": "History row for moving selected content. Short verb phrase matching the tool name.",
   "history_oldest": "History row marking the earliest state still available to restore. Short noun phrase.",
   "history_pencil": "History row for a pencil stroke. Use the short tool noun.",
+  "history_clone_stamp": "History row for a stroke that copies pixels from a source area. Use the tool name.",
   "history_rectangle": "History row for drawing a rectangle. One shape noun.",
   "history_rectangle_select": "History row. Short label for the step that made a rectangular selection.",
   "history_rename_layer": "History row. Short label for the step that changed a layer name.",

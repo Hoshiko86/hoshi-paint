@@ -44,6 +44,7 @@ fn label_key(label: HistoryLabel) -> &'static str {
         HistoryLabel::LineCurve => "history_line_curve",
         HistoryLabel::Brush => "history_brush",
         HistoryLabel::Pencil => "history_pencil",
+        HistoryLabel::CloneStamp => "history_clone_stamp",
         HistoryLabel::Eraser => "history_eraser",
         HistoryLabel::Resolution => "history_resolution",
         HistoryLabel::CanvasSize => "history_canvas_size",
