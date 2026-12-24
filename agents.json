@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 1,
+  "slots_used": 2,
   "slots": 4,
   "up_next": [
    {
@@ -17,7 +17,7 @@
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 882,
@@ -57,11 +57,32 @@
    }
   ]
  },
- "generated": "2026-12-24T04:14:35+00:00",
+ "generated": "2026-12-24T04:15:21+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 0,
+ "agents_working": 1,
  "active": 3,
  "rows": [
+  {
+   "issue": 934,
+   "title": "[SEL-14] Selection mode in the tool options bar: Normal, Fixed Ratio, Fixed Size",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/934",
+   "pr": null,
+   "pr_url": null,
+   "phase": "coding",
+   "label": "Codex is implementing",
+   "agent": true,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 39,
+   "elapsed_seconds": 42,
+   "started": "2026-12-24T04:14:39+00:00",
+   "finished": null,
+   "run_started": "2026-12-24T04:14:42Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51507339074"
+  },
   {
    "issue": 931,
    "title": "[CLEAN-31] Split desktop workspace.rs: settings forwarding and document lifecycle",
@@ -84,8 +105,8 @@
     "deferred": 4,
     "answered_at": "2026-12-24T04:05:20+00:00"
    },
-   "active_seconds": 1975,
-   "elapsed_seconds": 1978,
+   "active_seconds": 2021,
+   "elapsed_seconds": 2024,
    "started": "2026-12-24T03:41:37+00:00",
    "finished": null,
    "run_started": "2026-12-24T04:01:53Z",
@@ -105,33 +126,12 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1969,
-   "elapsed_seconds": 1971,
+   "active_seconds": 2015,
+   "elapsed_seconds": 2017,
    "started": "2026-12-24T03:41:44+00:00",
    "finished": null,
    "run_started": "2026-12-24T04:00:11Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51505203437"
-  },
-  {
-   "issue": 934,
-   "title": "[SEL-14] Selection mode in the tool options bar: Normal, Fixed Ratio, Fixed Size",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/934",
-   "pr": null,
-   "pr_url": null,
-   "phase": "idle",
-   "label": "Started, nothing running",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 0,
-   "elapsed_seconds": -3,
-   "started": "2026-12-24T04:14:39+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/934"
   },
   {
    "issue": 844,
