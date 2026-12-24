@@ -20,18 +20,6 @@
     "blocks": []
    },
    {
-    "pr": 1003,
-    "title": "[CLONE-4] Clone Stamp source and destination circles on the canvas",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1003",
-    "stage": "ci_failed",
-    "waits": "CI failed: merge-after-review / gate",
-    "auto": true,
-    "opened": "2026-12-24T17:04:45Z",
-    "since": "2026-12-24T17:20:59Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
     "pr": 996,
     "title": "ADR 0019 (proposed): split catalogs, translations and UI state by area",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/996",
@@ -45,32 +33,11 @@
    }
   ]
  },
- "generated": "2026-12-24T17:57:44+00:00",
+ "generated": "2026-12-24T18:40:52+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
-  {
-   "issue": 1002,
-   "title": "[CLONE-4] Clone Stamp source and destination circles on the canvas",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1002",
-   "pr": 1003,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1003",
-   "phase": "merging",
-   "label": "Ready, waiting to merge",
-   "agent": false,
-   "questions": 1,
-   "answers": 1,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 3651,
-   "elapsed_seconds": 4634,
-   "started": "2026-12-24T16:40:30+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1003"
-  },
   {
    "issue": 861,
    "title": "[LASSO-2] Lasso Select tool in the controller",
@@ -91,35 +58,6 @@
    "finished": "2026-12-23T22:48:58+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/869"
-  },
-  {
-   "issue": 862,
-   "title": "[ADJ-5] Invert Alpha adjustment in core",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/862",
-   "pr": 875,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/875",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 1,
-   "answers": 1,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": {
-    "audits": 1,
-    "findings": 0,
-    "accepted": 0,
-    "resolved": 0,
-    "declined": 0,
-    "deferred": 0,
-    "answered_at": "2026-12-23T17:26:33+00:00"
-   },
-   "active_seconds": 0,
-   "elapsed_seconds": 4300,
-   "started": "2026-12-23T16:58:41+00:00",
-   "finished": "2026-12-23T18:10:21+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/875"
   },
   {
    "issue": 863,
@@ -149,27 +87,6 @@
    "finished": "2026-12-23T19:11:47+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/870"
-  },
-  {
-   "issue": 876,
-   "title": "[CLEAN-14] Move palette_store.rs file helpers into an io module",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/876",
-   "pr": 878,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/878",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 0,
-   "elapsed_seconds": 2315,
-   "started": "2026-12-23T17:40:07+00:00",
-   "finished": "2026-12-23T18:18:42+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/878"
   },
   {
    "issue": 865,
@@ -1358,6 +1275,27 @@
    "finished": "2026-12-24T15:51:09+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1001"
+  },
+  {
+   "issue": 1002,
+   "title": "[CLONE-4] Clone Stamp source and destination circles on the canvas",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1002",
+   "pr": 1003,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1003",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 1,
+   "answers": 1,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 3366,
+   "elapsed_seconds": 7202,
+   "started": "2026-12-24T16:40:30+00:00",
+   "finished": "2026-12-24T18:40:32+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1003"
   }
  ]
 }
