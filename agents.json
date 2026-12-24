@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 4,
+  "slots_used": 2,
   "slots": 4,
   "up_next": [
    {
@@ -9,9 +9,9 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/985",
     "first": false,
     "state": "files",
-    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs in use by #975",
+    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs in use by PR 989",
     "held_by": [
-     "#975"
+     "PR 989"
     ]
    },
    {
@@ -20,9 +20,9 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/986",
     "first": false,
     "state": "files",
-    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs, apps/desktop/ui/localization.slint, apps/desktop/ui/main-window.slint in use by #975",
+    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs, apps/desktop/ui/localization.slint, apps/desktop/ui/main-window.slint in use by PR 989",
     "held_by": [
-     "#975"
+     "PR 989"
     ]
    },
    {
@@ -31,15 +31,15 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/987",
     "first": false,
     "state": "files",
-    "waits": "apps/desktop/ui/main-window.slint in use by #975",
+    "waits": "apps/desktop/ui/main-window.slint in use by PR 989",
     "held_by": [
-     "#975"
+     "PR 989"
     ]
    }
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 2,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 882,
@@ -52,35 +52,30 @@
     "since": "2026-12-23T18:48:09Z",
     "runner_wait_since": null,
     "blocks": []
+   },
+   {
+    "pr": 989,
+    "title": "[PASTE-7] Prompt to expand the canvas when a paste is larger than the image",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/989",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-24T10:53:53Z",
+    "since": "2026-12-24T10:53:57Z",
+    "runner_wait_since": null,
+    "blocks": [
+     985,
+     986,
+     987
+    ]
    }
   ]
  },
- "generated": "2026-12-24T10:43:11+00:00",
+ "generated": "2026-12-24T10:54:14+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 2,
+ "agents_working": 1,
  "active": 2,
  "rows": [
-  {
-   "issue": 975,
-   "title": "[PASTE-7] Prompt to expand the canvas when a paste is larger than the image",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/975",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 603,
-   "elapsed_seconds": 607,
-   "started": "2026-12-24T10:33:04+00:00",
-   "finished": null,
-   "run_started": "2026-12-24T10:33:08Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51566484613"
-  },
   {
    "issue": 988,
    "title": "[CTEST-6] Pin brush path smoothing with exact tests",
@@ -95,12 +90,33 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 73,
-   "elapsed_seconds": 73,
+   "active_seconds": 736,
+   "elapsed_seconds": 736,
    "started": "2026-12-24T10:41:58+00:00",
    "finished": null,
    "run_started": "2026-12-24T10:42:02Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51567941230"
+  },
+  {
+   "issue": 975,
+   "title": "[PASTE-7] Prompt to expand the canvas when a paste is larger than the image",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/975",
+   "pr": 989,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/989",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 1266,
+   "elapsed_seconds": 1270,
+   "started": "2026-12-24T10:33:04+00:00",
+   "finished": null,
+   "run_started": "2026-12-24T10:53:56Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51569857739"
   },
   {
    "issue": 854,
