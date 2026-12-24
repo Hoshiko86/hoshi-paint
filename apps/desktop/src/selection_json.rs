@@ -1,10 +1,5 @@
 //! Paint.NET selection clipboard format.
 
-#![cfg_attr(
-    not(test),
-    expect(dead_code, reason = "clipboard commands follow in SELJSON-3")
-)]
-
 use hoshi_core::geometry::Point;
 use serde_json::Value;
 use std::fmt::Write;

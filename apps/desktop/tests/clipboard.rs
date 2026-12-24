@@ -1,8 +1,8 @@
 use hoshi_core::{Color, Document, SelectionArea, SelectionMode};
 use hoshi_desktop::workspace::{MAX_DOCUMENTS, WorkspaceError};
 use hoshi_desktop::{
-    AppPanels, ClipContent, ClipImage, Clipboard, ClipboardCommand, ClipboardError, Translations,
-    create_app_with_clipboard, refresh_workspace,
+    AppPanels, ClipContent, ClipImage, Clipboard, ClipboardCommand, ClipboardError,
+    SelectionCommand, Translations, create_app_with_clipboard, refresh_workspace,
 };
 use i_slint_backend_testing::{TestingBackend, TestingBackendOptions};
 use slint::{
@@ -133,6 +133,111 @@ fn copy_uses_the_whole_layer_or_only_the_selected_pixels() {
     assert_image(&images, 2, &[b, c, e, f]);
     assert_eq!(app.controller.borrow().document().undo_len(), before);
     assert!(app.ui.get_has_selection());
+}
+
+#[test]
+fn copy_selection_and_replace_restore_the_same_contours_in_one_step() {
+    let (app, _) = app(None);
+    select(&app);
+    let ui = &app.ui;
+    let bounds = app.controller.borrow().selection_bounds();
+    let contours = app.controller.borrow().selection_polygons();
+    ui.invoke_clipboard_command(ClipboardCommand::CopySelection);
+    ui.invoke_selection_command(SelectionCommand::Deselect);
+    assert!(!ui.get_has_selection());
+    // Copy with no selection must leave the clipboard intact.
+    ui.invoke_clipboard_command(ClipboardCommand::CopySelection);
+    let before = app.controller.borrow().history_position();
+    ui.invoke_clipboard_command(ClipboardCommand::PasteSelectionReplace);
+    let state = app.controller.borrow();
+    assert_eq!(state.selection_bounds(), bounds);
+    assert_eq!(state.selection_polygons(), contours);
+    assert_eq!(state.history_position(), before + 1);
+    assert_eq!(
+        ui.get_history_rows().row_data(before + 1).unwrap().label,
+        "Paste Selection"
+    );
+}
+
+#[test]
+fn paste_selection_combines_overlapping_rectangles() {
+    let json = r#"{"polygonList":["0,0,2,0,2,2,0,2,0,0"]}"#;
+    let (app, _) = app_with_content(ClipContent::Text(json.into()), None);
+    select(&app);
+    for (command, bounds, contours) in [
+        (ClipboardCommand::PasteSelectionAdd, (0, 0, 3, 2), 1),
+        (ClipboardCommand::PasteSelectionExclude, (2, 0, 3, 2), 1),
+        (ClipboardCommand::PasteSelectionIntersect, (1, 0, 2, 2), 1),
+        (ClipboardCommand::PasteSelectionInvert, (0, 0, 3, 2), 2),
+    ] {
+        app.ui.invoke_clipboard_command(command);
+        assert_eq!(app.controller.borrow().selection_bounds(), Some(bounds));
+        assert_eq!(app.controller.borrow().selection_polygons().len(), contours);
+        app.ui.invoke_action(0);
+        assert_eq!(
+            app.controller.borrow().selection_bounds(),
+            Some((1, 0, 3, 2))
+        );
+    }
+}
+
+#[test]
+fn paste_selection_accepts_paint_net_example() {
+    let json = r#"{ "polygonList": [ "3,4,9,4,9,19,3,19,3,4" ] }"#;
+    let (app, _) = app_with_content(ClipContent::Text(json.into()), None);
+    app.controller
+        .borrow_mut()
+        .replace_document(Document::new(20, 20).unwrap());
+    refresh_workspace(&app.ui, &app.controller);
+    app.ui
+        .invoke_clipboard_command(ClipboardCommand::PasteSelectionReplace);
+    assert_eq!(
+        app.controller.borrow().selection_bounds(),
+        Some((3, 4, 9, 19))
+    );
+}
+
+fn assert_no_selection(content: ClipContent) {
+    let (app, _) = app_with_content(content, None);
+    assert_rejected_paste(
+        &app,
+        ClipboardCommand::PasteSelectionReplace,
+        &app.ui.global::<Translations>().get_clipboard_no_selection(),
+    );
+}
+
+#[test]
+fn paste_selection_rejects_invalid_json() {
+    assert_no_selection(ClipContent::Text("invalid".into()));
+}
+
+#[test]
+fn paste_selection_rejects_out_of_range_polygons() {
+    assert_no_selection(ClipContent::Text(
+        r#"{"polygonList":["0,0,1e300,0,0,1"]}"#.into(),
+    ));
+}
+
+#[test]
+fn paste_selection_rejects_images() {
+    assert_no_selection(image(6, &pixels()));
+}
+
+#[test]
+fn paste_selection_rejects_empty_clipboard() {
+    assert_no_selection(ClipContent::Empty);
+}
+
+#[test]
+fn copy_selection_reports_write_failure() {
+    let (app, _) = app(Some(ClipboardError::Unavailable));
+    select(&app);
+    app.ui
+        .invoke_clipboard_command(ClipboardCommand::CopySelection);
+    assert_eq!(
+        app.ui.get_status(),
+        app.ui.global::<Translations>().get_error_clipboard_write()
+    );
 }
 
 #[test]

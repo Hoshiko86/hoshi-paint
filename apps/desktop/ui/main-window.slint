@@ -27,7 +27,10 @@ import { Button, AboutSlint, Palette, ComboBox, SpinBox } from "std-widgets.slin
 export { DocumentTabRow } from "app-chrome.slint";
 export { Translations } from "localization.slint";
 export enum FloatingPanel { tools, colors, history, layers }
-export enum ClipboardCommand { cut, copy, copy-flattened, paste, paste-into-new-layer, paste-into-new-image }
+export enum ClipboardCommand {
+    cut, copy, copy-flattened, paste, paste-into-new-layer, paste-into-new-image,
+    copy-selection, paste-selection-replace, paste-selection-add, paste-selection-exclude, paste-selection-intersect, paste-selection-invert
+}
 export enum SelectionCommand { select-all, deselect, invert, erase, fill, crop }
 export struct FloatRect { x: length, y: length, width: length, height: length }
 
@@ -495,6 +498,14 @@ export component AppWindow inherits Window {
             MenuItem { title: Translations.menu-paste; shortcut: !TextInputInterface.text-input-focused ? @keys(Control + V) : @keys(); enabled: root.has-document && !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.paste); } }
             MenuItem { title: Translations.menu-paste-into-new-layer; shortcut: !TextInputInterface.text-input-focused ? @keys(Control + Shift + V) : @keys(); enabled: root.has-document && !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.paste-into-new-layer); } }
             MenuItem { title: Translations.menu-paste-into-new-image; shortcut: !TextInputInterface.text-input-focused ? @keys(Control + Alt + V) : @keys(); enabled: !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.paste-into-new-image); } }
+            MenuItem { title: Translations.menu-copy-selection; shortcut: !TextInputInterface.text-input-focused ? @keys(Control + Alt + Shift + C) : @keys(); enabled: root.selection-enabled; activated => { root.clipboard-command(ClipboardCommand.copy-selection); } }
+            Menu { title: Translations.menu-paste-selection; enabled: root.has-document && !root.modal-visible;
+                MenuItem { title: Translations.menu-paste-selection-replace; shortcut: !TextInputInterface.text-input-focused ? @keys(Control + Alt + Shift + V) : @keys(); enabled: root.has-document && !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.paste-selection-replace); } }
+                MenuItem { title: Translations.menu-paste-selection-add; enabled: root.has-document && !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.paste-selection-add); } }
+                MenuItem { title: Translations.menu-paste-selection-exclude; enabled: root.has-document && !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.paste-selection-exclude); } }
+                MenuItem { title: Translations.menu-paste-selection-intersect; enabled: root.has-document && !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.paste-selection-intersect); } }
+                MenuItem { title: Translations.menu-paste-selection-invert; enabled: root.has-document && !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.paste-selection-invert); } }
+            }
             MenuSeparator { }
             MenuItem { title: Translations.menu-select-all; shortcut: @keys(Control + A); enabled: root.has-document && !root.modal-visible && !TextInputInterface.text-input-focused; activated => { root.selection-command(SelectionCommand.select-all); } }
             MenuItem { title: Translations.menu-deselect; shortcut: @keys(Control + D); enabled: root.selection-enabled; activated => { root.selection-command(SelectionCommand.deselect); } }

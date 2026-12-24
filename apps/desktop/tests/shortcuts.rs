@@ -1,6 +1,8 @@
 use hoshi_core::{Color, Document};
 use hoshi_desktop::key_position::simulate_press;
-use hoshi_desktop::{AppPanels, AppWindow, ImageDialog, Translations, refresh_workspace};
+use hoshi_desktop::{
+    AppPanels, AppWindow, ClipboardCommand, ImageDialog, Translations, refresh_workspace,
+};
 use i_slint_backend_testing::{
     AccessibleRole, ElementHandle, TestingBackend, TestingBackendOptions, get_mocked_time,
     mock_elapsed_time,
@@ -1119,6 +1121,28 @@ fn layer_extremes_and_merge_respect_bounds_history_and_about() {
     assert_eq!(state(), (1, 2, 5));
     assert!(!reorder(Key::PageDown));
     assert_eq!(state(), (1, 2, 5));
+}
+
+#[test]
+fn selection_clipboard_shortcuts_route_from_main_and_floating_windows() {
+    let app = app();
+    let ui = &app.ui;
+    let received = Rc::new(Cell::new(None));
+    let observed = received.clone();
+    ui.on_clipboard_command(move |command| observed.set(Some(command)));
+    assert!(!ui.invoke_shortcut("C".into(), true, true, true, false));
+    assert_eq!(received.take(), None);
+    assert!(ui.invoke_shortcut("a".into(), true, false, false, false));
+    assert!(ui.invoke_shortcut("C".into(), true, true, true, false));
+    assert_eq!(received.take(), Some(ClipboardCommand::CopySelection));
+    assert!(
+        app.history
+            .invoke_shortcut("V".into(), true, true, true, false)
+    );
+    assert_eq!(
+        received.take(),
+        Some(ClipboardCommand::PasteSelectionReplace)
+    );
 }
 
 #[test]
