@@ -5,8 +5,8 @@ use crate::{
     update_workspace, workspace::Workspace,
 };
 use hoshi_controller::{
-    AfterClick, ControllerError, PickerSampling, PickerSettings, SampleSize, SelectSettings,
-    SelectSize, ToolSettings,
+    AfterClick, ControllerError, FillPattern, FloodSettings, PickerSampling, PickerSettings,
+    SampleSize, SelectSettings, SelectSize, ToolSettings,
 };
 use hoshi_core::{FloodMode, FloodSampling, Resampling, ShapeKind, Tolerance};
 use slint::ComponentHandle;
@@ -36,13 +36,7 @@ pub(super) fn refresh(ui: &AppWindow, state: &Workspace) {
     let brush = settings.brush;
     ui.set_brush_hardness(i32::from(brush.hardness.get()));
     ui.set_brush_spacing(i32::from(brush.spacing.get()));
-    ui.set_brush_fill(
-        FILLS
-            .iter()
-            .position(|&fill| fill == brush.fill)
-            .and_then(|index| i32::try_from(index).ok())
-            .unwrap_or(0),
-    );
+    ui.set_brush_fill(fill_index(brush.fill));
     ui.set_brush_smoothing(brush.smoothing);
     ui.set_shape_kind(shape_choice(state.shape_kind()));
     ui.set_corner_radius(hoshi_controller::convert::unit_f32(state.corner_radius()));
@@ -61,6 +55,7 @@ pub(super) fn refresh(ui: &AppWindow, state: &Workspace) {
         }
     });
     let flood = settings.flood;
+    ui.set_flood_fill(fill_index(flood.fill));
     ui.set_flood_mode(match flood.mode {
         FloodMode::Contiguous => FloodModeChoice::Contiguous,
         FloodMode::Global => FloodModeChoice::Global,
@@ -188,6 +183,22 @@ fn parse_dimension<T: std::str::FromStr>(text: &str) -> Result<T, ControllerErro
         .map_err(|_| ControllerError::InvalidInput)
 }
 
+fn fill_index(pattern: FillPattern) -> i32 {
+    FILLS
+        .iter()
+        .position(|&fill| fill == pattern)
+        .and_then(|index| i32::try_from(index).ok())
+        .unwrap_or(0)
+}
+
+fn fill_pattern(value: i32) -> Result<FillPattern, ControllerError> {
+    let index = usize::try_from(value).map_err(|_| ControllerError::InvalidInput)?;
+    FILLS
+        .get(index)
+        .copied()
+        .ok_or(ControllerError::InvalidInput)
+}
+
 fn bind_flood(ui: &AppWindow, state: SharedController) {
     let (weak, controller) = (ui.as_weak(), state.clone());
     ui.on_select_flood_mode(move |value| {
@@ -209,6 +220,20 @@ fn bind_flood(ui: &AppWindow, state: SharedController) {
                 FloodSamplingChoice::Image => FloodSampling::Image,
             };
             w.set_settings(settings)
+        });
+    });
+    let (weak, controller) = (ui.as_weak(), state.clone());
+    ui.on_select_flood_fill(move |value| {
+        update_workspace(&weak, &controller, |w| {
+            let fill = fill_pattern(value)?;
+            let settings = w.settings();
+            w.set_settings(ToolSettings {
+                flood: FloodSettings {
+                    fill,
+                    ..settings.flood
+                },
+                ..settings
+            })
         });
     });
     let weak = ui.as_weak();
@@ -240,11 +265,7 @@ fn bind_brush(ui: &AppWindow, state: SharedController) {
     let (weak, controller) = (ui.as_weak(), state.clone());
     ui.on_select_brush_fill(move |value| {
         update_workspace(&weak, &controller, |w| {
-            let index = usize::try_from(value).map_err(|_| ControllerError::InvalidInput)?;
-            let fill = FILLS
-                .get(index)
-                .copied()
-                .ok_or(ControllerError::InvalidInput)?;
+            let fill = fill_pattern(value)?;
             w.edit_tool(|c| {
                 c.set_brush_fill(fill);
                 Ok(())

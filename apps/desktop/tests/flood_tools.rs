@@ -152,6 +152,27 @@ fn bucket_fills_with_each_color_and_undo_restores_the_region() {
 }
 
 #[test]
+fn horizontal_bucket_fill_paints_primary_then_secondary_rows() {
+    let app = app_with_stripe(WHITE);
+    let primary = Color::rgba(200, 10, 50, 255);
+    let secondary = Color::rgba(10, 40, 150, 255);
+    {
+        let mut state = app.controller.borrow_mut();
+        state.set_primary_color(primary).unwrap();
+        state.set_secondary_color(secondary).unwrap();
+    }
+    app.ui.invoke_choose_tool("paint-bucket".into());
+    app.ui.invoke_select_flood_fill(1);
+    click_canvas(&app.ui, PointerEventButton::Left);
+    let state = app.controller.borrow();
+    let pixels = state.document().layers()[0].pixels();
+    for x in 0..180 {
+        assert_eq!(pixels.get(x, 0), primary);
+        assert_eq!(pixels.get(x, 1), secondary);
+    }
+}
+
+#[test]
 fn zero_tolerance_stops_the_wand_at_a_one_channel_difference() {
     let app = app_with_stripe(Color::rgba(254, 255, 255, 255));
     app.ui.invoke_choose_tool("magic-wand".into());
