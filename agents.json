@@ -9,9 +9,9 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/974",
     "first": false,
     "state": "files",
-    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs in use by #969",
+    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs in use by PR 978",
     "held_by": [
-     "#969"
+     "PR 978"
     ]
    },
    {
@@ -20,9 +20,9 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/975",
     "first": false,
     "state": "files",
-    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs in use by #969",
+    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs in use by PR 978",
     "held_by": [
-     "#969"
+     "PR 978"
     ]
    }
   ],
@@ -41,18 +41,33 @@
     "since": "2026-12-23T18:48:09Z",
     "runner_wait_since": null,
     "blocks": []
+   },
+   {
+    "pr": 978,
+    "title": "[IMPORT-1] Import From File as a new layer: core and controller",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/978",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-24T07:41:54Z",
+    "since": "2026-12-24T07:41:58Z",
+    "runner_wait_since": null,
+    "blocks": [
+     974,
+     975
+    ]
    }
   ]
  },
- "generated": "2026-12-24T07:41:20+00:00",
+ "generated": "2026-12-24T07:42:14+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 2,
  "active": 3,
  "rows": [
   {
-   "issue": 969,
-   "title": "[IMPORT-1] Import From File as a new layer: core and controller",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/969",
+   "issue": 976,
+   "title": "[CLEAN-42] Move panel follow and snap motion out of panel_windows/owned.rs",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/976",
    "pr": null,
    "pr_url": null,
    "phase": "coding",
@@ -63,12 +78,12 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1253,
-   "elapsed_seconds": 1256,
-   "started": "2026-12-24T07:20:24+00:00",
+   "active_seconds": 63,
+   "elapsed_seconds": 66,
+   "started": "2026-12-24T07:41:08+00:00",
    "finished": null,
-   "run_started": "2026-12-24T07:20:27Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51534891149"
+   "run_started": "2026-12-24T07:41:11Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51538153706"
   },
   {
    "issue": 977,
@@ -84,33 +99,33 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 10,
-   "elapsed_seconds": 10,
+   "active_seconds": 64,
+   "elapsed_seconds": 64,
    "started": "2026-12-24T07:41:10+00:00",
    "finished": null,
    "run_started": "2026-12-24T07:41:13Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51538158693"
   },
   {
-   "issue": 976,
-   "title": "[CLEAN-42] Move panel follow and snap motion out of panel_windows/owned.rs",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/976",
-   "pr": null,
-   "pr_url": null,
-   "phase": "idle",
-   "label": "Started, nothing running",
+   "issue": 969,
+   "title": "[IMPORT-1] Import From File as a new layer: core and controller",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/969",
+   "pr": 978,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/978",
+   "phase": "review",
+   "label": "Claude is reviewing",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 9,
-   "elapsed_seconds": 12,
-   "started": "2026-12-24T07:41:08+00:00",
+   "active_seconds": 1307,
+   "elapsed_seconds": 1310,
+   "started": "2026-12-24T07:20:24+00:00",
    "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/976"
+   "run_started": "2026-12-24T07:41:57Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51538270817"
   },
   {
    "issue": 852,
