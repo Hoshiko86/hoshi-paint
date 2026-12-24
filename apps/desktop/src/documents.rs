@@ -108,21 +108,34 @@ impl Manager {
         paths
     }
     fn import_file(&self, path: &Path) -> Result<(), WorkspaceError> {
-        let pixels = crate::files::load(path, self.text.text("layer_background"))?
-            .flattened_pixels(None)
-            .map_err(ControllerError::from)?;
-        let name: String = path
+        let document = crate::files::load(path, self.text.text("layer_background"))?;
+        // Borrow flat pixels to preserve RGB under zero alpha and avoid a second tile set.
+        let flattened;
+        let pixels = match document.layers() {
+            [layer] if layer.visible() && layer.opacity() == 255 && !document.has_floating() => {
+                layer.pixels()
+            }
+            _ => {
+                flattened = document
+                    .flattened_pixels(None)
+                    .map_err(ControllerError::from)?;
+                &flattened
+            }
+        };
+        let mut name: String = path
             .file_stem()
             .unwrap_or_default()
             .to_string_lossy()
             .chars()
             .take(MAX_LAYER_NAME_CHARS)
             .collect();
-        self.state
-            .borrow_mut()
-            .active_mut()
-            .ok_or(WorkspaceError::MissingDocument)?
-            .import_layer(&pixels, &name)?;
+        let mut state = self.state.borrow_mut();
+        let active = state.active_mut().ok_or(WorkspaceError::MissingDocument)?;
+        if name.trim().is_empty() {
+            let number = (active.document().layers().len() + 1).to_string();
+            name = self.text.format("layer_numbered", &[("number", &number)]);
+        }
+        active.import_layer(pixels, &name)?;
         Ok(())
     }
     fn import_from_file(&self, ui: &AppWindow) {
@@ -437,6 +450,35 @@ mod tests {
     use super::*;
     use crate::files::FileFormat;
     use std::path::Path;
+
+    #[test]
+    fn import_preserves_transparent_rgb_and_names_blank_stems_in_the_selected_locale() {
+        i_slint_backend_testing::init_no_event_loop();
+        let (_ui, state) = crate::create_app().unwrap();
+        let text = Localizer::new(&crate::localization::select_preferred(["es-ES"]));
+        let manager = Manager {
+            state,
+            flow: RefCell::new(Flow::default()),
+            dialogs: Rc::new(NativeDialogs { text: text.clone() }),
+            text,
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("   .png");
+        image::RgbaImage::from_pixel(1, 1, image::Rgba([12, 34, 56, 0]))
+            .save(&path)
+            .unwrap();
+
+        manager.import_file(&path).unwrap();
+
+        let state = manager.state.borrow();
+        let document = state.active().unwrap().document();
+        let layer = &document.layers()[document.selected_layer()];
+        assert_eq!(layer.name(), "Capa 2");
+        assert_eq!(
+            layer.pixels().get(0, 0),
+            hoshi_core::Color::rgba(12, 34, 56, 0)
+        );
+    }
 
     #[test]
     fn save_filters_prefer_the_suggested_format_and_preserve_explicit_extensions() {
