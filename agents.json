@@ -33,32 +33,11 @@
    }
   ]
  },
- "generated": "2026-12-24T15:50:51+00:00",
+ "generated": "2026-12-24T15:51:37+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
- "active": 1,
+ "agents_working": 0,
+ "active": 0,
  "rows": [
-  {
-   "issue": 1000,
-   "title": "[CLONE-3] Clone Stamp in the desktop app: Tools button, L key and brush options",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1000",
-   "pr": 1001,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1001",
-   "phase": "fixing",
-   "label": "Codex is fixing review findings",
-   "agent": true,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 1,
-   "audit": null,
-   "active_seconds": 4207,
-   "elapsed_seconds": 4207,
-   "started": "2026-12-24T14:40:44+00:00",
-   "finished": null,
-   "run_started": "2026-12-24T15:03:57Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51610705255"
-  },
   {
    "issue": 858,
    "title": "[PASTE-2] Paste from the system clipboard in the desktop Edit menu",
@@ -964,7 +943,7 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2588,
+   "active_seconds": 857,
    "elapsed_seconds": 2590,
    "started": "2026-12-24T05:04:16+00:00",
    "finished": "2026-12-24T05:47:26+00:00",
@@ -1367,6 +1346,27 @@
    "finished": "2026-12-24T14:16:50+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/999"
+  },
+  {
+   "issue": 1000,
+   "title": "[CLONE-3] Clone Stamp in the desktop app: Tools button, L key and brush options",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1000",
+   "pr": 1001,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1001",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 1,
+   "audit": null,
+   "active_seconds": 4225,
+   "elapsed_seconds": 4225,
+   "started": "2026-12-24T14:40:44+00:00",
+   "finished": "2026-12-24T15:51:09+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1001"
   }
  ]
 }
