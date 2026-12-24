@@ -10,7 +10,8 @@ import { ShapeControls, ControlPoint } from "shape-controls.slint";
 export { ControlPoint } from "shape-controls.slint";
 import { ShortcutScope, FileAction } from "shortcut-scope.slint";
 export { FileAction } from "shortcut-scope.slint";
-import { SavePrompt, SaveConfiguration, FileErrorPrompt } from "file-prompts.slint";
+export { PasteCanvasChoice } from "file-prompts.slint";
+import { PasteCanvasChoice, PasteCanvasPrompt, SavePrompt, SaveConfiguration, FileErrorPrompt } from "file-prompts.slint";
 import { ImageSettings, ImageDialog, ImageField } from "image-settings.slint";
 export { ImageDialog, ImageField } from "image-settings.slint";
 import { ResizeEdge, ColorLayout, ColorPanel, NamedColorSuggestion, PaletteSwatch, WorkspaceColors } from "colors.slint";
@@ -192,6 +193,8 @@ export component AppWindow inherits Window {
     callback file-action(FileAction);
     callback shortcut(string, bool, bool, bool, bool) -> bool;
     callback clipboard-command(ClipboardCommand);
+    in-out property <bool> paste-canvas-visible;
+    callback paste-canvas-response(PasteCanvasChoice);
     callback selection-command(SelectionCommand);
     callback activate-document(int);
     callback close-document(int);
@@ -239,7 +242,7 @@ export component AppWindow inherits Window {
     callback show-layer-properties();
     callback apply-layer-properties();
     callback cancel-layer-properties();
-    out property <bool> modal-visible: root.layer-properties-open || root.about-open || root.image-dialog-kind != ImageDialog.closed || root.file-prompt-visible || root.save-config-visible || root.file-error != "" || root.file-busy;
+    out property <bool> modal-visible: root.layer-properties-open || root.about-open || root.image-dialog-kind != ImageDialog.closed || root.paste-canvas-visible || root.file-prompt-visible || root.save-config-visible || root.file-error != "" || root.file-busy;
     out property <float> canvas-left: viewport.absolute-position.x / 1px;
     out property <float> canvas-top: viewport.absolute-position.y / 1px;
     out property <color> pasteboard-color: DesktopTheme.pasteboard-background;
@@ -946,6 +949,9 @@ export component AppWindow inherits Window {
             zoom: root.zoom; layer-name: root.layer-name;
             rename(value) => { root.rename(value); }
         }
+    }
+    if root.paste-canvas-visible: PasteCanvasPrompt {
+        response(choice) => { root.paste-canvas-response(choice); if !root.modal-visible { canvas-focus.focus(); } }
     }
     if root.file-prompt-visible: Rectangle {
         background: #0008; TouchArea { }
