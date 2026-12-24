@@ -1,15 +1,19 @@
 mod channels;
 mod screen_pick_binding;
+mod slots;
+mod wheel;
 mod window_binding;
 
 use self::channels::{bind_channels, bind_hex, swatch_hex};
 use self::screen_pick_binding::bind_screen_pick;
+use self::slots::{bind_slots, bind_swap_reset};
+use self::wheel::{bind_wheel, wheel_image};
 use self::window_binding::{
     bind_expansion, bind_picker_close, bind_show_colors, bind_visibility, sync_in_window,
 };
 use crate::{
     AppWindow, ColorPickerWindow, SharedController, color_wheel::narrow_f32,
-    localization::Localizer, refresh, update, workspace::WorkspaceError,
+    localization::Localizer, update, workspace::WorkspaceError,
 };
 use hoshi_controller::{
     Color, ColorState,
@@ -88,72 +92,6 @@ fn synchronize(picker: &ColorPickerWindow, value: Color, override_hsv: Option<Hs
     ));
 }
 
-// Each host caches its own image at min(displayed size, 256). Color and alpha
-// changes that preserve V do not invalidate the wheel.
-fn wheel_image(
-    previous: &slint::Image,
-    old_value: f32,
-    value: f32,
-    displayed: f32,
-) -> Option<slint::Image> {
-    let size = convert::saturating_u32(f64::from(displayed.clamp(0.0, 256.0).ceil()));
-    if size == 0 || (previous.size().width == size && old_value == value) {
-        return None;
-    }
-    Some(slint::Image::from_rgba8(crate::color_wheel::render(
-        size,
-        value.into(),
-    )))
-}
-
-fn bind_wheel(ui: &AppWindow, picker: &ColorPickerWindow) {
-    let weak = picker.as_weak();
-    picker.on_pick_wheel(move |x, y, size| {
-        if !x.is_finite() || !y.is_finite() || !size.is_finite() || size <= 0.0 {
-            return;
-        }
-        if let Some(p) = weak.upgrade() {
-            let (hue, saturation) =
-                crate::color_wheel::hue_saturation_at(x.into(), y.into(), size.into());
-            // Hue is undefined at the center: preserve the editor's hue there.
-            let hue = if saturation == 0.0 {
-                p.get_hue()
-            } else {
-                narrow_f32(hue)
-            };
-            p.invoke_set_hsv(hue, narrow_f32(saturation), p.get_brightness());
-        }
-    });
-    let weak = picker.as_weak();
-    ui.on_pick_color_wheel(move |x, y, size| {
-        if let Some(p) = weak.upgrade() {
-            p.invoke_pick_wheel(x, y, size);
-        }
-    });
-    let (weak, main) = (picker.as_weak(), ui.as_weak());
-    picker.on_wheel_size_changed(move |_| {
-        if let Some(p) = weak.upgrade() {
-            if let Some(image) = wheel_image(
-                &p.get_wheel_image(),
-                p.get_brightness(),
-                p.get_brightness(),
-                p.get_wheel_size(),
-            ) {
-                p.set_wheel_image(image);
-            }
-            if let Some(ui) = main.upgrade() {
-                sync_in_window(&ui, &p);
-            }
-        }
-    });
-    let (weak, main) = (picker.as_weak(), ui.as_weak());
-    ui.on_color_wheel_size_changed(move |_| {
-        if let (Some(p), Some(ui)) = (weak.upgrade(), main.upgrade()) {
-            sync_in_window(&ui, &p);
-        }
-    });
-}
-
 pub(super) fn bind_picker(
     ui: &AppWindow,
     controller: SharedController,
@@ -201,100 +139,6 @@ fn bind_restore(ui: &AppWindow, picker: &ColorPickerWindow, original: &Rc<Cell<C
     ui.on_restore_original_color(move || {
         if let Some(picker) = weak.upgrade() {
             picker.invoke_restore_original();
-        }
-    });
-}
-
-fn bind_slots(
-    ui: &AppWindow,
-    picker: &ColorPickerWindow,
-    controller: &SharedController,
-    original: &Rc<Cell<Color>>,
-    originals: &Rc<Cell<[Color; 2]>>,
-) {
-    let (main, colors, state, reference) = (
-        ui.as_weak(),
-        picker.as_weak(),
-        controller.clone(),
-        original.clone(),
-    );
-    let baselines = originals.clone();
-    ui.on_select_color_slot(move |target| {
-        if let (Some(ui), Some(picker)) = (main.upgrade(), colors.upgrade()) {
-            let target = if target == 1 {
-                hoshi_controller::ColorSlot::Secondary
-            } else {
-                hoshi_controller::ColorSlot::Primary
-            };
-            let mut workspace_colors = state.borrow().colors();
-            if workspace_colors.slot == target || ui.get_screen_picking() {
-                return;
-            }
-            workspace_colors.slot = target;
-            if state.borrow_mut().set_colors(workspace_colors).is_err() {
-                return;
-            }
-            picker.set_color_slot(if target == hoshi_controller::ColorSlot::Primary {
-                0
-            } else {
-                1
-            });
-            let current = workspace_colors.selected();
-            let baseline = baselines.get()[if target == hoshi_controller::ColorSlot::Primary {
-                0
-            } else {
-                1
-            }];
-            begin_comparison(&ui, &picker, &reference, baseline);
-            synchronize(&picker, current, None);
-            sync_in_window(&ui, &picker);
-            refresh(&ui, &state.borrow());
-        }
-    });
-    let main = ui.as_weak();
-    picker.on_select_color_slot(move |target| {
-        if let Some(ui) = main.upgrade() {
-            ui.invoke_select_color_slot(target);
-        }
-    });
-}
-
-fn bind_swap_reset(ui: &AppWindow, picker: &ColorPickerWindow, controller: &SharedController) {
-    for swap in [true, false] {
-        let (main, state) = (ui.as_weak(), controller.clone());
-        let action = move || {
-            if let Some(ui) = main.upgrade() {
-                if ui.get_screen_picking() {
-                    return;
-                }
-                update_colors(&ui.as_weak(), &state, true, |colors| {
-                    *colors = if swap {
-                        colors.swapped()
-                    } else {
-                        ColorState {
-                            slot: colors.slot,
-                            ..ColorState::default()
-                        }
-                    };
-                });
-            }
-        };
-        if swap {
-            ui.on_swap_colors(action);
-        } else {
-            ui.on_reset_colors(action);
-        }
-    }
-    let main = ui.as_weak();
-    picker.on_swap_colors(move || {
-        if let Some(ui) = main.upgrade() {
-            ui.invoke_swap_colors();
-        }
-    });
-    let main = ui.as_weak();
-    picker.on_reset_colors(move || {
-        if let Some(ui) = main.upgrade() {
-            ui.invoke_reset_colors();
         }
     });
 }
@@ -447,42 +291,6 @@ mod tests {
         let colors = tab.controller.colors();
         assert_eq!((colors.primary, colors.secondary), (secondary, edited));
         assert_eq!(tab.controller.document().sampler(false).pixel(0, 0), edited);
-    }
-
-    #[test]
-    fn wheel_cache_changes_only_for_value_or_raster_size() {
-        let empty = slint::Image::default();
-        let initial = wheel_image(&empty, 100.0, 100.0, 50.2).unwrap();
-        assert_eq!(initial.size().width, 51);
-        assert!(wheel_image(&initial, 100.0, 100.0, 50.9).is_none());
-        assert!(wheel_image(&initial, 100.0, 50.0, 50.2).is_some());
-        assert!(wheel_image(&initial, 100.0, 100.0, 100.0).is_some());
-        let capped = wheel_image(&initial, 100.0, 100.0, 300.0).unwrap();
-        assert_eq!(capped.size().width, 256);
-        assert!(wheel_image(&capped, 100.0, 100.0, 400.0).is_none());
-        assert!(wheel_image(&initial, 100.0, 100.0, 0.0).is_none());
-        assert!(wheel_image(&initial, 100.0, 100.0, f32::NAN).is_none());
-    }
-
-    #[test]
-    fn non_finite_hue_preserves_previous_wheel_image() {
-        i_slint_backend_testing::init_no_event_loop();
-        let picker = ColorPickerWindow::new().unwrap();
-        let value = Color::rgba(255, 0, 0, 255);
-        synchronize(&picker, value, None);
-        let previous = picker.get_wheel_image();
-        for hue in [f64::INFINITY, f64::NEG_INFINITY, f64::NAN] {
-            synchronize(
-                &picker,
-                value,
-                Some(Hsv {
-                    hue,
-                    saturation: 100.0,
-                    value: 100.0,
-                }),
-            );
-            assert_eq!(picker.get_wheel_image(), previous);
-        }
     }
 
     #[test]
