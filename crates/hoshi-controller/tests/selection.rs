@@ -187,6 +187,7 @@ fn overlay(controller: &Controller, phase: u32) -> hoshi_controller::PreviewImag
         50,
         1.,
         OverlayOptions {
+            clone_marks: false,
             ants_phase: Some(phase),
             grid: None,
         },
@@ -201,6 +202,7 @@ fn overlay_pixel(image: &hoshi_controller::PreviewImage, x: u32, y: u32) -> [u8;
 fn pixel_grid_is_clipped_and_tracks_pan_and_device_scale() {
     let mut controller = Controller::new(4, 4).unwrap();
     let options = OverlayOptions {
+        clone_marks: false,
         grid: Some(Color::rgba(40, 60, 80, 100)),
         ants_phase: None,
     };
@@ -247,6 +249,7 @@ fn selection_dashes_cover_grid_lines() {
         50,
         1.,
         OverlayOptions {
+            clone_marks: false,
             ants_phase: Some(0),
             grid: Some(Color::rgba(40, 60, 80, 100)),
         },
@@ -320,6 +323,7 @@ fn selection_overlay_tracks_zoom_pan_and_holes() {
         50,
         2.,
         OverlayOptions {
+            clone_marks: false,
             ants_phase: Some(0),
             grid: None,
         },

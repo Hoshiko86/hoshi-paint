@@ -58,6 +58,17 @@ impl Controller {
         self.clone_offset
     }
 
+    /// The destination exists only while the active brush owns a clone stroke.
+    pub(super) fn clone_destination(&self) -> Option<Point> {
+        match &self.drag {
+            Some(ActiveDrag::Tool {
+                state: ToolState::Brush(tool),
+                ..
+            }) => tool.clone_destination(),
+            _ => None,
+        }
+    }
+
     fn clone_target(&mut self, point: Point) -> Option<(usize, (i64, i64))> {
         if self.modifiers.control {
             self.clone_source = Some(CloneSource {

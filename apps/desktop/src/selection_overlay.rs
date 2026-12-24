@@ -1,7 +1,7 @@
 //! Renders the canvas overlay independently of the canvas composite.
 
 use crate::{AppWindow, CanvasPixels, DesktopTheme, SharedController};
-use hoshi_controller::{Color, Controller, OverlayOptions, convert};
+use hoshi_controller::{Color, Controller, OverlayOptions, Tool, convert};
 use slint::{ComponentHandle, Image, Timer, TimerMode};
 use std::time::Duration;
 
@@ -44,7 +44,11 @@ pub(super) fn refresh(ui: &AppWindow, controller: Option<&Controller>) {
     if selected.is_none() {
         ui.set_selection_phase(0);
     }
-    if let Some(controller) = controller.filter(|_| selected.is_some() || ui.get_pixel_grid()) {
+    if let Some(controller) = controller.filter(|c| {
+        selected.is_some()
+            || ui.get_pixel_grid()
+            || (c.tool() == Tool::CloneStamp && c.clone_source().is_some())
+    }) {
         render(ui, controller);
     } else {
         ui.set_selection_image(Image::default());
@@ -65,6 +69,7 @@ fn render(ui: &AppWindow, controller: &Controller) {
                 .has_selection()
                 .then(|| ui.get_selection_phase().cast_unsigned()),
             grid,
+            clone_marks: true,
         },
     );
     ui.set_selection_image(if pixels.0.width() == 0 {

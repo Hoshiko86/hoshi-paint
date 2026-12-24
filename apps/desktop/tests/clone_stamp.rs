@@ -89,7 +89,9 @@ fn control_click_sets_source_and_drag_copies_pixels_in_one_history_step() {
     ui.window().dispatch_event(WindowEvent::KeyPressed {
         text: Key::Control.into(),
     });
+    assert_eq!(ui.get_selection_image().size().width, 0);
     stroke(&ui, 40., 40.);
+    assert!(ui.get_selection_image().size().width > 0);
     ui.window().dispatch_event(WindowEvent::KeyReleased {
         text: Key::Control.into(),
     });
