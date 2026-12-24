@@ -26,7 +26,7 @@ fn button(ui: &impl ComponentHandle, label: &str) -> ElementHandle {
         .unwrap_or_else(|| panic!("missing button {label}"))
 }
 
-fn labels(translations: &Translations<'_>) -> [SharedString; 12] {
+fn labels(translations: &Translations<'_>) -> [SharedString; 13] {
     [
         translations.get_move_pixels(),
         translations.get_rectangle_select(),
@@ -40,6 +40,7 @@ fn labels(translations: &Translations<'_>) -> [SharedString; 12] {
         translations.get_eraser(),
         translations.get_pencil(),
         translations.get_eyedropper(),
+        translations.get_clone_stamp(),
     ]
 }
 
@@ -176,6 +177,7 @@ fn assert_two_column_grid(ui: &impl ComponentHandle, text: &Translations<'_>) {
         eraser,
         pencil,
         picker,
+        stamp,
     ] = labels(text).map(|label| button(ui, &label).absolute_position());
     for (left, right) in [
         (pixels, select),
@@ -191,6 +193,7 @@ fn assert_two_column_grid(ui: &impl ComponentHandle, text: &Translations<'_>) {
     }
     assert!(pixels.y < lasso.y && lasso.y < wand.y && wand.y < shapes.y);
     assert!(shapes.y < brush.y && brush.y < pencil.y);
+    assert!(stamp.y > pencil.y && (stamp.x - pencil.x).abs() < 1.);
 }
 
 fn assert_tool_buttons_select(
@@ -211,6 +214,7 @@ fn assert_tool_buttons_select(
         Tool::Eraser,
         Tool::Pencil,
         Tool::Eyedropper,
+        Tool::CloneStamp,
     ]) {
         button(ui, label).mock_single_click(PointerEventButton::Left);
         assert_eq!(controller.borrow().tool(), tool);

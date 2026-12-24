@@ -188,6 +188,7 @@ fn floating_tools_has_two_buttons_per_row() {
         eraser,
         pencil,
         picker,
+        stamp,
     ] = [
         text.get_move_pixels(),
         text.get_rectangle_select(),
@@ -201,6 +202,7 @@ fn floating_tools_has_two_buttons_per_row() {
         text.get_eraser(),
         text.get_pencil(),
         text.get_eyedropper(),
+        text.get_clone_stamp(),
     ]
     .map(|label| button(ui, &label).absolute_position());
     for (left, right) in [
@@ -218,6 +220,7 @@ fn floating_tools_has_two_buttons_per_row() {
     }
     assert!(pixels.y < lasso.y && lasso.y < wand.y && wand.y < shapes.y);
     assert!(shapes.y < brush.y && brush.y < pencil.y);
+    assert!(stamp.y > pencil.y && (stamp.x - pencil.x).abs() < 1.);
     button(ui, &text.get_eraser()).mock_single_click(PointerEventButton::Left);
     assert_eq!(
         app.controller.borrow().tool(),

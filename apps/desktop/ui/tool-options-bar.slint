@@ -265,7 +265,7 @@ export component ToolOptionsBar inherits Rectangle {
     pure function after-index(value: PickerAfterClickChoice) -> int { return value == PickerAfterClickChoice.do-not-switch ? 0 : value == PickerAfterClickChoice.previous-tool ? 1 : 2; }
     pure function after-at(index: int) -> PickerAfterClickChoice { return index == 0 ? PickerAfterClickChoice.do-not-switch : index == 1 ? PickerAfterClickChoice.previous-tool : PickerAfterClickChoice.switch-to-pencil; }
     private property <[string]> fill-choices: [Translations.pattern-solid, Translations.pattern-horizontal, Translations.pattern-vertical, Translations.pattern-forward-diagonal, Translations.pattern-backward-diagonal, Translations.pattern-cross, Translations.pattern-diagonal-cross, Translations.pattern-checkerboard];
-    if root.selected-tool == "paintbrush" || root.selected-tool == "eraser": brush-bar := Rectangle {
+    if root.selected-tool == "paintbrush" || root.selected-tool == "eraser" || root.selected-tool == "clone-stamp": brush-bar := Rectangle {
         x: 6px; y: 2px; width: parent.width - 12px; height: 32px;
         property <bool> overflow: self.width < brush-size.preferred-width + brush-controls.preferred-width + brush-aa.preferred-width + 24px;
         brush-size := WidthField {
@@ -282,7 +282,7 @@ export component ToolOptionsBar inherits Rectangle {
                 minimum: 0; maximum: 100; committed(value) => { root.edit-brush-hardness(value); } }
             PercentField { enabled: root.has-document; label: Translations.brush-spacing; value: root.brush-spacing;
                 minimum: 1; maximum: 1000; committed(value) => { root.edit-brush-spacing(value); } }
-            ChoiceField { enabled: root.has-document; label: Translations.brush-fill; input-label: Translations.brush-fill;
+            if root.selected-tool != "clone-stamp": ChoiceField { enabled: root.has-document; label: Translations.brush-fill; input-label: Translations.brush-fill;
                 choices: root.fill-choices; selected: root.brush-fill;
                 selected-index(index) => { root.select-brush-fill(index); } }
             SmoothingOption { enabled: root.has-document; value: root.brush-smoothing;
@@ -321,7 +321,7 @@ export component ToolOptionsBar inherits Rectangle {
                             minimum: 0; maximum: 100; committed(value) => { root.edit-brush-hardness(value); } }
                         PercentField { enabled: root.has-document; label: Translations.brush-spacing; value: root.brush-spacing;
                             minimum: 1; maximum: 1000; committed(value) => { root.edit-brush-spacing(value); } }
-                        ChoiceField { enabled: root.has-document; label: Translations.brush-fill; input-label: Translations.brush-fill;
+                        if root.selected-tool != "clone-stamp": ChoiceField { enabled: root.has-document; label: Translations.brush-fill; input-label: Translations.brush-fill;
                             choices: root.fill-choices; selected: root.brush-fill;
                             selected-index(index) => { root.select-brush-fill(index); } }
                         SmoothingOption { enabled: root.has-document; value: root.brush-smoothing;
