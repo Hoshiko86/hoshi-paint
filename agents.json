@@ -24,22 +24,10 @@
     "title": "[IMPORT-2] Layers menu: Import From File\u2026",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/995",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 2 more",
+    "waits": "CI running: Analyze (rust), core (macos-latest)",
     "auto": true,
     "opened": "2026-12-24T13:40:49Z",
     "since": "2026-12-24T14:06:05Z",
-    "runner_wait_since": "2026-12-24T14:06:49Z",
-    "blocks": []
-   },
-   {
-    "pr": 999,
-    "title": "[CLONE-2] Clone Stamp tool in the controller: Ctrl+click source, locked offset",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/999",
-    "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (windows-latest) and 2 more",
-    "auto": true,
-    "opened": "2026-12-24T14:01:46Z",
-    "since": "2026-12-24T14:02:09Z",
     "runner_wait_since": null,
     "blocks": []
    },
@@ -57,7 +45,7 @@
    }
   ]
  },
- "generated": "2026-12-24T14:08:12+00:00",
+ "generated": "2026-12-24T14:16:34+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 2,
@@ -84,8 +72,8 @@
     "deferred": 2,
     "answered_at": "2026-12-24T13:43:12+00:00"
    },
-   "active_seconds": 3369,
-   "elapsed_seconds": 3372,
+   "active_seconds": 3871,
+   "elapsed_seconds": 3874,
    "started": "2026-12-24T13:12:00+00:00",
    "finished": null,
    "run_started": "2026-12-24T14:05:46Z",
@@ -105,8 +93,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1654,
-   "elapsed_seconds": 1654,
+   "active_seconds": 2156,
+   "elapsed_seconds": 2156,
    "started": "2026-12-24T13:40:38+00:00",
    "finished": null,
    "run_started": "2026-12-24T14:01:49Z",
@@ -912,7 +900,7 @@
     "deferred": 3,
     "answered_at": "2026-12-24T05:05:31+00:00"
    },
-   "active_seconds": 2357,
+   "active_seconds": 1007,
    "elapsed_seconds": 2360,
    "started": "2026-12-24T04:40:49+00:00",
    "finished": "2026-12-24T05:20:09+00:00",
