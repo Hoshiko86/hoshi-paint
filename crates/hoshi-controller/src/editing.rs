@@ -302,7 +302,7 @@ impl Controller {
                     Tool::EllipseSelect => SelectShape::Ellipse,
                     _ => SelectShape::Rectangle,
                 };
-                let tool = SelectTool::new(shape, button, self.modifiers);
+                let tool = SelectTool::new(shape, button, self.modifiers, self.settings.select);
                 self.begin_tool(ToolState::Select(tool), input, false)?;
             }
             Tool::MagicWand | Tool::PaintBucket => self.flood_click(point, button)?,

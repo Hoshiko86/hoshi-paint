@@ -49,8 +49,8 @@ pub use tool_id::ToolId;
 pub use tools::color_picker::{AfterClick, PickerSampling, PickerSettings, SampleSize};
 pub use tools::line_curve::NubIndex;
 pub use tools::settings::{
-    BrushSettings, BrushWidth, ColorSlot, ColorState, FloodSettings, LineSettings, ShapeMode,
-    ShapeSettings, ToolSettings,
+    BrushSettings, BrushWidth, ColorSlot, ColorState, FloodSettings, LineSettings, SelectSettings,
+    SelectSize, ShapeMode, ShapeSettings, ToolSettings,
 };
 use tools::{
     PointerInput, ToolCx, ToolState,

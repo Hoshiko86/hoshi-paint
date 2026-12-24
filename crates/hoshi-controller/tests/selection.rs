@@ -1,6 +1,6 @@
 use hoshi_controller::{
     Color, Controller, ControllerError, EditCursor, HistoryLabel, InputModifiers, OverlayOptions,
-    PointerButton, Tool,
+    PointerButton, SelectSettings, SelectSize, Tool,
 };
 use hoshi_core::geometry::{Frame, Point};
 use hoshi_core::{Error, SelectionArea, SelectionMode};
@@ -450,6 +450,102 @@ fn rectangle_select_previews_and_commits_clipped_drags_in_every_direction() {
                 assert_eq!(controller.document().undo_len(), before + 1);
             }
         }
+    }
+}
+
+fn sized_selection(tool: Tool, size: SelectSize) -> Controller {
+    let mut controller = Controller::new(40, 32).unwrap();
+    controller.set_tool(tool).unwrap();
+    let mut settings = controller.settings();
+    settings.select = SelectSettings::new(size).unwrap();
+    controller.set_settings(settings).unwrap();
+    controller
+}
+
+fn check_sized_selection(mut controller: Controller, bounds: (f64, f64, f64, f64)) {
+    let (x, y, w, h) = bounds;
+    let area = match controller.tool() {
+        Tool::EllipseSelect => ellipse(x + w / 2., y + h / 2., w, h, 0.),
+        _ => rectangle(x, y, w, h),
+    };
+    let mut expected = rectangle_select_controller();
+    expected.select(area, SelectionMode::Replace).unwrap();
+    let outline = expected.selection_contours();
+    assert_eq!(controller.selection_contours(), outline);
+    assert_eq!(controller.document().undo_len(), 0);
+    controller.pointer_up().unwrap();
+    assert_eq!(controller.selection_contours(), outline);
+    assert_eq!(controller.selection_bounds(), expected.selection_bounds());
+    assert_eq!(controller.document().undo_len(), 1);
+}
+
+#[test]
+fn fixed_ratio_uses_the_larger_extent_and_caps_at_either_edge() {
+    let ratio = SelectSize::FixedRatio {
+        width: 2.,
+        height: 1.,
+    };
+    for tool in [Tool::RectangleSelect, Tool::EllipseSelect] {
+        for (end, bounds) in [
+            ((30., 13.), (14., 11., 16., 8.)),
+            ((12., 17.), (2., 11., 12., 6.)),
+            ((-5., 8.), (0., 4., 14., 7.)),
+            ((42., 9.), (14., 0., 22., 11.)),
+            ((16., 35.), (14., 11., 26., 13.)),
+        ] {
+            let mut controller = sized_selection(tool, ratio);
+            controller.pointer_down(14., 11.).unwrap();
+            controller.pointer_move(end.0, end.1).unwrap();
+            let preview = controller.selection_contours();
+            controller.set_aspect_lock(true).unwrap();
+            assert_eq!(controller.selection_contours(), preview);
+            check_sized_selection(controller, bounds);
+        }
+    }
+}
+
+#[test]
+fn fixed_size_places_on_press_tracks_the_pointer_and_fits_each_axis() {
+    for tool in [Tool::RectangleSelect, Tool::EllipseSelect] {
+        for (width, height, end, bounds) in [
+            (10, 5, None, (3., 6., 10., 5.)),
+            (10, 5, Some((12., 13.)), (12., 13., 10., 5.)),
+            (10, 5, Some((39., 31.)), (30., 27., 10., 5.)),
+            (10, 5, Some((-4., -2.)), (0., 0., 10., 5.)),
+            (50, 5, None, (0., 6., 40., 5.)),
+            (50, 50, None, (0., 0., 40., 32.)),
+        ] {
+            let mut controller = sized_selection(tool, SelectSize::FixedSize { width, height });
+            controller.pointer_down(3.5, 6.5).unwrap();
+            if let Some((x, y)) = end {
+                controller.pointer_move(x, y).unwrap();
+            }
+            check_sized_selection(controller, bounds);
+        }
+    }
+}
+
+#[test]
+fn lasso_ignores_selection_sizing() {
+    let mut expected = sized_selection(Tool::LassoSelect, SelectSize::Normal);
+    trace_triangle(&mut expected);
+    for size in [
+        SelectSize::FixedSize {
+            width: 10,
+            height: 5,
+        },
+        SelectSize::FixedRatio {
+            width: 2.,
+            height: 1.,
+        },
+    ] {
+        let mut controller = sized_selection(Tool::LassoSelect, size);
+        trace_triangle(&mut controller);
+        controller.pointer_up().unwrap();
+        assert_eq!(
+            controller.selection_contours(),
+            expected.selection_contours()
+        );
     }
 }
 
