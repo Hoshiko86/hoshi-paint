@@ -1,38 +1,12 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 1,
   "slots": 4,
-  "up_next": [
-   {
-    "issue": 961,
-    "title": "[SELJSON-1] Paste Selection geometry: polygon selection area in core and controller",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/961",
-    "first": false,
-    "state": "files",
-    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs in use by PR 958",
-    "held_by": [
-     "PR 958"
-    ]
-   }
-  ],
+  "up_next": [],
   "held": [],
   "main_red": false,
   "codex_running": 0,
   "merge_line": [
-   {
-    "pr": 958,
-    "title": "[MOVE-2] Move Pixels: Resampling choice in the tool options bar",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/958",
-    "stage": "merging",
-    "waits": "Ready: merges automatically",
-    "auto": true,
-    "opened": "2026-12-24T05:33:27Z",
-    "since": "2026-12-24T05:53:32Z",
-    "runner_wait_since": null,
-    "blocks": [
-     961
-    ]
-   },
    {
     "pr": 882,
     "title": "Dashboard: shorter auditor card with pages and plain titles",
@@ -50,7 +24,7 @@
     "title": "[CLEAN-39] Move command runners out of desktop shortcuts.rs",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/962",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (windows-latest) and 2 more",
+    "waits": "CI running: Analyze (rust), core (macos-latest), core (windows-latest) and 1 more",
     "auto": true,
     "opened": "2026-12-24T06:02:50Z",
     "since": "2026-12-24T06:03:30Z",
@@ -71,32 +45,11 @@
    }
   ]
  },
- "generated": "2026-12-24T06:09:22+00:00",
+ "generated": "2026-12-24T06:10:38+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
+ "agents_working": 0,
  "active": 3,
  "rows": [
-  {
-   "issue": 935,
-   "title": "[MOVE-2] Move Pixels: Resampling choice in the tool options bar",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/935",
-   "pr": 958,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/958",
-   "phase": "fixing",
-   "label": "Codex is fixing review findings",
-   "agent": true,
-   "questions": 1,
-   "answers": 1,
-   "attempts": 1,
-   "fix_rounds": 1,
-   "audit": null,
-   "active_seconds": 3906,
-   "elapsed_seconds": 3909,
-   "started": "2026-12-24T05:04:13+00:00",
-   "finished": null,
-   "run_started": "2026-12-24T05:33:30Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51518695084"
-  },
   {
    "issue": 959,
    "title": "[CLEAN-39] Move command runners out of desktop shortcuts.rs",
@@ -111,8 +64,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1681,
-   "elapsed_seconds": 1684,
+   "active_seconds": 1757,
+   "elapsed_seconds": 1760,
    "started": "2026-12-24T05:41:18+00:00",
    "finished": null,
    "run_started": "2026-12-24T06:02:53Z",
@@ -132,12 +85,33 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1678,
-   "elapsed_seconds": 1681,
+   "active_seconds": 1754,
+   "elapsed_seconds": 1757,
    "started": "2026-12-24T05:41:21+00:00",
    "finished": null,
    "run_started": "2026-12-24T06:03:16Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51523024309"
+  },
+  {
+   "issue": 961,
+   "title": "[SELJSON-1] Paste Selection geometry: polygon selection area in core and controller",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/961",
+   "pr": null,
+   "pr_url": null,
+   "phase": "idle",
+   "label": "Started, nothing running",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 0,
+   "elapsed_seconds": -5,
+   "started": "2026-12-24T06:10:44+00:00",
+   "finished": null,
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/961"
   },
   {
    "issue": 850,
@@ -663,7 +637,7 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1941,
+   "active_seconds": 618,
    "elapsed_seconds": 1944,
    "started": "2026-12-24T00:01:22+00:00",
    "finished": "2026-12-24T00:33:46+00:00",
@@ -1100,6 +1074,27 @@
    "finished": "2026-12-24T05:27:30+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/956"
+  },
+  {
+   "issue": 935,
+   "title": "[MOVE-2] Move Pixels: Resampling choice in the tool options bar",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/935",
+   "pr": 958,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/958",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 1,
+   "answers": 1,
+   "attempts": 1,
+   "fix_rounds": 1,
+   "audit": null,
+   "active_seconds": 3963,
+   "elapsed_seconds": 3966,
+   "started": "2026-12-24T05:04:13+00:00",
+   "finished": "2026-12-24T06:10:19+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/958"
   },
   {
    "issue": 949,
