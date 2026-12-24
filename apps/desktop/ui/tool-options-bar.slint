@@ -216,6 +216,8 @@ export component ToolOptionsBar inherits Rectangle {
     in property <FloodModeChoice> flood-mode;
     in property <FloodSamplingChoice> flood-sampling;
     in property <int> flood-tolerance;
+    in property <int> flood-fill;
+    callback select-flood-fill(int);
     callback select-flood-mode(FloodModeChoice);
     callback select-flood-sampling(FloodSamplingChoice);
     callback edit-flood-tolerance(int);
@@ -507,6 +509,12 @@ export component ToolOptionsBar inherits Rectangle {
             Separator { }
             PercentField { enabled: root.has-document; label: Translations.flood-tolerance; value: root.flood-tolerance;
                 minimum: 0; maximum: 100; committed(value) => { root.edit-flood-tolerance(value); } }
+            if root.selected-tool == "paint-bucket": Separator { }
+            if root.selected-tool == "paint-bucket": ChoiceField {
+                enabled: root.has-document; label: Translations.brush-fill; input-label: Translations.brush-fill;
+                choices: root.fill-choices; selected: root.flood-fill;
+                selected-index(index) => { root.select-flood-fill(index); }
+            }
         }
     }
     if root.selected-tool == "color-picker": picker-scroll := ScrollView {

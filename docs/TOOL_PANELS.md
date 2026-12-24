@@ -27,8 +27,9 @@ to cycle through Rectangle Select, Lasso Select, Ellipse Select and Magic Wand.
 With Lasso Select, drag a freehand outline. Ctrl-drag adds to the selection and
 Alt-drag subtracts from it.
 
-Press F for Paint Bucket. Left-click to fill with the primary color or right-click
-to fill with the secondary color.
+Press F for Paint Bucket. With a solid fill, left-click for the primary color
+or right-click for the secondary color. Patterns use both colors. Right-click
+to reverse them.
 
 The Primary and Secondary swatches are in the Colors panel. X (swap) and D
 (reset) work while the canvas has focus.
@@ -64,6 +65,8 @@ Missing features aren't shown as disabled placeholders.
   the composite of visible layers with **Image**. **Tolerance** runs from 0%
   (exact matches) to 100% (all colors) and defaults to 50%. Hold Shift for
   Global or, with Paint Bucket, Ctrl for Image on a single click.
+  Paint Bucket also has a **Fill** menu with the same patterns as Brush.
+  It remembers its own choice when you switch tools.
 - **Color Picker:** sampling (layer, image or screen), sample size and
   **After click** (stay with the picker, return to the previous tool or switch
   to Pencil). With **Screen** selected, **Pick from screen** starts

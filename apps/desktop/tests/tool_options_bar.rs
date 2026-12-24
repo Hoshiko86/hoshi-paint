@@ -932,6 +932,48 @@ fn shapes_show_shared_line_options() {
 }
 
 #[test]
+fn bucket_fill_choices_survive_switching_to_the_wand() {
+    let (ui, state, _) = app();
+    let text = ui.global::<Translations>();
+    let label = text.get_brush_fill();
+    ui.invoke_choose_tool("paint-bucket".into());
+    ui.window().take_snapshot().unwrap();
+    assert_eq!(
+        field(&ui, &label).unwrap().accessible_value(),
+        Some(text.get_pattern_solid())
+    );
+    for pattern in [
+        FillPattern::Horizontal,
+        FillPattern::Vertical,
+        FillPattern::ForwardDiagonal,
+        FillPattern::BackwardDiagonal,
+        FillPattern::Cross,
+        FillPattern::DiagonalCross,
+        FillPattern::Checkerboard,
+    ] {
+        choose(&ui, &label, 1);
+        assert_eq!(state.borrow().settings().flood.fill, pattern);
+    }
+    assert_eq!(state.borrow().brush_settings().fill, FillPattern::Solid);
+    ui.invoke_choose_tool("magic-wand".into());
+    ui.window().take_snapshot().unwrap();
+    assert!(field(&ui, &label).is_none());
+    ui.invoke_choose_tool("paint-bucket".into());
+    ui.window().take_snapshot().unwrap();
+    assert_eq!(
+        state.borrow().settings().flood.fill,
+        FillPattern::Checkerboard
+    );
+    assert_eq!(
+        field(&ui, &label).unwrap().accessible_value(),
+        Some(text.get_pattern_checkerboard())
+    );
+    ui.invoke_select_flood_fill(0);
+    assert_eq!(state.borrow().settings().flood.fill, FillPattern::Solid);
+    ui.hide().unwrap();
+}
+
+#[test]
 fn wand_and_bucket_share_flood_options_and_reject_invalid_tolerance() {
     let (ui, state, _) = app();
     ui.invoke_choose_tool("magic-wand".into());

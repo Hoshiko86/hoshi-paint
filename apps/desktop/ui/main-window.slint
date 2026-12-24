@@ -140,6 +140,8 @@ export component AppWindow inherits Window {
     in property <FloodModeChoice> flood-mode;
     in property <FloodSamplingChoice> flood-sampling;
     in property <int> flood-tolerance;
+    in property <int> flood-fill;
+    callback select-flood-fill(int);
     callback select-flood-mode(FloodModeChoice);
     callback select-flood-sampling(FloodSamplingChoice);
     callback edit-flood-tolerance(int);
@@ -629,6 +631,8 @@ export component AppWindow inherits Window {
             flood-mode: root.flood-mode;
             flood-sampling: root.flood-sampling;
             flood-tolerance: root.flood-tolerance;
+            flood-fill: root.flood-fill;
+            select-flood-fill(value) => { root.select-flood-fill(value); }
             select-flood-mode(value) => { root.select-flood-mode(value); }
             select-flood-sampling(value) => { root.select-flood-sampling(value); }
             edit-flood-tolerance(value) => { root.edit-flood-tolerance(value); }
