@@ -1,20 +1,11 @@
 {
  "pipeline": {
-  "slots_used": 4,
+  "slots_used": 3,
   "slots": 4,
-  "up_next": [
-   {
-    "issue": 912,
-    "title": "[LASSO-3] Lasso Select in the desktop app: Tools button and the S cycle",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/912",
-    "first": false,
-    "state": "slot",
-    "waits": "Waits for a free Codex slot"
-   }
-  ],
+  "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 2,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 882,
@@ -37,7 +28,19 @@
     "auto": true,
     "opened": "2026-12-24T01:01:53Z",
     "since": "2026-12-24T01:03:15Z",
-    "runner_wait_since": "2026-12-24T01:17:43Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
+   {
+    "pr": 916,
+    "title": "[CLEAN-25] Split core raster.rs: rectangle coverage and perimeter geometry",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/916",
+    "stage": "ci",
+    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 3 more",
+    "auto": true,
+    "opened": "2026-12-24T01:22:24Z",
+    "since": "2026-12-24T01:22:45Z",
+    "runner_wait_since": "2026-12-24T01:22:51Z",
     "blocks": []
    },
    {
@@ -54,9 +57,9 @@
    }
   ]
  },
- "generated": "2026-12-24T01:18:29+00:00",
+ "generated": "2026-12-24T01:22:55+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 3,
+ "agents_working": 2,
  "active": 4,
  "rows": [
   {
@@ -73,33 +76,12 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2658,
-   "elapsed_seconds": 2661,
+   "active_seconds": 2924,
+   "elapsed_seconds": 2927,
    "started": "2026-12-24T00:34:08+00:00",
    "finished": null,
    "run_started": "2026-12-24T00:34:11Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51474193643"
-  },
-  {
-   "issue": 913,
-   "title": "[CLEAN-25] Split core raster.rs: rectangle coverage and perimeter geometry",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/913",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 943,
-   "elapsed_seconds": 945,
-   "started": "2026-12-24T01:02:44+00:00",
-   "finished": null,
-   "run_started": "2026-12-24T01:02:46Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51478663304"
   },
   {
    "issue": 910,
@@ -115,12 +97,33 @@
    "attempts": 1,
    "fix_rounds": 1,
    "audit": null,
-   "active_seconds": 2287,
-   "elapsed_seconds": 2287,
+   "active_seconds": 2553,
+   "elapsed_seconds": 2553,
    "started": "2026-12-24T00:40:22+00:00",
    "finished": null,
    "run_started": "2026-12-24T01:02:12Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51478570355"
+  },
+  {
+   "issue": 913,
+   "title": "[CLEAN-25] Split core raster.rs: rectangle coverage and perimeter geometry",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/913",
+   "pr": 916,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/916",
+   "phase": "ci",
+   "label": "Code scanning is running",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 1209,
+   "elapsed_seconds": 1211,
+   "started": "2026-12-24T01:02:44+00:00",
+   "finished": null,
+   "run_started": "2026-12-24T01:22:27Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51481773719"
   },
   {
    "issue": 911,
@@ -136,8 +139,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2284,
-   "elapsed_seconds": 2284,
+   "active_seconds": 2550,
+   "elapsed_seconds": 2550,
    "started": "2026-12-24T00:40:25+00:00",
    "finished": null,
    "run_started": "2026-12-24T01:01:56Z",
