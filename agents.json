@@ -8,11 +8,8 @@
     "title": "[MOVE-2] Move Pixels: Resampling choice in the tool options bar",
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/935",
     "first": false,
-    "state": "files",
-    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs, apps/desktop/src/tool_options.rs, apps/desktop/tests/tool_options_bar.rs, apps/desktop/ui/localization.slint, apps/desktop/ui/main-window.slint, apps/desktop/ui/tool-options-bar.slint, docs/TOOL_PANELS.md in use by PR 944",
-    "held_by": [
-     "PR 944"
-    ]
+    "state": "slot",
+    "waits": "Waits for a free Codex slot"
    },
    {
     "issue": 949,
@@ -38,27 +35,13 @@
     "since": "2026-12-23T18:48:09Z",
     "runner_wait_since": null,
     "blocks": []
-   },
-   {
-    "pr": 944,
-    "title": "[SEL-14] Selection mode in the tool options bar: Normal, Fixed Ratio, Fixed Size",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/944",
-    "stage": "ci",
-    "waits": "CI running: Analyze (rust), merge-after-review / gate",
-    "auto": true,
-    "opened": "2026-12-24T04:29:49Z",
-    "since": "2026-12-24T04:30:11Z",
-    "runner_wait_since": null,
-    "blocks": [
-     935
-    ]
    }
   ]
  },
- "generated": "2026-12-24T04:41:40+00:00",
+ "generated": "2026-12-24T04:44:26+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 4,
- "active": 5,
+ "active": 4,
  "rows": [
   {
    "issue": 945,
@@ -74,8 +57,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 51,
-   "elapsed_seconds": 51,
+   "active_seconds": 217,
+   "elapsed_seconds": 217,
    "started": "2026-12-24T04:40:49+00:00",
    "finished": null,
    "run_started": "2026-12-24T04:40:52Z",
@@ -95,8 +78,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 46,
-   "elapsed_seconds": 48,
+   "active_seconds": 212,
+   "elapsed_seconds": 214,
    "started": "2026-12-24T04:40:52+00:00",
    "finished": null,
    "run_started": "2026-12-24T04:40:55Z",
@@ -116,8 +99,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 43,
-   "elapsed_seconds": 45,
+   "active_seconds": 209,
+   "elapsed_seconds": 211,
    "started": "2026-12-24T04:40:55+00:00",
    "finished": null,
    "run_started": "2026-12-24T04:40:57Z",
@@ -137,33 +120,12 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 39,
-   "elapsed_seconds": 42,
+   "active_seconds": 205,
+   "elapsed_seconds": 208,
    "started": "2026-12-24T04:40:58+00:00",
    "finished": null,
    "run_started": "2026-12-24T04:41:01Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51511131583"
-  },
-  {
-   "issue": 934,
-   "title": "[SEL-14] Selection mode in the tool options bar: Normal, Fixed Ratio, Fixed Size",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/934",
-   "pr": 944,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/944",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 1618,
-   "elapsed_seconds": 1621,
-   "started": "2026-12-24T04:14:39+00:00",
-   "finished": null,
-   "run_started": "2026-12-24T04:29:52Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51509520878"
   },
   {
    "issue": 844,
@@ -1055,6 +1017,27 @@
    "finished": "2026-12-24T04:25:05+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/938"
+  },
+  {
+   "issue": 934,
+   "title": "[SEL-14] Selection mode in the tool options bar: Normal, Fixed Ratio, Fixed Size",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/934",
+   "pr": 944,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/944",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 1765,
+   "elapsed_seconds": 1768,
+   "started": "2026-12-24T04:14:39+00:00",
+   "finished": "2026-12-24T04:44:07+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/944"
   }
  ]
 }
