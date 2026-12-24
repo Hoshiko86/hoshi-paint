@@ -1,11 +1,34 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 4,
   "slots": 4,
-  "up_next": [],
+  "up_next": [
+   {
+    "issue": 974,
+    "title": "[SELJSON-3] Edit menu: Copy Selection and Paste Selection with combine modes",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/974",
+    "first": false,
+    "state": "files",
+    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs in use by #969",
+    "held_by": [
+     "#969"
+    ]
+   },
+   {
+    "issue": 975,
+    "title": "[PASTE-7] Prompt to expand the canvas when a paste is larger than the image",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/975",
+    "first": false,
+    "state": "files",
+    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs in use by #969",
+    "held_by": [
+     "#969"
+    ]
+   }
+  ],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 2,
   "merge_line": [
    {
     "pr": 882,
@@ -21,10 +44,10 @@
    }
   ]
  },
- "generated": "2026-12-24T07:24:05+00:00",
+ "generated": "2026-12-24T07:41:20+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
- "active": 1,
+ "agents_working": 2,
+ "active": 3,
  "rows": [
   {
    "issue": 969,
@@ -40,12 +63,54 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 218,
-   "elapsed_seconds": 221,
+   "active_seconds": 1253,
+   "elapsed_seconds": 1256,
    "started": "2026-12-24T07:20:24+00:00",
    "finished": null,
    "run_started": "2026-12-24T07:20:27Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51534891149"
+  },
+  {
+   "issue": 977,
+   "title": "[CLEAN-43] Move history_store unit tests into history_store/tests.rs",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/977",
+   "pr": null,
+   "pr_url": null,
+   "phase": "coding",
+   "label": "Codex is implementing",
+   "agent": true,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 10,
+   "elapsed_seconds": 10,
+   "started": "2026-12-24T07:41:10+00:00",
+   "finished": null,
+   "run_started": "2026-12-24T07:41:13Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51538158693"
+  },
+  {
+   "issue": 976,
+   "title": "[CLEAN-42] Move panel follow and snap motion out of panel_windows/owned.rs",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/976",
+   "pr": null,
+   "pr_url": null,
+   "phase": "idle",
+   "label": "Started, nothing running",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 9,
+   "elapsed_seconds": 12,
+   "started": "2026-12-24T07:41:08+00:00",
+   "finished": null,
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/976"
   },
   {
    "issue": 852,
@@ -592,7 +657,7 @@
    "attempts": 1,
    "fix_rounds": 1,
    "audit": null,
-   "active_seconds": 2221,
+   "active_seconds": 1252,
    "elapsed_seconds": 8525,
    "started": "2026-12-24T00:40:22+00:00",
    "finished": "2026-12-24T03:02:27+00:00",
@@ -634,7 +699,7 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1902,
+   "active_seconds": 0,
    "elapsed_seconds": 3085,
    "started": "2026-12-24T01:02:44+00:00",
    "finished": "2026-12-24T01:54:09+00:00",
@@ -655,7 +720,7 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2781,
+   "active_seconds": 997,
    "elapsed_seconds": 2784,
    "started": "2026-12-24T01:23:05+00:00",
    "finished": "2026-12-24T02:09:29+00:00",
