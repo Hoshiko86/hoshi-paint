@@ -24,11 +24,11 @@
     "title": "[CLONE-3] Clone Stamp in the desktop app: Tools button, L key and brush options",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1001",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 2 more",
+    "waits": "CI running: core (macos-latest)",
     "auto": true,
     "opened": "2026-12-24T15:03:54Z",
-    "since": "2026-12-24T15:16:06Z",
-    "runner_wait_since": "2026-12-24T15:16:20Z",
+    "since": "2026-12-24T15:31:58Z",
+    "runner_wait_since": "2026-12-24T15:31:58Z",
     "blocks": []
    },
    {
@@ -45,7 +45,7 @@
    }
   ]
  },
- "generated": "2026-12-24T15:18:15+00:00",
+ "generated": "2026-12-24T15:31:46+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
  "active": 1,
@@ -64,8 +64,8 @@
    "attempts": 1,
    "fix_rounds": 1,
    "audit": null,
-   "active_seconds": 2251,
-   "elapsed_seconds": 2251,
+   "active_seconds": 3062,
+   "elapsed_seconds": 3062,
    "started": "2026-12-24T14:40:44+00:00",
    "finished": null,
    "run_started": "2026-12-24T15:03:57Z",
@@ -871,7 +871,7 @@
     "deferred": 3,
     "answered_at": "2026-12-24T05:05:31+00:00"
    },
-   "active_seconds": 1007,
+   "active_seconds": 0,
    "elapsed_seconds": 2360,
    "started": "2026-12-24T04:40:49+00:00",
    "finished": "2026-12-24T05:20:09+00:00",
