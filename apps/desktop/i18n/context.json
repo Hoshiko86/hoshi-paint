@@ -75,6 +75,7 @@
   "history_paste": "History row for pasting floating pixels. Short action verb.",
   "history_paste_into_new_layer": "History row for pasting floating pixels onto a newly created layer. Short action phrase.",
   "history_paste_selection": "History row for applying pasted selection outlines. Short action phrase.",
+  "history_import_from_file": "History row for importing an image file as a new layer. Short action phrase.",
   "history_layer_properties": "History row. Short label for the step that changed layer settings.",
   "history_line_curve": "History row for drawing a line or curve. Two short nouns matching the tool name.",
   "history_merge_layer_down": "History row. Short label for the step that combined a layer with the one below.",

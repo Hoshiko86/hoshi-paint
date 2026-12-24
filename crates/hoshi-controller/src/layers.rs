@@ -1,5 +1,5 @@
 use crate::{Controller, ControllerError, MAX_LAYER_NAME_CHARS};
-use hoshi_core::{Error, MAX_LAYERS};
+use hoshi_core::{Document, Error, MAX_LAYERS, PixelStore};
 
 fn validate_layer_name(name: &str) -> Result<(), ControllerError> {
     if name.trim().is_empty()
@@ -33,6 +33,23 @@ impl Controller {
         }
         self.commit()?;
         Ok(self.document.add_layer(name)?)
+    }
+
+    /// Commits live edits and imports an image above the selected layer at the top left.
+    pub fn import_layer(&mut self, pixels: &PixelStore, name: &str) -> Result<(), ControllerError> {
+        validate_layer_name(name)?;
+        if self.document.layers().len() >= MAX_LAYERS {
+            return Err(Error::LayerLimit.into());
+        }
+        Document::validate_image_size(pixels.width(), pixels.height())?;
+        Document::validate_image_size(
+            self.document.width().max(pixels.width()),
+            self.document.height().max(pixels.height()),
+        )?;
+        self.commit()?;
+        self.document.import_layer(pixels, name)?;
+        self.composite_cache.get_mut().sync_size(&self.document);
+        Ok(())
     }
 
     /// Duplicates the selected layer above the original and selects the copy.

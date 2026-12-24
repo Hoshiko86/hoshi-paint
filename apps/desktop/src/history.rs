@@ -76,6 +76,7 @@ fn label_key(label: HistoryLabel) -> &'static str {
         HistoryLabel::Paste => "history_paste",
         HistoryLabel::PasteIntoNewLayer => "history_paste_into_new_layer",
         HistoryLabel::PasteSelection => "history_paste_selection",
+        HistoryLabel::ImportFromFile => "history_import_from_file",
         HistoryLabel::CropToSelection => "history_crop_to_selection",
         HistoryLabel::MovePixels => "history_move_pixels",
         HistoryLabel::FinishPixels => "history_finish_pixels",

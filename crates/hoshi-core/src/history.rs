@@ -89,11 +89,13 @@ pub enum HistoryLabel {
     PasteIntoNewLayer,
     /// Applied pasted selection geometry.
     PasteSelection,
+    /// Imported an image as a new layer, including any canvas growth.
+    ImportFromFile,
 }
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 49] = [
+    pub const ALL: [Self; 50] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -143,6 +145,7 @@ impl HistoryLabel {
         Self::Paste,
         Self::PasteIntoNewLayer,
         Self::PasteSelection,
+        Self::ImportFromFile,
     ];
 }
 
@@ -413,6 +416,7 @@ mod tests {
             HistoryLabel::Paste => 46,
             HistoryLabel::PasteIntoNewLayer => 47,
             HistoryLabel::PasteSelection => 48,
+            HistoryLabel::ImportFromFile => 49,
         }
     }
 

@@ -1,7 +1,8 @@
 use std::sync::Arc;
 
 use crate::{
-    Color, Document, Error, HistoryLabel, Layer, MAX_LAYERS, PixelStore, State, TILE_SIZE,
+    Color, Document, Error, HistoryLabel, Layer, MAX_LAYERS, MemoryReservation, PixelStore, State,
+    TILE_SIZE,
 };
 
 fn checked_layer_name(name: impl Into<String>) -> Result<String, Error> {
@@ -65,6 +66,65 @@ impl Document {
         self.state.selected = index;
         self.checkpoint(before, HistoryLabel::AddLayer)?;
         Ok(index)
+    }
+
+    /// Imports pixels above the selected layer, growing the canvas at the right and bottom
+    /// as needed. Growth and insertion share one undo step.
+    pub fn import_layer(&mut self, pixels: &PixelStore, name: &str) -> Result<(), Error> {
+        self.editable(self.state.selected)?;
+        if self.state.layers.len() >= MAX_LAYERS {
+            return Err(Error::LayerLimit);
+        }
+        let name = checked_layer_name(name)?;
+        Self::validate_image_size(pixels.width(), pixels.height())?;
+        let width = self.width().max(pixels.width());
+        let height = self.height().max(pixels.height());
+        Self::validate_image_size(width, height)?;
+
+        let finished = self.stage_finished_pixels()?;
+        let mut next = finished.as_ref().unwrap_or(&self.state).clone();
+        next.layers.try_reserve(1).map_err(|_| Error::MemoryLimit)?;
+        if (width, height) != (next.width, next.height) {
+            for layer in &mut next.layers {
+                layer.pixels = Arc::new(padded_pixels(&layer.pixels, width, height)?);
+            }
+            next.width = width;
+            next.height = height;
+            next.selection = None;
+        }
+        next.selected += 1;
+        next.layers.insert(
+            next.selected,
+            Layer {
+                name,
+                visible: true,
+                opacity: 255,
+                pixels: Arc::new(padded_pixels(pixels, width, height)?),
+            },
+        );
+        self.history.checkpoint_with_finished_pixels(
+            &self.state,
+            finished.as_ref(),
+            &next,
+            HistoryLabel::ImportFromFile,
+        )?;
+        self.state = next;
+        Ok(())
+    }
+
+    // Keep the floating edit live until both history entries can be published.
+    fn stage_finished_pixels(&self) -> Result<Option<State>, Error> {
+        let Some(floating) = &self.state.floating else {
+            return Ok(None);
+        };
+        let mut state = self.state.clone();
+        let layer = state
+            .layers
+            .get_mut(floating.layer)
+            .ok_or(Error::InvalidLayer)?;
+        layer.pixels = Arc::new(floating.finished_layer(&layer.pixels, self.pixel_resampling)?);
+        state.floating = None;
+        Ok(Some(state))
     }
 
     /// Duplicates a layer directly above the original and selects the copy.
@@ -145,22 +205,7 @@ impl Document {
         let lower_index = layer.checked_sub(1).ok_or(Error::InvalidLayer)?;
         self.editable(layer)?;
 
-        let finished = self
-            .state
-            .floating
-            .as_ref()
-            .map(|floating| {
-                let mut state = self.state.clone();
-                let layer = state
-                    .layers
-                    .get_mut(floating.layer)
-                    .ok_or(Error::InvalidLayer)?;
-                layer.pixels =
-                    Arc::new(floating.finished_layer(&layer.pixels, self.pixel_resampling)?);
-                state.floating = None;
-                Ok::<State, Error>(state)
-            })
-            .transpose()?;
+        let finished = self.stage_finished_pixels()?;
         let mut merged = finished.as_ref().unwrap_or(&self.state).clone();
         let upper = merged.layers.remove(layer);
         let lower = merged
@@ -203,6 +248,31 @@ impl Document {
         self.checkpoint(before, HistoryLabel::ReorderLayer)?;
         Ok(())
     }
+}
+
+fn padded_pixels(source: &PixelStore, width: u32, height: u32) -> Result<PixelStore, Error> {
+    if (source.width(), source.height()) == (width, height) {
+        // The new layer owns its store and shares tiles until the first write.
+        return Ok(source.clone());
+    }
+    let mut padded = PixelStore::new(width, height, Color::TRANSPARENT);
+    let mut copy_rect = |(left, top, right, bottom)| {
+        for y in top..bottom {
+            for x in left..right {
+                padded.set(x, y, source.get(x, y))?;
+            }
+        }
+        Ok::<(), Error>(())
+    };
+    if source.background() == Color::TRANSPARENT {
+        source.allocated_rects().try_for_each(copy_rect)?;
+    } else {
+        // As in resize_canvas, preflight materializing the uniform background.
+        let area = u64::from(source.width()) * u64::from(source.height());
+        drop(MemoryReservation::new(area * 4)?);
+        copy_rect((0, 0, source.width(), source.height()))?;
+    }
+    Ok(padded)
 }
 
 fn merge_pixels(upper: &Layer, lower: &PixelStore) -> Result<PixelStore, Error> {

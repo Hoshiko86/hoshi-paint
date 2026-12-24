@@ -60,7 +60,20 @@ fn invalid_commands_preserve_live_shape_and_history() {
     let mut c = Controller::new(16, 16).unwrap();
     shape(&mut c);
     let before = c.document().active_shape();
+    let oversized = hoshi_core::PixelStore::new(
+        1,
+        hoshi_core::MAX_DIMENSION + 1,
+        hoshi_core::Color::TRANSPARENT,
+    );
     let errors = [
+        (
+            c.import_layer(&oversized, "Tall"),
+            ControllerError::Core(Error::InvalidDimensions),
+        ),
+        (
+            c.import_layer(&oversized, " "),
+            ControllerError::InvalidLayerName,
+        ),
         (c.delete_layer(), ControllerError::Core(Error::LastLayer)),
         (
             c.select_layer(99),
@@ -369,4 +382,26 @@ fn indexed_moves_validate_before_committing_live_edits() {
         c.history_steps()[before + 2].label,
         HistoryLabel::ReorderLayer
     );
+}
+
+#[test]
+fn import_commits_live_shape_and_resizes_cached_composite() {
+    use hoshi_controller::{Color, PreviewImage};
+    use hoshi_core::PixelStore;
+
+    let mut c = Controller::new(16, 16).unwrap();
+    c.cached_document_into::<PreviewImage>();
+    shape(&mut c);
+    let preview = c.composite();
+    let mut pixels = PixelStore::new(20, 24, Color::TRANSPARENT);
+    pixels.set(19, 23, Color::rgba(1, 2, 3, 255)).unwrap();
+    c.import_layer(&pixels, "Photo").unwrap();
+    assert!(c.document().active_shape().is_none());
+    assert_eq!(c.history_steps()[1].label, HistoryLabel::Rectangle);
+    assert_eq!(c.history_steps()[2].label, HistoryLabel::ImportFromFile);
+    let cached = c.cached_document_into::<PreviewImage>();
+    assert_eq!((cached.width, cached.height), (20, 24));
+    assert_eq!(cached.rgba, c.thumbnail(20, 24).rgba);
+    c.undo().unwrap();
+    assert_eq!(c.composite(), preview);
 }
