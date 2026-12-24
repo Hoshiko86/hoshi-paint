@@ -62,16 +62,16 @@
     "title": "[CLEAN-43] Move history_store unit tests into history_store/tests.rs",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/980",
     "stage": "ci",
-    "waits": "CI running: merge-after-review / recheck",
+    "waits": "CI running: merge-after-review / merge",
     "auto": true,
     "opened": "2026-12-24T08:18:29Z",
-    "since": "2026-12-24T08:30:43Z",
-    "runner_wait_since": null,
+    "since": "2026-12-24T08:32:11Z",
+    "runner_wait_since": "2026-12-24T08:32:11Z",
     "blocks": []
    }
   ]
  },
- "generated": "2026-12-24T08:30:43+00:00",
+ "generated": "2026-12-24T08:31:37+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 2,
@@ -98,8 +98,8 @@
     "deferred": 0,
     "answered_at": "2026-12-24T07:44:10+00:00"
    },
-   "active_seconds": 4216,
-   "elapsed_seconds": 4219,
+   "active_seconds": 4270,
+   "elapsed_seconds": 4273,
    "started": "2026-12-24T07:20:24+00:00",
    "finished": null,
    "run_started": "2026-12-24T08:19:36Z",
@@ -127,8 +127,8 @@
     "deferred": 1,
     "answered_at": "2026-12-24T08:19:51+00:00"
    },
-   "active_seconds": 2973,
-   "elapsed_seconds": 2973,
+   "active_seconds": 3027,
+   "elapsed_seconds": 3027,
    "started": "2026-12-24T07:41:10+00:00",
    "finished": null,
    "run_started": "2026-12-24T08:18:32Z",
