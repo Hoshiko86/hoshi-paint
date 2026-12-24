@@ -178,6 +178,7 @@ fn floating_tools_has_two_buttons_per_row() {
     let [
         pixels,
         select,
+        lasso,
         ellipse,
         wand,
         line,
@@ -190,6 +191,7 @@ fn floating_tools_has_two_buttons_per_row() {
     ] = [
         text.get_move_pixels(),
         text.get_rectangle_select(),
+        text.get_lasso_select(),
         text.get_ellipse_select(),
         text.get_magic_wand(),
         text.get_line_curve(),
@@ -203,19 +205,19 @@ fn floating_tools_has_two_buttons_per_row() {
     .map(|label| button(ui, &label).absolute_position());
     for (left, right) in [
         (pixels, select),
-        (ellipse, wand),
-        (line, shapes),
-        (bucket, brush),
-        (eraser, pencil),
+        (lasso, ellipse),
+        (wand, line),
+        (shapes, bucket),
+        (brush, eraser),
+        (pencil, picker),
     ] {
         assert_eq!(left.y, right.y);
         assert!(right.x > left.x);
         assert_eq!(left.x, pixels.x);
         assert_eq!(right.x, select.x);
     }
-    assert!(pixels.y < ellipse.y && ellipse.y < line.y && line.y < bucket.y && bucket.y < eraser.y);
-    assert!(eraser.y < picker.y);
-    assert_eq!(picker.x, pixels.x);
+    assert!(pixels.y < lasso.y && lasso.y < wand.y && wand.y < shapes.y);
+    assert!(shapes.y < brush.y && brush.y < pencil.y);
     button(ui, &text.get_eraser()).mock_single_click(PointerEventButton::Left);
     assert_eq!(
         app.controller.borrow().tool(),

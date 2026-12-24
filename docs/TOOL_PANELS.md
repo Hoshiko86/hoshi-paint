@@ -17,15 +17,18 @@ Every row has a fixed height, so switching tools never moves the canvas.
 
 ## Tools panel
 
-The **Tools** panel holds **Move Pixels**, **Rectangle Select**, **Ellipse Select**,
-**Magic Wand**, **Line / Curve**, **Shapes**, **Paint Bucket**, **Brush**,
-**Eraser**, **Pencil** and **Color Picker**. It opens at startup with two columns,
-like Paint.NET's Tools window.
+The **Tools** panel holds **Move Pixels**, **Rectangle Select**, **Lasso Select**,
+**Ellipse Select**, **Magic Wand**, **Line / Curve**, **Shapes**, **Paint Bucket**,
+**Brush**, **Eraser**, **Pencil** and **Color Picker**. It opens at startup with two
+columns, like Paint.NET's Tools window.
 
 Press M for Move Pixels or P for Pencil. Press S repeatedly in quick succession
-to cycle through Rectangle Select, Ellipse Select and Magic Wand. Press F for
-Paint Bucket. Left-click to fill with the primary color or right-click to fill
-with the secondary color.
+to cycle through Rectangle Select, Lasso Select, Ellipse Select and Magic Wand.
+With Lasso Select, drag a freehand outline. Ctrl-drag adds to the selection and
+Alt-drag subtracts from it.
+
+Press F for Paint Bucket. Left-click to fill with the primary color or right-click
+to fill with the secondary color.
 
 The Primary and Secondary swatches are in the Colors panel. X (swap) and D
 (reset) work while the canvas has focus.

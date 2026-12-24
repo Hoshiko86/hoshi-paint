@@ -84,10 +84,11 @@ fn buttons_select_flood_tools_and_show_shortcut_hints() {
 }
 
 #[test]
-fn three_quick_s_presses_select_the_wand_and_f_selects_the_bucket() {
+fn four_quick_s_presses_select_the_wand_and_f_selects_the_bucket() {
     let app = app();
     for (key, tool) in [
         ("s", Tool::RectangleSelect),
+        ("s", Tool::LassoSelect),
         ("s", Tool::EllipseSelect),
         ("s", Tool::MagicWand),
         ("f", Tool::PaintBucket),

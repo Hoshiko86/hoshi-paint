@@ -22,6 +22,7 @@
   "finish_shape": "Tool options confirmation tooltip. Verb meaning commit the editable shape. Two words.",
   "finish_pixels": "Move Pixels confirmation tooltip. Verb meaning commit the pixel transformation. Two words.",
   "rectangle_select": "Tools panel tooltip for making a rectangular selection. Short tool name.",
+  "lasso_select": "Tools panel tooltip for making a freehand selection. Short tool name.",
   "ellipse_select": "Tools panel tooltip for making an elliptical selection. Short tool name.",
   "magic_wand": "Tools panel tooltip for selecting pixels that match the clicked color. Short tool name.",
   "paint_bucket": "Tools panel tooltip for filling pixels that match the clicked color. Short tool name.",

@@ -20,6 +20,7 @@ identify Feather derivatives. For `move.svg`, the ISC entry follows the
 | apps/desktop/icons/file-input.svg | Lucide 1.71.0 file-input.svg | ISC |
 | apps/desktop/icons/file-output.svg | Lucide 1.71.0 file-output.svg | ISC |
 | apps/desktop/icons/folder-open.svg | Lucide 1.71.0 folder-open.svg | ISC |
+| apps/desktop/icons/lasso-select.svg | Lucide 1.71.0 lasso-select.svg | ISC |
 | apps/desktop/icons/layers.svg | Lucide 1.71.0 layers.svg | ISC |
 | apps/desktop/icons/line-curve.svg | Lucide 1.71.0 spline.svg | ISC |
 | apps/desktop/icons/maximize.svg | Lucide 1.71.0 maximize.svg | MIT |

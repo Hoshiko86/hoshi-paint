@@ -26,10 +26,11 @@ fn button(ui: &impl ComponentHandle, label: &str) -> ElementHandle {
         .unwrap_or_else(|| panic!("missing button {label}"))
 }
 
-fn labels(translations: &Translations<'_>) -> [SharedString; 11] {
+fn labels(translations: &Translations<'_>) -> [SharedString; 12] {
     [
         translations.get_move_pixels(),
         translations.get_rectangle_select(),
+        translations.get_lasso_select(),
         translations.get_ellipse_select(),
         translations.get_magic_wand(),
         translations.get_line_curve(),
@@ -165,6 +166,7 @@ fn assert_two_column_grid(ui: &impl ComponentHandle, text: &Translations<'_>) {
     let [
         pixels,
         select,
+        lasso,
         ellipse,
         wand,
         line,
@@ -177,18 +179,18 @@ fn assert_two_column_grid(ui: &impl ComponentHandle, text: &Translations<'_>) {
     ] = labels(text).map(|label| button(ui, &label).absolute_position());
     for (left, right) in [
         (pixels, select),
-        (ellipse, wand),
-        (line, shapes),
-        (bucket, brush),
-        (eraser, pencil),
+        (lasso, ellipse),
+        (wand, line),
+        (shapes, bucket),
+        (brush, eraser),
+        (pencil, picker),
     ] {
         assert!((left.y - right.y).abs() < 1. && right.x > left.x);
         assert!((left.x - pixels.x).abs() < 1.);
         assert!((right.x - select.x).abs() < 1.);
     }
-    assert!(pixels.y < ellipse.y && ellipse.y < line.y && line.y < bucket.y && bucket.y < eraser.y);
-    assert!(eraser.y < picker.y);
-    assert_eq!(picker.x, pixels.x);
+    assert!(pixels.y < lasso.y && lasso.y < wand.y && wand.y < shapes.y);
+    assert!(shapes.y < brush.y && brush.y < pencil.y);
 }
 
 fn assert_tool_buttons_select(
@@ -199,6 +201,7 @@ fn assert_tool_buttons_select(
     for (label, tool) in labels(text).iter().zip([
         Tool::MovePixels,
         Tool::RectangleSelect,
+        Tool::LassoSelect,
         Tool::EllipseSelect,
         Tool::MagicWand,
         Tool::LineCurve,

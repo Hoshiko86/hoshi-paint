@@ -7,6 +7,7 @@ pub(crate) fn tool_for(id: ToolId) -> Option<Tool> {
     match id {
         ToolId::MovePixels => Some(Tool::MovePixels),
         ToolId::RectangleSelect => Some(Tool::RectangleSelect),
+        ToolId::LassoSelect => Some(Tool::LassoSelect),
         ToolId::EllipseSelect => Some(Tool::EllipseSelect),
         ToolId::MagicWand => Some(Tool::MagicWand),
         ToolId::PaintBucket => Some(Tool::PaintBucket),
@@ -74,7 +75,9 @@ mod tests {
             tool_for(ToolId::RectangleSelect),
             Some(Tool::RectangleSelect)
         );
+        assert!(rail.contains("root.choose-tool(\"lasso-select\")"));
         assert!(rail.contains("root.choose-tool(\"ellipse-select\")"));
+        assert_eq!(tool_for(ToolId::LassoSelect), Some(Tool::LassoSelect));
         assert_eq!(tool_for(ToolId::EllipseSelect), Some(Tool::EllipseSelect));
         assert!(rail.contains("root.choose-tool(\"magic-wand\")"));
         assert_eq!(tool_for(ToolId::LineCurve), Some(Tool::LineCurve));
@@ -92,9 +95,9 @@ mod tests {
     }
 
     #[test]
-    fn lasso_has_a_stable_key_but_is_disabled() {
+    fn lasso_has_a_stable_key_and_is_enabled() {
         assert_eq!(tool_key(Tool::LassoSelect), ToolId::LassoSelect.key());
-        assert_eq!(tool_for(ToolId::LassoSelect), None);
+        assert_eq!(tool_for(ToolId::LassoSelect), Some(Tool::LassoSelect));
     }
 
     #[test]
@@ -102,6 +105,7 @@ mod tests {
         for tool in [
             Tool::MovePixels,
             Tool::RectangleSelect,
+            Tool::LassoSelect,
             Tool::EllipseSelect,
             Tool::MagicWand,
             Tool::PaintBucket,
@@ -123,6 +127,7 @@ mod tests {
                 id,
                 ToolId::MovePixels
                     | ToolId::RectangleSelect
+                    | ToolId::LassoSelect
                     | ToolId::EllipseSelect
                     | ToolId::MagicWand
                     | ToolId::PaintBucket

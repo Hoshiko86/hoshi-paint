@@ -22,6 +22,7 @@
   "finish_shape": "Finish shape",
   "finish_pixels": "Finish pixels",
   "rectangle_select": "Rectangle Select",
+  "lasso_select": "Lasso Select",
   "ellipse_select": "Ellipse Select",
   "magic_wand": "Magic Wand",
   "paint_bucket": "Paint Bucket",

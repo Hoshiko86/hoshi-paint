@@ -28,6 +28,7 @@ mod in_window_panels;
 mod interaction;
 mod large_canvas;
 mod large_codecs;
+mod lasso_select;
 mod layer_properties;
 mod layers_panel;
 mod move_pixels;

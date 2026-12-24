@@ -22,6 +22,7 @@
   "finish_shape": "Finalizar forma",
   "finish_pixels": "Finalizar píxeles",
   "rectangle_select": "Selección rectangular",
+  "lasso_select": "Selección de lazo",
   "ellipse_select": "Selección elíptica",
   "magic_wand": "Varita mágica",
   "paint_bucket": "Bote de pintura",
