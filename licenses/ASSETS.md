@@ -29,7 +29,6 @@ identify Feather derivatives. For `move.svg`, the ISC entry follows the
 | apps/desktop/icons/palette.svg | Lucide 1.71.0 palette.svg | ISC |
 | apps/desktop/icons/panels-top-left.svg | Lucide 1.71.0 panels-top-left.svg | ISC |
 | apps/desktop/icons/pencil.svg | Lucide 1.71.0 pencil.svg | ISC |
-| apps/desktop/icons/stamp.svg | Lucide 1.71.0 stamp.svg | ISC |
 | apps/desktop/icons/pin.svg | Lucide 1.71.0 pin.svg | ISC |
 | apps/desktop/icons/pipette.svg | Lucide 1.71.0 pipette.svg | ISC |
 | apps/desktop/icons/plus.svg | Lucide 1.71.0 plus.svg | MIT |
@@ -45,6 +44,7 @@ identify Feather derivatives. For `move.svg`, the ISC entry follows the
 | apps/desktop/icons/circle-dashed.svg | Lucide 1.71.0 circle-dashed.svg | ISC |
 | apps/desktop/icons/wand-sparkles.svg | Lucide 1.71.0 wand-sparkles.svg | ISC |
 | apps/desktop/icons/paint-bucket.svg | Lucide 1.71.0 paint-bucket.svg | ISC |
+| apps/desktop/icons/stamp.svg | Lucide 1.71.0 stamp.svg | ISC |
 | apps/desktop/icons/swap-colors.svg | Hoshi Paint original artwork | GPL-3.0-only |
 | apps/desktop/icons/trash-2.svg | Lucide 1.71.0 trash-2.svg | MIT |
 | apps/desktop/icons/undo-2.svg | Lucide 1.71.0 undo-2.svg | ISC |
