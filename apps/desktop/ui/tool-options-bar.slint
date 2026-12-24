@@ -333,8 +333,13 @@ export component ToolOptionsBar inherits Rectangle {
         x: 6px; y: 2px; width: self.preferred-width; height: 32px;
         ChoiceField {
             enabled: root.has-document;
-            label: Translations.resampling; input-label: Translations.resampling-label;
-            choices: [Translations.resample-nearest, Translations.resample-bilinear, Translations.resample-bicubic];
+            label: Translations.pixel-resampling; input-label: Translations.resampling-label;
+            choices: [
+                Translations.resample-bicubic, Translations.resample-bicubic-smooth,
+                Translations.resample-bilinear, Translations.resample-bilinear-low,
+                Translations.resample-adaptive, Translations.resample-lanczos,
+                Translations.resample-fant, Translations.resample-nearest,
+            ];
             selected: root.pixel-resampling;
             selected-index(index) => { root.select-pixel-resampling(index); }
         }

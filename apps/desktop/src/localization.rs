@@ -303,6 +303,7 @@ catalog_keys! {
         picker_size_5 => set_picker_size_5,
         picker_size_51 => set_picker_size_51,
         picker_size_single => set_picker_size_single,
+        pixel_resampling => set_pixel_resampling,
         pixels_per_inch => set_pixels_per_inch,
         primary_color => set_primary_color,
         rectangle => set_rectangle,

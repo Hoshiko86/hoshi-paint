@@ -2,7 +2,7 @@ use hoshi_controller::{
     AfterClick, FillPattern, LineStyle, PickerSampling, SampleSize, SelectSize, ShapeMode, Tool,
 };
 use hoshi_core::{
-    CurveKind, FloodMode, FloodSampling, HistoryLabel, LineCap, ShapeKind, Tolerance,
+    CurveKind, FloodMode, FloodSampling, HistoryLabel, LineCap, Resampling, ShapeKind, Tolerance,
 };
 use hoshi_desktop::{
     AppWindow, PickerAfterClickChoice, PickerSamplingChoice, PickerSizeChoice, SelectModeChoice,
@@ -88,6 +88,113 @@ fn sections_follow_the_tool_without_moving_the_canvas() {
         );
         assert_eq!(ui.get_canvas_top(), top, "{tool}");
     }
+    ui.hide().unwrap();
+}
+
+#[test]
+fn move_pixels_resampling_matches_resize_image_order() {
+    let (ui, state, _) = app();
+    ui.invoke_choose_tool("move-pixels".into());
+    ui.window().take_snapshot().unwrap();
+    let text = ui.global::<Translations>();
+    let label = text.get_resampling_label();
+    assert_eq!(
+        state.borrow().settings().pixel_resampling,
+        Resampling::Bicubic
+    );
+    let choices = [
+        (
+            Resampling::BicubicSmooth,
+            text.get_resample_bicubic_smooth(),
+        ),
+        (Resampling::Bilinear, text.get_resample_bilinear()),
+        (
+            Resampling::BilinearLowQuality,
+            text.get_resample_bilinear_low(),
+        ),
+        (Resampling::AdaptiveSharp, text.get_resample_adaptive()),
+        (Resampling::Lanczos, text.get_resample_lanczos()),
+        (Resampling::Fant, text.get_resample_fant()),
+        (Resampling::Nearest, text.get_resample_nearest()),
+    ];
+    for (method, name) in choices {
+        choose(&ui, &label, 1);
+        assert_eq!(state.borrow().settings().pixel_resampling, method);
+        assert_eq!(state.borrow().document().pixel_resampling(), method);
+        assert_eq!(field(&ui, &label).unwrap().accessible_value(), Some(name));
+    }
+    field(&ui, &label)
+        .unwrap()
+        .mock_single_click(PointerEventButton::Left);
+    for _ in 0..7 {
+        key(&ui, Key::UpArrow.into());
+    }
+    key(&ui, Key::Return.into());
+    assert_eq!(
+        state.borrow().settings().pixel_resampling,
+        Resampling::Bicubic
+    );
+    assert_eq!(
+        field(&ui, &label).unwrap().accessible_value(),
+        Some(text.get_resample_bicubic())
+    );
+    ui.hide().unwrap();
+}
+
+#[test]
+fn resampling_only_appears_for_move_pixels_and_follows_tools_and_tabs() {
+    let (ui, state, _) = app();
+    let first = state.borrow().active_id().unwrap();
+    let text = ui.global::<Translations>();
+    let label = text.get_resampling_label();
+    let switch = |tool: &str| {
+        ui.invoke_choose_tool(tool.into());
+        ui.window().take_snapshot().unwrap();
+    };
+    switch("move-pixels");
+    choose(&ui, &label, 5);
+    for tool in [
+        "rectangle-select",
+        "lasso-select",
+        "ellipse-select",
+        "magic-wand",
+        "pan",
+        "paint-bucket",
+        "paintbrush",
+        "eraser",
+        "pencil",
+        "color-picker",
+        "line-curve",
+        "shapes",
+    ] {
+        switch(tool);
+        assert!(field(&ui, &label).is_none(), "{tool}");
+    }
+    switch("move-pixels");
+    assert_eq!(
+        field(&ui, &label).unwrap().accessible_value(),
+        Some(text.get_resample_lanczos())
+    );
+    state
+        .borrow_mut()
+        .new_image(32, 32, 96., hoshi_core::Color::TRANSPARENT)
+        .unwrap();
+    refresh_workspace(&ui, &state);
+    assert_eq!(
+        state.borrow().document().pixel_resampling(),
+        Resampling::Lanczos
+    );
+    switch("move-pixels");
+    choose(&ui, &label, 1);
+    ui.invoke_activate_document(first as i32);
+    assert_eq!(
+        state.borrow().document().pixel_resampling(),
+        Resampling::Fant
+    );
+    assert_eq!(
+        field(&ui, &label).unwrap().accessible_value(),
+        Some(text.get_resample_fant())
+    );
     ui.hide().unwrap();
 }
 

@@ -40,8 +40,11 @@ Missing features aren't shown as disabled placeholders.
 
 - **Move Pixels:** drag to move pixels in the selection or, with no selection,
   the whole layer. Drag a handle to resize, right-drag to rotate around the
-  pivot, or hold Ctrl (Command on macOS) on the first drag to copy. Choose
-  Nearest Neighbor, Bilinear or Bicubic (the default) under **Resampling**.
+  pivot, or hold Ctrl (Command on macOS) on the first drag to copy.
+  **Resampling** offers the same eight methods as Resize Image, from Bicubic
+  (the default) to Nearest Neighbor. Changing the method updates floating
+  pixels immediately without adding an undo step. The choice carries across
+  tools and tabs.
   Press Enter, click **Finish**, or switch tools to place the floating pixels.
 - **Brush and Eraser:** size, Hardness, Spacing, Fill, Path smoothing and
   antialiasing, in Paint.NET's order (extra controls go into the **»** menu when
