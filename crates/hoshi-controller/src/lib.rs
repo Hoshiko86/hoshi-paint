@@ -26,6 +26,7 @@ mod colors_api;
 mod composite_cache;
 mod editing;
 mod error;
+mod handles;
 mod history_api;
 mod input;
 mod layers;
