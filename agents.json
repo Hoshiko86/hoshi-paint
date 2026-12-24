@@ -2,7 +2,16 @@
  "pipeline": {
   "slots_used": 0,
   "slots": 4,
-  "up_next": [],
+  "up_next": [
+   {
+    "issue": 924,
+    "title": "[CLEAN-28] Split desktop shortcuts.rs: clipboard binding and key labels",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/924",
+    "first": false,
+    "state": "next",
+    "waits": "Starts at the next dispatch"
+   }
+  ],
   "held": [],
   "main_red": false,
   "codex_running": 0,
@@ -28,24 +37,24 @@
     "auto": true,
     "opened": "2026-12-24T02:14:29Z",
     "since": "2026-12-24T02:15:50Z",
-    "runner_wait_since": "2026-12-24T02:30:31Z",
+    "runner_wait_since": null,
     "blocks": []
    },
    {
     "pr": 915,
     "title": "[CLEAN-23] Move the panel layout file store out of desktop layout.rs",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/915",
-    "stage": "ci_failed",
-    "waits": "CI failed: core (ubuntu-latest), core (windows-latest)",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
     "auto": true,
     "opened": "2026-12-24T01:02:09Z",
-    "since": "2026-12-24T01:25:50Z",
+    "since": "2026-12-24T02:41:36Z",
     "runner_wait_since": null,
     "blocks": []
    }
   ]
  },
- "generated": "2026-12-24T02:31:19+00:00",
+ "generated": "2026-12-24T02:41:45+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 2,
@@ -57,19 +66,19 @@
    "pr": 915,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/915",
    "phase": "review",
-   "label": "PR open, waiting for review",
+   "label": "Claude is reviewing",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 1,
    "audit": null,
-   "active_seconds": 3624,
-   "elapsed_seconds": 6657,
+   "active_seconds": 3634,
+   "elapsed_seconds": 7283,
    "started": "2026-12-24T00:40:22+00:00",
    "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/915"
+   "run_started": "2026-12-24T02:41:35Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51493710516"
   },
   {
    "issue": 917,
@@ -93,8 +102,8 @@
     "deferred": 1,
     "answered_at": "2026-12-24T02:15:52+00:00"
    },
-   "active_seconds": 2270,
-   "elapsed_seconds": 2273,
+   "active_seconds": 2896,
+   "elapsed_seconds": 2899,
    "started": "2026-12-24T01:53:26+00:00",
    "finished": null,
    "run_started": "2026-12-24T02:14:33Z",
