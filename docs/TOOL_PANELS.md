@@ -49,6 +49,12 @@ Missing features aren't shown as disabled placeholders.
 - **Shapes:** shape type (Rectangle, Ellipse), draw mode, outline width, line
   style, fill pattern, antialiasing and **Finish**. Changing the shape type
   also changes the active shape.
+- **Rectangle Select and Ellipse Select** share **Selection mode**. In **Normal**,
+  drag to set the bounds or hold Shift for a square or circle. **Fixed Ratio**
+  keeps the width and height in proportion as you drag. The ratio starts at
+  1:1 and accepts decimals. **Fixed Size** uses whole pixels and starts at
+  100 × 100. Each fixed mode remembers its last valid width and height when
+  you switch modes or tools.
 - **Magic Wand and Paint Bucket** share three settings. **Flood mode** matches
   connected pixels by default (**Contiguous**). Choose **Global** to include
   disconnected matches. **Sampling** reads the active **Layer** by default or

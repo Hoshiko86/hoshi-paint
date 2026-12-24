@@ -5,6 +5,7 @@ import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
 
 export enum ShapeKindChoice { rectangle, rounded-rectangle, ellipse }
+export enum SelectModeChoice { normal, fixed-ratio, fixed-size }
 export enum FloodModeChoice { contiguous, global }
 export enum FloodSamplingChoice { layer, image }
 export enum PickerSamplingChoice { layer, image, screen }
@@ -102,6 +103,30 @@ component CornerSizeField inherits HorizontalLayout {
         Tooltip { text: Translations.styled(Translations.corner-size-tooltip); }
     }
 }
+component SelectDimension inherits HorizontalLayout {
+    in property <bool> enabled;
+    in property <string> label;
+    in property <string> value;
+    callback committed(string);
+    horizontal-stretch: 0;
+    spacing: 4px;
+    Text { text: root.label; color: DesktopTheme.muted-text; vertical-alignment: center; }
+    changed value => { field.text = root.value; }
+    field := LineEdit {
+        enabled: root.enabled;
+        min-width: 0px; preferred-width: 82px; max-width: 82px; horizontal-stretch: 0;
+        accessible-label: root.label;
+        init => { self.text = root.value; }
+        function submit() {
+            if self.text != root.value {
+                root.committed(self.text);
+                self.text = root.value;
+            }
+        }
+        accepted => { self.submit(); }
+        changed has-focus => { if !self.has-focus { self.submit(); } }
+    }
+}
 component PercentField inherits HorizontalLayout {
     in property <bool> enabled;
     in property <string> label;
@@ -183,6 +208,11 @@ export component ToolOptionsBar inherits Rectangle {
     in property <int> line-end-cap;
     in property <int> line-style;
     in property <int> fill-pattern;
+    in property <SelectModeChoice> select-mode;
+    in property <string> select-width;
+    in property <string> select-height;
+    callback choose-select-mode(SelectModeChoice);
+    callback edit-select-dimensions(string, string);
     in property <FloodModeChoice> flood-mode;
     in property <FloodSamplingChoice> flood-sampling;
     in property <int> flood-tolerance;
@@ -426,6 +456,31 @@ export component ToolOptionsBar inherits Rectangle {
                 selected-index(index) => { root.select-fill-pattern(index); } }
             Separator { }
             AntialiasingOption { enabled: root.has-document; value: root.antialiasing; changed-value(value) => { root.toggle-shape-antialiasing(value); } }
+        }
+    }
+    if root.selected-tool == "rectangle-select" || root.selected-tool == "ellipse-select": select-scroll := ScrollView {
+        width: parent.width; height: parent.height;
+        vertical-scrollbar-policy: always-off;
+        content-width: max(self.visible-width, select-options.preferred-width + 12px);
+        content-height: self.visible-height;
+        select-options := HorizontalLayout {
+            x: 6px; y: 2px; width: select-scroll.content-width - 12px; height: 32px; spacing: 6px; alignment: start;
+            ChoiceField {
+                enabled: root.has-document; label: Translations.select-mode; input-label: Translations.select-mode;
+                choices: [Translations.select-mode-normal, Translations.select-mode-ratio, Translations.select-mode-size];
+                selected: root.select-mode == SelectModeChoice.normal ? 0 : root.select-mode == SelectModeChoice.fixed-ratio ? 1 : 2;
+                selected-index(index) => {
+                    root.choose-select-mode(index == 0 ? SelectModeChoice.normal : index == 1 ? SelectModeChoice.fixed-ratio : SelectModeChoice.fixed-size);
+                }
+            }
+            if root.select-mode != SelectModeChoice.normal: SelectDimension {
+                enabled: root.has-document; label: Translations.select-width; value: root.select-width;
+                committed(value) => { root.edit-select-dimensions(value, root.select-height); }
+            }
+            if root.select-mode != SelectModeChoice.normal: SelectDimension {
+                enabled: root.has-document; label: Translations.select-height; value: root.select-height;
+                committed(value) => { root.edit-select-dimensions(root.select-width, value); }
+            }
         }
     }
     if root.selected-tool == "magic-wand" || root.selected-tool == "paint-bucket": flood-scroll := ScrollView {

@@ -1,11 +1,12 @@
 //! Bind the context bar to shared tool settings.
 use crate::{
     AppWindow, FloodModeChoice, FloodSamplingChoice, PickerAfterClickChoice, PickerSamplingChoice,
-    PickerSizeChoice, ShapeKindChoice, SharedController, shape_rendering::FILLS, update_workspace,
-    workspace::Workspace,
+    PickerSizeChoice, SelectModeChoice, ShapeKindChoice, SharedController, shape_rendering::FILLS,
+    update_workspace, workspace::Workspace,
 };
 use hoshi_controller::{
-    AfterClick, ControllerError, PickerSampling, PickerSettings, SampleSize, ToolSettings,
+    AfterClick, ControllerError, PickerSampling, PickerSettings, SampleSize, SelectSettings,
+    SelectSize, ToolSettings,
 };
 use hoshi_core::{FloodMode, FloodSampling, Resampling, ShapeKind, Tolerance};
 use slint::ComponentHandle;
@@ -37,6 +38,20 @@ pub(super) fn refresh(ui: &AppWindow, state: &Workspace) {
     ui.set_brush_smoothing(brush.smoothing);
     ui.set_shape_kind(shape_choice(state.shape_kind()));
     ui.set_corner_radius(hoshi_controller::convert::unit_f32(state.corner_radius()));
+    // Update only the active pair so each fixed mode retains its last valid values.
+    ui.set_select_mode(match settings.select.size() {
+        SelectSize::Normal => SelectModeChoice::Normal,
+        SelectSize::FixedRatio { width, height } => {
+            ui.set_select_ratio_width(width.to_string().into());
+            ui.set_select_ratio_height(height.to_string().into());
+            SelectModeChoice::FixedRatio
+        }
+        SelectSize::FixedSize { width, height } => {
+            ui.set_select_size_width(width.to_string().into());
+            ui.set_select_size_height(height.to_string().into());
+            SelectModeChoice::FixedSize
+        }
+    });
     let flood = settings.flood;
     ui.set_flood_mode(match flood.mode {
         FloodMode::Contiguous => FloodModeChoice::Contiguous,
@@ -118,6 +133,7 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController) {
             })
         });
     });
+    bind_select(ui, state.clone());
     bind_flood(ui, state.clone());
     bind_brush(ui, state.clone());
     let weak = ui.as_weak();
@@ -133,6 +149,35 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController) {
             })
         });
     });
+}
+
+fn bind_select(ui: &AppWindow, state: SharedController) {
+    let weak = ui.as_weak();
+    ui.on_edit_select(move |mode, width, height| {
+        update_workspace(&weak, &state, |w| {
+            let size = match mode {
+                SelectModeChoice::Normal => SelectSize::Normal,
+                SelectModeChoice::FixedRatio => SelectSize::FixedRatio {
+                    width: parse_dimension(&width)?,
+                    height: parse_dimension(&height)?,
+                },
+                SelectModeChoice::FixedSize => SelectSize::FixedSize {
+                    width: parse_dimension(&width)?,
+                    height: parse_dimension(&height)?,
+                },
+            };
+            w.set_settings(ToolSettings {
+                select: SelectSettings::new(size)?,
+                ..w.settings()
+            })
+        });
+    });
+}
+
+fn parse_dimension<T: std::str::FromStr>(text: &str) -> Result<T, ControllerError> {
+    text.trim()
+        .parse()
+        .map_err(|_| ControllerError::InvalidInput)
 }
 
 fn bind_flood(ui: &AppWindow, state: SharedController) {

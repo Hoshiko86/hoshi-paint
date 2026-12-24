@@ -1,12 +1,12 @@
 use hoshi_controller::{
-    AfterClick, FillPattern, LineStyle, PickerSampling, SampleSize, ShapeMode, Tool,
+    AfterClick, FillPattern, LineStyle, PickerSampling, SampleSize, SelectSize, ShapeMode, Tool,
 };
 use hoshi_core::{
     CurveKind, FloodMode, FloodSampling, HistoryLabel, LineCap, ShapeKind, Tolerance,
 };
 use hoshi_desktop::{
-    AppWindow, PickerAfterClickChoice, PickerSamplingChoice, PickerSizeChoice, ShapeKindChoice,
-    SharedController, Translations, create_app_with_colors, refresh_workspace,
+    AppWindow, PickerAfterClickChoice, PickerSamplingChoice, PickerSizeChoice, SelectModeChoice,
+    ShapeKindChoice, SharedController, Translations, create_app_with_colors, refresh_workspace,
 };
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use slint::platform::{Key, PointerEventButton, WindowEvent};
@@ -80,6 +80,7 @@ fn sections_follow_the_tool_without_moving_the_canvas() {
             expected,
             "{tool}"
         );
+        assert!(field(&ui, &labels.get_select_mode()).is_none(), "{tool}");
         assert!(field(&ui, &labels.get_flood_mode()).is_none(), "{tool}");
         assert!(
             field(&ui, &labels.get_flood_tolerance()).is_none(),
@@ -873,5 +874,100 @@ fn wand_and_bucket_share_flood_options_and_reject_invalid_tolerance() {
         "35 %",
     );
     assert_eq!(state.borrow().document().undo_len(), 0);
+    ui.hide().unwrap();
+}
+
+#[test]
+fn selection_modes_remember_separate_dimensions_across_tools() {
+    let (ui, state, _) = app();
+    let text = ui.global::<Translations>();
+    let mode = text.get_select_mode();
+    let width = text.get_select_width();
+    let height = text.get_select_height();
+    let switch = |tool: &str| {
+        ui.invoke_choose_tool(tool.into());
+        ui.window().take_snapshot().unwrap();
+    };
+    let value = |label: &str| field(&ui, label).and_then(|field| field.accessible_value());
+    let enter = |label: &str, number: &str| {
+        replace_bound(&ui, label, number);
+        key(&ui, Key::Return.into());
+    };
+    let size = || state.borrow().settings().select.size();
+    let ratio = |height| SelectSize::FixedRatio { width: 2., height };
+    let fixed = SelectSize::FixedSize {
+        width: 10,
+        height: 5,
+    };
+    switch("rectangle-select");
+    assert_eq!(value(&mode), Some(text.get_select_mode_normal()));
+    assert!(value(&width).is_none() && value(&height).is_none());
+    choose(&ui, &mode, 1);
+    ui.window().take_snapshot().unwrap();
+    assert_eq!(value(&width).as_deref(), Some("1"));
+    assert_eq!(value(&height).as_deref(), Some("1"));
+    enter(&width, "2");
+    assert_eq!(size(), ratio(1.));
+    enter(&height, "1.5");
+    choose(&ui, &mode, 1);
+    ui.window().take_snapshot().unwrap();
+    assert_eq!(value(&width).as_deref(), Some("100"));
+    assert_eq!(value(&height).as_deref(), Some("100"));
+    enter(&width, "10");
+    enter(&height, "5");
+    for tool in ["lasso-select", "magic-wand", "pencil"] {
+        switch(tool);
+        assert!(value(&mode).is_none(), "{tool}");
+    }
+    switch("ellipse-select");
+    assert_eq!(value(&mode), Some(text.get_select_mode_size()));
+    assert_eq!(value(&width).as_deref(), Some("10"));
+    assert_eq!(value(&height).as_deref(), Some("5"));
+    assert_eq!(size(), fixed);
+    field(&ui, &mode)
+        .unwrap()
+        .mock_single_click(PointerEventButton::Left);
+    key(&ui, Key::UpArrow.into());
+    key(&ui, Key::UpArrow.into());
+    key(&ui, Key::Return.into());
+    assert_eq!(size(), SelectSize::Normal);
+    choose(&ui, &mode, 1);
+    assert_eq!(size(), ratio(1.5));
+    choose(&ui, &mode, 1);
+    assert_eq!(size(), fixed);
+    ui.hide().unwrap();
+}
+
+#[test]
+fn invalid_selection_dimensions_restore_the_last_valid_value() {
+    let (ui, state, _) = app();
+    ui.invoke_choose_tool("ellipse-select".into());
+    let width = ui.global::<Translations>().get_select_width();
+    let over_limit = (hoshi_core::MAX_DIMENSION + 1).to_string();
+    for (mode, bad_values) in [
+        (SelectModeChoice::FixedRatio, ["0", "-1", "NaN", "inf"]),
+        (
+            SelectModeChoice::FixedSize,
+            ["0", "", "1.5", over_limit.as_str()],
+        ),
+    ] {
+        ui.invoke_edit_select(mode, "12".into(), "3".into());
+        ui.window().take_snapshot().unwrap();
+        let previous = state.borrow().settings().select;
+        for bad in bad_values {
+            ui.set_status("".into());
+            replace_bound(&ui, &width, bad);
+            if bad.is_empty() {
+                key(&ui, Key::Backspace.into());
+            }
+            key(&ui, Key::Return.into());
+            assert!(ui.get_status().contains("InvalidInput"), "{bad}");
+            assert_eq!(state.borrow().settings().select, previous);
+            assert_eq!(
+                field(&ui, &width).unwrap().accessible_value().as_deref(),
+                Some("12")
+            );
+        }
+    }
     ui.hide().unwrap();
 }
