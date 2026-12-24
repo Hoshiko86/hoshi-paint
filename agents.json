@@ -8,6 +8,18 @@
   "codex_running": 0,
   "merge_line": [
    {
+    "pr": 995,
+    "title": "[IMPORT-2] Layers menu: Import From File\u2026",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/995",
+    "stage": "merging",
+    "waits": "Ready: merges automatically",
+    "auto": true,
+    "opened": "2026-12-24T13:40:49Z",
+    "since": "2026-12-24T14:07:07Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
+   {
     "pr": 882,
     "title": "Dashboard: shorter auditor card with pages and plain titles",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/882",
@@ -16,18 +28,6 @@
     "auto": false,
     "opened": "2026-12-23T18:46:51Z",
     "since": "2026-12-23T18:48:09Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
-    "pr": 995,
-    "title": "[IMPORT-2] Layers menu: Import From File\u2026",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/995",
-    "stage": "ci",
-    "waits": "CI running: core (macos-latest)",
-    "auto": true,
-    "opened": "2026-12-24T13:40:49Z",
-    "since": "2026-12-24T14:11:53Z",
     "runner_wait_since": null,
     "blocks": []
    },
@@ -45,7 +45,7 @@
    }
   ]
  },
- "generated": "2026-12-24T14:17:23+00:00",
+ "generated": "2026-12-24T14:22:23+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -56,8 +56,8 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/986",
    "pr": 995,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/995",
-   "phase": "ci",
-   "label": "CI is running",
+   "phase": "review",
+   "label": "PR open, waiting for review",
    "agent": false,
    "questions": 0,
    "answers": 0,
@@ -72,12 +72,12 @@
     "deferred": 2,
     "answered_at": "2026-12-24T13:43:12+00:00"
    },
-   "active_seconds": 3920,
-   "elapsed_seconds": 3923,
+   "active_seconds": 4220,
+   "elapsed_seconds": 4223,
    "started": "2026-12-24T13:12:00+00:00",
    "finished": null,
-   "run_started": "2026-12-24T14:05:46Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51600926762"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/995"
   },
   {
    "issue": 858,
@@ -900,7 +900,7 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2660,
+   "active_seconds": 1325,
    "elapsed_seconds": 2662,
    "started": "2026-12-24T04:40:52+00:00",
    "finished": "2026-12-24T05:25:14+00:00",
