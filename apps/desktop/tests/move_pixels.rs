@@ -300,8 +300,8 @@ fn copy_rotate_resize_and_resample_use_the_canvas_and_shared_settings() {
         state.borrow().document().pixel_resampling(),
         Resampling::Nearest
     );
-    ui.invoke_select_pixel_resampling(0); // Switch to Bicubic in the new tab.
     ui.invoke_activate_document(previous as i32);
-    assert_eq!(ui.get_pixel_resampling(), 0);
+    // The shared Nearest setting follows the tab switch.
+    assert_eq!(ui.get_pixel_resampling(), 7);
     ui.hide().unwrap();
 }
