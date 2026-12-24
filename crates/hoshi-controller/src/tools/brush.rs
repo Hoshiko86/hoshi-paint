@@ -300,12 +300,187 @@ mod tests {
             ([a, a, a, a], a),
         ] {
             let points: Vec<_> = smooth_segment(window).collect();
+            assert_eq!(points.len(), 1);
             assert_eq!(points.last(), Some(&endpoint));
             assert!(
                 points
                     .iter()
                     .all(|p| p.point.x.is_finite() && p.point.y.is_finite())
             );
+        }
+    }
+
+    fn pressured(x: f64, y: f64, pressure: f32) -> Sample {
+        Sample {
+            point: Point::new(x, y),
+            pressure: Pressure::new(pressure).unwrap(),
+        }
+    }
+
+    #[test]
+    fn straight_segments_sample_linear_fractions_and_copy_the_endpoint() {
+        for (length, steps) in [(1., 1_u8), (3., 2), (6., 3), (16., 8), (100., 8)] {
+            let start = sample(0., 0.);
+            let end = pressured(length, -0., 0.3);
+            let points: Vec<_> =
+                smooth_segment([sample(-length, 0.), start, end, sample(2. * length, 0.)])
+                    .collect();
+            assert_eq!(points.len(), usize::from(steps));
+            for (i, point) in (1..=steps).zip(&points) {
+                assert_ne!(point.point, start.point);
+                let fraction = f64::from(i) / f64::from(steps);
+                assert!((point.point.x - fraction * length).abs() < 1e-9);
+                assert!(point.point.y.abs() < 1e-9);
+            }
+            let last = points.last().unwrap();
+            assert_eq!(last.point.x.to_bits(), end.point.x.to_bits());
+            assert_eq!(last.point.y.to_bits(), end.point.y.to_bits());
+            assert_eq!(last.pressure.get().to_bits(), end.pressure.get().to_bits());
+        }
+    }
+
+    #[test]
+    fn asymmetric_curve_uses_sqrt_distance_knots_for_position_and_pressure() {
+        let window = [
+            pressured(0., 0., 0.),
+            pressured(4., 0., 0.),
+            sample(8., 4.),
+            pressured(8., 8., 0.),
+        ];
+        let points: Vec<_> = smooth_segment(window).collect();
+        assert_eq!(points.len(), 3);
+        // Divide the knot gaps (2, sqrt(sqrt(32)), 2) by 2 to get (1, r, 1).
+        // Expanding the final two Barry–Goldman levels gives weights
+        // a, 1-a-c, c for the three first-level lines at fraction f.
+        let r = 2_f64.sqrt().sqrt();
+        for (point, f) in points.iter().zip([1. / 3., 2. / 3.]) {
+            let g = 1. - f;
+            let a = r * g * g / (1. + r);
+            let c = r * f * f / (1. + r);
+            let b = 1. - a - c;
+            let x = a * (4. + 4. * r * f) + b * (4. + 4. * f) + c * 8.;
+            let y = b * 4. * f + c * (4. - 4. * r * g);
+            let pressure = b * f + c * (1. + r * g);
+            assert!((point.point.x - x).abs() < 1e-9);
+            assert!((point.point.y - y).abs() < 1e-9);
+            assert_eq!(point.pressure.get(), convert::unit_f32(pressure));
+        }
+    }
+
+    #[test]
+    fn pressure_clamps_at_both_limits() {
+        // With uniform knots the midpoint weights are (-1, 9, 9, -1)/16,
+        // giving 9/8 and -1/8 for the first two cases. The last two
+        // also overshoot but would differ if pressure reverted to start.
+        for (outer, start, inner) in [(0., 1., 1.), (1., 0., 0.), (0., 0.9, 1.), (1., 0.1, 0.)] {
+            let midpoint = smooth_segment([
+                pressured(0., 0., outer),
+                pressured(4., 0., start),
+                pressured(8., 0., inner),
+                pressured(12., 0., outer),
+            ])
+            .next()
+            .unwrap();
+            assert_eq!(midpoint.pressure.get(), inner);
+        }
+    }
+
+    #[test]
+    fn overflowing_extrapolation_falls_back_to_linear_position_and_pressure() {
+        // A constant MAX coordinate overflows when extrapolated by 1.5.
+        // The other coordinate bends and the spline pressure would be 9/16.
+        for swap in [false, true] {
+            let point = |v, p| {
+                if swap {
+                    pressured(v, f64::MAX, p)
+                } else {
+                    pressured(f64::MAX, v, p)
+                }
+            };
+            let midpoint =
+                smooth_segment([point(4., 0.), point(0., 0.), point(4., 1.), point(8., 0.)])
+                    .next()
+                    .unwrap();
+            assert_eq!(midpoint, point(2., 0.5));
+        }
+    }
+
+    #[test]
+    fn path_paints_first_segment_then_waits_for_lookahead_and_slides() {
+        let [a, b, c, d] = [
+            sample(2.5, 14.5),
+            sample(2.5, 2.5),
+            sample(14.5, 2.5),
+            sample(14.5, 14.5),
+        ];
+        let mut document = Document::new(18, 18).unwrap();
+        let mut expected = Document::new(18, 18).unwrap();
+        for doc in [&mut document, &mut expected] {
+            doc.begin_stroke(brush().style, a.point).unwrap();
+        }
+        let path = SmoothedPath::Start(a).extend(&mut document, b).unwrap();
+        b.paint(&mut expected).unwrap();
+        assert_eq!(document.composite(true), expected.composite(true));
+        let path = path.extend(&mut document, c).unwrap();
+        assert_eq!(document.composite(true), expected.composite(true));
+        let path = path.extend(&mut document, d).unwrap();
+        for point in smooth_segment([a, b, c, d]) {
+            point.paint(&mut expected).unwrap();
+        }
+        assert_eq!(document.composite(true), expected.composite(true));
+        assert!(matches!(path, SmoothedPath::Window(points) if points == [b, c, d]));
+    }
+
+    #[test]
+    fn path_rejects_nonfinite_lookahead_even_while_waiting() {
+        let mut document = Document::new(16, 16).unwrap();
+        let path = SmoothedPath::FirstSegment(sample(1., 1.), sample(4., 4.));
+        for bad in [sample(f64::NAN, 5.), sample(5., f64::INFINITY)] {
+            assert!(matches!(
+                path.extend(&mut document, bad),
+                Err(Error::InvalidStroke)
+            ));
+        }
+    }
+
+    #[test]
+    fn path_cancels_only_after_partial_emission() {
+        // Exhaust the process-wide budget in a separate test process.
+        const CHILD: &str = "HOSHI_BRUSH_BUDGET_TEST";
+        if std::env::var_os(CHILD).is_none() {
+            let output = std::process::Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "tools::brush::tests::path_cancels_only_after_partial_emission",
+                ])
+                .env(CHILD, "1")
+                .output()
+                .unwrap();
+            let stdout = String::from_utf8_lossy(&output.stdout);
+            assert!(
+                output.status.success() && stdout.contains("1 passed"),
+                "{stdout}{}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+            return;
+        }
+
+        // A 3 px brush first touches the canvas at x = -1. The two
+        // samples advance by 2 px each, so only the second case gets past one.
+        for (x, stays_active) in [(-2., true), (-4., false)] {
+            let mut document = Document::new(16, 16).unwrap();
+            let start = sample(x, 4.5);
+            document.begin_stroke(brush().style, start.point).unwrap();
+            let path = SmoothedPath::Window([sample(x - 4., 4.5), start, sample(x + 4., 4.5)]);
+            let _reservation = hoshi_core::MemoryReservation::new(
+                hoshi_core::memory_budget() - hoshi_core::memory_usage(),
+            )
+            .unwrap();
+            assert!(matches!(
+                path.extend(&mut document, sample(x + 8., 4.5)),
+                Err(Error::MemoryLimit)
+            ));
+            assert_eq!(document.has_active_stroke(), stays_active);
         }
     }
 
