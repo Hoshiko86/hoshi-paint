@@ -19,8 +19,8 @@ Every row has a fixed height, so switching tools never moves the canvas.
 
 The **Tools** panel holds **Move Pixels**, **Rectangle Select**, **Lasso Select**,
 **Ellipse Select**, **Magic Wand**, **Line / Curve**, **Shapes**, **Paint Bucket**,
-**Brush**, **Eraser**, **Pencil** and **Color Picker**. It opens at startup with two
-columns, like Paint.NET's Tools window.
+**Brush**, **Eraser**, **Pencil**, **Color Picker** and **Clone Stamp**. It opens at startup
+with two columns, like Paint.NET's Tools window.
 
 Press M for Move Pixels or P for Pencil. Press S repeatedly in quick succession
 to cycle through Rectangle Select, Lasso Select, Ellipse Select and Magic Wand.
@@ -30,6 +30,9 @@ Alt-drag subtracts from it.
 Press F for Paint Bucket. With a solid fill, left-click for the primary color
 or right-click for the secondary color. Patterns use both colors. Right-click
 to reverse them.
+
+Press L for Clone Stamp. Ctrl-click to set the source, then drag elsewhere
+to copy pixels from that area.
 
 The Primary and Secondary swatches are in the Colors panel. X (swap) and D
 (reset) work while the canvas has focus.
@@ -50,6 +53,7 @@ Missing features aren't shown as disabled placeholders.
 - **Brush and Eraser:** size, Hardness, Spacing, Fill, Path smoothing and
   antialiasing, in Paint.NET's order (extra controls go into the **»** menu when
   the bar is narrow). Brush size is one value shared by every tool.
+- **Clone Stamp** shares the Brush controls except Fill.
 - **Shapes:** shape type (Rectangle, Ellipse), draw mode, outline width, line
   style, fill pattern, antialiasing and **Finish**. Changing the shape type
   also changes the active shape.

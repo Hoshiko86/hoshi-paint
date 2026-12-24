@@ -66,6 +66,7 @@ fn sections_follow_the_tool_without_moving_the_canvas() {
     for (tool, expected) in [
         ("paintbrush", [false, true, false]),
         ("eraser", [false, true, false]),
+        ("clone-stamp", [false, true, false]),
         ("shapes", [true, false, false]),
         ("color-picker", [false, false, true]),
     ] {
@@ -163,6 +164,7 @@ fn resampling_only_appears_for_move_pixels_and_follows_tools_and_tabs() {
         "paintbrush",
         "eraser",
         "pencil",
+        "clone-stamp",
         "color-picker",
         "line-curve",
         "shapes",

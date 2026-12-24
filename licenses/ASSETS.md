@@ -29,6 +29,7 @@ identify Feather derivatives. For `move.svg`, the ISC entry follows the
 | apps/desktop/icons/palette.svg | Lucide 1.71.0 palette.svg | ISC |
 | apps/desktop/icons/panels-top-left.svg | Lucide 1.71.0 panels-top-left.svg | ISC |
 | apps/desktop/icons/pencil.svg | Lucide 1.71.0 pencil.svg | ISC |
+| apps/desktop/icons/stamp.svg | Lucide 1.71.0 stamp.svg | ISC |
 | apps/desktop/icons/pin.svg | Lucide 1.71.0 pin.svg | ISC |
 | apps/desktop/icons/pipette.svg | Lucide 1.71.0 pipette.svg | ISC |
 | apps/desktop/icons/plus.svg | Lucide 1.71.0 plus.svg | MIT |

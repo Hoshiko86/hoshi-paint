@@ -7,6 +7,7 @@
 mod acceptance;
 mod aspect_ratio;
 mod clipboard;
+mod clone_stamp;
 mod close_prompts;
 mod color_comparison;
 mod color_library;
