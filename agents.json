@@ -30,25 +30,13 @@
     "since": "2026-12-23T18:48:09Z",
     "runner_wait_since": null,
     "blocks": []
-   },
-   {
-    "pr": 904,
-    "title": "[CLEAN-22] Move floating-pixel sampling out of core floating.rs",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/904",
-    "stage": "ci",
-    "waits": "CI running: merge-after-review / recheck",
-    "auto": true,
-    "opened": "2026-12-24T00:00:35Z",
-    "since": "2026-12-24T00:15:02Z",
-    "runner_wait_since": null,
-    "blocks": []
    }
   ]
  },
- "generated": "2026-12-24T00:14:53+00:00",
+ "generated": "2026-12-24T00:16:41+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 2,
- "active": 3,
+ "active": 2,
  "rows": [
   {
    "issue": 894,
@@ -64,8 +52,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 811,
-   "elapsed_seconds": 815,
+   "active_seconds": 919,
+   "elapsed_seconds": 923,
    "started": "2026-12-24T00:01:18+00:00",
    "finished": null,
    "run_started": "2026-12-24T00:01:22Z",
@@ -85,33 +73,12 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 808,
-   "elapsed_seconds": 811,
+   "active_seconds": 916,
+   "elapsed_seconds": 919,
    "started": "2026-12-24T00:01:22+00:00",
    "finished": null,
    "run_started": "2026-12-24T00:01:25Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51468963558"
-  },
-  {
-   "issue": 902,
-   "title": "[CLEAN-22] Move floating-pixel sampling out of core floating.rs",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/902",
-   "pr": 904,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/904",
-   "phase": "merging",
-   "label": "Ready, waiting to merge",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2003,
-   "elapsed_seconds": 2006,
-   "started": "2026-12-23T23:41:27+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/904"
   },
   {
    "issue": 797,
@@ -738,6 +705,27 @@
    "finished": "2026-12-24T00:13:54+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/905"
+  },
+  {
+   "issue": 902,
+   "title": "[CLEAN-22] Move floating-pixel sampling out of core floating.rs",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/902",
+   "pr": 904,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/904",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 2090,
+   "elapsed_seconds": 2093,
+   "started": "2026-12-23T23:41:27+00:00",
+   "finished": "2026-12-24T00:16:20+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/904"
   }
  ]
 }
