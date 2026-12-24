@@ -20,6 +20,34 @@ export component SavePrompt inherits Rectangle {
         }
     }
 }
+export enum PasteCanvasChoice { cancel, expand, keep }
+
+export component PasteCanvasPrompt inherits Rectangle {
+    callback response(PasteCanvasChoice);
+    accessible-role: groupbox;
+    accessible-label: Translations.paste-canvas-title;
+    background: DesktopTheme.scrim;
+    TouchArea { }
+    Rectangle {
+        x: (parent.width - self.width)/2; y: (parent.height - self.height)/2;
+        width: 540px; height: 220px;
+        background: DesktopTheme.panel-background; border-width: 1px; border-color: DesktopTheme.panel-border; border-radius: 8px;
+        FocusScope { width: parent.width; height: parent.height;
+            init => { self.focus(); }
+            key-pressed(event) => { if event.text == Key.Escape { root.response(PasteCanvasChoice.cancel); return accept; } reject }
+            VerticalLayout { padding: 20px; spacing: 14px;
+                Text { text: Translations.paste-canvas-title; font-size: DesktopTheme.font-heading; font-weight: 700; color: DesktopTheme.text; }
+                Text { text: Translations.paste-canvas-message; wrap: word-wrap; color: DesktopTheme.text; }
+                HorizontalLayout { spacing: 8px;
+                    Button { text: Translations.paste-canvas-expand; accessible-label: Translations.paste-canvas-expand; clicked => { root.response(PasteCanvasChoice.expand); } }
+                    Button { text: Translations.paste-canvas-keep; accessible-label: Translations.paste-canvas-keep; clicked => { root.response(PasteCanvasChoice.keep); } }
+                    Button { text: Translations.cancel; accessible-label: Translations.cancel; clicked => { root.response(PasteCanvasChoice.cancel); } }
+                }
+            }
+        }
+    }
+}
+
 export component SaveConfiguration inherits Rectangle {
     in property <bool> jpeg;
     in property <string> warning;

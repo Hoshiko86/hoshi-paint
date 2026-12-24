@@ -1,6 +1,6 @@
 use crate::{
     AppWindow, ClipContent, ClipImage, Clipboard, ClipboardCommand, ClipboardError,
-    SharedController, selection_json,
+    PasteCanvasChoice, SharedController, selection_json,
 };
 use hoshi_controller::ControllerError;
 use hoshi_core::{Color, PixelStore, SelectionMode};
@@ -59,6 +59,62 @@ fn paste_selection(
     }
 }
 
+fn paste_image(ui: &AppWindow, state: &SharedController, image: ClipImage) {
+    let pixels = match clipboard_pixels(image) {
+        Ok(pixels) => pixels,
+        Err(error) => {
+            let message = crate::error_text::controller(state.borrow().text(), &error.into());
+            return report_clipboard_error(ui, state, message.into());
+        }
+    };
+    let oversized = state.borrow().active().is_some_and(|active| {
+        pixels.width() > active.document().width() || pixels.height() > active.document().height()
+    });
+    if oversized {
+        return prompt_paste(ui, state, pixels);
+    }
+    paste_pixels(ui, state, &pixels, PasteCanvasChoice::Keep);
+}
+
+fn prompt_paste(ui: &AppWindow, state: &SharedController, pixels: PixelStore) {
+    let pending = RefCell::new(Some(pixels));
+    let weak = ui.as_weak();
+    let state = state.clone();
+    ui.on_paste_canvas_response(move |choice| {
+        let Some(pixels) = pending.take() else { return };
+        let Some(ui) = weak.upgrade() else { return };
+        ui.set_paste_canvas_visible(false);
+        paste_pixels(&ui, &state, &pixels, choice);
+    });
+    ui.set_paste_canvas_visible(true);
+}
+
+fn paste_pixels(
+    ui: &AppWindow,
+    state: &SharedController,
+    pixels: &PixelStore,
+    choice: PasteCanvasChoice,
+) {
+    let result = {
+        let mut workspace = state.borrow_mut();
+        let Some(active) = workspace.active_mut() else {
+            return;
+        };
+        match choice {
+            PasteCanvasChoice::Expand => active.paste_expanding_canvas(pixels),
+            PasteCanvasChoice::Keep => active.paste(pixels),
+            PasteCanvasChoice::Cancel => return,
+        }
+    };
+    match result {
+        Ok(()) => crate::refresh_workspace(ui, state),
+        Err(error) => {
+            let message = crate::error_text::controller(state.borrow().text(), &error);
+            report_clipboard_error(ui, state, message.into());
+        }
+    }
+}
+
 fn paste(
     ui: &AppWindow,
     state: &SharedController,
@@ -86,16 +142,15 @@ fn paste(
                 });
                 return;
             }
+            if command == ClipboardCommand::Paste {
+                return paste_image(ui, state, image);
+            }
             let pixels = clipboard_pixels(image);
             crate::update(&ui.as_weak(), state, |active| {
                 let pixels = pixels?;
-                if command == ClipboardCommand::PasteIntoNewLayer {
-                    let number = (active.document().layers().len() + 1).to_string();
-                    let name = text.format("layer_numbered", &[("number", &number)]);
-                    active.paste_into_new_layer(&pixels, &name)
-                } else {
-                    active.paste(&pixels)
-                }
+                let number = (active.document().layers().len() + 1).to_string();
+                let name = text.format("layer_numbered", &[("number", &number)]);
+                active.paste_into_new_layer(&pixels, &name)
             });
             return;
         }

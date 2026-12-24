@@ -2,7 +2,8 @@ use hoshi_core::{Color, Document, SelectionArea, SelectionMode};
 use hoshi_desktop::workspace::{MAX_DOCUMENTS, WorkspaceError};
 use hoshi_desktop::{
     AppPanels, ClipContent, ClipImage, Clipboard, ClipboardCommand, ClipboardError,
-    SelectionCommand, Translations, create_app_with_clipboard, refresh_workspace,
+    PasteCanvasChoice, SelectionCommand, Translations, create_app_with_clipboard,
+    refresh_workspace,
 };
 use i_slint_backend_testing::{TestingBackend, TestingBackendOptions};
 use slint::{
@@ -375,6 +376,7 @@ fn paste_floats_on_the_active_layer_undoes_in_one_step_and_finishes_after_redo()
     refresh_workspace(ui, &app.controller);
     let before = app.controller.borrow().document().snapshot();
     ui.invoke_clipboard_command(ClipboardCommand::Paste);
+    assert!(!ui.get_paste_canvas_visible());
     assert!(ui.get_has_floating());
     assert_eq!(ui.get_selected_tool(), "move-pixels");
     {
@@ -580,13 +582,96 @@ fn paste_reports_memory_limit() {
 }
 
 #[test]
-fn paste_rejects_image_wider_than_canvas() {
+fn paste_rejects_image_wider_than_canvas_after_keep() {
+    let (app, _) = app_with_content(image(6, &pixels()), None);
+    select(&app);
+    let before = app.controller.borrow().document().snapshot();
+    let position = app.controller.borrow().history_position();
+    let tool = app.ui.get_selected_tool();
+    app.ui.invoke_clipboard_command(ClipboardCommand::Paste);
+    assert!(app.ui.get_paste_canvas_visible());
+    app.ui.invoke_paste_canvas_response(PasteCanvasChoice::Keep);
+    assert!(!app.ui.get_paste_canvas_visible());
+    assert_eq!(
+        app.ui.get_status(),
+        "The clipboard image is larger than the canvas."
+    );
+    assert_eq!(app.ui.get_file_error(), app.ui.get_status());
+    assert_eq!(app.ui.get_selected_tool(), tool);
+    assert_eq!(app.controller.borrow().document().snapshot(), before);
+    assert_eq!(app.controller.borrow().history_position(), position);
+}
+
+#[test]
+fn oversized_paste_waits_for_expand_and_floats_at_origin() {
+    let content = ClipContent::Image(ClipImage::new(2, 3, pixels().into_iter()).unwrap());
+    let (app, _) = app_with_content(content, None);
+    let before = app.controller.borrow().document().snapshot();
+    let position = app.controller.borrow().history_position();
+    chord(&app.ui, "v", false);
+    assert!(app.ui.get_paste_canvas_visible());
+    assert!(app.ui.get_modal_visible());
+    assert_eq!(app.controller.borrow().document().snapshot(), before);
+    assert_eq!(app.controller.borrow().history_position(), position);
+    app.ui
+        .invoke_paste_canvas_response(PasteCanvasChoice::Expand);
+    assert!(!app.ui.get_modal_visible());
+    assert!(app.ui.get_has_floating());
+    let state = app.controller.borrow();
+    let doc = state.document();
+    assert_eq!((doc.width(), doc.height()), (3, 3));
+    assert_eq!(doc.floating_bounds(), Some((0, 0, 2, 3)));
+    assert_eq!(doc.composite_pixel(1, 2, false), pixels()[5]);
+    assert_eq!(state.history_position(), position + 2);
+}
+
+#[test]
+fn cancel_and_escape_discard_pending_paste_without_edits() {
+    let (app, _) = app_with_content(image(6, &pixels()), None);
+    select(&app);
+    let before = app.controller.borrow().document().snapshot();
+    let position = app.controller.borrow().history_position();
+    let ui = &app.ui;
+    for escape in [false, true] {
+        ui.invoke_clipboard_command(ClipboardCommand::Paste);
+        assert!(ui.get_paste_canvas_visible());
+        if escape {
+            ui.window().take_snapshot().unwrap();
+            ui.window().dispatch_event(WindowEvent::KeyPressed {
+                text: Key::Escape.into(),
+            });
+            ui.window().dispatch_event(WindowEvent::KeyReleased {
+                text: Key::Escape.into(),
+            });
+        } else {
+            ui.invoke_paste_canvas_response(PasteCanvasChoice::Cancel);
+        }
+        assert!(!ui.get_modal_visible());
+        ui.invoke_paste_canvas_response(PasteCanvasChoice::Expand);
+        assert_eq!(app.controller.borrow().document().snapshot(), before);
+        assert_eq!(app.controller.borrow().history_position(), position);
+    }
+}
+
+#[test]
+fn oversized_paste_into_new_layer_skips_prompt() {
     let (app, _) = app_with_content(image(6, &pixels()), None);
     assert_rejected_paste(
         &app,
-        ClipboardCommand::Paste,
+        ClipboardCommand::PasteIntoNewLayer,
         "The clipboard image is larger than the canvas.",
     );
+    assert!(!app.ui.get_paste_canvas_visible());
+}
+
+#[test]
+fn oversized_paste_into_new_image_skips_prompt() {
+    let (app, _) = app_with_content(image(6, &pixels()), None);
+    app.ui
+        .invoke_clipboard_command(ClipboardCommand::PasteIntoNewImage);
+    assert!(!app.ui.get_paste_canvas_visible());
+    assert_eq!(app.controller.borrow().document().width(), 6);
+    assert_eq!(app.controller.borrow().tabs().len(), 2);
 }
 
 #[test]
