@@ -27,7 +27,7 @@ fn app() -> (AppWindow, SharedController) {
 }
 
 #[test]
-fn repeated_s_cycles_to_ellipse_select() {
+fn repeated_s_cycles_through_rectangle_lasso_and_ellipse_select() {
     let (ui, state) = app();
     let text = ui.global::<Translations>();
     let button = ElementHandle::find_by_accessible_label(&ui, &text.get_rectangle_select())
@@ -39,16 +39,24 @@ fn repeated_s_cycles_to_ellipse_select() {
 
     ui.invoke_choose_tool("paintbrush".into());
     assert_eq!(button.accessible_checked(), Some(false));
+    let lasso = ElementHandle::find_by_accessible_label(&ui, &text.get_lasso_select())
+        .find(|element| element.accessible_role() == Some(AccessibleRole::Button))
+        .unwrap();
     let ellipse = ElementHandle::find_by_accessible_label(&ui, &text.get_ellipse_select())
         .find(|element| element.accessible_role() == Some(AccessibleRole::Button))
         .unwrap();
-    for tool in [Tool::RectangleSelect, Tool::EllipseSelect] {
+    for tool in [
+        Tool::RectangleSelect,
+        Tool::LassoSelect,
+        Tool::EllipseSelect,
+    ] {
         assert!(ui.invoke_shortcut("s".into(), false, false, false, false));
         assert_eq!(state.borrow().tool(), tool);
         assert_eq!(
             button.accessible_checked(),
             Some(tool == Tool::RectangleSelect)
         );
+        assert_eq!(lasso.accessible_checked(), Some(tool == Tool::LassoSelect));
         assert_eq!(
             ellipse.accessible_checked(),
             Some(tool == Tool::EllipseSelect)

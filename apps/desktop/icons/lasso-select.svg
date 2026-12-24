@@ -1,0 +1,19 @@
+<!-- Lucide 1.71.0; ISC license: licenses/Lucide-1.71.0.txt. Stroke color adapted for Hoshi Paint. -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#e2e8f0"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M7 22a5 5 0 0 1-2-4" />
+  <path d="M3.34 14A6.8 6.8 0 0 1 2 10c0-4.4 4.5-8 10-8s10 3.6 10 8q0 1-.3 2" />
+  <path d="M7 17q1.4.5 3 .8" />
+  <circle cx="5" cy="16" r="2" />
+  <path d="m12 12 4 10 1.7-4.3L22 16Z" />
+  <path d="m17.7 17.7 3.8 3.8" />
+</svg>

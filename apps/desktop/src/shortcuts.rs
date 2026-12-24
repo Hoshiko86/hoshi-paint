@@ -1027,7 +1027,7 @@ mod tests {
                 repeated.unwrap().0,
                 match letter {
                     'o' => ToolId::Shapes,
-                    's' => ToolId::EllipseSelect,
+                    's' => ToolId::LassoSelect,
                     _ => expected,
                 }
             );
