@@ -2,19 +2,7 @@
  "pipeline": {
   "slots_used": 1,
   "slots": 4,
-  "up_next": [
-   {
-    "issue": 975,
-    "title": "[PASTE-7] Prompt to expand the canvas when a paste is larger than the image",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/975",
-    "first": false,
-    "state": "files",
-    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs, apps/desktop/src/shortcuts/clipboard.rs, apps/desktop/tests/clipboard.rs, apps/desktop/ui/localization.slint, apps/desktop/ui/main-window.slint in use by #974",
-    "held_by": [
-     "#974"
-    ]
-   }
-  ],
+  "up_next": [],
   "held": [],
   "main_red": false,
   "codex_running": 0,
@@ -33,32 +21,11 @@
    }
   ]
  },
- "generated": "2026-12-24T10:32:08+00:00",
+ "generated": "2026-12-24T10:32:55+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
-  {
-   "issue": 974,
-   "title": "[SELJSON-3] Edit menu: Copy Selection and Paste Selection with combine modes",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/974",
-   "pr": 984,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/984",
-   "phase": "merging",
-   "label": "Ready, waiting to merge",
-   "agent": false,
-   "questions": 1,
-   "answers": 1,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2708,
-   "elapsed_seconds": 2710,
-   "started": "2026-12-24T09:46:58+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/984"
-  },
   {
    "issue": 854,
    "title": "[CLIP-3] Cut, Copy and Copy Flattened in the desktop Edit menu",
@@ -725,7 +692,7 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2874,
+   "active_seconds": 1748,
    "elapsed_seconds": 2879,
    "started": "2026-12-24T02:42:30+00:00",
    "finished": "2026-12-24T03:30:29+00:00",
@@ -746,7 +713,7 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2124,
+   "active_seconds": 895,
    "elapsed_seconds": 2127,
    "started": "2026-12-24T02:42:33+00:00",
    "finished": "2026-12-24T03:18:00+00:00",
@@ -1254,6 +1221,27 @@
    "finished": "2026-12-24T09:29:40+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/983"
+  },
+  {
+   "issue": 974,
+   "title": "[SELJSON-3] Edit menu: Copy Selection and Paste Selection with combine modes",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/974",
+   "pr": 984,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/984",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 1,
+   "answers": 1,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 2726,
+   "elapsed_seconds": 2728,
+   "started": "2026-12-24T09:46:58+00:00",
+   "finished": "2026-12-24T10:32:26+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/984"
   }
  ]
 }
