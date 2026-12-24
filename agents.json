@@ -1,28 +1,17 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 1,
   "slots": 4,
   "up_next": [
-   {
-    "issue": 974,
-    "title": "[SELJSON-3] Edit menu: Copy Selection and Paste Selection with combine modes",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/974",
-    "first": false,
-    "state": "files",
-    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs in use by PR 978",
-    "held_by": [
-     "PR 978"
-    ]
-   },
    {
     "issue": 975,
     "title": "[PASTE-7] Prompt to expand the canvas when a paste is larger than the image",
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/975",
     "first": false,
     "state": "files",
-    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs in use by PR 978",
+    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs, apps/desktop/src/shortcuts/clipboard.rs, apps/desktop/tests/clipboard.rs, apps/desktop/ui/localization.slint, apps/desktop/ui/main-window.slint in use by #974",
     "held_by": [
-     "PR 978"
+     "#974"
     ]
    }
   ],
@@ -30,21 +19,6 @@
   "main_red": false,
   "codex_running": 0,
   "merge_line": [
-   {
-    "pr": 978,
-    "title": "[IMPORT-1] Import From File as a new layer: core and controller",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/978",
-    "stage": "merging",
-    "waits": "Ready: merges automatically",
-    "auto": true,
-    "opened": "2026-12-24T07:41:54Z",
-    "since": "2026-12-24T08:04:44Z",
-    "runner_wait_since": null,
-    "blocks": [
-     974,
-     975
-    ]
-   },
    {
     "pr": 882,
     "title": "Dashboard: shorter auditor card with pages and plain titles",
@@ -59,39 +33,31 @@
    }
   ]
  },
- "generated": "2026-12-24T09:45:38+00:00",
+ "generated": "2026-12-24T09:46:58+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
  "rows": [
   {
-   "issue": 969,
-   "title": "[IMPORT-1] Import From File as a new layer: core and controller",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/969",
-   "pr": 978,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/978",
-   "phase": "review",
-   "label": "PR open, waiting for review",
+   "issue": 974,
+   "title": "[SELJSON-3] Edit menu: Copy Selection and Paste Selection with combine modes",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/974",
+   "pr": null,
+   "pr_url": null,
+   "phase": "idle",
+   "label": "Started, nothing running",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
-   "fix_rounds": 1,
-   "audit": {
-    "audits": 1,
-    "findings": 3,
-    "accepted": 3,
-    "resolved": 0,
-    "declined": 0,
-    "deferred": 0,
-    "answered_at": "2026-12-24T07:44:10+00:00"
-   },
-   "active_seconds": 6338,
-   "elapsed_seconds": 8714,
-   "started": "2026-12-24T07:20:24+00:00",
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 0,
+   "elapsed_seconds": 0,
+   "started": "2026-12-24T09:46:58+00:00",
    "finished": null,
    "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/978"
+   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/974"
   },
   {
    "issue": 852,
@@ -638,7 +604,7 @@
    "attempts": 1,
    "fix_rounds": 1,
    "audit": null,
-   "active_seconds": 1252,
+   "active_seconds": 1121,
    "elapsed_seconds": 8525,
    "started": "2026-12-24T00:40:22+00:00",
    "finished": "2026-12-24T03:02:27+00:00",
@@ -1209,6 +1175,35 @@
    "finished": "2026-12-24T07:23:01+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/973"
+  },
+  {
+   "issue": 969,
+   "title": "[IMPORT-1] Import From File as a new layer: core and controller",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/969",
+   "pr": 978,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/978",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 1,
+   "audit": {
+    "audits": 1,
+    "findings": 3,
+    "accepted": 3,
+    "resolved": 0,
+    "declined": 0,
+    "deferred": 0,
+    "answered_at": "2026-12-24T07:44:10+00:00"
+   },
+   "active_seconds": 6338,
+   "elapsed_seconds": 8772,
+   "started": "2026-12-24T07:20:24+00:00",
+   "finished": "2026-12-24T09:46:36+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/978"
   },
   {
    "issue": 976,
