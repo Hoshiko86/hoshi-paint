@@ -27,13 +27,13 @@
     "waits": "CI running: merge-after-review / recheck",
     "auto": true,
     "opened": "2026-12-24T03:01:18Z",
-    "since": "2026-12-24T03:28:40Z",
-    "runner_wait_since": "2026-12-24T03:28:40Z",
+    "since": "2026-12-24T03:28:48Z",
+    "runner_wait_since": null,
     "blocks": []
    }
   ]
  },
- "generated": "2026-12-24T03:28:13+00:00",
+ "generated": "2026-12-24T03:29:03+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -52,8 +52,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2743,
-   "elapsed_seconds": 2743,
+   "active_seconds": 2793,
+   "elapsed_seconds": 2793,
    "started": "2026-12-24T02:42:30+00:00",
    "finished": null,
    "run_started": "2026-12-24T03:01:21Z",
