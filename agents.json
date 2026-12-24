@@ -1,11 +1,11 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
    {
     "pr": 882,
@@ -16,6 +16,18 @@
     "auto": false,
     "opened": "2026-12-23T18:46:51Z",
     "since": "2026-12-23T18:48:09Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
+   {
+    "pr": 1003,
+    "title": "[CLONE-4] Clone Stamp source and destination circles on the canvas",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1003",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-24T17:04:45Z",
+    "since": "2026-12-24T17:04:49Z",
     "runner_wait_since": null,
     "blocks": []
    },
@@ -33,52 +45,31 @@
    }
   ]
  },
- "generated": "2026-12-24T16:41:48+00:00",
+ "generated": "2026-12-24T17:05:13+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
+ "agents_working": 0,
  "active": 1,
  "rows": [
   {
    "issue": 1002,
    "title": "[CLONE-4] Clone Stamp source and destination circles on the canvas",
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1002",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
-   "questions": 0,
-   "answers": 0,
+   "pr": 1003,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1003",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
+   "questions": 1,
+   "answers": 1,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 78,
-   "elapsed_seconds": 78,
+   "active_seconds": 1483,
+   "elapsed_seconds": 1483,
    "started": "2026-12-24T16:40:30+00:00",
    "finished": null,
-   "run_started": "2026-12-24T16:40:32Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51626879469"
-  },
-  {
-   "issue": 858,
-   "title": "[PASTE-2] Paste from the system clipboard in the desktop Edit menu",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/858",
-   "pr": 859,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/859",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 0,
-   "elapsed_seconds": 11613,
-   "started": "2026-12-23T13:40:30+00:00",
-   "finished": "2026-12-23T16:54:03+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/859"
+   "run_started": "2026-12-24T17:04:48Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51630756772"
   },
   {
    "issue": 861,
