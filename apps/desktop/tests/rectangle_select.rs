@@ -1,5 +1,7 @@
 use hoshi_controller::{Color, Tool};
-use hoshi_desktop::{AppWindow, SharedController, Translations, create_app, refresh_workspace};
+use hoshi_desktop::{
+    AppWindow, SelectModeChoice, SharedController, Translations, create_app, refresh_workspace,
+};
 use i_slint_backend_testing::{
     AccessibleRole, ElementHandle, TestingBackend, TestingBackendOptions,
 };
@@ -122,4 +124,17 @@ fn canvas_drags_replace_add_and_subtract_then_enter_deselects() {
     });
     assert!(!ui.get_has_selection());
     assert_eq!(state.borrow().selection_bounds(), None);
+}
+
+#[test]
+fn fixed_size_drag_uses_the_requested_pixel_dimensions() {
+    let (ui, state) = app();
+    ui.invoke_close_tools();
+    ui.invoke_choose_tool("rectangle-select".into());
+    ui.invoke_edit_select(SelectModeChoice::FixedSize, "10".into(), "5".into());
+    ui.window().take_snapshot().unwrap();
+
+    drag(&ui, 40., 80., None);
+    let (left, top, right, bottom) = state.borrow().selection_bounds().unwrap();
+    assert_eq!((right - left, bottom - top), (10, 5));
 }

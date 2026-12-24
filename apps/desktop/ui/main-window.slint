@@ -1,7 +1,7 @@
 export { DesktopTheme } from "theme.slint";
 export { Palette } from "std-widgets.slint";
-import { ToolOptionsBar, ShapeKindChoice, FloodModeChoice, FloodSamplingChoice, PickerSamplingChoice, PickerSizeChoice, PickerAfterClickChoice } from "tool-options-bar.slint";
-export { ShapeKindChoice, FloodModeChoice, FloodSamplingChoice, PickerSamplingChoice, PickerSizeChoice, PickerAfterClickChoice } from "tool-options-bar.slint";
+import { ToolOptionsBar, ShapeKindChoice, SelectModeChoice, FloodModeChoice, FloodSamplingChoice, PickerSamplingChoice, PickerSizeChoice, PickerAfterClickChoice } from "tool-options-bar.slint";
+export { ShapeKindChoice, SelectModeChoice, FloodModeChoice, FloodSamplingChoice, PickerSamplingChoice, PickerSizeChoice, PickerAfterClickChoice } from "tool-options-bar.slint";
 // Main window. Rust binds its callbacks and properties (`lib.rs`,
 // `refresh` and the per-panel modules); `build.rs` compiles this file.
 import { ToolsPanel } from "tools.slint";
@@ -127,6 +127,12 @@ export component AppWindow inherits Window {
     changed shape-bounds-locked => { root.bounds-lock-changed(root.shape-bounds-locked); }
     in property <ShapeKindChoice> shape-kind; in property <float> corner-radius;
     callback select-shape-kind(ShapeKindChoice); callback edit-corner-radius(string);
+    in property <SelectModeChoice> select-mode;
+    in property <string> select-ratio-width: "1";
+    in property <string> select-ratio-height: "1";
+    in property <string> select-size-width: "100";
+    in property <string> select-size-height: "100";
+    callback edit-select(SelectModeChoice, string, string);
     in property <FloodModeChoice> flood-mode;
     in property <FloodSamplingChoice> flood-sampling;
     in property <int> flood-tolerance;
@@ -595,6 +601,17 @@ export component AppWindow inherits Window {
             line-start-cap: root.line-start-cap;
             line-end-cap: root.line-end-cap;
             line-style: root.line-style; fill-pattern: root.fill-pattern;
+            select-mode: root.select-mode;
+            select-width: root.select-mode == SelectModeChoice.fixed-size ? root.select-size-width : root.select-ratio-width;
+            select-height: root.select-mode == SelectModeChoice.fixed-size ? root.select-size-height : root.select-ratio-height;
+            choose-select-mode(mode) => {
+                if mode == SelectModeChoice.fixed-size {
+                    root.edit-select(mode, root.select-size-width, root.select-size-height);
+                } else {
+                    root.edit-select(mode, root.select-ratio-width, root.select-ratio-height);
+                }
+            }
+            edit-select-dimensions(w, h) => { root.edit-select(root.select-mode, w, h); }
             flood-mode: root.flood-mode;
             flood-sampling: root.flood-sampling;
             flood-tolerance: root.flood-tolerance;
