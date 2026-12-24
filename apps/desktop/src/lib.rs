@@ -49,6 +49,7 @@ pub use platform::clipboard::{ClipContent, ClipImage, Clipboard, ClipboardError}
 mod resources;
 /// Native screen sampling (public so every platform build sees its full error type).
 pub mod screen_pick;
+mod selection_json;
 mod selection_overlay;
 mod shape_bounds;
 mod shape_rendering;
