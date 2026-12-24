@@ -302,6 +302,40 @@ fn clone_stamp_copies_only_the_offset_square_in_one_undoable_edit() {
 }
 
 #[test]
+fn clone_stamp_across_tiles_commits_only_the_single_selected_pixel() {
+    use hoshi_core::{SelectionArea, SelectionMode, TILE_SIZE};
+    let width = 3 * TILE_SIZE;
+    let mut doc = Document::new_with_background(width, 3, 96., RED).unwrap();
+    doc.add_layer("Top").unwrap();
+    doc.select(
+        SelectionArea::Rectangle {
+            x: f64::from(TILE_SIZE),
+            y: 1.,
+            width: 1.,
+            height: 1.,
+        },
+        SelectionMode::Replace,
+    )
+    .unwrap();
+    doc.begin_clone_stroke(
+        brush(WHITE),
+        Point::new(0.5, 1.5),
+        Pressure::FULL,
+        0,
+        (0, 0),
+    )
+    .unwrap();
+    doc.extend_stroke(Point::new(f64::from(width) - 0.5, 1.5))
+        .unwrap();
+    assert!(doc.commit_stroke().unwrap());
+    let pixels = doc.layers()[1].pixels();
+    assert!(pixels.tile_positions().eq([(1, 0)]));
+    let mut expected = hoshi_core::PixelStore::new(width, 3, Color::TRANSPARENT);
+    expected.set(TILE_SIZE, 1, RED).unwrap();
+    assert_eq!(pixels, &expected);
+}
+
+#[test]
 fn clone_stamp_clips_only_the_destination_on_another_layer() {
     use hoshi_core::{SelectionArea, SelectionMode};
     let mut pixels = hoshi_core::PixelStore::new(6, 6, Color::TRANSPARENT);

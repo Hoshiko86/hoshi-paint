@@ -206,12 +206,21 @@ impl Document {
         // One rectangle per touched tile; collected so the stroke can be put
         // back on failure while iterating.
         let rects: Vec<_> = stroke.mask.covered_rects().collect();
+        let clip = stroke.preview_clip();
         let mut changed = false;
         for (left, top, right, bottom) in rects {
             for y in top..bottom {
                 for x in left..right {
+                    let coverage = clip.map_or(255, |mask| mask.get(x, y));
+                    if coverage == 0 {
+                        continue;
+                    }
                     let previous = pixels.get(x, y);
-                    let next = stroke.apply(x, y, previous);
+                    let edited = stroke.apply(x, y, previous);
+                    if edited == previous {
+                        continue;
+                    }
+                    let next = crate::clip::clip_color(previous, edited, coverage);
                     if next != previous {
                         if let Err(error) = pixels.set(x, y, next) {
                             self.active = Some(ActiveEdit::Stroke(stroke));
@@ -223,16 +232,6 @@ impl Document {
             }
         }
         if !changed {
-            return Ok(false);
-        }
-        let pixels = match self.clip_to_selection(&layer.pixels, pixels, stroke.preview_clip()) {
-            Ok(pixels) => pixels,
-            Err(error) => {
-                self.active = Some(ActiveEdit::Stroke(stroke));
-                return Err(error);
-            }
-        };
-        if *layer.pixels == pixels {
             return Ok(false);
         }
         let before = self.state.clone();
