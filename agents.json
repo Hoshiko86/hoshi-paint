@@ -1,11 +1,28 @@
 {
  "pipeline": {
-  "slots_used": 3,
+  "slots_used": 4,
   "slots": 4,
-  "up_next": [],
+  "up_next": [
+   {
+    "issue": 917,
+    "title": "[CLEAN-26] Move the .hoshi reader out of core project.rs",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/917",
+    "first": false,
+    "state": "slot",
+    "waits": "Waits for a free Codex slot"
+   },
+   {
+    "issue": 918,
+    "title": "[CLEAN-27] Move history manifest byte codec out of manifest.rs",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/918",
+    "first": false,
+    "state": "slot",
+    "waits": "Waits for a free Codex slot"
+   }
+  ],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 2,
   "merge_line": [
    {
     "pr": 882,
@@ -45,9 +62,9 @@
    }
   ]
  },
- "generated": "2026-12-24T01:39:01+00:00",
+ "generated": "2026-12-24T01:40:03+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 2,
+ "agents_working": 3,
  "active": 4,
  "rows": [
   {
@@ -56,20 +73,20 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/903",
    "pr": null,
    "pr_url": null,
-   "phase": "owner",
-   "label": "Waiting on you",
-   "agent": false,
+   "phase": "coding",
+   "label": "Codex is implementing",
+   "agent": true,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 3825,
-   "elapsed_seconds": 3893,
+   "active_seconds": 18,
+   "elapsed_seconds": 3955,
    "started": "2026-12-24T00:34:08+00:00",
    "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/903"
+   "run_started": "2026-12-24T01:39:48Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51474193643"
   },
   {
    "issue": 912,
@@ -85,8 +102,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 953,
-   "elapsed_seconds": 956,
+   "active_seconds": 1015,
+   "elapsed_seconds": 1018,
    "started": "2026-12-24T01:23:05+00:00",
    "finished": null,
    "run_started": "2026-12-24T01:23:08Z",
@@ -106,8 +123,8 @@
    "attempts": 1,
    "fix_rounds": 1,
    "audit": null,
-   "active_seconds": 3519,
-   "elapsed_seconds": 3519,
+   "active_seconds": 3581,
+   "elapsed_seconds": 3581,
    "started": "2026-12-24T00:40:22+00:00",
    "finished": null,
    "run_started": "2026-12-24T01:02:12Z",
@@ -127,8 +144,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2175,
-   "elapsed_seconds": 2177,
+   "active_seconds": 2237,
+   "elapsed_seconds": 2239,
    "started": "2026-12-24T01:02:44+00:00",
    "finished": null,
    "run_started": "2026-12-24T01:22:27Z",
@@ -511,7 +528,7 @@
     "deferred": 1,
     "answered_at": "2026-12-23T18:36:19+00:00"
    },
-   "active_seconds": 6144,
+   "active_seconds": 4769,
    "elapsed_seconds": 6818,
    "started": "2026-12-23T18:10:56+00:00",
    "finished": "2026-12-23T20:04:34+00:00",
