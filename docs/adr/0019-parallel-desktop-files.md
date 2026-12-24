@@ -51,10 +51,22 @@
    | `common` | everything else (OK, Cancel, units, key names) |
 
    A new area is a new file plus one loader line.
-2. **Checks** (`xtask/src/catalogs.rs`, extends ADR 0016 §7): every locale
-   has the same files and the same keys per file as en-US; **a key may
-   appear in only one file**; placeholders, plurals and access-key rules as
-   today.
+2. **Checks** (`xtask/src/catalogs.rs`, extends ADR 0016 §7):
+   - every locale has the same area files as en-US;
+   - each file holds the same **base keys** as en-US's (plural suffixes
+     stripped); each locale's plural forms are then checked against its own
+     CLDR categories, as `localization.rs` does today (Russian needs
+     `_few`/`_many`, Japanese has no `_one`);
+   - **a base key may appear in only one area file**;
+   - placeholders and access-key rules as today.
+
+   These checks, plus the shortcut table's chord-uniqueness and round-trip
+   tests (§7), run in **`cargo xtask test lint`**, so every PR runs them
+   whatever crate it touches, and so does the merge step's re-check of the
+   PR merged with current main (`agent-merge.yml` runs lint). Today desktop
+   PRs run only `hoshi-desktop` tests and lint skips catalogs (audit F1,
+   F2). Accepting this ADR approves adding these checks to lint; no
+   workflow file changes. *(amended 2026-12-24: audit F1–F3)*
 3. **Rust key tables per area:** `localization/keys/<area>.rs`, each with
    its own `catalog_keys!` list; `REQUIRED_KEYS` is their concatenation and
    `apply` calls each area in turn. `localization.rs` keeps `Localizer`.
@@ -73,7 +85,10 @@
    `main-window.slint` and every item calls a `MenuCommands` global
    callback, so an item is one line.
 7. **Shortcut table per menu:** `shortcuts/table/<menu>.rs`, concatenated
-   into `TABLE` in the same order (ADR 0011 keeps one dispatcher).
+   into `TABLE` in the same order (ADR 0011 keeps one dispatcher). Two PRs
+   that each add a chord to a different table could pick the same chord,
+   and dispatch would silently take the first; the uniqueness and
+   round-trip tests therefore move into lint (§2) before the table splits.
 8. **Task rule:** issues list the area files they touch, not the whole set.
    CLAUDE.md decision 4's "files a change drags in" list is updated when the
    split lands.
@@ -91,7 +106,7 @@
 
 ## Consequences
 
-- **Cost:** about 12–15 mechanical, behavior-preserving PRs. They serialize
+- **Cost:** about 15–18 mechanical, behavior-preserving PRs. They serialize
   on the same files, so roughly two to three days of mostly Codex time with
   little feature progress, while core and controller work keeps running.
 - **Translators** see eight files per language instead of one. Weblate
@@ -100,30 +115,48 @@
 - **Risk:** a key moved to the wrong global shows empty text. The §2 checks
   and the existing catalog tests catch missing keys; smoke
   screenshots catch the rest.
+- **Lint gets slower** by the catalog checks and two desktop unit tests
+  (one extra `hoshi-desktop` test build in lint).
 - **Afterwards:** two desktop features conflict only when they touch the
   same area, for example two tool-option features.
 
 ## Implementation slices
 
-1. **P1 Slint check** — a compile test under `apps/desktop/tests/` · none ·
+Every slice must build and pass on its own: it moves a consumer together
+with what it consumes (loader registration, tests that `include_str!` a
+catalog or parse a `.slint` file, Rust getters on moved globals). Each
+issue lists those files after re-checking main. *(amended 2026-12-24:
+audit F5)*
+
+1. **P0 Recursive scanners** — `xtask/src/english.rs`,
+   `xtask/src/accessibility.rs` · none · both walk `ui/` recursively, with
+   a nested fixture test, before any `.slint` file moves (audit F4).
+2. **P1 Slint check** — a compile test under `apps/desktop/tests/` · none ·
    can a `Menu` live in a component; result recorded here in §6.
-2. **P2 Catalog directories** — `locales.rs`, `xtask/src/catalogs.rs`,
-   `git mv` of the three catalogs to `i18n/<tag>/common.json` · none ·
-   loader merges files; duplicate-key check; behavior same.
-3. **P3 Catalog areas** — the catalog files only · P2 · keys moved by the
-   §1 table; no text changes.
-4. **P4 Rust key tables** — `localization.rs`, new `localization/keys/*.rs`
-   · P3 · per-area `catalog_keys!`.
-5. **P5–P11 Slint text globals** — one area per slice:
+3. **P2 Catalog directories + lint checks** — `locales.rs`,
+   `xtask/src/catalogs.rs`, `xtask/src/main.rs` (lint),
+   `tests/image_settings.rs`, `tests/layers_panel.rs` (both embed the
+   catalogs today), `git mv` of the three catalogs to
+   `i18n/<tag>/common.json` · P0 · loader merges files; §2 checks in lint;
+   behavior same.
+4. **P3 Catalog areas** — the catalog files, the loader list in
+   `locales.rs`, the two tests above · P2 · keys moved by the §1 table; no
+   text changes.
+5. **P4 Rust key tables** — `localization.rs`, new
+   `localization/keys/*.rs` · P3 · per-area `catalog_keys!`.
+6. **P5–P11 Slint text globals** — one area per slice:
    `localization.slint`, the new `ui/text/<area>.slint`, the `.slint`
-   files that use the area, its key table · P4.
-6. **P12–P14 State globals** — tool options, dialogs, layers first:
-   `main-window.slint`, the area's `.slint` and binder `.rs` · P5–P11.
-7. **P15 Menus** — per §6 · P1, P12–P14.
-8. **P16 Shortcut table** — `shortcuts.rs`, new `shortcuts/table/*.rs` ·
-   none · can run any time.
-9. **P17 Docs** — CLAUDE.md decision 4, AGENTS.md file hints, ADR 0016 §1
-   status · P2–P16.
+   files that use the area, its key table, and the Rust code and tests that
+   read those getters or parse that Slint source (for example
+   `localization.rs` tests, `shortcuts.rs` tests) · P4.
+7. **P12–P14 State globals** — tool options, dialogs, layers first:
+   `main-window.slint`, the area's `.slint`, its binder `.rs` and the tests
+   that drive those properties · P5–P11.
+8. **P15 Menus** — per §6 · P1, P12–P14.
+9. **P16 Shortcut tables** — `shortcuts.rs`, new `shortcuts/table/*.rs`,
+   `xtask/src/main.rs` (uniqueness and round-trip tests in lint) · P2.
+10. **P17 Docs** — CLAUDE.md decision 4, AGENTS.md file hints, ADR 0016 §1
+    status · P2–P16.
 
 ## Open questions
 
