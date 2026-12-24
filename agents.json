@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 3,
+  "slots_used": 4,
   "slots": 4,
   "up_next": [
    {
@@ -18,7 +18,7 @@
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 2,
   "merge_line": [
    {
     "pr": 882,
@@ -34,9 +34,9 @@
    }
   ]
  },
- "generated": "2026-12-24T11:36:12+00:00",
+ "generated": "2026-12-24T11:36:56+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
+ "agents_working": 2,
  "active": 2,
  "rows": [
   {
@@ -53,8 +53,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 0,
-   "elapsed_seconds": -3,
+   "active_seconds": 38,
+   "elapsed_seconds": 40,
    "started": "2026-12-24T11:36:16+00:00",
    "finished": null,
    "run_started": "2026-12-24T11:36:18Z",
@@ -66,20 +66,20 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/987",
    "pr": null,
    "pr_url": null,
-   "phase": "idle",
-   "label": "Started, nothing running",
-   "agent": false,
+   "phase": "coding",
+   "label": "Codex is implementing",
+   "agent": true,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 0,
-   "elapsed_seconds": -5,
+   "active_seconds": 35,
+   "elapsed_seconds": 38,
    "started": "2026-12-24T11:36:18+00:00",
    "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/987"
+   "run_started": "2026-12-24T11:36:21Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51576738036"
   },
   {
    "issue": 856,
