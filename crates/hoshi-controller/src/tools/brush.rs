@@ -9,12 +9,21 @@ use hoshi_core::{
 pub(crate) struct BrushTool {
     style: StrokeStyle,
     path: Path,
+    mode: Mode,
 }
 
 enum Path {
     Direct,
     Smooth(Option<SmoothedPath>),
+}
+
+enum Mode {
+    Standard,
     Pencil(Pixel),
+    Clone {
+        source_layer: usize,
+        offset: (i64, i64),
+    },
 }
 
 impl BrushTool {
@@ -22,12 +31,22 @@ impl BrushTool {
     pub(crate) fn new(style: StrokeStyle, smoothing: bool) -> Self {
         Self {
             style,
+            mode: Mode::Standard,
             path: if smoothing {
                 Path::Smooth(None)
             } else {
                 Path::Direct
             },
         }
+    }
+
+    /// Samples a layer at a fixed offset along the same brush path.
+    pub(crate) fn with_clone_source(mut self, source_layer: usize, offset: (i64, i64)) -> Self {
+        self.mode = Mode::Clone {
+            source_layer,
+            offset,
+        };
+        self
     }
 
     /// Captures the first pixel and a hard, solid tip independent of brush settings.
@@ -37,7 +56,8 @@ impl BrushTool {
                 tip: BrushTip::new(1., false)?,
                 blend: StrokeBlend::Paint(color),
             },
-            path: Path::Pencil(Pixel::at(start)),
+            path: Path::Direct,
+            mode: Mode::Pencil(Pixel::at(start)),
         })
     }
 
@@ -59,15 +79,27 @@ impl ToolBehavior for BrushTool {
         p: PointerInput,
     ) -> Result<(), ControllerError> {
         let sample = Sample::from_input(cx, p);
-        if let Path::Pencil(pixel) = self.path {
-            cx.document
-                .begin_pencil_stroke(self.style, pixel.center())?;
-        } else {
-            cx.document
-                .begin_stroke_with_pressure(self.style, sample.point, sample.pressure)?;
-            if let Path::Smooth(path) = &mut self.path {
-                *path = Some(SmoothedPath::Start(sample));
+        match self.mode {
+            Mode::Pencil(pixel) => cx
+                .document
+                .begin_pencil_stroke(self.style, pixel.center())?,
+            Mode::Standard => {
+                cx.document
+                    .begin_stroke_with_pressure(self.style, sample.point, sample.pressure)?
             }
+            Mode::Clone {
+                source_layer,
+                offset,
+            } => cx.document.begin_clone_stroke(
+                self.style,
+                sample.point,
+                sample.pressure,
+                source_layer,
+                offset,
+            )?,
+        }
+        if let Path::Smooth(path) = &mut self.path {
+            *path = Some(SmoothedPath::Start(sample));
         }
         Ok(())
     }
@@ -78,8 +110,11 @@ impl ToolBehavior for BrushTool {
         p: PointerInput,
     ) -> Result<(), ControllerError> {
         let sample = Sample::from_input(cx, p);
+        if let Mode::Pencil(last) = &mut self.mode {
+            last.extend(cx.document, Pixel::at(sample.point))?;
+            return Ok(());
+        }
         match &mut self.path {
-            Path::Pencil(last) => last.extend(cx.document, Pixel::at(sample.point))?,
             Path::Smooth(Some(path)) => *path = path.extend(cx.document, sample)?,
             Path::Direct | Path::Smooth(None) => sample.paint(cx.document)?,
         }

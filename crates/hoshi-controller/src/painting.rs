@@ -1,6 +1,10 @@
 //! Brush gestures use the document's isolated, single-entry stroke preview.
 use super::tools::{PointerInput, ToolState, brush::BrushTool};
-use super::{ActiveDrag, BrushSettings, Controller, ControllerError, PointerButton, Tool};
+use super::{
+    ActiveDrag, BrushSettings, CloneSource, Controller, ControllerError, PointerButton, Tool,
+};
+use crate::convert;
+use hoshi_core::geometry::Point;
 use hoshi_core::{BrushTip, FillPattern, Hardness, Spacing, StrokeBlend, StrokeStyle, TipShape};
 
 impl Controller {
@@ -15,7 +19,7 @@ impl Controller {
         self.set_stroke_width_pixels(width)
     }
 
-    /// Returns a snapshot of the settings shared by Brush and Eraser.
+    /// Returns a snapshot of the settings shared by Brush, Eraser and Clone Stamp.
     pub fn brush_settings(&self) -> BrushSettings {
         self.settings.brush
     }
@@ -39,16 +43,59 @@ impl Controller {
         self.settings.brush.fill = fill;
     }
 
-    /// Changes smoothing for future Brush and Eraser strokes without recording history.
+    /// Changes smoothing for future brush strokes without recording history.
     pub fn set_path_smoothing(&mut self, enabled: bool) {
         self.settings.brush.smoothing = enabled;
+    }
+
+    /// Returns the last Clone Stamp source in document coordinates.
+    pub fn clone_source(&self) -> Option<Point> {
+        self.clone_source.as_ref().map(|source| source.point)
+    }
+
+    /// Returns source minus destination, locked by the first clone stroke.
+    pub fn clone_offset(&self) -> Option<(i64, i64)> {
+        self.clone_offset
+    }
+
+    fn clone_target(&mut self, point: Point) -> Option<(usize, (i64, i64))> {
+        if self.modifiers.control {
+            self.clone_source = Some(CloneSource {
+                layer: self.document.selected_layer(),
+                point,
+            });
+            self.clone_offset = None;
+            return None;
+        }
+        let source = self.clone_source.as_ref()?;
+        if source.layer >= self.document.layers().len() {
+            self.clone_source = None;
+            self.clone_offset = None;
+            return None;
+        }
+        let offset = self.clone_offset.get_or_insert_with(|| {
+            (
+                convert::saturating_i64((source.point.x - point.x).round()),
+                convert::saturating_i64((source.point.y - point.y).round()),
+            )
+        });
+        Some((source.layer, *offset))
     }
 
     pub(super) fn begin_paint(
         &mut self,
         p: PointerInput,
         button: PointerButton,
+        point: Point,
     ) -> Result<(), ControllerError> {
+        let source = if self.tool == Tool::CloneStamp {
+            let Some(target) = self.clone_target(point) else {
+                return Ok(());
+            };
+            Some(target)
+        } else {
+            None
+        };
         self.commit()?;
         let settings = self.brush_settings();
         let tip = match settings.shape {
@@ -56,7 +103,11 @@ impl Controller {
         }
         .with_hardness(settings.hardness)
         .with_spacing(settings.spacing)
-        .with_fill(settings.fill);
+        .with_fill(if source.is_some() {
+            FillPattern::Solid
+        } else {
+            settings.fill
+        });
         let blend = if self.tool == Tool::Eraser {
             StrokeBlend::Erase
         } else {
@@ -65,14 +116,11 @@ impl Controller {
                 PointerButton::Secondary => self.colors.secondary,
             })
         };
-        self.begin_tool(
-            ToolState::Brush(BrushTool::new(
-                StrokeStyle { tip, blend },
-                settings.smoothing,
-            )),
-            p,
-            false,
-        )
+        let mut tool = BrushTool::new(StrokeStyle { tip, blend }, settings.smoothing);
+        if let Some((layer, offset)) = source {
+            tool = tool.with_clone_source(layer, offset);
+        }
+        self.begin_tool(ToolState::Brush(tool), p, false)
     }
 
     pub(super) fn finish_stroke(&mut self) -> Result<bool, ControllerError> {
