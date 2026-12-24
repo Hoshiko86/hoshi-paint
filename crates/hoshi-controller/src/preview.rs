@@ -1,5 +1,5 @@
 //! Bounded preview sampling. This module does not mutate document or gesture state.
-use super::{Color, Controller, convert};
+use super::{Color, Controller, Tool, convert};
 use hoshi_core::{TILE_SIZE, geometry::Point};
 
 mod overlay;
@@ -28,6 +28,8 @@ pub struct OverlayOptions {
     pub ants_phase: Option<u32>,
     /// Straight-alpha line color for the pixel grid at sufficient zoom.
     pub grid: Option<Color>,
+    /// Show the Clone Stamp source and any active destination.
+    pub clone_marks: bool,
 }
 
 impl Controller {
@@ -215,7 +217,7 @@ impl Controller {
         buffer
     }
 
-    /// Draws selection contours over the grid, returning 0×0 if both are inactive.
+    /// Draws the grid, selection contours and clone marks, returning 0×0 if all are inactive.
     pub fn canvas_overlay_into<B: PreviewBuffer>(
         &self,
         logical_width: u32,
@@ -227,7 +229,10 @@ impl Controller {
         let grid = options
             .grid
             .filter(|_| self.viewport.zoom * scale_factor >= 4.);
-        if ants.is_none() && grid.is_none() {
+        let source = self
+            .clone_source()
+            .filter(|_| options.clone_marks && self.tool() == Tool::CloneStamp);
+        if ants.is_none() && grid.is_none() && source.is_none() {
             return B::with_size(0, 0);
         }
 
@@ -267,7 +272,6 @@ impl Controller {
                 }
             }
         }
-        let Some(phase) = ants else { return buffer };
         let project = |point: Point| {
             let (x, y) = self.viewport.to_logical(point.x, point.y);
             [
@@ -276,16 +280,85 @@ impl Controller {
             ]
         };
 
+        if let Some(phase) = ants {
+            self.draw_ants(pixels, [width, height], phase, project);
+        }
+        if let Some(source) = source {
+            let radius = self.brush_width() * self.viewport.zoom * scale_x / 2.;
+            let mut mark =
+                |point| draw_clone_circle(pixels, [width, height], project(point), radius);
+            if let Some((dest, (dx, dy))) = self.clone_destination().zip(self.clone_offset()) {
+                mark(dest);
+                mark(Point::new(
+                    dest.x + convert::signed_f64(dx),
+                    dest.y + convert::signed_f64(dy),
+                ));
+            } else {
+                mark(source);
+            }
+        }
+        buffer
+    }
+
+    fn draw_ants(
+        &self,
+        pixels: &mut [[u8; 4]],
+        size: [u32; 2],
+        phase: u32,
+        project: impl Fn(Point) -> [i64; 2] + Copy,
+    ) {
         for contour in self.selection_contours() {
             let mut dash_offset = i64::from(phase % 8);
             let points = contour.iter().copied().map(project);
             let next = points.clone().cycle().skip(1);
             for (start, end) in points.zip(next) {
-                let length =
-                    draw_selection_segment(pixels, [width, height], start, end, dash_offset);
+                let length = draw_selection_segment(pixels, size, start, end, dash_offset);
                 dash_offset = (dash_offset + length) % 8;
             }
         }
-        buffer
+    }
+}
+
+// Walk the shallow arcs by column and the steep arcs by row. Clipping the
+// dominant axis bounds the work even when the brush dwarfs the viewport.
+fn draw_clone_circle(
+    pixels: &mut [[u8; 4]],
+    [width, height]: [u32; 2],
+    [cx, cy]: [i64; 2],
+    radius: f64,
+) {
+    let span = convert::saturating_i64((radius * std::f64::consts::FRAC_1_SQRT_2).floor());
+    let (width, height) = (i64::from(width), i64::from(height));
+    for (vertical, center, limit) in [(false, cx, width), (true, cy, height)] {
+        let first = center.saturating_sub(span).max(0);
+        let last = center.saturating_add(span).min(limit - 1);
+        for along in first..=last {
+            let delta = along - center;
+            let distance = convert::signed_f64(delta);
+            let across =
+                convert::saturating_i64((radius * radius - distance * distance).sqrt().round());
+            for other in [-across, across] {
+                let (dx, dy) = if vertical {
+                    (other, delta)
+                } else {
+                    (delta, other)
+                };
+                let x = cx.saturating_add(dx);
+                let y = cy.saturating_add(dy);
+                if !(0..width).contains(&x) || !(0..height).contains(&y) {
+                    continue;
+                }
+                // Arc length keeps the four-pixel dash phase fixed when clipped.
+                let angle = convert::signed_f64(dy)
+                    .atan2(convert::signed_f64(dx))
+                    .rem_euclid(std::f64::consts::TAU);
+                let value = if (angle * radius) % 8. < 4. { 0 } else { 255 };
+                if let Ok(index) = usize::try_from(y * width + x)
+                    && let Some(pixel) = pixels.get_mut(index)
+                {
+                    *pixel = [value, value, value, 255];
+                }
+            }
+        }
     }
 }

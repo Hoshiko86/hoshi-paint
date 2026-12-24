@@ -139,6 +139,7 @@ fn check_ants(c: &mut Controller, path: &[(i32, i32)]) {
     ] {
         c.pan(f64::from(dx), f64::from(dy)).unwrap();
         let options = OverlayOptions {
+            clone_marks: false,
             ants_phase: Some(phase),
             grid: None,
         };
@@ -248,6 +249,7 @@ fn pixel_grid_at_eight_times_zoom_marks_only_internal_boundaries() {
     let mut c = Controller::new(5, 3).unwrap();
     c.zoom_at(0., 0., 8.).unwrap();
     let options = OverlayOptions {
+        clone_marks: false,
         ants_phase: None,
         grid: Some(RED),
     };
@@ -269,5 +271,136 @@ fn pixel_grid_at_eight_times_zoom_marks_only_internal_boundaries() {
             );
         }
         c.pan(f64::from(-dx), f64::from(-dy)).unwrap();
+    }
+}
+
+mod clone_marks {
+    use super::controller;
+    use hoshi_controller::{Controller, InputModifiers, OverlayOptions, PreviewImage, Tool};
+
+    fn stamp() -> Controller {
+        let mut c = controller();
+        c.set_tool(Tool::CloneStamp).unwrap();
+        c.set_brush_width(8.).unwrap();
+        c
+    }
+
+    fn set_source(c: &mut Controller) {
+        c.set_input_modifiers(InputModifiers {
+            control: true,
+            ..Default::default()
+        })
+        .unwrap();
+        c.pointer_down(10., 10.).unwrap();
+        c.pointer_up().unwrap();
+        c.set_input_modifiers(InputModifiers::default()).unwrap();
+    }
+
+    fn overlay(c: &Controller, clone_marks: bool, scale: f64) -> PreviewImage {
+        c.canvas_overlay_into(
+            64,
+            64,
+            scale,
+            OverlayOptions {
+                clone_marks,
+                ..Default::default()
+            },
+        )
+    }
+
+    fn pixel(image: &PreviewImage, x: usize, y: usize) -> [u8; 4] {
+        image.rgba.as_chunks::<4>().0[y * image.width as usize + x]
+    }
+
+    fn assert_circle(image: &PreviewImage, x: usize, y: usize, radius: usize) {
+        for (u, v) in [
+            (x - radius, y),
+            (x + radius, y),
+            (x, y - radius),
+            (x, y + radius),
+        ] {
+            assert_eq!(pixel(image, u, v)[3], 255, "missing outline at ({u}, {v})");
+        }
+        for u in [x, x + radius - 1, x + radius + 1] {
+            assert_eq!(pixel(image, u, y)[3], 0);
+        }
+    }
+
+    #[test]
+    fn idle_source_is_a_dashed_brush_outline() {
+        let mut c = stamp();
+        set_source(&mut c);
+        let image = overlay(&c, true, 1.);
+        assert_circle(&image, 10, 10, 4);
+        assert_eq!(pixel(&image, 14, 10), [0, 0, 0, 255]);
+        assert_eq!(pixel(&image, 10, 14), [255; 4]);
+        for (i, p) in image.rgba.as_chunks::<4>().0.iter().enumerate() {
+            if p[3] != 0 {
+                let dx = (i % 64) as f64 - 10.;
+                let dy = (i / 64) as f64 - 10.;
+                assert!((dx.hypot(dy) - 4.).abs() <= 0.5);
+            }
+        }
+    }
+
+    #[test]
+    fn clipped_circle_keeps_four_device_pixel_dashes() {
+        let mut c = stamp();
+        set_source(&mut c);
+        c.pointer_down(2., 10.).unwrap();
+        let image = overlay(&c, true, 2.);
+        // The destination is at (4, 20) with radius 8. These samples
+        // straddle the first dash boundary on the visible right arc.
+        assert_eq!(pixel(&image, 11, 23), [0, 0, 0, 255]);
+        assert_eq!(pixel(&image, 11, 24), [255; 4]);
+    }
+
+    #[test]
+    fn marks_require_source_option_and_active_stamp() {
+        let mut c = stamp();
+        assert!(overlay(&c, true, 1.).rgba.is_empty());
+        set_source(&mut c);
+        assert!(overlay(&c, false, 1.).rgba.is_empty());
+        c.set_tool(Tool::Pencil).unwrap();
+        assert!(c.clone_source().is_some());
+        assert!(overlay(&c, true, 1.).rgba.is_empty());
+    }
+
+    #[test]
+    fn marks_follow_latest_sample_until_release_cancel_or_capture_loss() {
+        for end in [
+            Controller::pointer_up,
+            Controller::cancel_pointer,
+            |c: &mut Controller| {
+                c.cancel();
+                Ok(())
+            },
+        ] {
+            let mut c = stamp();
+            set_source(&mut c);
+            c.set_path_smoothing(true);
+            let idle = overlay(&c, true, 1.);
+            c.pointer_down(30., 20.).unwrap();
+            assert_circle(&overlay(&c, true, 1.), 30, 20, 4);
+            c.pointer_move(35., 25.).unwrap();
+            c.pointer_move(40., 30.).unwrap();
+            let moved = overlay(&c, true, 1.);
+            assert_circle(&moved, 40, 30, 4);
+            assert_circle(&moved, 20, 20, 4);
+            assert_eq!(pixel(&moved, 14, 10)[3], 0);
+            end(&mut c).unwrap();
+            assert_eq!(overlay(&c, true, 1.).rgba, idle.rgba);
+        }
+    }
+
+    #[test]
+    fn zoom_during_stroke_reprojects_both_marks_at_device_scale() {
+        let mut c = stamp();
+        set_source(&mut c);
+        c.pointer_down(24., 20.).unwrap();
+        c.zoom_at(0., 0., 2.).unwrap();
+        let image = overlay(&c, true, 2.);
+        assert_circle(&image, 96, 80, 16);
+        assert_circle(&image, 40, 40, 16);
     }
 }

@@ -23,6 +23,7 @@ enum Mode {
     Clone {
         source_layer: usize,
         offset: (i64, i64),
+        destination: Option<Point>,
     },
 }
 
@@ -45,8 +46,17 @@ impl BrushTool {
         self.mode = Mode::Clone {
             source_layer,
             offset,
+            destination: None,
         };
         self
+    }
+
+    /// Latest document-space pointer sample for a clone stroke, before smoothing.
+    pub(crate) fn clone_destination(&self) -> Option<Point> {
+        match self.mode {
+            Mode::Clone { destination, .. } => destination,
+            _ => None,
+        }
     }
 
     /// Captures the first pixel and a hard, solid tip independent of brush settings.
@@ -90,13 +100,17 @@ impl ToolBehavior for BrushTool {
             Mode::Clone {
                 source_layer,
                 offset,
-            } => cx.document.begin_clone_stroke(
-                self.style,
-                sample.point,
-                sample.pressure,
-                source_layer,
-                offset,
-            )?,
+                ref mut destination,
+            } => {
+                cx.document.begin_clone_stroke(
+                    self.style,
+                    sample.point,
+                    sample.pressure,
+                    source_layer,
+                    offset,
+                )?;
+                *destination = Some(sample.point);
+            }
         }
         if let Path::Smooth(path) = &mut self.path {
             *path = Some(SmoothedPath::Start(sample));
@@ -117,6 +131,9 @@ impl ToolBehavior for BrushTool {
         match &mut self.path {
             Path::Smooth(Some(path)) => *path = path.extend(cx.document, sample)?,
             Path::Direct | Path::Smooth(None) => sample.paint(cx.document)?,
+        }
+        if let Mode::Clone { destination, .. } = &mut self.mode {
+            *destination = Some(sample.point);
         }
         Ok(())
     }
