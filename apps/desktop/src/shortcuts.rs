@@ -1,13 +1,17 @@
 //! The desktop shortcut table for ADR 0011. Canvas-only keys stay in the canvas scope.
 
+mod clipboard;
+mod labels;
+
 use crate::layout::{self, Panel};
 use crate::tool_keys::tool_for;
 use crate::{
-    AppWindow, ClipContent, ClipImage, Clipboard, ClipboardCommand, ClipboardError, FileAction,
-    ImageDialog, SelectionCommand, SharedController,
+    AppWindow, Clipboard, ClipboardCommand, FileAction, ImageDialog, SelectionCommand,
+    SharedController,
 };
+use clipboard::{bind_clipboard, clipboard_enabled};
 use hoshi_controller::{ScrollAnchor, ToolId};
-use hoshi_core::{Color, PixelStore};
+pub(crate) use labels::{KeyNames, label};
 use slint::{ComponentHandle, Model, SharedString};
 use std::cell::{Cell, RefCell};
 use std::time::{Duration, Instant};
@@ -445,203 +449,11 @@ fn implemented_group(letter: char) -> Vec<ToolId> {
         .collect()
 }
 
-/// Localized names for modifiers and non-printing keys.
-pub(crate) struct KeyNames<'a> {
-    pub(crate) ctrl: &'a str,
-    pub(crate) shift: &'a str,
-    pub(crate) alt: &'a str,
-    pub(crate) enter: &'a str,
-    pub(crate) escape: &'a str,
-    pub(crate) tab: &'a str,
-    pub(crate) delete: &'a str,
-    pub(crate) backspace: &'a str,
-    pub(crate) page_up: &'a str,
-    pub(crate) page_down: &'a str,
-}
-
-/// Formats the first binding for a command, or returns None when it is unbound.
-pub(crate) fn label(command: Command, names: &KeyNames<'_>) -> Option<String> {
-    chord_for(command).map(|chord| format_label(chord, names, cfg!(target_os = "macos")))
-}
-
-fn format_label(chord: Chord, names: &KeyNames<'_>, macos: bool) -> String {
-    let key = match chord.key {
-        RETURN => names.enter.to_owned(),
-        ESCAPE => names.escape.to_owned(),
-        TAB => names.tab.to_owned(),
-        DELETE => names.delete.to_owned(),
-        BACKSPACE => names.backspace.to_owned(),
-        PAGE_UP => names.page_up.to_owned(),
-        PAGE_DOWN => names.page_down.to_owned(),
-        F4 => "F4".to_owned(),
-        F5 => "F5".to_owned(),
-        F6 => "F6".to_owned(),
-        F7 => "F7".to_owned(),
-        F8 => "F8".to_owned(),
-        key => key.to_uppercase().to_string(),
-    };
-    let (modifiers, separator) = if macos {
-        (
-            [(chord.alt, "⌥"), (chord.shift, "⇧"), (chord.ctrl, "⌘")],
-            "",
-        )
-    } else {
-        (
-            [
-                (chord.ctrl, names.ctrl),
-                (chord.alt, names.alt),
-                (chord.shift, names.shift),
-            ],
-            "+",
-        )
-    };
-    let mut label = String::new();
-    for (present, modifier) in modifiers {
-        if present {
-            label.push_str(modifier);
-            label.push_str(separator);
-        }
-    }
-    label.push_str(&key);
-    label
-}
-
 /// Uses Slint's private API to keep canvas shortcuts from handling Home and End
 /// when they bubble out of focused text inputs on macOS. ADR 0006 tracks this
 /// dependency for Slint upgrades.
 fn text_input_has_focus(window: &slint::Window) -> bool {
     slint::private_unstable_api::re_exports::WindowInner::from_pub(window).text_input_focused()
-}
-
-fn clipboard_pixels(image: ClipImage) -> Result<PixelStore, hoshi_core::Error> {
-    let (width, height, colors) = image.parts();
-    // Populate tiles directly so we don't need a second full RGBA buffer.
-    let mut pixels = PixelStore::new(width, height, Color::TRANSPARENT);
-    for (y, row) in (0..height).zip(colors.chunks_exact(width as usize)) {
-        for (x, &color) in (0..width).zip(row) {
-            pixels.set(x, y, color)?;
-        }
-    }
-    Ok(pixels)
-}
-
-fn clipboard_enabled(ui: &AppWindow, command: ClipboardCommand) -> bool {
-    !ui.get_modal_visible()
-        && (ui.get_has_document() || command == ClipboardCommand::PasteIntoNewImage)
-}
-
-fn paste(
-    ui: &AppWindow,
-    state: &SharedController,
-    command: ClipboardCommand,
-    text: &crate::localization::Localizer,
-    content: Result<ClipContent, ClipboardError>,
-) {
-    let translations = ui.global::<crate::Translations>();
-    let message = match content {
-        Ok(ClipContent::Image(image)) => {
-            if command == ClipboardCommand::PasteIntoNewImage {
-                crate::update_workspace(&ui.as_weak(), state, |workspace| {
-                    let pixels =
-                        clipboard_pixels(image).map_err(hoshi_controller::ControllerError::from)?;
-                    Ok(workspace.new_image_from_pixels(&pixels)?)
-                });
-                return;
-            }
-            let pixels = clipboard_pixels(image);
-            crate::update(&ui.as_weak(), state, |active| {
-                let pixels = pixels?;
-                if command == ClipboardCommand::PasteIntoNewLayer {
-                    let number = (active.document().layers().len() + 1).to_string();
-                    let name = text.format("layer_numbered", &[("number", &number)]);
-                    active.paste_into_new_layer(&pixels, &name)
-                } else {
-                    active.paste(&pixels)
-                }
-            });
-            return;
-        }
-        Ok(ClipContent::Text(_) | ClipContent::Empty) => {
-            translations.get_error_clipboard_no_image()
-        }
-        Err(ClipboardError::MemoryLimit) => translations.get_error_memory_limit(),
-        Err(_) => translations.get_error_clipboard_read(),
-    };
-    report_clipboard_error(ui, state, message);
-}
-
-fn bind_clipboard(ui: &AppWindow, state: SharedController, clipboard: RefCell<Box<dyn Clipboard>>) {
-    let weak = ui.as_weak();
-    // The callback owns the selected catalog for its lifetime.
-    let text = state.borrow().text().clone();
-    ui.on_clipboard_command(move |command| {
-        let Some(ui) = weak.upgrade() else { return };
-        if !clipboard_enabled(&ui, command) {
-            return;
-        }
-        if matches!(
-            command,
-            ClipboardCommand::Paste
-                | ClipboardCommand::PasteIntoNewLayer
-                | ClipboardCommand::PasteIntoNewImage
-        ) {
-            if command == ClipboardCommand::PasteIntoNewImage
-                && state.borrow().tabs().len() >= crate::workspace::MAX_DOCUMENTS
-            {
-                crate::update_workspace(&weak, &state, |_| {
-                    Err(crate::workspace::WorkspaceError::DocumentLimit)
-                });
-                return;
-            }
-            let content = clipboard.borrow_mut().read();
-            paste(&ui, &state, command, &text, content);
-            return;
-        }
-        let copied = {
-            let mut workspace = state.borrow_mut();
-            let Some(active) = workspace.active_mut() else {
-                return;
-            };
-            if command == ClipboardCommand::CopyFlattened {
-                active.copy_flattened()
-            } else {
-                active.copy()
-            }
-        };
-        // Release both pixel buffers before cut reserves its own copy.
-        let result = match copied {
-            Ok(pixels) => {
-                let image = ClipImage::new(pixels.width(), pixels.height(), pixels.iter().copied());
-                drop(pixels);
-                image.and_then(|image| clipboard.borrow_mut().write_image(&image, None))
-            }
-            Err(error) => {
-                let message = crate::error_text::controller(state.borrow().text(), &error);
-                report_clipboard_error(&ui, &state, message.into());
-                return;
-            }
-        };
-        if let Err(error) = result {
-            let translations = ui.global::<crate::Translations>();
-            let message = match error {
-                ClipboardError::MemoryLimit => translations.get_error_memory_limit(),
-                _ => translations.get_error_clipboard_write(),
-            };
-            report_clipboard_error(&ui, &state, message);
-            return;
-        }
-        crate::update(&weak, &state, |active| match command {
-            ClipboardCommand::Cut => active.cut().map(drop),
-            _ => Ok(()),
-        });
-    });
-}
-
-fn report_clipboard_error(ui: &AppWindow, state: &SharedController, message: SharedString) {
-    crate::refresh_workspace(ui, state);
-    crate::panel_hosts::close_adjustment_panels(ui);
-    ui.set_file_error(message.clone());
-    ui.set_status(message);
 }
 
 /// Sends an unhandled main-window key through the shortcut table.
@@ -954,45 +766,11 @@ fn toggle_panel(ui: &AppWindow, panel: Panel) {
 
 #[cfg(test)]
 mod tests {
+    use super::labels::format_label;
     use super::*;
     use slint::platform::Key;
 
-    #[test]
-    fn paste_into_new_image_skips_clipboard_read_at_document_limit() {
-        struct UnusedClipboard;
-
-        impl Clipboard for UnusedClipboard {
-            fn read(&mut self) -> Result<ClipContent, ClipboardError> {
-                panic!("unexpected clipboard read");
-            }
-
-            fn write_image(
-                &mut self,
-                _: &ClipImage,
-                _: Option<&str>,
-            ) -> Result<(), ClipboardError> {
-                panic!("unexpected clipboard write");
-            }
-        }
-
-        i_slint_backend_testing::init_no_event_loop();
-        let app = crate::create_app_with_clipboard(Box::new(UnusedClipboard)).unwrap();
-        {
-            let mut workspace = app.controller.borrow_mut();
-            for _ in workspace.tabs().len()..crate::workspace::MAX_DOCUMENTS {
-                workspace.new_image(1, 1, 96., Color::TRANSPARENT).unwrap();
-            }
-        }
-        crate::refresh_workspace(&app.ui, &app.controller);
-        app.ui
-            .invoke_clipboard_command(ClipboardCommand::PasteIntoNewImage);
-        assert_eq!(
-            app.ui.get_status(),
-            crate::describe_error(&crate::workspace::WorkspaceError::DocumentLimit)
-        );
-    }
-
-    const ENGLISH: KeyNames<'_> = KeyNames {
+    pub(super) const ENGLISH: KeyNames<'_> = KeyNames {
         ctrl: "Ctrl",
         shift: "Shift",
         alt: "Alt",
@@ -1095,119 +873,6 @@ mod tests {
             choose(Some(other_letter), Some(first), false, 500).0,
             LineCurve
         );
-    }
-
-    #[test]
-    fn labels_format_the_first_table_binding_on_each_platform() {
-        let bindings = [
-            (Command::Undo, "Ctrl+Z", "⌘Z"),
-            (
-                Command::Selection(SelectionCommand::SelectAll),
-                "Ctrl+A",
-                "⌘A",
-            ),
-            (
-                Command::Selection(SelectionCommand::Deselect),
-                "Ctrl+D",
-                "⌘D",
-            ),
-            (Command::Selection(SelectionCommand::Invert), "Ctrl+I", "⌘I"),
-            (Command::Selection(SelectionCommand::Erase), "Del", "Del"),
-            (
-                Command::Selection(SelectionCommand::Fill),
-                "Backspace",
-                "Backspace",
-            ),
-            (
-                Command::Selection(SelectionCommand::Crop),
-                "Ctrl+Shift+X",
-                "⇧⌘X",
-            ),
-            (Command::Layer(LayerCommand::Add), "Ctrl+Shift+N", "⇧⌘N"),
-            (
-                Command::Layer(LayerCommand::MoveUp),
-                "Alt+Shift+PgUp",
-                "⌥⇧PgUp",
-            ),
-            (Command::Layer(LayerCommand::MergeDown), "Ctrl+M", "⌘M"),
-            (
-                Command::Layer(LayerCommand::SelectTop),
-                "Ctrl+Alt+PgUp",
-                "⌥⌘PgUp",
-            ),
-            (
-                Command::Layer(LayerCommand::SelectBottom),
-                "Ctrl+Alt+PgDn",
-                "⌥⌘PgDn",
-            ),
-            (
-                Command::Layer(LayerCommand::MoveTop),
-                "Ctrl+Alt+Shift+PgUp",
-                "⌥⇧⌘PgUp",
-            ),
-            (
-                Command::Layer(LayerCommand::MoveBottom),
-                "Ctrl+Alt+Shift+PgDn",
-                "⌥⇧⌘PgDn",
-            ),
-            (Command::Layer(LayerCommand::Properties), "F4", "F4"),
-            (Command::Zoom(Zoom::In), "Ctrl++", "⌘+"),
-            (Command::File(FileAction::SaveAs), "Ctrl+Shift+S", "⇧⌘S"),
-            (Command::File(FileAction::SaveAll), "Ctrl+Alt+S", "⌥⌘S"),
-            (
-                Command::CycleDocument { backward: false },
-                "Ctrl+Tab",
-                "⌘Tab",
-            ),
-            (Command::Commit { deselect: true }, "Enter", "Enter"),
-            (Command::SwitchColorSlot, "C", "C"),
-            (Command::SwapColors, "X", "X"),
-            (
-                Command::Tool {
-                    letter: 'b',
-                    reverse: false,
-                },
-                "B",
-                "B",
-            ),
-            (
-                Command::Tool {
-                    letter: 'b',
-                    reverse: true,
-                },
-                "Shift+B",
-                "⇧B",
-            ),
-        ];
-        for (command, other, macos) in bindings {
-            let chord = chord_for(command).unwrap();
-            assert_eq!(format_label(chord, &ENGLISH, false), other);
-            assert_eq!(format_label(chord, &ENGLISH, true), macos);
-            let expected = if cfg!(target_os = "macos") {
-                macos
-            } else {
-                other
-            };
-            assert_eq!(label(command, &ENGLISH).as_deref(), Some(expected));
-        }
-        assert_eq!(label(Command::File(FileAction::Exit), &ENGLISH), None);
-    }
-
-    #[test]
-    fn labels_use_localized_key_names() {
-        let spanish = KeyNames {
-            shift: "Mayús",
-            delete: "Supr",
-            enter: "Intro",
-            ..ENGLISH
-        };
-        let save_as = chord_for(Command::File(FileAction::SaveAs)).unwrap();
-        let delete = chord_for(Command::Layer(LayerCommand::Delete)).unwrap();
-        assert_eq!(format_label(delete, &spanish, false), "Ctrl+Mayús+Supr");
-        let commit = chord_for(Command::Commit { deselect: true }).unwrap();
-        assert_eq!(format_label(save_as, &spanish, false), "Ctrl+Mayús+S");
-        assert_eq!(format_label(commit, &spanish, false), "Intro");
-        assert_eq!(format_label(Chord::plain(ESCAPE), &spanish, false), "Esc");
     }
 
     #[test]
