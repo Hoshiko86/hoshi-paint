@@ -32,10 +32,14 @@ fn validate_area(area: SelectionArea<'_>) -> Result<(), Error> {
         }
         SelectionArea::Lasso(points) => points.iter().all(finite),
         SelectionArea::Polygons(polygons) => {
+            let limit = SelectionArea::MAX_POLYGON_COORDINATE;
             !polygons.is_empty()
-                && polygons
-                    .iter()
-                    .all(|points| points.len() >= 3 && points.iter().all(finite))
+                && polygons.iter().all(|points| {
+                    points.len() >= 3
+                        && points
+                            .iter()
+                            .all(|point| point.x.abs() <= limit && point.y.abs() <= limit)
+                })
         }
     };
     if !valid {

@@ -1127,13 +1127,21 @@ fn wand_full_tolerance_selects_the_entire_canvas() {
 #[test]
 fn pasting_selection_commits_the_live_rectangle_before_one_paste_step() {
     let mut controller = controller_with_live_rectangle();
-    let invalid = [vec![Point::new(0., 0.); 2]];
-    assert_eq!(
-        controller.paste_selection(&invalid, SelectionMode::Replace),
-        Err(ControllerError::Core(Error::InvalidShape))
-    );
-    assert!(controller.document().active_shape().is_some());
-    assert_eq!(controller.document().undo_len(), 0);
+    for invalid in [
+        vec![Point::new(0., 0.); 2],
+        vec![
+            Point::new(0., 0.),
+            Point::new(1., 0.),
+            Point::new(0., f64::MAX),
+        ],
+    ] {
+        assert_eq!(
+            controller.paste_selection(&[invalid], SelectionMode::Replace),
+            Err(ControllerError::Core(Error::InvalidShape))
+        );
+        assert!(controller.document().active_shape().is_some());
+        assert_eq!(controller.document().undo_len(), 0);
+    }
 
     let mut source = Controller::new(16, 16).unwrap();
     source

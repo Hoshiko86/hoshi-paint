@@ -65,6 +65,10 @@ pub enum SelectionArea<'a> {
 }
 
 impl SelectionArea<'_> {
+    /// Largest absolute polygon coordinate accepted by the geometry backend.
+    pub const MAX_POLYGON_COORDINATE: f64 =
+        <f64 as i_overlay::i_float::float::number::FloatNumber>::MAX_COORDINATE;
+
     fn combine(
         self,
         document: &Document,
