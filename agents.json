@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [
    {
@@ -28,7 +28,7 @@
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
    {
     "pr": 882,
@@ -46,45 +46,36 @@
     "pr": 978,
     "title": "[IMPORT-1] Import From File as a new layer: core and controller",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/978",
-    "stage": "ci_failed",
-    "waits": "CI cancelled, needs a re-run: core (macos-latest)",
+    "stage": "ci",
+    "waits": "CI running: core (macos-latest)",
     "auto": true,
     "opened": "2026-12-24T07:41:54Z",
-    "since": "2026-12-24T08:50:05Z",
-    "runner_wait_since": null,
+    "since": "2026-12-24T09:04:01Z",
+    "runner_wait_since": "2026-12-24T09:04:01Z",
     "blocks": [
      974,
      975
     ]
+   },
+   {
+    "pr": 983,
+    "title": "[BUCKET-3] Paint Bucket fill style: hatch patterns in core and controller",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/983",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-24T09:03:22Z",
+    "since": "2026-12-24T09:03:26Z",
+    "runner_wait_since": null,
+    "blocks": []
    }
   ]
  },
- "generated": "2026-12-24T08:51:26+00:00",
+ "generated": "2026-12-24T09:03:49+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
+ "agents_working": 0,
  "active": 2,
  "rows": [
-  {
-   "issue": 982,
-   "title": "[BUCKET-3] Paint Bucket fill style: hatch patterns in core and controller",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/982",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 661,
-   "elapsed_seconds": 661,
-   "started": "2026-12-24T08:40:25+00:00",
-   "finished": null,
-   "run_started": "2026-12-24T08:40:28Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51547679349"
-  },
   {
    "issue": 969,
    "title": "[IMPORT-1] Import From File as a new layer: core and controller",
@@ -107,12 +98,33 @@
     "deferred": 0,
     "answered_at": "2026-12-24T07:44:10+00:00"
    },
-   "active_seconds": 5459,
-   "elapsed_seconds": 5462,
+   "active_seconds": 5460,
+   "elapsed_seconds": 6205,
    "started": "2026-12-24T07:20:24+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/978"
+  },
+  {
+   "issue": 982,
+   "title": "[BUCKET-3] Paint Bucket fill style: hatch patterns in core and controller",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/982",
+   "pr": 983,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/983",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 1404,
+   "elapsed_seconds": 1404,
+   "started": "2026-12-24T08:40:25+00:00",
+   "finished": null,
+   "run_started": "2026-12-24T09:03:25Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51551419047"
   },
   {
    "issue": 852,
@@ -780,7 +792,7 @@
     "deferred": 0,
     "answered_at": "2026-12-24T02:13:18+00:00"
    },
-   "active_seconds": 892,
+   "active_seconds": 763,
    "elapsed_seconds": 1998,
    "started": "2026-12-24T01:53:29+00:00",
    "finished": "2026-12-24T02:26:47+00:00",
