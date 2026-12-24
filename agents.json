@@ -24,10 +24,10 @@
     "title": "[IMPORT-2] Layers menu: Import From File\u2026",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/995",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 3 more",
+    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 2 more",
     "auto": true,
     "opened": "2026-12-24T13:40:49Z",
-    "since": "2026-12-24T14:05:53Z",
+    "since": "2026-12-24T14:06:05Z",
     "runner_wait_since": "2026-12-24T14:06:49Z",
     "blocks": []
    },
@@ -57,7 +57,7 @@
    }
   ]
  },
- "generated": "2026-12-24T14:06:49+00:00",
+ "generated": "2026-12-24T14:08:12+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 2,
@@ -68,8 +68,8 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/986",
    "pr": 995,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/995",
-   "phase": "review",
-   "label": "Claude is reviewing",
+   "phase": "ci",
+   "label": "Code scanning is running",
    "agent": false,
    "questions": 0,
    "answers": 0,
@@ -84,12 +84,12 @@
     "deferred": 2,
     "answered_at": "2026-12-24T13:43:12+00:00"
    },
-   "active_seconds": 3286,
-   "elapsed_seconds": 3289,
+   "active_seconds": 3369,
+   "elapsed_seconds": 3372,
    "started": "2026-12-24T13:12:00+00:00",
    "finished": null,
-   "run_started": "2026-12-24T14:05:47Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51600926955"
+   "run_started": "2026-12-24T14:05:46Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51600926715"
   },
   {
    "issue": 994,
@@ -105,8 +105,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1571,
-   "elapsed_seconds": 1571,
+   "active_seconds": 1654,
+   "elapsed_seconds": 1654,
    "started": "2026-12-24T13:40:38+00:00",
    "finished": null,
    "run_started": "2026-12-24T14:01:49Z",
