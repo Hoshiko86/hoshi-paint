@@ -1,11 +1,31 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 4,
   "slots": 4,
-  "up_next": [],
+  "up_next": [
+   {
+    "issue": 912,
+    "title": "[LASSO-3] Lasso Select in the desktop app: Tools button and the S cycle",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/912",
+    "first": false,
+    "state": "files",
+    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs, apps/desktop/src/shortcuts.rs, apps/desktop/tests/shortcuts.rs, apps/desktop/ui/localization.slint in use by PR 907",
+    "held_by": [
+     "PR 907"
+    ]
+   },
+   {
+    "issue": 913,
+    "title": "[CLEAN-25] Split core raster.rs: rectangle coverage and perimeter geometry",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/913",
+    "first": false,
+    "state": "slot",
+    "waits": "Waits for a free Codex slot"
+   }
+  ],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 2,
   "merge_line": [
    {
     "pr": 882,
@@ -29,14 +49,16 @@
     "opened": "2026-12-24T00:25:03Z",
     "since": "2026-12-24T00:27:28Z",
     "runner_wait_since": null,
-    "blocks": []
+    "blocks": [
+     912
+    ]
    }
   ]
  },
- "generated": "2026-12-24T00:35:00+00:00",
+ "generated": "2026-12-24T00:40:35+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
- "active": 2,
+ "agents_working": 2,
+ "active": 4,
  "rows": [
   {
    "issue": 903,
@@ -52,12 +74,33 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 49,
-   "elapsed_seconds": 52,
+   "active_seconds": 384,
+   "elapsed_seconds": 387,
    "started": "2026-12-24T00:34:08+00:00",
    "finished": null,
    "run_started": "2026-12-24T00:34:11Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51474193643"
+  },
+  {
+   "issue": 911,
+   "title": "[CLEAN-24] Move the selection mask rasterizer out of core selection.rs",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/911",
+   "pr": null,
+   "pr_url": null,
+   "phase": "coding",
+   "label": "Codex is implementing",
+   "agent": true,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 10,
+   "elapsed_seconds": 10,
+   "started": "2026-12-24T00:40:25+00:00",
+   "finished": null,
+   "run_started": "2026-12-24T00:40:28Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51475183711"
   },
   {
    "issue": 894,
@@ -81,12 +124,33 @@
     "deferred": 2,
     "answered_at": "2026-12-24T00:27:27+00:00"
    },
-   "active_seconds": 2018,
-   "elapsed_seconds": 2022,
+   "active_seconds": 2353,
+   "elapsed_seconds": 2357,
    "started": "2026-12-24T00:01:18+00:00",
    "finished": null,
    "run_started": "2026-12-24T00:25:07Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51472750603"
+  },
+  {
+   "issue": 910,
+   "title": "[CLEAN-23] Move the panel layout file store out of desktop layout.rs",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/910",
+   "pr": null,
+   "pr_url": null,
+   "phase": "idle",
+   "label": "Started, nothing running",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 13,
+   "elapsed_seconds": 13,
+   "started": "2026-12-24T00:40:22+00:00",
+   "finished": null,
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/910"
   },
   {
    "issue": 797,
@@ -360,7 +424,7 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 3338,
+   "active_seconds": 0,
    "elapsed_seconds": 21020,
    "started": "2026-12-23T16:58:38+00:00",
    "finished": "2026-12-23T22:48:58+00:00",
@@ -418,7 +482,7 @@
     "deferred": 3,
     "answered_at": "2026-12-23T17:24:42+00:00"
    },
-   "active_seconds": 3668,
+   "active_seconds": 0,
    "elapsed_seconds": 7963,
    "started": "2026-12-23T16:59:04+00:00",
    "finished": "2026-12-23T19:11:47+00:00",
@@ -439,7 +503,7 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 846,
+   "active_seconds": 0,
    "elapsed_seconds": 2278,
    "started": "2026-12-23T16:59:07+00:00",
    "finished": "2026-12-23T17:37:05+00:00",
