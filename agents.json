@@ -18,25 +18,13 @@
     "since": "2026-12-23T18:48:09Z",
     "runner_wait_since": null,
     "blocks": []
-   },
-   {
-    "pr": 963,
-    "title": "[CLEAN-40] Move the Move Pixels document API out of core floating.rs",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/963",
-    "stage": "ci",
-    "waits": "CI running: merge-after-review / recheck",
-    "auto": true,
-    "opened": "2026-12-24T06:03:13Z",
-    "since": "2026-12-24T06:24:35Z",
-    "runner_wait_since": null,
-    "blocks": []
    }
   ]
  },
- "generated": "2026-12-24T06:25:15+00:00",
+ "generated": "2026-12-24T06:26:37+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
- "active": 2,
+ "active": 1,
  "rows": [
   {
    "issue": 961,
@@ -52,33 +40,12 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 868,
-   "elapsed_seconds": 871,
+   "active_seconds": 950,
+   "elapsed_seconds": 953,
    "started": "2026-12-24T06:10:44+00:00",
    "finished": null,
    "run_started": "2026-12-24T06:10:47Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51524174213"
-  },
-  {
-   "issue": 960,
-   "title": "[CLEAN-40] Move the Move Pixels document API out of core floating.rs",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/960",
-   "pr": 963,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/963",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2631,
-   "elapsed_seconds": 2634,
-   "started": "2026-12-24T05:41:21+00:00",
-   "finished": null,
-   "run_started": "2026-12-24T06:03:16Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51523024309"
   },
   {
    "issue": 850,
@@ -1104,6 +1071,27 @@
    "finished": "2026-12-24T06:16:13+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/962"
+  },
+  {
+   "issue": 960,
+   "title": "[CLEAN-40] Move the Move Pixels document API out of core floating.rs",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/960",
+   "pr": 963,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/963",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 2693,
+   "elapsed_seconds": 2696,
+   "started": "2026-12-24T05:41:21+00:00",
+   "finished": "2026-12-24T06:26:17+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/963"
   }
  ]
 }
