@@ -32,18 +32,6 @@
     "blocks": []
    },
    {
-    "pr": 957,
-    "title": "[CLEAN-38] Move pointer-up, commit and cancel out of controller lib.rs",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/957",
-    "stage": "ci",
-    "waits": "CI running: merge-after-review / gate",
-    "auto": true,
-    "opened": "2026-12-24T05:33:09Z",
-    "since": "2026-12-24T05:34:04Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
     "pr": 958,
     "title": "[MOVE-2] Move Pixels: Resampling choice in the tool options bar",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/958",
@@ -59,10 +47,10 @@
    }
   ]
  },
- "generated": "2026-12-24T05:46:03+00:00",
+ "generated": "2026-12-24T05:47:47+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 3,
- "active": 4,
+ "active": 3,
  "rows": [
   {
    "issue": 959,
@@ -78,8 +66,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 282,
-   "elapsed_seconds": 285,
+   "active_seconds": 386,
+   "elapsed_seconds": 389,
    "started": "2026-12-24T05:41:18+00:00",
    "finished": null,
    "run_started": "2026-12-24T05:41:21Z",
@@ -99,8 +87,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 279,
-   "elapsed_seconds": 282,
+   "active_seconds": 383,
+   "elapsed_seconds": 386,
    "started": "2026-12-24T05:41:21+00:00",
    "finished": null,
    "run_started": "2026-12-24T05:41:24Z",
@@ -120,33 +108,12 @@
    "attempts": 1,
    "fix_rounds": 1,
    "audit": null,
-   "active_seconds": 2507,
-   "elapsed_seconds": 2510,
+   "active_seconds": 2611,
+   "elapsed_seconds": 2614,
    "started": "2026-12-24T05:04:13+00:00",
    "finished": null,
    "run_started": "2026-12-24T05:33:30Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51518695084"
-  },
-  {
-   "issue": 949,
-   "title": "[CLEAN-38] Move pointer-up, commit and cancel out of controller lib.rs",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/949",
-   "pr": 957,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/957",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2505,
-   "elapsed_seconds": 2507,
-   "started": "2026-12-24T05:04:16+00:00",
-   "finished": null,
-   "run_started": "2026-12-24T05:33:11Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51518649799"
   },
   {
    "issue": 850,
@@ -1109,6 +1076,27 @@
    "finished": "2026-12-24T05:27:30+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/956"
+  },
+  {
+   "issue": 949,
+   "title": "[CLEAN-38] Move pointer-up, commit and cancel out of controller lib.rs",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/949",
+   "pr": 957,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/957",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 2588,
+   "elapsed_seconds": 2590,
+   "started": "2026-12-24T05:04:16+00:00",
+   "finished": "2026-12-24T05:47:26+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/957"
   }
  ]
 }
