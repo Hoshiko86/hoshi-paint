@@ -35,6 +35,7 @@ mod layers;
 pub mod named_colors;
 mod painting;
 pub mod palette;
+mod pointer_api;
 mod preview;
 mod rendering;
 mod selection;
