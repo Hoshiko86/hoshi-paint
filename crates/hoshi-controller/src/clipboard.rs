@@ -1,10 +1,32 @@
-use crate::{Controller, ControllerError, MAX_LAYER_NAME_CHARS, Tool};
+use crate::{Anchor, Color, Controller, ControllerError, MAX_LAYER_NAME_CHARS, Tool};
 use hoshi_core::{CopySource, Error, MAX_LAYERS, PixelStore, convert};
 
 impl Controller {
     /// Pastes at the top-left of the visible canvas, keeping the image within bounds.
     pub fn paste(&mut self, pixels: &PixelStore) -> Result<(), ControllerError> {
         self.paste_at_visible_corner(pixels, None)
+    }
+
+    /// Pastes normally if the image fits, otherwise grows the canvas in a separate
+    /// undo step and places the floating pixels at the document origin.
+    pub fn paste_expanding_canvas(&mut self, pixels: &PixelStore) -> Result<(), ControllerError> {
+        let (width, height) = (self.document.width(), self.document.height());
+        if pixels.width() <= width && pixels.height() <= height {
+            return self.paste(pixels);
+        }
+
+        // resize_canvas validates the target before finishing live edits.
+        self.resize_canvas(
+            width.max(pixels.width()),
+            height.max(pixels.height()),
+            Anchor { column: 0, row: 0 },
+            Color::TRANSPARENT,
+        )?;
+        if let Err(error) = self.document.paste_pixels(pixels, (0, 0)) {
+            self.undo()?;
+            return Err(error.into());
+        }
+        self.set_tool(Tool::MovePixels)
     }
 
     /// Pastes floating pixels on a new layer above the selection and activates Move Pixels.
