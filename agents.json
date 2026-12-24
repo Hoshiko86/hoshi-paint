@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [
    {
@@ -9,15 +9,15 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/975",
     "first": false,
     "state": "files",
-    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs, apps/desktop/src/shortcuts/clipboard.rs, apps/desktop/tests/clipboard.rs, apps/desktop/ui/localization.slint, apps/desktop/ui/main-window.slint in use by #974",
+    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs, apps/desktop/src/shortcuts/clipboard.rs, apps/desktop/tests/clipboard.rs, apps/desktop/ui/localization.slint, apps/desktop/ui/main-window.slint in use by PR 984",
     "held_by": [
-     "#974"
+     "PR 984"
     ]
    }
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
    {
     "pr": 882,
@@ -30,55 +30,48 @@
     "since": "2026-12-23T18:48:09Z",
     "runner_wait_since": null,
     "blocks": []
+   },
+   {
+    "pr": 984,
+    "title": "[SELJSON-3] Edit menu: Copy Selection and Paste Selection with combine modes",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/984",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-24T10:15:00Z",
+    "since": "2026-12-24T10:15:04Z",
+    "runner_wait_since": null,
+    "blocks": [
+     975
+    ]
    }
   ]
  },
- "generated": "2026-12-24T09:47:45+00:00",
+ "generated": "2026-12-24T10:15:15+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
+ "agents_working": 0,
  "active": 1,
  "rows": [
   {
    "issue": 974,
    "title": "[SELJSON-3] Edit menu: Copy Selection and Paste Selection with combine modes",
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/974",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
-   "questions": 0,
-   "answers": 0,
+   "pr": 984,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/984",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
+   "questions": 1,
+   "answers": 1,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 45,
-   "elapsed_seconds": 47,
+   "active_seconds": 1695,
+   "elapsed_seconds": 1697,
    "started": "2026-12-24T09:46:58+00:00",
    "finished": null,
-   "run_started": "2026-12-24T09:47:00Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51558807410"
-  },
-  {
-   "issue": 852,
-   "title": "[FLOOD-4] Flood mode, sampling and tolerance options for Magic Wand and Paint Bucket",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/852",
-   "pr": 853,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/853",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 0,
-   "elapsed_seconds": 8021,
-   "started": "2026-12-23T07:40:20+00:00",
-   "finished": "2026-12-23T09:54:01+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/853"
+   "run_started": "2026-12-24T10:15:03Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51563494377"
   },
   {
    "issue": 854,
@@ -746,7 +739,7 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2879,
+   "active_seconds": 2874,
    "elapsed_seconds": 2879,
    "started": "2026-12-24T02:42:30+00:00",
    "finished": "2026-12-24T03:30:29+00:00",
