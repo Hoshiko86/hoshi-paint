@@ -635,3 +635,132 @@ fn bucket_swaps_hatch_colors_on_secondary_click() {
         assert_eq!(c.composite(), expected);
     }
 }
+
+fn set_clone_source(c: &mut Controller, x: f64, y: f64) {
+    let before = c.document().undo_len();
+    c.set_input_modifiers(InputModifiers {
+        control: true,
+        ..Default::default()
+    })
+    .unwrap();
+    c.pointer_down(x, y).unwrap();
+    assert!(!c.is_dragging());
+    assert!(!c.document().has_active_stroke());
+    c.pointer_up().unwrap();
+    c.set_input_modifiers(InputModifiers::default()).unwrap();
+    assert_eq!(c.document().undo_len(), before);
+    assert_eq!(c.clone_offset(), None);
+}
+
+fn clone_painter() -> Controller {
+    let mut c = painter(Tool::Pencil);
+    for x in 2..=6 {
+        c.set_primary_color(Color::rgba(x * 30, 10, 20, 255))
+            .unwrap();
+        c.pointer_down(f64::from(x), 2.).unwrap();
+        c.pointer_up().unwrap();
+    }
+    c.set_tool(Tool::CloneStamp).unwrap();
+    set_clone_source(&mut c, 2., 2.);
+    c
+}
+
+#[test]
+fn clone_without_source_is_idle() {
+    let mut c = painter(Tool::CloneStamp);
+    drag(&mut c);
+    assert!(!c.is_dragging());
+    assert!(!c.document().has_active_stroke());
+    c.pointer_up().unwrap();
+    assert_eq!(c.clone_source(), None);
+    assert_eq!(c.clone_offset(), None);
+    assert_eq!(c.document().undo_len(), 0);
+}
+
+#[test]
+fn clone_drag_copies_the_row_in_one_entry_ignoring_fill() {
+    let mut c = clone_painter();
+    assert_eq!(c.clone_source(), Some(Point::new(2., 2.)));
+    c.set_brush_fill(FillPattern::Horizontal);
+    c.set_path_smoothing(true);
+    let before = c.document().undo_len();
+    c.pointer_down(20., 2.).unwrap();
+    assert_eq!(c.clone_offset(), Some((-18, 0)));
+    c.pointer_move(22., 2.).unwrap();
+    c.pointer_move(24., 2.).unwrap();
+    assert_eq!(c.document().undo_len(), before);
+    c.pointer_up().unwrap();
+    let pixels = c.document().layers()[0].pixels();
+    for x in 2..=6 {
+        assert_ne!(pixels.get(x, 2), Color::TRANSPARENT);
+        assert_eq!(pixels.get(x + 18, 2), pixels.get(x, 2));
+    }
+    assert_eq!(c.document().undo_len(), before + 1);
+    assert_eq!(
+        c.history_steps().last().unwrap().label,
+        HistoryLabel::CloneStamp
+    );
+}
+
+#[test]
+fn clone_keeps_offset_across_edits_and_tool_changes_until_control_click() {
+    let mut c = clone_painter();
+    c.pointer_down(20., 2.).unwrap();
+    c.pointer_up().unwrap();
+    c.set_tool(Tool::Brush).unwrap();
+    c.pointer_down(12., 12.).unwrap();
+    c.pointer_up().unwrap();
+    c.set_tool(Tool::CloneStamp).unwrap();
+    assert_eq!(c.clone_source(), Some(Point::new(2., 2.)));
+    assert_eq!(c.clone_offset(), Some((-18, 0)));
+    let before = c.document().undo_len();
+    c.pointer_down_with_button(24., 2., PointerButton::Secondary)
+        .unwrap();
+    c.cancel_pointer().unwrap();
+    c.pointer_up().unwrap();
+    assert_eq!(c.document().undo_len(), before + 1);
+    let pixels = c.document().layers()[0].pixels();
+    assert_eq!(pixels.get(24, 2), pixels.get(6, 2));
+    assert_ne!(pixels.get(24, 2), pixels.get(2, 2));
+
+    c.zoom_at(0., 0., 2.).unwrap();
+    set_clone_source(&mut c, 12., 4.);
+    assert_eq!(c.clone_source(), Some(Point::new(6., 2.)));
+    c.pointer_down(5., 11.).unwrap();
+    assert_eq!(c.clone_offset(), Some((4, -4)));
+    c.pointer_up().unwrap();
+}
+
+#[test]
+fn clone_samples_the_original_layer_after_adding_a_destination() {
+    let mut c = clone_painter();
+    assert_eq!(c.add_layer("destination").unwrap(), 1);
+    c.pointer_down(20., 2.).unwrap();
+    c.pointer_up().unwrap();
+    let layers = c.document().layers();
+    assert_eq!(layers[1].pixels().get(20, 2), layers[0].pixels().get(2, 2));
+    assert_ne!(layers[1].pixels().get(20, 2), Color::TRANSPARENT);
+    assert_eq!(layers[0].pixels().get(20, 2), Color::TRANSPARENT);
+}
+
+#[test]
+fn clone_ignores_a_deleted_source_layer_until_reselected() {
+    let mut c = painter(Tool::CloneStamp);
+    c.add_layer("source").unwrap();
+    set_clone_source(&mut c, 2., 2.);
+    c.delete_layer().unwrap();
+    let before = c.document().undo_len();
+    c.pointer_down(20., 2.).unwrap();
+    assert!(!c.document().has_active_stroke());
+    assert!(!c.is_dragging());
+    c.pointer_up().unwrap();
+    assert_eq!(c.document().undo_len(), before);
+    c.add_layer("replacement").unwrap();
+    c.pointer_down(20., 2.).unwrap();
+    assert!(!c.document().has_active_stroke());
+    c.pointer_up().unwrap();
+    set_clone_source(&mut c, 2., 2.);
+    c.pointer_down(20., 2.).unwrap();
+    assert!(c.document().has_active_stroke());
+    c.pointer_up().unwrap();
+}

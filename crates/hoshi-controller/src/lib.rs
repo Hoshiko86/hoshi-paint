@@ -106,6 +106,8 @@ pub enum Tool {
     Eyedropper,
     /// Paint a circular brush stroke.
     Brush,
+    /// Copy pixels from a fixed offset on a source layer.
+    CloneStamp,
     /// Draw a hard, aliased one-pixel line.
     Pencil,
     /// Erase alpha with a circular brush stroke.
@@ -130,7 +132,14 @@ enum ActiveDrag {
     Tool { state: ToolState, temporary: bool },
 }
 
+struct CloneSource {
+    layer: usize,
+    point: hoshi_core::geometry::Point,
+}
+
 pub struct Controller {
+    clone_source: Option<CloneSource>,
+    clone_offset: Option<(i64, i64)>,
     composite_cache: std::cell::RefCell<composite_cache::CompositeCache>,
     document: Document,
     viewport: Viewport,
@@ -163,6 +172,8 @@ impl Controller {
         let settings = ToolSettings::default();
         document.set_pixel_resampling(settings.pixel_resampling);
         Self {
+            clone_source: None,
+            clone_offset: None,
             composite_cache: Default::default(),
             document,
             viewport: Viewport::default(),

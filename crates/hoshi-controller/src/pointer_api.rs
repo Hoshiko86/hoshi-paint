@@ -87,7 +87,7 @@ impl Controller {
         Ok(())
     }
 
-    /// Starts a logical pointer gesture with pressure for Brush and Eraser.
+    /// Starts a logical pointer gesture with pressure for brush strokes.
     pub fn pointer_down_with_pressure(
         &mut self,
         x: f64,
@@ -169,7 +169,9 @@ impl Controller {
                 let tool = BrushTool::pencil(self.button_color(button), point)?;
                 self.begin_tool(ToolState::Brush(tool), input, false)?;
             }
-            Tool::Brush | Tool::Eraser => self.begin_paint(input, button)?,
+            Tool::Brush | Tool::Eraser | Tool::CloneStamp => {
+                self.begin_paint(input, button, point)?
+            }
             Tool::Rectangle => {
                 self.commit()?;
                 if point.x < 0.
@@ -203,7 +205,7 @@ impl Controller {
         self.pointer_move_with_pressure(x, y, Pressure::FULL)
     }
 
-    /// Updates a logical pointer gesture with pressure for Brush and Eraser.
+    /// Updates a logical pointer gesture with pressure for brush strokes.
     pub fn pointer_move_with_pressure(
         &mut self,
         x: f64,
