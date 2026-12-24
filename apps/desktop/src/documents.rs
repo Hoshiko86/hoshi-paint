@@ -8,11 +8,19 @@ use dialogs::NativeDialogs;
 pub(super) use view::refresh;
 
 use crate::{
-    AppWindow, FileAction, SharedController, localization::Localizer, refresh as refresh_app,
-    workspace::Workspace,
+    AppWindow, FileAction, SharedController,
+    localization::Localizer,
+    refresh as refresh_app,
+    workspace::{Workspace, WorkspaceError},
 };
+use hoshi_controller::{ControllerError, MAX_LAYER_NAME_CHARS};
 use slint::ComponentHandle;
-use std::{cell::RefCell, collections::VecDeque, path::PathBuf, rc::Rc};
+use std::{
+    cell::RefCell,
+    collections::VecDeque,
+    path::{Path, PathBuf},
+    rc::Rc,
+};
 
 /// Resolves the shared desktop settings folder.
 pub(super) fn config_root() -> Option<PathBuf> {
@@ -92,6 +100,49 @@ impl Manager {
             return false;
         }
         true
+    }
+    fn choose_files(&self, ui: &AppWindow) -> Option<Vec<PathBuf>> {
+        ui.set_file_busy(true);
+        let paths = self.dialogs.open(ui.window());
+        ui.set_file_busy(false);
+        paths
+    }
+    fn import_file(&self, path: &Path) -> Result<(), WorkspaceError> {
+        let pixels = crate::files::load(path, self.text.text("layer_background"))?
+            .flattened_pixels(None)
+            .map_err(ControllerError::from)?;
+        let name: String = path
+            .file_stem()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .chars()
+            .take(MAX_LAYER_NAME_CHARS)
+            .collect();
+        self.state
+            .borrow_mut()
+            .active_mut()
+            .ok_or(WorkspaceError::MissingDocument)?
+            .import_layer(&pixels, &name)?;
+        Ok(())
+    }
+    fn import_from_file(&self, ui: &AppWindow) {
+        if ui.get_modal_visible() || !self.state.borrow().has_document() {
+            return;
+        }
+        let Some(paths) = self.choose_files(ui) else {
+            return;
+        };
+        if paths.is_empty() || !self.prepare(ui) {
+            return;
+        }
+        for path in paths {
+            if let Err(error) = self.import_file(&path) {
+                let detail = crate::error_text::workspace(&self.text, &error);
+                self.error(ui, format!("{}: {detail}", path.display()));
+                return;
+            }
+        }
+        refresh_app(ui, &self.state.borrow());
     }
     fn open(&self, ui: &AppWindow, paths: Vec<PathBuf>) {
         if !self.prepare(ui) {
@@ -202,10 +253,7 @@ impl Manager {
                 if !self.prepare(ui) {
                     return;
                 }
-                ui.set_file_busy(true);
-                let paths = self.dialogs.open(ui.window());
-                ui.set_file_busy(false);
-                if let Some(paths) = paths {
+                if let Some(paths) = self.choose_files(ui) {
                     self.open(ui, paths)
                 }
             }
@@ -240,6 +288,12 @@ pub(super) fn bind(
     ui.on_file_action(move |action| {
         if let Some(ui) = main.upgrade() {
             m.action(&ui, action)
+        }
+    });
+    let (main, m) = (ui.as_weak(), manager.clone());
+    ui.on_import_from_file(move || {
+        if let Some(ui) = main.upgrade() {
+            m.import_from_file(&ui)
         }
     });
     let (main, m) = (ui.as_weak(), manager.clone());

@@ -528,3 +528,96 @@ fn document_commands_leave_an_empty_workspace_untouched() {
         assert_eq!(ui.get_status(), status, "{kind}");
     }
 }
+
+fn import_files(
+    paths: Option<Vec<PathBuf>>,
+) -> (hoshi_desktop::AppWindow, hoshi_desktop::SharedController) {
+    i_slint_backend_testing::init_no_event_loop();
+    let dialogs = Rc::new(Dialogs::default());
+    dialogs.open.borrow_mut().push_back(paths);
+    let (ui, state) = create_app_with_dialogs(dialogs.clone()).unwrap();
+    state
+        .borrow_mut()
+        .new_image(64, 48, 96., Color::TRANSPARENT)
+        .unwrap();
+    refresh_workspace(&ui, &state);
+    ui.invoke_import_from_file();
+    assert!(dialogs.open.borrow().is_empty());
+    assert!(!ui.get_file_busy());
+    (ui, state)
+}
+
+fn import_png(dir: &Path, width: u32, height: u32) -> PathBuf {
+    let path = dir.join("星.photo.png");
+    let image =
+        Document::new_with_background(width, height, 96., Color::rgba(17, 22, 99, 255)).unwrap();
+    files::save_atomic(&path, &image, FileFormat::Png, 95).unwrap();
+    path
+}
+
+#[test]
+fn import_selects_a_stem_named_layer_at_the_origin() {
+    let dir = tempfile::tempdir().unwrap();
+    let (ui, state) = import_files(Some(vec![import_png(dir.path(), 1, 1)]));
+    assert!(ui.get_file_error().is_empty());
+    let state = state.borrow();
+    let doc = state.document();
+    assert_eq!((doc.width(), doc.height()), (64, 48));
+    assert_eq!(doc.layers().len(), 2);
+    assert_eq!(doc.selected_layer(), 1);
+    let layer = &doc.layers()[1];
+    assert_eq!(layer.name(), "星.photo");
+    assert_eq!(layer.pixels().get(0, 0), Color::rgba(17, 22, 99, 255));
+    assert_eq!(layer.pixels().get(1, 0), Color::TRANSPARENT);
+}
+
+#[test]
+fn import_flattens_each_file_in_order_with_separate_undo_entries() {
+    let dir = tempfile::tempdir().unwrap();
+    let project = dir.path().join("layers.hoshi");
+    let source = crate::support::layered();
+    files::save_atomic(&project, &source, FileFormat::Project, 95).unwrap();
+    let (_ui, state) = import_files(Some(vec![import_png(dir.path(), 2, 2), project]));
+    let mut state = state.borrow_mut();
+    let doc = state.document();
+    assert_eq!(doc.layers().len(), 3);
+    assert_eq!(doc.layers()[1].name(), "星.photo");
+    assert_eq!(doc.layers()[2].name(), "layers");
+    assert_eq!(doc.layers()[2].pixels(), source.composite(false));
+    assert_eq!(doc.undo_len(), 2);
+    state.undo().unwrap();
+    assert_eq!(state.document().layers().len(), 2);
+    assert_eq!(state.document().layers()[1].name(), "星.photo");
+}
+
+#[test]
+fn import_grows_the_canvas_for_a_larger_png() {
+    let dir = tempfile::tempdir().unwrap();
+    let (_ui, state) = import_files(Some(vec![import_png(dir.path(), 80, 60)]));
+    let state = state.borrow();
+    let doc = state.document();
+    assert_eq!((doc.width(), doc.height()), (80, 60));
+}
+
+#[test]
+fn import_stops_at_the_first_failure_and_keeps_prior_layers() {
+    let dir = tempfile::tempdir().unwrap();
+    let png = import_png(dir.path(), 1, 1);
+    let (ui, state) = import_files(Some(vec![png.clone(), dir.path().join("missing.png"), png]));
+    assert!(ui.get_file_error().contains("missing.png"));
+    let state = state.borrow();
+    let doc = state.document();
+    assert_eq!(doc.layers().len(), 2);
+    assert_eq!(doc.layers()[1].name(), "星.photo");
+    assert_eq!(doc.undo_len(), 1);
+}
+
+#[test]
+fn cancelling_import_leaves_the_document_unchanged() {
+    let (ui, state) = import_files(None);
+    assert!(ui.get_file_error().is_empty());
+    let state = state.borrow();
+    assert!(!state.any_dirty());
+    assert_eq!(state.document().layers().len(), 1);
+    assert_eq!(state.document().undo_len(), 0);
+}

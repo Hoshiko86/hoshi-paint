@@ -294,6 +294,7 @@
   "menu_image": "&Image",
   "menu_layer_above": "G&o to Layer Above",
   "menu_layer_add": "&Add New Layer",
+  "menu_layer_import": "Import &From File…",
   "menu_layer_below": "Go to Layer &Below",
   "menu_layer_delete": "D&elete Layer",
   "menu_layer_duplicate": "&Duplicate Layer",

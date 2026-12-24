@@ -294,6 +294,7 @@
   "menu_image": "Menu bar heading for whole image operations. One short word. Menu item; keep one & before the access-key letter.",
   "menu_layer_above": "Layers command to select the next higher layer without reordering. Keep to one short line. Menu item; keep one & before the access-key letter.",
   "menu_layer_add": "Layers command to create a layer. Keep to one short line. Menu item; keep one & before the access-key letter.",
+  "menu_layer_import": "Layers command to import each selected image as a new layer. Keep the ellipsis and one & before the access-key letter.",
   "menu_layer_below": "Layers command to select the next lower layer without reordering. Keep to one short line. Menu item; keep one & before the access-key letter.",
   "menu_layer_delete": "Layers command to remove the active layer. Keep to one short line. Menu item; keep one & before the access-key letter.",
   "menu_layer_duplicate": "Layers command to copy the active layer. Keep to one short line. Menu item; keep one & before the access-key letter.",

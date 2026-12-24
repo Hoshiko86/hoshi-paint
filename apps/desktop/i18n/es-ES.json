@@ -294,6 +294,7 @@
   "menu_image": "&Imagen",
   "menu_layer_above": "Ir a la capa &superior",
   "menu_layer_add": "&Añadir capa nueva",
+  "menu_layer_import": "Imp&ortar desde archivo…",
   "menu_layer_below": "&Ir a la capa inferior",
   "menu_layer_delete": "&Eliminar capa",
   "menu_layer_duplicate": "&Duplicar capa",

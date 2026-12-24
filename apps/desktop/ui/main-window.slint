@@ -204,6 +204,7 @@ export component AppWindow inherits Window {
     callback open-recent(int);
     callback clear-recent();
     callback open-document(string);
+    callback import-from-file();
     callback save-document-as(string);
     callback file-prompt-response(int);
     callback confirm-save-configuration(bool);
@@ -544,6 +545,7 @@ export component AppWindow inherits Window {
         }
         Menu { title: Translations.menu-layers;
             MenuItem { title: Translations.menu-layer-add; shortcut: @keys(Control + Shift + N); enabled: root.layer-menu-enabled && root.layers-can-add; activated => { root.shortcut("n", true, true, false, false); } }
+            MenuItem { title: Translations.menu-layer-import; enabled: root.layer-menu-enabled; activated => { root.import-from-file(); } }
             MenuItem { title: Translations.menu-layer-delete; shortcut: @keys(Control + Shift + Delete); enabled: root.layer-menu-enabled && root.layers-can-delete; activated => { root.shortcut(Key.Delete, true, true, false, false); } }
             MenuItem { title: Translations.menu-layer-duplicate; shortcut: @keys(Control + Shift + D); enabled: root.layer-menu-enabled && root.layers-can-add; activated => { root.shortcut("d", true, true, false, false); } }
             MenuItem { title: Translations.menu-layer-merge; shortcut: @keys(Control + M); enabled: root.layer-menu-enabled && root.layers-can-merge; activated => { root.shortcut("m", true, false, false, false); } }
