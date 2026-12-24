@@ -71,10 +71,10 @@
    }
   ]
  },
- "generated": "2026-12-24T08:21:56+00:00",
+ "generated": "2026-12-24T08:22:43+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 3,
+ "active": 2,
  "rows": [
   {
    "issue": 969,
@@ -98,33 +98,12 @@
     "deferred": 0,
     "answered_at": "2026-12-24T07:44:10+00:00"
    },
-   "active_seconds": 3689,
-   "elapsed_seconds": 3692,
+   "active_seconds": 3736,
+   "elapsed_seconds": 3739,
    "started": "2026-12-24T07:20:24+00:00",
    "finished": null,
    "run_started": "2026-12-24T08:19:36Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51541579043"
-  },
-  {
-   "issue": 976,
-   "title": "[CLEAN-42] Move panel follow and snap motion out of panel_windows/owned.rs",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/976",
-   "pr": 979,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/979",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2445,
-   "elapsed_seconds": 2448,
-   "started": "2026-12-24T07:41:08+00:00",
-   "finished": null,
-   "run_started": "2026-12-24T08:04:28Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51541765233"
   },
   {
    "issue": 977,
@@ -148,8 +127,8 @@
     "deferred": 1,
     "answered_at": "2026-12-24T08:19:51+00:00"
    },
-   "active_seconds": 2446,
-   "elapsed_seconds": 2446,
+   "active_seconds": 2493,
+   "elapsed_seconds": 2493,
    "started": "2026-12-24T07:41:10+00:00",
    "finished": null,
    "run_started": "2026-12-24T08:18:32Z",
@@ -792,7 +771,7 @@
     "deferred": 1,
     "answered_at": "2026-12-24T02:15:52+00:00"
    },
-   "active_seconds": 3567,
+   "active_seconds": 2310,
    "elapsed_seconds": 3570,
    "started": "2026-12-24T01:53:26+00:00",
    "finished": "2026-12-24T02:52:56+00:00",
@@ -1271,6 +1250,27 @@
    "finished": "2026-12-24T07:23:01+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/973"
+  },
+  {
+   "issue": 976,
+   "title": "[CLEAN-42] Move panel follow and snap motion out of panel_windows/owned.rs",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/976",
+   "pr": 979,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/979",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 2462,
+   "elapsed_seconds": 2465,
+   "started": "2026-12-24T07:41:08+00:00",
+   "finished": "2026-12-24T08:22:13+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/979"
   }
  ]
 }
