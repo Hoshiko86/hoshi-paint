@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 4,
+  "slots_used": 2,
   "slots": 4,
   "up_next": [
    {
@@ -28,7 +28,7 @@
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 3,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 882,
@@ -47,7 +47,7 @@
     "title": "[CLEAN-32] Split desktop colors.rs: wheel and color slot binding",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/936",
     "stage": "ci",
-    "waits": "CI running: Analyze (python), Analyze (rust), core (macos-latest) and 4 more",
+    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 3 more",
     "auto": true,
     "opened": "2026-12-24T03:59:20Z",
     "since": "2026-12-24T03:59:39Z",
@@ -58,11 +58,11 @@
     "pr": 937,
     "title": "[PICKER-2] Color Picker: After click \u2192 Switch to Pencil tool",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/937",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
+    "stage": "ci",
+    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 3 more",
     "auto": true,
     "opened": "2026-12-24T03:59:38Z",
-    "since": "2026-12-24T03:59:42Z",
+    "since": "2026-12-24T03:59:58Z",
     "runner_wait_since": null,
     "blocks": [
      934,
@@ -83,9 +83,9 @@
    }
   ]
  },
- "generated": "2026-12-24T03:59:47+00:00",
+ "generated": "2026-12-24T04:00:34+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 2,
+ "agents_working": 1,
  "active": 4,
  "rows": [
   {
@@ -102,33 +102,12 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1087,
-   "elapsed_seconds": 1090,
+   "active_seconds": 1134,
+   "elapsed_seconds": 1137,
    "started": "2026-12-24T03:41:37+00:00",
    "finished": null,
    "run_started": "2026-12-24T03:41:40Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51502594632"
-  },
-  {
-   "issue": 933,
-   "title": "[CLEAN-33] Move canvas rendering out of desktop lib.rs",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/933",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 1081,
-   "elapsed_seconds": 1083,
-   "started": "2026-12-24T03:41:44+00:00",
-   "finished": null,
-   "run_started": "2026-12-24T03:41:46Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51502608208"
   },
   {
    "issue": 930,
@@ -136,20 +115,20 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/930",
    "pr": 937,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/937",
-   "phase": "starting",
-   "label": "Starting Codex",
+   "phase": "ci",
+   "label": "Code scanning is running",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1094,
-   "elapsed_seconds": 1094,
+   "active_seconds": 1141,
+   "elapsed_seconds": 1141,
    "started": "2026-12-24T03:41:33+00:00",
    "finished": null,
-   "run_started": "2026-12-24T03:41:36Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51502584320"
+   "run_started": "2026-12-24T03:59:41Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51505129054"
   },
   {
    "issue": 932,
@@ -165,12 +144,33 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1084,
-   "elapsed_seconds": 1087,
+   "active_seconds": 1131,
+   "elapsed_seconds": 1134,
    "started": "2026-12-24T03:41:40+00:00",
    "finished": null,
    "run_started": "2026-12-24T03:59:23Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51505090852"
+  },
+  {
+   "issue": 933,
+   "title": "[CLEAN-33] Move canvas rendering out of desktop lib.rs",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/933",
+   "pr": 938,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/938",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 1128,
+   "elapsed_seconds": 1130,
+   "started": "2026-12-24T03:41:44+00:00",
+   "finished": null,
+   "run_started": "2026-12-24T04:00:11Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51505203437"
   },
   {
    "issue": 807,
