@@ -20,18 +20,6 @@
     "blocks": []
    },
    {
-    "pr": 962,
-    "title": "[CLEAN-39] Move command runners out of desktop shortcuts.rs",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/962",
-    "stage": "ci",
-    "waits": "CI running: merge-after-review / recheck",
-    "auto": true,
-    "opened": "2026-12-24T06:02:50Z",
-    "since": "2026-12-24T06:15:41Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
     "pr": 963,
     "title": "[CLEAN-40] Move the Move Pixels document API out of core floating.rs",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/963",
@@ -45,10 +33,10 @@
    }
   ]
  },
- "generated": "2026-12-24T06:15:23+00:00",
+ "generated": "2026-12-24T06:16:35+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
- "active": 3,
+ "active": 2,
  "rows": [
   {
    "issue": 961,
@@ -64,33 +52,12 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 276,
-   "elapsed_seconds": 279,
+   "active_seconds": 348,
+   "elapsed_seconds": 351,
    "started": "2026-12-24T06:10:44+00:00",
    "finished": null,
    "run_started": "2026-12-24T06:10:47Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51524174213"
-  },
-  {
-   "issue": 959,
-   "title": "[CLEAN-39] Move command runners out of desktop shortcuts.rs",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/959",
-   "pr": 962,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/962",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2042,
-   "elapsed_seconds": 2045,
-   "started": "2026-12-24T05:41:18+00:00",
-   "finished": null,
-   "run_started": "2026-12-24T06:02:53Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51522964319"
   },
   {
    "issue": 960,
@@ -106,8 +73,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2039,
-   "elapsed_seconds": 2042,
+   "active_seconds": 2111,
+   "elapsed_seconds": 2114,
    "started": "2026-12-24T05:41:21+00:00",
    "finished": null,
    "run_started": "2026-12-24T06:03:16Z",
@@ -1116,6 +1083,27 @@
    "finished": "2026-12-24T05:47:26+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/957"
+  },
+  {
+   "issue": 959,
+   "title": "[CLEAN-39] Move command runners out of desktop shortcuts.rs",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/959",
+   "pr": 962,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/962",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 2092,
+   "elapsed_seconds": 2095,
+   "started": "2026-12-24T05:41:18+00:00",
+   "finished": "2026-12-24T06:16:13+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/962"
   }
  ]
 }
