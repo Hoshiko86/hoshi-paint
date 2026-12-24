@@ -1,28 +1,17 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 1,
   "slots": 4,
   "up_next": [
-   {
-    "issue": 934,
-    "title": "[SEL-14] Selection mode in the tool options bar: Normal, Fixed Ratio, Fixed Size",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/934",
-    "first": false,
-    "state": "files",
-    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs, apps/desktop/src/tool_options.rs, apps/desktop/tests/tool_options_bar.rs, apps/desktop/ui/localization.slint, apps/desktop/ui/main-window.slint, apps/desktop/ui/tool-options-bar.slint, docs/TOOL_PANELS.md in use by PR 937",
-    "held_by": [
-     "PR 937"
-    ]
-   },
    {
     "issue": 935,
     "title": "[MOVE-2] Move Pixels: Resampling choice in the tool options bar",
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/935",
     "first": false,
     "state": "files",
-    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs, apps/desktop/src/tool_options.rs, apps/desktop/tests/tool_options_bar.rs, apps/desktop/ui/localization.slint, apps/desktop/ui/main-window.slint, apps/desktop/ui/tool-options-bar.slint, docs/TOOL_PANELS.md in use by PR 937",
+    "waits": "apps/desktop/i18n/context.json, apps/desktop/i18n/en-US.json, apps/desktop/i18n/es-ES.json, apps/desktop/src/localization.rs, apps/desktop/src/tool_options.rs, apps/desktop/tests/tool_options_bar.rs, apps/desktop/ui/localization.slint, apps/desktop/ui/main-window.slint, apps/desktop/ui/tool-options-bar.slint, docs/TOOL_PANELS.md in use by #934",
     "held_by": [
-     "PR 937"
+     "#934"
     ]
    }
   ],
@@ -43,29 +32,14 @@
     "blocks": []
    },
    {
-    "pr": 937,
-    "title": "[PICKER-2] Color Picker: After click \u2192 Switch to Pencil tool",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/937",
-    "stage": "ci",
-    "waits": "CI running: merge-after-review / gate",
-    "auto": true,
-    "opened": "2026-12-24T03:59:38Z",
-    "since": "2026-12-24T04:00:56Z",
-    "runner_wait_since": null,
-    "blocks": [
-     934,
-     935
-    ]
-   },
-   {
     "pr": 938,
     "title": "[CLEAN-33] Move canvas rendering out of desktop lib.rs",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/938",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), merge-after-review / gate",
+    "waits": "CI running: core (macos-latest), merge-after-review / gate",
     "auto": true,
     "opened": "2026-12-24T04:00:07Z",
-    "since": "2026-12-24T04:01:05Z",
+    "since": "2026-12-24T04:01:23Z",
     "runner_wait_since": null,
     "blocks": []
    },
@@ -74,7 +48,7 @@
     "title": "[CLEAN-31] Split desktop workspace.rs: settings forwarding and document lifecycle",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/939",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (windows-latest) and 2 more",
+    "waits": "CI running: Analyze (rust), core (macos-latest), merge-after-review / gate",
     "auto": true,
     "opened": "2026-12-24T04:01:50Z",
     "since": "2026-12-24T04:04:28Z",
@@ -83,32 +57,11 @@
    }
   ]
  },
- "generated": "2026-12-24T04:12:26+00:00",
+ "generated": "2026-12-24T04:14:35+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 3,
  "rows": [
-  {
-   "issue": 930,
-   "title": "[PICKER-2] Color Picker: After click \u2192 Switch to Pencil tool",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/930",
-   "pr": 937,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/937",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 1853,
-   "elapsed_seconds": 1853,
-   "started": "2026-12-24T03:41:33+00:00",
-   "finished": null,
-   "run_started": "2026-12-24T03:59:41Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51505129168"
-  },
   {
    "issue": 931,
    "title": "[CLEAN-31] Split desktop workspace.rs: settings forwarding and document lifecycle",
@@ -131,8 +84,8 @@
     "deferred": 4,
     "answered_at": "2026-12-24T04:05:20+00:00"
    },
-   "active_seconds": 1846,
-   "elapsed_seconds": 1849,
+   "active_seconds": 1975,
+   "elapsed_seconds": 1978,
    "started": "2026-12-24T03:41:37+00:00",
    "finished": null,
    "run_started": "2026-12-24T04:01:53Z",
@@ -152,12 +105,33 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1840,
-   "elapsed_seconds": 1842,
+   "active_seconds": 1969,
+   "elapsed_seconds": 1971,
    "started": "2026-12-24T03:41:44+00:00",
    "finished": null,
    "run_started": "2026-12-24T04:00:11Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51505203437"
+  },
+  {
+   "issue": 934,
+   "title": "[SEL-14] Selection mode in the tool options bar: Normal, Fixed Ratio, Fixed Size",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/934",
+   "pr": null,
+   "pr_url": null,
+   "phase": "idle",
+   "label": "Started, nothing running",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 0,
+   "elapsed_seconds": -3,
+   "started": "2026-12-24T04:14:39+00:00",
+   "finished": null,
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/934"
   },
   {
    "issue": 844,
@@ -179,27 +153,6 @@
    "finished": "2026-12-23T04:48:07+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/847"
-  },
-  {
-   "issue": 845,
-   "title": "[WAND-2] Magic Wand tool in the controller",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/845",
-   "pr": 846,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/846",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 1,
-   "answers": 1,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 0,
-   "elapsed_seconds": 1862,
-   "started": "2026-12-23T03:41:59+00:00",
-   "finished": "2026-12-23T04:13:01+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/846"
   },
   {
    "issue": 848,
@@ -978,6 +931,27 @@
    "finished": "2026-12-24T03:24:22+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/928"
+  },
+  {
+   "issue": 930,
+   "title": "[PICKER-2] Color Picker: After click \u2192 Switch to Pencil tool",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/930",
+   "pr": 937,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/937",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 1960,
+   "elapsed_seconds": 1960,
+   "started": "2026-12-24T03:41:33+00:00",
+   "finished": "2026-12-24T04:14:13+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/937"
   },
   {
    "issue": 932,
