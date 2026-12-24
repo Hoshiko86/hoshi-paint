@@ -23,11 +23,11 @@
     "pr": 1004,
     "title": "Parity: daily update 2026-12-24 (Clone Stamp, Lasso, paste variants, Import From File)",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1004",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
+    "stage": "owner_merge",
+    "waits": "Ready: waits for your merge",
     "auto": false,
     "opened": "2026-12-24T23:38:19Z",
-    "since": "2026-12-24T23:38:23Z",
+    "since": "2026-12-24T23:39:17Z",
     "runner_wait_since": null,
     "blocks": []
    },
@@ -45,7 +45,7 @@
    }
   ]
  },
- "generated": "2026-12-24T23:38:37+00:00",
+ "generated": "2026-12-24T23:39:35+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 0,
@@ -650,7 +650,7 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 855,
+   "active_seconds": 0,
    "elapsed_seconds": 2590,
    "started": "2026-12-24T05:04:16+00:00",
    "finished": "2026-12-24T05:47:26+00:00",
