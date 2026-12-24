@@ -1,24 +1,25 @@
 use std::sync::Arc;
 
 use crate::{
-    Color, Document, Error, FloodMode, FloodSampling, HistoryLabel, Tolerance, ToleranceAlpha,
-    clip::clip_color, flood,
+    Color, Document, Error, FillPattern, FloodMode, FloodSampling, HistoryLabel, Tolerance,
+    ToleranceAlpha, clip::clip_color, flood,
 };
 
 impl Document {
     /// Paints the seed region over the active layer, clipped to the current selection.
+    /// The document-anchored pattern uses the foreground color first and background second.
     /// Returns false without finishing floating pixels if the paint changes nothing.
     pub fn paint_bucket(
         &mut self,
         seed: (u32, u32),
-        color: Color,
+        (fill, color, pattern_color): (FillPattern, Color, Color),
         tolerance: Tolerance,
         mode: FloodMode,
         alpha: ToleranceAlpha,
         sampling: FloodSampling,
     ) -> Result<bool, flood::Error> {
         let region = self.flood_region(seed, tolerance, mode, alpha, sampling)?;
-        if color.a == 0 {
+        if color.a == 0 && (fill == FillPattern::Solid || pattern_color.a == 0) {
             return Ok(false);
         }
         let Some((left, top, right, bottom)) = region.covered_bounds() else {
@@ -49,8 +50,16 @@ impl Document {
                 if region.get(x, y) == 0 {
                     continue;
                 }
+                let source = if fill.foreground(f64::from(x), f64::from(y)) {
+                    color
+                } else {
+                    pattern_color
+                };
+                if source.a == 0 {
+                    continue;
+                }
                 let before = pixels.get(x, y);
-                let painted = color.over(before, 255);
+                let painted = source.over(before, 255);
                 let coverage = clip.as_ref().map_or(255, |mask| mask.get(x, y));
                 let after = clip_color(before, painted, coverage);
                 if after != before {

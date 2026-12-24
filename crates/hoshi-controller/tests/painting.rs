@@ -615,3 +615,23 @@ fn bucket_outside_and_unchanged_fills_add_no_history() {
     }
     assert_eq!(c.document().undo_len(), entries);
 }
+
+#[test]
+fn bucket_swaps_hatch_colors_on_secondary_click() {
+    let primary = Color::rgba(255, 0, 0, 255);
+    let secondary = Color::rgba(0, 0, 255, 255);
+    for (button, expected) in [
+        (PointerButton::Primary, [primary, secondary]),
+        (PointerButton::Secondary, [secondary, primary]),
+    ] {
+        let mut c = Controller::new(1, 2).unwrap();
+        c.set_tool(Tool::PaintBucket).unwrap();
+        c.set_primary_color(primary).unwrap();
+        c.set_secondary_color(secondary).unwrap();
+        let mut settings = c.settings();
+        settings.flood.fill = FillPattern::Horizontal;
+        c.set_settings(settings).unwrap();
+        c.pointer_down_with_button(0.5, 1.5, button).unwrap();
+        assert_eq!(c.composite(), expected);
+    }
+}

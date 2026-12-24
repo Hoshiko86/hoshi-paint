@@ -62,9 +62,13 @@ impl Controller {
             } else {
                 flood.sampling
             };
+            let (color, pattern_color) = match button {
+                PointerButton::Primary => (self.colors.primary, self.colors.secondary),
+                PointerButton::Secondary => (self.colors.secondary, self.colors.primary),
+            };
             self.document.paint_bucket(
                 seed,
-                self.button_color(button),
+                (flood.fill, color, pattern_color),
                 flood.tolerance,
                 mode,
                 flood.alpha,

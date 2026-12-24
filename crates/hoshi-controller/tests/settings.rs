@@ -19,6 +19,7 @@ fn custom_settings() -> ToolSettings {
             mode: FloodMode::Global,
             alpha: ToleranceAlpha::Straight,
             sampling: FloodSampling::Image,
+            fill: FillPattern::Horizontal,
         },
         select: SelectSettings::new(SelectSize::FixedRatio {
             width: 2.,
@@ -46,6 +47,7 @@ fn defaults_and_round_trip_match_legacy_queries() {
             mode: FloodMode::Contiguous,
             alpha: ToleranceAlpha::Premultiplied,
             sampling: FloodSampling::Layer,
+            fill: FillPattern::Solid,
         }
     );
     assert_eq!(c.colors(), ColorState::default());
