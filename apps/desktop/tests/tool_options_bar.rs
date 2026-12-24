@@ -341,6 +341,10 @@ fn every_picker_size_and_after_click_choice_preserves_other_settings_and_history
             PickerAfterClickChoice::PreviousTool,
             AfterClick::PreviousTool,
         ),
+        (
+            PickerAfterClickChoice::SwitchToPencil,
+            AfterClick::SwitchToPencil,
+        ),
         (PickerAfterClickChoice::DoNotSwitch, AfterClick::DoNotSwitch),
     ] {
         let mut expected = state.borrow().settings();

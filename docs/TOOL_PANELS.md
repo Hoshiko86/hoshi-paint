@@ -55,8 +55,9 @@ Missing features aren't shown as disabled placeholders.
   the composite of visible layers with **Image**. **Tolerance** runs from 0%
   (exact matches) to 100% (all colors) and defaults to 50%. Hold Shift for
   Global or, with Paint Bucket, Ctrl for Image on a single click.
-- **Color Picker:** sampling (layer, image or screen), sample size and what
-  happens after a click. With **Screen** selected, **Pick from screen** starts
+- **Color Picker:** sampling (layer, image or screen), sample size and
+  **After click** (stay with the picker, return to the previous tool or switch
+  to Pencil). With **Screen** selected, **Pick from screen** starts
   the operating system's screen picker. Clicking the canvas still samples the
   canvas.
 

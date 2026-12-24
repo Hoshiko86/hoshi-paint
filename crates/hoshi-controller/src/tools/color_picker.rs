@@ -60,6 +60,8 @@ pub enum AfterClick {
     DoNotSwitch,
     /// Restore the last selected tool other than the Color Picker.
     PreviousTool,
+    /// Select the Pencil tool.
+    SwitchToPencil,
 }
 
 /// Independent picker options; changing them does not add document history.

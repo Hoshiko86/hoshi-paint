@@ -429,8 +429,28 @@ fn previous_tool_returns_only_after_a_successful_released_pick_and_keeps_the_sha
 }
 
 #[test]
+fn successful_sample_switches_to_pencil_even_when_brush_was_previous() {
+    let mut c = configured_picker(
+        layered_document(),
+        PickerSettings {
+            after_click: AfterClick::SwitchToPencil,
+            ..Default::default()
+        },
+    );
+    c.set_tool(Tool::Brush).unwrap();
+    c.set_tool(Tool::Eyedropper).unwrap();
+    click(&mut c, 4., 1.);
+    assert_eq!(c.primary_color(), TRANSLUCENT);
+    assert_eq!(c.tool(), Tool::Pencil);
+}
+
+#[test]
 fn outside_cancel_and_do_not_switch_leave_the_picker_selected() {
-    for after_click in [AfterClick::DoNotSwitch, AfterClick::PreviousTool] {
+    for after_click in [
+        AfterClick::DoNotSwitch,
+        AfterClick::PreviousTool,
+        AfterClick::SwitchToPencil,
+    ] {
         for cancel in [false, true] {
             let mut c = picker(layered_document());
             let history = c.document().undo_len();

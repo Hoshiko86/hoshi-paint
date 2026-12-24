@@ -393,8 +393,12 @@ impl Controller {
         self.finish_selection_drag()?;
         self.clear_gesture();
         self.pick = None;
-        if sampled && self.settings.picker.after_click == AfterClick::PreviousTool {
-            self.set_tool(self.previous_tool)?;
+        if sampled {
+            match self.settings.picker.after_click {
+                AfterClick::DoNotSwitch => {}
+                AfterClick::PreviousTool => self.set_tool(self.previous_tool)?,
+                AfterClick::SwitchToPencil => self.set_tool(Tool::Pencil)?,
+            }
         }
         Ok(())
     }
