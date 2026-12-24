@@ -33,32 +33,11 @@
    }
   ]
  },
- "generated": "2026-12-24T23:42:14+00:00",
+ "generated": "2026-12-24T23:57:20+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 0,
  "rows": [
-  {
-   "issue": 891,
-   "title": "[PASTE-4] Paste into New Layer in the desktop Edit menu (Ctrl+Shift+V)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/891",
-   "pr": 897,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/897",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 0,
-   "elapsed_seconds": 3917,
-   "started": "2026-12-23T22:40:19+00:00",
-   "finished": "2026-12-23T23:45:36+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/897"
-  },
   {
    "issue": 866,
    "title": "[CLEAN-13] Split controller lib.rs: errors, history and color accessors",
@@ -617,7 +596,7 @@
    "attempts": 1,
    "fix_rounds": 1,
    "audit": null,
-   "active_seconds": 2209,
+   "active_seconds": 936,
    "elapsed_seconds": 3966,
    "started": "2026-12-24T05:04:13+00:00",
    "finished": "2026-12-24T06:10:19+00:00",
