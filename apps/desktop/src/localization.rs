@@ -230,6 +230,7 @@ catalog_keys! {
         menu_layer_duplicate => set_menu_layer_duplicate / get_menu_layer_duplicate,
         menu_layer_flip_horizontal => set_menu_layer_flip_horizontal / get_menu_layer_flip_horizontal,
         menu_layer_flip_vertical => set_menu_layer_flip_vertical / get_menu_layer_flip_vertical,
+        menu_layer_import => set_menu_layer_import / get_menu_layer_import,
         menu_layer_merge => set_menu_layer_merge / get_menu_layer_merge,
         menu_layer_move_bottom => set_menu_layer_move_bottom / get_menu_layer_move_bottom,
         menu_layer_move_down => set_menu_layer_move_down / get_menu_layer_move_down,

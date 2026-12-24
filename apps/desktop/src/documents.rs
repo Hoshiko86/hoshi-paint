@@ -8,11 +8,19 @@ use dialogs::NativeDialogs;
 pub(super) use view::refresh;
 
 use crate::{
-    AppWindow, FileAction, SharedController, localization::Localizer, refresh as refresh_app,
-    workspace::Workspace,
+    AppWindow, FileAction, SharedController,
+    localization::Localizer,
+    refresh as refresh_app,
+    workspace::{Workspace, WorkspaceError},
 };
+use hoshi_controller::{ControllerError, MAX_LAYER_NAME_CHARS};
 use slint::ComponentHandle;
-use std::{cell::RefCell, collections::VecDeque, path::PathBuf, rc::Rc};
+use std::{
+    cell::RefCell,
+    collections::VecDeque,
+    path::{Path, PathBuf},
+    rc::Rc,
+};
 
 /// Resolves the shared desktop settings folder.
 pub(super) fn config_root() -> Option<PathBuf> {
@@ -92,6 +100,62 @@ impl Manager {
             return false;
         }
         true
+    }
+    fn choose_files(&self, ui: &AppWindow) -> Option<Vec<PathBuf>> {
+        ui.set_file_busy(true);
+        let paths = self.dialogs.open(ui.window());
+        ui.set_file_busy(false);
+        paths
+    }
+    fn import_file(&self, path: &Path) -> Result<(), WorkspaceError> {
+        let document = crate::files::load(path, self.text.text("layer_background"))?;
+        // Borrow flat pixels to preserve RGB under zero alpha and avoid a second tile set.
+        let flattened;
+        let pixels = match document.layers() {
+            [layer] if layer.visible() && layer.opacity() == 255 && !document.has_floating() => {
+                layer.pixels()
+            }
+            _ => {
+                flattened = document
+                    .flattened_pixels(None)
+                    .map_err(ControllerError::from)?;
+                &flattened
+            }
+        };
+        let mut name: String = path
+            .file_stem()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .chars()
+            .take(MAX_LAYER_NAME_CHARS)
+            .collect();
+        let mut state = self.state.borrow_mut();
+        let active = state.active_mut().ok_or(WorkspaceError::MissingDocument)?;
+        if name.trim().is_empty() {
+            let number = (active.document().layers().len() + 1).to_string();
+            name = self.text.format("layer_numbered", &[("number", &number)]);
+        }
+        active.import_layer(pixels, &name)?;
+        Ok(())
+    }
+    fn import_from_file(&self, ui: &AppWindow) {
+        if ui.get_modal_visible() || !self.state.borrow().has_document() {
+            return;
+        }
+        let Some(paths) = self.choose_files(ui) else {
+            return;
+        };
+        if paths.is_empty() || !self.prepare(ui) {
+            return;
+        }
+        for path in paths {
+            if let Err(error) = self.import_file(&path) {
+                let detail = crate::error_text::workspace(&self.text, &error);
+                self.error(ui, format!("{}: {detail}", path.display()));
+                return;
+            }
+        }
+        refresh_app(ui, &self.state.borrow());
     }
     fn open(&self, ui: &AppWindow, paths: Vec<PathBuf>) {
         if !self.prepare(ui) {
@@ -202,10 +266,7 @@ impl Manager {
                 if !self.prepare(ui) {
                     return;
                 }
-                ui.set_file_busy(true);
-                let paths = self.dialogs.open(ui.window());
-                ui.set_file_busy(false);
-                if let Some(paths) = paths {
+                if let Some(paths) = self.choose_files(ui) {
                     self.open(ui, paths)
                 }
             }
@@ -240,6 +301,12 @@ pub(super) fn bind(
     ui.on_file_action(move |action| {
         if let Some(ui) = main.upgrade() {
             m.action(&ui, action)
+        }
+    });
+    let (main, m) = (ui.as_weak(), manager.clone());
+    ui.on_import_from_file(move || {
+        if let Some(ui) = main.upgrade() {
+            m.import_from_file(&ui)
         }
     });
     let (main, m) = (ui.as_weak(), manager.clone());
@@ -383,6 +450,35 @@ mod tests {
     use super::*;
     use crate::files::FileFormat;
     use std::path::Path;
+
+    #[test]
+    fn import_preserves_transparent_rgb_and_names_blank_stems_in_the_selected_locale() {
+        i_slint_backend_testing::init_no_event_loop();
+        let (_ui, state) = crate::create_app().unwrap();
+        let text = Localizer::new(&crate::localization::select_preferred(["es-ES"]));
+        let manager = Manager {
+            state,
+            flow: RefCell::new(Flow::default()),
+            dialogs: Rc::new(NativeDialogs { text: text.clone() }),
+            text,
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("   .png");
+        image::RgbaImage::from_pixel(1, 1, image::Rgba([12, 34, 56, 0]))
+            .save(&path)
+            .unwrap();
+
+        manager.import_file(&path).unwrap();
+
+        let state = manager.state.borrow();
+        let document = state.active().unwrap().document();
+        let layer = &document.layers()[document.selected_layer()];
+        assert_eq!(layer.name(), "Capa 2");
+        assert_eq!(
+            layer.pixels().get(0, 0),
+            hoshi_core::Color::rgba(12, 34, 56, 0)
+        );
+    }
 
     #[test]
     fn save_filters_prefer_the_suggested_format_and_preserve_explicit_extensions() {

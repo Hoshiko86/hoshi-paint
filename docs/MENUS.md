@@ -95,11 +95,11 @@ Layout** puts every panel back in its default corner (ADR 0012, #419).
 | Command | Shortcut | Hoshi |
 | --- | --- | --- |
 | Add New Layer | Ctrl+Shift+N | ✅ |
+| Import From File… | | ✅ (access key F in English, O in Spanish) |
 | Delete Layer | Ctrl+Shift+Del | ✅ |
 | Duplicate Layer | Ctrl+Shift+D | ✅ |
 | Merge Layer Down | Ctrl+M | ✅ |
 | Toggle Layer Visibility | Ctrl+, | ✅ |
-| Import From File… | | ❌ |
 | Flip Horizontal (layer) | | ✅ |
 | Flip Vertical (layer) | | ✅ |
 | Rotate 180° (layer) | | ✅ |
