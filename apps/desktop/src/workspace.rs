@@ -2,7 +2,7 @@
 use crate::files::{self, FileError, FileFormat};
 use crate::localization::{self, Localizer};
 use hoshi_controller::{Color, ColorState, Controller, ControllerError, ToolSettings};
-use hoshi_core::{Document, DocumentSnapshot, ShapeKind};
+use hoshi_core::{Document, DocumentSnapshot, PixelStore, ShapeKind};
 use std::{
     cell::{Cell, RefCell},
     collections::VecDeque,
@@ -429,6 +429,30 @@ impl Workspace {
             .map_err(|_| ControllerError::InvalidInput)?;
         Ok(())
     }
+
+    /// Opens the pixels in an untitled tab and discards it if paste or commit fails.
+    pub fn new_image_from_pixels(&mut self, pixels: &PixelStore) -> Result<(), ControllerError> {
+        let previous = self.active;
+        // Match the New Image dialog's default resolution.
+        self.new_image(pixels.width(), pixels.height(), 96.0, Color::TRANSPARENT)?;
+        let result = self
+            .active_mut()
+            .ok_or(ControllerError::InvalidInput)
+            .and_then(|active| {
+                active.paste(pixels)?;
+                active.commit().map(drop)
+            });
+        if result.is_err() {
+            // new_image appended this tab. Restore the exact previous tab without
+            // propagating the paste tool to it through close_discard.
+            self.tabs.pop();
+            self.active = previous;
+            self.next_id -= 1;
+            self.untitled -= 1;
+        }
+        result
+    }
+
     fn add(&mut self, document: Document, path: Option<PathBuf>) -> Result<u32, WorkspaceError> {
         if self.tabs.len() >= MAX_DOCUMENTS || self.next_id >= i32::MAX as u32 {
             return Err(WorkspaceError::DocumentLimit);
@@ -663,6 +687,27 @@ mod tests {
             "expected exactly one test for `{test}`:\n{stdout}"
         );
         true
+    }
+
+    #[test]
+    fn failed_image_paste_restores_the_active_tab_even_when_it_was_not_last() {
+        if run_in_child("failed_image_paste_restores_the_active_tab_even_when_it_was_not_last") {
+            return;
+        }
+        let mut workspace = Workspace::default();
+        let first = workspace.active_id().unwrap();
+        workspace.new_image(1, 1, 96., Color::TRANSPARENT).unwrap();
+        workspace.activate(first).unwrap();
+        let pixels = hoshi_core::PixelStore::new(512, 512, Color::rgba(1, 2, 3, 255));
+        // A blank tab needs no pixel tiles, but pasting the image does.
+        let reservation =
+            hoshi_core::MemoryReservation::new(hoshi_core::memory_budget() - memory_usage())
+                .unwrap();
+        let result = workspace.new_image_from_pixels(&pixels);
+        drop(reservation);
+        assert!(result.is_err());
+        assert_eq!(workspace.tabs().len(), 2);
+        assert_eq!(workspace.active_id(), Some(first));
     }
 
     #[test]

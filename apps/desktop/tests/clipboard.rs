@@ -1,4 +1,5 @@
 use hoshi_core::{Color, Document, SelectionArea, SelectionMode};
+use hoshi_desktop::workspace::{MAX_DOCUMENTS, WorkspaceError};
 use hoshi_desktop::{
     AppPanels, ClipContent, ClipImage, Clipboard, ClipboardCommand, ClipboardError, Translations,
     create_app_with_clipboard, refresh_workspace,
@@ -323,6 +324,67 @@ fn paste_into_new_layer_inserts_above_the_selected_layer_in_one_undo_step() {
 }
 
 #[test]
+fn paste_into_new_image_commits_pixels_and_preserves_the_previous_tab() {
+    let colors = [Color::rgba(210, 18, 45, 128), pixels()[3]];
+    let (app, _) = app_with_content(image(2, &colors), None);
+    select(&app);
+    let previous = app.controller.borrow().active_id().unwrap();
+    let before = app.controller.borrow().document().snapshot();
+    app.ui
+        .invoke_clipboard_command(ClipboardCommand::PasteIntoNewImage);
+
+    let state = app.controller.borrow();
+    assert_eq!(state.tabs().len(), 2);
+    assert_ne!(state.active_id(), Some(previous));
+    assert_eq!(state.tabs()[0].id, previous);
+    assert_eq!(state.tabs()[0].controller.document().snapshot(), before);
+    let doc = state.document();
+    assert_eq!((doc.width(), doc.height()), (2, 1));
+    assert_eq!(
+        doc.layers()[0].pixels().iter().copied().collect::<Vec<_>>(),
+        colors
+    );
+    assert!(!doc.has_floating());
+    assert!(!app.ui.get_has_floating());
+}
+
+#[test]
+fn ctrl_alt_v_opens_an_image_without_an_open_document() {
+    let (app, _) = app_with_content(image(6, &pixels()), None);
+    let id = app.controller.borrow().active_id().unwrap();
+    app.controller.borrow_mut().close_discard(id).unwrap();
+    refresh_workspace(&app.ui, &app.controller);
+    assert!(!app.ui.get_has_document());
+    assert!(app.ui.invoke_shortcut("v".into(), true, false, true, false));
+    assert!(app.ui.get_has_document());
+    let state = app.controller.borrow();
+    assert_eq!(state.tabs().len(), 1);
+    assert_eq!(state.composite(), pixels());
+    assert!(!state.document().has_floating());
+}
+
+#[test]
+fn paste_into_new_image_reports_the_document_limit_without_replacing_a_tab() {
+    let (app, _) = app_with_content(image(6, &pixels()), None);
+    {
+        let mut state = app.controller.borrow_mut();
+        for _ in 1..MAX_DOCUMENTS {
+            state.new_image(1, 1, 96., Color::TRANSPARENT).unwrap();
+        }
+    }
+    refresh_workspace(&app.ui, &app.controller);
+    let previous = app.controller.borrow().active_id();
+    app.ui
+        .invoke_clipboard_command(ClipboardCommand::PasteIntoNewImage);
+    assert_eq!(
+        app.ui.get_status(),
+        hoshi_desktop::describe_error(&WorkspaceError::DocumentLimit)
+    );
+    assert_eq!(app.controller.borrow().tabs().len(), MAX_DOCUMENTS);
+    assert_eq!(app.controller.borrow().active_id(), previous);
+}
+
+#[test]
 fn copy_then_paste_preserves_selected_pixels_in_row_order() {
     let (app, images) = app(None);
     select(&app);
@@ -355,6 +417,9 @@ fn assert_no_image(app: &AppPanels) {
     assert_rejected_paste(app, ClipboardCommand::Paste, &message);
     app.ui.invoke_dismiss_file_error();
     assert_rejected_paste(app, ClipboardCommand::PasteIntoNewLayer, &message);
+    app.ui.invoke_dismiss_file_error();
+    assert_rejected_paste(app, ClipboardCommand::PasteIntoNewImage, &message);
+    assert_eq!(app.controller.borrow().tabs().len(), 1);
 }
 
 #[test]

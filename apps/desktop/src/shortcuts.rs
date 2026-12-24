@@ -250,6 +250,10 @@ const TABLE: &[(Chord, Command)] = &[
         Chord::ctrl_shift('v'),
         Command::Clipboard(ClipboardCommand::PasteIntoNewLayer),
     ),
+    (
+        Chord::ctrl_alt('v', false),
+        Command::Clipboard(ClipboardCommand::PasteIntoNewImage),
+    ),
     (Chord::ctrl('x'), Command::Clipboard(ClipboardCommand::Cut)),
     (
         Chord::ctrl('a'),
@@ -521,6 +525,11 @@ fn clipboard_pixels(image: ClipImage) -> Result<PixelStore, hoshi_core::Error> {
     Ok(pixels)
 }
 
+fn clipboard_enabled(ui: &AppWindow, command: ClipboardCommand) -> bool {
+    !ui.get_modal_visible()
+        && (ui.get_has_document() || command == ClipboardCommand::PasteIntoNewImage)
+}
+
 fn paste(
     ui: &AppWindow,
     state: &SharedController,
@@ -531,6 +540,17 @@ fn paste(
     let translations = ui.global::<crate::Translations>();
     let message = match content {
         Ok(ClipContent::Image(image)) => {
+            if command == ClipboardCommand::PasteIntoNewImage {
+                crate::update_workspace(&ui.as_weak(), state, |workspace| {
+                    if workspace.tabs().len() >= crate::workspace::MAX_DOCUMENTS {
+                        return Err(crate::workspace::WorkspaceError::DocumentLimit);
+                    }
+                    let pixels =
+                        clipboard_pixels(image).map_err(hoshi_controller::ControllerError::from)?;
+                    Ok(workspace.new_image_from_pixels(&pixels)?)
+                });
+                return;
+            }
             let pixels = clipboard_pixels(image);
             crate::update(&ui.as_weak(), state, |active| {
                 let pixels = pixels?;
@@ -559,12 +579,14 @@ fn bind_clipboard(ui: &AppWindow, state: SharedController, clipboard: RefCell<Bo
     let text = state.borrow().text().clone();
     ui.on_clipboard_command(move |command| {
         let Some(ui) = weak.upgrade() else { return };
-        if ui.get_modal_visible() || !ui.get_has_document() {
+        if !clipboard_enabled(&ui, command) {
             return;
         }
         if matches!(
             command,
-            ClipboardCommand::Paste | ClipboardCommand::PasteIntoNewLayer
+            ClipboardCommand::Paste
+                | ClipboardCommand::PasteIntoNewLayer
+                | ClipboardCommand::PasteIntoNewImage
         ) {
             let content = clipboard.borrow_mut().read();
             paste(&ui, &state, command, &text, content);
@@ -737,7 +759,7 @@ fn run(
         Command::Undo => ui.invoke_action(0),
         Command::Redo => ui.invoke_action(1),
         Command::Clipboard(command) => {
-            if !ui.get_has_document() || text_input_has_focus(ui.window()) {
+            if !clipboard_enabled(ui, command) || text_input_has_focus(ui.window()) {
                 return false;
             }
             ui.invoke_clipboard_command(command);
@@ -1170,6 +1192,10 @@ mod tests {
                 "menu-paste-into-new-layer",
                 Command::Clipboard(ClipboardCommand::PasteIntoNewLayer),
             ),
+            (
+                "menu-paste-into-new-image",
+                Command::Clipboard(ClipboardCommand::PasteIntoNewImage),
+            ),
             ("menu-cut", Command::Clipboard(ClipboardCommand::Cut)),
             (
                 "menu-select-all",
@@ -1408,6 +1434,13 @@ mod tests {
                 true,
                 false,
                 Command::Clipboard(ClipboardCommand::PasteIntoNewLayer),
+            ),
+            (
+                "v",
+                true,
+                false,
+                true,
+                Command::Clipboard(ClipboardCommand::PasteIntoNewImage),
             ),
             (
                 "x",
