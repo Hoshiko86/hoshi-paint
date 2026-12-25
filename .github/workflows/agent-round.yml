@@ -56,8 +56,10 @@ jobs:
       checks: read
       statuses: write
     outputs:
-      verdict: ${{ fromJSON(steps.recheck.outputs.structured_output || '{}').verdict }}
-      fixes: ${{ fromJSON(steps.recheck.outputs.structured_output || '{}').fixes }}
+      # The post step's checked verdict, not the raw output: it can turn an
+      # unsupported withdrawal into needs_owner.
+      verdict: ${{ steps.post.outputs.verdict }}
+      fixes: ${{ steps.post.outputs.fixes }}
     steps:
       # Only main is checked out (trusted); the fix commit is read through the
       # GitHub API at its exact SHA and never checked out.
@@ -85,7 +87,20 @@ jobs:
             Check that commit (`gh api repos/${{ github.repository }}/commits/${{ needs.fix.outputs.sha }} -H "Accept: application/vnd.github.diff"`;
             read a whole file with `gh api repos/${{ github.repository }}/contents/PATH?ref=${{ needs.fix.outputs.sha }} -H "Accept: application/vnd.github.raw"`)
             against each requested fix: done correctly,
-            missing, or wrong. Check that it changed nothing else. Check CI with `gh pr checks ${{ inputs.pr }}`
+            missing, or wrong. Check that it changed nothing else.
+
+            First read the fixer's report: the newest comment on the PR whose first line
+            names **Codex** or **Gemini** (`gh api "repos/${{ github.repository }}/issues/${{ inputs.pr }}/comments?per_page=100"`;
+            take the last page if there are more). If it says a requested fix is itself wrong
+            (for example, it breaks the build), check that claim at the fix commit; never
+            ignore it. You may withdraw a requested fix only when you have verified that the
+            request was wrong. List each one in `withdrawn` with `evidence` that cites the
+            file:line or the compiler or test output that shows it. Never withdraw a fix
+            because it is hard, large, or outside this PR's files. If you can't settle
+            whether a request was wrong, return "needs_owner".
+            ${{ inputs.audit && 'This round fixes findings that the architect accepted from the independent audit: never withdraw one here. If one looks wrong, return "needs_owner" and say why.' || '' }}
+
+            Check CI with `gh pr checks ${{ inputs.pr }}`
             (`gh run view RUN_ID --log-failed` for a failure): a failure the fix commit caused
             counts as still open; if CI is still running, say so. Do not start a new review
             of the whole PR: judge only the requested fixes and anything the commit broke.
@@ -95,10 +110,11 @@ jobs:
             - **Re-check (round ${{ inputs.round }}/3):** Ready to merge once CI is green, or
             - **Re-check (round ${{ inputs.round }}/3):** Still open, sending to Codex, or
             - **Re-check (round ${{ inputs.round }}/3):** Needs the owner.
-            Then one line per requested fix.
+            Then one line per requested fix: done, still open, or withdrawn (with the evidence).
 
             Return structured output:
-            - verdict "ready": every requested fix is done and nothing broke.
+            - verdict "ready": every requested fix is done or withdrawn with evidence, and
+              nothing broke.
             - verdict "fixes": some fixes are missing or wrong, all still in files this PR
               already changes and needing no owner decision. `fixes` lists only what is still
               open, as "file:line → change", precise enough for Codex to apply on its own.
@@ -109,13 +125,14 @@ jobs:
           claude_args: |
             --max-turns 25
             --allowedTools "Read,Glob,Grep,Bash(gh api:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr checks:*),Bash(gh run view:*)"
-            --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["ready","fixes","needs_owner"]},"fixes":{"type":"string"},"comment":{"type":"string"}},"required":["verdict","fixes","comment"]}'
+            --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["ready","fixes","needs_owner"]},"fixes":{"type":"string"},"comment":{"type":"string"},"withdrawn":{"type":"array","items":{"type":"object","properties":{"fix":{"type":"string"},"evidence":{"type":"string"}},"required":["fix","evidence"]}}},"required":["verdict","fixes","comment"]}'
 
       # The re-check returns its comment instead of posting it: a `gh pr comment`
       # call can be refused by the allowed-tools list (#283 got a "needs you"
       # ping with no comment). This step always posts something, then flags
       # the owner when the verdict needs them.
       - name: Post the re-check and flag the owner
+        id: post
         if: always()
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
         env:
@@ -148,10 +165,26 @@ jobs:
               } catch { return '\n\n<sub>Claude: run record unavailable</sub>'; }
             };
             try { result = JSON.parse(process.env.RESULT || '{}'); } catch {}
-            const verdict = result.verdict;
+            let verdict = result.verdict;
             const comment = (result.comment || '').trim();
             let body = (comment ||
               `**Re-check (round ${process.env.ROUND}/3):** no verdict was returned. See the [workflow run](${process.env.RUN_URL}).`).slice(0, 60000);
+            // A withdrawn fix request needs checkable evidence: a file:line, or
+            // compiler or test output. Without it, or on an audit round (accepted
+            // findings are never dismissed by the reviewer), the owner decides.
+            const withdrawn = Array.isArray(result.withdrawn) ? result.withdrawn : [];
+            const cited = w => /[\w.\/-]+\.\w+:\d+|error(\[E\d+\])?:|FAILED|panicked at|test result:/
+              .test(String(w?.evidence || ''));
+            const why = !withdrawn.length ? ''
+              : process.env.AUDIT === 'true' ? 'an accepted audit finding was withdrawn'
+              : !withdrawn.every(cited) ? 'a fix request was withdrawn without file:line or build output as evidence'
+              : '';
+            if (why && verdict !== 'needs_owner') {
+              verdict = 'needs_owner';
+              body += `\n\n**Needs the owner:** ${why}, so this re-check can't count as ready.`;
+            }
+            core.setOutput('verdict', verdict || '');
+            core.setOutput('fixes', verdict === 'fixes' ? (result.fixes || '') : '');
             // Accepted audit findings stay open (agent-merge refuses) until this marker.
             if (process.env.AUDIT === 'true' && verdict === 'ready') {
               body += `\n<!-- audit-fix-resolved ${JSON.stringify({ commit: process.env.SHA })} -->`;

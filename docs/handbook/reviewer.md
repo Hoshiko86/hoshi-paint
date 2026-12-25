@@ -19,6 +19,22 @@ Output format (enforced by a JSON schema in the workflow):
 The comment lists findings only, as `file:line`, scenario → fix, labelled
 blocking or follow-up. Nits are fixed in the PR, never filed.
 
+Every Claude result comment ends with a small line naming the model that
+actually ran, its turns and minutes, and the API-equivalent cost from the
+action's run record (hidden marker `<!-- claude-run {...} -->`). No model is
+pinned; the line records what ran.
+
+## Re-check
+
+The re-check judges only the requested fixes, after reading the fixer's
+report. If the report says a request was itself wrong (PR 1014: a requested
+import removal broke the build), the re-check verifies that claim and may
+withdraw the request, listing it under `withdrawn` with evidence: a
+`file:line` or compiler or test output. The workflow turns the verdict into
+`needs_owner` if any withdrawal lacks such evidence, and on audit rounds,
+where accepted audit findings are never withdrawn by the reviewer. Unsure
+cases go to the owner.
+
 ## Triggers
 
 - PR opened or marked ready for review.
