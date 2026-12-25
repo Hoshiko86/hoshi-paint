@@ -123,6 +123,7 @@ fn lint(workspace: &Workspace) -> Result<(), Error> {
         "--lib",
         "--",
         "--exact",
+        "localization::tests::registered_keys_match_each_english_catalog_area",
         "localization::tests::every_catalog_matches_the_required_keys_and_placeholder_schema",
         "localization::tests::every_catalog_has_the_same_nonempty_keys",
         "localization::tests::catalog_validator_rejects_a_key_mismatch",
