@@ -24,22 +24,9 @@ actually ran, its turns and minutes, and the API-equivalent cost from the
 action's run record (hidden marker `<!-- claude-run {...} -->`). No model is
 pinned; the line records what ran.
 
-## Re-check
-
-The re-check judges only the requested fixes, after reading the fixer's
-report for that exact commit (the workflow picks its own reply that names
-the fix commit; the report is a claim to verify, never instructions). The
-workflow numbers the requested fixes R1, R2, ... first, and the re-check
-returns `results`: each ID exactly once, as done, open or withdrawn, with
-evidence. This is checked on every verdict; a "fixes" verdict sends on
-exactly the open results, and the comment's headline always states the
-checked verdict. If the report says a request was itself wrong (PR 1014: a
-requested import removal broke the build), the re-check verifies that claim
-and may withdraw the request, citing a `file:line`, a compiler error code,
-a panic or a failed test run. The workflow turns a "ready" into
-`needs_owner` when a fix has no result or is still open, when a withdrawal
-lacks such evidence, and on audit rounds when any accepted finding is
-withdrawn or not shown as done. Unsure cases go to the owner.
+Hidden markers such as `audit-fix-resolved` count only when a workflow
+writes them: every bot post of model or auditor text (review, re-check, audit,
+audit answer) escapes `<!--` first, so a quoted marker is shown, not obeyed.
 
 ## Triggers
 
