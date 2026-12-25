@@ -265,7 +265,6 @@ fn report_write_error(ui: &AppWindow, state: &SharedController, error: Clipboard
 
 fn report_clipboard_error(ui: &AppWindow, state: &SharedController, message: SharedString) {
     crate::refresh_workspace(ui, state);
-    crate::panel_hosts::close_adjustment_panels(ui);
     ui.set_file_error(message.clone());
     ui.set_status(message);
 }

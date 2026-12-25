@@ -252,6 +252,8 @@ export component AppWindow inherits Window {
     callback apply-layer-properties();
     callback cancel-layer-properties();
     out property <bool> modal-visible: root.layer-properties-open || root.about-open || root.image-dialog-kind != ImageDialog.closed || root.paste-canvas-visible || root.file-prompt-visible || root.save-config-visible || root.file-error != "" || root.file-busy;
+    callback modal-visibility-changed(bool);
+    changed modal-visible => { root.modal-visibility-changed(root.modal-visible); }
     out property <float> canvas-left: viewport.absolute-position.x / 1px;
     out property <float> canvas-top: viewport.absolute-position.y / 1px;
     out property <color> pasteboard-color: DesktopTheme.pasteboard-background;
@@ -479,7 +481,7 @@ export component AppWindow inherits Window {
     out property <float> colors-host-height: floating-colors.height / 1px;
     callback reset-layout();
     callback show-about();
-    show-about => { if !root.modal-visible { root.hide-colors(); root.close-history(); root.close-layers(); root.close-tools(); root.pointer-cancel(); root.about-open = true; about-focus.focus(); } }
+    show-about => { if !root.modal-visible { root.pointer-cancel(); root.about-open = true; about-focus.focus(); } }
     function close-about() { root.about-open = false; canvas-focus.focus(); }
     private property <bool> layer-menu-enabled: root.has-document && !root.modal-visible;
     MenuBar {

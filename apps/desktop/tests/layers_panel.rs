@@ -360,6 +360,7 @@ fn about_closes_in_window_layers_and_blocks_reopening() {
     assert!(ui.get_layers_float_visible());
     assert!(!app.layers.window().is_visible());
     ui.invoke_show_about();
+    slint::platform::update_timers_and_animations();
     assert!(ui.get_modal_visible());
     assert!(!ui.get_layers_float_visible());
     ui.invoke_show_layers();
