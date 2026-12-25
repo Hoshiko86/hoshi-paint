@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 4,
+  "slots_used": 3,
   "slots": 4,
   "up_next": [
    {
@@ -17,12 +17,25 @@
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 3,
-  "merge_line": []
+  "codex_running": 1,
+  "merge_line": [
+   {
+    "pr": 1034,
+    "title": "[LINE-DIRTY] A pending Line/Curve edit marks the tab as changed",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1034",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-25T15:40:37Z",
+    "since": "2026-12-25T15:40:42Z",
+    "runner_wait_since": null,
+    "blocks": []
+   }
+  ]
  },
- "generated": "2026-12-25T15:32:57+00:00",
+ "generated": "2026-12-25T15:40:52+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 3,
+ "agents_working": 1,
  "active": 3,
  "rows": [
   {
@@ -31,20 +44,20 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1028",
    "pr": null,
    "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
-   "questions": 1,
+   "phase": "question",
+   "label": "Codex asked a question",
+   "agent": false,
+   "questions": 2,
    "answers": 1,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 954,
-   "elapsed_seconds": 954,
+   "active_seconds": 1429,
+   "elapsed_seconds": 1429,
    "started": "2026-12-25T15:17:03+00:00",
    "finished": null,
-   "run_started": "2026-12-25T15:17:06Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51805760227"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/1028"
   },
   {
    "issue": 874,
@@ -60,8 +73,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 890,
-   "elapsed_seconds": 893,
+   "active_seconds": 1365,
+   "elapsed_seconds": 1368,
    "started": "2026-12-25T15:18:04+00:00",
    "finished": null,
    "run_started": "2026-12-25T15:18:07Z",
@@ -71,22 +84,22 @@
    "issue": 940,
    "title": "[LINE-DIRTY] A pending Line/Curve edit marks the tab as changed",
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/940",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
+   "pr": 1034,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1034",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 890,
-   "elapsed_seconds": 890,
+   "active_seconds": 1365,
+   "elapsed_seconds": 1365,
    "started": "2026-12-25T15:18:07+00:00",
    "finished": null,
-   "run_started": "2026-12-25T15:18:10Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51805893387"
+   "run_started": "2026-12-25T15:40:41Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51808683677"
   },
   {
    "issue": 1000,
