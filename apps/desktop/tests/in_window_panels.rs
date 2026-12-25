@@ -1,4 +1,6 @@
-use hoshi_desktop::{AppPanels, AppWindow, DesktopTheme, FileAction, FloatRect, Translations};
+use hoshi_desktop::{
+    AppPanels, AppWindow, ColorsText, DesktopTheme, FileAction, FloatRect, Translations,
+};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use slint::platform::{PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, LogicalPosition, LogicalSize};
@@ -141,7 +143,7 @@ fn colors_resize_by_both_corners_and_stop_at_minimum() {
 fn colors_more_and_less_change_size_with_the_same_origin() {
     let app = app(true);
     let ui = &app.ui;
-    let text = ui.global::<Translations>();
+    let text = ui.global::<ColorsText>();
     ui.invoke_show_colors();
     flush(ui);
     move_colors_to(ui, 80., 160.);
@@ -286,7 +288,7 @@ fn colors_fades_over_canvas_and_recovers_over_controls() {
     let app = app(true);
     let ui = &app.ui;
     ui.invoke_close_tools();
-    let text = ui.global::<Translations>();
+    let text = ui.global::<ColorsText>();
     ui.invoke_show_colors();
     settle_opacity(ui);
     let mut rect = ui.get_colors_float();

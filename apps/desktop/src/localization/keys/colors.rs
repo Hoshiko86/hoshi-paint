@@ -1,4 +1,5 @@
 catalog_keys! {
+    global: ColorsText;
     ui {
         color_name => set_color_name,
         color_name_placeholder => set_color_name_placeholder,

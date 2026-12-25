@@ -3,7 +3,7 @@ use slint::{ComponentHandle, LogicalSize};
 
 #[test]
 fn more_less_changes_floating_width() {
-    use hoshi_desktop::Translations;
+    use hoshi_desktop::ColorsText;
     use i_slint_backend_testing::ElementHandle;
     slint::platform::set_platform(Box::new(i_slint_backend_testing::TestingBackend::new(
         i_slint_backend_testing::TestingBackendOptions {
@@ -21,7 +21,7 @@ fn more_less_changes_floating_width() {
     ui.window().take_snapshot().unwrap();
     let compact = ui.get_colors_host_width();
     for expanded in [true, false] {
-        let text = ui.global::<Translations>();
+        let text = ui.global::<ColorsText>();
         let label = if expanded {
             text.get_colors_more()
         } else {
