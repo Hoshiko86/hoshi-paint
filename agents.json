@@ -20,6 +20,18 @@
   "codex_running": 1,
   "merge_line": [
    {
+    "pr": 1047,
+    "title": "Agent docs: current catalog paths, smoke in CI, advisory scope check",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1047",
+    "stage": "owner_merge",
+    "waits": "Ready: waits for your merge",
+    "auto": false,
+    "opened": "2026-12-25T16:29:29Z",
+    "since": "2026-12-25T16:30:25Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
+   {
     "pr": 1034,
     "title": "[LINE-DIRTY] A pending Line/Curve edit marks the tab as changed",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1034",
@@ -47,7 +59,7 @@
    }
   ]
  },
- "generated": "2026-12-25T16:28:58+00:00",
+ "generated": "2026-12-25T16:29:54+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
  "active": 3,
@@ -66,8 +78,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 48,
-   "elapsed_seconds": 48,
+   "active_seconds": 104,
+   "elapsed_seconds": 104,
    "started": "2026-12-25T16:28:10+00:00",
    "finished": null,
    "run_started": "2026-12-25T16:28:13Z",
@@ -95,8 +107,8 @@
     "deferred": 1,
     "answered_at": "2026-12-25T15:42:22+00:00"
    },
-   "active_seconds": 4241,
-   "elapsed_seconds": 4251,
+   "active_seconds": 4297,
+   "elapsed_seconds": 4307,
    "started": "2026-12-25T15:18:07+00:00",
    "finished": null,
    "run_started": "2026-12-25T16:28:01Z",
@@ -124,8 +136,8 @@
     "deferred": 4,
     "answered_at": "2026-12-25T16:27:22+00:00"
    },
-   "active_seconds": 2973,
-   "elapsed_seconds": 4315,
+   "active_seconds": 3029,
+   "elapsed_seconds": 4371,
    "started": "2026-12-25T15:17:03+00:00",
    "finished": null,
    "run_started": "2026-12-25T16:24:58Z",
