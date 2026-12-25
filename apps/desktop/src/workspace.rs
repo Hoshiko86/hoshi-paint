@@ -93,7 +93,10 @@ impl DocumentTab {
             cache.0 = snapshot;
             self.generation.set(self.generation.get().wrapping_add(1));
         }
-        cache.1 || document.active_shape().is_some() || document.has_effect_preview()
+        cache.1
+            || document.active_shape().is_some()
+            || document.active_line().is_some()
+            || document.has_effect_preview()
     }
     pub fn generation(&self) -> u32 {
         self.dirty();

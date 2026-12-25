@@ -201,3 +201,77 @@ fn window_close_request_with_only_clean_tabs_hides_without_a_prompt() {
     assert!(!state.borrow().has_document());
     assert!(!ui.window().is_visible());
 }
+
+fn draw_pending_line_on_saved_tab(ui: &AppWindow, state: &SharedController, path: &Path) {
+    {
+        let mut workspace = state.borrow_mut();
+        let initial = workspace.active_id().unwrap();
+        workspace.close_discard(initial).unwrap();
+        workspace
+            .new_image(64, 64, 96., Color::TRANSPARENT)
+            .unwrap();
+        workspace.save_to(path, 95, false).unwrap();
+        assert!(!workspace.active_tab().unwrap().dirty());
+        workspace
+            .set_tool(hoshi_controller::Tool::LineCurve)
+            .unwrap();
+        workspace.pointer_down(4.5, 8.5).unwrap();
+        workspace.pointer_move(40.5, 8.5).unwrap();
+        workspace.pointer_up().unwrap();
+        assert!(workspace.document().active_line().is_some());
+        assert!(workspace.active_tab().unwrap().dirty());
+    }
+    refresh_workspace(ui, state);
+}
+
+#[test]
+fn cancelling_tab_and_window_close_keeps_the_pending_line() {
+    let (ui, state, _) = setup();
+    let dir = tempfile::tempdir().unwrap();
+    draw_pending_line_on_saved_tab(&ui, &state, &dir.path().join("line.hoshi"));
+    let line = state.borrow().document().active_line().unwrap();
+
+    shortcut(&ui, "w", false, false);
+    assert!(ui.get_file_prompt_visible());
+    ui.invoke_file_prompt_response(2);
+    assert!(!ui.get_file_prompt_visible());
+    assert_eq!(state.borrow().document().active_line(), Some(line));
+
+    ui.window().dispatch_event(WindowEvent::CloseRequested);
+    assert!(ui.get_file_prompt_visible());
+    ui.invoke_file_prompt_response(2);
+    assert!(!ui.get_file_prompt_visible());
+    assert!(ui.window().is_visible());
+    assert_eq!(state.borrow().document().active_line(), Some(line));
+    assert!(state.borrow().active_tab().unwrap().dirty());
+}
+
+#[test]
+fn save_all_commits_and_writes_the_pending_line() {
+    let (ui, state, _) = setup();
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("line.hoshi");
+    draw_pending_line_on_saved_tab(&ui, &state, &path);
+    let preview = state.borrow().composite();
+    assert!(preview.iter().any(|pixel| *pixel != Color::TRANSPARENT));
+
+    shortcut(&ui, "s", false, true);
+    assert!(ui.get_file_error().is_empty(), "{}", ui.get_file_error());
+    assert!(state.borrow().document().active_line().is_none());
+    assert!(!state.borrow().active_tab().unwrap().dirty());
+    let saved = hoshi_desktop::files::load(&path, "Background").unwrap();
+    assert_eq!(saved.composite(false), preview);
+}
+
+#[test]
+fn finishing_then_saving_a_line_leaves_the_tab_clean() {
+    let (ui, state, _) = setup();
+    let dir = tempfile::tempdir().unwrap();
+    draw_pending_line_on_saved_tab(&ui, &state, &dir.path().join("line.hoshi"));
+    ui.invoke_action(2);
+    assert!(state.borrow().document().active_line().is_none());
+    assert!(state.borrow().active_tab().unwrap().dirty());
+    shortcut(&ui, "s", false, false);
+    assert!(ui.get_file_error().is_empty(), "{}", ui.get_file_error());
+    assert!(!state.borrow().active_tab().unwrap().dirty());
+}
