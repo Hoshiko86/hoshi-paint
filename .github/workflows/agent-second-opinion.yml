@@ -82,8 +82,10 @@ jobs:
               --jq '.files[] | .filename, (.previous_filename // empty)')
             # Guarded paths: ADRs, the agent pipeline (workflows, the audit
             # policy, the Codex dispatcher script), the native format, history,
-            # memory, saving.
-            if printf '%s\n' "$files" | grep -qE '^docs/adr/|^\.github/(workflows/|second-opinion/)|^scripts/codex_dispatch\.py$|^crates/hoshi-core/src/(project|history|history_store|document_history|memory)\.rs$|^crates/hoshi-core/src/history_store/|^apps/desktop/src/(files|workspace|documents)\.rs$'; then
+            # memory, saving. Each module matches as `name.rs` and as `name/`,
+            # so splitting a guarded module into submodules keeps it guarded.
+            # A new module on these paths must be added here.
+            if printf '%s\n' "$files" | grep -qE '^docs/adr/|^\.github/(workflows/|second-opinion/)|^scripts/codex_dispatch\.py$|^crates/hoshi-core/src/(project|history|history_store|document_history|memory)(\.rs$|/)|^crates/hoshi-controller/src/(history_api|image_api)\.rs$|^apps/desktop/src/(files|workspace|documents)(\.rs$|/)'; then
               go=true
             fi
             # On a push, audit only if this PR has never had an audit: a PR that
