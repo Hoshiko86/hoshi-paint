@@ -2,7 +2,19 @@
  "pipeline": {
   "slots_used": 4,
   "slots": 4,
-  "up_next": [],
+  "up_next": [
+   {
+    "issue": 1032,
+    "title": "[ADR19-P11] Move the menu strings into their own Slint global",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1032",
+    "first": false,
+    "state": "files",
+    "waits": "apps/desktop/tests/in_window_panels.rs, apps/desktop/tests/shortcuts.rs, apps/desktop/ui/main-window.slint in use by #1028",
+    "held_by": [
+     "#1028"
+    ]
+   }
+  ],
   "held": [],
   "main_red": false,
   "codex_running": 3,
@@ -21,7 +33,7 @@
    }
   ]
  },
- "generated": "2026-12-25T15:18:26+00:00",
+ "generated": "2026-12-25T15:19:14+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 3,
  "active": 3,
@@ -40,8 +52,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 83,
-   "elapsed_seconds": 83,
+   "active_seconds": 131,
+   "elapsed_seconds": 131,
    "started": "2026-12-25T15:17:03+00:00",
    "finished": null,
    "run_started": "2026-12-25T15:17:06Z",
@@ -61,8 +73,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 19,
-   "elapsed_seconds": 22,
+   "active_seconds": 67,
+   "elapsed_seconds": 70,
    "started": "2026-12-25T15:18:04+00:00",
    "finished": null,
    "run_started": "2026-12-25T15:18:07Z",
@@ -82,8 +94,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 19,
-   "elapsed_seconds": 19,
+   "active_seconds": 67,
+   "elapsed_seconds": 67,
    "started": "2026-12-25T15:18:07+00:00",
    "finished": null,
    "run_started": "2026-12-25T15:18:10Z",
