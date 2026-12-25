@@ -1,0 +1,15 @@
+{
+  "layer_name": "Layer name",
+  "layer_background": "Background",
+  "layer_add": "Add new layer",
+  "layer_delete": "Delete layer",
+  "layer_move_up": "Move layer up",
+  "layer_move_down": "Move layer down",
+  "layer_visible": "Visible",
+  "layer_numbered": "Layer {number}",
+  "layer_copy": "{name} copy",
+  "layer_merge": "Merge Layer Down",
+  "layer_duplicate": "Duplicate layer",
+  "layer_properties": "Layer Properties",
+  "layer_opacity": "Opacity"
+}

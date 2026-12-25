@@ -1,0 +1,15 @@
+{
+  "layer_name": "Accessible name for the layer rename field in the status bar and Layers panel. Two words.",
+  "layer_background": "Default name of the background layer in the Layers panel. One noun.",
+  "layer_add": "Layers panel tooltip to create a layer. Short command, shortcut added.",
+  "layer_delete": "Layers panel tooltip to remove the selected layer. Short command, shortcut added.",
+  "layer_move_up": "Layers panel tooltip to raise a layer one position in the stack. Short command.",
+  "layer_move_down": "Layers panel tooltip to lower a layer one position in the stack. Short command.",
+  "layer_visible": "Layer Properties checkbox and accessible prefix before a layer name in the panel. One adjective.",
+  "layer_numbered": "Default name in the Layers panel. {number} is the layer count after adding the new layer. One noun plus number.",
+  "layer_copy": "Layers panel name for a duplicate. {name} is the source layer name. Use a short noun meaning copy.",
+  "layer_merge": "Layers panel tooltip to combine the active layer with the one beneath. Short command.",
+  "layer_duplicate": "Layers panel tooltip to make a copy of the active layer. Short verb phrase.",
+  "layer_properties": "Dialog title and Layers panel tooltip for editing layer settings. Two nouns.",
+  "layer_opacity": "Layer Properties slider and numeric field label for how opaque the layer is. One noun."
+}
