@@ -1,4 +1,5 @@
 catalog_keys! {
+    global: MenusText;
     ui {
         menu_about => set_menu_about / get_menu_about,
         menu_actual_size => set_menu_actual_size / get_menu_actual_size,

@@ -1,5 +1,5 @@
 use hoshi_desktop::{
-    AppPanels, AppWindow, ColorsText, DesktopTheme, FileAction, FloatRect, ToolsText, Translations,
+    AppPanels, AppWindow, ColorsText, DesktopTheme, FileAction, FloatRect, MenusText, ToolsText,
 };
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use slint::platform::{PointerEventButton, WindowEvent};
@@ -690,7 +690,7 @@ fn startup_corners_follow_workspace_growth_and_view_reset_restores_them() {
     ui.set_layers_float(layers);
     flush(ui);
 
-    let text = ui.global::<Translations>();
+    let text = ui.global::<MenusText>();
     ElementHandle::find_by_accessible_label(ui, &text.get_menu_view())
         .next()
         .unwrap()

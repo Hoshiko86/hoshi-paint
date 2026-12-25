@@ -21,6 +21,7 @@ export { LayersWindow, LayerRow } from "layers.slint";
 import { HistoryPanel, HistoryRow } from "history.slint";
 import { DesktopCommandBars, DocumentTabs, DesktopStatusBar, DocumentTabRow } from "app-chrome.slint";
 import { DesktopTheme } from "theme.slint";
+import { MenusText } from "text/menus.slint";
 import { Translations } from "localization.slint";
 export { HistoryWindow, HistoryRow } from "history.slint";
 export { ColorPickerWindow, PaletteSwatch, NamedColorSuggestion } from "colors.slint";
@@ -32,6 +33,7 @@ export { DialogsText } from "text/dialogs.slint";
 export { ErrorsText } from "text/errors.slint";
 export { HistoryText } from "text/history.slint";
 export { LayersText } from "text/layers.slint";
+export { MenusText } from "text/menus.slint";
 export { ToolsText } from "text/tools.slint";
 export enum FloatingPanel { tools, colors, history, layers }
 export enum ClipboardCommand {
@@ -485,100 +487,100 @@ export component AppWindow inherits Window {
     function close-about() { root.about-open = false; canvas-focus.focus(); }
     private property <bool> layer-menu-enabled: root.has-document && !root.modal-visible;
     MenuBar {
-        Menu { title: Translations.menu-file;
-            MenuItem { title: Translations.menu-new; shortcut: @keys(Control + N); enabled: !root.modal-visible; activated => { root.file-action(FileAction.new); } }
-            MenuItem { title: Translations.menu-open; shortcut: @keys(Control + O); enabled: !root.modal-visible; activated => { root.file-action(FileAction.open); } }
-            Menu { title: Translations.menu-open-recent;
+        Menu { title: MenusText.menu-file;
+            MenuItem { title: MenusText.menu-new; shortcut: @keys(Control + N); enabled: !root.modal-visible; activated => { root.file-action(FileAction.new); } }
+            MenuItem { title: MenusText.menu-open; shortcut: @keys(Control + O); enabled: !root.modal-visible; activated => { root.file-action(FileAction.open); } }
+            Menu { title: MenusText.menu-open-recent;
                 for path[index] in root.recent-files: MenuItem { title: path; enabled: !root.modal-visible; activated => { root.open-recent(index); } }
                 MenuSeparator { }
-                MenuItem { title: Translations.menu-clear-recent; enabled: !root.modal-visible; activated => { root.clear-recent(); } }
+                MenuItem { title: MenusText.menu-clear-recent; enabled: !root.modal-visible; activated => { root.clear-recent(); } }
             }
             MenuSeparator { }
-            MenuItem { title: Translations.menu-save; shortcut: @keys(Control + S); enabled: root.has-document && !root.modal-visible; activated => { root.file-action(FileAction.save); } }
-            MenuItem { title: Translations.menu-save-as; shortcut: @keys(Control + Shift + S); enabled: root.has-document && !root.modal-visible; activated => { root.file-action(FileAction.save-as); } }
-            MenuItem { title: Translations.menu-save-all; shortcut: @keys(Control + Alt + S); enabled: root.any-dirty && !root.modal-visible; activated => { root.file-action(FileAction.save-all); } }
+            MenuItem { title: MenusText.menu-save; shortcut: @keys(Control + S); enabled: root.has-document && !root.modal-visible; activated => { root.file-action(FileAction.save); } }
+            MenuItem { title: MenusText.menu-save-as; shortcut: @keys(Control + Shift + S); enabled: root.has-document && !root.modal-visible; activated => { root.file-action(FileAction.save-as); } }
+            MenuItem { title: MenusText.menu-save-all; shortcut: @keys(Control + Alt + S); enabled: root.any-dirty && !root.modal-visible; activated => { root.file-action(FileAction.save-all); } }
             MenuSeparator { }
-            MenuItem { title: Translations.menu-close; shortcut: @keys(Control + W); enabled: root.has-document && !root.modal-visible; activated => { root.file-action(FileAction.close); } }
-            MenuItem { title: Translations.menu-close-all; shortcut: @keys(Control + Shift + W); enabled: root.has-document && !root.modal-visible; activated => { root.file-action(FileAction.close-all); } }
-            MenuItem { title: Translations.menu-exit; enabled: !root.modal-visible; activated => { root.file-action(FileAction.exit); } }
+            MenuItem { title: MenusText.menu-close; shortcut: @keys(Control + W); enabled: root.has-document && !root.modal-visible; activated => { root.file-action(FileAction.close); } }
+            MenuItem { title: MenusText.menu-close-all; shortcut: @keys(Control + Shift + W); enabled: root.has-document && !root.modal-visible; activated => { root.file-action(FileAction.close-all); } }
+            MenuItem { title: MenusText.menu-exit; enabled: !root.modal-visible; activated => { root.file-action(FileAction.exit); } }
         }
-        Menu { title: Translations.menu-edit;
-            MenuItem { title: Translations.menu-undo; shortcut: @keys(Control + Z); enabled: !root.modal-visible && (root.can-undo || root.has-shape); activated => { root.action(0); } }
-            MenuItem { title: Translations.menu-redo; shortcut: @keys(Control + Y); enabled: !root.modal-visible && root.can-redo && !root.has-shape; activated => { root.action(1); } }
+        Menu { title: MenusText.menu-edit;
+            MenuItem { title: MenusText.menu-undo; shortcut: @keys(Control + Z); enabled: !root.modal-visible && (root.can-undo || root.has-shape); activated => { root.action(0); } }
+            MenuItem { title: MenusText.menu-redo; shortcut: @keys(Control + Y); enabled: !root.modal-visible && root.can-redo && !root.has-shape; activated => { root.action(1); } }
             MenuSeparator { }
-            MenuItem { title: Translations.menu-cut; shortcut: !TextInputInterface.text-input-focused ? @keys(Control + X) : @keys(); enabled: root.has-document && !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.cut); } }
-            MenuItem { title: Translations.menu-copy; shortcut: !TextInputInterface.text-input-focused ? @keys(Control + C) : @keys(); enabled: root.has-document && !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.copy); } }
-            MenuItem { title: Translations.menu-copy-flattened; shortcut: !TextInputInterface.text-input-focused ? @keys(Control + Shift + C) : @keys(); enabled: root.has-document && !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.copy-flattened); } }
-            MenuItem { title: Translations.menu-paste; shortcut: !TextInputInterface.text-input-focused ? @keys(Control + V) : @keys(); enabled: root.has-document && !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.paste); } }
-            MenuItem { title: Translations.menu-paste-into-new-layer; shortcut: !TextInputInterface.text-input-focused ? @keys(Control + Shift + V) : @keys(); enabled: root.has-document && !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.paste-into-new-layer); } }
-            MenuItem { title: Translations.menu-paste-into-new-image; shortcut: !TextInputInterface.text-input-focused ? @keys(Control + Alt + V) : @keys(); enabled: !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.paste-into-new-image); } }
-            MenuItem { title: Translations.menu-copy-selection; shortcut: !TextInputInterface.text-input-focused ? @keys(Control + Alt + Shift + C) : @keys(); enabled: root.selection-enabled; activated => { root.clipboard-command(ClipboardCommand.copy-selection); } }
-            Menu { title: Translations.menu-paste-selection; enabled: root.has-document && !root.modal-visible;
-                MenuItem { title: Translations.menu-paste-selection-replace; shortcut: !TextInputInterface.text-input-focused ? @keys(Control + Alt + Shift + V) : @keys(); enabled: root.has-document && !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.paste-selection-replace); } }
-                MenuItem { title: Translations.menu-paste-selection-add; enabled: root.has-document && !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.paste-selection-add); } }
-                MenuItem { title: Translations.menu-paste-selection-exclude; enabled: root.has-document && !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.paste-selection-exclude); } }
-                MenuItem { title: Translations.menu-paste-selection-intersect; enabled: root.has-document && !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.paste-selection-intersect); } }
-                MenuItem { title: Translations.menu-paste-selection-invert; enabled: root.has-document && !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.paste-selection-invert); } }
+            MenuItem { title: MenusText.menu-cut; shortcut: !TextInputInterface.text-input-focused ? @keys(Control + X) : @keys(); enabled: root.has-document && !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.cut); } }
+            MenuItem { title: MenusText.menu-copy; shortcut: !TextInputInterface.text-input-focused ? @keys(Control + C) : @keys(); enabled: root.has-document && !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.copy); } }
+            MenuItem { title: MenusText.menu-copy-flattened; shortcut: !TextInputInterface.text-input-focused ? @keys(Control + Shift + C) : @keys(); enabled: root.has-document && !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.copy-flattened); } }
+            MenuItem { title: MenusText.menu-paste; shortcut: !TextInputInterface.text-input-focused ? @keys(Control + V) : @keys(); enabled: root.has-document && !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.paste); } }
+            MenuItem { title: MenusText.menu-paste-into-new-layer; shortcut: !TextInputInterface.text-input-focused ? @keys(Control + Shift + V) : @keys(); enabled: root.has-document && !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.paste-into-new-layer); } }
+            MenuItem { title: MenusText.menu-paste-into-new-image; shortcut: !TextInputInterface.text-input-focused ? @keys(Control + Alt + V) : @keys(); enabled: !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.paste-into-new-image); } }
+            MenuItem { title: MenusText.menu-copy-selection; shortcut: !TextInputInterface.text-input-focused ? @keys(Control + Alt + Shift + C) : @keys(); enabled: root.selection-enabled; activated => { root.clipboard-command(ClipboardCommand.copy-selection); } }
+            Menu { title: MenusText.menu-paste-selection; enabled: root.has-document && !root.modal-visible;
+                MenuItem { title: MenusText.menu-paste-selection-replace; shortcut: !TextInputInterface.text-input-focused ? @keys(Control + Alt + Shift + V) : @keys(); enabled: root.has-document && !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.paste-selection-replace); } }
+                MenuItem { title: MenusText.menu-paste-selection-add; enabled: root.has-document && !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.paste-selection-add); } }
+                MenuItem { title: MenusText.menu-paste-selection-exclude; enabled: root.has-document && !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.paste-selection-exclude); } }
+                MenuItem { title: MenusText.menu-paste-selection-intersect; enabled: root.has-document && !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.paste-selection-intersect); } }
+                MenuItem { title: MenusText.menu-paste-selection-invert; enabled: root.has-document && !root.modal-visible; activated => { root.clipboard-command(ClipboardCommand.paste-selection-invert); } }
             }
             MenuSeparator { }
-            MenuItem { title: Translations.menu-select-all; shortcut: @keys(Control + A); enabled: root.has-document && !root.modal-visible && !TextInputInterface.text-input-focused; activated => { root.selection-command(SelectionCommand.select-all); } }
-            MenuItem { title: Translations.menu-deselect; shortcut: @keys(Control + D); enabled: root.selection-enabled; activated => { root.selection-command(SelectionCommand.deselect); } }
-            MenuItem { title: Translations.menu-invert-selection; shortcut: @keys(Control + I); enabled: root.has-document && !root.modal-visible; activated => { root.selection-command(SelectionCommand.invert); } }
-            MenuItem { title: Translations.menu-erase-selection; shortcut: root.canvas-keys ? @keys(Delete) : @keys(); enabled: root.selection-enabled; activated => { root.selection-command(SelectionCommand.erase); } }
-            MenuItem { title: Translations.menu-fill-selection; shortcut: root.canvas-keys ? @keys(Backspace) : @keys(); enabled: root.selection-enabled; activated => { root.selection-command(SelectionCommand.fill); } }
+            MenuItem { title: MenusText.menu-select-all; shortcut: @keys(Control + A); enabled: root.has-document && !root.modal-visible && !TextInputInterface.text-input-focused; activated => { root.selection-command(SelectionCommand.select-all); } }
+            MenuItem { title: MenusText.menu-deselect; shortcut: @keys(Control + D); enabled: root.selection-enabled; activated => { root.selection-command(SelectionCommand.deselect); } }
+            MenuItem { title: MenusText.menu-invert-selection; shortcut: @keys(Control + I); enabled: root.has-document && !root.modal-visible; activated => { root.selection-command(SelectionCommand.invert); } }
+            MenuItem { title: MenusText.menu-erase-selection; shortcut: root.canvas-keys ? @keys(Delete) : @keys(); enabled: root.selection-enabled; activated => { root.selection-command(SelectionCommand.erase); } }
+            MenuItem { title: MenusText.menu-fill-selection; shortcut: root.canvas-keys ? @keys(Backspace) : @keys(); enabled: root.selection-enabled; activated => { root.selection-command(SelectionCommand.fill); } }
         }
-        Menu { title: Translations.menu-view;
-            MenuItem { title: Translations.menu-zoom-in; shortcut: @keys(Control + Plus); enabled: root.has-document && !root.modal-visible; activated => { root.zoom-step(root.canvas-width / 2, root.canvas-height / 2, true); } }
-            MenuItem { title: Translations.menu-zoom-out; shortcut: @keys(Control + HyphenMinus); enabled: root.has-document && !root.modal-visible; activated => { root.zoom-step(root.canvas-width / 2, root.canvas-height / 2, false); } }
-            MenuItem { title: Translations.menu-zoom-window; shortcut: @keys(Control + B); enabled: root.has-document && !root.modal-visible; activated => { root.fit-canvas(); } }
-            MenuItem { title: Translations.menu-zoom-selection; shortcut: @keys(Control + Shift + B); enabled: root.has-document && !root.modal-visible; activated => { root.zoom-to-selection(); } }
-            MenuItem { title: Translations.menu-actual-size; shortcut: @keys(Control + "0"); enabled: root.has-document && !root.modal-visible; activated => { root.action(4); } }
-            MenuItem { title: Translations.menu-pixel-grid; checkable: true; checked <=> root.pixel-grid; enabled: root.has-document && !root.modal-visible; activated => { root.refresh-pixel-grid(); } }
+        Menu { title: MenusText.menu-view;
+            MenuItem { title: MenusText.menu-zoom-in; shortcut: @keys(Control + Plus); enabled: root.has-document && !root.modal-visible; activated => { root.zoom-step(root.canvas-width / 2, root.canvas-height / 2, true); } }
+            MenuItem { title: MenusText.menu-zoom-out; shortcut: @keys(Control + HyphenMinus); enabled: root.has-document && !root.modal-visible; activated => { root.zoom-step(root.canvas-width / 2, root.canvas-height / 2, false); } }
+            MenuItem { title: MenusText.menu-zoom-window; shortcut: @keys(Control + B); enabled: root.has-document && !root.modal-visible; activated => { root.fit-canvas(); } }
+            MenuItem { title: MenusText.menu-zoom-selection; shortcut: @keys(Control + Shift + B); enabled: root.has-document && !root.modal-visible; activated => { root.zoom-to-selection(); } }
+            MenuItem { title: MenusText.menu-actual-size; shortcut: @keys(Control + "0"); enabled: root.has-document && !root.modal-visible; activated => { root.action(4); } }
+            MenuItem { title: MenusText.menu-pixel-grid; checkable: true; checked <=> root.pixel-grid; enabled: root.has-document && !root.modal-visible; activated => { root.refresh-pixel-grid(); } }
             MenuSeparator { }
-            MenuItem { title: Translations.menu-reset-layout; enabled: !root.modal-visible; activated => { root.reset-layout(); } }
+            MenuItem { title: MenusText.menu-reset-layout; enabled: !root.modal-visible; activated => { root.reset-layout(); } }
         }
-        Menu { title: Translations.menu-image;
-            MenuItem { title: Translations.menu-crop-to-selection; shortcut: @keys(Control + Shift + X); enabled: root.selection-enabled; activated => { root.selection-command(SelectionCommand.crop); } }
+        Menu { title: MenusText.menu-image;
+            MenuItem { title: MenusText.menu-crop-to-selection; shortcut: @keys(Control + Shift + X); enabled: root.selection-enabled; activated => { root.selection-command(SelectionCommand.crop); } }
             MenuSeparator { }
-            MenuItem { title: Translations.menu-resize; shortcut: @keys(Control + R); enabled: root.has-document && !root.modal-visible; activated => { root.show-image-settings(ImageDialog.resize); } }
-            MenuItem { title: Translations.menu-canvas-size; shortcut: @keys(Control + Shift + R); enabled: root.has-document && !root.modal-visible; activated => { root.show-image-settings(ImageDialog.canvas-size); } }
+            MenuItem { title: MenusText.menu-resize; shortcut: @keys(Control + R); enabled: root.has-document && !root.modal-visible; activated => { root.show-image-settings(ImageDialog.resize); } }
+            MenuItem { title: MenusText.menu-canvas-size; shortcut: @keys(Control + Shift + R); enabled: root.has-document && !root.modal-visible; activated => { root.show-image-settings(ImageDialog.canvas-size); } }
             MenuSeparator { }
-            MenuItem { title: Translations.menu-flip-horizontal; enabled: root.has-document && !root.modal-visible; activated => { root.image-command(0); } }
-            MenuItem { title: Translations.menu-flip-vertical; enabled: root.has-document && !root.modal-visible; activated => { root.image-command(1); } }
-            MenuItem { title: Translations.menu-rotate-clockwise; shortcut: @keys(Control + H); enabled: root.has-document && !root.modal-visible; activated => { root.image-command(2); } }
-            MenuItem { title: Translations.menu-rotate-counter-clockwise; shortcut: @keys(Control + G); enabled: root.has-document && !root.modal-visible; activated => { root.image-command(3); } }
-            MenuItem { title: Translations.menu-rotate-180; enabled: root.has-document && !root.modal-visible; activated => { root.image-command(4); } }
+            MenuItem { title: MenusText.menu-flip-horizontal; enabled: root.has-document && !root.modal-visible; activated => { root.image-command(0); } }
+            MenuItem { title: MenusText.menu-flip-vertical; enabled: root.has-document && !root.modal-visible; activated => { root.image-command(1); } }
+            MenuItem { title: MenusText.menu-rotate-clockwise; shortcut: @keys(Control + H); enabled: root.has-document && !root.modal-visible; activated => { root.image-command(2); } }
+            MenuItem { title: MenusText.menu-rotate-counter-clockwise; shortcut: @keys(Control + G); enabled: root.has-document && !root.modal-visible; activated => { root.image-command(3); } }
+            MenuItem { title: MenusText.menu-rotate-180; enabled: root.has-document && !root.modal-visible; activated => { root.image-command(4); } }
             MenuSeparator { }
-            MenuItem { title: Translations.menu-flatten; shortcut: @keys(Control + Shift + F); enabled: root.has-document && !root.modal-visible && root.can-flatten; activated => { root.image-command(5); } }
+            MenuItem { title: MenusText.menu-flatten; shortcut: @keys(Control + Shift + F); enabled: root.has-document && !root.modal-visible && root.can-flatten; activated => { root.image-command(5); } }
         }
-        Menu { title: Translations.menu-layers;
-            MenuItem { title: Translations.menu-layer-add; shortcut: @keys(Control + Shift + N); enabled: root.layer-menu-enabled && root.layers-can-add; activated => { root.shortcut("n", true, true, false, false); } }
-            MenuItem { title: Translations.menu-layer-import; enabled: root.layer-menu-enabled; activated => { root.import-from-file(); } }
-            MenuItem { title: Translations.menu-layer-delete; shortcut: @keys(Control + Shift + Delete); enabled: root.layer-menu-enabled && root.layers-can-delete; activated => { root.shortcut(Key.Delete, true, true, false, false); } }
-            MenuItem { title: Translations.menu-layer-duplicate; shortcut: @keys(Control + Shift + D); enabled: root.layer-menu-enabled && root.layers-can-add; activated => { root.shortcut("d", true, true, false, false); } }
-            MenuItem { title: Translations.menu-layer-merge; shortcut: @keys(Control + M); enabled: root.layer-menu-enabled && root.layers-can-merge; activated => { root.shortcut("m", true, false, false, false); } }
-            MenuItem { title: Translations.menu-layer-visibility; shortcut: @keys(Control + Comma); enabled: root.layer-menu-enabled; activated => { root.shortcut(",", true, false, false, false); } }
+        Menu { title: MenusText.menu-layers;
+            MenuItem { title: MenusText.menu-layer-add; shortcut: @keys(Control + Shift + N); enabled: root.layer-menu-enabled && root.layers-can-add; activated => { root.shortcut("n", true, true, false, false); } }
+            MenuItem { title: MenusText.menu-layer-import; enabled: root.layer-menu-enabled; activated => { root.import-from-file(); } }
+            MenuItem { title: MenusText.menu-layer-delete; shortcut: @keys(Control + Shift + Delete); enabled: root.layer-menu-enabled && root.layers-can-delete; activated => { root.shortcut(Key.Delete, true, true, false, false); } }
+            MenuItem { title: MenusText.menu-layer-duplicate; shortcut: @keys(Control + Shift + D); enabled: root.layer-menu-enabled && root.layers-can-add; activated => { root.shortcut("d", true, true, false, false); } }
+            MenuItem { title: MenusText.menu-layer-merge; shortcut: @keys(Control + M); enabled: root.layer-menu-enabled && root.layers-can-merge; activated => { root.shortcut("m", true, false, false, false); } }
+            MenuItem { title: MenusText.menu-layer-visibility; shortcut: @keys(Control + Comma); enabled: root.layer-menu-enabled; activated => { root.shortcut(",", true, false, false, false); } }
             MenuSeparator { }
-            MenuItem { title: Translations.menu-layer-flip-horizontal; enabled: root.layer-menu-enabled; activated => { root.layer-flip-horizontal(); } }
-            MenuItem { title: Translations.menu-layer-flip-vertical; enabled: root.layer-menu-enabled; activated => { root.layer-flip-vertical(); } }
-            MenuItem { title: Translations.menu-layer-rotate-180; enabled: root.layer-menu-enabled; activated => { root.layer-rotate-180(); } }
+            MenuItem { title: MenusText.menu-layer-flip-horizontal; enabled: root.layer-menu-enabled; activated => { root.layer-flip-horizontal(); } }
+            MenuItem { title: MenusText.menu-layer-flip-vertical; enabled: root.layer-menu-enabled; activated => { root.layer-flip-vertical(); } }
+            MenuItem { title: MenusText.menu-layer-rotate-180; enabled: root.layer-menu-enabled; activated => { root.layer-rotate-180(); } }
             MenuSeparator { }
-            MenuItem { title: Translations.menu-layer-top; shortcut: @keys(Control + Alt + PageUp); enabled: root.layer-menu-enabled && root.layers-can-up; activated => { root.shortcut(Key.PageUp, true, false, true, false); } }
-            MenuItem { title: Translations.menu-layer-above; shortcut: @keys(Alt + PageUp); enabled: root.layer-menu-enabled && root.layers-can-up; activated => { root.shortcut(Key.PageUp, false, false, true, false); } }
-            MenuItem { title: Translations.menu-layer-below; shortcut: @keys(Alt + PageDown); enabled: root.layer-menu-enabled && root.layers-can-down; activated => { root.shortcut(Key.PageDown, false, false, true, false); } }
-            MenuItem { title: Translations.menu-layer-bottom; shortcut: @keys(Control + Alt + PageDown); enabled: root.layer-menu-enabled && root.layers-can-down; activated => { root.shortcut(Key.PageDown, true, false, true, false); } }
+            MenuItem { title: MenusText.menu-layer-top; shortcut: @keys(Control + Alt + PageUp); enabled: root.layer-menu-enabled && root.layers-can-up; activated => { root.shortcut(Key.PageUp, true, false, true, false); } }
+            MenuItem { title: MenusText.menu-layer-above; shortcut: @keys(Alt + PageUp); enabled: root.layer-menu-enabled && root.layers-can-up; activated => { root.shortcut(Key.PageUp, false, false, true, false); } }
+            MenuItem { title: MenusText.menu-layer-below; shortcut: @keys(Alt + PageDown); enabled: root.layer-menu-enabled && root.layers-can-down; activated => { root.shortcut(Key.PageDown, false, false, true, false); } }
+            MenuItem { title: MenusText.menu-layer-bottom; shortcut: @keys(Control + Alt + PageDown); enabled: root.layer-menu-enabled && root.layers-can-down; activated => { root.shortcut(Key.PageDown, true, false, true, false); } }
             MenuSeparator { }
-            MenuItem { title: Translations.menu-layer-move-top; shortcut: @keys(Control + Alt + Shift + PageUp); enabled: root.layer-menu-enabled && root.layers-can-up; activated => { root.shortcut(Key.PageUp, true, true, true, false); } }
-            MenuItem { title: Translations.menu-layer-move-up; shortcut: @keys(Alt + Shift + PageUp); enabled: root.layer-menu-enabled && root.layers-can-up; activated => { root.shortcut(Key.PageUp, false, true, true, false); } }
-            MenuItem { title: Translations.menu-layer-move-down; shortcut: @keys(Alt + Shift + PageDown); enabled: root.layer-menu-enabled && root.layers-can-down; activated => { root.shortcut(Key.PageDown, false, true, true, false); } }
-            MenuItem { title: Translations.menu-layer-move-bottom; shortcut: @keys(Control + Alt + Shift + PageDown); enabled: root.layer-menu-enabled && root.layers-can-down; activated => { root.shortcut(Key.PageDown, true, true, true, false); } }
+            MenuItem { title: MenusText.menu-layer-move-top; shortcut: @keys(Control + Alt + Shift + PageUp); enabled: root.layer-menu-enabled && root.layers-can-up; activated => { root.shortcut(Key.PageUp, true, true, true, false); } }
+            MenuItem { title: MenusText.menu-layer-move-up; shortcut: @keys(Alt + Shift + PageUp); enabled: root.layer-menu-enabled && root.layers-can-up; activated => { root.shortcut(Key.PageUp, false, true, true, false); } }
+            MenuItem { title: MenusText.menu-layer-move-down; shortcut: @keys(Alt + Shift + PageDown); enabled: root.layer-menu-enabled && root.layers-can-down; activated => { root.shortcut(Key.PageDown, false, true, true, false); } }
+            MenuItem { title: MenusText.menu-layer-move-bottom; shortcut: @keys(Control + Alt + Shift + PageDown); enabled: root.layer-menu-enabled && root.layers-can-down; activated => { root.shortcut(Key.PageDown, true, true, true, false); } }
             MenuSeparator { }
-            MenuItem { title: Translations.menu-layer-properties; shortcut: @keys(F4); enabled: root.layer-menu-enabled; activated => { root.shortcut(Key.F4, false, false, false, false); } }
+            MenuItem { title: MenusText.menu-layer-properties; shortcut: @keys(F4); enabled: root.layer-menu-enabled; activated => { root.shortcut(Key.F4, false, false, false, false); } }
         }
         Menu {
-            title: Translations.menu-help;
+            title: MenusText.menu-help;
             MenuItem {
-                title: Translations.menu-about;
+                title: MenusText.menu-about;
                 activated => { root.show-about(); }
             }
         }
@@ -1048,7 +1050,7 @@ export component AppWindow inherits Window {
                     Text { text: "Copyright 2026 Hoshi Paint contributors\nGNU GPL version 3 only · GPL-3.0-only"; wrap: word-wrap; color: #b8c2d1; }
                     Text { text: "Icons: Lucide 1.71.0 · lucide.dev\nISC / MIT · Lucide and Feather contributors\nCursor adapted with contrast outline. See THIRD_PARTY_NOTICES.md."; wrap: word-wrap; color: #b8c2d1; font-size: DesktopTheme.font-small; }
                     AboutSlint { }
-                    Button { text: Translations.menu-close; clicked => { root.close-about(); } }
+                    Button { text: MenusText.menu-close; clicked => { root.close-about(); } }
                 }
             }
         }
