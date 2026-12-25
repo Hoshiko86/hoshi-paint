@@ -1,12 +1,24 @@
 {
  "pipeline": {
-  "slots_used": 1,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
   "codex_running": 0,
   "merge_line": [
+   {
+    "pr": 1052,
+    "title": "[ADJ-3] Add Posterize and Sepia core adjustments and history labels",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1052",
+    "stage": "ci",
+    "waits": "CI running: Analyze (actions), Analyze (python), Analyze (rust) and 7 more",
+    "auto": true,
+    "opened": "2026-12-25T18:31:31Z",
+    "since": "2026-12-25T18:31:52Z",
+    "runner_wait_since": "2026-12-25T18:31:57Z",
+    "blocks": []
+   },
    {
     "pr": 1047,
     "title": "Agent pipeline: current catalog paths, smoke in CI, scope check, run records, evidence-based withdrawal",
@@ -33,10 +45,10 @@
    }
   ]
  },
- "generated": "2026-12-25T18:13:16+00:00",
+ "generated": "2026-12-25T18:31:46+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 2,
  "rows": [
   {
    "issue": 1032,
@@ -53,11 +65,32 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 2243,
-   "elapsed_seconds": 4610,
+   "elapsed_seconds": 5720,
    "started": "2026-12-25T16:56:26+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1051"
+  },
+  {
+   "issue": 1035,
+   "title": "[ADJ-3] Posterize and Sepia adjustments in the core",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1035",
+   "pr": 1052,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1052",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 12,
+   "elapsed_seconds": 15,
+   "started": "2026-12-25T18:31:31+00:00",
+   "finished": null,
+   "run_started": "2026-12-25T18:31:34Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51829669131"
   },
   {
    "issue": 1002,
@@ -115,7 +148,7 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 972,
+   "active_seconds": 0,
    "elapsed_seconds": 2233,
    "started": "2026-12-25T06:41:38+00:00",
    "finished": "2026-12-25T07:18:51+00:00",
