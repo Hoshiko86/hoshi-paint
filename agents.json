@@ -33,10 +33,10 @@
    }
   ]
  },
- "generated": "2026-12-25T21:20:33+00:00",
+ "generated": "2026-12-25T21:21:28+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 2,
+ "active": 1,
  "rows": [
   {
    "issue": 1056,
@@ -60,33 +60,12 @@
     "deferred": 2,
     "answered_at": "2026-12-25T21:09:18+00:00"
    },
-   "active_seconds": 2169,
-   "elapsed_seconds": 2169,
+   "active_seconds": 2224,
+   "elapsed_seconds": 2224,
    "started": "2026-12-25T20:44:24+00:00",
    "finished": null,
    "run_started": "2026-12-25T21:07:37Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51848155268"
-  },
-  {
-   "issue": 1057,
-   "title": "[FX-2] Controller effect API: begin, adjust, apply, cancel",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1057",
-   "pr": 1058,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1058",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2163,
-   "elapsed_seconds": 2166,
-   "started": "2026-12-25T20:44:27+00:00",
-   "finished": null,
-   "run_started": "2026-12-25T21:05:13Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51847865566"
   },
   {
    "issue": 1005,
@@ -492,6 +471,27 @@
    "finished": "2026-12-25T19:40:06+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1054"
+  },
+  {
+   "issue": 1057,
+   "title": "[FX-2] Controller effect API: begin, adjust, apply, cancel",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1057",
+   "pr": 1058,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1058",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 2178,
+   "elapsed_seconds": 2181,
+   "started": "2026-12-25T20:44:27+00:00",
+   "finished": "2026-12-25T21:20:48+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1058"
   },
   {
    "issue": 1006,
