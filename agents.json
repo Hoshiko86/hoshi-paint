@@ -1,11 +1,11 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
    {
     "pr": 1052,
@@ -32,6 +32,18 @@
     "blocks": []
    },
    {
+    "pr": 1054,
+    "title": "[SAVE-4] Flat export reuses the staged composite instead of building a second one",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1054",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-25T19:02:34Z",
+    "since": "2026-12-25T19:02:39Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
+   {
     "pr": 1051,
     "title": "[ADR19-P11] Move the menu strings into their own Slint global",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1051",
@@ -45,31 +57,31 @@
    }
   ]
  },
- "generated": "2026-12-25T19:00:33+00:00",
+ "generated": "2026-12-25T19:02:48+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
+ "agents_working": 0,
  "active": 3,
  "rows": [
   {
    "issue": 1040,
    "title": "[SAVE-4] Flat export reuses the staged composite instead of building a second one",
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1040",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
+   "pr": 1054,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1054",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1156,
-   "elapsed_seconds": 1156,
+   "active_seconds": 1291,
+   "elapsed_seconds": 1291,
    "started": "2026-12-25T18:41:17+00:00",
    "finished": null,
-   "run_started": "2026-12-25T18:41:20Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51830851365"
+   "run_started": "2026-12-25T19:02:38Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51833398644"
   },
   {
    "issue": 1035,
@@ -93,8 +105,8 @@
     "deferred": 1,
     "answered_at": "2026-12-25T18:33:27+00:00"
    },
-   "active_seconds": 1739,
-   "elapsed_seconds": 1742,
+   "active_seconds": 1874,
+   "elapsed_seconds": 1877,
    "started": "2026-12-25T18:31:31+00:00",
    "finished": null,
    "run_started": "2026-12-25T18:58:07Z",
@@ -115,7 +127,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 2243,
-   "elapsed_seconds": 7447,
+   "elapsed_seconds": 7582,
    "started": "2026-12-25T16:56:26+00:00",
    "finished": null,
    "run_started": null,
@@ -198,7 +210,7 @@
    "attempts": 1,
    "fix_rounds": 2,
    "audit": null,
-   "active_seconds": 2602,
+   "active_seconds": 1407,
    "elapsed_seconds": 3905,
    "started": "2026-12-25T07:40:52+00:00",
    "finished": "2026-12-25T08:45:57+00:00",
