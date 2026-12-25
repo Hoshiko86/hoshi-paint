@@ -142,7 +142,7 @@ fn selection_timer_updates_only_the_overlay_until_deselected() {
 
 #[test]
 fn pixel_grid_menu_toggles_only_the_overlay_and_remembers_low_zoom() {
-    use hoshi_desktop::Translations;
+    use hoshi_desktop::MenusText;
     use i_slint_backend_testing::{ElementHandle, mock_elapsed_time};
     use slint::platform::PointerEventButton;
     use std::time::Duration;
@@ -171,7 +171,7 @@ fn pixel_grid_menu_toggles_only_the_overlay_and_remembers_low_zoom() {
         ui.window().take_snapshot().unwrap();
     };
     let toggle = || {
-        let text = ui.global::<Translations>();
+        let text = ui.global::<MenusText>();
         for label in [text.get_menu_view(), text.get_menu_pixel_grid()] {
             ElementHandle::find_by_accessible_label(&ui, &label)
                 .next()

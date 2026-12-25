@@ -327,7 +327,7 @@ fn image_rotation_shortcuts_turn_pixels_once_per_press_in_every_window() {
 fn image_menu_shows_rotation_shortcuts() {
     let app = app();
     let ui = &app.ui;
-    let image = ui.global::<Translations>().get_menu_image();
+    let image = ui.global::<hoshi_desktop::MenusText>().get_menu_image();
     ElementHandle::find_by_accessible_label(ui, &image)
         .next()
         .unwrap()
@@ -511,7 +511,7 @@ fn save_menu_accelerator_consumes_the_key_and_runs_once() {
 fn file_menu_displays_the_save_accelerator() {
     let app = app();
     let ui = &app.ui;
-    let file = ui.global::<Translations>().get_menu_file();
+    let file = ui.global::<hoshi_desktop::MenusText>().get_menu_file();
     ElementHandle::find_by_accessible_label(ui, &file)
         .next()
         .unwrap()
@@ -765,7 +765,7 @@ fn zoom_to_selection_centers_the_rectangle_from_view_canvas_and_history() {
     ui.invoke_focus_canvas();
     #[cfg(target_os = "linux")]
     {
-        let text = ui.global::<Translations>();
+        let text = ui.global::<hoshi_desktop::MenusText>();
         for label in [text.get_menu_view(), text.get_menu_zoom_selection()] {
             ElementHandle::find_by_accessible_label(ui, &label)
                 .next()
@@ -823,7 +823,7 @@ fn edit_menu_undo_cancels_an_uncommitted_shape() {
     let ui = &app.ui;
     draw_rectangle(&app);
     assert!(ui.get_has_shape());
-    let translations = ui.global::<Translations>();
+    let translations = ui.global::<hoshi_desktop::MenusText>();
     ElementHandle::find_by_accessible_label(ui, &translations.get_menu_edit())
         .next()
         .unwrap()
@@ -1021,10 +1021,13 @@ fn layers_menu_activates_the_existing_add_command() {
     let app = app();
     let ui = &app.ui;
     let translations = ui.global::<Translations>();
-    ElementHandle::find_by_accessible_label(ui, &translations.get_menu_layers())
-        .next()
-        .unwrap()
-        .mock_single_click(PointerEventButton::Left);
+    ElementHandle::find_by_accessible_label(
+        ui,
+        &ui.global::<hoshi_desktop::MenusText>().get_menu_layers(),
+    )
+    .next()
+    .unwrap()
+    .mock_single_click(PointerEventButton::Left);
     ui.window().take_snapshot().unwrap();
     ElementHandle::find_by_accessible_label(ui, &translations.get_hint_layer_add())
         .next()
@@ -1210,7 +1213,7 @@ fn select_all_commits_a_live_shape_before_selecting() {
 fn edit_menu_shows_selection_shortcuts_and_activates_select_all() {
     let app = app();
     let ui = &app.ui;
-    let edit = ui.global::<Translations>().get_menu_edit();
+    let edit = ui.global::<hoshi_desktop::MenusText>().get_menu_edit();
     ElementHandle::find_by_accessible_label(ui, &edit)
         .next()
         .unwrap()
@@ -1255,7 +1258,7 @@ fn edit_menu_shows_selection_shortcuts_and_activates_select_all() {
 fn edit_and_image_menus_apply_selection_commands() {
     let app = app();
     let ui = &app.ui;
-    let translations = ui.global::<Translations>();
+    let translations = ui.global::<hoshi_desktop::MenusText>();
     let click = |label: &str| {
         ElementHandle::find_by_accessible_label(ui, label)
             .next()

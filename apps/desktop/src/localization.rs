@@ -472,11 +472,11 @@ mod tests {
                 parents.pop();
             }
             let (_, title) = declaration
-                .split_once("title: Translations.")
+                .split_once("title: MenusText.")
                 .or_else(|| {
                     lines
                         .next()
-                        .and_then(|line| line.split_once("title: Translations."))
+                        .and_then(|line| line.split_once("title: MenusText."))
                 })
                 .unwrap();
             let key = title.split_once(';').unwrap().0.replace('-', "_");
@@ -650,6 +650,7 @@ mod tests {
             (include_str!("../ui/text/errors.slint"), keys::errors::UI),
             (include_str!("../ui/text/history.slint"), keys::history::UI),
             (include_str!("../ui/text/layers.slint"), keys::layers::UI),
+            (include_str!("../ui/text/menus.slint"), keys::menus::UI),
             (include_str!("../ui/text/tools.slint"), keys::tools::UI),
         ];
         for (source, keys) in areas {

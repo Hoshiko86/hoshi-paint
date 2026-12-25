@@ -619,7 +619,7 @@ mod tests {
         let ui = include_str!("../ui/main-window.slint");
         let reset = ui
             .split("MenuItem {")
-            .find(|item| item.contains("title: Translations.menu-reset-layout;"))
+            .find(|item| item.contains("title: MenusText.menu-reset-layout;"))
             .unwrap()
             .split('}')
             .next()
@@ -631,7 +631,7 @@ mod tests {
             .filter_map(|item| {
                 let (item, keys) = item.split_once("@keys(")?;
                 let title = item
-                    .split_once("title: Translations.")
+                    .split_once("title: MenusText.")
                     .unwrap()
                     .1
                     .split_once(';')

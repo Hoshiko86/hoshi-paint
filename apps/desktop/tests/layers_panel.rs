@@ -632,7 +632,7 @@ fn layers_menu_transforms_the_active_layer() {
     ui.invoke_pointer_up(x + extent, y + extent);
     ui.invoke_action(2);
     let before = app.controller.borrow().document().undo_len();
-    let translations = ui.global::<Translations>();
+    let translations = ui.global::<hoshi_desktop::MenusText>();
     for (title, label) in [
         (
             translations.get_menu_layer_flip_horizontal(),
