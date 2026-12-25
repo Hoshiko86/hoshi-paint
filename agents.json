@@ -1,11 +1,11 @@
 {
  "pipeline": {
-  "slots_used": 3,
+  "slots_used": 1,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
    {
     "pr": 1049,
@@ -30,34 +30,46 @@
     "since": "2026-12-25T16:47:39Z",
     "runner_wait_since": null,
     "blocks": []
+   },
+   {
+    "pr": 1051,
+    "title": "[ADR19-P11] Move the menu strings into their own Slint global",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1051",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-25T17:57:51Z",
+    "since": "2026-12-25T17:57:55Z",
+    "runner_wait_since": null,
+    "blocks": []
    }
   ]
  },
- "generated": "2026-12-25T17:55:35+00:00",
+ "generated": "2026-12-25T17:58:07+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
+ "agents_working": 0,
  "active": 2,
  "rows": [
   {
    "issue": 1032,
    "title": "[ADR19-P11] Move the menu strings into their own Slint global",
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1032",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
+   "pr": 1051,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1051",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
    "questions": 2,
    "answers": 2,
    "attempts": 2,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1194,
-   "elapsed_seconds": 3549,
+   "active_seconds": 1346,
+   "elapsed_seconds": 3701,
    "started": "2026-12-25T16:56:26+00:00",
    "finished": null,
-   "run_started": "2026-12-25T17:39:55Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51823351445"
+   "run_started": "2026-12-25T17:57:54Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51825521062"
   },
   {
    "issue": 1039,
@@ -82,7 +94,7 @@
     "answered_at": "2026-12-25T16:54:42+00:00"
    },
    "active_seconds": 5201,
-   "elapsed_seconds": 5245,
+   "elapsed_seconds": 5397,
    "started": "2026-12-25T16:28:10+00:00",
    "finished": null,
    "run_started": null,
