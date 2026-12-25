@@ -841,6 +841,8 @@ ROLES = {  # (provider, role): label shown on the dashboard
     ("openai", "implement"): "Codex: implement an issue",
     ("openai", "fix"): "Codex: fix a PR after review",
     ("google", "fix"): "Gemini: fix a PR (fallback)",
+    ("openai", "audit"): "Auditor: independent audit (OpenAI)",
+    ("google", "audit"): "Auditor: independent audit (Gemini)",
     ("anthropic", "review"): "Claude: first PR review",
     ("anthropic", "recheck"): "Claude: re-check after fixes",
     ("anthropic", "scope"): "Claude: answer a Codex question",
@@ -858,6 +860,10 @@ def classify_agent_comment(comment: dict) -> tuple[str, str] | None:
         return ("anthropic", "architect")  # the owner's request starts the run
     if login != "github-actions[bot]":
         return None
+    marker = auditor_marker(body)
+    if marker and marker[0] == "audit":  # the guest provider's audit
+        provider = {"openai": "openai", "gemini": "google"}.get(marker[1].get("provider"))
+        return (provider, "audit") if provider else None
     if body.startswith("**Verdict:**"):
         return ("anthropic", "review")
     if body.startswith("**Re-check"):
@@ -879,6 +885,12 @@ def summarize_agent_runs(comments: list[dict]) -> dict[tuple[str, str], dict]:
         if not kind:
             continue
         roles.setdefault(kind, {"runs": 0, "tokens": 0})["runs"] += 1
+        if kind[1] == "audit":  # the audit records its own tokens in its marker
+            marker = auditor_marker((comment.get("body") or "").lstrip())
+            tokens = marker[1].get("tokens") if marker else None
+            if type(tokens) is int and tokens >= 0:
+                roles[kind]["tokens"] += tokens
+            continue
         found = TOKENS_RE.search(comment.get("body") or "")
         if found:  # Codex tokens, even on a Gemini reply after Codex failed
             codex = ("openai", "fix" if comment.get("_on_pr") else "implement")

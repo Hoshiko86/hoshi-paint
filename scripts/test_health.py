@@ -606,6 +606,11 @@ class SpendTests(unittest.TestCase):
         self.assertEqual(c(self.bot("✅ **Gemini (fallback: Codex failed)** pushed abc", True)), ("google", "fix"))
         self.assertIsNone(c(self.bot("✅ Auto-merged: Claude marked it ready")))
         self.assertIsNone(c(self.bot("**Verdict:** Ready", login="Hoshiko86")))
+        audit = '<!-- second-opinion-audit {"provider": "%s", "result": "evaluated"} -->\n**Independent audit'
+        self.assertEqual(c(self.bot(audit % "openai", True)), ("openai", "audit"))
+        self.assertEqual(c(self.bot(audit % "gemini", True)), ("google", "audit"))
+        self.assertIsNone(c(self.bot(audit % "other", True)))
+        self.assertIsNone(c(self.bot('<!-- second-opinion-dispositions {"findings": []} -->', True)))
 
     def test_build_spend_shares_openai_dollars_by_tokens(self):
         comments = [
@@ -613,23 +618,29 @@ class SpendTests(unittest.TestCase):
             self.bot("✅ **Codex** pushed abc; CI\n<sub>Codex tokens used: 10,000</sub>", True),
             self.bot("✅ **Gemini (fallback: Codex failed)** pushed d\n<sub>Codex tokens used: 0</sub>", True),
             self.bot("**Verdict:** Ready", True),
+            # The audit's own tokens come from its marker, never from the audit text.
+            self.bot('<!-- second-opinion-audit {"provider": "openai", "tokens": 40000} -->\n'
+                     "**Independent audit (advisory)**\nCodex tokens used: 999", True),
+            self.bot('<!-- second-opinion-audit {"provider": "openai", "tokens": "x"} -->', True),
         ]
         roles = health.summarize_agent_runs(comments)
         buckets = [{"start_time": 1766275200, "results": [
-            {"line_item": "gpt-6.3-astra, input", "amount": {"value": 3.0}},
-            {"line_item": "gpt-6.3-astra, output", "amount": {"value": 1.0}}]}]
+            {"line_item": "gpt-6.3-astra, input", "amount": {"value": 6.0}},
+            {"line_item": "gpt-6.3-astra, output", "amount": {"value": 2.0}}]}]
         out = health.build_spend(roles, buckets, 4, 100.0, None)
         by = {(r["provider"], r["role"]): r for r in out["roles"]}
         self.assertEqual(by[("openai", "implement")]["usd"], 3.0)
         self.assertEqual(by[("openai", "fix")]["usd"], 1.0)
+        self.assertEqual(by[("openai", "audit")]["usd"], 4.0)
+        self.assertEqual(by[("openai", "audit")]["runs"], 2)
         self.assertEqual(by[("google", "fix")]["runs"], 1)
         self.assertIsNone(by[("anthropic", "review")]["usd"])
-        self.assertEqual(out["providers"]["openai"]["usd"], 4.0)
-        self.assertEqual(out["providers"]["openai"]["line_items"][0], {"item": "gpt-6.3-astra, input", "usd": 3.0})
+        self.assertEqual(out["providers"]["openai"]["usd"], 8.0)
+        self.assertEqual(out["providers"]["openai"]["line_items"][0], {"item": "gpt-6.3-astra, input", "usd": 6.0})
         self.assertEqual(out["providers"]["google"]["usd"], 0.0)
-        self.assertEqual(out["usd_30d"], 104.0)
+        self.assertEqual(out["usd_30d"], 108.0)
         self.assertTrue(out["complete"])
-        self.assertEqual(out["usd_per_issue"], 26.0)
+        self.assertEqual(out["usd_per_issue"], 27.0)
 
     def test_build_spend_without_keys(self):
         out = health.build_spend({}, None, 0, None, None)

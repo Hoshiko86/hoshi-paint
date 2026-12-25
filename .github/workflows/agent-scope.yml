@@ -102,11 +102,28 @@ jobs:
         env:
           ISSUE: ${{ inputs.issue }}
           RESULT: ${{ steps.answer.outputs.structured_output }}
+          CLAUDE_RUN: ${{ steps.answer.outputs.execution_file }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         with:
           script: |
             const { owner, repo } = context.repo;
             const issue_number = Number(process.env.ISSUE);
+            // Record which Claude actually ran and its API-equivalent cost (owner,
+            // 2026-12-25): no model is pinned, so the run's own record is the truth.
+            const claudeRun = () => {
+              try {
+                const msgs = JSON.parse(require('fs').readFileSync(process.env.CLAUDE_RUN, 'utf8'));
+                const init = msgs.find(m => m.type === 'system' && m.subtype === 'init') || {};
+                const done = msgs.filter(m => m.type === 'result').pop() || {};
+                const models = Object.keys(done.modelUsage || {});
+                const rec = { model: init.model || models[0] || 'unknown', models,
+                  turns: Number.isInteger(done.num_turns) ? done.num_turns : null,
+                  minutes: typeof done.duration_ms === 'number' ? Math.round(done.duration_ms / 6000) / 10 : null,
+                  usd_api_equivalent: typeof done.total_cost_usd === 'number' ? Math.round(done.total_cost_usd * 100) / 100 : null };
+                const cost = rec.usd_api_equivalent === null ? '' : ` · ≈$${rec.usd_api_equivalent.toFixed(2)} at API prices`;
+                return `\n\n<sub>Claude: \`${rec.model}\` · ${rec.turns ?? '?'} turns · ${rec.minutes ?? '?'} min${cost}</sub>\n<!-- claude-run ${JSON.stringify(rec)} -->`;
+              } catch { return '\n\n<sub>Claude: run record unavailable</sub>'; }
+            };
             let result = {};
             try { result = JSON.parse(process.env.RESULT || '{}'); } catch {}
             const decision = result.decision;
@@ -115,7 +132,7 @@ jobs:
             const comment = (result.comment || '').replace(/@(?=[A-Za-z0-9])/g, '@\u200b').trim();
             const body = comment ||
               `**Architect:** no answer was returned. See the [workflow run](${process.env.RUN_URL}).`;
-            await github.rest.issues.createComment({ owner, repo, issue_number, body: body.slice(0, 60000) });
+            await github.rest.issues.createComment({ owner, repo, issue_number, body: body.slice(0, 60000) + claudeRun() });
             if (decision !== 'approved' && decision !== 'answered') {
               await github.rest.issues.addLabels({ owner, repo, issue_number, labels: ['needs-owner'] });
               const why = decision ? 'a scope question needs your decision' : 'the architect returned no answer';

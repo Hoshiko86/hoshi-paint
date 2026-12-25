@@ -123,6 +123,7 @@ jobs:
           ROUND: ${{ inputs.round }}
           SHA: ${{ needs.fix.outputs.sha }}
           RESULT: ${{ steps.recheck.outputs.structured_output }}
+          CLAUDE_RUN: ${{ steps.recheck.outputs.execution_file }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           AUDIT: ${{ inputs.audit }}
         with:
@@ -130,6 +131,22 @@ jobs:
             const { owner, repo } = context.repo;
             const issue_number = Number(process.env.PR);
             let result = {};
+            // Record which Claude actually ran and its API-equivalent cost (owner,
+            // 2026-12-25): no model is pinned, so the run's own record is the truth.
+            const claudeRun = () => {
+              try {
+                const msgs = JSON.parse(require('fs').readFileSync(process.env.CLAUDE_RUN, 'utf8'));
+                const init = msgs.find(m => m.type === 'system' && m.subtype === 'init') || {};
+                const done = msgs.filter(m => m.type === 'result').pop() || {};
+                const models = Object.keys(done.modelUsage || {});
+                const rec = { model: init.model || models[0] || 'unknown', models,
+                  turns: Number.isInteger(done.num_turns) ? done.num_turns : null,
+                  minutes: typeof done.duration_ms === 'number' ? Math.round(done.duration_ms / 6000) / 10 : null,
+                  usd_api_equivalent: typeof done.total_cost_usd === 'number' ? Math.round(done.total_cost_usd * 100) / 100 : null };
+                const cost = rec.usd_api_equivalent === null ? '' : ` · ≈$${rec.usd_api_equivalent.toFixed(2)} at API prices`;
+                return `\n\n<sub>Claude: \`${rec.model}\` · ${rec.turns ?? '?'} turns · ${rec.minutes ?? '?'} min${cost}</sub>\n<!-- claude-run ${JSON.stringify(rec)} -->`;
+              } catch { return '\n\n<sub>Claude: run record unavailable</sub>'; }
+            };
             try { result = JSON.parse(process.env.RESULT || '{}'); } catch {}
             const verdict = result.verdict;
             const comment = (result.comment || '').trim();
@@ -139,7 +156,7 @@ jobs:
             if (process.env.AUDIT === 'true' && verdict === 'ready') {
               body += `\n<!-- audit-fix-resolved ${JSON.stringify({ commit: process.env.SHA })} -->`;
             }
-            await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            await github.rest.issues.createComment({ owner, repo, issue_number, body: body + claudeRun() });
             // Any verdict but "ready" withdraws an earlier "ready" on this commit:
             // two reviews can run on one commit (PR 545), and only the newest counts.
             if (verdict !== 'ready' && process.env.SHA) {
