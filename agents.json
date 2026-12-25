@@ -21,32 +21,11 @@
    }
   ]
  },
- "generated": "2026-12-25T11:30:38+00:00",
+ "generated": "2026-12-25T11:35:58+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 0,
  "rows": [
-  {
-   "issue": 975,
-   "title": "[PASTE-7] Prompt to expand the canvas when a paste is larger than the image",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/975",
-   "pr": 989,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/989",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 3763,
-   "elapsed_seconds": 3767,
-   "started": "2026-12-24T10:33:04+00:00",
-   "finished": "2026-12-24T11:35:51+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/989"
-  },
   {
    "issue": 985,
    "title": "[CLONE-1] Clone Stamp stroke in core: copy pixels from a source offset",
