@@ -1,0 +1,81 @@
+# Pre-merge re-check (owner, 2026-12-21; moved here 2026-12-25 as routine
+# hardening). agent-merge.yml's gate pins the main commit it judged, merges
+# the PR head into exactly that commit on a scratch branch `recheck/<pr>-<sha>-<run>-<attempt>`
+# (made through the API, so no workflow starts), and dispatches this workflow
+# on that branch. So the PR's code never runs in main's own context; the run
+# still restores main's Rust cache (a branch run may read the default
+# branch's cache) and never saves one.
+#
+# Only agent-merge.yml dispatches this, and it deletes the branch afterwards.
+# The workflow file comes from the scratch branch, which is main plus a PR
+# that cannot touch .github/ (the gate skips those), so it is main's copy.
+# agent-merge.yml reads the result from the "Fast checks against current
+# main" step and the log between the nonce markers below.
+name: Agent pre-merge re-check
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        type: string
+        required: true
+      merge:
+        description: The scratch merge commit this run must test.
+        type: string
+        required: true
+      nonce:
+        description: Marks the log tail that agent-merge.yml copies.
+        type: string
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: agent-recheck-${{ inputs.merge }}
+  cancel-in-progress: false
+
+jobs:
+  # Runs the PR's code, so it gets a read-only token and no secrets.
+  recheck:
+    if: startsWith(github.ref, 'refs/heads/recheck/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      # Same as ci.yml's core job, so main's Rust cache matches.
+      CARGO_PROFILE_DEV_DEBUG: line-tables-only
+    steps:
+      - name: Confirm the commit under test
+        env:
+          EXPECTED: ${{ inputs.merge }}
+          ACTUAL: ${{ github.sha }}
+        run: |
+          if [ "$EXPECTED" != "$ACTUAL" ]; then
+            echo "::error::Dispatched for $EXPECTED but the branch is at $ACTUAL"
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Linux desktop prerequisites
+        run: sudo apt-get update && sudo apt-get install -y libfontconfig-dev libxkbcommon-x11-0 libxfixes3 dbus xvfb
+      - name: Install pinned Rust
+        run: rustup show
+      # Restores main's cache from ci.yml's `core` job; never saves.
+      - name: Cache Rust builds
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          shared-key: core
+          save-if: false
+      - name: Fast checks against current main
+        env:
+          NONCE: ${{ inputs.nonce }}
+        run: |
+          set -o pipefail
+          status=0
+          cargo xtask test lint 2>&1 | tee "$RUNNER_TEMP/lint.log" || status=$?
+          echo "recheck-log-begin-$NONCE"
+          tail -n 40 "$RUNNER_TEMP/lint.log"
+          echo "recheck-log-end-$NONCE"
+          exit "$status"
