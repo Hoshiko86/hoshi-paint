@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-25T06:57:30+00:00",
+ "generated": "2026-12-25T13:48:24+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "ad61b60",
+ "sha": "9ff9e65",
  "metrics": {
   "coverage": {
    "crates": [
@@ -53,7 +53,7 @@
     {
      "kind": "UI (headless)",
      "what": "desktop tests on Slint's testing backend",
-     "count": 435
+     "count": 438
     },
     {
      "kind": "Native smoke",
@@ -63,10 +63,10 @@
     {
      "kind": "Tooling",
      "what": "xtask and scripts/ tests",
-     "count": 241
+     "count": 244
     }
    ],
-   "total": 1427,
+   "total": 1433,
    "ci": {
     "executed": 1241,
     "failures": 0,
@@ -324,15 +324,15 @@
    "done_percent": 30.7,
    "as_of": "2026-12-24",
    "doc_changed": "2026-12-24T23:42:00Z",
-   "merged_since": 3,
+   "merged_since": 10,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 364,
-    "with_questions": 43,
-    "percent_clean": 88.2,
-    "questions": 53,
+    "issues": 371,
+    "with_questions": 44,
+    "percent_clean": 88.1,
+    "questions": 54,
     "owner_pings": 21,
     "worst": [
      {
@@ -398,88 +398,18 @@
     ]
    },
    "cycle": {
-    "closed": 293,
-    "median_hours": 0.68,
-    "p85_hours": 4.72,
+    "closed": 300,
+    "median_hours": 0.69,
+    "p85_hours": 3.94,
     "in_progress": [
      {
-      "number": 1009,
-      "title": "[ADR19-P2] One catalog folder per language, checks in lint",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1009",
-      "started": "2026-12-25T06:41:38+00:00"
+      "number": 1024,
+      "title": "[ADR19-P9] Move the dialog strings into their own Slint global",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1024",
+      "started": "2026-12-25T13:40:16+00:00"
      }
     ],
     "recent": [
-     {
-      "number": 931,
-      "title": "[CLEAN-31] Split desktop workspace.rs: settings forwarding and document lifecycle",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/931",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-24T03:41:37+00:00",
-      "closed": "2026-12-24T04:22:29+00:00",
-      "cycle_hours": 0.68
-     },
-     {
-      "number": 933,
-      "title": "[CLEAN-33] Move canvas rendering out of desktop lib.rs",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/933",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-24T03:41:44+00:00",
-      "closed": "2026-12-24T04:25:09+00:00",
-      "cycle_hours": 0.72
-     },
-     {
-      "number": 934,
-      "title": "[SEL-14] Selection mode in the tool options bar: Normal, Fixed Ratio, Fixed Size",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/934",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-24T04:14:39+00:00",
-      "closed": "2026-12-24T04:44:11+00:00",
-      "cycle_hours": 0.49
-     },
-     {
-      "number": 947,
-      "title": "[CLEAN-36] Move brush dab stamping out of core stroke.rs",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/947",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-24T04:40:55+00:00",
-      "closed": "2026-12-24T05:14:02+00:00",
-      "cycle_hours": 0.55
-     },
-     {
-      "number": 945,
-      "title": "[CLEAN-34] Move the save flow out of desktop documents.rs",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/945",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-24T04:40:49+00:00",
-      "closed": "2026-12-24T05:20:14+00:00",
-      "cycle_hours": 0.66
-     },
-     {
-      "number": 946,
-      "title": "[CLEAN-35] Move Affine out of core geometry.rs",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/946",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-24T04:40:52+00:00",
-      "closed": "2026-12-24T05:25:19+00:00",
-      "cycle_hours": 0.74
-     },
-     {
-      "number": 948,
-      "title": "[CLEAN-37] Move color library binders out of desktop color_library.rs",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/948",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-24T04:40:58+00:00",
-      "closed": "2026-12-24T05:27:35+00:00",
-      "cycle_hours": 0.78
-     },
      {
       "number": 949,
       "title": "[CLEAN-38] Move pointer-up, commit and cancel out of controller lib.rs",
@@ -709,6 +639,76 @@
       "started": "2026-12-25T06:05:42+00:00",
       "closed": "2026-12-25T06:40:31+00:00",
       "cycle_hours": 0.58
+     },
+     {
+      "number": 1009,
+      "title": "[ADR19-P2] One catalog folder per language, checks in lint",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1009",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-25T06:41:38+00:00",
+      "closed": "2026-12-25T07:18:56+00:00",
+      "cycle_hours": 0.62
+     },
+     {
+      "number": 1012,
+      "title": "[ADR19-P3] Split each language's translations into area files",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1012",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-25T07:40:14+00:00",
+      "closed": "2026-12-25T08:18:19+00:00",
+      "cycle_hours": 0.63
+     },
+     {
+      "number": 1013,
+      "title": "[ADR19-P16] Split the shortcut table by area and check chords in lint",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1013",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-25T07:40:52+00:00",
+      "closed": "2026-12-25T08:46:01+00:00",
+      "cycle_hours": 1.09
+     },
+     {
+      "number": 1016,
+      "title": "[ADR19-P4] One translation key list per area",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1016",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-25T08:46:17+00:00",
+      "closed": "2026-12-25T09:43:25+00:00",
+      "cycle_hours": 0.95
+     },
+     {
+      "number": 1018,
+      "title": "[ADR19-P5] Move the Layers strings into their own Slint global",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1018",
+      "questions": 1,
+      "owner_pings": 0,
+      "started": "2026-12-25T10:40:47+00:00",
+      "closed": "2026-12-25T11:30:07+00:00",
+      "cycle_hours": 0.82
+     },
+     {
+      "number": 1020,
+      "title": "[ADR19-P6] Move the error and History strings into their own Slint globals",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1020",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-25T11:40:19+00:00",
+      "closed": "2026-12-25T12:27:40+00:00",
+      "cycle_hours": 0.79
+     },
+     {
+      "number": 1022,
+      "title": "[ADR19-P8] Move the Colors strings into their own Slint global",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1022",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-25T12:40:09+00:00",
+      "closed": "2026-12-25T13:25:37+00:00",
+      "cycle_hours": 0.76
      }
     ]
    },
@@ -722,13 +722,13 @@
     "count": 4,
     "percent": 0.4,
     "runner": {
-     "count": 71,
-     "percent": 7.1,
+     "count": 76,
+     "percent": 7.6,
      "by_platform": [
       {
        "platform": "macOS",
-       "count": 71,
-       "delay_minutes": 3141.5
+       "count": 76,
+       "delay_minutes": 3222.6
       }
      ]
     },
@@ -736,8 +736,8 @@
      "count": 1,
      "percent": 0.1
     },
-    "infra_reruns": 72,
-    "reruns": 94,
+    "infra_reruns": 77,
+    "reruns": 99,
     "recent": [
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51187613418",
@@ -790,16 +790,16 @@
     ]
    },
    "main": {
-    "runs": 108,
-    "green": 74,
+    "runs": 107,
+    "green": 73,
     "red": 5,
     "red_no_runner": 10,
     "cancelled": 19,
-    "percent": 93.7,
-    "percent_with_no_runner": 83.1,
+    "percent": 93.6,
+    "percent_with_no_runner": 83.0,
     "last": "success"
    },
-   "red_first_try": 287,
+   "red_first_try": 284,
    "minutes": [
     {
      "job": "Linux",
@@ -841,15 +841,15 @@
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 281,
-    "ready_first": 260,
-    "percent": 92.5
+    "reviewed": 283,
+    "ready_first": 262,
+    "percent": 92.6
    },
    "stuck": {
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.21,
-    "merged": 272
+    "merged": 275
    },
    "ok": true
   },
@@ -3477,12 +3477,12 @@
    "watchers": 0,
    "outside_issues_prs": 0,
    "configured": true,
-   "views_14d": 243,
-   "visitors_14d": 39,
-   "clones_14d": 9286,
-   "cloners_14d": 835,
-   "views_30d": 251,
-   "days_archived": 20,
+   "views_14d": 267,
+   "visitors_14d": 70,
+   "clones_14d": 16395,
+   "cloners_14d": 1227,
+   "views_30d": 289,
+   "days_archived": 22,
    "daily": [
     {
      "date": "2026-12-03",
@@ -3623,6 +3623,20 @@
      "views_unique": 2,
      "clones": 2278,
      "clones_unique": 290
+    },
+    {
+     "date": "2026-12-23",
+     "views": 7,
+     "views_unique": 4,
+     "clones": 4315,
+     "clones_unique": 451
+    },
+    {
+     "date": "2026-12-24",
+     "views": 31,
+     "views_unique": 31,
+     "clones": 3169,
+     "clones_unique": 436
     }
    ],
    "referrers": [
@@ -3640,7 +3654,7 @@
    "paths": [
     {
      "path": "/Hoshiko86/hoshi-paint/pulls",
-     "count": 77,
+     "count": 72,
      "uniques": 1
     },
     {
@@ -3650,8 +3664,8 @@
     },
     {
      "path": "/Hoshiko86/hoshi-paint",
-     "count": 10,
-     "uniques": 5
+     "count": 9,
+     "uniques": 4
     },
     {
      "path": "/Hoshiko86/hoshi-paint/actions/workflows/privacy-rewrite.yml",
@@ -3673,36 +3687,36 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 293,
+   "issues_closed": 300,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 248.09,
+     "usd": 255.06,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 118.62
+       "usd": 121.88
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 86.63
+       "usd": 89.08
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 40.69
+       "usd": 41.92
       },
       {
        "item": "gpt-6.2-sol, cache writes",
        "usd": 1.11
       },
       {
-       "item": "gpt-6.2-sol, cached input",
-       "usd": 0.42
+       "item": "gpt-6.3-astra, input",
+       "usd": 0.43
       },
       {
-       "item": "gpt-6.3-astra, input",
+       "item": "gpt-6.2-sol, cached input",
        "usd": 0.42
       },
       {
@@ -3722,7 +3736,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 290
+     "runs": 299
     },
     "anthropic": {
      "billing": "subscription",
@@ -3750,7 +3764,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 558,
+     "runs": 567,
      "price_since": "2026-12-21",
      "price_age_days": 4,
      "price_stale": false
@@ -3766,17 +3780,17 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 247,
-     "tokens": 8741620,
-     "usd": 230.39
+     "runs": 254,
+     "tokens": 9008848,
+     "usd": 236.06
     },
     {
      "provider": "openai",
      "role": "fix",
      "label": "Codex: fix a PR after review",
-     "runs": 43,
-     "tokens": 671553,
-     "usd": 17.7
+     "runs": 45,
+     "tokens": 725173,
+     "usd": 19.0
     },
     {
      "provider": "google",
@@ -3790,7 +3804,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 491,
+     "runs": 498,
      "tokens": null,
      "usd": null
     },
@@ -3798,7 +3812,7 @@
      "provider": "anthropic",
      "role": "recheck",
      "label": "Claude: re-check after fixes",
-     "runs": 26,
+     "runs": 27,
      "tokens": null,
      "usd": null
     },
@@ -3806,7 +3820,7 @@
      "provider": "anthropic",
      "role": "scope",
      "label": "Claude: answer a Codex question",
-     "runs": 38,
+     "runs": 39,
      "tokens": null,
      "usd": null
     },
@@ -3942,14 +3956,14 @@
     },
     {
      "date": "2026-12-25",
-     "usd": 1.07
+     "usd": 8.04
     }
    ],
    "complete": true,
-   "usd_30d": 332.97,
-   "usd_7d": 231.86,
-   "usd_per_issue": 1.14,
-   "openai_tokens": 9413173,
+   "usd_30d": 339.94,
+   "usd_7d": 238.83,
+   "usd_per_issue": 1.13,
+   "openai_tokens": 9734021,
    "ok": true
   },
   "throughput": {
@@ -4045,13 +4059,13 @@
     },
     {
      "week": "2026-12-21",
-     "codex": 136,
+     "codex": 143,
      "claude": 46,
      "owner": 1,
-     "issues_closed": 137,
-     "questions": 23,
-     "merged": 183,
-     "median_cycle_hours": 0.74,
+     "issues_closed": 144,
+     "questions": 24,
+     "merged": 190,
+     "median_cycle_hours": 0.76,
      "partial": true
     }
    ],
@@ -4278,7 +4292,7 @@
     },
     {
      "date": "2026-12-25",
-     "merged": 3
+     "merged": 10
     }
    ],
    "best_weeks": [
@@ -4292,12 +4306,12 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 547,
-    "codex": 351,
+    "merged": 554,
+    "codex": 358,
     "claude": 175,
     "owner": 21,
-    "issues_closed": 361,
-    "per_active_day": 17.1,
+    "issues_closed": 368,
+    "per_active_day": 17.3,
     "active_days": 32,
     "days": 56
    },
