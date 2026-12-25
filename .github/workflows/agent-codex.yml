@@ -147,6 +147,8 @@ jobs:
             echo "Before finishing, make sure these pass (see docs/TESTING.md):"
             echo "- cargo xtask test lint"
             echo "- cargo xtask test unit"
+            echo "Smoke runs in CI on all three OSes; if it can't open an X server here, write"
+            echo "\"smoke: CI\" in the report instead of retrying."
             echo
             echo "Finish with a short report: each requested fix -> done or skipped (and why), and"
             echo "the command results."

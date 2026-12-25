@@ -58,6 +58,8 @@ jobs:
       statuses: write
     outputs:
       fixes: ${{ steps.answered.outputs.fixes }}
+      comment: ${{ steps.post.outputs.comment }}
+      issue: ${{ steps.post.outputs.issue }}
     env:
       PR: ${{ github.event.pull_request.number }}
       HEAD_REF: ${{ github.event.pull_request.head.ref }}
@@ -238,6 +240,7 @@ jobs:
             if (pr) {
               const { data: c } = await github.rest.issues.createComment({ ...context.repo, issue_number: pr, body: body.slice(0, 60000) });
               core.setOutput('url', c.html_url);
+              core.setOutput('comment', String(c.id));
             } else if (evaluated) {
               const date = new Date().toISOString().slice(0, 10);
               // The architect answers a whole-repository audit on its own issue.
@@ -310,11 +313,28 @@ jobs:
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
         env:
           RESULT: ${{ steps.answer.outputs.structured_output }}
+          CLAUDE_RUN: ${{ steps.answer.outputs.execution_file }}
           AUDIT_URL: ${{ steps.post.outputs.url }}
           AUDIT_ISSUE: ${{ steps.post.outputs.issue }}
         with:
           script: |
             const issue_number = Number(process.env.PR || process.env.AUDIT_ISSUE);
+            // Record which Claude actually ran and its API-equivalent cost (owner,
+            // 2026-12-25): no model is pinned, so the run's own record is the truth.
+            const claudeRun = () => {
+              try {
+                const msgs = JSON.parse(require('fs').readFileSync(process.env.CLAUDE_RUN, 'utf8'));
+                const init = msgs.find(m => m.type === 'system' && m.subtype === 'init') || {};
+                const done = msgs.filter(m => m.type === 'result').pop() || {};
+                const models = Object.keys(done.modelUsage || {});
+                const rec = { model: init.model || models[0] || 'unknown', models,
+                  turns: Number.isInteger(done.num_turns) ? done.num_turns : null,
+                  minutes: typeof done.duration_ms === 'number' ? Math.round(done.duration_ms / 6000) / 10 : null,
+                  usd_api_equivalent: typeof done.total_cost_usd === 'number' ? Math.round(done.total_cost_usd * 100) / 100 : null };
+                const cost = rec.usd_api_equivalent === null ? '' : ` · ≈$${rec.usd_api_equivalent.toFixed(2)} at API prices`;
+                return `\n\n<sub>Claude: \`${rec.model}\` · ${rec.turns ?? '?'} turns · ${rec.minutes ?? '?'} min${cost}</sub>\n<!-- claude-run ${JSON.stringify(rec)} -->`;
+              } catch { return '\n\n<sub>Claude: run record unavailable</sub>'; }
+            };
             let result = {};
             try { result = JSON.parse(process.env.RESULT || '{}'); } catch {}
             const findings0 = (Array.isArray(result.findings) ? result.findings : []).map(f =>
@@ -369,7 +389,7 @@ jobs:
             const filed = findings.filter((f, i) => f.issue > 0 && !(findings0[i].issue > 0));
             if (filed.length) body += `\n\nFiled for the deferred findings: ${filed.map(f => `${f.id} → #${f.issue}`).join(', ')}.`;
 
-            await github.rest.issues.createComment({ ...context.repo, issue_number, body: body.slice(0, 60000) });
+            await github.rest.issues.createComment({ ...context.repo, issue_number, body: body.slice(0, 60000) + claudeRun() });
 
             // Owner, 2026-12-22: on a codex/* PR, accepted findings are fixed before
             // merge. A compact marker in its own comment opens them; agent-merge
@@ -402,6 +422,68 @@ jobs:
               await github.rest.issues.addLabels({ ...context.repo, issue_number, labels: ['needs-owner'] });
               await github.rest.issues.createComment({ ...context.repo, issue_number,
                 body: `${marker}\n@Hoshiko86 accepted audit findings ${ids.join(', ')} were not sent to Codex because Claude's review of this commit ${review ? `came back \`${review.description}\`` : 'had not finished'}. Auto-merge stays blocked; this PR needs you.` });
+            }
+
+  # What the audit cost (owner, 2026-12-25): the Codex CLI prints "tokens used"
+  # in the audit job's log, which can only be read once that job has finished,
+  # so this job adds the count to the audit's record afterwards. No count found
+  # (Gemini, or a run that never reached the auditor) leaves the record as it
+  # was, and the dashboard shows the cost as unknown.
+  audit-cost:
+    name: independent-audit-cost
+    needs: independent-audit
+    continue-on-error: true
+    if: always() && (needs.independent-audit.outputs.comment != '' || needs.independent-audit.outputs.issue != '')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      pull-requests: write
+      issues: write
+    steps:
+      - name: Record the audit's tokens
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        env:
+          COMMENT: ${{ needs.independent-audit.outputs.comment }}
+          ISSUE: ${{ needs.independent-audit.outputs.issue }}
+        with:
+          script: |
+            // Bookkeeping only: any failure is a warning, never a red check (ADR 0018).
+            try { await record(); } catch (e) { core.warning(`audit tokens not recorded: ${e.message}`); }
+            async function record() {
+            const { owner, repo } = context.repo;
+            const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun,
+              { owner, repo, run_id: context.runId, filter: 'latest', per_page: 100 });
+            const job = jobs.find(j => j.name === 'independent-audit' && j.status === 'completed');
+            if (!job) return core.warning('audit job not found: tokens not recorded');
+            // A finished job's log can take a few seconds to become readable.
+            let log = '';
+            for (let i = 0; i < 4 && !log; i++) {
+              try {
+                ({ data: log } = await github.rest.actions.downloadJobLogsForWorkflowRun({ owner, repo, job_id: job.id }));
+              } catch (e) {
+                if (i === 3) return core.warning(`audit log unavailable: ${e.message}`);
+                await new Promise(r => setTimeout(r, 15_000));
+              }
+            }
+            const counts = [...String(log).matchAll(/tokens used[^\n]*\n\S+\s+([\d,]+)\s*$/gm)]
+              .map(m => Number(m[1].replace(/,/g, '')));
+            if (!counts.length) return core.info('no token count in the audit log (Gemini, or the auditor did not run)');
+            const tokens = counts.reduce((a, b) => a + b, 0);
+            const add = body => body.replace(/^<!-- second-opinion-audit (\{.*?\}) -->/, (all, json) => {
+              try { return `<!-- second-opinion-audit ${JSON.stringify({ ...JSON.parse(json), tokens })} -->`; }
+              catch { return all; }
+            });
+            if (process.env.COMMENT) {
+              const comment_id = Number(process.env.COMMENT);
+              const { data } = await github.rest.issues.getComment({ owner, repo, comment_id });
+              await github.rest.issues.updateComment({ owner, repo, comment_id, body: add(data.body) });
+            } else {
+              const issue_number = Number(process.env.ISSUE);
+              const { data } = await github.rest.issues.get({ owner, repo, issue_number });
+              await github.rest.issues.update({ owner, repo, issue_number, body: add(data.body) });
+            }
+            core.info(`audit tokens recorded: ${tokens}`);
             }
 
   # One Codex fix round for the accepted findings (only after a Ready review of

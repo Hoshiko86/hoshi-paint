@@ -19,6 +19,11 @@ Output format (enforced by a JSON schema in the workflow):
 The comment lists findings only, as `file:line`, scenario → fix, labelled
 blocking or follow-up. Nits are fixed in the PR, never filed.
 
+Every Claude result comment ends with a small line naming the model that
+actually ran, its turns and minutes, and the API-equivalent cost from the
+action's run record (hidden marker `<!-- claude-run {...} -->`). No model is
+pinned; the line records what ran.
+
 ## Triggers
 
 - PR opened or marked ready for review.

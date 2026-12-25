@@ -39,9 +39,10 @@ apps/desktop (Slint 1.18.1 desktop app, production — ADR 0006)
 4. Tasks for Codex: **one concern**, with **every file it needs listed** (no
    fixed file cap; owner, 2026-12-21), behavior-preserving unless stated, with
    explicit "do not touch" lists and a stop condition. Include the files a
-   change obviously drags in (tests/main.rs, both catalogs, REQUIRED_KEYS,
-   exhaustive matches in other crates) so Codex doesn't stop to ask. Split by
-   concern, not by file count.
+   change obviously drags in (tests/main.rs, the area's catalog files for
+   both locales and `i18n/context/`, its `localization/keys/<area>.rs`, its
+   `ui/text/<area>.slint` global if it has one, exhaustive matches in other
+   crates) so Codex doesn't stop to ask. Split by concern, not by file count.
 5. Owner privacy: public text (files, commits, PR/issue bodies, comments, bot
    texts, dashboards) names the owner only as "the owner" or `@Hoshiko86`,
    never by name. PRs carry no "Requested by" line. Commits use the GitHub
@@ -207,7 +208,7 @@ Blocking:
 - [ ] Dependency direction intact; no Slint/OS types in core/controller.
 - [ ] No new `unwrap/expect/panic/unreachable` outside tests.
 - [ ] No new `Result<_, String>` or `.to_string()` error flattening.
-- [ ] No new user-facing text in Rust (any crate): copy comes from both i18n catalogs.
+- [ ] No new user-facing text in Rust (any crate): copy comes from the i18n catalogs of both locales.
 - [ ] No lazy `.clone()` of non-`Copy` data; no `Arc<Mutex>`; no new `Rc<RefCell>`.
 - [ ] No `RefCell` borrow held across a call that can re-enter a callback.
 - [ ] Document atomicity: failure leaves prior state; one history entry per edit.

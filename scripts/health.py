@@ -841,6 +841,8 @@ ROLES = {  # (provider, role): label shown on the dashboard
     ("openai", "implement"): "Codex: implement an issue",
     ("openai", "fix"): "Codex: fix a PR after review",
     ("google", "fix"): "Gemini: fix a PR (fallback)",
+    ("openai", "audit"): "Auditor: independent audit (OpenAI)",
+    ("google", "audit"): "Auditor: independent audit (Gemini)",
     ("anthropic", "review"): "Claude: first PR review",
     ("anthropic", "recheck"): "Claude: re-check after fixes",
     ("anthropic", "scope"): "Claude: answer a Codex question",
@@ -858,6 +860,10 @@ def classify_agent_comment(comment: dict) -> tuple[str, str] | None:
         return ("anthropic", "architect")  # the owner's request starts the run
     if login != "github-actions[bot]":
         return None
+    marker = auditor_marker(body)
+    if marker and marker[0] == "audit":  # the guest provider's audit
+        provider = {"openai": "openai", "gemini": "google"}.get(marker[1].get("provider"))
+        return (provider, "audit") if provider else None
     if body.startswith("**Verdict:**"):
         return ("anthropic", "review")
     if body.startswith("**Re-check"):
@@ -879,6 +885,12 @@ def summarize_agent_runs(comments: list[dict]) -> dict[tuple[str, str], dict]:
         if not kind:
             continue
         roles.setdefault(kind, {"runs": 0, "tokens": 0})["runs"] += 1
+        if kind[1] == "audit":  # the audit records its own tokens in its marker
+            marker = auditor_marker((comment.get("body") or "").lstrip())
+            tokens = marker[1].get("tokens") if marker else None
+            if type(tokens) is int and tokens >= 0:
+                roles[kind]["tokens"] += tokens
+            continue
         found = TOKENS_RE.search(comment.get("body") or "")
         if found:  # Codex tokens, even on a Gemini reply after Codex failed
             codex = ("openai", "fix" if comment.get("_on_pr") else "implement")
@@ -895,6 +907,13 @@ def fetch_agent_comments(gh: GitHub, since: dt.datetime) -> list[dict]:
     return comments
 
 
+def fetch_audit_issues(gh: GitHub, since: dt.datetime) -> list[dict]:
+    """Manual repository audits, which are posted as issues instead of PR comments."""
+    issues = gh.pages("repos/{repo}/issues?state=all&labels=second-opinion"
+                      f"&since={since.strftime('%Y-%m-%dT%H:%M:%SZ')}")
+    return [i for i in issues if "pull_request" not in i and parse_time(i["created_at"]) >= since]
+
+
 def auditor_marker(body: str) -> tuple[str, dict] | None:
     match = re.match(r"<!-- second-opinion-(audit|dispositions) (.*) -->", body)
     if not match:
@@ -909,10 +928,7 @@ def auditor_marker(body: str) -> tuple[str, dict] | None:
 def collect_auditor(gh: GitHub, now: dt.datetime) -> dict:
     since = now - dt.timedelta(days=ISSUE_WINDOW_DAYS)
     comments = fetch_agent_comments(gh, since)
-    # Manual repository audits are posted as issues instead of PR comments.
-    issues = gh.pages("repos/{repo}/issues?state=all&labels=second-opinion"
-                      f"&since={since.strftime('%Y-%m-%dT%H:%M:%SZ')}")
-    comments.extend(i for i in issues if "pull_request" not in i and parse_time(i["created_at"]) >= since)
+    comments.extend(fetch_audit_issues(gh, since))
     audits = {}
     answers = {}
     for comment in sorted(comments, key=lambda c: (c["created_at"], c.get("id", 0))):
@@ -1197,7 +1213,7 @@ def price_status(tracked: dict, name: str, today: dt.date) -> dict:
 def collect_spend(gh: GitHub, issues: dict, now: dt.datetime, out: Path | None = None) -> dict:
     """AI spend by provider (Anthropic, OpenAI, Google) and agent role, last 30 days."""
     since = now - dt.timedelta(days=WINDOW_DAYS)
-    roles = summarize_agent_runs(fetch_agent_comments(gh, since))
+    roles = summarize_agent_runs(fetch_agent_comments(gh, since) + fetch_audit_issues(gh, since))
     key = os.environ.get("OPENAI_ADMIN_KEY")
     buckets = openai_costs(key, since) if key else None
     closed = (issues.get("cycle") or {}).get("closed") if isinstance(issues, dict) else None

@@ -60,15 +60,21 @@ Dependencies point inward only: `apps/desktop` → `hoshi-controller` → `hoshi
 - **No user-facing text in Rust source, in any crate** (core, controller *or*
   the desktop adapter). Error enums carry kind and data; their `Display` is
   short lowercase developer text for logs, with no advice to the user.
-- User copy lives in `apps/desktop/i18n/en-US.json` **and**
-  `es-ES.json`, with every key in `REQUIRED_KEYS` (`localization.rs`). The
+- User copy lives in one catalog file per area and locale (ADR 0019):
+  `apps/desktop/i18n/en-US/<area>.json` **and** `apps/desktop/i18n/es-ES/<area>.json`,
+  with a translator note in `apps/desktop/i18n/context/<area>.json`. Every key
+  is listed in `apps/desktop/src/localization/keys/<area>.rs` (`REQUIRED_KEYS`
+  in `localization.rs` is built from those lists). Slint reads an area's text
+  from its global in `apps/desktop/ui/text/<area>.slint` where the area has
+  one; other keys stay on `Translations` (`ui/localization.slint`). The
   adapter maps each error variant to a key where it is shown (`error_text.rs`).
 - `cargo test -p xtask` fails on a string literal that reads like English
   prose (a capitalized word, then a lowercase word) in non-test Rust source
   (`xtask/src/english.rs`). Developer-only text is lowercase; legal notices
   are the only allowlisted exception. In `apps/desktop/ui/*.slint`
   the rule is stricter: any literal with two consecutive letters fails unless
-  allowlisted (product name, channel symbols); use `Translations.*` properties.
+  allowlisted (product name, channel symbols); use the text globals
+  (`Translations` or the area's `ui/text/<area>.slint` global).
 - Don't add English strings. If a task seems to need one, add the catalog
   key instead.
 
@@ -123,8 +129,12 @@ cargo xtask test lint   # fmt --check + clippy -D warnings
 cargo xtask test unit   # cargo test --workspace --locked
 ```
 
-If you touched `apps/desktop`, also run `cargo xtask test smoke` when
-Xvfb is available; otherwise say it was not run. Where tests go and what they
+Native smokes (`cargo xtask test smoke`) run in CI on Linux, Windows and
+macOS for every change to `apps/desktop` or a crate it depends on, and a PR
+can't merge until they pass. The Codex sandbox usually can't open an X server:
+if you touched `apps/desktop`, try smoke once; if the X server won't start,
+don't retry or work around it, and write "smoke: CI" in the report. This holds
+even when an issue's "Done when" lists smoke. Where tests go and what they
 must assert: `docs/TESTING.md`. A new `examples/*_smoke.rs` needs an entry in
 `xtask/src/smoke.rs` and a `mod` line plus match arm in
 `apps/desktop/examples/smoke.rs`. Each crate's integration tests build as one binary, so a
