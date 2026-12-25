@@ -646,6 +646,7 @@ mod tests {
         let mut actual = string_properties(include_str!("../ui/localization.slint"));
         let areas = [
             (include_str!("../ui/text/colors.slint"), keys::colors::UI),
+            (include_str!("../ui/text/dialogs.slint"), keys::dialogs::UI),
             (include_str!("../ui/text/errors.slint"), keys::errors::UI),
             (include_str!("../ui/text/history.slint"), keys::history::UI),
             (include_str!("../ui/text/layers.slint"), keys::layers::UI),

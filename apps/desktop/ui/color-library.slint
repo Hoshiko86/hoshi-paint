@@ -4,6 +4,7 @@ import { Button, ComboBox, LineEdit, Palette } from "std-widgets.slint";
 import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
 import { ColorsText } from "text/colors.slint";
+import { DialogsText } from "text/dialogs.slint";
 export struct NamedColorSuggestion { name: string, preview: color, description: string }
 export struct PaletteSwatch { red: int, green: int, blue: int, alpha: int, index: int, label: string, description: string }
 component ColorTip inherits Rectangle {
@@ -155,7 +156,7 @@ export component ColorLibrary inherits Rectangle {
                 }
                 Preview { x: 20px; y: 20px; width: 9px; height: 9px; value: root.current-color; }
             }
-            IconButton { width: 30px; icon: @image-url("../icons/save.svg"); accessible-label: Translations.save-palette-as; clicked => { root.save-palette-as(); } Tooltip { text: Translations.styled(Translations.save-palette-as-tooltip); } }
+            IconButton { width: 30px; icon: @image-url("../icons/save.svg"); accessible-label: DialogsText.save-palette-as; clicked => { root.save-palette-as(); } Tooltip { text: Translations.styled(DialogsText.save-palette-as-tooltip); } }
             IconButton { width: 30px; icon: @image-url("../icons/file-input.svg"); accessible-label: Translations.import-palette; clicked => { root.import-palette(); } Tooltip { text: Translations.styled(Translations.import-palette-tooltip); } }
             IconButton { width: 30px; icon: @image-url("../icons/file-output.svg"); accessible-label: Translations.export-palette; clicked => { root.export-palette(); } Tooltip { text: Translations.styled(Translations.export-palette-tooltip); } }
             IconButton { width: 30px; icon: @image-url("../icons/folder-open.svg"); accessible-label: Translations.open-palettes-folder; clicked => { root.open-palettes-folder(); } Tooltip { text: Translations.styled(Translations.open-palettes-folder-tooltip); } }
