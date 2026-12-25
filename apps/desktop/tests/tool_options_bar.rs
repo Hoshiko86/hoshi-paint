@@ -5,9 +5,9 @@ use hoshi_core::{
     CurveKind, FloodMode, FloodSampling, HistoryLabel, LineCap, Resampling, ShapeKind, Tolerance,
 };
 use hoshi_desktop::{
-    AppWindow, ColorsText, PickerAfterClickChoice, PickerSamplingChoice, PickerSizeChoice,
-    SelectModeChoice, ShapeKindChoice, SharedController, Translations, create_app_with_colors,
-    refresh_workspace,
+    AppWindow, ColorsText, DialogsText, PickerAfterClickChoice, PickerSamplingChoice,
+    PickerSizeChoice, SelectModeChoice, ShapeKindChoice, SharedController, Translations,
+    create_app_with_colors, refresh_workspace,
 };
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use slint::platform::{Key, PointerEventButton, WindowEvent};
@@ -98,8 +98,8 @@ fn move_pixels_resampling_matches_resize_image_order() {
     let (ui, state, _) = app();
     ui.invoke_choose_tool("move-pixels".into());
     ui.window().take_snapshot().unwrap();
-    let text = ui.global::<Translations>();
-    let label = text.get_resampling_label();
+    let text = ui.global::<DialogsText>();
+    let label = ui.global::<Translations>().get_resampling_label();
     assert_eq!(
         state.borrow().settings().pixel_resampling,
         Resampling::Bicubic
@@ -147,8 +147,8 @@ fn move_pixels_resampling_matches_resize_image_order() {
 fn resampling_only_appears_for_move_pixels_and_follows_tools_and_tabs() {
     let (ui, state, _) = app();
     let first = state.borrow().active_id().unwrap();
-    let text = ui.global::<Translations>();
-    let label = text.get_resampling_label();
+    let text = ui.global::<DialogsText>();
+    let label = ui.global::<Translations>().get_resampling_label();
     let switch = |tool: &str| {
         ui.invoke_choose_tool(tool.into());
         ui.window().take_snapshot().unwrap();

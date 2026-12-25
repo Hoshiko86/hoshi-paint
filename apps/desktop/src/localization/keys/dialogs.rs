@@ -1,4 +1,5 @@
 catalog_keys! {
+    global: DialogsText;
     ui {
         anchor_bottom => set_anchor_bottom,
         anchor_bottom_left => set_anchor_bottom_left,

@@ -3,6 +3,7 @@ import { IconButton } from "icon-button.slint";
 import { Button, CheckBox, ComboBox, LineEdit, Palette, ScrollView, Slider } from "std-widgets.slint";
 import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
+import { DialogsText } from "text/dialogs.slint";
 
 export enum ShapeKindChoice { rectangle, rounded-rectangle, ellipse }
 export enum SelectModeChoice { normal, fixed-ratio, fixed-size }
@@ -337,10 +338,10 @@ export component ToolOptionsBar inherits Rectangle {
             enabled: root.has-document;
             label: Translations.pixel-resampling; input-label: Translations.resampling-label;
             choices: [
-                Translations.resample-bicubic, Translations.resample-bicubic-smooth,
-                Translations.resample-bilinear, Translations.resample-bilinear-low,
-                Translations.resample-adaptive, Translations.resample-lanczos,
-                Translations.resample-fant, Translations.resample-nearest,
+                DialogsText.resample-bicubic, DialogsText.resample-bicubic-smooth,
+                DialogsText.resample-bilinear, DialogsText.resample-bilinear-low,
+                DialogsText.resample-adaptive, DialogsText.resample-lanczos,
+                DialogsText.resample-fant, DialogsText.resample-nearest,
             ];
             selected: root.pixel-resampling;
             selected-index(index) => { root.select-pixel-resampling(index); }

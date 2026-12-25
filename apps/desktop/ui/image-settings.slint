@@ -2,6 +2,7 @@ import { IconButton } from "icon-button.slint";
 import { Button, LineEdit, CheckBox, ComboBox, ScrollView } from "std-widgets.slint";
 import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
+import { DialogsText } from "text/dialogs.slint";
 export enum ImageDialog { closed, new-image, resize, canvas-size }
 export enum ImageField { width, height, resolution, percent }
 
@@ -49,15 +50,15 @@ export component ImageSettings inherits Rectangle {
         HorizontalLayout {
             Text { text: Translations.units; width: 100px; vertical-alignment: center; color: DesktopTheme.text; }
             ComboBox { model: [Translations.unit-name-pixels, Translations.unit-name-inches, Translations.unit-name-centimeters]; current-index: root.units;
-                accessible-label: Translations.image-units; selected(value) => { root.units-selected(self.current-index); } }
+                accessible-label: DialogsText.image-units; selected(value) => { root.units-selected(self.current-index); } }
         }
         HorizontalLayout {
             Text { text: Translations.width; width: 100px; vertical-alignment: center; color: DesktopTheme.text; }
-            width-entry := LineEdit { text <=> root.width-text; enabled: !root.percentage; accessible-label: Translations.image-width; edited(value) => { root.edited(ImageField.width, value); } accepted => { root.apply(); } }
+            width-entry := LineEdit { text <=> root.width-text; enabled: !root.percentage; accessible-label: DialogsText.image-width; edited(value) => { root.edited(ImageField.width, value); } accepted => { root.apply(); } }
         }
         HorizontalLayout {
             Text { text: Translations.height; width: 100px; vertical-alignment: center; color: DesktopTheme.text; }
-            LineEdit { text <=> root.height-text; enabled: !root.percentage; accessible-label: Translations.image-height; edited(value) => { root.edited(ImageField.height, value); } accepted => { root.apply(); } }
+            LineEdit { text <=> root.height-text; enabled: !root.percentage; accessible-label: DialogsText.image-height; edited(value) => { root.edited(ImageField.height, value); } accepted => { root.apply(); } }
         }
         CheckBox { text: Translations.maintain-aspect; checked: root.aspect; enabled: !root.percentage;
             toggled => { root.aspect-selected(self.checked); } }
@@ -68,7 +69,7 @@ export component ImageSettings inherits Rectangle {
         }
         if root.kind == ImageDialog.resize: HorizontalLayout {
             Text { text: Translations.resampling; width: 100px; color: DesktopTheme.text; vertical-alignment: center; }
-            ComboBox { model: [Translations.resample-bicubic, Translations.resample-bicubic-smooth, Translations.resample-bilinear, Translations.resample-bilinear-low, Translations.resample-adaptive, Translations.resample-lanczos, Translations.resample-fant, Translations.resample-nearest]; current-index <=> root.resampling; accessible-label: Translations.resampling-label; }
+            ComboBox { model: [DialogsText.resample-bicubic, DialogsText.resample-bicubic-smooth, DialogsText.resample-bilinear, DialogsText.resample-bilinear-low, DialogsText.resample-adaptive, DialogsText.resample-lanczos, DialogsText.resample-fant, DialogsText.resample-nearest]; current-index <=> root.resampling; accessible-label: Translations.resampling-label; }
             IconButton { icon: @image-url("../icons/undo-2.svg"); width: 32px; accessible-label: Translations.reset-resampling;
                 Tooltip { text: Translations.styled(Translations.reset-resampling); }
                 clicked => { root.resampling = 0; } }
@@ -81,7 +82,7 @@ export component ImageSettings inherits Rectangle {
         if root.kind == ImageDialog.canvas-size: HorizontalLayout {
             Text { text: Translations.anchor; width: 100px; color: DesktopTheme.text; vertical-alignment: center; }
             Rectangle { width: 150px; height: 108px;
-                for label[index] in [Translations.anchor-top-left, Translations.anchor-top, Translations.anchor-top-right, Translations.anchor-left, Translations.anchor-center, Translations.anchor-right, Translations.anchor-bottom-left, Translations.anchor-bottom, Translations.anchor-bottom-right]: Button {
+                for label[index] in [DialogsText.anchor-top-left, DialogsText.anchor-top, DialogsText.anchor-top-right, DialogsText.anchor-left, DialogsText.anchor-center, DialogsText.anchor-right, DialogsText.anchor-bottom-left, DialogsText.anchor-bottom, DialogsText.anchor-bottom-right]: Button {
                     x: Math.mod(index, 3) * 50px; y: floor(index / 3) * 36px; width: 46px; height: 32px;
                     text: root.anchor == index ? "●" : ["↖", "↑", "↗", "←", "·", "→", "↙", "↓", "↘"][index];
                     accessible-label: Translations.canvas-anchor + " " + label; clicked => { root.anchor = index; }
@@ -95,11 +96,11 @@ export component ImageSettings inherits Rectangle {
                     ? [Translations.background-white, Translations.background-transparent, Translations.background-secondary]
                     : [Translations.background-transparent, Translations.background-primary,
                        Translations.background-secondary, Translations.background-white, Translations.background-black];
-                current-index <=> root.background-choice; accessible-label: Translations.image-background; }
+                current-index <=> root.background-choice; accessible-label: DialogsText.image-background; }
         }
         Text { text: root.summary; wrap: word-wrap; color: DesktopTheme.muted-text; }
         Text { text: root.error; wrap: word-wrap; color: DesktopTheme.error-text; min-height: 36px; }
-        Text { text: root.kind == ImageDialog.new-image ? Translations.new-image-note : Translations.image-edit-note; wrap: word-wrap; color: DesktopTheme.muted-text; font-size: DesktopTheme.font-note; }
+        Text { text: root.kind == ImageDialog.new-image ? Translations.new-image-note : DialogsText.image-edit-note; wrap: word-wrap; color: DesktopTheme.muted-text; font-size: DesktopTheme.font-note; }
         HorizontalLayout {
             spacing: 8px;
             Rectangle { horizontal-stretch: 1; }

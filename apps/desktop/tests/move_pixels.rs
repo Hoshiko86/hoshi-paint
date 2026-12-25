@@ -1,6 +1,8 @@
 use hoshi_controller::{Color, Tool};
 use hoshi_core::{HistoryLabel, Resampling, SelectionArea, SelectionMode};
-use hoshi_desktop::{AppWindow, SharedController, Translations, create_app, refresh_workspace};
+use hoshi_desktop::{
+    AppWindow, DialogsText, SharedController, Translations, create_app, refresh_workspace,
+};
 use i_slint_backend_testing::{
     AccessibleRole, ElementHandle, TestingBackend, TestingBackendOptions,
 };
@@ -112,7 +114,7 @@ fn tool_options_handles_and_finish_follow_move_pixels() {
             .unwrap()
             .accessible_value()
             .unwrap(),
-        labels.get_resample_bicubic()
+        ui.global::<DialogsText>().get_resample_bicubic()
     );
     assert_eq!(
         control(&ui, &finish, AccessibleRole::Button)
