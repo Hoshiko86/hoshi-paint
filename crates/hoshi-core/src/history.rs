@@ -97,11 +97,13 @@ pub enum HistoryLabel {
     Posterize,
     /// Applied a sepia tone.
     Sepia,
+    /// Applied a Gaussian blur.
+    GaussianBlur,
 }
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 53] = [
+    pub const ALL: [Self; 54] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -155,6 +157,7 @@ impl HistoryLabel {
         Self::CloneStamp,
         Self::Posterize,
         Self::Sepia,
+        Self::GaussianBlur,
     ];
 }
 
@@ -429,6 +432,7 @@ mod tests {
             HistoryLabel::CloneStamp => 50,
             HistoryLabel::Posterize => 51,
             HistoryLabel::Sepia => 52,
+            HistoryLabel::GaussianBlur => 53,
         }
     }
 

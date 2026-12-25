@@ -22,6 +22,7 @@
   "history_flip_layer_horizontal": "Flip Layer Horizontal",
   "history_flip_layer_vertical": "Flip Layer Vertical",
   "history_rotate_layer_180": "Rotate Layer 180°",
+  "history_gaussian_blur": "Gaussian Blur",
   "history_invert_alpha": "Invert Alpha",
   "history_invert_colors": "Invert Colors",
   "history_invert_selection": "Invert Selection",

@@ -432,3 +432,220 @@ fn posterize_and_sepia_commit_only_the_selection_in_one_step() {
         assert_eq!(doc.history_step(before + 1).unwrap().label, label);
     }
 }
+
+fn gaussian() -> &'static dyn effects::Effect {
+    effects::effects()
+        .iter()
+        .copied()
+        .find(|e| e.id() == EffectId("blur.gaussian"))
+        .unwrap()
+}
+
+fn blur_params(radius: i32, gamma: usize) -> Params {
+    validate(gaussian().schema(), &[Int(radius), Choice(gamma)]).unwrap()
+}
+
+#[test]
+fn gaussian_schema_and_uniform_layer() {
+    let blur = gaussian();
+    assert_eq!(blur.category(), Category::Blur);
+    assert_eq!(defaults(blur.schema()), blur_params(2, 0));
+    assert_eq!(
+        blur.schema()[1],
+        ParamSpec {
+            id: "gamma",
+            kind: ParamKind::Choice {
+                options: &["srgb", "none"],
+                default: 0
+            }
+        }
+    );
+    for r in [-1, 201] {
+        assert_eq!(
+            validate(blur.schema(), &[Int(r), Choice(0)]),
+            Err(EffectError::InvalidParameter { param: "radius" })
+        );
+    }
+    let c = Color::rgba(3, 100, 235, 255);
+    let source = PixelStore::new(7, 3, c);
+    for gamma in [0, 1] {
+        let params = blur_params(200, gamma);
+        assert_eq!(blur.halo(&params), 200);
+        let out = render_layer(blur, &params, &source).unwrap();
+        for y in 0..3 {
+            for x in 0..7 {
+                assert_eq!(out.get(x, y), c);
+            }
+        }
+    }
+}
+
+#[test]
+fn gaussian_red_impulse() {
+    let t = Color::TRANSPARENT;
+    let red = |a| Color::rgba(255, 0, 0, a);
+    let mut src = PixelStore::new(5, 5, t);
+    src.set(2, 2, red(255)).unwrap();
+    let out = render_layer(gaussian(), &blur_params(1, 1), &src).unwrap();
+    let side = [t, red(15), red(31), red(15), t];
+    let middle = [t, red(31), red(63), red(31), t];
+    for (y, expected) in (0..5).zip([[t; 5], side, middle, side, [t; 5]]) {
+        assert_eq!([0, 1, 2, 3, 4].map(|x| out.get(x, y)), expected);
+    }
+}
+
+fn blur_strip() -> PixelStore {
+    let mut src = PixelStore::new(3, 1, Color::rgba(0, 0, 0, 255));
+    src.set(1, 0, Color::rgba(255, 255, 255, 255)).unwrap();
+    src.set(2, 0, Color::rgba(255, 0, 0, 128)).unwrap();
+    src
+}
+
+#[test]
+fn gaussian_clips_kernel_at_canvas_edges() {
+    let src = blur_strip();
+    let row = |gamma| {
+        let out = render_layer(gaussian(), &blur_params(1, gamma), &src).unwrap();
+        [0, 1, 2].map(|x| out.get(x, 0))
+    };
+    let c = Color::rgba;
+    assert_eq!(
+        row(1),
+        [
+            c(85, 85, 85, 255),
+            c(181, 145, 145, 223),
+            c(254, 127, 127, 170)
+        ]
+    );
+    assert_eq!(
+        row(0),
+        [
+            c(156, 156, 156, 255),
+            c(220, 199, 199, 223),
+            c(255, 187, 187, 170)
+        ]
+    );
+}
+
+#[test]
+fn gaussian_samples_beyond_selection_and_commits_only_inside() {
+    let mut doc = Document::from_pixels(3, 1, 96., blur_strip()).unwrap();
+    doc.select(
+        SelectionArea::Rectangle {
+            x: 1.,
+            y: 0.,
+            width: 1.,
+            height: 1.,
+        },
+        SelectionMode::Replace,
+    )
+    .unwrap();
+    let before = doc.undo_len();
+    doc.begin_effect(gaussian(), blur_params(1, 0)).unwrap();
+    assert!(doc.commit_effect().unwrap());
+    assert_eq!(doc.undo_len(), before + 1);
+    assert_eq!(
+        doc.history_step(before + 1).unwrap().label,
+        HistoryLabel::GaussianBlur
+    );
+    let pixels = doc.layers()[0].pixels();
+    assert_eq!(pixels.get(0, 0), Color::rgba(0, 0, 0, 255));
+    assert_eq!(pixels.get(1, 0), Color::rgba(220, 199, 199, 223));
+    assert_eq!(pixels.get(2, 0), Color::rgba(255, 0, 0, 128));
+    assert!(doc.undo().unwrap());
+    assert_eq!(
+        doc.layers()[0].pixels().get(1, 0),
+        Color::rgba(255, 255, 255, 255)
+    );
+}
+
+// Evaluate the entire two-dimensional kernel independently for each pixel.
+fn direct_blur(src: &PixelStore, x: u32, y: u32, radius: u32, gamma: usize) -> Color {
+    if radius == 0 {
+        return src.get(x, y);
+    }
+    let weights: Vec<i64> = (0..=2 * radius)
+        .map(|i| 16 * i64::from(1 + i.min(2 * radius - i)))
+        .collect();
+    let (mut wa, mut wc, mut alpha) = (0, 0, 0);
+    let mut rgb = [0i64; 3];
+    let mut light = [0.; 3];
+    let mut mass = 0.;
+    for sx in x.saturating_sub(radius)..=(x + radius).min(src.width() - 1) {
+        let wx = weights[(sx + radius - x) as usize];
+        for sy in y.saturating_sub(radius)..=(y + radius).min(src.height() - 1) {
+            let wy = weights[(sy + radius - y) as usize];
+            let c = src.get(sx, sy);
+            let a = i64::from(c.a);
+            wa += wx * wy;
+            let p = wy * (a + (a >> 7));
+            wc += wx * p;
+            alpha += wx * wy * a;
+            let w = (wx * wy * a) as f64;
+            mass += w;
+            for (i, v) in [c.r, c.g, c.b].into_iter().enumerate() {
+                rgb[i] += wx * (p >> 8) * i64::from(v);
+                let s = f64::from(v) / 255.;
+                light[i] += w * if s <= 0.04045 {
+                    s / 12.92
+                } else {
+                    ((s + 0.055) / 1.055).powf(2.4)
+                };
+            }
+        }
+    }
+    wc >>= 8;
+    if wa == 0 || wc == 0 {
+        return Color::TRANSPARENT;
+    }
+    let [r, g, b] = if gamma == 1 {
+        rgb.map(|v| (v / wc) as u8)
+    } else {
+        light.map(|v| {
+            let l = v / mass;
+            let s = if l <= 0.0031308 {
+                12.92 * l
+            } else {
+                1.055 * l.powf(1. / 2.4) - 0.055
+            };
+            (255. * s).round().clamp(0., 255.) as u8
+        })
+    };
+    Color::rgba(r, g, b, (alpha / wa) as u8)
+}
+
+#[test]
+fn gaussian_matches_direct_kernel_across_tiles() {
+    let mut seed = 0xa971157du32;
+    for (width, height) in [(4, 3), (9, 11), (133, 7), (6, 131)] {
+        let mut src = PixelStore::new(width, height, Color::TRANSPARENT);
+        for y in 0..height {
+            for x in 0..width {
+                seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+                let [r, g, b, a] = seed.to_le_bytes();
+                let alpha = match (x + y) % 5 {
+                    0 => 0,
+                    1 => 255,
+                    _ => a,
+                };
+                src.set(x, y, Color::rgba(r, g, b, alpha)).unwrap();
+            }
+        }
+        for radius in [0, 1, 2, 5] {
+            for gamma in [0, 1] {
+                let params = blur_params(radius, gamma);
+                assert_eq!(gaussian().halo(&params), radius as u32);
+                let out = render_layer(gaussian(), &params, &src).unwrap();
+                for y in 0..height {
+                    for x in 0..width {
+                        assert_eq!(
+                            out.get(x, y),
+                            direct_blur(&src, x, y, radius as u32, gamma),
+                            "{width}x{height} at ({x},{y}), radius {radius}, gamma {gamma}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
