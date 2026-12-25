@@ -83,9 +83,13 @@
    layout, `MenuBar` and the prompt overlays. A new tool option then touches
    the options bar, its state global and its binder, not the main window.
 6. **Menus:** menus stay in `main-window.slint`, because P1 showed Slint
-   1.18.1 rejects a `Menu` or its items inside a component. Every item
-   calls a `MenuCommands` global callback, so an item is one line.
-   *(amended 2026-12-25: P1 result)*
+   1.18.1 rejects a `Menu` or its items inside a component. Their
+   callbacks stay as they are: 63 of 64 items are already one line, and the
+   dispatcher serializes by file, not line, so a `MenuCommands` global
+   would not let two menu tasks run at once. A task that adds a menu item
+   still serializes on `main-window.slint`; keep that edit small and pair
+   it with the feature's other desktop work. *(amended 2026-12-25: P1
+   result, audit F1)*
 7. **Shortcut table per menu:** `shortcuts/table/<menu>.rs`, concatenated
    into `TABLE` in the same order (ADR 0011 keeps one dispatcher). Two PRs
    that each add a chord to a different table could pick the same chord,
@@ -154,7 +158,7 @@ audit F5)*
 7. **P12–P14 State globals** — tool options, dialogs, layers first:
    `main-window.slint`, the area's `.slint`, its binder `.rs` and the tests
    that drive those properties · P5–P11.
-8. **P15 Menus** — per §6 · P1, P12–P14.
+8. **P15 Menus** — dropped (§6): no change needed.
 9. **P16 Shortcut tables** — `shortcuts.rs`, new `shortcuts/table/*.rs`,
    `xtask/src/main.rs` (uniqueness and round-trip tests in lint) · P2.
 10. **P17 Docs** — CLAUDE.md decision 4, AGENTS.md file hints, ADR 0016 §1
