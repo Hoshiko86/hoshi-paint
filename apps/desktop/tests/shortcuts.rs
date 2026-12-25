@@ -928,11 +928,17 @@ fn layer_shortcuts_use_the_same_commands_from_main_and_floating_windows() {
     assert_eq!(app.controller.borrow().document().layers()[1].name(), moved);
 
     tap(ui, Key::F4);
-    assert!(ui.get_layer_properties_open());
+    assert!(
+        ui.global::<hoshi_desktop::LayerPropertiesState>()
+            .get_layer_properties_open()
+    );
     assert!(!ui.invoke_shortcut("n".into(), true, true, false, false));
     assert_eq!(count(), 3);
     tap(ui, Key::Escape);
-    assert!(!ui.get_layer_properties_open());
+    assert!(
+        !ui.global::<hoshi_desktop::LayerPropertiesState>()
+            .get_layer_properties_open()
+    );
     layer_chord(ui, Key::Delete, &ctrl_shift);
     assert_eq!(count(), 2);
 

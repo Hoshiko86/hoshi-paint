@@ -1,5 +1,5 @@
 //! Layer-property drafts stay in the modal until one controller command applies them.
-use crate::{AppWindow, LayersWindow, SharedController, update};
+use crate::{AppWindow, LayerPropertiesState, LayersWindow, SharedController, update};
 use slint::ComponentHandle;
 use std::{cell::Cell, rc::Rc};
 
@@ -12,7 +12,8 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController, window: &LayersWindo
     ui.on_cancel_layer_properties(move || {
         selected.set(None);
         if let Some(ui) = main.upgrade() {
-            ui.set_layer_properties_open(false);
+            ui.global::<LayerPropertiesState>()
+                .set_layer_properties_open(false);
         }
     });
     let main = ui.as_weak();
@@ -61,10 +62,11 @@ fn bind_open(ui: &AppWindow, state: SharedController, target: Rc<Cell<Option<(u3
         };
         ui.invoke_clear_navigation_state();
         selected.set(Some((draft.0, draft.1)));
-        ui.set_layer_properties_name(draft.2.into());
-        ui.set_layer_properties_visible(draft.3);
-        ui.set_layer_properties_opacity(i32::from(draft.4));
-        ui.set_layer_properties_open(true);
+        let properties = ui.global::<LayerPropertiesState>();
+        properties.set_layer_properties_name(draft.2.into());
+        properties.set_layer_properties_visible(draft.3);
+        properties.set_layer_properties_opacity(i32::from(draft.4));
+        properties.set_layer_properties_open(true);
     });
 }
 fn bind_apply(ui: &AppWindow, state: SharedController, target: Rc<Cell<Option<(u32, usize)>>>) {
@@ -73,17 +75,18 @@ fn bind_apply(ui: &AppWindow, state: SharedController, target: Rc<Cell<Option<(u
         let Some(ui) = main.upgrade() else {
             return;
         };
-        if !ui.get_layer_properties_open() {
+        let properties = ui.global::<LayerPropertiesState>();
+        if !properties.get_layer_properties_open() {
             return;
         }
-        let Ok(opacity) = u8::try_from(ui.get_layer_properties_opacity()) else {
+        let Ok(opacity) = u8::try_from(properties.get_layer_properties_opacity()) else {
             return;
         };
         let Some((id, index)) = selected.take() else {
             return;
         };
-        let visible = ui.get_layer_properties_visible();
-        ui.set_layer_properties_open(false);
+        let visible = properties.get_layer_properties_visible();
+        properties.set_layer_properties_open(false);
         if !ui.get_has_document() {
             return;
         }
