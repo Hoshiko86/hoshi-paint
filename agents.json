@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 1,
   "slots": 4,
   "up_next": [],
   "held": [],
@@ -12,7 +12,7 @@
     "title": "ADR 0019: record the Slint menu result (P1)",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1008",
     "stage": "ci",
-    "waits": "CI running: Analyze (actions), Analyze (python), ci-ok and 1 more",
+    "waits": "CI running: independent-audit",
     "auto": false,
     "opened": "2026-12-25T06:40:27Z",
     "since": "2026-12-25T06:40:38Z",
@@ -21,11 +21,32 @@
    }
   ]
  },
- "generated": "2026-12-25T06:40:54+00:00",
+ "generated": "2026-12-25T06:41:41+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 0,
+ "active": 1,
  "rows": [
+  {
+   "issue": 1009,
+   "title": "[ADR19-P2] One catalog folder per language, checks in lint",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1009",
+   "pr": null,
+   "pr_url": null,
+   "phase": "idle",
+   "label": "Started, nothing running",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 3,
+   "elapsed_seconds": 3,
+   "started": "2026-12-25T06:41:38+00:00",
+   "finished": null,
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/1009"
+  },
   {
    "issue": 961,
    "title": "[SELJSON-1] Paste Selection geometry: polygon selection area in core and controller",
@@ -48,7 +69,7 @@
     "deferred": 2,
     "answered_at": "2026-12-24T06:35:56+00:00"
    },
-   "active_seconds": 2764,
+   "active_seconds": 1131,
    "elapsed_seconds": 4158,
    "started": "2026-12-24T06:10:44+00:00",
    "finished": "2026-12-24T07:20:02+00:00",
