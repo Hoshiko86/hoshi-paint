@@ -78,14 +78,19 @@ jobs:
             # The files of this event's own commit range (the same base and head
             # the audit reads), not the PR's live file list, which a later push
             # can already have changed. Renames count by their old path too.
-            files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE...$SHA" \
-              --jq '.files[] | .filename, (.previous_filename // empty)')
+            compare=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE...$SHA")
+            files=$(printf '%s' "$compare" | jq -r '.files[] | .filename, (.previous_filename // empty)')
+            # The compare API lists at most 300 files; a guarded path past
+            # that cap would be missed, so a capped list always audits.
+            if [ "$(printf '%s' "$compare" | jq '.files | length')" -ge 300 ]; then
+              go=true
+            fi
             # Guarded paths: ADRs, the agent pipeline (workflows, the audit
             # policy, the Codex dispatcher script), the native format, history,
             # memory, saving. Each module matches as `name.rs` and as `name/`,
             # so splitting a guarded module into submodules keeps it guarded.
             # A new module on these paths must be added here.
-            if printf '%s\n' "$files" | grep -qE '^docs/adr/|^\.github/(workflows/|second-opinion/)|^scripts/codex_dispatch\.py$|^crates/hoshi-core/src/(project|history|history_store|document_history|memory)(\.rs$|/)|^crates/hoshi-controller/src/(history_api|image_api)\.rs$|^apps/desktop/src/(files|workspace|documents)(\.rs$|/)'; then
+            if printf '%s\n' "$files" | grep -qE '^docs/adr/|^\.github/(workflows/|second-opinion/)|^scripts/codex_dispatch\.py$|^crates/hoshi-core/src/(project|history|history_store|document_history|memory)(\.rs$|/)|^crates/hoshi-controller/src/(history_api|image_api)(\.rs$|/)|^apps/desktop/src/(files|workspace|documents)(\.rs$|/)'; then
               go=true
             fi
             # On a push, audit only if this PR has never had an audit: a PR that
@@ -93,7 +98,7 @@ jobs:
             # every push (ask for a fresh one with the `second-opinion` label).
             if [ "$go" = true ] && [ "$ACTION" = synchronize ]; then
               audits=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
-                --jq '[.[] | select(.body | startswith("<!-- second-opinion-audit"))] | length' | awk '{s+=$1} END {print s+0}')
+                --jq '[.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- second-opinion-audit")))] | length' | awk '{s+=$1} END {print s+0}')
               [ "$audits" -gt 0 ] && go=false
             fi
           fi
