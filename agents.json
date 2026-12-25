@@ -1,11 +1,11 @@
 {
  "pipeline": {
-  "slots_used": 3,
+  "slots_used": 4,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 2,
   "merge_line": [
    {
     "pr": 1068,
@@ -23,19 +23,19 @@
     "pr": 1066,
     "title": "Bot posts can't carry hidden pipeline markers from model text",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1066",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
+    "stage": "blocked",
+    "waits": "Needs you",
     "auto": false,
     "opened": "2026-12-25T23:11:39Z",
-    "since": "2026-12-25T23:40:04Z",
+    "since": "2026-12-25T23:41:20Z",
     "runner_wait_since": null,
     "blocks": []
    }
   ]
  },
- "generated": "2026-12-25T23:40:14+00:00",
+ "generated": "2026-12-25T23:41:03+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
+ "agents_working": 2,
  "active": 2,
  "rows": [
   {
@@ -52,8 +52,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 798,
-   "elapsed_seconds": 801,
+   "active_seconds": 847,
+   "elapsed_seconds": 850,
    "started": "2026-12-25T23:26:53+00:00",
    "finished": null,
    "run_started": "2026-12-25T23:26:56Z",
@@ -65,20 +65,20 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1069",
    "pr": null,
    "pr_url": null,
-   "phase": "idle",
-   "label": "Started, nothing running",
-   "agent": false,
+   "phase": "coding",
+   "label": "Codex is implementing",
+   "agent": true,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 0,
-   "elapsed_seconds": -6,
+   "active_seconds": 42,
+   "elapsed_seconds": 42,
    "started": "2026-12-25T23:40:21+00:00",
    "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/1069"
+   "run_started": "2026-12-25T23:40:24Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51865626401"
   },
   {
    "issue": 1005,
