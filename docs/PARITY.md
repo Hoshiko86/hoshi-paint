@@ -1,6 +1,6 @@
 # Paint.NET parity inventory
 
-As of **2026-12-24**. Compares Paint.NET **5.2** (released 2026-11-10) with Hoshi
+As of **2026-12-25**. Compares Paint.NET **5.2** (released 2026-11-10) with Hoshi
 Paint at current `main` (the Slint desktop app `apps/desktop`, ADR 0006, + `hoshi-core` + `hoshi-controller`).
 
 Hoshi Paint is *inspired by* Paint.NET's workflow. It is an original
@@ -232,7 +232,7 @@ preview, the controller job runner and the dialog are the next ADR 0002 slices.
 
 | Feature | Paint.NET notes | Hoshi status | Issue/notes |
 | --- | --- | --- | --- |
-| Live preview + selection clipping | Dialog preview | 🟡 | Core preview and commit, clipped to the selection, one history entry (#785, ADR 0002 slice 4). Missing: job runner, dialog (roadmap 0.3.0) |
+| Live preview + selection clipping | Dialog preview | 🟡 | Core preview and commit, clipped to the selection, one history entry (#785, ADR 0002 slice 4); controller begin/adjust/apply/cancel (#1058). Missing: job runner, dialog (roadmap 0.3.0) |
 | Auto-Level | Ctrl+Shift+L; no dialog; equivalent to Levels → Auto | ❌ | |
 | Black and White | Ctrl+Shift+G; no dialog | 🟡 | Core only (#511); no menu yet |
 | Brightness / Contrast | Ctrl+Shift+T | 🟡 | Core only (#511); no menu or dialog yet |
@@ -243,15 +243,15 @@ preview, the controller job runner and the dialog are the next ADR 0002 slices.
 | Invert Alpha | Ctrl+Alt+I | 🟡 | Core only (#875); no menu yet |
 | Invert Colors | Ctrl+Shift+I | 🟡 | Core only (#511); no menu yet |
 | Levels | Ctrl+L; per-channel input/output/gamma, Auto | ❌ | Roadmap 0.3.0 |
-| Posterize | Ctrl+Shift+P; 2–64 levels; alpha (5.0) | ❌ | |
-| Sepia | Ctrl+Shift+E; intensity (5.0) | ❌ | |
+| Posterize | Ctrl+Shift+P; 2–64 levels; alpha (5.0) | 🟡 | Core only (#1052); no menu or dialog yet |
+| Sepia | Ctrl+Shift+E; intensity (5.0) | 🟡 | Core only (#1052); no menu or dialog yet |
 | Temperature and Tint (5.0) | | ❌ | |
 
 ## Effects
 
 Docs: [EffectsMenu](https://www.getpaint.net/doc/latest/EffectsMenu.html): nine
 submenus (Artistic, Blurs, Color, Distort, Noise, Object, Photo, Render,
-Stylize). **Hoshi has no effects.** All built-in effects are scoped for roadmap
+Stylize). **Hoshi has no effects in the app yet**; Gaussian Blur exists in core (#1059). All built-in effects are scoped for roadmap
 0.4.0 (tracker #562) and external effects through Wasm for 0.7.0.
 
 | Feature | Paint.NET notes | Hoshi status | Issue/notes |
@@ -281,7 +281,7 @@ Doc: [EffectsBlursMenu](https://www.getpaint.net/doc/latest/EffectsBlursMenu.htm
 | --- | --- | --- | --- |
 | Bokeh Blur (5.0) | Radius, gamma, quality | ❌ | |
 | Fragment Blur | | ❌ | |
-| Gaussian Blur | Radius in 0.1 px steps; gamma boost; quality 1–4 | ❌ | Roadmap 0.4.0 |
+| Gaussian Blur | Radius in 0.1 px steps; gamma boost; quality 1–4 | 🟡 | Core only (#1059); no menu or dialog yet. Roadmap 0.4.0 |
 | Median Blur (5.1) | Formerly Noise → Median | ❌ | |
 | Motion Blur | Gaussian kernel (5.1) | ❌ | |
 | Radial Blur | | ❌ | |
@@ -518,20 +518,20 @@ Counts are per table row in each area. Hoshi-only extras are not counted.
 | View | 2 | 8 | 1 | 3 | 14 |
 | Image menu | 4 | 4 | 0 | 1 | 9 |
 | Layers (incl. blend modes) | 11 | 1 | 2 | 3 | 17 |
-| Adjustments | 0 | 5 | 0 | 9 | 14 |
-| Effects | 0 | 0 | 0 | 50 | 50 |
+| Adjustments | 0 | 7 | 0 | 7 | 14 |
+| Effects | 0 | 1 | 0 | 49 | 50 |
 | Colors & palettes | 9 | 3 | 0 | 0 | 12 |
 | History | 8 | 0 | 0 | 0 | 8 |
 | File formats | 3 | 10 | 0 | 12 | 25 |
 | Settings, shortcuts, plugins | 3 | 4 | 1 | 9 | 17 |
 | Platform | 4 | 3 | 1 | 4 | 12 |
-| **Total** | **69** | **51** | **10** | **95** | **225** |
+| **Total** | **69** | **54** | **10** | **92** | **225** |
 
-The largest gaps (2026-12-24), in the order planned:
+The largest gaps (2026-12-25), in the order planned:
 1. **Selections in the UI** (#52): Move Selection. Rectangle (#610, #944), Lasso (#919), Ellipse (#812) and Magic Wand (#851, #853) selection tools, Cut/Copy/Paste and the paste variants (#855, #859, #897, #907, #989), Copy/Paste Selection (#984), Erase/Fill/Crop to Selection (#751), Move Pixels, marching ants and the Edit menu's selection commands have shipped (#469, #453, #484).
 2. **Missing tools**: Text, Gradient (#24), Recolor (tracker #565); Paint Bucket's antialiasing and blend mode, Clone Stamp's pressure and blend mode (both tools shipped, #851, #1001). Line/Curve and Pencil have shipped except their blend modes.
 3. **Layer blend modes on real layers** (ADR 0004 formulas done, #351): FP32 multi-layer compositing via ADR 0013's tile cache, the blend property, `.hoshi` V3; also Rotate / Zoom.
-4. **Adjustments and effects** (ADR 0002): core has the parameter schema, three adjustments (#511) and the preview/commit path (#785); next the job runner, the dialog and the Adjustments menu.
+4. **Adjustments and effects** (ADR 0002): core has the parameter schema, the first adjustments (#511, #875, #1052), Gaussian Blur (#1059), the preview/commit path (#785) and the controller effect API (#1058); next the job runner, the dialog and the Adjustments menu.
 5. **View polish**: Pixel Grid done (#449, View menu only); next Rulers, Units, keyboard scrolling, zoom steps, and a Pixel Grid toolbar toggle.
 6. **Pen pressure** (ADR 0005) and tool blend modes.
 
