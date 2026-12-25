@@ -448,9 +448,10 @@ mod tests {
         );
 
         ui.invoke_file_action(FileAction::New);
-        ui.invoke_edit_image_setting(ImageField::Width, "4".into());
-        ui.invoke_edit_image_setting(ImageField::Height, "4".into());
-        ui.invoke_apply_image_settings();
+        let settings = ui.global::<crate::ImageSettingsState>();
+        settings.invoke_edit_image_setting(ImageField::Width, "4".into());
+        settings.invoke_edit_image_setting(ImageField::Height, "4".into());
+        settings.invoke_apply_image_settings();
         let workspace = state.borrow();
         let settings = workspace.active_tab().unwrap().controller.settings();
         assert_eq!(settings.brush.hardness.get(), 40);

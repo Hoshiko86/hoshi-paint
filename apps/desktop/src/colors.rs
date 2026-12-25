@@ -282,10 +282,11 @@ mod tests {
         );
 
         ui.invoke_show_image_settings(crate::ImageDialog::NewImage);
-        ui.invoke_edit_image_setting(crate::ImageField::Width, "4".into());
-        ui.invoke_edit_image_setting(crate::ImageField::Height, "4".into());
-        ui.set_image_background(2);
-        ui.invoke_apply_image_settings();
+        let settings = ui.global::<crate::ImageSettingsState>();
+        settings.invoke_edit_image_setting(crate::ImageField::Width, "4".into());
+        settings.invoke_edit_image_setting(crate::ImageField::Height, "4".into());
+        settings.set_image_background(2);
+        settings.invoke_apply_image_settings();
         let workspace = state.borrow();
         let tab = workspace.active_tab().unwrap();
         let colors = tab.controller.colors();

@@ -13,8 +13,10 @@ import { ShortcutScope, FileAction } from "shortcut-scope.slint";
 export { FileAction } from "shortcut-scope.slint";
 export { PasteCanvasChoice } from "file-prompts.slint";
 import { PasteCanvasChoice, PasteCanvasPrompt, SavePrompt, SaveConfiguration, FileErrorPrompt } from "file-prompts.slint";
-import { ImageSettings, ImageDialog, ImageField } from "image-settings.slint";
-export { ImageDialog, ImageField } from "image-settings.slint";
+import { ImageSettings } from "image-settings.slint";
+import { ImageSettingsState, ImageDialog } from "state/image-settings.slint";
+export { ImageSettingsState } from "state/image-settings.slint";
+export { ImageDialog, ImageField } from "state/image-settings.slint";
 import { ResizeEdge, ColorLayout, ColorPanel, NamedColorSuggestion, PaletteSwatch, WorkspaceColors } from "colors.slint";
 import { LayerPropertiesDialog } from "layer-properties.slint";
 import { LayersPanel, LayerRow } from "layers.slint";
@@ -167,28 +169,9 @@ export component AppWindow inherits Window {
     in property <int> image-width: 512;
     in property <int> image-height: 512;
     in property <bool> can-flatten;
-    in-out property <ImageDialog> image-dialog-kind: ImageDialog.closed;
-    in-out property <string> image-width-text;
-    in-out property <string> image-height-text;
-    in-out property <string> image-resolution-text;
-    in-out property <string> image-percent-text;
-    in-out property <int> image-units;
-    in-out property <bool> image-aspect;
-    in-out property <bool> image-percentage;
-    in-out property <int> image-anchor: 4;
-    in-out property <int> image-background;
-    in-out property <int> image-resampling: 0;
-    in-out property <bool> image-gamma-correction: true;
-    in property <string> image-summary;
-    in property <string> image-error;
     callback show-image-settings(ImageDialog);
-    callback edit-image-setting(ImageField, string);
-    callback select-image-units(int);
-    callback select-image-aspect(bool);
-    callback select-image-percentage(bool);
-    callback apply-image-settings();
     callback close-image-settings();
-    close-image-settings => { root.image-dialog-kind = ImageDialog.closed; canvas-focus.focus(); }
+    close-image-settings => { ImageSettingsState.image-dialog-kind = ImageDialog.closed; canvas-focus.focus(); }
     callback image-command(int);
     in-out property <bool> layer-properties-open;
     in property <string> layer-properties-name;
@@ -197,7 +180,7 @@ export component AppWindow inherits Window {
     callback show-layer-properties();
     callback apply-layer-properties();
     callback cancel-layer-properties();
-    out property <bool> modal-visible: root.layer-properties-open || root.about-open || root.image-dialog-kind != ImageDialog.closed || root.paste-canvas-visible || root.file-prompt-visible || root.save-config-visible || root.file-error != "" || root.file-busy;
+    out property <bool> modal-visible: root.layer-properties-open || root.about-open || ImageSettingsState.image-dialog-kind != ImageDialog.closed || root.paste-canvas-visible || root.file-prompt-visible || root.save-config-visible || root.file-error != "" || root.file-busy;
     callback modal-visibility-changed(bool);
     changed modal-visible => { root.modal-visibility-changed(root.modal-visible); }
     out property <float> canvas-left: viewport.absolute-position.x / 1px;
@@ -875,23 +858,13 @@ export component AppWindow inherits Window {
             message: root.file-error; dismiss => { root.dismiss-file-error(); }
         }
     }
-    if root.image-dialog-kind != ImageDialog.closed: Rectangle {
+    if ImageSettingsState.image-dialog-kind != ImageDialog.closed: Rectangle {
         background: #0008;
         TouchArea { }
         ImageSettings {
             x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
-            width: 560px; height: min(parent.height - 24px, root.image-dialog-kind == ImageDialog.new-image ? 610px : root.image-dialog-kind == ImageDialog.resize ? 700px : 680px);
-            kind: root.image-dialog-kind;
-            width-text <=> root.image-width-text; height-text <=> root.image-height-text;
-            resolution-text <=> root.image-resolution-text; percent-text <=> root.image-percent-text;
-            units: root.image-units; aspect: root.image-aspect; percentage: root.image-percentage;
-            anchor <=> root.image-anchor; background-choice <=> root.image-background; resampling <=> root.image-resampling; gamma-correction <=> root.image-gamma-correction;
-            summary: root.image-summary; error: root.image-error;
-            edited(which, value) => { root.edit-image-setting(which, value); }
-            units-selected(value) => { root.select-image-units(value); }
-            aspect-selected(value) => { root.select-image-aspect(value); }
-            percentage-selected(value) => { root.select-image-percentage(value); }
-            apply => { root.apply-image-settings(); } cancel => { root.close-image-settings(); }
+            width: 560px; height: min(parent.height - 24px, ImageSettingsState.image-dialog-kind == ImageDialog.new-image ? 610px : ImageSettingsState.image-dialog-kind == ImageDialog.resize ? 700px : 680px);
+            cancel => { root.close-image-settings(); }
         }
     }
     if root.layer-properties-open: Rectangle {

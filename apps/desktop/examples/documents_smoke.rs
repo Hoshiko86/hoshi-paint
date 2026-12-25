@@ -51,10 +51,11 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
         assert!(project.exists());
         assert!(!state.borrow().any_dirty());
         ui.invoke_show_image_settings(hoshi_desktop::ImageDialog::NewImage);
-        ui.invoke_select_image_aspect(false);
-        ui.invoke_edit_image_setting(hoshi_desktop::ImageField::Width, "320".into());
-        ui.invoke_edit_image_setting(hoshi_desktop::ImageField::Height, "240".into());
-        ui.invoke_apply_image_settings();
+        let settings = ui.global::<hoshi_desktop::ImageSettingsState>();
+        settings.invoke_select_image_aspect(false);
+        settings.invoke_edit_image_setting(hoshi_desktop::ImageField::Width, "320".into());
+        settings.invoke_edit_image_setting(hoshi_desktop::ImageField::Height, "240".into());
+        settings.invoke_apply_image_settings();
         let start = point(40., 40.);
         let end = point(150., 130.);
         ui.invoke_pointer_down(start.0, start.1);
