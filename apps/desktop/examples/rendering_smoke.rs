@@ -1,5 +1,5 @@
 //! Native visual check of the shared shape-rendering controls and live preview.
-use hoshi_desktop::{create_app, refresh_workspace};
+use hoshi_desktop::{ToolOptionsState, create_app, refresh_workspace};
 use slint::{ComponentHandle, LogicalSize};
 use std::{path::PathBuf, time::Duration};
 
@@ -24,29 +24,31 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
             ui.invoke_pointer_up(end.0, end.1);
         };
         // Solid coral makes the gaps in the fractional blue outline obvious.
-        ui.invoke_select_shape_mode(2);
+        ui.global::<ToolOptionsState>().invoke_select_shape_mode(2);
         ui.invoke_choose_color(0);
         ui.invoke_select_color_slot(1);
         ui.invoke_choose_color(1);
         ui.invoke_select_color_slot(0);
-        ui.invoke_edit_stroke_width_pixels(6.5);
-        ui.invoke_select_line_style(1);
+        ui.global::<ToolOptionsState>()
+            .invoke_edit_stroke_width_pixels(6.5);
+        ui.global::<ToolOptionsState>().invoke_select_line_style(1);
         draw(35., 45., 215., 145.);
         ui.invoke_action(2);
         // A rotated solid edge makes partial pixel coverage visible separately
         // from the pattern sampler and outline dash sampler.
-        ui.invoke_select_shape_mode(0);
+        ui.global::<ToolOptionsState>().invoke_select_shape_mode(0);
         ui.invoke_choose_color(2);
-        ui.invoke_select_line_style(0);
+        ui.global::<ToolOptionsState>().invoke_select_line_style(0);
         draw(280., 55., 430., 155.);
         state.borrow_mut().set_shape_rotation(21).unwrap();
         refresh_workspace(&ui, &state);
         ui.invoke_action(2);
         // Keep the third shape editable so the controls and live defaults can
         // be reviewed together with the already committed rendering examples.
-        ui.invoke_select_shape_mode(2);
+        ui.global::<ToolOptionsState>().invoke_select_shape_mode(2);
         ui.invoke_choose_color(0);
-        ui.invoke_select_fill_pattern(6);
+        ui.global::<ToolOptionsState>()
+            .invoke_select_fill_pattern(6);
         draw(115., 240., 395., 390.);
         assert_eq!(state.borrow().stroke_width_pixels(), 6.5);
         assert!(state.borrow().antialiasing());

@@ -1,6 +1,6 @@
 use hoshi_controller::ShapeStyle;
 use hoshi_controller::{Color, ColorSlot};
-use hoshi_desktop::create_app_with_all_panels;
+use hoshi_desktop::{ToolOptionsState, create_app_with_all_panels};
 use slint::{ComponentHandle, LogicalSize};
 
 #[test]
@@ -35,8 +35,9 @@ fn style_controls_and_both_color_hosts_edit_separate_channels_without_committing
         ui.window()
             .dispatch_event(slint::platform::WindowEvent::KeyReleased { text: key.into() });
     }
-    assert_eq!(ui.get_shape_mode(), 2);
-    ui.invoke_edit_stroke_width_pixels(6.0);
+    assert_eq!(ui.global::<ToolOptionsState>().get_shape_mode(), 2);
+    ui.global::<ToolOptionsState>()
+        .invoke_edit_stroke_width_pixels(6.0);
     ui.invoke_select_color_slot(0);
     picker.invoke_set_rgba(240, 60, 20, 128);
     ui.invoke_show_colors();
@@ -103,7 +104,7 @@ fn style_controls_and_both_color_hosts_edit_separate_channels_without_committing
     ui.invoke_restore_original_color();
     assert_eq!(state.borrow().primary_color(), fill);
     ui.invoke_select_color_slot(1);
-    ui.invoke_select_shape_mode(1);
+    ui.global::<ToolOptionsState>().invoke_select_shape_mode(1);
     let pixels = state.borrow().composite();
     assert_eq!(pixels[80 * 512 + 80].a, 0);
     assert_eq!(pixels[40 * 512 + 40], fill);

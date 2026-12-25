@@ -1,8 +1,8 @@
 //! Bind the context bar to shared tool settings.
 use crate::{
     AppWindow, FloodModeChoice, FloodSamplingChoice, PickerAfterClickChoice, PickerSamplingChoice,
-    PickerSizeChoice, SelectModeChoice, ShapeKindChoice, SharedController, shape_rendering::FILLS,
-    update_workspace, workspace::Workspace,
+    PickerSizeChoice, SelectModeChoice, ShapeKindChoice, SharedController, ToolOptionsState,
+    shape_rendering::FILLS, update_workspace, workspace::Workspace,
 };
 use hoshi_controller::{
     AfterClick, ControllerError, FillPattern, FloodSettings, PickerSampling, PickerSettings,
@@ -25,8 +25,9 @@ const PIXEL_RESAMPLING: [Resampling; 8] = [
 
 /// Project controller settings while retaining the session's screen source.
 pub(super) fn refresh(ui: &AppWindow, state: &Workspace) {
+    let options = ui.global::<ToolOptionsState>();
     let settings = state.settings();
-    ui.set_pixel_resampling(
+    options.set_pixel_resampling(
         PIXEL_RESAMPLING
             .iter()
             .position(|&method| method == settings.pixel_resampling)
@@ -34,58 +35,59 @@ pub(super) fn refresh(ui: &AppWindow, state: &Workspace) {
             .unwrap_or(0),
     );
     let brush = settings.brush;
-    ui.set_brush_hardness(i32::from(brush.hardness.get()));
-    ui.set_brush_spacing(i32::from(brush.spacing.get()));
-    ui.set_brush_fill(fill_index(brush.fill));
-    ui.set_brush_smoothing(brush.smoothing);
-    ui.set_shape_kind(shape_choice(state.shape_kind()));
-    ui.set_corner_radius(hoshi_controller::convert::unit_f32(state.corner_radius()));
+    options.set_brush_hardness(i32::from(brush.hardness.get()));
+    options.set_brush_spacing(i32::from(brush.spacing.get()));
+    options.set_brush_fill(fill_index(brush.fill));
+    options.set_brush_smoothing(brush.smoothing);
+    options.set_shape_kind(shape_choice(state.shape_kind()));
+    options.set_corner_radius(hoshi_controller::convert::unit_f32(state.corner_radius()));
     // Update only the active pair so each fixed mode retains its last valid values.
-    ui.set_select_mode(match settings.select.size() {
+    options.set_select_mode(match settings.select.size() {
         SelectSize::Normal => SelectModeChoice::Normal,
         SelectSize::FixedRatio { width, height } => {
-            ui.set_select_ratio_width(width.to_string().into());
-            ui.set_select_ratio_height(height.to_string().into());
+            options.set_select_ratio_width(width.to_string().into());
+            options.set_select_ratio_height(height.to_string().into());
             SelectModeChoice::FixedRatio
         }
         SelectSize::FixedSize { width, height } => {
-            ui.set_select_size_width(width.to_string().into());
-            ui.set_select_size_height(height.to_string().into());
+            options.set_select_size_width(width.to_string().into());
+            options.set_select_size_height(height.to_string().into());
             SelectModeChoice::FixedSize
         }
     });
     let flood = settings.flood;
-    ui.set_flood_fill(fill_index(flood.fill));
-    ui.set_flood_mode(match flood.mode {
+    options.set_flood_fill(fill_index(flood.fill));
+    options.set_flood_mode(match flood.mode {
         FloodMode::Contiguous => FloodModeChoice::Contiguous,
         FloodMode::Global => FloodModeChoice::Global,
     });
-    ui.set_flood_sampling(match flood.sampling {
+    options.set_flood_sampling(match flood.sampling {
         FloodSampling::Layer => FloodSamplingChoice::Layer,
         FloodSampling::Image => FloodSamplingChoice::Image,
     });
     // Tolerance exposes only construction and equality over the 101 percentages.
     if let Some(percent) = (0..=100).find(|&n| Tolerance::new(n).ok() == Some(flood.tolerance)) {
-        ui.set_flood_tolerance(i32::from(percent));
+        options.set_flood_tolerance(i32::from(percent));
     }
     let picker = settings.picker;
-    ui.set_picker_sampling(if ui.get_picker_screen_sampling() {
+    options.set_picker_sampling(if ui.get_picker_screen_sampling() {
         PickerSamplingChoice::Screen
     } else {
         sampling_choice(picker.sampling)
     });
-    ui.set_picker_size(size_choice(picker.size));
-    ui.set_picker_after_click(after_choice(picker.after_click));
+    options.set_picker_size(size_choice(picker.size));
+    options.set_picker_after_click(after_choice(picker.after_click));
 }
 
 /// Write new context-bar choices through the workspace update boundary.
 pub(super) fn bind(ui: &AppWindow, state: SharedController) {
+    let options = ui.global::<ToolOptionsState>();
     let (weak, controller) = (ui.as_weak(), state.clone());
-    ui.on_select_shape_kind(move |value| {
+    options.on_select_shape_kind(move |value| {
         update_workspace(&weak, &controller, |w| w.set_shape_kind(shape(value)));
     });
     let (weak, controller) = (ui.as_weak(), state.clone());
-    ui.on_edit_corner_radius(move |text| {
+    options.on_edit_corner_radius(move |text| {
         update_workspace(&weak, &controller, |w| {
             let radius = text
                 .trim()
@@ -95,7 +97,7 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController) {
         });
     });
     let (weak, controller) = (ui.as_weak(), state.clone());
-    ui.on_select_picker_sampling(move |value| {
+    options.on_select_picker_sampling(move |value| {
         if let Some(ui) = weak.upgrade() {
             ui.set_picker_screen_sampling(value == PickerSamplingChoice::Screen);
         }
@@ -111,7 +113,7 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController) {
         });
     });
     let (weak, controller) = (ui.as_weak(), state.clone());
-    ui.on_select_picker_size(move |value| {
+    options.on_select_picker_size(move |value| {
         update_workspace(&weak, &controller, |w| {
             let s = w.settings();
             w.set_settings(ToolSettings {
@@ -124,7 +126,7 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController) {
         });
     });
     let (weak, controller) = (ui.as_weak(), state.clone());
-    ui.on_select_pixel_resampling(move |index| {
+    options.on_select_pixel_resampling(move |index| {
         update_workspace(&weak, &controller, |w| {
             let index = usize::try_from(index).map_err(|_| ControllerError::InvalidInput)?;
             let pixel_resampling = *PIXEL_RESAMPLING
@@ -140,7 +142,7 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController) {
     bind_flood(ui, state.clone());
     bind_brush(ui, state.clone());
     let weak = ui.as_weak();
-    ui.on_select_picker_after_click(move |value| {
+    options.on_select_picker_after_click(move |value| {
         update_workspace(&weak, &state, |w| {
             let s = w.settings();
             w.set_settings(ToolSettings {
@@ -156,25 +158,26 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController) {
 
 fn bind_select(ui: &AppWindow, state: SharedController) {
     let weak = ui.as_weak();
-    ui.on_edit_select(move |mode, width, height| {
-        update_workspace(&weak, &state, |w| {
-            let size = match mode {
-                SelectModeChoice::Normal => SelectSize::Normal,
-                SelectModeChoice::FixedRatio => SelectSize::FixedRatio {
-                    width: parse_dimension(&width)?,
-                    height: parse_dimension(&height)?,
-                },
-                SelectModeChoice::FixedSize => SelectSize::FixedSize {
-                    width: parse_dimension(&width)?,
-                    height: parse_dimension(&height)?,
-                },
-            };
-            w.set_settings(ToolSettings {
-                select: SelectSettings::new(size)?,
-                ..w.settings()
-            })
+    ui.global::<ToolOptionsState>()
+        .on_edit_select(move |mode, width, height| {
+            update_workspace(&weak, &state, |w| {
+                let size = match mode {
+                    SelectModeChoice::Normal => SelectSize::Normal,
+                    SelectModeChoice::FixedRatio => SelectSize::FixedRatio {
+                        width: parse_dimension(&width)?,
+                        height: parse_dimension(&height)?,
+                    },
+                    SelectModeChoice::FixedSize => SelectSize::FixedSize {
+                        width: parse_dimension(&width)?,
+                        height: parse_dimension(&height)?,
+                    },
+                };
+                w.set_settings(ToolSettings {
+                    select: SelectSettings::new(size)?,
+                    ..w.settings()
+                })
+            });
         });
-    });
 }
 
 fn parse_dimension<T: std::str::FromStr>(text: &str) -> Result<T, ControllerError> {
@@ -200,8 +203,9 @@ fn fill_pattern(value: i32) -> Result<FillPattern, ControllerError> {
 }
 
 fn bind_flood(ui: &AppWindow, state: SharedController) {
+    let options = ui.global::<ToolOptionsState>();
     let (weak, controller) = (ui.as_weak(), state.clone());
-    ui.on_select_flood_mode(move |value| {
+    options.on_select_flood_mode(move |value| {
         update_workspace(&weak, &controller, |w| {
             let mut settings = w.settings();
             settings.flood.mode = match value {
@@ -212,7 +216,7 @@ fn bind_flood(ui: &AppWindow, state: SharedController) {
         });
     });
     let (weak, controller) = (ui.as_weak(), state.clone());
-    ui.on_select_flood_sampling(move |value| {
+    options.on_select_flood_sampling(move |value| {
         update_workspace(&weak, &controller, |w| {
             let mut settings = w.settings();
             settings.flood.sampling = match value {
@@ -223,7 +227,7 @@ fn bind_flood(ui: &AppWindow, state: SharedController) {
         });
     });
     let (weak, controller) = (ui.as_weak(), state.clone());
-    ui.on_select_flood_fill(move |value| {
+    options.on_select_flood_fill(move |value| {
         update_workspace(&weak, &controller, |w| {
             let fill = fill_pattern(value)?;
             let settings = w.settings();
@@ -237,7 +241,7 @@ fn bind_flood(ui: &AppWindow, state: SharedController) {
         });
     });
     let weak = ui.as_weak();
-    ui.on_edit_flood_tolerance(move |value| {
+    options.on_edit_flood_tolerance(move |value| {
         update_workspace(&weak, &state, |w| {
             let mut settings = w.settings();
             let percent = u8::try_from(value).map_err(|_| ControllerError::InvalidInput)?;
@@ -248,22 +252,23 @@ fn bind_flood(ui: &AppWindow, state: SharedController) {
 }
 
 fn bind_brush(ui: &AppWindow, state: SharedController) {
+    let options = ui.global::<ToolOptionsState>();
     let (weak, controller) = (ui.as_weak(), state.clone());
-    ui.on_edit_brush_hardness(move |value| {
+    options.on_edit_brush_hardness(move |value| {
         update_workspace(&weak, &controller, |w| {
             let value = u8::try_from(value).map_err(|_| ControllerError::InvalidInput)?;
             w.edit_tool(|c| c.set_brush_hardness(value))
         });
     });
     let (weak, controller) = (ui.as_weak(), state.clone());
-    ui.on_edit_brush_spacing(move |value| {
+    options.on_edit_brush_spacing(move |value| {
         update_workspace(&weak, &controller, |w| {
             let value = u16::try_from(value).map_err(|_| ControllerError::InvalidInput)?;
             w.edit_tool(|c| c.set_brush_spacing(value))
         });
     });
     let (weak, controller) = (ui.as_weak(), state.clone());
-    ui.on_select_brush_fill(move |value| {
+    options.on_select_brush_fill(move |value| {
         update_workspace(&weak, &controller, |w| {
             let fill = fill_pattern(value)?;
             w.edit_tool(|c| {
@@ -273,7 +278,7 @@ fn bind_brush(ui: &AppWindow, state: SharedController) {
         });
     });
     let weak = ui.as_weak();
-    ui.on_toggle_brush_smoothing(move |value| {
+    options.on_toggle_brush_smoothing(move |value| {
         update_workspace(&weak, &state, |w| {
             w.edit_tool(|c| {
                 c.set_path_smoothing(value);

@@ -1,6 +1,7 @@
 //! Bind rendering controls without putting renderer decisions in the UI layer.
 use crate::{
-    AppWindow, SharedController, color_wheel::narrow_f32, update_workspace, workspace::Workspace,
+    AppWindow, SharedController, ToolOptionsState, color_wheel::narrow_f32, update_workspace,
+    workspace::Workspace,
 };
 use hoshi_controller::{FillPattern, LineSettings, LineStyle, ToolSettings};
 use hoshi_core::{CurveKind, LineCap};
@@ -46,19 +47,21 @@ fn dropdown_value<T: Copy>(options: &[T], index: i32) -> Option<T> {
 }
 
 pub(super) fn refresh(ui: &AppWindow, state: &Workspace) {
+    let options = ui.global::<ToolOptionsState>();
     let settings = state.settings();
-    ui.set_stroke_width_pixels(narrow_f32(settings.brush.width.get()));
-    ui.set_shape_antialiasing(settings.antialias);
-    ui.set_line_kind(dropdown_index(&KINDS, settings.line.kind));
-    ui.set_line_start_cap(dropdown_index(&CAPS, settings.line.start_cap));
-    ui.set_line_end_cap(dropdown_index(&CAPS, settings.line.end_cap));
-    ui.set_line_style(dropdown_index(&LINES, settings.shape.line_style));
-    ui.set_fill_pattern(dropdown_index(&FILLS, settings.fill));
+    options.set_stroke_width_pixels(narrow_f32(settings.brush.width.get()));
+    options.set_shape_antialiasing(settings.antialias);
+    options.set_line_kind(dropdown_index(&KINDS, settings.line.kind));
+    options.set_line_start_cap(dropdown_index(&CAPS, settings.line.start_cap));
+    options.set_line_end_cap(dropdown_index(&CAPS, settings.line.end_cap));
+    options.set_line_style(dropdown_index(&LINES, settings.shape.line_style));
+    options.set_fill_pattern(dropdown_index(&FILLS, settings.fill));
 }
 pub(super) fn bind(ui: &AppWindow, state: SharedController) {
+    let options = ui.global::<ToolOptionsState>();
     bind_line(ui, &state);
     let (weak, controller) = (ui.as_weak(), state.clone());
-    ui.on_edit_stroke_width_pixels(move |width| {
+    options.on_edit_stroke_width_pixels(move |width| {
         // Slint transports floats as f32. Its shortest decimal representation
         // preserves entries such as 0.01 instead of exposing binary-rounding
         // noise to the controller's canonical f64 range validation.
@@ -78,13 +81,13 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController) {
         });
     });
     let (weak, controller) = (ui.as_weak(), state.clone());
-    ui.on_toggle_shape_antialiasing(move |enabled| {
+    options.on_toggle_shape_antialiasing(move |enabled| {
         update_workspace(&weak, &controller, |w| {
             w.edit_tool(|c| c.set_antialiasing(enabled))
         });
     });
     let (weak, controller) = (ui.as_weak(), state.clone());
-    ui.on_select_line_style(move |index| {
+    options.on_select_line_style(move |index| {
         if let Some(style) = dropdown_value(&LINES, index) {
             update_workspace(&weak, &controller, |w| {
                 w.edit_tool(|c| c.set_line_style(style))
@@ -92,7 +95,7 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController) {
         }
     });
     let weak = ui.as_weak();
-    ui.on_select_fill_pattern(move |index| {
+    options.on_select_fill_pattern(move |index| {
         if let Some(pattern) = dropdown_value(&FILLS, index) {
             update_workspace(&weak, &state, |w| {
                 w.edit_tool(|c| c.set_fill_pattern(pattern))
@@ -102,8 +105,9 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController) {
 }
 
 fn bind_line(ui: &AppWindow, state: &SharedController) {
+    let options = ui.global::<ToolOptionsState>();
     let (weak, controller) = (ui.as_weak(), state.clone());
-    ui.on_select_line_kind(move |index| {
+    options.on_select_line_kind(move |index| {
         if let Some(kind) = dropdown_value(&KINDS, index) {
             update_workspace(&weak, &controller, |w| {
                 w.edit_tool(|c| {
@@ -119,7 +123,7 @@ fn bind_line(ui: &AppWindow, state: &SharedController) {
         }
     });
     let (weak, controller) = (ui.as_weak(), state.clone());
-    ui.on_select_line_start_cap(move |index| {
+    options.on_select_line_start_cap(move |index| {
         if let Some(start_cap) = dropdown_value(&CAPS, index) {
             update_workspace(&weak, &controller, |w| {
                 w.edit_tool(|c| {
@@ -135,7 +139,7 @@ fn bind_line(ui: &AppWindow, state: &SharedController) {
         }
     });
     let (weak, controller) = (ui.as_weak(), state.clone());
-    ui.on_select_line_end_cap(move |index| {
+    options.on_select_line_end_cap(move |index| {
         if let Some(end_cap) = dropdown_value(&CAPS, index) {
             update_workspace(&weak, &controller, |w| {
                 w.edit_tool(|c| {
