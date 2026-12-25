@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 1,
+  "slots_used": 2,
   "slots": 4,
   "up_next": [
    {
@@ -20,6 +20,18 @@
   "codex_running": 0,
   "merge_line": [
    {
+    "pr": 1034,
+    "title": "[LINE-DIRTY] A pending Line/Curve edit marks the tab as changed",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1034",
+    "stage": "ci",
+    "waits": "CI running: core (macos-latest)",
+    "auto": true,
+    "opened": "2026-12-25T15:40:37Z",
+    "since": "2026-12-25T16:28:02Z",
+    "runner_wait_since": "2026-12-25T16:28:02Z",
+    "blocks": []
+   },
+   {
     "pr": 1042,
     "title": "[PANELS-1] Keep floating panels open across file, document and layer commands",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1042",
@@ -32,38 +44,43 @@
     "blocks": [
      1032
     ]
-   },
-   {
-    "pr": 1034,
-    "title": "[LINE-DIRTY] A pending Line/Curve edit marks the tab as changed",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1034",
-    "stage": "ci_failed",
-    "waits": "CI cancelled, needs a re-run: core (macos-latest)",
-    "auto": true,
-    "opened": "2026-12-25T15:40:37Z",
-    "since": "2026-12-25T16:26:46Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
-    "pr": 1041,
-    "title": "Routine hardening: run the pre-merge re-check on a scratch branch",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1041",
-    "stage": "blocked",
-    "waits": "Needs you",
-    "auto": false,
-    "opened": "2026-12-25T16:09:32Z",
-    "since": "2026-12-25T16:13:11Z",
-    "runner_wait_since": null,
-    "blocks": []
    }
   ]
  },
- "generated": "2026-12-25T16:27:18+00:00",
+ "generated": "2026-12-25T16:28:09+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 2,
+ "active": 3,
  "rows": [
+  {
+   "issue": 940,
+   "title": "[LINE-DIRTY] A pending Line/Curve edit marks the tab as changed",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/940",
+   "pr": 1034,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1034",
+   "phase": "ci",
+   "label": "CI is running",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": {
+    "audits": 1,
+    "findings": 1,
+    "accepted": 0,
+    "resolved": 0,
+    "declined": 0,
+    "deferred": 1,
+    "answered_at": "2026-12-25T15:42:22+00:00"
+   },
+   "active_seconds": 4192,
+   "elapsed_seconds": 4202,
+   "started": "2026-12-25T15:18:07+00:00",
+   "finished": null,
+   "run_started": "2026-12-25T16:28:01Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51808683493"
+  },
   {
    "issue": 1028,
    "title": "[PANELS-1] Keep floating panels open across file, document and layer commands",
@@ -86,41 +103,33 @@
     "deferred": 4,
     "answered_at": "2026-12-25T16:27:22+00:00"
    },
-   "active_seconds": 2873,
-   "elapsed_seconds": 4215,
+   "active_seconds": 2924,
+   "elapsed_seconds": 4266,
    "started": "2026-12-25T15:17:03+00:00",
    "finished": null,
    "run_started": "2026-12-25T16:24:58Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51814167783"
   },
   {
-   "issue": 940,
-   "title": "[LINE-DIRTY] A pending Line/Curve edit marks the tab as changed",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/940",
-   "pr": 1034,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1034",
-   "phase": "merging",
-   "label": "Merging",
+   "issue": 1039,
+   "title": "[SAVE-3] Close and Exit must not drop a tab whose flat save left it unsaved",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1039",
+   "pr": null,
+   "pr_url": null,
+   "phase": "idle",
+   "label": "Started, nothing running",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
-   "audit": {
-    "audits": 1,
-    "findings": 1,
-    "accepted": 0,
-    "resolved": 0,
-    "declined": 0,
-    "deferred": 1,
-    "answered_at": "2026-12-25T15:42:22+00:00"
-   },
-   "active_seconds": 4151,
-   "elapsed_seconds": 4151,
-   "started": "2026-12-25T15:18:07+00:00",
+   "audit": null,
+   "active_seconds": 0,
+   "elapsed_seconds": 0,
+   "started": "2026-12-25T16:28:10+00:00",
    "finished": null,
-   "run_started": "2026-12-25T15:40:41Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51808683677"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/1039"
   },
   {
    "issue": 1002,
