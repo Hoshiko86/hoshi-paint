@@ -1,5 +1,5 @@
 use hoshi_controller::Color;
-use hoshi_desktop::create_app_with_colors;
+use hoshi_desktop::{ColorsText, create_app_with_colors};
 use slint::{ComponentHandle, LogicalSize};
 
 #[test]
@@ -591,6 +591,7 @@ fn colors_open_compact_with_only_wheel_swatches_and_more() {
     use i_slint_backend_testing::ElementHandle;
     let (ui, state, picker) = compact_app();
     let text = picker.global::<Translations>();
+    let colors = picker.global::<ColorsText>();
     assert!(!picker.get_expanded());
     assert!(!ui.get_colors_expanded());
     for absent in [
@@ -599,7 +600,7 @@ fn colors_open_compact_with_only_wheel_swatches_and_more() {
         "S",
         "V",
         text.get_alpha().as_str(),
-        text.get_color_name().as_str(),
+        colors.get_color_name().as_str(),
         text.get_restore_original_color().as_str(),
     ] {
         assert!(
@@ -610,7 +611,7 @@ fn colors_open_compact_with_only_wheel_swatches_and_more() {
         );
     }
     for present in [
-        text.get_colors_more(),
+        colors.get_colors_more(),
         text.get_hue_saturation_wheel(),
         text.get_primary_color(),
         text.get_secondary_color(),
@@ -649,7 +650,6 @@ fn colors_open_compact_with_only_wheel_swatches_and_more() {
 
 #[test]
 fn more_less_sync_hosts_resize_preserve_origin_and_keep_wheel_color() {
-    use hoshi_desktop::Translations;
     use i_slint_backend_testing::AccessibleRole;
     let (ui, state, picker) = compact_app();
     picker.invoke_set_rgba(12, 34, 56, 128);
@@ -663,7 +663,7 @@ fn more_less_sync_hosts_resize_preserve_origin_and_keep_wheel_color() {
     let chosen = state.borrow().primary_color();
     let compact = picker.window().size();
     let origin = picker.window().position();
-    let text = picker.global::<Translations>();
+    let text = picker.global::<ColorsText>();
     color_element(&picker, &text.get_colors_more())
         .mock_single_click(slint::platform::PointerEventButton::Left);
     picker.window().take_snapshot().unwrap();
@@ -708,10 +708,11 @@ fn spanish_compact_header_controls_fit_inside_the_window() {
     use hoshi_desktop::Translations;
     let (ui, _, picker) = compact_app();
     let text = picker.global::<Translations>();
-    assert_eq!(text.get_colors_more(), "Más >>");
+    let colors = picker.global::<ColorsText>();
+    assert_eq!(colors.get_colors_more(), "Más >>");
     let bounds = picker.window().size();
     for label in [
-        text.get_colors_more(),
+        colors.get_colors_more(),
         text.get_primary_color(),
         text.get_secondary_color(),
         text.get_swap_colors_label(),

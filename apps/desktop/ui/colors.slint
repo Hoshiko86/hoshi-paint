@@ -5,6 +5,7 @@ export { PaletteSwatch, NamedColorSuggestion } from "color-library.slint";
 import { ShortcutScope } from "shortcut-scope.slint";
 import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
+import { ColorsText } from "text/colors.slint";
 import { Button, SpinBox, LineEdit, Palette, ScrollView } from "std-widgets.slint";
 // Local layout lengths until theme lengths become configurable (ADR 0007 §1).
 export global ColorLayout {
@@ -166,7 +167,7 @@ export component ToolPanelFrame inherits Rectangle {
             height: root.header-height; spacing: root.expandable && !root.expanded ? ColorLayout.control-gap : ColorLayout.gap;
             Text { text: root.title; font-size: root.compact-title ? DesktopTheme.font-body : DesktopTheme.font-panel-heading; font-weight: 700; color: DesktopTheme.text; overflow: elide; }
             if root.expandable: Button {
-                text: root.expanded ? Translations.colors-less : Translations.colors-more;
+                text: root.expanded ? ColorsText.colors-less : ColorsText.colors-more;
                 accessible-label: self.text;
                 clicked => { root.set-expanded(!root.expanded); }
             }

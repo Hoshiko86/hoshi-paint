@@ -5,8 +5,9 @@ use hoshi_core::{
     CurveKind, FloodMode, FloodSampling, HistoryLabel, LineCap, Resampling, ShapeKind, Tolerance,
 };
 use hoshi_desktop::{
-    AppWindow, PickerAfterClickChoice, PickerSamplingChoice, PickerSizeChoice, SelectModeChoice,
-    ShapeKindChoice, SharedController, Translations, create_app_with_colors, refresh_workspace,
+    AppWindow, ColorsText, PickerAfterClickChoice, PickerSamplingChoice, PickerSizeChoice,
+    SelectModeChoice, ShapeKindChoice, SharedController, Translations, create_app_with_colors,
+    refresh_workspace,
 };
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use slint::platform::{Key, PointerEventButton, WindowEvent};
@@ -511,8 +512,9 @@ fn obsolete_controls_are_absent_and_the_colors_rail_button_still_opens_colors() 
                 .is_none()
         );
     }
+    let screen_picker = ui.global::<ColorsText>().get_screen_picker();
     assert_eq!(
-        ElementHandle::find_by_accessible_label(&ui, &text.get_screen_picker()).count(),
+        ElementHandle::find_by_accessible_label(&ui, &screen_picker).count(),
         0
     );
     ElementHandle::find_by_accessible_label(&ui, &text.get_colors())
@@ -521,7 +523,7 @@ fn obsolete_controls_are_absent_and_the_colors_rail_button_still_opens_colors() 
         .mock_single_click(PointerEventButton::Left);
     assert!(ui.get_colors_visible());
     assert_eq!(
-        ElementHandle::find_by_accessible_label(&ui, &text.get_screen_picker()).count(),
+        ElementHandle::find_by_accessible_label(&ui, &screen_picker).count(),
         0
     );
     ui.hide().unwrap();
