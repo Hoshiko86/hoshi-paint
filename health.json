@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-25T13:48:24+00:00",
+ "generated": "2026-12-25T15:32:13+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "9ff9e65",
+ "sha": "46cf52e",
  "metrics": {
   "coverage": {
    "crates": [
@@ -63,10 +63,10 @@
     {
      "kind": "Tooling",
      "what": "xtask and scripts/ tests",
-     "count": 244
+     "count": 246
     }
    ],
-   "total": 1433,
+   "total": 1435,
    "ci": {
     "executed": 1241,
     "failures": 0,
@@ -324,15 +324,15 @@
    "done_percent": 30.7,
    "as_of": "2026-12-24",
    "doc_changed": "2026-12-24T23:42:00Z",
-   "merged_since": 10,
+   "merged_since": 15,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 371,
-    "with_questions": 44,
-    "percent_clean": 88.1,
-    "questions": 54,
+    "issues": 375,
+    "with_questions": 45,
+    "percent_clean": 88.0,
+    "questions": 55,
     "owner_pings": 21,
     "worst": [
      {
@@ -398,38 +398,30 @@
     ]
    },
    "cycle": {
-    "closed": 300,
+    "closed": 302,
     "median_hours": 0.69,
     "p85_hours": 3.94,
     "in_progress": [
      {
-      "number": 1024,
-      "title": "[ADR19-P9] Move the dialog strings into their own Slint global",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1024",
-      "started": "2026-12-25T13:40:16+00:00"
+      "number": 1028,
+      "title": "[PANELS-1] Keep floating panels open across file, document and layer commands",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1028",
+      "started": "2026-12-25T15:17:03+00:00"
+     },
+     {
+      "number": 940,
+      "title": "[LINE-DIRTY] A pending Line/Curve edit marks the tab as changed",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/940",
+      "started": "2026-12-24T04:01:50+00:00"
+     },
+     {
+      "number": 874,
+      "title": "[SAVE-2] A failed flat export keeps the redo steps",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/874",
+      "started": "2026-12-23T17:22:44+00:00"
      }
     ],
     "recent": [
-     {
-      "number": 949,
-      "title": "[CLEAN-38] Move pointer-up, commit and cancel out of controller lib.rs",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/949",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-24T05:04:16+00:00",
-      "closed": "2026-12-24T05:47:30+00:00",
-      "cycle_hours": 0.72
-     },
-     {
-      "number": 935,
-      "title": "[MOVE-2] Move Pixels: Resampling choice in the tool options bar",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/935",
-      "questions": 1,
-      "owner_pings": 0,
-      "started": "2026-12-24T05:04:13+00:00",
-      "closed": "2026-12-24T06:10:24+00:00",
-      "cycle_hours": 1.1
-     },
      {
       "number": 959,
       "title": "[CLEAN-39] Move command runners out of desktop shortcuts.rs",
@@ -709,6 +701,26 @@
       "started": "2026-12-25T12:40:09+00:00",
       "closed": "2026-12-25T13:25:37+00:00",
       "cycle_hours": 0.76
+     },
+     {
+      "number": 1024,
+      "title": "[ADR19-P9] Move the dialog strings into their own Slint global",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1024",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-25T13:40:16+00:00",
+      "closed": "2026-12-25T14:19:20+00:00",
+      "cycle_hours": 0.65
+     },
+     {
+      "number": 1026,
+      "title": "[ADR19-P10] Move the tool strings into their own Slint global",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1026",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-25T14:40:15+00:00",
+      "closed": "2026-12-25T15:14:17+00:00",
+      "cycle_hours": 0.57
      }
     ]
    },
@@ -791,50 +803,105 @@
    },
    "main": {
     "runs": 107,
-    "green": 73,
+    "green": 72,
     "red": 5,
     "red_no_runner": 10,
-    "cancelled": 19,
-    "percent": 93.6,
-    "percent_with_no_runner": 83.0,
-    "last": "success"
+    "cancelled": 20,
+    "percent": 93.5,
+    "percent_with_no_runner": 82.8,
+    "last": "cancelled"
    },
-   "red_first_try": 284,
+   "together": {
+    "merges": 159,
+    "unseen": 72,
+    "percent": 45.3,
+    "unknown": 0,
+    "breaks": 2,
+    "recent": [
+     {
+      "date": "2026-12-21T21:19:05Z",
+      "sha": "3087f5a401c67830985306aa67116e7d185da5b2",
+      "merges": [
+       {
+        "number": 757,
+        "title": "[RRECT-3] Rounded Rectangle choice and Corner Size in the tool options bar"
+       },
+       {
+        "number": 758,
+        "title": "[LIC-1] Check that every bundled icon has a recorded source and licence"
+       },
+       {
+        "number": 755,
+        "title": "[A11Y-3] Handle hit tolerance as a controller setting"
+       },
+       {
+        "number": 756,
+        "title": "[DCAST-5] Finish the desktop cast ratchet (cast ratchet)"
+       },
+       {
+        "number": 763,
+        "title": "Parity: catch PARITY.md up with shipped work; flag when it falls behind"
+       }
+      ]
+     },
+     {
+      "date": "2026-12-21T19:51:16Z",
+      "sha": "bdd2a058cf105bd2d181b09506b11dc72f593ccc",
+      "merges": [
+       {
+        "number": 750,
+        "title": "[SAVE-1] Undo the export flatten when a save fails"
+       },
+       {
+        "number": 751,
+        "title": "[SEL-12] Edit and Image menus: Erase Selection, Fill Selection, Crop to Selection"
+       },
+       {
+        "number": 753,
+        "title": "[A11Y-1] Lint: every interactive Slint element has accessible semantics"
+       }
+      ]
+     }
+    ],
+    "last_break": "2026-12-21T21:19:05Z",
+    "window_days": 30
+   },
+   "red_first_try": 280,
    "minutes": [
     {
      "job": "Linux",
-     "median": 5.57,
-     "runs": 13
+     "median": 5.56,
+     "runs": 12
     },
     {
      "job": "Windows",
-     "median": 11.08,
-     "runs": 13
+     "median": 11.12,
+     "runs": 12
     },
     {
      "job": "ci-ok",
      "median": 0.05,
-     "runs": 10
+     "runs": 9
     },
     {
      "job": "coverage",
-     "median": 6.67,
-     "runs": 12
-    },
-    {
-     "job": "macOS",
-     "median": 9.45,
+     "median": 6.78,
      "runs": 11
     },
     {
+     "job": "macOS",
+     "median": 9.47,
+     "runs": 10
+    },
+    {
      "job": "plan",
-     "median": 0.27,
-     "runs": 13
+     "median": 0.25,
+     "runs": 12
     },
     {
      "job": "project-sync-tests",
-     "median": 0.08,
-     "runs": 13
+     "median": 0.09,
+     "runs": 12
     }
    ],
    "ok": true
@@ -856,6 +923,26 @@
   "auditor": {
    "window_days": 90,
    "audits": [
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1034#issuecomment-8070171626",
+     "result": "evaluated",
+     "commit": "674a41d0a0847ca27b9af5b7b3b272e76dee1604",
+     "tokens": null,
+     "date": "2026-12-25T15:41:59Z",
+     "number": 1034,
+     "title": "[LINE-DIRTY] A pending Line/Curve edit marks the tab as changed",
+     "findings": 1
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1029#issuecomment-8069705245",
+     "result": "evaluated",
+     "commit": "efca956797c3f8938e7f656a7f5505f1ee23490b",
+     "tokens": null,
+     "date": "2026-12-25T15:18:35Z",
+     "number": 1029,
+     "title": "Independent audit: keep split save/history modules on the guarded paths",
+     "findings": 3
+    },
     {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1008#issuecomment-8058728830",
      "result": "evaluated",
@@ -1317,24 +1404,24 @@
      "findings": 6
     }
    ],
-   "evaluated": 46,
+   "evaluated": 48,
    "not_evaluated": 0,
    "severity": {
     "high": 23,
-    "medium": 84,
-    "low": 32
+    "medium": 87,
+    "low": 33
    },
    "novelty": {
-    "new_valid": 133,
+    "new_valid": 137,
     "new_invalid": 2,
     "already_known": 4,
     "unclear": 0
    },
    "dispositions": {
-    "accepted": 85,
+    "accepted": 86,
     "resolved": 2,
     "declined": 4,
-    "deferred": 48
+    "deferred": 51
    },
    "deferred_unfiled": 0,
    "new_valid": [
@@ -1869,9 +1956,69 @@
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1008#issuecomment-8058728830"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1029#issuecomment-8069705245"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1029#issuecomment-8069705245"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1029#issuecomment-8069705245"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1034#issuecomment-8070171626"
     }
    ],
    "findings": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1034#issuecomment-8070171626",
+     "number": 1034,
+     "title": "[LINE-DIRTY] A pending Line/Curve edit marks the tab as changed",
+     "date": "2026-12-25T15:41:59Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1036,
+     "summary": "A pending Line/Curve (or shape) preview that commits to a no-op still makes the tab dirty, so Save All queues and rewrites an unchanged animated PNG as a static one, losing frames."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1029#issuecomment-8069705245",
+     "number": 1029,
+     "title": "Independent audit: keep split save/history modules on the guarded paths",
+     "date": "2026-12-25T15:18:35Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1030,
+     "summary": "The compare API caps files at 300, so a huge PR whose guarded file falls past the cap skips the audit silently."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1029#issuecomment-8069705245",
+     "number": 1029,
+     "title": "Independent audit: keep split save/history modules on the guarded paths",
+     "date": "2026-12-25T15:18:35Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1031,
+     "summary": "The synchronize check counts any comment starting with the audit marker, so a third party can pre-post one and suppress the first audit."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1029#issuecomment-8069705245",
+     "number": 1029,
+     "title": "Independent audit: keep split save/history modules on the guarded paths",
+     "date": "2026-12-25T15:18:35Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The controller alternatives match only `history_api.rs` and `image_api.rs`, so splitting them into directories would drop them from the audit, contradicting the new comment."
+    },
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1008#issuecomment-8058728830",
@@ -3405,8 +3552,15 @@
    "ok": true
   },
   "owner": {
-   "count": 1,
+   "count": 2,
    "items": [
+    {
+     "number": 1028,
+     "title": "[PANELS-1] Keep floating panels open across file, document and layer commands",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1028",
+     "kind": "issue",
+     "since": "2026-12-25T15:16:27Z"
+    },
     {
      "number": 12,
      "title": "[PERF-1] Reference hardware, budgets, bounded tile/delta history",
@@ -3419,10 +3573,26 @@
   },
   "defects": {
    "window_days": 90,
-   "bugs": 24,
+   "bugs": 27,
    "merged_prs": 497,
-   "per_10_prs": 0.48,
-   "open": [],
+   "per_10_prs": 0.54,
+   "open": [
+    {
+     "number": 1028,
+     "title": "[PANELS-1] Keep floating panels open across file, document and layer commands",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1028"
+    },
+    {
+     "number": 940,
+     "title": "[LINE-DIRTY] A pending Line/Curve edit marks the tab as changed",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/940"
+    },
+    {
+     "number": 874,
+     "title": "[SAVE-2] A failed flat export keeps the redo steps",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/874"
+    }
+   ],
    "ok": true
   },
   "dependencies": {
@@ -3459,7 +3629,7 @@
      "i-slint-core-macros v1.18.1 (available: v1.19.1)",
      "i-slint-renderer-skia v1.18.1 (available: v1.19.1)",
      "i-slint-renderer-software v1.18.1 (available: v1.19.1)",
-     "lz4_flex v0.11.7 (available: v0.14.2)",
+     "lz4_flex v0.11.7 (available: v1.0.0)",
      "rfd v0.17.2 (available: v0.18.0)"
     ]
    },
@@ -3687,25 +3857,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 300,
+   "issues_closed": 302,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 255.06,
+     "usd": 263.39,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 121.88
+       "usd": 125.97
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 89.08
+       "usd": 92.07
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 41.92
+       "usd": 43.15
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -3713,7 +3883,7 @@
       },
       {
        "item": "gpt-6.3-astra, input",
-       "usd": 0.43
+       "usd": 0.44
       },
       {
        "item": "gpt-6.2-sol, cached input",
@@ -3736,7 +3906,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 299
+     "runs": 306
     },
     "anthropic": {
      "billing": "subscription",
@@ -3764,7 +3934,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 567,
+     "runs": 575,
      "price_since": "2026-12-21",
      "price_age_days": 4,
      "price_stale": false
@@ -3780,17 +3950,17 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 254,
-     "tokens": 9008848,
-     "usd": 236.06
+     "runs": 260,
+     "tokens": 9324278,
+     "usd": 243.9
     },
     {
      "provider": "openai",
      "role": "fix",
      "label": "Codex: fix a PR after review",
-     "runs": 45,
-     "tokens": 725173,
-     "usd": 19.0
+     "runs": 46,
+     "tokens": 745034,
+     "usd": 19.49
     },
     {
      "provider": "google",
@@ -3804,7 +3974,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 498,
+     "runs": 504,
      "tokens": null,
      "usd": null
     },
@@ -3812,7 +3982,7 @@
      "provider": "anthropic",
      "role": "recheck",
      "label": "Claude: re-check after fixes",
-     "runs": 27,
+     "runs": 28,
      "tokens": null,
      "usd": null
     },
@@ -3820,7 +3990,7 @@
      "provider": "anthropic",
      "role": "scope",
      "label": "Claude: answer a Codex question",
-     "runs": 39,
+     "runs": 40,
      "tokens": null,
      "usd": null
     },
@@ -3956,14 +4126,14 @@
     },
     {
      "date": "2026-12-25",
-     "usd": 8.04
+     "usd": 16.37
     }
    ],
    "complete": true,
-   "usd_30d": 339.94,
-   "usd_7d": 238.83,
-   "usd_per_issue": 1.13,
-   "openai_tokens": 9734021,
+   "usd_30d": 348.27,
+   "usd_7d": 247.16,
+   "usd_per_issue": 1.15,
+   "openai_tokens": 10069312,
    "ok": true
   },
   "throughput": {
@@ -4059,13 +4229,13 @@
     },
     {
      "week": "2026-12-21",
-     "codex": 143,
-     "claude": 46,
+     "codex": 145,
+     "claude": 49,
      "owner": 1,
-     "issues_closed": 144,
+     "issues_closed": 146,
      "questions": 24,
-     "merged": 190,
-     "median_cycle_hours": 0.76,
+     "merged": 195,
+     "median_cycle_hours": 0.74,
      "partial": true
     }
    ],
@@ -4292,7 +4462,7 @@
     },
     {
      "date": "2026-12-25",
-     "merged": 10
+     "merged": 15
     }
    ],
    "best_weeks": [
@@ -4306,12 +4476,12 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 554,
-    "codex": 358,
-    "claude": 175,
+    "merged": 559,
+    "codex": 360,
+    "claude": 178,
     "owner": 21,
-    "issues_closed": 368,
-    "per_active_day": 17.3,
+    "issues_closed": 370,
+    "per_active_day": 17.5,
     "active_days": 32,
     "days": 56
    },

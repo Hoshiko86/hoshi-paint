@@ -291,6 +291,17 @@ function render(report, history) {
     const waitMin = (starved.by_platform || []).reduce((sum, p) => sum + (p.delay_minutes || 0), 0);
     tiles.push(tile({ label: "CI runs with no machine", value: `${fmt(starved.percent)}<small>%</small>`, status: grade(starved.percent, 2, 5, true),
       sub: `${starved.count} runs re-run because a job never got a runner (${(starved.by_platform || []).map((p) => `${esc(p.platform)} ${p.count}`).join(", ") || "none"}) · ${hours(waitMin)} added delay · 30 days`, history, key: "runner_wait_percent", unit: "%" }));
+    const tg = ci.together;
+    if (tg && tg.ok !== false) {
+      tiles.push(tile({ label: "Main broken by merges landing together", value: `${tg.breaks}`,
+        status: tg.breaks === 0 ? "good" : tg.breaks === 1 ? "warning" : "serious",
+        statusText: tg.breaks === 0 ? "None" : `Last ${esc((tg.last_break || "").slice(0, 10))}`,
+        sub: `${tg.unseen} of ${tg.merges} merges (${fmt(tg.percent)}%) landed after another PR merged during their CI · ${tg.window_days} days` }));
+      panels.push(`<div class="panel"><h3>Merges landing together</h3>
+        <p class="muted">A PR's CI tests it against main as it was when the run started. If another PR merges before it does, that exact combination is first tested on main. Main counts as broken when its tests fail right after a green run and one of the merges since then landed this way; runs that never got a machine or were cancelled are skipped.</p>
+        ${tg.recent.length ? `<ul class="cards">${tg.recent.map((b) => `<li><div>${esc(b.date.slice(0, 10))}: main's tests failed at <a href="${repoUrl}/commit/${esc(b.sha)}">${esc(b.sha.slice(0, 7))}</a>
+          <small>Merged together: ${b.merges.map((m) => `<a href="${repoUrl}/pull/${m.number}">#${m.number} ${esc(plainTitle(m.title))}</a>`).join(", ")}</small></div></li>`).join("")}</ul>` : `<p class="muted">No breaks in the window.</p>`}</div>`);
+    }
     tiles.push(tile({ label: "Main CI green", value: `${fmt(ci.main.percent)}<small>%</small>`, status: grade(ci.main.percent, 95, 85),
       sub: `${ci.main.green} green, ${ci.main.red} red on main · not counted: ${ci.main.red_no_runner ?? 0} red only because a job never got a machine, ${ci.main.cancelled} cancelled · last ${esc(ci.main.last || "–")}`, history, key: "main_green", unit: "%" }));
     const maxMin = Math.max(1, ...ci.minutes.map((j) => j.median || 0));
