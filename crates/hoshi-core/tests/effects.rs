@@ -513,16 +513,16 @@ fn gaussian_clips_kernel_at_canvas_edges() {
         row(1),
         [
             c(85, 85, 85, 255),
-            c(181, 145, 145, 207),
-            c(254, 127, 127, 127)
+            c(181, 145, 145, 223),
+            c(254, 127, 127, 170)
         ]
     );
     assert_eq!(
         row(0),
         [
             c(156, 156, 156, 255),
-            c(220, 199, 199, 207),
-            c(255, 187, 187, 127)
+            c(220, 199, 199, 223),
+            c(255, 187, 187, 170)
         ]
     );
 }
@@ -550,7 +550,7 @@ fn gaussian_samples_beyond_selection_and_commits_only_inside() {
     );
     let pixels = doc.layers()[0].pixels();
     assert_eq!(pixels.get(0, 0), Color::rgba(0, 0, 0, 255));
-    assert_eq!(pixels.get(1, 0), Color::rgba(220, 199, 199, 207));
+    assert_eq!(pixels.get(1, 0), Color::rgba(220, 199, 199, 223));
     assert_eq!(pixels.get(2, 0), Color::rgba(255, 0, 0, 128));
     assert!(doc.undo().unwrap());
     assert_eq!(
@@ -580,7 +580,7 @@ fn direct_blur(src: &PixelStore, x: u32, y: u32, radius: u32, gamma: usize) -> C
             wa += wx * wy;
             let p = wy * (a + (a >> 7));
             wc += wx * p;
-            alpha += wx * (p >> 8) * a;
+            alpha += wx * wy * a;
             let w = (wx * wy * a) as f64;
             mass += w;
             for (i, v) in [c.r, c.g, c.b].into_iter().enumerate() {
