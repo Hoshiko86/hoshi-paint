@@ -1,6 +1,6 @@
 # 0019. Parallel-friendly desktop files: catalogs, translations and UI state split by area
 
-- Status: Proposed
+- Status: Accepted (2026-12-25)
 - Date: 2026-12-24
 - Deciders: owner (approve), Claude (architect)
 - Related: ADR 0016 §1 (amends "one file per locale"), ADR 0011 (shortcut
