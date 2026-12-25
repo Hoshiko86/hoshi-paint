@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 1,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [],
   "held": [],
@@ -21,32 +21,11 @@
    }
   ]
  },
- "generated": "2026-12-25T09:42:57+00:00",
+ "generated": "2026-12-25T09:43:39+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
-  {
-   "issue": 1016,
-   "title": "[ADR19-P4] One translation key list per area",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1016",
-   "pr": 1017,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1017",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 3397,
-   "elapsed_seconds": 3400,
-   "started": "2026-12-25T08:46:17+00:00",
-   "finished": null,
-   "run_started": "2026-12-25T09:10:30Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51760728437"
-  },
   {
    "issue": 969,
    "title": "[IMPORT-1] Import From File as a new layer: core and controller",
@@ -364,6 +343,27 @@
    "finished": "2026-12-25T08:45:57+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1014"
+  },
+  {
+   "issue": 1016,
+   "title": "[ADR19-P4] One translation key list per area",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1016",
+   "pr": 1017,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1017",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 3420,
+   "elapsed_seconds": 3423,
+   "started": "2026-12-25T08:46:17+00:00",
+   "finished": "2026-12-25T09:43:20+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1017"
   },
   {
    "issue": 1006,
