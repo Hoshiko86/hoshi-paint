@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 3,
+  "slots_used": 1,
   "slots": 4,
   "up_next": [
    {
@@ -9,15 +9,15 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1032",
     "first": false,
     "state": "files",
-    "waits": "apps/desktop/tests/in_window_panels.rs, apps/desktop/tests/shortcuts.rs, apps/desktop/ui/main-window.slint in use by #1028",
+    "waits": "apps/desktop/tests/in_window_panels.rs, apps/desktop/tests/layers_panel.rs, apps/desktop/tests/shortcuts.rs, apps/desktop/ui/main-window.slint in use by PR 1042",
     "held_by": [
-     "#1028"
+     "PR 1042"
     ]
    }
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
    {
     "pr": 1034,
@@ -30,6 +30,20 @@
     "since": "2026-12-25T15:41:26Z",
     "runner_wait_since": "2026-12-25T16:11:44Z",
     "blocks": []
+   },
+   {
+    "pr": 1042,
+    "title": "[PANELS-1] Keep floating panels open across file, document and layer commands",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1042",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-25T16:24:55Z",
+    "since": "2026-12-25T16:25:00Z",
+    "runner_wait_since": null,
+    "blocks": [
+     1032
+    ]
    },
    {
     "pr": 1041,
@@ -45,31 +59,31 @@
    }
   ]
  },
- "generated": "2026-12-25T16:14:41+00:00",
+ "generated": "2026-12-25T16:25:11+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
+ "agents_working": 0,
  "active": 2,
  "rows": [
   {
    "issue": 1028,
    "title": "[PANELS-1] Keep floating panels open across file, document and layer commands",
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1028",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
+   "pr": 1042,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1042",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
    "questions": 2,
    "answers": 2,
    "attempts": 2,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2116,
-   "elapsed_seconds": 3458,
+   "active_seconds": 2746,
+   "elapsed_seconds": 4088,
    "started": "2026-12-25T15:17:03+00:00",
    "finished": null,
-   "run_started": "2026-12-25T16:03:22Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51811467813"
+   "run_started": "2026-12-25T16:24:58Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51814167783"
   },
   {
    "issue": 940,
@@ -93,8 +107,8 @@
     "deferred": 1,
     "answered_at": "2026-12-25T15:42:22+00:00"
    },
-   "active_seconds": 3394,
-   "elapsed_seconds": 3394,
+   "active_seconds": 4024,
+   "elapsed_seconds": 4024,
    "started": "2026-12-25T15:18:07+00:00",
    "finished": null,
    "run_started": "2026-12-25T15:40:41Z",
