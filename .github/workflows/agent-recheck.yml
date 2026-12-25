@@ -1,6 +1,6 @@
 # Pre-merge re-check (owner, 2026-12-21; moved here 2026-12-25 as routine
 # hardening). agent-merge.yml's gate pins the main commit it judged, merges
-# the PR head into exactly that commit on a scratch branch `recheck/<pr>-<sha>`
+# the PR head into exactly that commit on a scratch branch `recheck/<pr>-<sha>-<run>-<attempt>`
 # (made through the API, so no workflow starts), and dispatches this workflow
 # on that branch. So the PR's code never runs in main's own context; the run
 # still restores main's Rust cache (a branch run may read the default

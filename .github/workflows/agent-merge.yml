@@ -324,7 +324,9 @@ jobs:
           script: |
             const { owner, repo } = context.repo;
             const { NUMBER: number, SHA: sha, MAIN: main } = process.env;
-            const branch = `recheck/${number}-${sha.slice(0, 12)}`;
+            // One branch per run attempt: the review and CI triggers can both
+            // re-check the same head, and neither may touch the other's branch.
+            const branch = `recheck/${number}-${sha.slice(0, 12)}-${context.runId}-${process.env.GITHUB_RUN_ATTEMPT}`;
             const sleep = ms => new Promise(r => setTimeout(r, ms));
             const crypto = require('crypto');
             const nonce = crypto.randomBytes(16).toString('hex');
@@ -334,13 +336,7 @@ jobs:
             let created = false;
             try {
               // Exactly the main the gate judged, plus the PR head.
-              try {
-                await github.rest.git.createRef({ owner, repo, ref: `refs/heads/${branch}`, sha: main });
-              } catch (e) {
-                if (e.status !== 422) throw e;
-                // Left over from an earlier attempt: reset it to the pinned main.
-                await github.rest.git.updateRef({ owner, repo, ref: `heads/${branch}`, sha: main, force: true });
-              }
+              await github.rest.git.createRef({ owner, repo, ref: `refs/heads/${branch}`, sha: main });
               created = true;
               let merged;
               try {
@@ -468,19 +464,26 @@ jobs:
             if (review && review.state !== 'success') return skip('Claude withdrew ready');
 
             const fence = '`'.repeat(3);
-            const quoted = (text) => (text || '(no output; see the run)').split(fence).join("'''");
+            // Untrusted tool output: no fences, no HTML comments (so no line can
+            // pass for a workflow marker), and short enough for a comment.
+            const quoted = (text) => {
+              let t = (text || '(no output; see the run)').split(fence).join("'''").replace(/<!--/g, '<!\u200b--');
+              if (t.length > 20000) t = `…\n${t.slice(-20000)}`;
+              return t;
+            };
             if (process.env.RECHECK === 'failure' && process.env.RECHECK_OUTCOME === 'lint') {
+              await github.rest.issues.addLabels({ owner, repo, issue_number: number, labels: ['needs-owner'] });
               await github.rest.issues.createComment({ owner, repo, issue_number: number,
                 body: `⚠️ @Hoshiko86 ready and green, but with current main merged in, \`cargo xtask test lint\` fails ([run](${process.env.RUN_URL})). Not merged, since it would break main.\n\n${fence}\n${quoted(process.env.RECHECK_LOG)}\n${fence}\n\nFix: merge main into this branch and fix it, or comment \`/codex-fix\`.` });
-              await github.rest.issues.addLabels({ owner, repo, issue_number: number, labels: ['needs-owner'] });
               return skip('fails against current main');
             }
             // No verdict from the re-check (it could not run or did not finish):
             // never merge untested; ask the owner instead.
             if (process.env.RECHECK === 'failure') {
-              await github.rest.issues.createComment({ owner, repo, issue_number: number,
-                body: `⚠️ @Hoshiko86 ready and green, but the re-check against current main could not finish ([run](${process.env.RUN_URL})). Not merged.\n\n${fence}\n${quoted(process.env.RECHECK_LOG)}\n${fence}\n\nRe-run the failed jobs of that run, or comment \`@claude review\` for a fresh pass.` });
               await github.rest.issues.addLabels({ owner, repo, issue_number: number, labels: ['needs-owner'] });
+              // A "ready" verdict clears needs-owner and starts a fresh merge check.
+              await github.rest.issues.createComment({ owner, repo, issue_number: number,
+                body: `⚠️ @Hoshiko86 ready and green, but the re-check against current main could not finish ([run](${process.env.RUN_URL})). Not merged.\n\n${fence}\n${quoted(process.env.RECHECK_LOG)}\n${fence}\n\nTo try again, comment \`@claude review\`: a ready verdict clears \`needs-owner\` and re-runs the merge check.` });
               return skip('re-check gave no verdict');
             }
             if (process.env.RECHECK === 'success' && process.env.RECHECK_OUTCOME !== 'pass') {
