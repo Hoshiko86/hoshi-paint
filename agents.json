@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 3,
   "slots": 4,
   "up_next": [
    {
@@ -17,7 +17,7 @@
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 1034,
@@ -47,11 +47,32 @@
    }
   ]
  },
- "generated": "2026-12-25T16:28:09+00:00",
+ "generated": "2026-12-25T16:28:58+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 0,
+ "agents_working": 1,
  "active": 3,
  "rows": [
+  {
+   "issue": 1039,
+   "title": "[SAVE-3] Close and Exit must not drop a tab whose flat save left it unsaved",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1039",
+   "pr": null,
+   "pr_url": null,
+   "phase": "coding",
+   "label": "Codex is implementing",
+   "agent": true,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 48,
+   "elapsed_seconds": 48,
+   "started": "2026-12-25T16:28:10+00:00",
+   "finished": null,
+   "run_started": "2026-12-25T16:28:13Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51814566557"
+  },
   {
    "issue": 940,
    "title": "[LINE-DIRTY] A pending Line/Curve edit marks the tab as changed",
@@ -74,8 +95,8 @@
     "deferred": 1,
     "answered_at": "2026-12-25T15:42:22+00:00"
    },
-   "active_seconds": 4192,
-   "elapsed_seconds": 4202,
+   "active_seconds": 4241,
+   "elapsed_seconds": 4251,
    "started": "2026-12-25T15:18:07+00:00",
    "finished": null,
    "run_started": "2026-12-25T16:28:01Z",
@@ -103,33 +124,12 @@
     "deferred": 4,
     "answered_at": "2026-12-25T16:27:22+00:00"
    },
-   "active_seconds": 2924,
-   "elapsed_seconds": 4266,
+   "active_seconds": 2973,
+   "elapsed_seconds": 4315,
    "started": "2026-12-25T15:17:03+00:00",
    "finished": null,
    "run_started": "2026-12-25T16:24:58Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51814167783"
-  },
-  {
-   "issue": 1039,
-   "title": "[SAVE-3] Close and Exit must not drop a tab whose flat save left it unsaved",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1039",
-   "pr": null,
-   "pr_url": null,
-   "phase": "idle",
-   "label": "Started, nothing running",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 0,
-   "elapsed_seconds": 0,
-   "started": "2026-12-25T16:28:10+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/1039"
   },
   {
    "issue": 1002,
