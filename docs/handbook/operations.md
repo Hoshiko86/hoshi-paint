@@ -16,6 +16,10 @@ Check this before changing the pipeline. Each line: symptom → cause → fix.
   rebase, no force push) and push; `recheck-gate` re-reviews it.
 - **Main moved since the PR's CI** → auto-merge tests main merged into a
   scratch copy with `cargo xtask test lint`; a failure adds `needs-owner`.
+  The copy is a short-lived `recheck/<pr>-<sha>` branch and the check runs
+  in `agent-recheck.yml`. A "could not finish" comment means that run never
+  gave a verdict: re-run its failed jobs. A leftover `recheck/*` branch
+  can be deleted.
 - **A PR that touches `.github/`** never auto-merges. Merge it only when no
   Codex run is in flight: a run that started on the old workflows can fail to
   publish.
