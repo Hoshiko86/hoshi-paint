@@ -274,8 +274,8 @@ fn canvas_size_rejects_an_out_of_range_fill_choice() {
     let error = ui.get_image_error();
     assert!(
         [
-            include_str!("../i18n/en-US.json"),
-            include_str!("../i18n/es-ES.json"),
+            include_str!("../i18n/en-US/common.json"),
+            include_str!("../i18n/es-ES/common.json"),
         ]
         .iter()
         .any(|catalog| {

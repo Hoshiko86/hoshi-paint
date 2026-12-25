@@ -598,8 +598,8 @@ fn floating_rows_select_on_click_and_reorder_on_drag() {
 #[test]
 fn layer_menu_access_keys_are_unique_in_each_catalog() {
     for catalog in [
-        include_str!("../i18n/en-US.json"),
-        include_str!("../i18n/es-ES.json"),
+        include_str!("../i18n/en-US/common.json"),
+        include_str!("../i18n/es-ES/common.json"),
     ] {
         let entries: std::collections::BTreeMap<String, String> =
             serde_json::from_str(catalog).unwrap();
