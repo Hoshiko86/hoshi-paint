@@ -4,6 +4,7 @@ use super::{
     Anchor, Color, Controller, ControllerError, Document, EditState, Error, ImageTransform,
     InputModifiers, LayerTransform, ResizeOptions, Tool,
 };
+use hoshi_core::PixelStore;
 
 impl Controller {
     /// Refuses saving or exporting until the active effect is applied or canceled.
@@ -19,6 +20,26 @@ impl Controller {
         self.pointer_up()?;
         self.finish_edit()?;
         self.document.flatten_for_save(matte)?;
+        Ok(())
+    }
+    /// Flattens using the current document's staged export pixels.
+    /// Finish edits and gestures before staging the pixels.
+    pub fn flatten_for_export_with(&mut self, pixels: PixelStore) -> Result<(), ControllerError> {
+        self.check_save_preview()?;
+        if pixels.width() != self.document.width() || pixels.height() != self.document.height() {
+            return Err(Error::InvalidDimensions.into());
+        }
+        if self.is_dragging()
+            || self.document.active_shape().is_some()
+            || self.document.active_line().is_some()
+            || self.document.has_active_stroke()
+            || self.has_floating()
+        {
+            return Err(ControllerError::InvalidInput);
+        }
+        self.pointer_up()?;
+        self.finish_edit()?;
+        self.document.flatten_for_save_with(pixels)?;
         Ok(())
     }
     /// Releases derived render data without changing the document.
@@ -140,4 +161,30 @@ fn release_caches_returns_memory_and_preserves_pixels() {
         controller.cached_document_into::<PreviewImage>().rgba,
         before.rgba
     );
+}
+
+#[cfg(test)]
+#[test]
+fn staged_export_rejection_preserves_edit_pixels_and_history() {
+    let mut controller = Controller::new(32, 32).unwrap();
+    let before = controller.document().flattened_pixels(None).unwrap();
+    let generation = controller.document().history_generation();
+    controller.pointer_down(4., 4.).unwrap();
+    controller.pointer_move(24., 24.).unwrap();
+    controller.pointer_up().unwrap();
+    let rectangle = controller.document().active_shape().unwrap();
+
+    for (pixels, error) in [
+        (before.clone(), ControllerError::InvalidInput),
+        (
+            PixelStore::new(32, 31, Color::TRANSPARENT),
+            ControllerError::Core(Error::InvalidDimensions),
+        ),
+    ] {
+        assert_eq!(controller.flatten_for_export_with(pixels), Err(error));
+        let document = controller.document();
+        assert_eq!(document.active_shape(), Some(rectangle));
+        assert_eq!(document.layers()[0].pixels(), &before);
+        assert_eq!(document.history_generation(), generation);
+    }
 }
