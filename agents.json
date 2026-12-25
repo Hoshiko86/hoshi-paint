@@ -1,23 +1,11 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 2,
   "slots": 4,
-  "up_next": [
-   {
-    "issue": 1016,
-    "title": "[ADR19-P4] One translation key list per area",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1016",
-    "first": false,
-    "state": "files",
-    "waits": "xtask/src/main.rs in use by PR 1014",
-    "held_by": [
-     "PR 1014"
-    ]
-   }
-  ],
+  "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 1008,
@@ -30,48 +18,34 @@
     "since": "2026-12-25T06:43:24Z",
     "runner_wait_since": null,
     "blocks": []
-   },
-   {
-    "pr": 1014,
-    "title": "[ADR19-P16] Split the shortcut table by area and check chords in lint",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1014",
-    "stage": "blocked",
-    "waits": "Needs you",
-    "auto": true,
-    "opened": "2026-12-25T07:59:54Z",
-    "since": "2026-12-25T08:40:52Z",
-    "runner_wait_since": null,
-    "blocks": [
-     1016
-    ]
    }
   ]
  },
- "generated": "2026-12-25T08:40:36+00:00",
+ "generated": "2026-12-25T08:46:25+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 0,
+ "agents_working": 1,
  "active": 1,
  "rows": [
   {
-   "issue": 1013,
-   "title": "[ADR19-P16] Split the shortcut table by area and check chords in lint",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1013",
-   "pr": 1014,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1014",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
+   "issue": 1016,
+   "title": "[ADR19-P4] One translation key list per area",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1016",
+   "pr": null,
+   "pr_url": null,
+   "phase": "coding",
+   "label": "Codex is implementing",
+   "agent": true,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
-   "fix_rounds": 2,
+   "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 3426,
-   "elapsed_seconds": 3584,
-   "started": "2026-12-25T07:40:52+00:00",
+   "active_seconds": 5,
+   "elapsed_seconds": 8,
+   "started": "2026-12-25T08:46:17+00:00",
    "finished": null,
-   "run_started": "2026-12-25T08:39:56Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51756826358"
+   "run_started": "2026-12-25T08:46:20Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51757647972"
   },
   {
    "issue": 969,
@@ -95,7 +69,7 @@
     "deferred": 0,
     "answered_at": "2026-12-24T07:44:10+00:00"
    },
-   "active_seconds": 5048,
+   "active_seconds": 3768,
    "elapsed_seconds": 8772,
    "started": "2026-12-24T07:20:24+00:00",
    "finished": "2026-12-24T09:46:36+00:00",
@@ -390,6 +364,27 @@
    "finished": "2026-12-25T08:18:14+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1015"
+  },
+  {
+   "issue": 1013,
+   "title": "[ADR19-P16] Split the shortcut table by area and check chords in lint",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1013",
+   "pr": 1014,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1014",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 2,
+   "audit": null,
+   "active_seconds": 3747,
+   "elapsed_seconds": 3905,
+   "started": "2026-12-25T07:40:52+00:00",
+   "finished": "2026-12-25T08:45:57+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1014"
   },
   {
    "issue": 1006,
