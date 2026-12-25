@@ -29,8 +29,10 @@
 - Slint facts (1.18.1 source, checked 2026-12-24): a component can read and
   write any `global`, and Rust reaches each with `ui.global::<Name>()`; a
   global cannot span files. `MenuBar` must be a direct child of the `Window`
-  (`passes/lower_menus.rs`). Whether a `Menu` can be wrapped in a user
-  component is *(unverified)*.
+  (`passes/lower_menus.rs`). A `Menu` can't be wrapped in a user
+  component, and neither can its items (P1, #1006, 2026-12-25: "Menu can
+  only be within … ContextMenuArea, Menu, MenuBar, SystemTrayIcon";
+  "EditItems is not allowed within Menu").
 
 ## Decision
 
@@ -80,10 +82,14 @@
    sets them with `ui.global::<…>()`. `main-window.slint` keeps the window,
    layout, `MenuBar` and the prompt overlays. A new tool option then touches
    the options bar, its state global and its binder, not the main window.
-6. **Menus:** if slice 1 shows a `Menu` can live in a component, each
-   top-level menu moves to `ui/menus/<menu>.slint`. If not, menus stay in
-   `main-window.slint` and every item calls a `MenuCommands` global
-   callback, so an item is one line.
+6. **Menus:** menus stay in `main-window.slint`, because P1 showed Slint
+   1.18.1 rejects a `Menu` or its items inside a component. Their
+   callbacks stay as they are: 63 of 64 items are already one line, and the
+   dispatcher serializes by file, not line, so a `MenuCommands` global
+   would not let two menu tasks run at once. A task that adds a menu item
+   still serializes on `main-window.slint`; keep that edit small and pair
+   it with the feature's other desktop work. *(amended 2026-12-25: P1
+   result, audit F1)*
 7. **Shortcut table per menu:** `shortcuts/table/<menu>.rs`, concatenated
    into `TABLE` in the same order (ADR 0011 keeps one dispatcher). Two PRs
    that each add a chord to a different table could pick the same chord,
@@ -152,7 +158,7 @@ audit F5)*
 7. **P12–P14 State globals** — tool options, dialogs, layers first:
    `main-window.slint`, the area's `.slint`, its binder `.rs` and the tests
    that drive those properties · P5–P11.
-8. **P15 Menus** — per §6 · P1, P12–P14.
+8. **P15 Menus** — dropped (§6): no change needed.
 9. **P16 Shortcut tables** — `shortcuts.rs`, new `shortcuts/table/*.rs`,
    `xtask/src/main.rs` (uniqueness and round-trip tests in lint) · P2.
 10. **P17 Docs** — CLAUDE.md decision 4, AGENTS.md file hints, ADR 0016 §1
@@ -160,6 +166,5 @@ audit F5)*
 
 ## Open questions
 
-- Can a `Menu` element live inside a user component in Slint 1.18.1? (P1)
 - Does Hosted Weblate's Libre plan count one component per file against
   the same project limits? (before the Weblate setup)
