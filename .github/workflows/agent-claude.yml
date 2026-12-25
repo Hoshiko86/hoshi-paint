@@ -214,7 +214,8 @@ jobs:
             let result = {};
             try { result = JSON.parse(process.env.RESULT || '{}'); } catch {}
             const verdict = result.verdict;
-            const comment = (result.comment || '').trim();
+            // Hidden markers come only from workflows: any in the model's text are shown, not obeyed.
+            const comment = (result.comment || '').replace(/<!--/g, '&lt;!--').trim();
             // Record which Claude actually ran and its API-equivalent cost (owner,
             // 2026-12-25): no model is pinned, so the run's own record is the truth.
             const claudeRun = () => {

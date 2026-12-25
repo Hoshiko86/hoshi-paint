@@ -81,18 +81,27 @@ jobs:
           PR: ${{ inputs.pr }}
           SHA: ${{ needs.fix.outputs.sha }}
           REQUEST: ${{ inputs.request }}
+          AUDIT: ${{ inputs.audit }}
           OUT: ${{ github.workspace }}/.recheck/fixer-report.md
           FIXES: ${{ github.workspace }}/.recheck/requested-fixes.md
         with:
           script: |
             const fs = require('fs');
             const path = require('path');
+            // Text before the first list item counts as a fix of its own, so no
+            // request text goes unnumbered; an audit round's fixed opening line
+            // (written by agent-second-opinion.yml) is the only exception.
             const items = [];
+            let lead = '';
             for (const line of (process.env.REQUEST || '').split('\n')) {
               const bullet = line.match(/^(?:[-*]|\d+[.)])\s+(.*)$/);
               if (bullet) items.push(bullet[1]);
               else if (items.length && line.trim()) items[items.length - 1] += `\n${line}`;
+              else if (line.trim()) lead += `${lead ? '\n' : ''}${line}`;
             }
+            const auditLead = process.env.AUDIT === 'true' && /^Fix these findings from the independent audit \(/.test(lead) &&
+              !lead.includes('\n');
+            if (lead && !auditLead) items.unshift(lead);
             if (!items.length) items.push((process.env.REQUEST || '').trim());
             const ids = items.map((_, i) => `R${i + 1}`);
             fs.mkdirSync(path.dirname(process.env.FIXES), { recursive: true });
@@ -188,6 +197,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           AUDIT: ${{ inputs.audit }}
           IDS: ${{ steps.prep.outputs.ids }}
+          FINAL: ${{ inputs.final }}
         with:
           script: |
             const { owner, repo } = context.repo;
@@ -211,7 +221,9 @@ jobs:
             };
             try { result = JSON.parse(process.env.RESULT || '{}'); } catch {}
             let verdict = result.verdict;
-            const comment = (result.comment || '').trim();
+            // Hidden markers (audit-fix-resolved and the like) come only from this
+            // workflow: any in the model's text are shown, not obeyed.
+            const comment = (result.comment || '').replace(/<!--/g, '&lt;!--').trim();
             let body = (comment ||
               `**Re-check (round ${process.env.ROUND}/3):** no verdict was returned. See the [workflow run](${process.env.RUN_URL}).`).slice(0, 60000);
             // Checked on every verdict, not only "ready": each requested fix (R1..Rn,
@@ -231,16 +243,26 @@ jobs:
               ids.every(id => got.includes(id));
             const withdrawn = results.filter(r => r?.status === 'withdrawn');
             const open = results.filter(r => r?.status === 'open');
+            const text = v => String(v || '').trim();
             const why = verdict === 'needs_owner' || !verdict ? ''
               : !exact ? `its results don't answer each requested fix (${ids.join(', ')}) exactly once`
+              : results.some(r => text(r?.evidence).length < 10) ? 'a result gives no evidence of where it was checked'
               : process.env.AUDIT === 'true' && withdrawn.length ? 'an accepted audit finding was withdrawn'
               : !withdrawn.every(cited) ? 'a fix request was withdrawn without file:line or build output as evidence'
               : verdict === 'ready' && open.length ? 'it marked ready while a fix is still open'
               : verdict === 'fixes' && !open.length ? 'it asked for more fixes but marked none open'
+              : verdict === 'fixes' && open.some(r => !text(r?.fix)) ? 'an open fix has no instruction for Codex'
+              : verdict === 'fixes' && process.env.FINAL === 'true' ? 'this was the last round and fixes are still open'
               : '';
             if (why) {
               verdict = 'needs_owner';
               body += `\n\n**Why it needs the owner:** ${why}, so this re-check can't count as ${result.verdict === 'fixes' ? 'a fix request' : 'ready'}.`;
+            }
+            // The checked results, as the workflow read them, whatever the prose says.
+            const shown = v => text(v).replace(/<!--/g, '&lt;!--').replace(/\s+/g, ' ').slice(0, 300);
+            if (results.length) {
+              body += `\n\n<details><summary>Checked results</summary>\n\n${results.map(r =>
+                `- ${shown(r?.id) || '?'}: ${shown(r?.status) || '?'}. ${shown(r?.evidence)}`).join('\n')}\n</details>`;
             }
             // The headline always states the checked verdict, never the model's
             // own: later triggers read it (agent-claude.yml looks for Ready).
@@ -251,8 +273,8 @@ jobs:
               body = /^\*\*Re-check[^\n]*/.test(body) ? body.replace(/^\*\*Re-check[^\n]*/, headline) : `${headline}\n\n${body}`;
             }
             core.setOutput('verdict', verdict || '');
-            core.setOutput('fixes', verdict === 'fixes'
-              ? open.map(r => `- ${String(r.fix || '').trim()}`).join('\n') : '');
+            const nextFixes = verdict === 'fixes' ? open.map(r => `- ${text(r.fix)}`).join('\n') : '';
+            core.setOutput('fixes', nextFixes);
             // Accepted audit findings stay open (agent-merge refuses) until this marker.
             if (process.env.AUDIT === 'true' && verdict === 'ready') {
               body += `\n<!-- audit-fix-resolved ${JSON.stringify({ commit: process.env.SHA })} -->`;
@@ -267,8 +289,9 @@ jobs:
                 await github.rest.issues.removeLabel({ owner, repo, issue_number, name: 'agent-ready' });
               } catch (e) { if (e.status !== 404) throw e; }
             }
-            const needsOwner = verdict === 'needs_owner' || !verdict ||
-              (verdict === 'fixes' && !(result.fixes || '').trim());
+            // Same checked results as the dispatch above: a "fixes" verdict always
+            // has a next request here, so it never also flags the owner.
+            const needsOwner = verdict === 'needs_owner' || !verdict || (verdict === 'fixes' && !nextFixes);
             if (needsOwner) {
               await github.rest.issues.addLabels({ owner, repo, issue_number, labels: ['needs-owner'] });
               const why = verdict ? `re-check verdict: ${verdict}` : 'the re-check returned no verdict';
