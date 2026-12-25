@@ -395,6 +395,7 @@ pub(crate) fn forward(
 #[cfg(test)]
 mod tests {
     use super::labels::format_label;
+    use super::table::{ESCAPE, F5, RETURN};
     use super::*;
     use slint::platform::Key;
 
