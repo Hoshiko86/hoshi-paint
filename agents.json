@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 1,
   "slots": 4,
   "up_next": [],
   "held": [],
@@ -21,11 +21,32 @@
    }
   ]
  },
- "generated": "2026-12-25T12:28:16+00:00",
+ "generated": "2026-12-25T12:40:21+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 0,
+ "active": 1,
  "rows": [
+  {
+   "issue": 1022,
+   "title": "[ADR19-P8] Move the Colors strings into their own Slint global",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1022",
+   "pr": null,
+   "pr_url": null,
+   "phase": "idle",
+   "label": "Started, nothing running",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 12,
+   "elapsed_seconds": 12,
+   "started": "2026-12-25T12:40:09+00:00",
+   "finished": null,
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/1022"
+  },
   {
    "issue": 985,
    "title": "[CLONE-1] Clone Stamp stroke in core: copy pixels from a source offset",
