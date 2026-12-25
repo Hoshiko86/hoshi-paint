@@ -11,6 +11,11 @@ pub struct SourceView<'a> {
 }
 
 impl SourceView<'_> {
+    /// Full canvas dimensions for effects that skip samples beyond the edges.
+    pub fn canvas_size(&self) -> (u32, u32) {
+        (self.source.width(), self.source.height())
+    }
+
     /// Output bounds (left, top, right, bottom), clipped to the canvas, ends exclusive.
     pub fn tile_rect(&self) -> (u32, u32, u32, u32) {
         self.rect

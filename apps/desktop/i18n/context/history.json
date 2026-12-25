@@ -22,6 +22,7 @@
   "history_flip_layer_horizontal": "History row. Short label for the step that mirrored one layer left to right.",
   "history_flip_layer_vertical": "History row. Short label for the step that mirrored one layer top to bottom.",
   "history_rotate_layer_180": "History row. Short label for the step that turned one layer by half a revolution.",
+  "history_gaussian_blur": "History row. Use the effect name. Applied a Gaussian blur to the layer.",
   "history_invert_alpha": "History row. Use the adjustment name. Inverted opacity while keeping the stored colors.",
   "history_invert_colors": "History row. Use the adjustment name. Inverted the layer colors.",
   "history_invert_selection": "History row. Short label for the step that exchanged selected and unselected regions.",
