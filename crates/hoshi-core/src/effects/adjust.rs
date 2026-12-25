@@ -3,6 +3,7 @@
 use super::{Color, EffectId, ParamKind, ParamSpec, Params, PixelOp};
 use crate::HistoryLabel;
 use crate::convert::{channel_u8, saturating_u8};
+use std::sync::LazyLock;
 
 fn intensity(c: Color) -> u8 {
     let weighted = 7471 * u32::from(c.b) + 38470 * u32::from(c.g) + 19595 * u32::from(c.r);
@@ -192,12 +193,16 @@ impl PixelOp for Posterize {
 /// Comparison with Paint.NET 5.2 is pending owner review.
 pub(super) struct Sepia;
 
-fn level(i: u8, gamma: f32) -> u8 {
-    if i == 255 {
-        return 255;
+static SEPIA_RED: LazyLock<[u8; 256]> = LazyLock::new(|| sepia_table(0.8));
+static SEPIA_BLUE: LazyLock<[u8; 256]> = LazyLock::new(|| sepia_table(1.2));
+
+fn sepia_table(gamma: f32) -> [u8; 256] {
+    let mut table = [255; 256];
+    for (entry, i) in table.iter_mut().zip(0..u8::MAX) {
+        let normalized = f64::from(f32::from(i) / 255.0);
+        *entry = saturating_u8(255.0 * normalized.powf(f64::from(gamma)));
     }
-    let normalized = f64::from(f32::from(i) / 255.0);
-    saturating_u8(255.0 * normalized.powf(f64::from(gamma)))
+    table
 }
 
 impl PixelOp for Sepia {
@@ -218,22 +223,46 @@ impl PixelOp for Sepia {
         }]
     }
     fn apply(&self, params: &Params, c: Color) -> Color {
-        if c.a == 0 {
-            return Color::TRANSPARENT;
-        }
         let Some(strength @ 1..=100) = params.int(0) else {
             return c;
         };
+        if c.a == 0 {
+            return Color::TRANSPARENT;
+        }
         let i = intensity(c);
         let blend = |src: u8, target: u8| {
             let src = f64::from(src);
             saturating_u8((src + (f64::from(target) - src) * f64::from(strength) / 100.0).round())
         };
         Color::rgba(
-            blend(c.r, level(i, 0.8)),
+            blend(c.r, SEPIA_RED[usize::from(i)]),
             blend(c.g, i),
-            blend(c.b, level(i, 1.2)),
+            blend(c.b, SEPIA_BLUE[usize::from(i)]),
             c.a,
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::effects::{ParamValue, validate};
+
+    #[test]
+    fn zero_sepia_preserves_transparent_white() {
+        let zero = validate(Sepia.schema(), &[ParamValue::Int(0)]).unwrap();
+        let white = Color::rgba(255, 255, 255, 0);
+        assert_eq!(Sepia.apply(&zero, white), white);
+    }
+
+    #[test]
+    fn sepia_tables_match_reference_curves() {
+        for (table, gamma) in [(&*SEPIA_RED, 0.8_f32), (&*SEPIA_BLUE, 1.2_f32)] {
+            for i in 0..=u8::MAX {
+                let normalized = f64::from(f32::from(i) / 255.0);
+                let expected = saturating_u8(255.0 * normalized.powf(f64::from(gamma)));
+                assert_eq!(table[usize::from(i)], expected, "gamma {gamma}, luma {i}");
+            }
+        }
     }
 }
