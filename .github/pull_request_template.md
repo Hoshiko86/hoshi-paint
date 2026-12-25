@@ -23,7 +23,9 @@ follow-up issue rather than silently accepting debt.
 - [ ] **Operations:** observability, actionable errors, progress, and
       cancellation where applicable.
 - [ ] **Localization:** no new user-facing text in Rust source; any new copy is
-      in both `i18n/en-US.json` and `i18n/es-ES.json` and in `REQUIRED_KEYS`.
+      in the area's catalog for both locales (`i18n/en-US/<area>.json`,
+      `i18n/es-ES/<area>.json`, with a note in `i18n/context/<area>.json`) and
+      listed in `src/localization/keys/<area>.rs`.
 
 Evidence, exceptions, and follow-up issues:
 

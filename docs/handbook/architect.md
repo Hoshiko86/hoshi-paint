@@ -25,10 +25,21 @@ the pipeline.
   line: the dispatcher parses it to avoid overlaps), do not touch, tests,
   stop condition, then **`## Notes` last** (a footer appended after `## Files`
   breaks the parser).
-- Include the files a change obviously drags in: `tests/main.rs`, both i18n
-  catalogs, `REQUIRED_KEYS`, exhaustive matches in other crates.
+- Include the files a change obviously drags in: `tests/main.rs`, the area's
+  catalog files (`apps/desktop/i18n/en-US/<area>.json`, `es-ES/<area>.json`,
+  `context/<area>.json`), its `apps/desktop/src/localization/keys/<area>.rs`,
+  its `apps/desktop/ui/text/<area>.slint` global if it has one, exhaustive matches in other
+  crates.
 - Never quote coverage numbers; write "coverage floors pass
   (`cargo xtask test coverage`)".
+- "Done when" asks for what the implementer can run: `cargo xtask test lint`,
+  `cargo xtask test unit` and the coverage floors. Smoke runs in CI (all three
+  OSes, required before merge); Codex's sandbox has no usable X server, so
+  don't ask Codex to run it.
+- Before queueing, run `python3 scripts/issue_scope_check.py N`. It lists
+  tracked files that use the issue's backticked names but aren't in
+  `## Files`. Add each one the change needs, or leave it out on purpose.
+  It is advisory and never blocks.
 - Don't let Codex tasks edit `docs/PARITY.md` (a daily job owns it).
 - A slice whose prerequisite hasn't merged gets `blocked` and a
   "⛔ Blocked until #N merges" banner, and isn't queued.
