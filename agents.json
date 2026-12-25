@@ -21,32 +21,11 @@
    }
   ]
  },
- "generated": "2026-12-25T11:29:48+00:00",
+ "generated": "2026-12-25T11:30:38+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
-  {
-   "issue": 1018,
-   "title": "[ADR19-P5] Move the Layers strings into their own Slint global",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1018",
-   "pr": 1019,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1019",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 1,
-   "answers": 1,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2941,
-   "elapsed_seconds": 2941,
-   "started": "2026-12-25T10:40:47+00:00",
-   "finished": null,
-   "run_started": "2026-12-25T11:04:58Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51774984360"
-  },
   {
    "issue": 975,
    "title": "[PASTE-7] Prompt to expand the canvas when a paste is larger than the image",
@@ -314,6 +293,27 @@
    "finished": "2026-12-25T09:43:20+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1017"
+  },
+  {
+   "issue": 1018,
+   "title": "[ADR19-P5] Move the Layers strings into their own Slint global",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1018",
+   "pr": 1019,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1019",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 1,
+   "answers": 1,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 2956,
+   "elapsed_seconds": 2956,
+   "started": "2026-12-25T10:40:47+00:00",
+   "finished": "2026-12-25T11:30:03+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1019"
   },
   {
    "issue": 1006,
