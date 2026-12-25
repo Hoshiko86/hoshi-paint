@@ -1,5 +1,5 @@
 use hoshi_controller::{Color, Resampling};
-use hoshi_desktop::{Translations, create_app_with_panels, refresh_workspace};
+use hoshi_desktop::{ErrorsText, create_app_with_panels, refresh_workspace};
 use i_slint_backend_testing::ElementHandle;
 use slint::{ComponentHandle, LogicalSize, Model};
 
@@ -109,7 +109,7 @@ fn long_history_model_stays_shared_and_navigates_disk_states_across_tabs() {
     assert!(preview.is_some());
     ui.invoke_action(2);
     // The message is catalog copy, not the core error's developer text.
-    let expected = ui.global::<Translations>().get_error_history_io();
+    let expected = ui.global::<ErrorsText>().get_error_history_io();
     assert!(!expected.is_empty());
     assert_eq!(ui.get_file_error(), expected);
     assert_eq!(ui.get_status(), expected);

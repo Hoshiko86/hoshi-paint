@@ -1,4 +1,5 @@
 catalog_keys! {
+    global: HistoryText;
     ui {
         history_merge_layer_down => set_history_merge_layer_down,
     }

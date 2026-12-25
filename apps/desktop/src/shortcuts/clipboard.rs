@@ -32,7 +32,7 @@ fn paste_selection(
     mode: SelectionMode,
 ) {
     let no_selection = ui
-        .global::<crate::Translations>()
+        .global::<crate::ErrorsText>()
         .get_clipboard_no_selection();
     let ClipContent::Text(json) = content else {
         return report_clipboard_error(ui, state, no_selection);
@@ -122,7 +122,7 @@ fn paste(
     text: &crate::localization::Localizer,
     content: Result<ClipContent, ClipboardError>,
 ) {
-    let translations = ui.global::<crate::Translations>();
+    let translations = ui.global::<crate::ErrorsText>();
     let mode = match command {
         ClipboardCommand::PasteSelectionReplace => Some(SelectionMode::Replace),
         ClipboardCommand::PasteSelectionAdd => Some(SelectionMode::Add),
@@ -255,7 +255,7 @@ fn copy_image(
 }
 
 fn report_write_error(ui: &AppWindow, state: &SharedController, error: ClipboardError) {
-    let translations = ui.global::<crate::Translations>();
+    let translations = ui.global::<crate::ErrorsText>();
     let message = match error {
         ClipboardError::MemoryLimit => translations.get_error_memory_limit(),
         _ => translations.get_error_clipboard_write(),

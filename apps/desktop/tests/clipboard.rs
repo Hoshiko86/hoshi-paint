@@ -1,9 +1,8 @@
 use hoshi_core::{Color, Document, SelectionArea, SelectionMode};
 use hoshi_desktop::workspace::{MAX_DOCUMENTS, WorkspaceError};
 use hoshi_desktop::{
-    AppPanels, ClipContent, ClipImage, Clipboard, ClipboardCommand, ClipboardError,
-    PasteCanvasChoice, SelectionCommand, Translations, create_app_with_clipboard,
-    refresh_workspace,
+    AppPanels, ClipContent, ClipImage, Clipboard, ClipboardCommand, ClipboardError, ErrorsText,
+    PasteCanvasChoice, SelectionCommand, create_app_with_clipboard, refresh_workspace,
 };
 use i_slint_backend_testing::{TestingBackend, TestingBackendOptions};
 use slint::{
@@ -203,7 +202,7 @@ fn assert_no_selection(content: ClipContent) {
     assert_rejected_paste(
         &app,
         ClipboardCommand::PasteSelectionReplace,
-        &app.ui.global::<Translations>().get_clipboard_no_selection(),
+        &app.ui.global::<ErrorsText>().get_clipboard_no_selection(),
     );
 }
 
@@ -237,7 +236,7 @@ fn copy_selection_reports_write_failure() {
         .invoke_clipboard_command(ClipboardCommand::CopySelection);
     assert_eq!(
         app.ui.get_status(),
-        app.ui.global::<Translations>().get_error_clipboard_write()
+        app.ui.global::<ErrorsText>().get_error_clipboard_write()
     );
 }
 
@@ -294,7 +293,7 @@ fn copy_reports_memory_failure_without_editing_the_document() {
         .invoke_clipboard_command(ClipboardCommand::CopyFlattened);
     assert_eq!(
         app.ui.get_file_error(),
-        app.ui.global::<Translations>().get_error_memory_limit()
+        app.ui.global::<ErrorsText>().get_error_memory_limit()
     );
     assert!(images.try_recv().is_err());
     assert_eq!(app.controller.borrow().document().undo_len(), 0);
@@ -537,10 +536,7 @@ fn assert_rejected_paste(app: &AppPanels, command: ClipboardCommand, expected: &
 }
 
 fn assert_no_image(app: &AppPanels) {
-    let message = app
-        .ui
-        .global::<Translations>()
-        .get_error_clipboard_no_image();
+    let message = app.ui.global::<ErrorsText>().get_error_clipboard_no_image();
     assert_rejected_paste(app, ClipboardCommand::Paste, &message);
     app.ui.invoke_dismiss_file_error();
     assert_rejected_paste(app, ClipboardCommand::PasteIntoNewLayer, &message);
@@ -567,7 +563,7 @@ fn paste_reports_read_failure() {
     assert_rejected_paste(
         &app,
         ClipboardCommand::Paste,
-        &app.ui.global::<Translations>().get_error_clipboard_read(),
+        &app.ui.global::<ErrorsText>().get_error_clipboard_read(),
     );
 }
 
@@ -577,7 +573,7 @@ fn paste_reports_memory_limit() {
     assert_rejected_paste(
         &app,
         ClipboardCommand::Paste,
-        &app.ui.global::<Translations>().get_error_memory_limit(),
+        &app.ui.global::<ErrorsText>().get_error_memory_limit(),
     );
 }
 

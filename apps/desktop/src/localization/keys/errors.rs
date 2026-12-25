@@ -1,4 +1,5 @@
 catalog_keys! {
+    global: ErrorsText;
     ui {
         clipboard_no_selection => set_clipboard_no_selection,
         error_clipboard_no_image => set_error_clipboard_no_image,
