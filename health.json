@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-24T19:14:41+00:00",
+ "generated": "2026-12-25T06:03:01+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "3c3d5f8",
+ "sha": "034a484",
  "metrics": {
   "coverage": {
    "crates": [
@@ -9,32 +9,32 @@
      "package": "hoshi-core",
      "path": "crates/hoshi-core/",
      "floor": 96,
-     "lines": 9966,
-     "covered": 9661,
-     "percent": 96.94
+     "lines": 9669,
+     "covered": 9368,
+     "percent": 96.89
     },
     {
      "package": "hoshi-controller",
      "path": "crates/hoshi-controller/",
      "floor": 97,
-     "lines": 4143,
-     "covered": 4063,
-     "percent": 98.07
+     "lines": 4496,
+     "covered": 4419,
+     "percent": 98.29
     },
     {
      "package": "hoshi-desktop",
      "path": "apps/desktop/",
      "floor": 82,
-     "lines": 10802,
-     "covered": 9690,
-     "percent": 89.71
+     "lines": 11346,
+     "covered": 10212,
+     "percent": 90.01
     }
    ],
-   "percent": 93.99,
+   "percent": 94.07,
    "source": {
-    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51465993572",
-    "sha": "ae91772",
-    "date": "2026-12-23T23:42:40Z"
+    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51688148126",
+    "sha": "26d33d5",
+    "date": "2026-12-24T23:42:03Z"
    },
    "ok": true
   },
@@ -63,18 +63,18 @@
     {
      "kind": "Tooling",
      "what": "xtask and scripts/ tests",
-     "count": 238
+     "count": 239
     }
    ],
-   "total": 1424,
+   "total": 1425,
    "ci": {
-    "executed": 1141,
+    "executed": 1241,
     "failures": 0,
-    "seconds": 26.1,
+    "seconds": 42.0,
     "source": {
-     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51465993572",
-     "sha": "ae91772",
-     "date": "2026-12-23T23:42:40Z"
+     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51688148126",
+     "sha": "26d33d5",
+     "date": "2026-12-24T23:42:03Z"
     }
    },
    "ok": true
@@ -225,24 +225,24 @@
    "areas": [
     {
      "area": "Tools",
-     "done": 7,
-     "partial": 16,
+     "done": 11,
+     "partial": 13,
      "planned": 2,
-     "missing": 4
+     "missing": 3
     },
     {
      "area": "Selection",
-     "done": 5,
-     "partial": 1,
-     "planned": 4,
+     "done": 7,
+     "partial": 0,
+     "planned": 3,
      "missing": 0
     },
     {
      "area": "Edit & clipboard",
-     "done": 3,
-     "partial": 2,
-     "planned": 1,
-     "missing": 2
+     "done": 7,
+     "partial": 0,
+     "planned": 0,
+     "missing": 1
     },
     {
      "area": "View",
@@ -260,10 +260,10 @@
     },
     {
      "area": "Layers (incl. blend modes)",
-     "done": 10,
+     "done": 11,
      "partial": 1,
      "planned": 2,
-     "missing": 4
+     "missing": 3
     },
     {
      "area": "Adjustments",
@@ -315,16 +315,16 @@
      "missing": 4
     }
    ],
-   "done": 58,
-   "partial": 57,
-   "planned": 12,
-   "missing": 98,
+   "done": 69,
+   "partial": 51,
+   "planned": 10,
+   "missing": 95,
    "rows": 225,
-   "percent": 38.4,
-   "done_percent": 25.8,
-   "as_of": "2026-12-23",
-   "doc_changed": "2026-12-23T23:42:37Z",
-   "merged_since": 47,
+   "percent": 42.0,
+   "done_percent": 30.7,
+   "as_of": "2026-12-24",
+   "doc_changed": "2026-12-24T23:42:00Z",
+   "merged_since": 2,
    "ok": true
   },
   "issues": {
@@ -801,7 +801,7 @@
     },
     {
      "job": "Windows",
-     "median": 11.15,
+     "median": 11.65,
      "runs": 13
     },
     {
@@ -811,12 +811,12 @@
     },
     {
      "job": "coverage",
-     "median": 6.85,
+     "median": 7.3,
      "runs": 12
     },
     {
      "job": "macOS",
-     "median": 8.89,
+     "median": 9.25,
      "runs": 10
     },
     {
@@ -826,7 +826,7 @@
     },
     {
      "job": "project-sync-tests",
-     "median": 0.1,
+     "median": 0.08,
      "runs": 13
     }
    ],
@@ -850,274 +850,454 @@
    "window_days": 90,
    "audits": [
     {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/737#issuecomment-7921874992",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/996#issuecomment-8034874570",
      "result": "evaluated",
-     "commit": "652eb98e263dc5948af6878ecb50303ce23b899f",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/738#issuecomment-7921908289",
-     "result": "evaluated",
-     "commit": "a4069bd67a651160990802903e0ccaa66f91260d",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/741#issuecomment-7922906519",
-     "result": "evaluated",
-     "commit": "55163a06b01e100035a7667ff019e419fce786ad",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/742#issuecomment-7923102648",
-     "result": "evaluated",
-     "commit": "31b5d8ddb12fc930392a3571982c7f0cee8a7ed0",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/748#issuecomment-7923279267",
-     "result": "evaluated",
-     "commit": "8bf0ee9577665c6a17bf045f6815bb8aca203a69",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/749#issuecomment-7923434411",
-     "result": "evaluated",
-     "commit": "a0737175caf20feae71b3b58e809c45dc74d7f45",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/750#issuecomment-7923554556",
-     "result": "evaluated",
-     "commit": "74250b5ebc0899d993c93ffddae02f3b0afce026",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/757#issuecomment-7925383284",
-     "result": "evaluated",
-     "commit": "28d1697719c4622a0a533574f7a3f258e0a41e86",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/765#issuecomment-7927374555",
-     "result": "evaluated",
-     "commit": "cf8dc2559ea5f47ab5217213eeb53f91c29d659d",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/771#issuecomment-7929865288",
-     "result": "evaluated",
-     "commit": "1abcbc4fe7b127f7cff3b8e91ac4d035314632b8",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/768#issuecomment-7929872889",
-     "result": "evaluated",
-     "commit": "e79d86de94eecf2298c6727581c5e21d6e962826",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/774#issuecomment-7930327628",
-     "result": "evaluated",
-     "commit": "689342d321f0b80a49f582128348b41ede82fd13",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/775#issuecomment-7930350430",
-     "result": "evaluated",
-     "commit": "32e4cb78cb512d8fe4f2a958d428f1329bad1687",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/779#issuecomment-7934420067",
-     "result": "evaluated",
-     "commit": "952b8cf982346fcb9b715338f2b77d6a93902675",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/780#issuecomment-7934581559",
-     "result": "evaluated",
-     "commit": "022f44e32090f18194e21466ac23a0861f0c3341",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/782#issuecomment-7935541156",
-     "result": "evaluated",
-     "commit": "3b79a9ba5c5eb7236234c75b0ba4b7975329f749",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/785#issuecomment-7937051565",
-     "result": "evaluated",
-     "commit": "ee8062d618d805feb468f09c2c57e329bf772081",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/787#issuecomment-7937130775",
-     "result": "evaluated",
-     "commit": "9cffc98b19464425da06fad91aa2bfca8a1e4596",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/789#issuecomment-7937194727",
-     "result": "evaluated",
-     "commit": "8d64ea5af82ee237740135b9f4667f9517a3edf1",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/792#issuecomment-7937496702",
-     "result": "evaluated",
-     "commit": "802f18eaafcd113ee8c39e5aa50aa40beacae13b",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/805#issuecomment-7938876302",
-     "result": "evaluated",
-     "commit": "93107b254af7b36fbc5c7df1d6e37bfeb4f50d64",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/809#issuecomment-7959390381",
-     "result": "evaluated",
-     "commit": "f65afd76d8cd75ef1889c1b41189487b2f0c6904",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/818#issuecomment-7968286378",
-     "result": "evaluated",
-     "commit": "66118dce9f47af82248ffbd777004664c857dea9",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/820#issuecomment-7968608263",
-     "result": "evaluated",
-     "commit": "fb637cf32756f81878d742a57b25614e7d381115",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/829#issuecomment-7970453732",
-     "result": "evaluated",
-     "commit": "a5469a495b0d7f0d603e8805b235f61cf388b4fb",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/832#issuecomment-7970824026",
-     "result": "evaluated",
-     "commit": "1ab83ee5547944df769db478054179795d573b03",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/839#issuecomment-7974792100",
-     "result": "evaluated",
-     "commit": "2b8d7827936e6c34ecb9653107a3064b53efbe6d",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/842#issuecomment-7977336031",
-     "result": "evaluated",
-     "commit": "2f268dc25f627ed31d224424af1ae094e725b537",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/857#issuecomment-7991824398",
-     "result": "evaluated",
-     "commit": "42a85bda1d6cd85d3c4fde21779db1a66e65d3c9",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/860#issuecomment-8001229043",
-     "result": "evaluated",
-     "commit": "c83f2cdcc1ae04486adb60f246e8df754b63ee46",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/870#issuecomment-8002038054",
-     "result": "evaluated",
-     "commit": "ba5a023af07b0bb70c20636050ab2cb5278f3f81",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/875#issuecomment-8002100783",
-     "result": "evaluated",
-     "commit": "b2bc2508277ae30672639ff2b61e0a38fadd0991",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/879#issuecomment-8004263779",
-     "result": "evaluated",
-     "commit": "ee8076cf67fc2564ca4e9d309d4ee4ef1cfa267f",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/883#issuecomment-8005233042",
-     "result": "evaluated",
-     "commit": "05942eba4f3435a00fa70232325c9c2ec32c3dc7",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/907#issuecomment-8014502135",
-     "result": "evaluated",
-     "commit": "50836d185f20bf89ab31f9d0b93ce3b26b8f6136",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/921#issuecomment-8017216566",
-     "result": "evaluated",
-     "commit": "de093357cce5de42f5233baa66b6f732de018ca0",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/922#issuecomment-8017282172",
-     "result": "evaluated",
-     "commit": "d3ba72acc8fef2ad72b090c20053ab455e2121fd",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/939#issuecomment-8019938004",
-     "result": "evaluated",
-     "commit": "07fdcacc5b49a93b9b5c462bf0566dca096ad173",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/952#issuecomment-8021377266",
-     "result": "evaluated",
-     "commit": "9bd5af029c27ffb1ac169b95d1b339e8b7593547",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/964#issuecomment-8023681212",
-     "result": "evaluated",
-     "commit": "4b99e5548770832b4cd7bf8c8e8f6dfcc6f87ffd",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/978#issuecomment-8025398662",
-     "result": "evaluated",
-     "commit": "2f0f338d5cdc71cab001c675df02f7c43294878e",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/980#issuecomment-8026335695",
-     "result": "evaluated",
-     "commit": "25702afe1a452f867b0cce09e9935ff6c4614efd",
-     "tokens": null
-    },
-    {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/992#issuecomment-8032272853",
-     "result": "evaluated",
-     "commit": "203a7f56e4cdd82facf7123d4b3644b884c84923",
-     "tokens": null
+     "commit": "c86faf7177e11cd6920dc1f1b36b5fb1a2addb2e",
+     "tokens": null,
+     "date": "2026-12-24T13:43:59Z",
+     "number": 996,
+     "title": "ADR 0019 (proposed): split catalogs, translations and UI state by area",
+     "findings": 5
     },
     {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/995#issuecomment-8034842211",
      "result": "evaluated",
      "commit": "8926e1b79084fde93017dd57bf0ef305f1a57ed9",
-     "tokens": null
+     "tokens": null,
+     "date": "2026-12-24T13:42:45Z",
+     "number": 995,
+     "title": "[IMPORT-2] Layers menu: Import From File\u2026",
+     "findings": 5
     },
     {
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/996#issuecomment-8034874570",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/992#issuecomment-8032272853",
      "result": "evaluated",
-     "commit": "c86faf7177e11cd6920dc1f1b36b5fb1a2addb2e",
-     "tokens": null
+     "commit": "203a7f56e4cdd82facf7123d4b3644b884c84923",
+     "tokens": null,
+     "date": "2026-12-24T12:04:40Z",
+     "number": 992,
+     "title": "[CLONE-1] Clone Stamp stroke in core: copy pixels from a source offset",
+     "findings": 3
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/980#issuecomment-8026335695",
+     "result": "evaluated",
+     "commit": "25702afe1a452f867b0cce09e9935ff6c4614efd",
+     "tokens": null,
+     "date": "2026-12-24T08:19:28Z",
+     "number": 980,
+     "title": "[CLEAN-43] Move history_store unit tests into history_store/tests.rs",
+     "findings": 1
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/978#issuecomment-8025398662",
+     "result": "evaluated",
+     "commit": "2f0f338d5cdc71cab001c675df02f7c43294878e",
+     "tokens": null,
+     "date": "2026-12-24T07:43:44Z",
+     "number": 978,
+     "title": "[IMPORT-1] Import From File as a new layer: core and controller",
+     "findings": 3
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/964#issuecomment-8023681212",
+     "result": "evaluated",
+     "commit": "4b99e5548770832b4cd7bf8c8e8f6dfcc6f87ffd",
+     "tokens": null,
+     "date": "2026-12-24T06:35:31Z",
+     "number": 964,
+     "title": "[SELJSON-1] Paste Selection geometry: polygon selection area in core and controller",
+     "findings": 3
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/952#issuecomment-8021377266",
+     "result": "evaluated",
+     "commit": "9bd5af029c27ffb1ac169b95d1b339e8b7593547",
+     "tokens": null,
+     "date": "2026-12-24T05:05:03Z",
+     "number": 952,
+     "title": "[CLEAN-34] Move the save flow out of desktop documents.rs",
+     "findings": 3
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/939#issuecomment-8019938004",
+     "result": "evaluated",
+     "commit": "07fdcacc5b49a93b9b5c462bf0566dca096ad173",
+     "tokens": null,
+     "date": "2026-12-24T04:04:50Z",
+     "number": 939,
+     "title": "[CLEAN-31] Split desktop workspace.rs: settings forwarding and document lifecycle",
+     "findings": 4
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/922#issuecomment-8017282172",
+     "result": "evaluated",
+     "commit": "d3ba72acc8fef2ad72b090c20053ab455e2121fd",
+     "tokens": null,
+     "date": "2026-12-24T02:15:30Z",
+     "number": 922,
+     "title": "[CLEAN-26] Move the .hoshi reader out of core project.rs",
+     "findings": 1
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/921#issuecomment-8017216566",
+     "result": "evaluated",
+     "commit": "de093357cce5de42f5233baa66b6f732de018ca0",
+     "tokens": null,
+     "date": "2026-12-24T02:12:57Z",
+     "number": 921,
+     "title": "[CLEAN-27] Move history manifest byte codec out of manifest.rs",
+     "findings": 0
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/907#issuecomment-8014502135",
+     "result": "evaluated",
+     "commit": "50836d185f20bf89ab31f9d0b93ce3b26b8f6136",
+     "tokens": null,
+     "date": "2026-12-24T00:26:55Z",
+     "number": 907,
+     "title": "[PASTE-5] Paste into New Image in the desktop Edit menu (Ctrl+Alt+V)",
+     "findings": 3
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/883#issuecomment-8005233042",
+     "result": "evaluated",
+     "commit": "05942eba4f3435a00fa70232325c9c2ec32c3dc7",
+     "tokens": null,
+     "date": "2026-12-23T19:06:05Z",
+     "number": 883,
+     "title": "[CLEAN-15] Split desktop documents.rs into dialogs and view modules",
+     "findings": 2
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/879#issuecomment-8004263779",
+     "result": "evaluated",
+     "commit": "ee8076cf67fc2564ca4e9d309d4ee4ef1cfa267f",
+     "tokens": null,
+     "date": "2026-12-23T18:35:51Z",
+     "number": 879,
+     "title": "[PASTE-3] Paste into New Layer in core and the controller",
+     "findings": 4
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/875#issuecomment-8002100783",
+     "result": "evaluated",
+     "commit": "b2bc2508277ae30672639ff2b61e0a38fadd0991",
+     "tokens": null,
+     "date": "2026-12-23T17:26:14Z",
+     "number": 875,
+     "title": "[ADJ-5] Invert Alpha adjustment in core",
+     "findings": 0
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/870#issuecomment-8002038054",
+     "result": "evaluated",
+     "commit": "ba5a023af07b0bb70c20636050ab2cb5278f3f81",
+     "tokens": null,
+     "date": "2026-12-23T17:24:17Z",
+     "number": 870,
+     "title": "[CLEAN-12] Split desktop files.rs into decode and save modules",
+     "findings": 3
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/860#issuecomment-8001229043",
+     "result": "evaluated",
+     "commit": "c83f2cdcc1ae04486adb60f246e8df754b63ee46",
+     "tokens": null,
+     "date": "2026-12-23T16:59:03Z",
+     "number": 860,
+     "title": "ci: dispatcher re-runs starved macOS jobs on main's CI",
+     "findings": 3
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/857#issuecomment-7991824398",
+     "result": "evaluated",
+     "commit": "42a85bda1d6cd85d3c4fde21779db1a66e65d3c9",
+     "tokens": null,
+     "date": "2026-12-23T12:03:54Z",
+     "number": 857,
+     "title": "[PASTE-1] Paste as floating pixels in core and the controller",
+     "findings": 3
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/842#issuecomment-7977336031",
+     "result": "evaluated",
+     "commit": "2f268dc25f627ed31d224424af1ae094e725b537",
+     "tokens": null,
+     "date": "2026-12-23T03:05:20Z",
+     "number": 842,
+     "title": "[AUDIT] Tab switch or file open can silently discard an active stroke under memory pressure",
+     "findings": 4
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/839#issuecomment-7974792100",
+     "result": "evaluated",
+     "commit": "2b8d7827936e6c34ecb9653107a3064b53efbe6d",
+     "tokens": null,
+     "date": "2026-12-23T01:22:08Z",
+     "number": 839,
+     "title": "[AUDIT] Saving must not write a document with an unapplied effect preview",
+     "findings": 2
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/832#issuecomment-7970824026",
+     "result": "evaluated",
+     "commit": "1ab83ee5547944df769db478054179795d573b03",
+     "tokens": null,
+     "date": "2026-12-22T22:53:10Z",
+     "number": 832,
+     "title": "ci: owner-token fix pushes and re-running starved codex PR CI",
+     "findings": 5
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/829#issuecomment-7970453732",
+     "result": "evaluated",
+     "commit": "a5469a495b0d7f0d603e8805b235f61cf388b4fb",
+     "tokens": null,
+     "date": "2026-12-22T22:40:08Z",
+     "number": 829,
+     "title": "Agents page: let a running update finish",
+     "findings": 1
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/820#issuecomment-7968608263",
+     "result": "evaluated",
+     "commit": "fb637cf32756f81878d742a57b25614e7d381115",
+     "tokens": null,
+     "date": "2026-12-22T21:36:43Z",
+     "number": 820,
+     "title": "[BUCKET-1] Paint Bucket fill in core (flood region, one history entry)",
+     "findings": 4
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/818#issuecomment-7968286378",
+     "result": "evaluated",
+     "commit": "66118dce9f47af82248ffbd777004664c857dea9",
+     "tokens": null,
+     "date": "2026-12-22T21:26:00Z",
+     "number": 818,
+     "title": "[AUDIT] After a detected race the dispatcher still starts, and codex_dispatch.py only looks at completed CI runs, so an ",
+     "findings": 2
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/809#issuecomment-7959390381",
+     "result": "evaluated",
+     "commit": "f65afd76d8cd75ef1889c1b41189487b2f0c6904",
+     "tokens": null,
+     "date": "2026-12-22T16:46:24Z",
+     "number": 809,
+     "title": "ci: audit guarded paths, whole-repo audit answers, merge race detection",
+     "findings": 5
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/805#issuecomment-7938876302",
+     "result": "evaluated",
+     "commit": "93107b254af7b36fbc5c7df1d6e37bfeb4f50d64",
+     "tokens": null,
+     "date": "2026-12-22T05:50:19Z",
+     "number": 805,
+     "title": "[AUDIT] Opening a file keeps the old tab's render cache while the new file loads",
+     "findings": 0
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/792#issuecomment-7937496702",
+     "result": "evaluated",
+     "commit": "802f18eaafcd113ee8c39e5aa50aa40beacae13b",
+     "tokens": null,
+     "date": "2026-12-22T04:48:28Z",
+     "number": 792,
+     "title": "ci: publish and re-queue fixes from the PR 789 audit",
+     "findings": 4
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/789#issuecomment-7937194727",
+     "result": "evaluated",
+     "commit": "8d64ea5af82ee237740135b9f4667f9517a3edf1",
+     "tokens": null,
+     "date": "2026-12-22T04:34:37Z",
+     "number": 789,
+     "title": "ci: retry Codex publishing from saved work; re-queue starved macOS jobs",
+     "findings": 4
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/787#issuecomment-7937130775",
+     "result": "evaluated",
+     "commit": "9cffc98b19464425da06fad91aa2bfca8a1e4596",
+     "tokens": null,
+     "date": "2026-12-22T04:31:40Z",
+     "number": 787,
+     "title": "Fix accepted audit findings before merge; re-run starved CI jobs in the merge gate",
+     "findings": 6
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/785#issuecomment-7937051565",
+     "result": "evaluated",
+     "commit": "ee8062d618d805feb468f09c2c57e329bf772081",
+     "tokens": null,
+     "date": "2026-12-22T04:27:58Z",
+     "number": 785,
+     "title": "[ADJ-4] Effect preview and commit in core: one history entry, clipped to the selection (ADR 0002 slice 4)",
+     "findings": 4
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/782#issuecomment-7935541156",
+     "result": "evaluated",
+     "commit": "3b79a9ba5c5eb7236234c75b0ba4b7975329f749",
+     "tokens": null,
+     "date": "2026-12-22T03:19:32Z",
+     "number": 782,
+     "title": "Merge path fixes: retry the merge check when main moved; CodeQL after Codex fix pushes",
+     "findings": 2
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/780#issuecomment-7934581559",
+     "result": "evaluated",
+     "commit": "022f44e32090f18194e21466ac23a0861f0c3341",
+     "tokens": null,
+     "date": "2026-12-22T02:36:14Z",
+     "number": 780,
+     "title": "[DISPATCH-1] Dispatcher: start only owner-queued tasks, reserve safely, never drop files",
+     "findings": 5
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/779#issuecomment-7934420067",
+     "result": "evaluated",
+     "commit": "952b8cf982346fcb9b715338f2b77d6a93902675",
+     "tokens": null,
+     "date": "2026-12-22T02:29:05Z",
+     "number": 779,
+     "title": "ci(dispatch): restart the queue when main CI finishes",
+     "findings": 2
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/775#issuecomment-7930350430",
+     "result": "evaluated",
+     "commit": "32e4cb78cb512d8fe4f2a958d428f1329bad1687",
+     "tokens": null,
+     "date": "2026-12-21T23:31:52Z",
+     "number": 775,
+     "title": "[CLEAN-8] Move the state manifest codec out of history_store.rs",
+     "findings": 2
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/774#issuecomment-7930327628",
+     "result": "evaluated",
+     "commit": "689342d321f0b80a49f582128348b41ede82fd13",
+     "tokens": null,
+     "date": "2026-12-21T23:30:52Z",
+     "number": 774,
+     "title": "[WAND-1] Magic Wand selection in core",
+     "findings": 4
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/768#issuecomment-7929872889",
+     "result": "evaluated",
+     "commit": "e79d86de94eecf2298c6727581c5e21d6e962826",
+     "tokens": null,
+     "date": "2026-12-21T23:12:32Z",
+     "number": 768,
+     "title": "ci: auto-dispatch Codex tasks and re-check against main before merging",
+     "findings": 6
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/771#issuecomment-7929865288",
+     "result": "evaluated",
+     "commit": "1abcbc4fe7b127f7cff3b8e91ac4d035314632b8",
+     "tokens": null,
+     "date": "2026-12-21T23:12:14Z",
+     "number": 771,
+     "title": "Pipeline audit: audit .github/workflows, merge-race guard, fixes from both audits",
+     "findings": 3
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/765#issuecomment-7927374555",
+     "result": "evaluated",
+     "commit": "cf8dc2559ea5f47ab5217213eeb53f91c29d659d",
+     "tokens": null,
+     "date": "2026-12-21T21:36:08Z",
+     "number": 765,
+     "title": "[MEM-1] Free a tab's render cache when it goes to the background",
+     "findings": 1
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/757#issuecomment-7925383284",
+     "result": "evaluated",
+     "commit": "28d1697719c4622a0a533574f7a3f258e0a41e86",
+     "tokens": null,
+     "date": "2026-12-21T20:21:24Z",
+     "number": 757,
+     "title": "[RRECT-3] Rounded Rectangle choice and Corner Size in the tool options bar",
+     "findings": 5
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/750#issuecomment-7923554556",
+     "result": "evaluated",
+     "commit": "74250b5ebc0899d993c93ffddae02f3b0afce026",
+     "tokens": null,
+     "date": "2026-12-21T19:13:31Z",
+     "number": 750,
+     "title": "[SAVE-1] Undo the export flatten when a save fails",
+     "findings": 3
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/749#issuecomment-7923434411",
+     "result": "evaluated",
+     "commit": "a0737175caf20feae71b3b58e809c45dc74d7f45",
+     "tokens": null,
+     "date": "2026-12-21T19:09:00Z",
+     "number": 749,
+     "title": "[DCAST-4] Make view_model, files and documents cast-free (cast ratchet)",
+     "findings": 2
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/748#issuecomment-7923279267",
+     "result": "evaluated",
+     "commit": "8bf0ee9577665c6a17bf045f6815bb8aca203a69",
+     "tokens": null,
+     "date": "2026-12-21T19:02:49Z",
+     "number": 748,
+     "title": "ADR 0017: status Accepted",
+     "findings": 0
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/742#issuecomment-7923102648",
+     "result": "evaluated",
+     "commit": "31b5d8ddb12fc930392a3571982c7f0cee8a7ed0",
+     "tokens": null,
+     "date": "2026-12-21T18:55:49Z",
+     "number": 742,
+     "title": "ADR 0017 (proposed): accessibility and universal design seams",
+     "findings": 6
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/741#issuecomment-7922906519",
+     "result": "evaluated",
+     "commit": "55163a06b01e100035a7667ff019e419fce786ad",
+     "tokens": null,
+     "date": "2026-12-21T18:48:00Z",
+     "number": 741,
+     "title": "[CORE-NAME-1] Enforce saveable layer names in the core",
+     "findings": 1
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/738#issuecomment-7921908289",
+     "result": "evaluated",
+     "commit": "a4069bd67a651160990802903e0ccaa66f91260d",
+     "tokens": null,
+     "date": "2026-12-21T18:09:50Z",
+     "number": 738,
+     "title": "[RRECT-1] Rounded Rectangle shape in the core",
+     "findings": 3
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/737#issuecomment-7921874992",
+     "result": "evaluated",
+     "commit": "652eb98e263dc5948af6878ecb50303ce23b899f",
+     "tokens": null,
+     "date": "2026-12-21T18:08:34Z",
+     "number": 737,
+     "title": "ADR 0018 (proposed): independent auditor, with fixes from its first audit",
+     "findings": 6
     }
    ],
    "evaluated": 45,
@@ -1670,18 +1850,1531 @@
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/996#issuecomment-8034874570"
     }
    ],
+   "findings": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/996#issuecomment-8034874570",
+     "number": 996,
+     "title": "ADR 0019 (proposed): split catalogs, translations and UI state by area",
+     "date": "2026-12-24T13:43:59Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The ADR puts the duplicate-key and same-files checks in xtask, but a desktop-only PR runs only desktop tests, so a misplaced translation can pass PR CI and fail after merge."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/996#issuecomment-8034874570",
+     "number": 996,
+     "title": "ADR 0019 (proposed): split catalogs, translations and UI state by area",
+     "date": "2026-12-24T13:43:59Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Two green PRs that each edit a different per-menu shortcut table can assign the same chord, because the merge recheck runs only lint. Dispatch then silently picks the first binding."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/996#issuecomment-8034874570",
+     "number": 996,
+     "title": "ADR 0019 (proposed): split catalogs, translations and UI state by area",
+     "date": "2026-12-24T13:43:59Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The ADR requires every locale to have identical keys per file, but locales have different plural forms (Russian _few and _many, Japanese no _one), so the check would reject valid catalogs."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/996#issuecomment-8034874570",
+     "number": 996,
+     "title": "ADR 0019 (proposed): split catalogs, translations and UI state by area",
+     "date": "2026-12-24T13:43:59Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The English-literal and accessibility scanners read only the top level of ui/. Files moved to ui/text/, ui/state/ or ui/menus/ would escape them, so hardcoded copy or unlabelled controls could slip through."
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/996#issuecomment-8034874570",
+     "number": 996,
+     "title": "ADR 0019 (proposed): split catalogs, translations and UI state by area",
+     "date": "2026-12-24T13:43:59Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The slice list leaves out existing consumers. Tests include en-US.json and es-ES.json directly (image_settings.rs:277, layers_panel.rs:601), the loader needs each new file registered, and localization.rs and\u2026"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/995#issuecomment-8034842211",
+     "number": 995,
+     "title": "[IMPORT-2] Layers menu: Import From File\u2026",
+     "date": "2026-12-24T13:42:45Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 997,
+     "summary": "Import with a live shape/line commits it via finish_edit() before core import can fail on padding/memory, leaving the shape permanent and redo discarded."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/995#issuecomment-8034842211",
+     "number": 995,
+     "title": "[IMPORT-2] Layers menu: Import From File\u2026",
+     "date": "2026-12-24T13:42:45Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "import_file always flattens, so a single-layer PNG loses RGB under zero alpha (canonicalised to black) and allocates a second dense tile set."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/995#issuecomment-8034842211",
+     "number": 995,
+     "title": "[IMPORT-2] Layers menu: Import From File\u2026",
+     "date": "2026-12-24T13:42:45Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 998,
+     "summary": "Flattening a sparse project with tens of thousands of visible layers and one dense layer costs billions of layer visits on the UI thread."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/995#issuecomment-8034842211",
+     "number": 995,
+     "title": "[IMPORT-2] Layers menu: Import From File\u2026",
+     "date": "2026-12-24T13:42:45Z",
+     "severity": "low",
+     "disposition": "declined",
+     "issue": null,
+     "summary": "Import calls prepare(), which closes adjustment panels even if the import then fails."
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/995#issuecomment-8034842211",
+     "number": 995,
+     "title": "[IMPORT-2] Layers menu: Import From File\u2026",
+     "date": "2026-12-24T13:42:45Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "A filename whose stem is blank after truncation (e.g. ' .png') yields an empty layer name, so the batch aborts with InvalidLayerName."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/992#issuecomment-8032272853",
+     "number": 992,
+     "title": "[CLONE-1] Clone Stamp stroke in core: copy pixels from a source offset",
+     "date": "2026-12-24T12:04:40Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "commit_stroke writes every covered pixel into the cloned store before selection clipping, so a tiny selection on a huge canvas allocates tiles for the whole stroke and can fail at commit after a preview that succeeded."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/992#issuecomment-8032272853",
+     "number": 992,
+     "title": "[CLONE-1] Clone Stamp stroke in core: copy pixels from a source offset",
+     "date": "2026-12-24T12:04:40Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 993,
+     "summary": "has_transparency_fast ignores an active stroke (sampler.stroke), so an opaque stroke preview over an empty layer is reported as transparent."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/992#issuecomment-8032272853",
+     "number": 992,
+     "title": "[CLONE-1] Clone Stamp stroke in core: copy pixels from a source offset",
+     "date": "2026-12-24T12:04:40Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The clone-stamp history test checks only the in-memory label, so it would pass if disk-backed undo/redo restored wrong pixels."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/980#issuecomment-8026335695",
+     "number": 980,
+     "title": "[CLEAN-43] Move history_store unit tests into history_store/tests.rs",
+     "date": "2026-12-24T08:19:28Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 981,
+     "summary": "The English-literal guard skips every file named tests.rs, so a future production module with that name would escape scanning."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/978#issuecomment-8025398662",
+     "number": 978,
+     "title": "[IMPORT-1] Import From File as a new layer: core and controller",
+     "date": "2026-12-24T07:43:44Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "import_layer calls self.commit() first, so floating pixels are committed and the redo branch truncated even when the core import then fails (e.g. memory limit)."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/978#issuecomment-8025398662",
+     "number": 978,
+     "title": "[IMPORT-1] Import From File as a new layer: core and controller",
+     "date": "2026-12-24T07:43:44Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "With an idle selection tool and a selection present, commit() deselects (gesture_api.rs:79-87), so a fitting import loses the selection and a growing import adds an extra DeselectAll history entry."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/978#issuecomment-8025398662",
+     "number": 978,
+     "title": "[IMPORT-1] Import From File as a new layer: core and controller",
+     "date": "2026-12-24T07:43:44Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The composite cache is cleared by sync_size only after core import_layer succeeds, so a full cache can make a growing import fail for memory it could have freed."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/964#issuecomment-8023681212",
+     "number": 964,
+     "title": "[SELJSON-1] Paste Selection geometry: polygon selection area in core and controller",
+     "date": "2026-12-24T06:35:31Z",
+     "severity": "high",
+     "disposition": "deferred",
+     "issue": 965,
+     "summary": "Pasted polygons reuse SelectionShape::Traced, whose memory estimate assumes grid-aligned Magic Wand contours, so crafted self-crossing input can make clipping output far exceed the reservation and exhaust memory."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/964#issuecomment-8023681212",
+     "number": 964,
+     "title": "[SELJSON-1] Paste Selection geometry: polygon selection area in core and controller",
+     "date": "2026-12-24T06:35:31Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "A polygon with a finite but out-of-range coordinate such as f64::MAX passes the controller check, so finish_edit() commits a live edit before core returns InvalidShape and the document has changed despite the error."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/964#issuecomment-8023681212",
+     "number": 964,
+     "title": "[SELJSON-1] Paste Selection geometry: polygon selection area in core and controller",
+     "date": "2026-12-24T06:35:31Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 966,
+     "summary": "The paste path copies all contours and points before validating coordinates or reserving against the shared memory budget, so an oversized input can allocate heavily before rejection."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/952#issuecomment-8021377266",
+     "number": 952,
+     "title": "[CLEAN-34] Move the save flow out of desktop documents.rs",
+     "date": "2026-12-24T05:05:03Z",
+     "severity": "high",
+     "disposition": "deferred",
+     "issue": 953,
+     "summary": "Tab::dirty() ignores an active Line/Curve edit, so closing or Save All on an otherwise clean document with a live line discards or skips it without prompting."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/952#issuecomment-8021377266",
+     "number": 952,
+     "title": "[CLEAN-34] Move the save flow out of desktop documents.rs",
+     "date": "2026-12-24T05:05:03Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 954,
+     "summary": "The second-opinion guarded-path regex covers apps/desktop/src/documents.rs but not the new documents/save.rs, so save-only PRs skip the audit."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/952#issuecomment-8021377266",
+     "number": 952,
+     "title": "[CLEAN-34] Move the save flow out of desktop documents.rs",
+     "date": "2026-12-24T05:05:03Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 955,
+     "summary": "A failed flattened export (PNG etc.) after an undo has already truncated the redo branch via flatten_for_export; undo rollback restores layers but not the lost redo entries."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/939#issuecomment-8019938004",
+     "number": 939,
+     "title": "[CLEAN-31] Split desktop workspace.rs: settings forwarding and document lifecycle",
+     "date": "2026-12-24T04:04:50Z",
+     "severity": "high",
+     "disposition": "deferred",
+     "issue": 940,
+     "summary": "A tab with an uncommitted Line/Curve edit counts as clean, so closing or Save All skips it and drops the drawing."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/939#issuecomment-8019938004",
+     "number": 939,
+     "title": "[CLEAN-31] Split desktop workspace.rs: settings forwarding and document lifecycle",
+     "date": "2026-12-24T04:04:50Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 941,
+     "summary": "Exporting an undone layered document to a flat format flattens first, which truncates the redo branch before the write. A failed write cannot restore it."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/939#issuecomment-8019938004",
+     "number": 939,
+     "title": "[CLEAN-31] Split desktop workspace.rs: settings forwarding and document lifecycle",
+     "date": "2026-12-24T04:04:50Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 942,
+     "summary": "The audit trigger regex at agent-second-opinion.yml:86 matches only apps/desktop/src/workspace.rs, so PRs that change only workspace/documents.rs (the save code) skip the ADR 0018 audit."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/939#issuecomment-8019938004",
+     "number": 939,
+     "title": "[CLEAN-31] Split desktop workspace.rs: settings forwarding and document lifecycle",
+     "date": "2026-12-24T04:04:50Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 943,
+     "summary": "Saving or switching tabs with a selection tool active calls Controller::commit, which also deselects. That adds an unrelated history entry and truncates redo even if the save fails."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/922#issuecomment-8017282172",
+     "number": 922,
+     "title": "[CLEAN-26] Move the .hoshi reader out of core project.rs",
+     "date": "2026-12-24T02:15:30Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 923,
+     "summary": "The audit trigger regex in agent-second-opinion.yml matches project.rs but not the new crates/hoshi-core/src/project/read.rs, so a future PR touching only the .hoshi reader would skip the ADR 0018 audit."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/907#issuecomment-8014502135",
+     "number": 907,
+     "title": "[PASTE-5] Paste into New Image in the desktop Edit menu (Ctrl+Alt+V)",
+     "date": "2026-12-24T00:26:55Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 908,
+     "summary": "Paste into New Image calls new_image(), whose add() runs finish()/commit() on the previous tab (deselecting it and dropping redo history); if the paste then fails, rollback restores only tab, id and counter, so the\u2026"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/907#issuecomment-8014502135",
+     "number": 907,
+     "title": "[PASTE-5] Paste into New Image in the desktop Edit menu (Ctrl+Alt+V)",
+     "date": "2026-12-24T00:26:55Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 909,
+     "summary": "Pasting a pixel such as (255,0,0,0) into a new image yields (0,0,0,0), because the floating compositor returns the base whenever source alpha is 0 (floating/sampling.rs:102), so stored RGB is lost."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/907#issuecomment-8014502135",
+     "number": 907,
+     "title": "[PASTE-5] Paste into New Image in the desktop Edit menu (Ctrl+Alt+V)",
+     "date": "2026-12-24T00:26:55Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The 32-document limit is checked at shortcuts.rs:545 after the clipboard is read and decoded at line 591, so a full workspace still decodes a possibly huge image and may report a memory error instead of the document\u2026"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/883#issuecomment-8005233042",
+     "number": 883,
+     "title": "[CLEAN-15] Split desktop documents.rs into dialogs and view modules",
+     "date": "2026-12-23T19:06:05Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 884,
+     "summary": "A save picker result without an extension (e.g. `art`) gets `.hoshi` appended after the OS overwrite prompt, so an existing `art.hoshi` can be replaced without confirmation. The behavior predates this move-only refactor."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/883#issuecomment-8005233042",
+     "number": 883,
+     "title": "[CLEAN-15] Split desktop documents.rs into dialogs and view modules",
+     "date": "2026-12-23T19:06:05Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 885,
+     "summary": "The audit guard regex lists only `apps/desktop/src/documents.rs`, so a PR that changes only `documents/dialogs.rs` or other extracted modules skips the automatic audit required by ADR 0018."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/879#issuecomment-8004263779",
+     "number": 879,
+     "title": "[PASTE-3] Paste into New Layer in core and the controller",
+     "date": "2026-12-23T18:35:51Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "paste_into_new_layer with a blank name or at the layer limit commits live edits first, truncating the redo branch before returning an error."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/879#issuecomment-8004263779",
+     "number": 879,
+     "title": "[PASTE-3] Paste into New Layer in core and the controller",
+     "date": "2026-12-23T18:35:51Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "An oversized paste during a rectangle drag commits and clears the preview, then returns before clear_gesture(), leaving a stale gesture that errors or starts a second shape on the next move."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/879#issuecomment-8004263779",
+     "number": 879,
+     "title": "[PASTE-3] Paste into New Layer in core and the controller",
+     "date": "2026-12-23T18:35:51Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "paste_into_new_layer accepts a 129-character name that Add, Duplicate and Rename Layer reject, because only core's byte limit applies."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/879#issuecomment-8004263779",
+     "number": 879,
+     "title": "[PASTE-3] Paste into New Layer in core and the controller",
+     "date": "2026-12-23T18:35:51Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 880,
+     "summary": "Pasting a fully transparent 262,144 x 262,144 sparse source iterates every pixel (about 68.7 billion) though no tiles are allocated, so the paste cannot be interrupted."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/870#issuecomment-8002038054",
+     "number": 870,
+     "title": "[CLEAN-12] Split desktop files.rs into decode and save modules",
+     "date": "2026-12-23T17:24:17Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 872,
+     "summary": "The second-opinion guard regex only matches apps/desktop/src/files.rs, so a future PR touching only files/save.rs or files/decode.rs (the saving path) skips the independent audit."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/870#issuecomment-8002038054",
+     "number": 870,
+     "title": "[CLEAN-12] Split desktop files.rs into decode and save modules",
+     "date": "2026-12-23T17:24:17Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 873,
+     "summary": "On Unix, save_atomic reports an error if sync_parent fails after persist has already replaced the destination, and workspace then undoes the flatten while the new file is on disk."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/870#issuecomment-8002038054",
+     "number": 870,
+     "title": "[CLEAN-12] Split desktop files.rs into decode and save modules",
+     "date": "2026-12-23T17:24:17Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 874,
+     "summary": "Undo an edit, then run a multilayer PNG export that fails. The flatten checkpoint truncates the redo branch, and undoing the flatten does not bring that branch back, so the redo states are lost."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/860#issuecomment-8001229043",
+     "number": 860,
+     "title": "ci: dispatcher re-runs starved macOS jobs on main's CI",
+     "date": "2026-12-23T16:59:03Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "A main CI run concluded `cancelled` (ci-ok never got a runner) is skipped by requeue_starved_main, so main can stay unverified."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/860#issuecomment-8001229043",
+     "number": 860,
+     "title": "ci: dispatcher re-runs starved macOS jobs on main's CI",
+     "date": "2026-12-23T16:59:03Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "A newer dispatch for the same commit can appear while annotations are fetched, so the dispatcher re-runs a superseded run and wastes runner capacity."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/860#issuecomment-8001229043",
+     "number": 860,
+     "title": "ci: dispatcher re-runs starved macOS jobs on main's CI",
+     "date": "2026-12-23T16:59:03Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The query takes 10 runs for branch=main and filters afterwards, so ten newer fork pull_request runs named main could hide the real newest main run."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/857#issuecomment-7991824398",
+     "number": 857,
+     "title": "[PASTE-1] Paste as floating pixels in core and the controller",
+     "date": "2026-12-23T12:03:54Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Controller::paste calls finish_edit (which commits any floating placement and truncates redo) before paste_pixels validates the image, so an oversized paste fails after destroying the redo branch; consecutive pastes\u2026"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/857#issuecomment-7991824398",
+     "number": 857,
+     "title": "[PASTE-1] Paste as floating pixels in core and the controller",
+     "date": "2026-12-23T12:03:54Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "paste_pixels reserves width*height*4 bytes for the whole canvas and then drops the reservation, so a 1-pixel paste on a 32768x32768 sparse canvas fails under the default 1 GiB budget."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/857#issuecomment-7991824398",
+     "number": 857,
+     "title": "[PASTE-1] Paste as floating pixels in core and the controller",
+     "date": "2026-12-23T12:03:54Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Controller::paste always places at (0,0), so after zooming or panning away from the origin a small paste lands outside the visible area, contrary to ADR 0005."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/842#issuecomment-7977336031",
+     "number": 842,
+     "title": "[AUDIT] Tab switch or file open can silently discard an active stroke under memory pressure",
+     "date": "2026-12-23T03:05:20Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Ctrl+S on a tab that already has a .hoshi path skips prepare(), so Workspace::save_to's finish() commits an active stroke with the render cache still allocated and can lose the stroke under memory pressure."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/842#issuecomment-7977336031",
+     "number": 842,
+     "title": "[AUDIT] Tab switch or file open can silently discard an active stroke under memory pressure",
+     "date": "2026-12-23T03:05:20Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Save All builds its dirty-tab list before begin() commits the active stroke, and DocumentTab::dirty() ignores active strokes, so a previously clean tab being painted gets committed but not saved."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/842#issuecomment-7977336031",
+     "number": 842,
+     "title": "[AUDIT] Tab switch or file open can silently discard an active stroke under memory pressure",
+     "date": "2026-12-23T03:05:20Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "prepare() uses Result::and, which evaluates set_aspect_lock(false) even when pointer_up() failed; this reruns pointer_move on a preserved Move Pixels preview and changes its geometry before a retry."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/842#issuecomment-7977336031",
+     "number": 842,
+     "title": "[AUDIT] Tab switch or file open can silently discard an active stroke under memory pressure",
+     "date": "2026-12-23T03:05:20Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 843,
+     "summary": "The New Image dialog path (image_settings.rs:191) calls pointer_up() without releasing caches and silently returns on error, so Ctrl+N during a stroke can lose it with no error shown."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/839#issuecomment-7974792100",
+     "number": 839,
+     "title": "[AUDIT] Saving must not write a document with an unapplied effect preview",
+     "date": "2026-12-23T01:22:08Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 840,
+     "summary": "Saving with an active effect preview shows a generic untranslated message (controller fallback in error_text.rs:251 prints the error's Display text) or an invalid-image message on the direct path, with no hint to apply\u2026"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/839#issuecomment-7974792100",
+     "number": 839,
+     "title": "[AUDIT] Saving must not write a document with an unapplied effect preview",
+     "date": "2026-12-23T01:22:08Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 841,
+     "summary": "The controller cannot apply or cancel an effect preview, so a document holding one stays unsavable until the effect UI exists."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/832#issuecomment-7970824026",
+     "number": 832,
+     "title": "ci: owner-token fix pushes and re-running starved codex PR CI",
+     "date": "2026-12-22T22:53:10Z",
+     "severity": "high",
+     "disposition": "deferred",
+     "issue": 833,
+     "summary": "The fix push now uses CODEX_TRIGGER_TOKEN for git.updateRef, which needs Contents write, but docs/handbook/rebuild.md:56 documents Contents read, so a token set up as documented fails every fix push."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/832#issuecomment-7970824026",
+     "number": 832,
+     "title": "ci: owner-token fix pushes and re-running starved codex PR CI",
+     "date": "2026-12-22T22:53:10Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "requeue_starved selects CI runs by head SHA only and the codex/ prefix admits fork PRs, so it can re-run an unrelated branch's run or pick the wrong run."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/832#issuecomment-7970824026",
+     "number": 832,
+     "title": "ci: owner-token fix pushes and re-running starved codex PR CI",
+     "date": "2026-12-22T22:53:10Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "A push after the PR snapshot makes the retry hit an obsolete run, and ci.yml's concurrency group can cancel the newer commit's CI."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/832#issuecomment-7970824026",
+     "number": 832,
+     "title": "ci: owner-token fix pushes and re-running starved codex PR CI",
+     "date": "2026-12-22T22:53:10Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "requeue_starved only handles runs concluded 'failure', but a run whose ci-ok never got a runner concludes 'cancelled', so it is never examined."
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/832#issuecomment-7970824026",
+     "number": 832,
+     "title": "ci: owner-token fix pushes and re-running starved codex PR CI",
+     "date": "2026-12-22T22:53:10Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "One API error inside the PR loop aborts the whole sweep, so later PRs get no recovery that round."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/829#issuecomment-7970453732",
+     "number": 829,
+     "title": "Agents page: let a running update finish",
+     "date": "2026-12-22T22:40:08Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "If all four pushes in the publish loop fail but the last `git pull --rebase` succeeds, the step exits 0 without publishing, so the Agents page stays stale while the run looks green."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/820#issuecomment-7968608263",
+     "number": 820,
+     "title": "[BUCKET-1] Paint Bucket fill in core (flood region, one history entry)",
+     "date": "2026-12-22T21:36:43Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Bucket with zero-alpha paint over transparent pixels with hidden RGB rewrites them to black via blend_pixel, creating a history entry and finishing floating pixels for an invisible change."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/820#issuecomment-7968608263",
+     "number": 820,
+     "title": "[BUCKET-1] Paint Bucket fill in core (flood region, one history entry)",
+     "date": "2026-12-22T21:36:43Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 821,
+     "summary": "The flood scanline `pending` stack grows outside the shared memory budget (up to ~192 MiB on 8192\u00b2 adversarial patterns), so try_reserve bypasses the budget."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/820#issuecomment-7968608263",
+     "number": 820,
+     "title": "[BUCKET-1] Paint Bucket fill in core (flood region, one history entry)",
+     "date": "2026-12-22T21:36:43Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 822,
+     "summary": "An opaque full-tolerance fill on a huge blank canvas materializes every tile (1 GiB at 16,384\u00b2) instead of staying a constant-storage uniform fill."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/820#issuecomment-7968608263",
+     "number": 820,
+     "title": "[BUCKET-1] Paint Bucket fill in core (flood region, one history entry)",
+     "date": "2026-12-22T21:36:43Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "blend_pixel's FP32 path differs from ADR 0004's exact integer layer-write rule at rounding boundaries (e.g. black a=170 over (6,0,0,170) gives red 1, not 2)."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/818#issuecomment-7968286378",
+     "number": 818,
+     "title": "[AUDIT] After a detected race the dispatcher still starts, and codex_dispatch.py only looks at completed CI runs, so an ",
+     "date": "2026-12-22T21:26:00Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 819,
+     "summary": "agent-merge.yml dispatches codex-dispatch.yml right after the merge, before the squash-parent check creates the blocking issue, so a fast dispatcher run sees no hold and starts tasks on unverified main; a failed check\u2026"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/818#issuecomment-7968286378",
+     "number": 818,
+     "title": "[AUDIT] After a detected race the dispatcher still starts, and codex_dispatch.py only looks at completed CI runs, so an ",
+     "date": "2026-12-22T21:26:00Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "codex_dispatch.py checks race_hold once, before the PR, event and file fetches. A race issue created during those calls is missed, and the _start loop still posts /codex-implement."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/809#issuecomment-7959390381",
+     "number": 809,
+     "title": "ci: audit guarded paths, whole-repo audit answers, merge race detection",
+     "date": "2026-12-22T16:46:24Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The race check after the squash merge can throw (getCommit, addLabels, createComment) and abort before the ci.yml dispatch, leaving main without CI since GITHUB_TOKEN merges trigger none."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/809#issuecomment-7959390381",
+     "number": 809,
+     "title": "ci: audit guarded paths, whole-repo audit answers, merge race detection",
+     "date": "2026-12-22T16:46:24Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 810,
+     "summary": "After a detected race the dispatcher still starts, and codex_dispatch.py only looks at completed CI runs, so an earlier green run lets new Codex tasks start against an unchecked main."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/809#issuecomment-7959390381",
+     "number": 809,
+     "title": "ci: audit guarded paths, whole-repo audit answers, merge race detection",
+     "date": "2026-12-22T16:46:24Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The prompt forbids `accepted` for whole-repository audits, but nothing enforces it. An accepted finding gets no tracking issue because HEAD_REF is empty, so a real finding is dropped."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/809#issuecomment-7959390381",
+     "number": 809,
+     "title": "ci: audit guarded paths, whole-repo audit answers, merge race detection",
+     "date": "2026-12-22T16:46:24Z",
+     "severity": "low",
+     "disposition": "declined",
+     "issue": null,
+     "summary": "Retrying a manual audit creates a new parent issue, so identical findings on the same commit get new tracking issues."
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/809#issuecomment-7959390381",
+     "number": 809,
+     "title": "ci: audit guarded paths, whole-repo audit answers, merge race detection",
+     "date": "2026-12-22T16:46:24Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The race warning goes on an already merged PR, which the open-items needs-owner inbox (scripts/health.py:615) never shows, so the escalation is effectively invisible."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/792#issuecomment-7937496702",
+     "number": 792,
+     "title": "ci: publish and re-queue fixes from the PR 789 audit",
+     "date": "2026-12-22T04:48:28Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "A leftover branch with the same commit message and matching blobs for the saved paths is reused even if it carries unrelated changes (e.g. .github/) or differs in file mode or symlinks, so the PR can publish unintended\u2026"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/792#issuecomment-7937496702",
+     "number": 792,
+     "title": "ci: publish and re-queue fixes from the PR 789 audit",
+     "date": "2026-12-22T04:48:28Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Without CODEX_TRIGGER_TOKEN, a failure after PR creation but before CI dispatch leaves an open PR with no CI; the retry finds the PR, returns success early, and skips dispatch, label and comment."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/792#issuecomment-7937496702",
+     "number": 792,
+     "title": "ci: publish and re-queue fixes from the PR 789 audit",
+     "date": "2026-12-22T04:48:28Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 793,
+     "summary": "agent-merge.yml's starvedOnly drops ci-ok unconditionally, so a dispatched CI run where only ci-ok failed for lack of a runner is never re-run, unlike ci-requeue.yml."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/792#issuecomment-7937496702",
+     "number": 792,
+     "title": "ci: publish and re-queue fixes from the PR 789 audit",
+     "date": "2026-12-22T04:48:28Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The existing-PR lookup accepts an open PR from the branch into any base, so a PR targeting a dev branch makes publication report success with no PR against main."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/789#issuecomment-7937194727",
+     "number": 789,
+     "title": "ci: retry Codex publishing from saved work; re-queue starved macOS jobs",
+     "date": "2026-12-22T04:34:37Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/789#issuecomment-7937194727",
+     "number": 789,
+     "title": "ci: retry Codex publishing from saved work; re-queue starved macOS jobs",
+     "date": "2026-12-22T04:34:37Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/789#issuecomment-7937194727",
+     "number": 789,
+     "title": "ci: retry Codex publishing from saved work; re-queue starved macOS jobs",
+     "date": "2026-12-22T04:34:37Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/789#issuecomment-7937194727",
+     "number": 789,
+     "title": "ci: retry Codex publishing from saved work; re-queue starved macOS jobs",
+     "date": "2026-12-22T04:34:37Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/787#issuecomment-7937130775",
+     "number": 787,
+     "title": "Fix accepted audit findings before merge; re-run starved CI jobs in the merge gate",
+     "date": "2026-12-22T04:31:40Z",
+     "severity": "high",
+     "disposition": "deferred",
+     "issue": 790,
+     "summary": "The audit-fix re-check judges only the audit fixes, so a Ready verdict can set agent-review to success and clear needs-owner even when the ordinary review had open blocking findings on the same PR."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/787#issuecomment-7937130775",
+     "number": 787,
+     "title": "Fix accepted audit findings before merge; re-run starved CI jobs in the merge gate",
+     "date": "2026-12-22T04:31:40Z",
+     "severity": "high",
+     "disposition": "deferred",
+     "issue": 791,
+     "summary": "The agent-merge gate matches dispositions only on the exact head SHA, so any other push to the PR (the later-push audit skip at agent-second-opinion.yml:89-95) hides pending accepted findings and an unrelated commit can\u2026"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/787#issuecomment-7937130775",
+     "number": 787,
+     "title": "Fix accepted audit findings before merge; re-run starved CI jobs in the merge gate",
+     "date": "2026-12-22T04:31:40Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "agent-merge checks dispositions before the long CI/code-scanning wait and never again, so an audit that lands during the wait can be missed and the run still merges at the final step."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/787#issuecomment-7937130775",
+     "number": 787,
+     "title": "Fix accepted audit findings before merge; re-run starved CI jobs in the merge gate",
+     "date": "2026-12-22T04:31:40Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The dispositions comment now embeds free-text summary/fix in its JSON, so a literal ' -->' or the 60,000-char body truncation makes the gate parse fail, and agent-merge only warns and continues (fails open)."
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/787#issuecomment-7937130775",
+     "number": 787,
+     "title": "Fix accepted audit findings before merge; re-run starved CI jobs in the merge gate",
+     "date": "2026-12-22T04:31:40Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The audit-fix job runs one round with final: false, so a re-check verdict of 'fixes' promises another round that nothing runs, leaving the PR failed with no owner flag."
+    },
+    {
+     "id": "F6",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/787#issuecomment-7937130775",
+     "number": 787,
+     "title": "Fix accepted audit findings before merge; re-run starved CI jobs in the merge gate",
+     "date": "2026-12-22T04:31:40Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Re-running an audit on the same commit files a duplicate issue for each deferred finding with issue 0."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/785#issuecomment-7937051565",
+     "number": 785,
+     "title": "[ADJ-4] Effect preview and commit in core: one history entry, clipped to the selection (ADR 0002 slice 4)",
+     "date": "2026-12-22T04:27:58Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 801,
+     "summary": ""
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/785#issuecomment-7937051565",
+     "number": 785,
+     "title": "[ADJ-4] Effect preview and commit in core: one history entry, clipped to the selection (ADR 0002 slice 4)",
+     "date": "2026-12-22T04:27:58Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/785#issuecomment-7937051565",
+     "number": 785,
+     "title": "[ADJ-4] Effect preview and commit in core: one history entry, clipped to the selection (ADR 0002 slice 4)",
+     "date": "2026-12-22T04:27:58Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 794,
+     "summary": ""
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/785#issuecomment-7937051565",
+     "number": 785,
+     "title": "[ADJ-4] Effect preview and commit in core: one history entry, clipped to the selection (ADR 0002 slice 4)",
+     "date": "2026-12-22T04:27:58Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/782#issuecomment-7935541156",
+     "number": 782,
+     "title": "Merge path fixes: retry the merge check when main moved; CodeQL after Codex fix pushes",
+     "date": "2026-12-22T03:19:32Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/782#issuecomment-7935541156",
+     "number": 782,
+     "title": "Merge path fixes: retry the merge check when main moved; CodeQL after Codex fix pushes",
+     "date": "2026-12-22T03:19:32Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/780#issuecomment-7934581559",
+     "number": 780,
+     "title": "[DISPATCH-1] Dispatcher: start only owner-queued tasks, reserve safely, never drop files",
+     "date": "2026-12-22T02:36:14Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/780#issuecomment-7934581559",
+     "number": 780,
+     "title": "[DISPATCH-1] Dispatcher: start only owner-queued tasks, reserve safely, never drop files",
+     "date": "2026-12-22T02:36:14Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/780#issuecomment-7934581559",
+     "number": 780,
+     "title": "[DISPATCH-1] Dispatcher: start only owner-queued tasks, reserve safely, never drop files",
+     "date": "2026-12-22T02:36:14Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/780#issuecomment-7934581559",
+     "number": 780,
+     "title": "[DISPATCH-1] Dispatcher: start only owner-queued tasks, reserve safely, never drop files",
+     "date": "2026-12-22T02:36:14Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/780#issuecomment-7934581559",
+     "number": 780,
+     "title": "[DISPATCH-1] Dispatcher: start only owner-queued tasks, reserve safely, never drop files",
+     "date": "2026-12-22T02:36:14Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/779#issuecomment-7934420067",
+     "number": 779,
+     "title": "ci(dispatch): restart the queue when main CI finishes",
+     "date": "2026-12-22T02:29:05Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/779#issuecomment-7934420067",
+     "number": 779,
+     "title": "ci(dispatch): restart the queue when main CI finishes",
+     "date": "2026-12-22T02:29:05Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/775#issuecomment-7930350430",
+     "number": 775,
+     "title": "[CLEAN-8] Move the state manifest codec out of history_store.rs",
+     "date": "2026-12-21T23:31:52Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 799,
+     "summary": ""
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/775#issuecomment-7930350430",
+     "number": 775,
+     "title": "[CLEAN-8] Move the state manifest codec out of history_store.rs",
+     "date": "2026-12-21T23:31:52Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 800,
+     "summary": ""
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/774#issuecomment-7930327628",
+     "number": 774,
+     "title": "[WAND-1] Magic Wand selection in core",
+     "date": "2026-12-21T23:30:52Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/774#issuecomment-7930327628",
+     "number": 774,
+     "title": "[WAND-1] Magic Wand selection in core",
+     "date": "2026-12-21T23:30:52Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/774#issuecomment-7930327628",
+     "number": 774,
+     "title": "[WAND-1] Magic Wand selection in core",
+     "date": "2026-12-21T23:30:52Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 798,
+     "summary": ""
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/774#issuecomment-7930327628",
+     "number": 774,
+     "title": "[WAND-1] Magic Wand selection in core",
+     "date": "2026-12-21T23:30:52Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 783,
+     "summary": ""
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/768#issuecomment-7929872889",
+     "number": 768,
+     "title": "ci: auto-dispatch Codex tasks and re-check against main before merging",
+     "date": "2026-12-21T23:12:32Z",
+     "severity": "high",
+     "disposition": "deferred",
+     "issue": 803,
+     "summary": ""
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/768#issuecomment-7929872889",
+     "number": 768,
+     "title": "ci: auto-dispatch Codex tasks and re-check against main before merging",
+     "date": "2026-12-21T23:12:32Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/768#issuecomment-7929872889",
+     "number": 768,
+     "title": "ci: auto-dispatch Codex tasks and re-check against main before merging",
+     "date": "2026-12-21T23:12:32Z",
+     "severity": "high",
+     "disposition": "declined",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/768#issuecomment-7929872889",
+     "number": 768,
+     "title": "ci: auto-dispatch Codex tasks and re-check against main before merging",
+     "date": "2026-12-21T23:12:32Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 773,
+     "summary": ""
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/768#issuecomment-7929872889",
+     "number": 768,
+     "title": "ci: auto-dispatch Codex tasks and re-check against main before merging",
+     "date": "2026-12-21T23:12:32Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 773,
+     "summary": ""
+    },
+    {
+     "id": "F6",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/768#issuecomment-7929872889",
+     "number": 768,
+     "title": "ci: auto-dispatch Codex tasks and re-check against main before merging",
+     "date": "2026-12-21T23:12:32Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/771#issuecomment-7929865288",
+     "number": 771,
+     "title": "Pipeline audit: audit .github/workflows, merge-race guard, fixes from both audits",
+     "date": "2026-12-21T23:12:14Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/771#issuecomment-7929865288",
+     "number": 771,
+     "title": "Pipeline audit: audit .github/workflows, merge-race guard, fixes from both audits",
+     "date": "2026-12-21T23:12:14Z",
+     "severity": "medium",
+     "disposition": "resolved",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/771#issuecomment-7929865288",
+     "number": 771,
+     "title": "Pipeline audit: audit .github/workflows, merge-race guard, fixes from both audits",
+     "date": "2026-12-21T23:12:14Z",
+     "severity": "low",
+     "disposition": "resolved",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/765#issuecomment-7927374555",
+     "number": 765,
+     "title": "[MEM-1] Free a tab's render cache when it goes to the background",
+     "date": "2026-12-21T21:36:08Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 797,
+     "summary": ""
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/757#issuecomment-7925383284",
+     "number": 757,
+     "title": "[RRECT-3] Rounded Rectangle choice and Corner Size in the tool options bar",
+     "date": "2026-12-21T20:21:24Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/757#issuecomment-7925383284",
+     "number": 757,
+     "title": "[RRECT-3] Rounded Rectangle choice and Corner Size in the tool options bar",
+     "date": "2026-12-21T20:21:24Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 795,
+     "summary": ""
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/757#issuecomment-7925383284",
+     "number": 757,
+     "title": "[RRECT-3] Rounded Rectangle choice and Corner Size in the tool options bar",
+     "date": "2026-12-21T20:21:24Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/757#issuecomment-7925383284",
+     "number": 757,
+     "title": "[RRECT-3] Rounded Rectangle choice and Corner Size in the tool options bar",
+     "date": "2026-12-21T20:21:24Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/757#issuecomment-7925383284",
+     "number": 757,
+     "title": "[RRECT-3] Rounded Rectangle choice and Corner Size in the tool options bar",
+     "date": "2026-12-21T20:21:24Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/750#issuecomment-7923554556",
+     "number": 750,
+     "title": "[SAVE-1] Undo the export flatten when a save fails",
+     "date": "2026-12-21T19:13:31Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/750#issuecomment-7923554556",
+     "number": 750,
+     "title": "[SAVE-1] Undo the export flatten when a save fails",
+     "date": "2026-12-21T19:13:31Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/750#issuecomment-7923554556",
+     "number": 750,
+     "title": "[SAVE-1] Undo the export flatten when a save fails",
+     "date": "2026-12-21T19:13:31Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/749#issuecomment-7923434411",
+     "number": 749,
+     "title": "[DCAST-4] Make view_model, files and documents cast-free (cast ratchet)",
+     "date": "2026-12-21T19:09:00Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/749#issuecomment-7923434411",
+     "number": 749,
+     "title": "[DCAST-4] Make view_model, files and documents cast-free (cast ratchet)",
+     "date": "2026-12-21T19:09:00Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/742#issuecomment-7923102648",
+     "number": 742,
+     "title": "ADR 0017 (proposed): accessibility and universal design seams",
+     "date": "2026-12-21T18:55:49Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/742#issuecomment-7923102648",
+     "number": 742,
+     "title": "ADR 0017 (proposed): accessibility and universal design seams",
+     "date": "2026-12-21T18:55:49Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/742#issuecomment-7923102648",
+     "number": 742,
+     "title": "ADR 0017 (proposed): accessibility and universal design seams",
+     "date": "2026-12-21T18:55:49Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/742#issuecomment-7923102648",
+     "number": 742,
+     "title": "ADR 0017 (proposed): accessibility and universal design seams",
+     "date": "2026-12-21T18:55:49Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/742#issuecomment-7923102648",
+     "number": 742,
+     "title": "ADR 0017 (proposed): accessibility and universal design seams",
+     "date": "2026-12-21T18:55:49Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F6",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/742#issuecomment-7923102648",
+     "number": 742,
+     "title": "ADR 0017 (proposed): accessibility and universal design seams",
+     "date": "2026-12-21T18:55:49Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/741#issuecomment-7922906519",
+     "number": 741,
+     "title": "[CORE-NAME-1] Enforce saveable layer names in the core",
+     "date": "2026-12-21T18:48:00Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/738#issuecomment-7921908289",
+     "number": 738,
+     "title": "[RRECT-1] Rounded Rectangle shape in the core",
+     "date": "2026-12-21T18:09:50Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 795,
+     "summary": ""
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/738#issuecomment-7921908289",
+     "number": 738,
+     "title": "[RRECT-1] Rounded Rectangle shape in the core",
+     "date": "2026-12-21T18:09:50Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 796,
+     "summary": ""
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/738#issuecomment-7921908289",
+     "number": 738,
+     "title": "[RRECT-1] Rounded Rectangle shape in the core",
+     "date": "2026-12-21T18:09:50Z",
+     "severity": "low",
+     "disposition": "declined",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/737#issuecomment-7921874992",
+     "number": 737,
+     "title": "ADR 0018 (proposed): independent auditor, with fixes from its first audit",
+     "date": "2026-12-21T18:08:34Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/737#issuecomment-7921874992",
+     "number": 737,
+     "title": "ADR 0018 (proposed): independent auditor, with fixes from its first audit",
+     "date": "2026-12-21T18:08:34Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/737#issuecomment-7921874992",
+     "number": 737,
+     "title": "ADR 0018 (proposed): independent auditor, with fixes from its first audit",
+     "date": "2026-12-21T18:08:34Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/737#issuecomment-7921874992",
+     "number": 737,
+     "title": "ADR 0018 (proposed): independent auditor, with fixes from its first audit",
+     "date": "2026-12-21T18:08:34Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/737#issuecomment-7921874992",
+     "number": 737,
+     "title": "ADR 0018 (proposed): independent auditor, with fixes from its first audit",
+     "date": "2026-12-21T18:08:34Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 802,
+     "summary": ""
+    },
+    {
+     "id": "F6",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/737#issuecomment-7921874992",
+     "number": 737,
+     "title": "ADR 0018 (proposed): independent auditor, with fixes from its first audit",
+     "date": "2026-12-21T18:08:34Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": ""
+    }
+   ],
    "ok": true
   },
   "owner": {
-   "count": 2,
+   "count": 1,
    "items": [
-    {
-     "number": 996,
-     "title": "ADR 0019 (proposed): split catalogs, translations and UI state by area",
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/996",
-     "kind": "PR",
-     "since": "2026-12-24T13:42:33Z"
-    },
     {
      "number": 12,
      "title": "[PERF-1] Reference hardware, budgets, bounded tile/delta history",
@@ -1707,7 +3400,7 @@
     "items": []
    },
    "updates": {
-    "count": 70,
+    "count": 77,
     "items": [
      "ab_glyph v0.2.32 -> v0.2.33",
      "ahash v0.8.13 -> v0.8.17",
@@ -1997,7 +3690,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 288
+     "runs": 287
     },
     "anthropic": {
      "billing": "subscription",
@@ -2020,20 +3713,20 @@
      "usage": {
       "usd": 63.36,
       "as_of": "2026-12-21",
-      "age_days": 3,
+      "age_days": 4,
       "stale": false
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 563,
+     "runs": 555,
      "price_since": "2026-12-21",
-     "price_age_days": 3,
+     "price_age_days": 4,
      "price_stale": false
     },
     "google": {
      "billing": "free tier",
      "usd": 0.0,
-     "runs": 7
+     "runs": 6
     }
    },
    "roles": [
@@ -2049,7 +3742,7 @@
      "provider": "openai",
      "role": "fix",
      "label": "Codex: fix a PR after review",
-     "runs": 44,
+     "runs": 43,
      "tokens": 671553,
      "usd": 17.81
     },
@@ -2057,7 +3750,7 @@
      "provider": "google",
      "role": "fix",
      "label": "Gemini: fix a PR (fallback)",
-     "runs": 7,
+     "runs": 6,
      "tokens": null,
      "usd": null
     },
@@ -2065,7 +3758,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 496,
+     "runs": 488,
      "tokens": null,
      "usd": null
     },
@@ -2095,10 +3788,6 @@
     }
    ],
    "daily": [
-    {
-     "date": "2026-11-24",
-     "usd": 0
-    },
     {
      "date": "2026-11-25",
      "usd": 0
@@ -2218,11 +3907,15 @@
     {
      "date": "2026-12-24",
      "usd": 59.28
+    },
+    {
+     "date": "2026-12-25",
+     "usd": 0.0
     }
    ],
    "complete": true,
    "usd_30d": 331.9,
-   "usd_7d": 244.77,
+   "usd_7d": 230.79,
    "usd_per_issue": 1.14,
    "openai_tokens": 9312086,
    "ok": true
@@ -2321,11 +4014,11 @@
     {
      "week": "2026-12-21",
      "codex": 135,
-     "claude": 43,
+     "claude": 46,
      "owner": 1,
      "issues_closed": 135,
      "questions": 23,
-     "merged": 179,
+     "merged": 182,
      "median_cycle_hours": 0.75,
      "partial": true
     }
@@ -2549,7 +4242,11 @@
     },
     {
      "date": "2026-12-24",
-     "merged": 44
+     "merged": 45
+    },
+    {
+     "date": "2026-12-25",
+     "merged": 2
     }
    ],
    "best_weeks": [
@@ -2563,14 +4260,14 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 543,
+    "merged": 546,
     "codex": 350,
-    "claude": 172,
+    "claude": 175,
     "owner": 21,
     "issues_closed": 359,
-    "per_active_day": 17.5,
-    "active_days": 31,
-    "days": 55
+    "per_active_day": 17.1,
+    "active_days": 32,
+    "days": 56
    },
    "ok": true
   }
