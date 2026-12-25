@@ -115,7 +115,9 @@ impl Document {
         self.flatten_for_save_with(self.flattened_pixels(matte)?)
     }
     /// Applies an undoable flatten using a staged composite.
-    /// The caller must pass `flattened_pixels(matte)` of the current state.
+    /// Finish edits before staging `flattened_pixels(matte)` and leave the
+    /// document unchanged until this call. A size mismatch is rejected before
+    /// finishing any floating pixels.
     pub fn flatten_for_save_with(&mut self, pixels: PixelStore) -> Result<(), Error> {
         if pixels.width() != self.width() || pixels.height() != self.height() {
             return Err(Error::InvalidDimensions);
