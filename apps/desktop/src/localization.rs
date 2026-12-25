@@ -866,13 +866,23 @@ pub fn system_selection() -> LocaleSelection {
 }
 
 fn catalog(locale: SupportedLocale) -> BTreeMap<String, String> {
-    let values = parse_catalog(locale.catalog);
+    let values = merge_catalog(locale.catalog);
     debug_assert!(
         values.is_ok(),
         "invalid embedded {} catalog: {values:?}",
         locale.tag()
     );
     values.unwrap_or_default()
+}
+
+fn merge_catalog(areas: &[(&str, &str)]) -> Result<BTreeMap<String, String>, serde_json::Error> {
+    let mut values = BTreeMap::new();
+    for (_, source) in areas {
+        for (key, value) in parse_catalog(source)? {
+            values.entry(key).or_insert(value);
+        }
+    }
+    Ok(values)
 }
 
 // Deserializing string values rejects malformed catalogs atomically. Callers
@@ -1351,6 +1361,16 @@ mod tests {
         for locale in LOCALES {
             validate_catalog(locale, &catalog(locale));
         }
+    }
+
+    #[test]
+    fn catalog_areas_merge_atomically_in_registry_order() {
+        let first = ("first", r#"{"a":"first"}"#);
+        let second = ("second", r#"{"a":"second","b":"second"}"#);
+        let values = merge_catalog(&[first, second]).unwrap();
+        assert_eq!(values["a"], "first");
+        assert_eq!(values["b"], "second");
+        assert!(merge_catalog(&[first, ("broken", "{")]).is_err());
     }
 
     #[test]

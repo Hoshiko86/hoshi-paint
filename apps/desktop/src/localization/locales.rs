@@ -18,8 +18,8 @@ enum Review {
 pub(super) struct LocaleInfo {
     tag: &'static str,
     endonym: &'static str,
-    /// Flat JSON catalog for this locale.
-    pub(super) catalog: &'static str,
+    /// Area names and embedded JSON sources in lookup order.
+    pub(super) catalog: &'static [(&'static str, &'static str)],
     direction: TextDirection,
     review: Review,
 }
@@ -36,14 +36,14 @@ pub(super) static LOCALES: &[LocaleInfo] = &[
     LocaleInfo {
         tag: "en-US",
         endonym: "English (United States)",
-        catalog: include_str!("../../i18n/en-US.json"),
+        catalog: &[("common", include_str!("../../i18n/en-US/common.json"))],
         direction: TextDirection::Ltr,
         review: Review::Verified { date: "2026-12-21" },
     },
     LocaleInfo {
         tag: "es-ES",
         endonym: "Español (España)",
-        catalog: include_str!("../../i18n/es-ES.json"),
+        catalog: &[("common", include_str!("../../i18n/es-ES/common.json"))],
         direction: TextDirection::Ltr,
         review: Review::Unverified,
     },

@@ -114,6 +114,20 @@ fn lint(workspace: &Workspace) -> Result<(), Error> {
         "xtask",
         "accessibility::tests::interactive_slint_elements_are_labelled",
     ]))?;
+    workspace.run(cargo(&["test", "--locked", "-p", "xtask", "catalogs::"]))?;
+    workspace.run(cargo(&[
+        "test",
+        "--locked",
+        "-p",
+        "hoshi-desktop",
+        "--lib",
+        "--",
+        "--exact",
+        "localization::tests::every_catalog_matches_the_required_keys_and_placeholder_schema",
+        "localization::tests::every_catalog_has_the_same_nonempty_keys",
+        "localization::tests::catalog_validator_rejects_a_key_mismatch",
+        "localization::tests::catalog_validator_rejects_a_placeholder_mismatch",
+    ]))?;
     license_inventory(workspace, true)?;
     workspace.run(cargo(&[
         "clippy",
