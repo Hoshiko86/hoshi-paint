@@ -607,6 +607,7 @@ fn floating_panel_forwards_function_keys_and_about_blocks_them() {
     assert!(ui.get_colors_visible());
 
     ui.invoke_show_about();
+    slint::platform::update_timers_and_animations();
     assert!(ui.get_modal_visible());
     app.history.show().unwrap();
     let visible = ui.get_colors_visible();

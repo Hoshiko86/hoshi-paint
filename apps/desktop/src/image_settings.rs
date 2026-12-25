@@ -194,7 +194,6 @@ fn show_image_settings(
             }
         }
         ui.invoke_clear_navigation_state();
-        crate::panel_hosts::close_adjustment_panels(&ui);
         let (size, resolution) =
             controller
                 .borrow()

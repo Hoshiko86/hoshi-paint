@@ -132,7 +132,6 @@ fn update(
                     hoshi_core::Error::HistoryIo | hoshi_core::Error::HistoryCorrupt
                 )
             ) {
-                panel_hosts::close_adjustment_panels(&ui);
                 ui.set_file_error(message.as_str().into());
             }
             ui.set_status(message.into());
@@ -165,7 +164,6 @@ fn update_workspace(
                     hoshi_core::Error::HistoryIo | hoshi_core::Error::HistoryCorrupt
                 ))
             ) {
-                panel_hosts::close_adjustment_panels(&ui);
                 ui.set_file_error(message.as_str().into());
             }
             ui.set_status(message.into());
