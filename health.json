@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-25T06:03:01+00:00",
+ "generated": "2026-12-25T06:57:30+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "034a484",
+ "sha": "ad61b60",
  "metrics": {
   "coverage": {
    "crates": [
@@ -32,9 +32,9 @@
    ],
    "percent": 94.07,
    "source": {
-    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51688148126",
-    "sha": "26d33d5",
-    "date": "2026-12-24T23:42:03Z"
+    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51736564740",
+    "sha": "7212342",
+    "date": "2026-12-25T06:04:31Z"
    },
    "ok": true
   },
@@ -63,18 +63,18 @@
     {
      "kind": "Tooling",
      "what": "xtask and scripts/ tests",
-     "count": 239
+     "count": 241
     }
    ],
-   "total": 1425,
+   "total": 1427,
    "ci": {
     "executed": 1241,
     "failures": 0,
-    "seconds": 42.0,
+    "seconds": 25.3,
     "source": {
-     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51688148126",
-     "sha": "26d33d5",
-     "date": "2026-12-24T23:42:03Z"
+     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51736564740",
+     "sha": "7212342",
+     "date": "2026-12-25T06:04:31Z"
     }
    },
    "ok": true
@@ -324,16 +324,16 @@
    "done_percent": 30.7,
    "as_of": "2026-12-24",
    "doc_changed": "2026-12-24T23:42:00Z",
-   "merged_since": 2,
+   "merged_since": 3,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 361,
+    "issues": 364,
     "with_questions": 43,
-    "percent_clean": 88.1,
+    "percent_clean": 88.2,
     "questions": 53,
-    "owner_pings": 20,
+    "owner_pings": 21,
     "worst": [
      {
       "number": 581,
@@ -398,31 +398,18 @@
     ]
    },
    "cycle": {
-    "closed": 291,
-    "median_hours": 0.69,
+    "closed": 293,
+    "median_hours": 0.68,
     "p85_hours": 4.72,
-    "in_progress": [],
+    "in_progress": [
+     {
+      "number": 1009,
+      "title": "[ADR19-P2] One catalog folder per language, checks in lint",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1009",
+      "started": "2026-12-25T06:41:38+00:00"
+     }
+    ],
     "recent": [
-     {
-      "number": 932,
-      "title": "[CLEAN-32] Split desktop colors.rs: wheel and color slot binding",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/932",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-24T03:41:40+00:00",
-      "closed": "2026-12-24T04:11:48+00:00",
-      "cycle_hours": 0.5
-     },
-     {
-      "number": 930,
-      "title": "[PICKER-2] Color Picker: After click \u2192 Switch to Pencil tool",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/930",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-24T03:41:33+00:00",
-      "closed": "2026-12-24T04:14:17+00:00",
-      "cycle_hours": 0.55
-     },
      {
       "number": 931,
       "title": "[CLEAN-31] Split desktop workspace.rs: settings forwarding and document lifecycle",
@@ -702,6 +689,26 @@
       "started": "2026-12-24T16:40:30+00:00",
       "closed": "2026-12-24T18:40:36+00:00",
       "cycle_hours": 2.0
+     },
+     {
+      "number": 1005,
+      "title": "[ADR19-P0] Scan .slint files in ui/ subfolders too",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1005",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-25T06:05:39+00:00",
+      "closed": "2026-12-25T06:33:28+00:00",
+      "cycle_hours": 0.46
+     },
+     {
+      "number": 1006,
+      "title": "[ADR19-P1] Check whether a Slint Menu can live in its own component",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1006",
+      "questions": 0,
+      "owner_pings": 1,
+      "started": "2026-12-25T06:05:42+00:00",
+      "closed": "2026-12-25T06:40:31+00:00",
+      "cycle_hours": 0.58
      }
     ]
    },
@@ -715,13 +722,13 @@
     "count": 4,
     "percent": 0.4,
     "runner": {
-     "count": 72,
-     "percent": 7.2,
+     "count": 71,
+     "percent": 7.1,
      "by_platform": [
       {
        "platform": "macOS",
-       "count": 72,
-       "delay_minutes": 3182.9
+       "count": 71,
+       "delay_minutes": 3141.5
       }
      ]
     },
@@ -729,8 +736,8 @@
      "count": 1,
      "percent": 0.1
     },
-    "infra_reruns": 73,
-    "reruns": 95,
+    "infra_reruns": 72,
+    "reruns": 94,
     "recent": [
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51187613418",
@@ -783,16 +790,16 @@
     ]
    },
    "main": {
-    "runs": 106,
-    "green": 72,
+    "runs": 108,
+    "green": 74,
     "red": 5,
     "red_no_runner": 10,
     "cancelled": 19,
-    "percent": 93.5,
-    "percent_with_no_runner": 82.8,
+    "percent": 93.7,
+    "percent_with_no_runner": 83.1,
     "last": "success"
    },
-   "red_first_try": 289,
+   "red_first_try": 287,
    "minutes": [
     {
      "job": "Linux",
@@ -801,23 +808,23 @@
     },
     {
      "job": "Windows",
-     "median": 11.65,
+     "median": 11.08,
      "runs": 13
     },
     {
      "job": "ci-ok",
      "median": 0.05,
-     "runs": 9
+     "runs": 10
     },
     {
      "job": "coverage",
-     "median": 7.3,
+     "median": 6.67,
      "runs": 12
     },
     {
      "job": "macOS",
-     "median": 9.25,
-     "runs": 10
+     "median": 9.45,
+     "runs": 11
     },
     {
      "job": "plan",
@@ -834,8 +841,8 @@
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 280,
-    "ready_first": 259,
+    "reviewed": 281,
+    "ready_first": 260,
     "percent": 92.5
    },
    "stuck": {
@@ -849,6 +856,16 @@
   "auditor": {
    "window_days": 90,
    "audits": [
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1008#issuecomment-8058728830",
+     "result": "evaluated",
+     "commit": "c16a80599c2864aaa212e394d183b309cefd0e97",
+     "tokens": null,
+     "date": "2026-12-25T06:42:57Z",
+     "number": 1008,
+     "title": "ADR 0019: record the Slint menu result (P1)",
+     "findings": 1
+    },
     {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/996#issuecomment-8034874570",
      "result": "evaluated",
@@ -1300,15 +1317,15 @@
      "findings": 6
     }
    ],
-   "evaluated": 45,
+   "evaluated": 46,
    "not_evaluated": 0,
    "severity": {
     "high": 23,
     "medium": 84,
-    "low": 31
+    "low": 32
    },
    "novelty": {
-    "new_valid": 132,
+    "new_valid": 133,
     "new_invalid": 2,
     "already_known": 4,
     "unclear": 0
@@ -1317,7 +1334,7 @@
     "accepted": 85,
     "resolved": 2,
     "declined": 4,
-    "deferred": 47
+    "deferred": 48
    },
    "deferred_unfiled": 0,
    "new_valid": [
@@ -1848,9 +1865,24 @@
     {
      "id": "F5",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/996#issuecomment-8034874570"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1008#issuecomment-8058728830"
     }
    ],
    "findings": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1008#issuecomment-8058728830",
+     "number": 1008,
+     "title": "ADR 0019: record the Slint menu result (P1)",
+     "date": "2026-12-25T06:42:57Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1010,
+     "summary": "A MenuCommands global keeps menu items in main-window.slint, so two tasks adding items to different menus still collide on that file under the dispatcher's file-overlap rule."
+    },
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/996#issuecomment-8034874570",
@@ -3641,25 +3673,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 291,
+   "issues_closed": 293,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 247.02,
+     "usd": 248.09,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 118.26
+       "usd": 118.62
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 86.14
+       "usd": 86.63
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 40.46
+       "usd": 40.69
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -3671,7 +3703,7 @@
       },
       {
        "item": "gpt-6.3-astra, input",
-       "usd": 0.41
+       "usd": 0.42
       },
       {
        "item": "gpt-6.2-sol, output",
@@ -3690,7 +3722,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 287
+     "runs": 290
     },
     "anthropic": {
      "billing": "subscription",
@@ -3718,7 +3750,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 555,
+     "runs": 558,
      "price_since": "2026-12-21",
      "price_age_days": 4,
      "price_stale": false
@@ -3734,9 +3766,9 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 244,
-     "tokens": 8640533,
-     "usd": 229.21
+     "runs": 247,
+     "tokens": 8741620,
+     "usd": 230.39
     },
     {
      "provider": "openai",
@@ -3744,7 +3776,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 43,
      "tokens": 671553,
-     "usd": 17.81
+     "usd": 17.7
     },
     {
      "provider": "google",
@@ -3758,7 +3790,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 488,
+     "runs": 491,
      "tokens": null,
      "usd": null
     },
@@ -3910,14 +3942,14 @@
     },
     {
      "date": "2026-12-25",
-     "usd": 0.0
+     "usd": 1.07
     }
    ],
    "complete": true,
-   "usd_30d": 331.9,
-   "usd_7d": 230.79,
+   "usd_30d": 332.97,
+   "usd_7d": 231.86,
    "usd_per_issue": 1.14,
-   "openai_tokens": 9312086,
+   "openai_tokens": 9413173,
    "ok": true
   },
   "throughput": {
@@ -4013,13 +4045,13 @@
     },
     {
      "week": "2026-12-21",
-     "codex": 135,
+     "codex": 136,
      "claude": 46,
      "owner": 1,
-     "issues_closed": 135,
+     "issues_closed": 137,
      "questions": 23,
-     "merged": 182,
-     "median_cycle_hours": 0.75,
+     "merged": 183,
+     "median_cycle_hours": 0.74,
      "partial": true
     }
    ],
@@ -4246,7 +4278,7 @@
     },
     {
      "date": "2026-12-25",
-     "merged": 2
+     "merged": 3
     }
    ],
    "best_weeks": [
@@ -4260,11 +4292,11 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 546,
-    "codex": 350,
+    "merged": 547,
+    "codex": 351,
     "claude": 175,
     "owner": 21,
-    "issues_closed": 359,
+    "issues_closed": 361,
     "per_active_day": 17.1,
     "active_days": 32,
     "days": 56
