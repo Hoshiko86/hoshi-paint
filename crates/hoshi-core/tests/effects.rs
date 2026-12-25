@@ -99,7 +99,9 @@ fn menu_and_transparency() {
             "adjust.black-and-white",
             "adjust.brightness-contrast",
             "adjust.invert-alpha",
-            "adjust.invert-colors"
+            "adjust.invert-colors",
+            "adjust.posterize",
+            "adjust.sepia",
         ]
     );
     for op in ops {
@@ -242,11 +244,13 @@ fn rendered_adjustments_match_individual_pixels() {
         let effect: &dyn effects::Effect = &op;
         assert_eq!(effect.id(), op.id());
         assert_eq!(effect.category(), op.category());
-        let params = if op.schema().is_empty() {
-            defaults(op.schema())
-        } else {
-            validate(op.schema(), &[Int(17), Int(-30)]).unwrap()
+        let values: &[ParamValue] = match op.id().0 {
+            "adjust.brightness-contrast" => &[Int(17), Int(-30)],
+            "adjust.posterize" => &[Int(2), Int(64), Int(16)],
+            "adjust.sepia" => &[Int(50)],
+            _ => &[],
         };
+        let params = validate(op.schema(), values).unwrap();
         assert_eq!(effect.halo(&params), 0);
         let output = render_layer(effect, &params, &source).unwrap();
         assert_eq!(output.background(), op.apply(&params, source.background()));
@@ -332,4 +336,99 @@ fn parameters_from_another_schema_are_checked_before_rendering() {
             found: 4
         })
     ));
+}
+
+#[test]
+fn posterize_tables_and_independent_channels() {
+    let op = adjustments()[4];
+    let params = defaults(op.schema());
+    for (v, expected) in [
+        (0, 0),
+        (15, 0),
+        (16, 17),
+        (17, 17),
+        (100, 102),
+        (128, 136),
+        (200, 204),
+        (254, 255),
+        (255, 255),
+    ] {
+        let pixel = op.apply(&params, Color::rgba(v, v, v, 73));
+        assert_eq!(pixel, Color::rgba(expected, expected, expected, 73));
+    }
+    let mixed = validate(op.schema(), &[Int(2), Int(64), Int(16)]).unwrap();
+    for (red, expected) in [(127, 0), (128, 255)] {
+        let pixel = op.apply(&mixed, Color::rgba(red, 128, 128, 73));
+        assert_eq!(pixel, Color::rgba(expected, 129, 136, 73));
+    }
+    for (index, spec) in op.schema().iter().enumerate() {
+        for invalid in [1, 65] {
+            let mut values = [Int(16); 3];
+            values[index] = Int(invalid);
+            assert_eq!(
+                validate(op.schema(), &values),
+                Err(EffectError::InvalidParameter { param: spec.id })
+            );
+        }
+    }
+}
+
+#[test]
+fn sepia_curves_and_blending() {
+    let op = adjustments()[5];
+    let full = defaults(op.schema());
+    let zero = validate(op.schema(), &[Int(0)]).unwrap();
+    for ((r, g, b), (red, green, blue)) in [
+        ((128, 128, 128), (146, 128, 111)),
+        ((200, 100, 50), (143, 124, 107)),
+        ((10, 20, 30), (30, 18, 10)),
+        ((255, 0, 0), (96, 76, 59)),
+        ((255, 255, 255), (255, 255, 255)),
+        ((0, 0, 0), (0, 0, 0)),
+    ] {
+        let src = Color::rgba(r, g, b, 71);
+        assert_eq!(op.apply(&full, src), Color::rgba(red, green, blue, 71));
+        assert_eq!(op.apply(&zero, src), src);
+    }
+    for i in 0..=255 {
+        assert_eq!(op.apply(&full, Color::rgba(i, i, i, 255)).g, i);
+    }
+    let half = validate(op.schema(), &[Int(50)]).unwrap();
+    let pixel = op.apply(&half, Color::rgba(200, 100, 50, 71));
+    assert_eq!(pixel, Color::rgba(172, 112, 79, 71));
+}
+
+#[test]
+fn posterize_and_sepia_commit_only_the_selection_in_one_step() {
+    for (index, label, expected) in [
+        (4, HistoryLabel::Posterize, Color::rgba(204, 102, 51, 255)),
+        (5, HistoryLabel::Sepia, Color::rgba(143, 124, 107, 255)),
+    ] {
+        let original = Color::rgba(200, 100, 50, 255);
+        let pixels = PixelStore::new(2, 1, original);
+        let mut doc = Document::from_pixels(2, 1, 96., pixels).unwrap();
+        doc.select(
+            SelectionArea::Rectangle {
+                x: 0.,
+                y: 0.,
+                width: 1.,
+                height: 1.,
+            },
+            SelectionMode::Replace,
+        )
+        .unwrap();
+        let before = doc.undo_len();
+        let op = &adjustments()[index];
+        doc.begin_effect(op, defaults(op.schema())).unwrap();
+        assert!(doc.commit_effect().unwrap());
+        assert_eq!(doc.undo_len(), before + 1);
+        assert_eq!(doc.history_step(before + 1).unwrap().label, label);
+        let pixels = doc.layers()[0].pixels();
+        assert_eq!(pixels.get(0, 0), expected);
+        assert_eq!(pixels.get(1, 0), original);
+        assert!(doc.undo().unwrap());
+        assert_eq!(doc.layers()[0].pixels().get(0, 0), original);
+        assert!(doc.redo().unwrap());
+        assert_eq!(doc.history_step(before + 1).unwrap().label, label);
+    }
 }

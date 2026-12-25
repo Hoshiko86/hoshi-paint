@@ -1,8 +1,8 @@
-//! Integer formulas from Paint.NET 3.36, the last open-source release.
+//! Formulas from Paint.NET 3.36, the last open-source release.
 //! Comparison with Paint.NET 5.2 output is pending.
 use super::{Color, EffectId, ParamKind, ParamSpec, Params, PixelOp};
 use crate::HistoryLabel;
-use crate::convert::channel_u8;
+use crate::convert::{channel_u8, saturating_u8};
 
 fn intensity(c: Color) -> u8 {
     let weighted = 7471 * u32::from(c.b) + 38470 * u32::from(c.g) + 19595 * u32::from(c.r);
@@ -114,5 +114,126 @@ impl PixelOp for BrightnessContrast {
         };
         let apply = |ch: u8| channel_u8(i32::from(ch) + shift);
         Color::rgba(apply(c.r), apply(c.g), apply(c.b), c.a)
+    }
+}
+
+/// Quantizes RGB independently. Hoshi omits the alpha level mentioned for
+/// Paint.NET 5.0 because the current docs omit it. The owner will compare
+/// the results with Paint.NET 5.2.
+pub(super) struct Posterize;
+
+fn posterize_table(levels: i32) -> Option<&'static [u8; 256]> {
+    // Share one table per level count across channels and pixels.
+    static TABLES: std::sync::LazyLock<[[u8; 256]; 63]> = std::sync::LazyLock::new(|| {
+        std::array::from_fn(|index| {
+            let n = index + 2;
+            let (mut j, mut k) = (0, 0);
+            std::array::from_fn(|_| {
+                let value = u8::try_from(255 * j / (n - 1)).unwrap_or(255);
+                k += n;
+                if k > 255 {
+                    k -= 255;
+                    j += 1;
+                }
+                value
+            })
+        })
+    });
+    TABLES.get(usize::try_from(levels).ok()?.checked_sub(2)?)
+}
+
+impl PixelOp for Posterize {
+    fn history_label(&self) -> HistoryLabel {
+        HistoryLabel::Posterize
+    }
+    fn id(&self) -> EffectId {
+        EffectId("adjust.posterize")
+    }
+    fn schema(&self) -> &'static [ParamSpec] {
+        const RANGE: ParamKind = ParamKind::Int {
+            min: 2,
+            max: 64,
+            default: 16,
+        };
+        &[
+            ParamSpec {
+                id: "red",
+                kind: RANGE,
+            },
+            ParamSpec {
+                id: "green",
+                kind: RANGE,
+            },
+            ParamSpec {
+                id: "blue",
+                kind: RANGE,
+            },
+        ]
+    }
+    fn apply(&self, params: &Params, c: Color) -> Color {
+        if c.a == 0 {
+            return Color::TRANSPARENT;
+        }
+        let table = |index| params.int(index).and_then(posterize_table);
+        let (Some(red), Some(green), Some(blue)) = (table(0), table(1), table(2)) else {
+            return c;
+        };
+        Color::rgba(
+            red[usize::from(c.r)],
+            green[usize::from(c.g)],
+            blue[usize::from(c.b)],
+            c.a,
+        )
+    }
+}
+
+/// Applies Paint.NET 3.36 gamma curves to luma. The blend below full strength
+/// is Hoshi's choice because the Paint.NET 5.0 blend is unpublished.
+/// Comparison with Paint.NET 5.2 is pending owner review.
+pub(super) struct Sepia;
+
+fn level(i: u8, gamma: f32) -> u8 {
+    if i == 255 {
+        return 255;
+    }
+    let normalized = f64::from(f32::from(i) / 255.0);
+    saturating_u8(255.0 * normalized.powf(f64::from(gamma)))
+}
+
+impl PixelOp for Sepia {
+    fn history_label(&self) -> HistoryLabel {
+        HistoryLabel::Sepia
+    }
+    fn id(&self) -> EffectId {
+        EffectId("adjust.sepia")
+    }
+    fn schema(&self) -> &'static [ParamSpec] {
+        &[ParamSpec {
+            id: "intensity",
+            kind: ParamKind::Int {
+                min: 0,
+                max: 100,
+                default: 100,
+            },
+        }]
+    }
+    fn apply(&self, params: &Params, c: Color) -> Color {
+        if c.a == 0 {
+            return Color::TRANSPARENT;
+        }
+        let Some(strength @ 1..=100) = params.int(0) else {
+            return c;
+        };
+        let i = intensity(c);
+        let blend = |src: u8, target: u8| {
+            let src = f64::from(src);
+            saturating_u8((src + (f64::from(target) - src) * f64::from(strength) / 100.0).round())
+        };
+        Color::rgba(
+            blend(c.r, level(i, 0.8)),
+            blend(c.g, i),
+            blend(c.b, level(i, 1.2)),
+            c.a,
+        )
     }
 }

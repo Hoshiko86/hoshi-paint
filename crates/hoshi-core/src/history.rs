@@ -93,11 +93,15 @@ pub enum HistoryLabel {
     ImportFromFile,
     /// Painted pixels from a fixed source offset.
     CloneStamp,
+    /// Reduced the number of levels in each RGB channel.
+    Posterize,
+    /// Applied a sepia tone.
+    Sepia,
 }
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 51] = [
+    pub const ALL: [Self; 53] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -149,6 +153,8 @@ impl HistoryLabel {
         Self::PasteSelection,
         Self::ImportFromFile,
         Self::CloneStamp,
+        Self::Posterize,
+        Self::Sepia,
     ];
 }
 
@@ -421,6 +427,8 @@ mod tests {
             HistoryLabel::PasteSelection => 48,
             HistoryLabel::ImportFromFile => 49,
             HistoryLabel::CloneStamp => 50,
+            HistoryLabel::Posterize => 51,
+            HistoryLabel::Sepia => 52,
         }
     }
 

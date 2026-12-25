@@ -174,3 +174,12 @@ fn clone_stamp_label_survives_disk_history_navigation() {
         HistoryLabel::CloneStamp
     );
 }
+
+#[test]
+fn adjustment_history_codes_round_trip() {
+    for (code, label) in [(51, HistoryLabel::Posterize), (52, HistoryLabel::Sepia)] {
+        assert_eq!(HistoryLabel::ALL[code], label);
+        let position = HistoryLabel::ALL.iter().position(|&item| item == label);
+        assert_eq!(position, Some(code));
+    }
+}

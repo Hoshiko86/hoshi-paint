@@ -66,6 +66,8 @@ fn label_key(label: HistoryLabel) -> &'static str {
         HistoryLabel::PaintBucket => "history_paint_bucket",
         HistoryLabel::InvertAlpha => "history_invert_alpha",
         HistoryLabel::InvertColors => "history_invert_colors",
+        HistoryLabel::Posterize => "history_posterize",
+        HistoryLabel::Sepia => "history_sepia",
         HistoryLabel::BlackAndWhite => "history_black_and_white",
         HistoryLabel::BrightnessContrast => "history_brightness_contrast",
         HistoryLabel::SelectAll => "history_select_all",
