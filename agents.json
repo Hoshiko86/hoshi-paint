@@ -33,10 +33,10 @@
    }
   ]
  },
- "generated": "2026-12-25T22:35:47+00:00",
+ "generated": "2026-12-25T22:36:31+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 2,
+ "active": 1,
  "rows": [
   {
    "issue": 1056,
@@ -61,32 +61,11 @@
     "answered_at": "2026-12-25T21:09:18+00:00"
    },
    "active_seconds": 3425,
-   "elapsed_seconds": 6683,
+   "elapsed_seconds": 6727,
    "started": "2026-12-25T20:44:24+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1059"
-  },
-  {
-   "issue": 1062,
-   "title": "[ADR19-P12] Move tool option state into a ToolOptionsState global",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1062",
-   "pr": 1063,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1063",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 1,
-   "answers": 1,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 3289,
-   "elapsed_seconds": 3289,
-   "started": "2026-12-25T21:40:58+00:00",
-   "finished": null,
-   "run_started": "2026-12-25T22:10:07Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51855402811"
   },
   {
    "issue": 1005,
@@ -513,6 +492,27 @@
    "finished": "2026-12-25T21:20:48+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1058"
+  },
+  {
+   "issue": 1062,
+   "title": "[ADR19-P12] Move tool option state into a ToolOptionsState global",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1062",
+   "pr": 1063,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1063",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 1,
+   "answers": 1,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 3303,
+   "elapsed_seconds": 3303,
+   "started": "2026-12-25T21:40:58+00:00",
+   "finished": "2026-12-25T22:36:01+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1063"
   },
   {
    "issue": 1006,
