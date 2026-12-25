@@ -20,18 +20,6 @@
   "codex_running": 1,
   "merge_line": [
    {
-    "pr": 1047,
-    "title": "Agent docs: current catalog paths, smoke in CI, advisory scope check",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1047",
-    "stage": "owner_merge",
-    "waits": "Ready: waits for your merge",
-    "auto": false,
-    "opened": "2026-12-25T16:29:29Z",
-    "since": "2026-12-25T16:30:25Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
     "pr": 1034,
     "title": "[LINE-DIRTY] A pending Line/Curve edit marks the tab as changed",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1034",
@@ -39,8 +27,8 @@
     "waits": "CI running: core (macos-latest)",
     "auto": true,
     "opened": "2026-12-25T15:40:37Z",
-    "since": "2026-12-25T16:28:02Z",
-    "runner_wait_since": "2026-12-25T16:28:02Z",
+    "since": "2026-12-25T16:33:06Z",
+    "runner_wait_since": null,
     "blocks": []
    },
    {
@@ -48,18 +36,30 @@
     "title": "[PANELS-1] Keep floating panels open across file, document and layer commands",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1042",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (windows-latest) and 2 more",
+    "waits": "CI running: core (macos-latest), merge-after-review / gate",
     "auto": true,
     "opened": "2026-12-25T16:24:55Z",
-    "since": "2026-12-25T16:25:19Z",
-    "runner_wait_since": "2026-12-25T16:25:19Z",
+    "since": "2026-12-25T16:25:56Z",
+    "runner_wait_since": null,
     "blocks": [
      1032
     ]
+   },
+   {
+    "pr": 1047,
+    "title": "Agent pipeline: current catalog paths, smoke in CI, scope check, run records, evidence-based withdrawal",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1047",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": false,
+    "opened": "2026-12-25T16:29:29Z",
+    "since": "2026-12-25T16:36:08Z",
+    "runner_wait_since": null,
+    "blocks": []
    }
   ]
  },
- "generated": "2026-12-25T16:30:57+00:00",
+ "generated": "2026-12-25T16:36:16+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
  "active": 3,
@@ -78,8 +78,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 167,
-   "elapsed_seconds": 167,
+   "active_seconds": 486,
+   "elapsed_seconds": 486,
    "started": "2026-12-25T16:28:10+00:00",
    "finished": null,
    "run_started": "2026-12-25T16:28:13Z",
@@ -107,8 +107,8 @@
     "deferred": 1,
     "answered_at": "2026-12-25T15:42:22+00:00"
    },
-   "active_seconds": 4360,
-   "elapsed_seconds": 4370,
+   "active_seconds": 4679,
+   "elapsed_seconds": 4689,
    "started": "2026-12-25T15:18:07+00:00",
    "finished": null,
    "run_started": "2026-12-25T16:28:01Z",
@@ -136,8 +136,8 @@
     "deferred": 4,
     "answered_at": "2026-12-25T16:27:22+00:00"
    },
-   "active_seconds": 3092,
-   "elapsed_seconds": 4434,
+   "active_seconds": 3411,
+   "elapsed_seconds": 4753,
    "started": "2026-12-25T15:17:03+00:00",
    "finished": null,
    "run_started": "2026-12-25T16:24:58Z",
