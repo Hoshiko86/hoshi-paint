@@ -30,10 +30,22 @@
     "since": "2026-12-25T15:41:26Z",
     "runner_wait_since": "2026-12-25T15:56:27Z",
     "blocks": []
+   },
+   {
+    "pr": 1041,
+    "title": "Routine hardening: run the pre-merge re-check on a scratch branch",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1041",
+    "stage": "blocked",
+    "waits": "Needs you",
+    "auto": false,
+    "opened": "2026-12-25T16:09:32Z",
+    "since": "2026-12-25T16:10:14Z",
+    "runner_wait_since": null,
+    "blocks": []
    }
   ]
  },
- "generated": "2026-12-25T16:04:25+00:00",
+ "generated": "2026-12-25T16:09:47+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
  "active": 2,
@@ -52,8 +64,8 @@
    "attempts": 2,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1500,
-   "elapsed_seconds": 2842,
+   "active_seconds": 1822,
+   "elapsed_seconds": 3164,
    "started": "2026-12-25T15:17:03+00:00",
    "finished": null,
    "run_started": "2026-12-25T16:03:22Z",
@@ -81,8 +93,8 @@
     "deferred": 1,
     "answered_at": "2026-12-25T15:42:22+00:00"
    },
-   "active_seconds": 2778,
-   "elapsed_seconds": 2778,
+   "active_seconds": 3100,
+   "elapsed_seconds": 3100,
    "started": "2026-12-25T15:18:07+00:00",
    "finished": null,
    "run_started": "2026-12-25T15:40:41Z",
