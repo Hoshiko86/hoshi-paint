@@ -827,26 +827,60 @@ def collect_auditor(gh: GitHub, now: dt.datetime) -> dict:
             if data.get("result") in ("evaluated", "not_evaluated"):
                 tokens = data.get("tokens")
                 audits[url] = {"url": url, "result": data["result"], "commit": str(data.get("commit") or ""),
-                               "tokens": tokens if type(tokens) is int and tokens >= 0 else None}
+                               "tokens": tokens if type(tokens) is int and tokens >= 0 else None,
+                               "date": comment.get("created_at"), "number": audit_target(url),
+                               "title": comment.get("title")}
         else:
             url = data.get("audit")
             findings = data.get("findings")
             if isinstance(url, str) and url in audits and isinstance(findings, list):
                 answers.setdefault(url, []).append(findings)
 
-    return {"window_days": ISSUE_WINDOW_DAYS, "audits": list(audits.values()),
+    titles: dict[int, str] = {}
+    for audit in audits.values():
+        number = audit["number"]
+        if audit["title"] or number is None:
+            continue
+        if number not in titles:
+            try:
+                title = gh.get(f"repos/{{repo}}/issues/{number}").get("title")
+                titles[number] = title if isinstance(title, str) else ""
+            except RuntimeError:
+                titles[number] = ""
+        audit["title"] = titles[number]
+    summary = summarize_findings(answers, audits)
+    for audit in audits.values():
+        audit["findings"] = sum(1 for f in summary["findings"] if f["audit"] == audit["url"])
+    ordered = sorted(audits.values(), key=lambda a: a.get("date") or "", reverse=True)
+    return {"window_days": ISSUE_WINDOW_DAYS, "audits": ordered,
             "evaluated": sum(a["result"] == "evaluated" for a in audits.values()),
             "not_evaluated": sum(a["result"] == "not_evaluated" for a in audits.values()),
-            **summarize_findings(answers)}
+            **summary}
 
 
-def summarize_findings(answers: dict) -> dict:
+def audit_target(url: str) -> int | None:
+    """The PR or issue number an audit comment belongs to."""
+    match = re.search(r"/(?:pull|issues)/(\d+)", url or "")
+    return int(match[1]) if match else None
+
+
+def finding_text(finding: dict, limit: int = 220) -> str:
+    """A plain one-line summary of a finding, cut at a word boundary."""
+    text = " ".join(str(finding.get("summary") or "").split())
+    if len(text) <= limit:
+        return text
+    return text[:limit].rsplit(" ", 1)[0] + "…"
+
+
+def summarize_findings(answers: dict, audits: dict | None = None) -> dict:
     severity = dict.fromkeys(("high", "medium", "low"), 0)
     novelty = dict.fromkeys(("new_valid", "new_invalid", "already_known", "unclear"), 0)
     dispositions = dict.fromkeys(("accepted", "resolved", "declined", "deferred"), 0)
     unfiled = 0
     new_valid = []
+    listed = []
     for url, markers in answers.items():
+        audit = (audits or {}).get(url, {})
         # Follow-ups can revise a single finding without repeating the others.
         first = {}
         latest = {}
@@ -873,8 +907,18 @@ def summarize_findings(answers: dict) -> dict:
                 dispositions[disposition] += 1
             if disposition == "deferred" and not (type(issue) is int and issue > 0):
                 unfiled += 1
+            listed.append({
+                "id": key, "audit": url, "number": audit.get("number", audit_target(url)),
+                "title": audit.get("title") or "", "date": audit.get("date"),
+                "severity": level if level in severity else None,
+                "disposition": disposition or None,
+                "issue": issue if type(issue) is int and issue > 0 else None,
+                "summary": finding_text(finding) or finding_text(original)})
+    rank = {"high": 0, "medium": 1, "low": 2}
+    listed.sort(key=lambda f: rank.get(f["severity"] or "", 3))  # high first within an audit
+    listed.sort(key=lambda f: f["date"] or "", reverse=True)  # newest audit first (stable)
     return {"severity": severity, "novelty": novelty, "dispositions": dispositions,
-            "deferred_unfiled": unfiled, "new_valid": new_valid}
+            "deferred_unfiled": unfiled, "new_valid": new_valid, "findings": listed}
 
 
 def openai_costs(key: str, since: dt.datetime) -> list[dict]:

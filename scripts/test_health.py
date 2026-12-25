@@ -260,6 +260,25 @@ class AuditorTests(unittest.TestCase):
         self.assertEqual(metric["novelty"], dict(new_valid=1, new_invalid=1, already_known=1, unclear=1))
         self.assertEqual(metric["new_valid"], [{"id": "A", "audit": self.url}])
 
+    def test_findings_list_has_titles_summaries_and_outcomes(self):
+        gh = Mock(spec=health.GitHub)
+        gh.get.return_value = {"title": "[PASTE-3] Paste into New Layer"}
+        audit = self.marker(1, "audit", result="evaluated")
+        long = "word " * 80
+        answers = self.marker(2, "dispositions", audit=self.url, findings=[
+            dict(id="F1", severity="low", disposition="accepted", novelty="new_valid", summary="Low one."),
+            dict(id="F2", severity="high", disposition="deferred", issue=9, novelty="new_valid", summary=long)])
+        gh.pages.side_effect = [[audit, answers], []]
+        metric = health.guarded("auditor", health.collect_auditor, gh, NOW)
+        self.assertEqual([f["id"] for f in metric["findings"]], ["F2", "F1"])  # high first
+        high = metric["findings"][0]
+        self.assertEqual((high["number"], high["title"], high["issue"], high["disposition"]),
+                         (12, "[PASTE-3] Paste into New Layer", 9, "deferred"))
+        self.assertTrue(high["summary"].endswith("…") and len(high["summary"]) <= 221)
+        self.assertEqual(metric["audits"][0]["findings"], 2)
+        self.assertEqual(metric["audits"][0]["title"], "[PASTE-3] Paste into New Layer")
+        gh.get.assert_called_once()
+
     def test_only_workflow_or_owner_can_update_an_audit(self):
         finding = dict(id="A", severity="medium", disposition="deferred", novelty="unclear")
         filed = self.marker(3, "dispositions", audit=self.url, findings=[dict(finding, issue=7)])
@@ -291,11 +310,13 @@ setImmediate(() => console.log(panels.innerHTML));
 """
         html = subprocess.check_output(["node", "-e", fixture + script], text=True, input=json.dumps(metric))
         self.assertEqual(html.count("Independent auditor"), 1)
-        self.assertIn("1 evaluated · 1 not evaluated", html)
-        self.assertIn("self-reported by the architect", html)
-        self.assertIn(f'<a href="{self.url}">A&lt;1&gt;</a>', html)
-        self.assertIn(">42</td>", html)
-        self.assertIn(">unknown</td>", html)
+        self.assertIn("1 PR audited in 90 days, 1 not evaluated. 1 finding:", html)
+        self.assertIn("Architect's own view", html)
+        self.assertIn("Finding A&lt;1&gt;", html)  # escaped, with no summary to show
+        self.assertIn("Accepted, fixed in the PR", html)
+        self.assertIn("1 finding · 42 tokens", html)
+        self.assertIn("Not evaluated", html)
+        self.assertNotIn("pager-nav", html)  # one page: no buttons
 
 
 class DependencyAndSpendTests(unittest.TestCase):
