@@ -1,6 +1,7 @@
 //! Dialog drafts do not touch the document until Apply succeeds.
 use crate::{
-    AppWindow, ImageDialog, ImageField, SharedController, localization::Localizer, refresh, update,
+    AppWindow, ImageDialog, ImageField, ImageSettingsState, SharedController,
+    localization::Localizer, refresh, update,
 };
 use hoshi_controller::{Anchor, Color, ControllerError, ImageTransform, Resampling, ResizeOptions};
 use hoshi_core::Error as CoreError;
@@ -93,12 +94,13 @@ impl Draft {
         }
     }
     fn sync(&self, ui: &AppWindow, text: &Localizer) {
-        ui.set_image_width_text(self.text(self.size.0));
-        ui.set_image_height_text(self.text(self.size.1));
+        let settings = ui.global::<ImageSettingsState>();
+        settings.set_image_width_text(self.text(self.size.0));
+        settings.set_image_height_text(self.text(self.size.1));
         let (width, height) = (self.size.0.to_string(), self.size.1.to_string());
         let width_in = format!("{:.3}", f64::from(self.size.0) / self.resolution);
         let height_in = format!("{:.3}", f64::from(self.size.1) / self.resolution);
-        ui.set_image_summary(
+        settings.set_image_summary(
             text.format(
                 "image_summary",
                 &[
@@ -152,20 +154,22 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
     ui.on_show_image_settings(move |kind| {
         show_image_settings(&main, &controller, &data, &words, kind)
     });
+    let settings = ui.global::<ImageSettingsState>();
     let (main, data, words) = (ui.as_weak(), draft.clone(), text.clone());
-    ui.on_edit_image_setting(move |which, value| {
+    settings.on_edit_image_setting(move |which, value| {
         edit_image_setting(&main, &data, &words, which, value)
     });
     let (main, data, words) = (ui.as_weak(), draft.clone(), text.clone());
-    ui.on_select_image_units(move |units| select_image_units(&main, &data, &words, units));
+    settings.on_select_image_units(move |units| select_image_units(&main, &data, &words, units));
     let (main, data) = (ui.as_weak(), draft.clone());
-    ui.on_select_image_aspect(move |checked| select_image_aspect(&main, &data, checked));
+    settings.on_select_image_aspect(move |checked| select_image_aspect(&main, &data, checked));
     let (main, data, words) = (ui.as_weak(), draft.clone(), text.clone());
-    ui.on_select_image_percentage(move |percentage| {
+    settings.on_select_image_percentage(move |percentage| {
         select_image_percentage(&main, &data, &words, percentage)
     });
     let (main, controller, data, words) = (ui.as_weak(), state.clone(), draft, text.clone());
-    ui.on_apply_image_settings(move || apply_image_settings(&main, &controller, &data, &words));
+    settings
+        .on_apply_image_settings(move || apply_image_settings(&main, &controller, &data, &words));
     let (main, controller) = (ui.as_weak(), state);
     ui.on_image_command(move |command| image_command(&main, &controller, command));
 }
@@ -209,18 +213,19 @@ fn show_image_settings(
             units: 0,
             ratio: f64::from(size.0) / f64::from(size.1),
         };
-        ui.set_image_units(0);
-        ui.set_image_aspect(kind != ImageDialog::CanvasSize);
-        ui.set_image_percentage(false);
-        ui.set_image_percent_text("100".into());
-        ui.set_image_anchor(4);
-        ui.set_image_background(0);
-        ui.set_image_resampling(0);
-        ui.set_image_gamma_correction(true);
-        ui.set_image_resolution_text(resolution.to_string().into());
-        ui.set_image_error("".into());
+        let settings = ui.global::<ImageSettingsState>();
+        settings.set_image_units(0);
+        settings.set_image_aspect(kind != ImageDialog::CanvasSize);
+        settings.set_image_percentage(false);
+        settings.set_image_percent_text("100".into());
+        settings.set_image_anchor(4);
+        settings.set_image_background(0);
+        settings.set_image_resampling(0);
+        settings.set_image_gamma_correction(true);
+        settings.set_image_resolution_text(resolution.to_string().into());
+        settings.set_image_error("".into());
         data.borrow().sync(&ui, words);
-        ui.set_image_dialog_kind(kind);
+        settings.set_image_dialog_kind(kind);
     }
 }
 
@@ -234,27 +239,28 @@ fn edit_image_setting(
     let Some(ui) = main.upgrade() else {
         return;
     };
-    if ui.get_image_dialog_kind() == ImageDialog::Closed {
+    let settings = ui.global::<ImageSettingsState>();
+    if settings.get_image_dialog_kind() == ImageDialog::Closed {
         return;
     }
     match which {
-        ImageField::Width => ui.set_image_width_text(value.clone()),
-        ImageField::Height => ui.set_image_height_text(value.clone()),
-        ImageField::Resolution => ui.set_image_resolution_text(value.clone()),
-        ImageField::Percent => ui.set_image_percent_text(value.clone()),
+        ImageField::Width => settings.set_image_width_text(value.clone()),
+        ImageField::Height => settings.set_image_height_text(value.clone()),
+        ImageField::Resolution => settings.set_image_resolution_text(value.clone()),
+        ImageField::Percent => settings.set_image_percent_text(value.clone()),
     }
     let mut d = data.borrow_mut();
     let result = (|| -> Result<(), SettingsError> {
         match which {
             ImageField::Width => {
                 d.size.0 = d.dimension(&value)?;
-                if ui.get_image_aspect() {
+                if settings.get_image_aspect() {
                     d.size.1 = pixel_count(f64::from(d.size.0) / d.ratio)?;
                 }
             }
             ImageField::Height => {
                 d.size.1 = d.dimension(&value)?;
-                if ui.get_image_aspect() {
+                if settings.get_image_aspect() {
                     d.size.0 = pixel_count(f64::from(d.size.1) * d.ratio)?;
                 }
             }
@@ -269,18 +275,18 @@ fn edit_image_setting(
                 d.size = percent_size(&d, &value)?;
             }
         }
-        let width_text = ui.get_image_width_text();
-        let height_text = ui.get_image_height_text();
+        let width_text = settings.get_image_width_text();
+        let height_text = settings.get_image_height_text();
         d.sync(&ui, words);
         // Preserve the user's unfinished formatting/caret in the active field.
         match which {
-            ImageField::Width => ui.set_image_width_text(width_text),
-            ImageField::Height => ui.set_image_height_text(height_text),
+            ImageField::Width => settings.set_image_width_text(width_text),
+            ImageField::Height => settings.set_image_height_text(height_text),
             ImageField::Resolution | ImageField::Percent => {}
         }
         Ok(())
     })();
-    ui.set_image_error(
+    settings.set_image_error(
         result
             .err()
             .map(|error| describe(words, &error))
@@ -297,9 +303,10 @@ fn select_image_units(
 ) {
     if let Some(ui) = main.upgrade() {
         data.borrow_mut().units = units.clamp(0, 2);
-        ui.set_image_units(units.clamp(0, 2));
+        let settings = ui.global::<ImageSettingsState>();
+        settings.set_image_units(units.clamp(0, 2));
         data.borrow().sync(&ui, words);
-        ui.set_image_error("".into());
+        settings.set_image_error("".into());
     }
 }
 
@@ -307,7 +314,7 @@ fn select_image_aspect(main: &slint::Weak<AppWindow>, data: &RefCell<Draft>, che
     if let Some(ui) = main.upgrade() {
         let mut d = data.borrow_mut();
         d.ratio = f64::from(d.size.0) / f64::from(d.size.1);
-        ui.set_image_aspect(checked);
+        ui.global::<ImageSettingsState>().set_image_aspect(checked);
     }
 }
 
@@ -318,13 +325,14 @@ fn select_image_percentage(
     percentage: bool,
 ) {
     if let Some(ui) = main.upgrade() {
-        ui.set_image_percentage(percentage);
+        let settings = ui.global::<ImageSettingsState>();
+        settings.set_image_percentage(percentage);
         if percentage {
-            let result = percent_size(&data.borrow(), &ui.get_image_percent_text());
+            let result = percent_size(&data.borrow(), &settings.get_image_percent_text());
             match result {
                 Ok(size) => data.borrow_mut().size = size,
                 Err(e) => {
-                    ui.set_image_error(describe(words, &e).into());
+                    settings.set_image_error(describe(words, &e).into());
                     return;
                 }
             }
@@ -334,7 +342,8 @@ fn select_image_percentage(
 }
 
 fn resampling(ui: &AppWindow) -> Result<Resampling, SettingsError> {
-    Ok(match ui.get_image_resampling() {
+    let settings = ui.global::<ImageSettingsState>();
+    Ok(match settings.get_image_resampling() {
         0 => Resampling::Bicubic,
         1 => Resampling::BicubicSmooth,
         2 => Resampling::Bilinear,
@@ -352,18 +361,19 @@ fn dimensions(
     d: &Draft,
     kind: OpenDialog,
 ) -> Result<(u32, u32, f64), SettingsError> {
-    let (width, height) = if ui.get_image_percentage() && kind == OpenDialog::Resize {
-        percent_size(d, &ui.get_image_percent_text())?
+    let settings = ui.global::<ImageSettingsState>();
+    let (width, height) = if settings.get_image_percentage() && kind == OpenDialog::Resize {
+        percent_size(d, &settings.get_image_percent_text())?
     } else {
         (
-            d.dimension(&ui.get_image_width_text())?,
-            d.dimension(&ui.get_image_height_text())?,
+            d.dimension(&settings.get_image_width_text())?,
+            d.dimension(&settings.get_image_height_text())?,
         )
     };
     let resolution = if kind == OpenDialog::CanvasSize {
         d.resolution
     } else {
-        positive(&ui.get_image_resolution_text())?
+        positive(&settings.get_image_resolution_text())?
     };
     Ok((width, height, resolution))
 }
@@ -374,6 +384,7 @@ fn apply_dialog(
     data: &RefCell<Draft>,
     kind: OpenDialog,
 ) -> Result<(), SettingsError> {
+    let settings = ui.global::<ImageSettingsState>();
     let d = data.borrow();
     let (width, height, resolution) = dimensions(ui, &d, kind)?;
     let mut c = controller.borrow_mut();
@@ -383,7 +394,7 @@ fn apply_dialog(
             if c.tabs().len() >= crate::workspace::MAX_DOCUMENTS {
                 return Err(SettingsError::DocumentLimit);
             }
-            let background = match ui.get_image_background() {
+            let background = match settings.get_image_background() {
                 0 => Color::rgba(255, 255, 255, 255),
                 1 => Color::rgba(0, 0, 0, 0),
                 2 => secondary,
@@ -402,17 +413,17 @@ fn apply_dialog(
                 resolution,
                 ResizeOptions {
                     method,
-                    gamma_correction: ui.get_image_gamma_correction(),
+                    gamma_correction: settings.get_image_gamma_correction(),
                 },
             )
         }
         OpenDialog::CanvasSize => {
-            let anchor =
-                u8::try_from(ui.get_image_anchor()).map_err(|_| SettingsError::InvalidChoice)?;
+            let anchor = u8::try_from(settings.get_image_anchor())
+                .map_err(|_| SettingsError::InvalidChoice)?;
             if anchor > 8 {
                 return Err(SettingsError::InvalidChoice);
             }
-            let fill = match ui.get_image_background() {
+            let fill = match settings.get_image_background() {
                 0 => Color::rgba(0, 0, 0, 0),
                 1 => c.colors().primary,
                 2 => secondary,
@@ -451,7 +462,8 @@ fn apply_image_settings(
     let Some(ui) = main.upgrade() else {
         return;
     };
-    let kind = match ui.get_image_dialog_kind() {
+    let settings = ui.global::<ImageSettingsState>();
+    let kind = match settings.get_image_dialog_kind() {
         ImageDialog::Closed => return,
         ImageDialog::NewImage => OpenDialog::NewImage,
         ImageDialog::Resize => OpenDialog::Resize,
@@ -462,7 +474,7 @@ fn apply_image_settings(
     }
     let result = apply_dialog(&ui, controller, data, kind);
     if let Err(error) = result {
-        ui.set_image_error(describe(words, &error).into());
+        settings.set_image_error(describe(words, &error).into());
     }
 }
 

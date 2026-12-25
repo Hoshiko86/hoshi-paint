@@ -270,7 +270,11 @@ fn unmatched_chords_and_resize_without_a_document_are_rejected() {
     }
     assert!(!ui.invoke_shortcut("r".into(), true, false, false, false));
     assert!(!ui.invoke_shortcut("R".into(), true, true, false, false));
-    assert_eq!(ui.get_image_dialog_kind(), ImageDialog::Closed);
+    assert_eq!(
+        ui.global::<hoshi_desktop::ImageSettingsState>()
+            .get_image_dialog_kind(),
+        ImageDialog::Closed
+    );
     ui.hide().unwrap();
 }
 

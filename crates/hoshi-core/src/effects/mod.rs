@@ -1,5 +1,6 @@
-//! Parameter schemas and per-pixel adjustments.
+//! Parameter schemas, adjustments and effects.
 mod adjust;
+mod blur;
 mod render;
 use crate::{Color, HistoryLabel};
 pub(crate) use render::render_tiles;
@@ -14,6 +15,8 @@ pub struct EffectId(pub &'static str);
 pub enum Category {
     /// A color adjustment.
     Adjustment,
+    /// A blur effect.
+    Blur,
 }
 
 /// Parameter constraints. Schema authors must supply valid defaults.
@@ -60,7 +63,7 @@ pub enum ParamValue {
 }
 
 /// Values in schema order.
-#[derive(Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Params(Vec<ParamValue>);
 
 impl Params {
@@ -188,6 +191,11 @@ pub fn adjustments() -> &'static [&'static dyn PixelOp] {
         &adjust::Posterize,
         &adjust::Sepia,
     ]
+}
+
+/// Non-adjustment effects in menu order.
+pub fn effects() -> &'static [&'static dyn Effect] {
+    &[&blur::GaussianBlur]
 }
 
 /// A deterministic tile transformation over an immutable layer.

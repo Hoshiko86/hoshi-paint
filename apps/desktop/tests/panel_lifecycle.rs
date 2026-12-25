@@ -104,7 +104,8 @@ fn cycling_documents_keeps_panels_open() {
     let first = app.controller.borrow().active_id();
     ui.invoke_show_image_settings(ImageDialog::NewImage);
     assert_panels(&app, [false; 4]);
-    ui.invoke_apply_image_settings();
+    ui.global::<hoshi_desktop::ImageSettingsState>()
+        .invoke_apply_image_settings();
     assert_ne!(app.controller.borrow().active_id(), first);
     assert_panels(&app, [true; 4]);
     ui.invoke_cycle_document(false);

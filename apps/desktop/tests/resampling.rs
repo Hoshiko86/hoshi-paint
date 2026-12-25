@@ -15,15 +15,16 @@ fn every_resize_option_reaches_the_engine_and_gamma_checkbox_changes_real_pixels
     )))
     .unwrap();
     let (ui, state) = create_app().unwrap();
+    let settings = ui.global::<hoshi_desktop::ImageSettingsState>();
     ui.window().set_size(LogicalSize::new(1120., 800.));
     ui.show().unwrap();
     for method in 0..8 {
         for gamma in [true, false] {
             ui.invoke_show_image_settings(hoshi_desktop::ImageDialog::NewImage);
-            ui.invoke_select_image_aspect(false);
-            ui.invoke_edit_image_setting(hoshi_desktop::ImageField::Width, "2".into());
-            ui.invoke_edit_image_setting(hoshi_desktop::ImageField::Height, "1".into());
-            ui.invoke_apply_image_settings();
+            settings.invoke_select_image_aspect(false);
+            settings.invoke_edit_image_setting(hoshi_desktop::ImageField::Width, "2".into());
+            settings.invoke_edit_image_setting(hoshi_desktop::ImageField::Height, "1".into());
+            settings.invoke_apply_image_settings();
             ui.invoke_pointer_down(0., 0.);
             ui.invoke_pointer_move(1., 1.);
             ui.invoke_pointer_up(1., 1.);
@@ -33,10 +34,10 @@ fn every_resize_option_reaches_the_engine_and_gamma_checkbox_changes_real_pixels
                 vec![Color::rgba(0, 0, 0, 255), Color::rgba(255, 255, 255, 255)]
             );
             ui.invoke_show_image_settings(hoshi_desktop::ImageDialog::Resize);
-            assert_eq!(ui.get_image_resampling(), 0);
-            assert!(ui.get_image_gamma_correction());
-            ui.invoke_select_image_aspect(false);
-            ui.invoke_edit_image_setting(hoshi_desktop::ImageField::Width, "1".into());
+            assert_eq!(settings.get_image_resampling(), 0);
+            assert!(settings.get_image_gamma_correction());
+            settings.invoke_select_image_aspect(false);
+            settings.invoke_edit_image_setting(hoshi_desktop::ImageField::Width, "1".into());
             ui.window().take_snapshot().unwrap();
             if method == 6 && !gamma {
                 // Exercise the actual dropdown and checkbox rather than only property setters.
@@ -58,19 +59,19 @@ fn every_resize_option_reaches_the_engine_and_gamma_checkbox_changes_real_pixels
                 ui.window().dispatch_event(WindowEvent::KeyReleased {
                     text: Key::Return.into(),
                 });
-                assert_eq!(ui.get_image_resampling(), 6);
+                assert_eq!(settings.get_image_resampling(), 6);
                 let checkbox = ElementHandle::find_by_accessible_label(&ui, "Use gamma correction")
                     .next()
                     .unwrap();
                 checkbox.mock_single_click(PointerEventButton::Left);
-                assert!(!ui.get_image_gamma_correction());
+                assert!(!settings.get_image_gamma_correction());
             } else {
-                ui.set_image_resampling(method);
-                ui.set_image_gamma_correction(gamma);
+                settings.set_image_resampling(method);
+                settings.set_image_gamma_correction(gamma);
             }
-            ui.invoke_apply_image_settings();
+            settings.invoke_apply_image_settings();
             assert_eq!(
-                ui.get_image_dialog_kind(),
+                settings.get_image_dialog_kind(),
                 hoshi_desktop::ImageDialog::Closed
             );
             let value = if method == 7 {
@@ -112,10 +113,10 @@ fn every_resize_option_reaches_the_engine_and_gamma_checkbox_changes_real_pixels
             .new_image(8, 1, 96., Color::rgba(255, 255, 255, 255))
             .unwrap();
         ui.invoke_show_image_settings(hoshi_desktop::ImageDialog::NewImage);
-        ui.invoke_select_image_aspect(false);
-        ui.invoke_edit_image_setting(hoshi_desktop::ImageField::Width, "8".into());
-        ui.invoke_edit_image_setting(hoshi_desktop::ImageField::Height, "1".into());
-        ui.invoke_apply_image_settings();
+        settings.invoke_select_image_aspect(false);
+        settings.invoke_edit_image_setting(hoshi_desktop::ImageField::Width, "8".into());
+        settings.invoke_edit_image_setting(hoshi_desktop::ImageField::Height, "1".into());
+        settings.invoke_apply_image_settings();
         for x in [1., 4.] {
             ui.invoke_pointer_down(x, 0.);
             ui.invoke_pointer_move(x + 1., 1.);
@@ -138,10 +139,10 @@ fn every_resize_option_reaches_the_engine_and_gamma_checkbox_changes_real_pixels
             )
             .unwrap();
         ui.invoke_show_image_settings(hoshi_desktop::ImageDialog::Resize);
-        ui.invoke_select_image_aspect(false);
-        ui.invoke_edit_image_setting(hoshi_desktop::ImageField::Width, "3".into());
-        ui.set_image_resampling(index as i32);
-        ui.invoke_apply_image_settings();
+        settings.invoke_select_image_aspect(false);
+        settings.invoke_edit_image_setting(hoshi_desktop::ImageField::Width, "3".into());
+        settings.set_image_resampling(index as i32);
+        settings.invoke_apply_image_settings();
         assert_eq!(
             state.borrow().composite(),
             reference.composite(),
@@ -149,15 +150,15 @@ fn every_resize_option_reaches_the_engine_and_gamma_checkbox_changes_real_pixels
         );
     }
     ui.invoke_show_image_settings(hoshi_desktop::ImageDialog::Resize);
-    ui.set_image_resampling(6);
-    ui.set_image_gamma_correction(false);
+    settings.set_image_resampling(6);
+    settings.set_image_gamma_correction(false);
     ui.window().take_snapshot().unwrap();
     let reset = ElementHandle::find_by_accessible_label(&ui, "Reset resampling to Bicubic")
         .next()
         .unwrap();
     reset.mock_single_click(PointerEventButton::Left);
-    assert_eq!(ui.get_image_resampling(), 0);
-    assert!(!ui.get_image_gamma_correction());
+    assert_eq!(settings.get_image_resampling(), 0);
+    assert!(!settings.get_image_gamma_correction());
     ui.invoke_close_image_settings();
     ui.hide().unwrap();
 }
