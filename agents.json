@@ -21,32 +21,11 @@
    }
   ]
  },
- "generated": "2026-12-25T07:18:33+00:00",
+ "generated": "2026-12-25T07:19:24+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
-  {
-   "issue": 1009,
-   "title": "[ADR19-P2] One catalog folder per language, checks in lint",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1009",
-   "pr": 1011,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1011",
-   "phase": "review",
-   "label": "Claude is reviewing",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2215,
-   "elapsed_seconds": 2215,
-   "started": "2026-12-25T06:41:38+00:00",
-   "finished": null,
-   "run_started": "2026-12-25T07:02:39Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51744126314"
-  },
   {
    "issue": 961,
    "title": "[SELJSON-1] Paste Selection geometry: polygon selection area in core and controller",
@@ -422,6 +401,27 @@
    "finished": "2026-12-25T06:33:24+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1007"
+  },
+  {
+   "issue": 1009,
+   "title": "[ADR19-P2] One catalog folder per language, checks in lint",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1009",
+   "pr": 1011,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1011",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 2233,
+   "elapsed_seconds": 2233,
+   "started": "2026-12-25T06:41:38+00:00",
+   "finished": "2026-12-25T07:18:51+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1011"
   },
   {
    "issue": 1006,
