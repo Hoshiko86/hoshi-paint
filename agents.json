@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 1,
   "slots": 4,
   "up_next": [],
   "held": [],
@@ -21,39 +21,31 @@
    }
   ]
  },
- "generated": "2026-12-25T14:19:44+00:00",
+ "generated": "2026-12-25T14:40:26+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 0,
+ "active": 1,
  "rows": [
   {
-   "issue": 986,
-   "title": "[IMPORT-2] Layers menu: Import From File\u2026",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/986",
-   "pr": 995,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/995",
-   "phase": "merged",
-   "label": "Merged",
+   "issue": 1026,
+   "title": "[ADR19-P10] Move the tool strings into their own Slint global",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1026",
+   "pr": null,
+   "pr_url": null,
+   "phase": "idle",
+   "label": "Started, nothing running",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
-   "fix_rounds": 1,
-   "audit": {
-    "audits": 1,
-    "findings": 5,
-    "accepted": 2,
-    "resolved": 0,
-    "declined": 1,
-    "deferred": 2,
-    "answered_at": "2026-12-24T13:43:12+00:00"
-   },
-   "active_seconds": 4331,
-   "elapsed_seconds": 4334,
-   "started": "2026-12-24T13:12:00+00:00",
-   "finished": "2026-12-24T14:24:14+00:00",
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 11,
+   "elapsed_seconds": 11,
+   "started": "2026-12-25T14:40:15+00:00",
+   "finished": null,
    "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/995"
+   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/1026"
   },
   {
    "issue": 1000,
