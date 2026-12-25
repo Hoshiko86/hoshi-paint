@@ -26,8 +26,10 @@
 # together (PRs 759 and 766 fixed two such races). So when the head is behind
 # main, the `recheck` job merges current main into it and runs
 # `cargo xtask test lint` (fmt, clippy -D warnings, the English and
-# accessibility checks) before merging. It runs the PR's code with a
-# read-only token. A failure blocks the merge and asks the owner.
+# accessibility checks) before merging. The PR's code runs in
+# agent-recheck.yml, dispatched on a scratch `recheck/*` branch that holds the
+# API-made merge (routine hardening, 2026-12-25), with a read-only token and
+# no secrets. A failure, or no verdict, blocks the merge and asks the owner.
 # The gate pins the main commit it judged; the re-check merges exactly that
 # commit, and the merge step refuses if main has moved since (two green PRs
 # racing, audit of PR 768). It then re-dispatches this
@@ -296,50 +298,121 @@ jobs:
             core.setOutput('main', main);
             core.setOutput('behind', String(cmp.ahead_by > 0));
 
-  # Runs the PR's code, so it gets a read-only token and no secrets.
+  # Runs no PR code itself: it makes the scratch merge, dispatches
+  # agent-recheck.yml on it, waits, and reports. A missing or broken re-check
+  # fails this job, which blocks the merge.
   recheck:
     needs: gate
     if: needs.gate.outputs.behind == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     permissions:
-      contents: read
+      contents: write  # create and delete the scratch branch
+      actions: write   # dispatch and read the re-check run
     outputs:
-      log: ${{ steps.lint.outputs.log }}
-    env:
-      # Same as ci.yml's core job, so main's Rust cache matches.
-      CARGO_PROFILE_DEV_DEBUG: line-tables-only
+      log: ${{ steps.recheck.outputs.log }}
+      outcome: ${{ steps.recheck.outputs.outcome }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ needs.gate.outputs.sha }}
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Merge current main into the PR head
-        run: |
-          git -c user.name=recheck -c user.email=recheck@users.noreply.github.com \
-            merge --no-edit "$MAIN"
+      - name: Re-check against the pinned main on a scratch branch
+        id: recheck
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
         env:
+          NUMBER: ${{ needs.gate.outputs.number }}
+          SHA: ${{ needs.gate.outputs.sha }}
           MAIN: ${{ needs.gate.outputs.main }}
-      - name: Linux desktop prerequisites
-        run: sudo apt-get update && sudo apt-get install -y libfontconfig-dev libxkbcommon-x11-0 libxfixes3 dbus xvfb
-      - name: Install pinned Rust
-        run: rustup show
-      # Restores main's cache from ci.yml's `core` job; never saves.
-      - name: Cache Rust builds
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
-          shared-key: core
-          save-if: false
-      - name: Fast checks against current main
-        id: lint
-        run: |
-          set -o pipefail
-          status=0
-          cargo xtask test lint 2>&1 | tee "$RUNNER_TEMP/lint.log" || status=$?
-          delimiter="log_$(openssl rand -hex 16)"
-          { echo "log<<$delimiter"; tail -n 40 "$RUNNER_TEMP/lint.log"; echo "$delimiter"; } >> "$GITHUB_OUTPUT"
-          exit "$status"
+          script: |
+            const { owner, repo } = context.repo;
+            const { NUMBER: number, SHA: sha, MAIN: main } = process.env;
+            // One branch per run attempt: the review and CI triggers can both
+            // re-check the same head, and neither may touch the other's branch.
+            const branch = `recheck/${number}-${sha.slice(0, 12)}-${context.runId}-${process.env.GITHUB_RUN_ATTEMPT}`;
+            const sleep = ms => new Promise(r => setTimeout(r, ms));
+            const crypto = require('crypto');
+            const nonce = crypto.randomBytes(16).toString('hex');
+            // outcome: pass | lint (the checks failed) | error (no verdict).
+            core.setOutput('outcome', 'error');
+            const fail = (why) => { core.setOutput('log', why); core.setFailed(why); };
+            let created = false;
+            try {
+              // Exactly the main the gate judged, plus the PR head.
+              await github.rest.git.createRef({ owner, repo, ref: `refs/heads/${branch}`, sha: main });
+              created = true;
+              let merged;
+              try {
+                ({ data: merged } = await github.rest.repos.merge({ owner, repo, base: branch, head: sha,
+                  commit_message: `Re-check #${number}: merge ${sha.slice(0, 7)} into ${main.slice(0, 7)}` }));
+              } catch (e) {
+                if (e.status === 409) return fail(`#${number} conflicts with main ${main.slice(0, 7)}.`);
+                throw e;
+              }
+              // 204 = already contained, which never happens for a head behind main.
+              const mergeSha = merged?.sha;
+              if (!mergeSha) return fail('The scratch merge returned no commit.');
+              const parents = (merged.parents || []).map(p => p.sha);
+              if (parents[0] !== main || parents[1] !== sha) {
+                return fail(`Scratch merge ${mergeSha.slice(0, 7)} has unexpected parents ${parents.join(', ')}.`);
+              }
+
+              await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: 'agent-recheck.yml',
+                ref: branch, inputs: { pr: String(number), merge: mergeSha, nonce } });
+
+              // Find the run (up to 5 minutes), then wait for it (up to 35).
+              let run;
+              for (let i = 0; i < 30 && !run; i++) {
+                await sleep(10_000);
+                const { data } = await github.rest.actions.listWorkflowRuns({ owner, repo,
+                  workflow_id: 'agent-recheck.yml', event: 'workflow_dispatch', head_sha: mergeSha, per_page: 10 });
+                run = data.workflow_runs.find(r => r.head_branch === branch);
+              }
+              if (!run) return fail('The re-check run never started.');
+              core.info(`Re-check run: ${run.html_url}`);
+              for (let i = 0; i < 70 && run.status !== 'completed'; i++) {
+                await sleep(30_000);
+                ({ data: run } = await github.rest.actions.getWorkflowRun({ owner, repo, run_id: run.id }));
+              }
+              if (run.status !== 'completed') return fail(`The re-check run did not finish: ${run.html_url}`);
+
+              const { data: jobs } = await github.rest.actions.listJobsForWorkflowRun({ owner, repo, run_id: run.id });
+              const job = jobs.jobs.find(j => j.name === 'recheck');
+              if (!job) return fail(`The re-check run has no recheck job: ${run.html_url}`);
+              if (job.head_sha !== mergeSha) return fail(`The re-check ran on ${job.head_sha}, not ${mergeSha}.`);
+              const step = (job.steps || []).find(s => s.name === 'Fast checks against current main');
+
+              // The log tail between this run's markers; text only, never trusted.
+              let log = '';
+              try {
+                const { data: text } = await github.rest.actions.downloadJobLogsForWorkflowRun({ owner, repo, job_id: job.id });
+                const lines = (typeof text === 'string' ? text : Buffer.from(text).toString('utf8')).split('\n').map(l => l.replace(/^\S+Z /, ''));
+                const begin = lines.findIndex(l => l.trim() === `recheck-log-begin-${nonce}`);
+                const end = lines.findIndex((l, i) => i > begin && l.trim() === `recheck-log-end-${nonce}`);
+                if (begin >= 0 && end > begin) log = lines.slice(begin + 1, end).join('\n');
+              } catch (e) {
+                core.warning(`Could not read the re-check log: ${e.message}`);
+              }
+
+              if (job.conclusion === 'success' && step?.conclusion === 'success') {
+                core.setOutput('outcome', 'pass');
+                core.setOutput('log', log);
+                return core.info(`Re-check passed: ${run.html_url}`);
+              }
+              if (step?.conclusion === 'failure') {
+                core.setOutput('outcome', 'lint');
+                core.setOutput('log', log || `(no output; see ${run.html_url})`);
+                return core.setFailed(`cargo xtask test lint failed against main: ${run.html_url}`);
+              }
+              return fail(`The re-check run ended ${job.conclusion} before its checks finished: ${run.html_url}`);
+            } catch (e) {
+              return fail(`The re-check could not run: ${e.message}`);
+            } finally {
+              if (created) {
+                try {
+                  await github.rest.git.deleteRef({ owner, repo, ref: `heads/${branch}` });
+                } catch (e) {
+                  core.warning(`Could not delete ${branch}: ${e.message}`);
+                }
+              }
+            }
 
   merge:
     needs: [gate, recheck]
@@ -371,6 +444,7 @@ jobs:
           TESTED_MAIN: ${{ needs.gate.outputs.main }}
           RECHECK: ${{ needs.recheck.result }}
           RECHECK_LOG: ${{ needs.recheck.outputs.log }}
+          RECHECK_OUTCOME: ${{ needs.recheck.outputs.outcome }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         with:
           script: |
@@ -389,13 +463,31 @@ jobs:
             const review = statuses.statuses.find(s => s.context === 'agent-review');
             if (review && review.state !== 'success') return skip('Claude withdrew ready');
 
-            if (process.env.RECHECK === 'failure') {
-              const fence = '`'.repeat(3);
-              const log = (process.env.RECHECK_LOG || '(no output; see the run)').split(fence).join("'''");
-              await github.rest.issues.createComment({ owner, repo, issue_number: number,
-                body: `⚠️ @Hoshiko86 ready and green, but with current main merged in, \`cargo xtask test lint\` fails ([run](${process.env.RUN_URL})). Not merged, since it would break main.\n\n${fence}\n${log}\n${fence}\n\nFix: merge main into this branch and fix it, or comment \`/codex-fix\`.` });
+            const fence = '`'.repeat(3);
+            // Untrusted tool output: no fences, no HTML comments (so no line can
+            // pass for a workflow marker), and short enough for a comment.
+            const quoted = (text) => {
+              let t = (text || '(no output; see the run)').split(fence).join("'''").replace(/<!--/g, '<!\u200b--');
+              if (t.length > 20000) t = `…\n${t.slice(-20000)}`;
+              return t;
+            };
+            if (process.env.RECHECK === 'failure' && process.env.RECHECK_OUTCOME === 'lint') {
               await github.rest.issues.addLabels({ owner, repo, issue_number: number, labels: ['needs-owner'] });
+              await github.rest.issues.createComment({ owner, repo, issue_number: number,
+                body: `⚠️ @Hoshiko86 ready and green, but with current main merged in, \`cargo xtask test lint\` fails ([run](${process.env.RUN_URL})). Not merged, since it would break main.\n\n${fence}\n${quoted(process.env.RECHECK_LOG)}\n${fence}\n\nFix: merge main into this branch and fix it, or comment \`/codex-fix\`.` });
               return skip('fails against current main');
+            }
+            // No verdict from the re-check (it could not run or did not finish):
+            // never merge untested; ask the owner instead.
+            if (process.env.RECHECK === 'failure') {
+              await github.rest.issues.addLabels({ owner, repo, issue_number: number, labels: ['needs-owner'] });
+              // A "ready" verdict clears needs-owner and starts a fresh merge check.
+              await github.rest.issues.createComment({ owner, repo, issue_number: number,
+                body: `⚠️ @Hoshiko86 ready and green, but the re-check against current main could not finish ([run](${process.env.RUN_URL})). Not merged.\n\n${fence}\n${quoted(process.env.RECHECK_LOG)}\n${fence}\n\nTo try again, comment \`@claude review\`: a ready verdict clears \`needs-owner\` and re-runs the merge check.` });
+              return skip('re-check gave no verdict');
+            }
+            if (process.env.RECHECK === 'success' && process.env.RECHECK_OUTCOME !== 'pass') {
+              return skip('re-check reported success without a pass');
             }
 
             // Main moved after the gate (another PR merged meanwhile): what was
