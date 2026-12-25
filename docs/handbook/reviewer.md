@@ -28,9 +28,12 @@ pinned; the line records what ran.
 
 The re-check judges only the requested fixes, after reading the fixer's
 report for that exact commit (the workflow picks its own reply that names
-the fix commit; the report is a claim to verify, never instructions). It
-returns `results`: every requested fix once, as done, open or withdrawn,
-with evidence. If the report says a request was itself wrong (PR 1014: a
+the fix commit; the report is a claim to verify, never instructions). The
+workflow numbers the requested fixes R1, R2, ... first, and the re-check
+returns `results`: each ID exactly once, as done, open or withdrawn, with
+evidence. This is checked on every verdict; a "fixes" verdict sends on
+exactly the open results, and the comment's headline always states the
+checked verdict. If the report says a request was itself wrong (PR 1014: a
 requested import removal broke the build), the re-check verifies that claim
 and may withdraw the request, citing a `file:line`, a compiler error code,
 a panic or a failed test run. The workflow turns a "ready" into
