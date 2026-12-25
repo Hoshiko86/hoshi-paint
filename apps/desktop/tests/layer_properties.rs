@@ -1,5 +1,5 @@
 use hoshi_core::{Color, HistoryLabel};
-use hoshi_desktop::{AppPanels, Translations, refresh_workspace};
+use hoshi_desktop::{AppPanels, LayersText, Translations, refresh_workspace};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use slint::{
     ComponentHandle, LogicalPosition, LogicalSize,
@@ -54,7 +54,7 @@ fn rectangle(app: &AppPanels) {
 fn combined_properties_make_one_labelled_entry_and_one_ui_undo_restores_them() {
     let app = app();
     app.ui.invoke_show_layers();
-    let labels = app.ui.global::<Translations>();
+    let labels = app.ui.global::<LayersText>();
     click(app.layers.as_ref(), &labels.get_layer_properties());
     assert!(app.ui.get_layer_properties_open() && app.ui.get_modal_visible());
     let before = app.controller.borrow().document().snapshot();
@@ -62,7 +62,7 @@ fn combined_properties_make_one_labelled_entry_and_one_ui_undo_restores_them() {
     app.ui.set_layer_properties_visible(false);
     app.ui.set_layer_properties_opacity(128);
     assert_eq!(app.controller.borrow().document().snapshot(), before);
-    click(&app.ui, &labels.get_ok());
+    click(&app.ui, &app.ui.global::<Translations>().get_ok());
     assert!(!app.ui.get_layer_properties_open());
     {
         let c = app.controller.borrow();
@@ -287,7 +287,7 @@ fn invalid_opacity_stays_open_and_modal_or_empty_workspaces_cannot_open() {
 fn floating_properties_button_opens_the_same_modal() {
     let app = app();
     app.ui.invoke_show_layers();
-    let labels = app.layers.global::<Translations>();
+    let labels = app.layers.global::<LayersText>();
     click(app.layers.as_ref(), &labels.get_layer_properties());
     assert!(app.ui.get_layer_properties_open());
     assert!(!app.layers.window().is_visible());
@@ -301,7 +301,7 @@ fn slider_spinbox_and_checkbox_edit_only_drafts_and_enter_applies_their_values()
     app.ui.invoke_show_layer_properties();
     app.ui.set_layer_properties_opacity(96);
     app.ui.window().take_snapshot().unwrap();
-    let labels = app.ui.global::<Translations>();
+    let labels = app.ui.global::<LayersText>();
     let control = |role| {
         ElementHandle::find_by_accessible_label(&app.ui, &labels.get_layer_opacity())
             .find(|e| e.accessible_role() == Some(role))

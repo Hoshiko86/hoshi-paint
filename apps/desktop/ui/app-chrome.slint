@@ -2,6 +2,7 @@ import { IconButton } from "icon-button.slint";
 import { Button, LineEdit, ScrollView, Palette } from "std-widgets.slint";
 import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
+import { LayersText } from "text/layers.slint";
 
 export struct DocumentTabRow {
     id: int,
@@ -112,6 +113,6 @@ export component DesktopStatusBar inherits HorizontalLayout {
     Text { text: root.has-document ? root.image-width + " × " + root.image-height + " " + Translations.unit-pixels : ""; color: DesktopTheme.muted-text; font-size: DesktopTheme.font-small; vertical-alignment: center; }
     Text { text: round(root.zoom * 100) + "%"; color: DesktopTheme.text; font-size: DesktopTheme.font-small; vertical-alignment: center; }
     Text { text: Translations.layer; color: DesktopTheme.muted-text; font-size: DesktopTheme.font-small; vertical-alignment: center; }
-    layer-input := LineEdit { width: 140px; enabled: root.has-document; text: root.layer-name; accessible-label: Translations.layer-name;
+    layer-input := LineEdit { width: 140px; enabled: root.has-document; text: root.layer-name; accessible-label: LayersText.layer-name;
         edited(value) => { root.rename(value); self.text = root.layer-name; } }
 }

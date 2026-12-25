@@ -4,7 +4,13 @@
 // keys are used directly by Localizer. Menu getters let tests read back the
 // loaded titles. Keep each section alphabetized.
 macro_rules! catalog_keys {
-    (ui { $($key:ident => $setter:ident $(/ $getter:ident)?,)* } rust { $($rust:ident,)* }) => {
+    (ui $ui:tt rust $rust:tt) => {
+        catalog_keys! { global: Translations; ui $ui rust $rust }
+    };
+    (global: $global:ident; ui { $($key:ident => $setter:ident $(/ $getter:ident)?,)* } rust { $($rust:ident,)* }) => {
+        /// The Slint global that owns this area's properties.
+        pub(in crate::localization) use crate::$global as Text;
+
         /// Slint property keys in catalog order.
         #[cfg(test)]
         pub const UI: &[&str] = &[$(stringify!($key),)*];
@@ -15,13 +21,13 @@ macro_rules! catalog_keys {
 
         /// Read back this area's loaded menu titles.
         #[cfg(test)]
-        pub fn menu_titles(_translations: &crate::Translations<'_>) -> std::collections::BTreeMap<&'static str, slint::SharedString> {
+        pub fn menu_titles(_translations: &Text<'_>) -> std::collections::BTreeMap<&'static str, slint::SharedString> {
             std::collections::BTreeMap::from([$($((stringify!($key), _translations.$getter()),)?)*])
         }
 
         /// Load this area's Slint properties from the selected catalog.
         pub fn apply(
-            translations: &crate::Translations<'_>,
+            translations: &Text<'_>,
             text: impl Fn(&str) -> slint::SharedString,
         ) {
             $(translations.$setter(text(stringify!($key)));)*

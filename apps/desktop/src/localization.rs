@@ -18,14 +18,35 @@ use std::rc::Rc;
 
 macro_rules! catalog_areas {
     ($($area:ident),+ $(,)?) => {
-        fn apply_catalog(translations: &Translations<'_>, text: impl Fn(&str) -> slint::SharedString) {
-            $(keys::$area::apply(translations, &text);)+
+        /// Derive the window bounds from each area's declared global so moving
+        /// an area only requires adding its global line in catalog_keys!.
+        fn apply_translations<'a, W: ComponentHandle>(ui: &'a W, localizer: &Localizer)
+        where
+            Translations<'a>: slint::Global<'a, W>,
+            $(keys::$area::Text<'a>: slint::Global<'a, W>,)+
+        {
+            apply_catalog(ui, |key| {
+                let raw = localizer.text(key);
+                if key.starts_with("menu_") {
+                    menu_text(raw, cfg!(windows)).into()
+                } else {
+                    raw.into()
+                }
+            });
+            apply_locale_and_hints(ui.global::<Translations>(), localizer);
+        }
+
+        fn apply_catalog<'a, W: ComponentHandle>(ui: &'a W, text: impl Fn(&str) -> slint::SharedString)
+        where
+            $(keys::$area::Text<'a>: slint::Global<'a, W>,)+
+        {
+            $(keys::$area::apply(&ui.global::<keys::$area::Text>(), &text);)+
         }
 
         #[cfg(test)]
-        fn loaded_menu_titles(translations: &Translations<'_>) -> BTreeMap<&'static str, slint::SharedString> {
+        fn loaded_menu_titles(ui: &AppWindow) -> BTreeMap<&'static str, slint::SharedString> {
             let mut titles = BTreeMap::new();
-            $(titles.extend(keys::$area::menu_titles(translations));)+
+            $(titles.extend(keys::$area::menu_titles(&ui.global::<keys::$area::Text>()));)+
             titles
         }
 
@@ -336,25 +357,25 @@ fn parse_catalog(source: &str) -> Result<BTreeMap<String, String>, serde_json::E
 }
 
 pub fn apply(ui: &AppWindow, localizer: &Localizer) {
-    apply_translations(ui.global::<Translations>(), localizer);
+    apply_translations(ui, localizer);
 }
 
 /// Applies the selected catalog to the floating Layers host.
 pub fn apply_layers(ui: &LayersWindow, localizer: &Localizer) {
-    apply_translations(ui.global::<Translations>(), localizer);
+    apply_translations(ui, localizer);
 }
 
 /// Applies the selected catalog to the floating Tools host.
 pub(super) fn apply_tools(ui: &crate::ToolsWindow, localizer: &Localizer) {
-    apply_translations(ui.global::<Translations>(), localizer);
+    apply_translations(ui, localizer);
 }
 
 pub fn apply_history(ui: &HistoryWindow, localizer: &Localizer) {
-    apply_translations(ui.global::<Translations>(), localizer);
+    apply_translations(ui, localizer);
 }
 
 pub fn apply_colors(ui: &ColorPickerWindow, localizer: &Localizer) {
-    apply_translations(ui.global::<Translations>(), localizer);
+    apply_translations(ui, localizer);
 }
 
 fn menu_text(raw: &str, keep_markers: bool) -> String {
@@ -371,16 +392,7 @@ fn menu_text(raw: &str, keep_markers: bool) -> String {
     title
 }
 
-fn apply_translations(translations: Translations<'_>, localizer: &Localizer) {
-    let text = |key: &str| -> slint::SharedString {
-        let raw = localizer.text(key);
-        if key.starts_with("menu_") {
-            menu_text(raw, cfg!(windows)).into()
-        } else {
-            raw.into()
-        }
-    };
-    apply_catalog(&translations, text);
+fn apply_locale_and_hints(translations: Translations<'_>, localizer: &Localizer) {
     translations.set_locale(localizer.tag.into());
     let names = KeyNames {
         ctrl: localizer.text("key_ctrl"),
@@ -536,7 +548,7 @@ mod tests {
             let localizer = Localizer::new(&select_preferred([locale]));
             apply(&window, &localizer);
             let translations = window.global::<Translations>();
-            let titles = loaded_menu_titles(&translations);
+            let titles = loaded_menu_titles(&window);
             assert_eq!(
                 titles.keys().copied().collect::<BTreeSet<_>>(),
                 UI_CATALOG_KEYS
@@ -567,6 +579,26 @@ mod tests {
                 localizer.text("crop_to_selection")
             );
         }
+    }
+
+    fn string_properties(source: &str) -> BTreeSet<String> {
+        let tokens: Vec<_> = source
+            .lines()
+            .flat_map(|line| {
+                line.split_once("//")
+                    .map_or(line, |(code, _)| code)
+                    .split_whitespace()
+            })
+            .collect();
+        tokens
+            .windows(4)
+            .filter_map(|parts| match parts {
+                ["in-out", "property", "<string>", name] => {
+                    Some(name.trim_end_matches([';', ':']).to_owned())
+                }
+                _ => None,
+            })
+            .collect()
     }
 
     #[test]
@@ -611,24 +643,20 @@ mod tests {
             .map(|key| key.replace('_', "-"))
             .chain(computed.map(str::to_owned))
             .collect();
-        let source = include_str!("../ui/localization.slint");
-        let tokens: Vec<_> = source
-            .lines()
-            .flat_map(|line| {
-                line.split_once("//")
-                    .map_or(line, |(code, _)| code)
-                    .split_whitespace()
-            })
-            .collect();
-        let actual: BTreeSet<_> = tokens
-            .windows(4)
-            .filter_map(|parts| match parts {
-                ["in-out", "property", "<string>", name] => {
-                    Some(name.trim_end_matches([';', ':']).to_owned())
-                }
-                _ => None,
-            })
-            .collect();
+        let mut actual = string_properties(include_str!("../ui/localization.slint"));
+        let areas = [(include_str!("../ui/text/layers.slint"), keys::layers::UI)];
+        for (source, keys) in areas {
+            let properties = string_properties(source);
+            assert_eq!(
+                properties,
+                keys.iter().map(|key| key.replace('_', "-")).collect()
+            );
+            assert!(
+                actual.is_disjoint(&properties),
+                "duplicate translation properties"
+            );
+            actual.extend(properties);
+        }
 
         let extra: Vec<_> = actual.difference(&expected).collect();
         let missing: Vec<_> = expected.difference(&actual).collect();
@@ -996,7 +1024,7 @@ mod tests {
             "Copia de Background"
         );
         assert_eq!(
-            app.ui.global::<Translations>().get_layer_duplicate(),
+            app.ui.global::<crate::LayersText>().get_layer_duplicate(),
             "Duplicar capa"
         );
     }

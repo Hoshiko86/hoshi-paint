@@ -1,4 +1,5 @@
 catalog_keys! {
+    global: LayersText;
     ui {
         layer_add => set_layer_add,
         layer_copy => set_layer_copy,

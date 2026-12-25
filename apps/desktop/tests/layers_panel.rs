@@ -1,4 +1,4 @@
-use hoshi_desktop::{AppPanels, Translations, refresh_workspace};
+use hoshi_desktop::{AppPanels, LayersText, Translations, refresh_workspace};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use slint::{
     ComponentHandle, LogicalSize, Model,
@@ -54,7 +54,7 @@ fn add_selects_numbered_top_rows_and_each_ui_undo_removes_one() {
     let app = app();
     app.ui.invoke_show_layers();
     app.layers.window().take_snapshot().unwrap();
-    let labels = app.ui.global::<Translations>();
+    let labels = app.ui.global::<LayersText>();
     click(app.layers.as_ref(), &labels.get_layer_add());
     click(app.layers.as_ref(), &labels.get_layer_add());
     let rows = app.ui.get_layers_rows();
@@ -80,7 +80,7 @@ fn duplicate_selects_a_copy_above_the_source_and_undo_removes_it() {
     let app = app();
     app.ui.invoke_show_layers();
     app.layers.window().take_snapshot().unwrap();
-    let labels = app.ui.global::<Translations>();
+    let labels = app.ui.global::<LayersText>();
     let before = app.controller.borrow().document().undo_len();
     let original = app.ui.get_layers_rows().row_data(0).unwrap();
     let duplicate_label = labels.get_layer_duplicate();
@@ -124,7 +124,7 @@ fn duplicate_does_nothing_without_a_document() {
     refresh_workspace(&app.ui, &app.controller);
     app.layers.show().unwrap();
     app.layers.window().take_snapshot().unwrap();
-    let label = app.layers.global::<Translations>().get_layer_duplicate();
+    let label = app.layers.global::<LayersText>().get_layer_duplicate();
     assert_eq!(
         button(app.layers.as_ref(), &label).accessible_enabled(),
         Some(false)
@@ -167,7 +167,7 @@ fn delete_reorder_visibility_and_inline_rename_each_undo_in_one_step() {
     assert!(!app.controller.borrow().document().layers()[1].visible());
     undo(&app, before);
     assert!(app.controller.borrow().document().layers()[1].visible());
-    let label = app.ui.global::<Translations>().get_layer_name();
+    let label = app.ui.global::<LayersText>().get_layer_name();
     let panel = app.layers.as_ref();
     panel.window().take_snapshot().unwrap();
     let field = ElementHandle::find_by_accessible_label(panel, &label)
@@ -236,7 +236,7 @@ fn nonselected_visibility_changes_composite_without_changing_selection() {
     app.ui.invoke_show_layers();
     app.layers.window().take_snapshot().unwrap();
     app.layers.window().take_snapshot().unwrap();
-    let visible = app.ui.global::<Translations>().get_layer_visible();
+    let visible = app.ui.global::<LayersText>().get_layer_visible();
     let checkbox =
         ElementHandle::find_by_accessible_label(app.layers.as_ref(), &format!("{visible} Paint"))
             .next()
@@ -252,7 +252,7 @@ fn button_limits_match_document_layer_count_and_selected_position() {
     let app = app();
     app.ui.invoke_show_layers();
     app.layers.window().take_snapshot().unwrap();
-    let labels = app.ui.global::<Translations>();
+    let labels = app.ui.global::<LayersText>();
     assert_eq!(
         button(app.layers.as_ref(), &labels.get_layer_delete()).accessible_enabled(),
         Some(false)
@@ -412,7 +412,7 @@ fn layer_thumbnails_stay_cached_during_drag_and_update_only_the_committed_image(
         assert!(size.width < layer_list.size().width);
         assert!(image.absolute_position().y + size.height <= list_bottom);
     }
-    let labels = app.ui.global::<Translations>();
+    let labels = app.ui.global::<LayersText>();
     for label in [
         labels.get_layer_add(),
         labels.get_layer_delete(),
@@ -489,7 +489,7 @@ fn merge_button_shows_shortcut_and_disables_after_merging_to_bottom() {
     app.ui.invoke_show_layers();
     let panel = app.layers.as_ref();
     panel.window().take_snapshot().unwrap();
-    let label = panel.global::<Translations>().get_layer_merge();
+    let label = panel.global::<LayersText>().get_layer_merge();
     let merge = button(panel, &label);
     assert_eq!(merge.accessible_enabled(), Some(true));
     let origin = merge.absolute_position();

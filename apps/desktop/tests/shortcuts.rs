@@ -1,7 +1,8 @@
 use hoshi_core::{Color, Document};
 use hoshi_desktop::key_position::simulate_press;
 use hoshi_desktop::{
-    AppPanels, AppWindow, ClipboardCommand, ImageDialog, Translations, refresh_workspace,
+    AppPanels, AppWindow, ClipboardCommand, ImageDialog, LayersText, Translations,
+    refresh_workspace,
 };
 use i_slint_backend_testing::{
     AccessibleRole, ElementHandle, TestingBackend, TestingBackendOptions, get_mocked_time,
@@ -147,7 +148,7 @@ fn shortcuts_reach_the_application_from_an_in_window_floating_panel_button() {
     let clicks = Rc::new(Cell::new(0));
     let observed = clicks.clone();
     ui.on_layer_add(move || observed.set(observed.get() + 1));
-    let label = ui.global::<Translations>().get_layer_add();
+    let label = ui.global::<LayersText>().get_layer_add();
     ElementHandle::find_by_accessible_label(ui, &label)
         .find(|element| element.accessible_role() == Some(AccessibleRole::Button))
         .unwrap()
@@ -947,9 +948,9 @@ fn floating_layers_tooltip_shows_add_shortcut_and_rename_keeps_editing_keys() {
     panel.window().set_size(LogicalSize::new(360., 520.));
     ui.invoke_show_layers();
     panel.window().take_snapshot().unwrap();
-    let translations = panel.global::<Translations>();
-    let add = translations.get_layer_add();
-    let hint = translations.get_hint_layer_add();
+    let labels = panel.global::<LayersText>();
+    let add = labels.get_layer_add();
+    let hint = panel.global::<Translations>().get_hint_layer_add();
     assert_eq!(
         hint,
         if cfg!(target_os = "macos") {
@@ -977,7 +978,7 @@ fn floating_layers_tooltip_shows_add_shortcut_and_rename_keeps_editing_keys() {
 
     layer_chord(ui, "a", &[Key::Control]);
     assert!(ui.get_has_selection());
-    ElementHandle::find_by_accessible_label(panel, &translations.get_layer_name())
+    ElementHandle::find_by_accessible_label(panel, &labels.get_layer_name())
         .next()
         .unwrap()
         .mock_single_click(PointerEventButton::Left);
