@@ -33,10 +33,10 @@
    }
   ]
  },
- "generated": "2026-12-25T15:53:35+00:00",
+ "generated": "2026-12-25T15:54:26+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 3,
+ "active": 2,
  "rows": [
   {
    "issue": 1028,
@@ -53,40 +53,11 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 1435,
-   "elapsed_seconds": 2192,
+   "elapsed_seconds": 2243,
    "started": "2026-12-25T15:17:03+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/issues/1028"
-  },
-  {
-   "issue": 874,
-   "title": "[SAVE-2] A failed flat export keeps the redo steps",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/874",
-   "pr": 1037,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1037",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": {
-    "audits": 1,
-    "findings": 3,
-    "accepted": 0,
-    "resolved": 0,
-    "declined": 0,
-    "deferred": 3,
-    "answered_at": "2026-12-25T15:44:24+00:00"
-   },
-   "active_seconds": 2128,
-   "elapsed_seconds": 2131,
-   "started": "2026-12-25T15:18:04+00:00",
-   "finished": null,
-   "run_started": "2026-12-25T15:42:34Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51808919166"
   },
   {
    "issue": 940,
@@ -110,8 +81,8 @@
     "deferred": 1,
     "answered_at": "2026-12-25T15:42:22+00:00"
    },
-   "active_seconds": 2128,
-   "elapsed_seconds": 2128,
+   "active_seconds": 2179,
+   "elapsed_seconds": 2179,
    "started": "2026-12-25T15:18:07+00:00",
    "finished": null,
    "run_started": "2026-12-25T15:40:41Z",
@@ -347,6 +318,35 @@
    "finished": "2026-12-25T15:14:13+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1027"
+  },
+  {
+   "issue": 874,
+   "title": "[SAVE-2] A failed flat export keeps the redo steps",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/874",
+   "pr": 1037,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1037",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": {
+    "audits": 1,
+    "findings": 3,
+    "accepted": 0,
+    "resolved": 0,
+    "declined": 0,
+    "deferred": 3,
+    "answered_at": "2026-12-25T15:44:24+00:00"
+   },
+   "active_seconds": 2145,
+   "elapsed_seconds": 2148,
+   "started": "2026-12-25T15:18:04+00:00",
+   "finished": "2026-12-25T15:53:52+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1037"
   },
   {
    "issue": 1006,
