@@ -2,17 +2,68 @@
  "pipeline": {
   "slots_used": 1,
   "slots": 4,
-  "up_next": [],
+  "up_next": [
+   {
+    "issue": 874,
+    "title": "[SAVE-2] A failed flat export keeps the redo steps",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/874",
+    "first": false,
+    "state": "next",
+    "waits": "Starts at the next dispatch"
+   },
+   {
+    "issue": 940,
+    "title": "[LINE-DIRTY] A pending Line/Curve edit marks the tab as changed",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/940",
+    "first": false,
+    "state": "next",
+    "waits": "Starts at the next dispatch"
+   }
+  ],
   "held": [],
   "main_red": false,
   "codex_running": 0,
-  "merge_line": []
+  "merge_line": [
+   {
+    "pr": 1029,
+    "title": "Independent audit: keep split save/history modules on the guarded paths",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1029",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": false,
+    "opened": "2026-12-25T15:17:31Z",
+    "since": "2026-12-25T15:17:35Z",
+    "runner_wait_since": null,
+    "blocks": []
+   }
+  ]
  },
- "generated": "2026-12-25T15:16:47+00:00",
+ "generated": "2026-12-25T15:17:32+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 0,
+ "active": 1,
  "rows": [
+  {
+   "issue": 1028,
+   "title": "[PANELS-1] Keep floating panels open across file, document and layer commands",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1028",
+   "pr": null,
+   "pr_url": null,
+   "phase": "idle",
+   "label": "Started, nothing running",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 29,
+   "elapsed_seconds": 29,
+   "started": "2026-12-25T15:17:03+00:00",
+   "finished": null,
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/1028"
+  },
   {
    "issue": 1000,
    "title": "[CLONE-3] Clone Stamp in the desktop app: Tools button, L key and brush options",
