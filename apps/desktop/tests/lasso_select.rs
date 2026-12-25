@@ -1,7 +1,9 @@
 use hoshi_controller::{Color, Controller, Tool};
 use hoshi_core::geometry::Point;
 use hoshi_core::{SelectionArea, SelectionMode};
-use hoshi_desktop::{AppWindow, SharedController, Translations, create_app, refresh_workspace};
+use hoshi_desktop::{
+    AppWindow, SharedController, ToolsText, Translations, create_app, refresh_workspace,
+};
 use i_slint_backend_testing::{
     AccessibleRole, ElementHandle, TestingBackend, TestingBackendOptions,
 };
@@ -62,7 +64,8 @@ fn drag(ui: &AppWindow, vertices: [Point; 3], modifier: Option<Key>) {
 fn lasso_button_and_freehand_drags_replace_add_and_subtract() {
     let (ui, state) = app();
     let text = ui.global::<Translations>();
-    let button = ElementHandle::find_by_accessible_label(&ui, &text.get_lasso_select())
+    let tools = ui.global::<ToolsText>();
+    let button = ElementHandle::find_by_accessible_label(&ui, &tools.get_lasso_select())
         .find(|element| element.accessible_role() == Some(AccessibleRole::Button))
         .unwrap();
     button.mock_single_click(PointerEventButton::Left);
@@ -97,6 +100,6 @@ fn lasso_button_and_freehand_drags_replace_add_and_subtract() {
             .get_history_rows()
             .row_data(state.borrow().history_position())
             .unwrap();
-        assert_eq!(row.label, text.get_lasso_select());
+        assert_eq!(row.label, tools.get_lasso_select());
     }
 }

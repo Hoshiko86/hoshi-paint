@@ -304,7 +304,7 @@ fn select_line_from_rail(ui: &AppWindow) {
 
 #[test]
 fn pencil_draws_one_pixel_lines_in_both_colors_regardless_of_brush_width() {
-    use hoshi_desktop::Translations;
+    use hoshi_desktop::ToolsText;
     use i_slint_backend_testing::{ElementHandle, TestingBackend, TestingBackendOptions};
     use slint::Model;
 
@@ -333,7 +333,7 @@ fn pencil_draws_one_pixel_lines_in_both_colors_regardless_of_brush_width() {
     ui.invoke_edit_stroke_width_pixels(25.);
     assert_eq!(state.borrow().brush_width(), 25.);
     ui.window().take_snapshot().unwrap();
-    let text = ui.global::<Translations>();
+    let text = ui.global::<ToolsText>();
     assert_eq!(text.get_hint_pencil(), "P");
     ElementHandle::find_by_accessible_label(&ui, &text.get_pencil())
         .next()

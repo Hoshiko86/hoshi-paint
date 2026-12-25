@@ -1,5 +1,5 @@
 use hoshi_controller::{Color, Tool};
-use hoshi_desktop::{AppPanels, Translations, refresh_workspace};
+use hoshi_desktop::{AppPanels, ToolsText, Translations, refresh_workspace};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use slint::platform::{PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, LogicalPosition, LogicalSize, SharedString};
@@ -26,7 +26,7 @@ fn button(ui: &impl ComponentHandle, label: &str) -> ElementHandle {
         .unwrap_or_else(|| panic!("missing button {label}"))
 }
 
-fn labels(translations: &Translations<'_>) -> [SharedString; 13] {
+fn labels(translations: &ToolsText<'_>) -> [SharedString; 13] {
     [
         translations.get_move_pixels(),
         translations.get_rectangle_select(),
@@ -49,11 +49,11 @@ fn tools_start_floating_and_each_button_selects_its_tool() {
     let app = app();
     app.ui.set_in_window_panels(true);
     app.ui.window().take_snapshot().unwrap();
-    let text = app.ui.global::<Translations>();
+    let text = app.ui.global::<ToolsText>();
     assert!(app.ui.get_tools_visible());
     assert_two_column_grid(&app.ui, &text);
     assert_eq!(
-        button(&app.ui, &text.get_tools()).accessible_checked(),
+        button(&app.ui, &app.ui.global::<Translations>().get_tools()).accessible_checked(),
         Some(true)
     );
     assert!(!app.tools.window().is_visible());
@@ -163,7 +163,7 @@ fn floating_tools_toggle_and_close_preserve_canvas_space() {
     assert!(!app.tools.window().is_visible());
 }
 
-fn assert_two_column_grid(ui: &impl ComponentHandle, text: &Translations<'_>) {
+fn assert_two_column_grid(ui: &impl ComponentHandle, text: &ToolsText<'_>) {
     let [
         pixels,
         select,
@@ -198,7 +198,7 @@ fn assert_two_column_grid(ui: &impl ComponentHandle, text: &Translations<'_>) {
 
 fn assert_tool_buttons_select(
     ui: &impl ComponentHandle,
-    text: &Translations<'_>,
+    text: &ToolsText<'_>,
     controller: &hoshi_desktop::SharedController,
 ) {
     for (label, tool) in labels(text).iter().zip([
@@ -234,8 +234,11 @@ fn owned_floating_tools_use_two_columns_and_sync_the_checked_tool() {
     app.ui.invoke_choose_tool("paintbrush".into());
     app.ui.invoke_show_tools();
     app.tools.window().take_snapshot().unwrap();
-    let floating_text = app.tools.global::<Translations>();
-    let close = button(app.tools.as_ref(), &floating_text.get_close_panel());
+    let floating_text = app.tools.global::<ToolsText>();
+    let close = button(
+        app.tools.as_ref(),
+        &app.tools.global::<Translations>().get_close_panel(),
+    );
     let width = app.tools.window().size().width as f32 / app.tools.window().scale_factor();
     assert_header_button_fits(&close, 0., width);
     assert_two_column_grid(app.tools.as_ref(), &floating_text);

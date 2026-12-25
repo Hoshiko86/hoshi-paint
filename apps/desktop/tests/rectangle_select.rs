@@ -1,6 +1,7 @@
 use hoshi_controller::{Color, Tool};
 use hoshi_desktop::{
-    AppWindow, SelectModeChoice, SharedController, Translations, create_app, refresh_workspace,
+    AppWindow, SelectModeChoice, SharedController, ToolsText, Translations, create_app,
+    refresh_workspace,
 };
 use i_slint_backend_testing::{
     AccessibleRole, ElementHandle, TestingBackend, TestingBackendOptions,
@@ -32,7 +33,8 @@ fn app() -> (AppWindow, SharedController) {
 fn repeated_s_cycles_through_rectangle_lasso_and_ellipse_select() {
     let (ui, state) = app();
     let text = ui.global::<Translations>();
-    let button = ElementHandle::find_by_accessible_label(&ui, &text.get_rectangle_select())
+    let tools = ui.global::<ToolsText>();
+    let button = ElementHandle::find_by_accessible_label(&ui, &tools.get_rectangle_select())
         .find(|element| element.accessible_role() == Some(AccessibleRole::Button))
         .unwrap();
     button.mock_single_click(PointerEventButton::Left);
@@ -41,10 +43,10 @@ fn repeated_s_cycles_through_rectangle_lasso_and_ellipse_select() {
 
     ui.invoke_choose_tool("paintbrush".into());
     assert_eq!(button.accessible_checked(), Some(false));
-    let lasso = ElementHandle::find_by_accessible_label(&ui, &text.get_lasso_select())
+    let lasso = ElementHandle::find_by_accessible_label(&ui, &tools.get_lasso_select())
         .find(|element| element.accessible_role() == Some(AccessibleRole::Button))
         .unwrap();
-    let ellipse = ElementHandle::find_by_accessible_label(&ui, &text.get_ellipse_select())
+    let ellipse = ElementHandle::find_by_accessible_label(&ui, &tools.get_ellipse_select())
         .find(|element| element.accessible_role() == Some(AccessibleRole::Button))
         .unwrap();
     for tool in [
@@ -106,10 +108,7 @@ fn canvas_drags_replace_add_and_subtract_then_enter_deselects() {
         .get_history_rows()
         .row_data(state.borrow().history_position())
         .unwrap();
-    assert_eq!(
-        row.label,
-        ui.global::<Translations>().get_rectangle_select()
-    );
+    assert_eq!(row.label, ui.global::<ToolsText>().get_rectangle_select());
 
     drag(&ui, 60., 110., Some(Key::Control));
     assert_eq!(state.borrow().selection_bounds(), Some((40, 30, 110, 70)));

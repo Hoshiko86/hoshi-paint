@@ -1,7 +1,8 @@
 use hoshi_controller::{Color, Tool};
 use hoshi_core::{Document, PixelStore};
 use hoshi_desktop::{
-    AppPanels, AppWindow, FloodModeChoice, FloodSamplingChoice, Translations, refresh_workspace,
+    AppPanels, AppWindow, FloodModeChoice, FloodSamplingChoice, ToolsText, Translations,
+    refresh_workspace,
 };
 use i_slint_backend_testing::{
     AccessibleRole, ElementHandle, TestingBackend, TestingBackendOptions,
@@ -68,11 +69,12 @@ fn assert_history(app: &AppPanels, label: &str) {
 fn buttons_select_flood_tools_and_show_shortcut_hints() {
     let app = app();
     let text = app.ui.global::<Translations>();
+    let tools = app.ui.global::<ToolsText>();
     assert_eq!(text.get_hint_magic_wand(), "S");
     assert_eq!(text.get_hint_paint_bucket(), "F");
     for (label, tool) in [
-        (text.get_magic_wand(), Tool::MagicWand),
-        (text.get_paint_bucket(), Tool::PaintBucket),
+        (tools.get_magic_wand(), Tool::MagicWand),
+        (tools.get_paint_bucket(), Tool::PaintBucket),
     ] {
         let button = ElementHandle::find_by_accessible_label(&app.ui, &label)
             .find(|element| element.accessible_role() == Some(AccessibleRole::Button))
