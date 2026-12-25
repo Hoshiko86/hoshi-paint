@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 3,
   "slots": 4,
   "up_next": [],
   "held": [],
@@ -21,22 +21,22 @@
    },
    {
     "pr": 1066,
-    "title": "Re-check may withdraw a wrong fix request, with evidence",
+    "title": "Bot posts can't carry hidden pipeline markers from model text",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1066",
     "stage": "review",
     "waits": "Waiting for Claude's review",
     "auto": false,
     "opened": "2026-12-25T23:11:39Z",
-    "since": "2026-12-25T23:14:12Z",
+    "since": "2026-12-25T23:40:04Z",
     "runner_wait_since": null,
     "blocks": []
    }
   ]
  },
- "generated": "2026-12-25T23:39:23+00:00",
+ "generated": "2026-12-25T23:40:14+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
- "active": 1,
+ "active": 2,
  "rows": [
   {
    "issue": 1067,
@@ -52,12 +52,33 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 747,
-   "elapsed_seconds": 750,
+   "active_seconds": 798,
+   "elapsed_seconds": 801,
    "started": "2026-12-25T23:26:53+00:00",
    "finished": null,
    "run_started": "2026-12-25T23:26:56Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51864130063"
+  },
+  {
+   "issue": 1069,
+   "title": "[FX-3] Repeat the last effect in the controller",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1069",
+   "pr": null,
+   "pr_url": null,
+   "phase": "idle",
+   "label": "Started, nothing running",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 0,
+   "elapsed_seconds": -6,
+   "started": "2026-12-25T23:40:21+00:00",
+   "finished": null,
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/1069"
   },
   {
    "issue": 1005,
@@ -320,7 +341,7 @@
     "deferred": 3,
     "answered_at": "2026-12-25T15:44:24+00:00"
    },
-   "active_seconds": 2145,
+   "active_seconds": 678,
    "elapsed_seconds": 2148,
    "started": "2026-12-25T15:18:04+00:00",
    "finished": "2026-12-25T15:53:52+00:00",
@@ -349,7 +370,7 @@
     "deferred": 1,
     "answered_at": "2026-12-25T15:42:22+00:00"
    },
-   "active_seconds": 4979,
+   "active_seconds": 3628,
    "elapsed_seconds": 5317,
    "started": "2026-12-25T15:18:07+00:00",
    "finished": "2026-12-25T16:46:44+00:00",
