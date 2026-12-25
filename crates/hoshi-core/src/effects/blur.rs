@@ -4,7 +4,8 @@ use super::{
 use crate::convert::{channel_u8, index_f64, pixel_index, saturating_u8, signed_f64, size_u64};
 use crate::{Color, HistoryLabel, MemoryReservation};
 
-/// Paint.NET 3.36's integer kernel. Linear-light filtering with the sRGB
+/// Uses Paint.NET 3.36's integer kernel weights and averages alpha using
+/// only those spatial weights. Linear-light filtering with the sRGB
 /// transfer curve is Hoshi's interpretation of "sRGB gamma". The exact 5.x
 /// formula is unpublished and comparison with 5.2 output is pending.
 pub(super) struct GaussianBlur;
@@ -126,11 +127,11 @@ impl Sums {
             return;
         }
         let a = i64::from(c.a);
+        self.alpha += wy * a;
         let p = wy * (a + (a >> 7));
-        // Only the sample multiplier is truncated here. The divisor is
+        // Only the RGB sample multiplier is truncated here. The divisor is
         // shifted once, after combining all columns.
         self.wc += p;
-        self.alpha += (p >> 8) * a;
         let channels = [c.r, c.g, c.b];
         if let Some(table) = table {
             let w = signed_f64(wy * a);
@@ -188,4 +189,31 @@ fn encode(l: f64) -> u8 {
         1.055 * l.powf(1. / 2.4) - 0.055
     };
     saturating_u8((value * 255.).round())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Color, Effect, GaussianBlur};
+    use crate::PixelStore;
+    use crate::effects::{ParamValue, render_layer, validate};
+
+    #[test]
+    fn blur_preserves_uniform_translucent_alpha_in_both_gamma_modes() {
+        for alpha in [128, 15] {
+            let source = PixelStore::new(5, 5, Color::rgba(3, 100, 235, alpha));
+            for gamma in [0, 1] {
+                let params = validate(
+                    GaussianBlur.schema(),
+                    &[ParamValue::Int(2), ParamValue::Choice(gamma)],
+                )
+                .unwrap();
+                let out = render_layer(&GaussianBlur, &params, &source).unwrap();
+                for y in 0..5 {
+                    for x in 0..5 {
+                        assert_eq!(out.get(x, y).a, alpha, "gamma={gamma}, ({x}, {y})");
+                    }
+                }
+            }
+        }
+    }
 }
