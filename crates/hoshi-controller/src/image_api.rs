@@ -4,6 +4,7 @@ use super::{
     Anchor, Color, Controller, ControllerError, Document, EditState, Error, ImageTransform,
     InputModifiers, LayerTransform, ResizeOptions, Tool,
 };
+use hoshi_core::PixelStore;
 
 impl Controller {
     /// Refuses saving or exporting until the active effect is applied or canceled.
@@ -19,6 +20,14 @@ impl Controller {
         self.pointer_up()?;
         self.finish_edit()?;
         self.document.flatten_for_save(matte)?;
+        Ok(())
+    }
+    /// Flattens using the current document's staged export pixels.
+    pub fn flatten_for_export_with(&mut self, pixels: PixelStore) -> Result<(), ControllerError> {
+        self.check_save_preview()?;
+        self.pointer_up()?;
+        self.finish_edit()?;
+        self.document.flatten_for_save_with(pixels)?;
         Ok(())
     }
     /// Releases derived render data without changing the document.

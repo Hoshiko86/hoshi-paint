@@ -17,6 +17,8 @@ impl DocumentTab {
         let pixels = document
             .flattened_pixels(background)
             .map_err(ControllerError::from)?;
+        // Share the staged tiles with the checkpoint after the write succeeds.
+        let checkpoint_pixels = pixels.clone();
         let staged = Document::from_pixels(
             document.width(),
             document.height(),
@@ -27,7 +29,11 @@ impl DocumentTab {
         files::save_atomic(path, &staged, format, quality)?;
 
         // A flatten checkpoint discards redo, so only attempt it after replacement.
-        if self.controller.flatten_for_export(background).is_ok() {
+        if self
+            .controller
+            .flatten_for_export_with(checkpoint_pixels)
+            .is_ok()
+        {
             self.mark_saved();
         } else {
             // The file is saved, but even a previously clean tab now differs from it.

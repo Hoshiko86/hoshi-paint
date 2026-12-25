@@ -140,6 +140,51 @@ fn resizing_is_premultiplied_and_resolution_is_undoable_even_without_resampling(
     }
 }
 #[test]
+fn staged_flatten_matches_save_layers_history_and_undo() {
+    let layered = || {
+        let mut doc = Document::new_with_background(2, 3, 96., Color::TRANSPARENT).unwrap();
+        doc.add_layer("Ink").unwrap();
+        pixel(&mut doc, 1, 1, Color::rgba(10, 20, 30, 128));
+        doc
+    };
+    let matte = Some(Color::rgba(255, 255, 255, 255));
+    let mut direct = layered();
+    let mut staged = layered();
+    let before = staged.snapshot();
+    let pixels = staged.flattened_pixels(matte).unwrap();
+    direct.flatten_for_save(matte).unwrap();
+    staged.flatten_for_save_with(pixels).unwrap();
+    assert_eq!(staged.layers().len(), 1);
+    assert_eq!(staged.snapshot(), direct.snapshot());
+    assert_eq!(staged.history_steps(), direct.history_steps());
+    assert_eq!(
+        staged.history_steps().last().unwrap().label,
+        hoshi_core::HistoryLabel::FlattenForSave
+    );
+    assert!(direct.undo().unwrap());
+    assert!(staged.undo().unwrap());
+    assert_eq!(staged.snapshot(), before);
+    assert_eq!(staged.snapshot(), direct.snapshot());
+}
+
+#[test]
+fn staged_flatten_rejects_wrong_dimensions_without_changing_document() {
+    let mut doc = fixture();
+    doc.add_layer("Ink").unwrap();
+    let before = doc.snapshot();
+    let history = doc.history_steps();
+    for (width, height) in [(1, 3), (2, 4)] {
+        let pixels = hoshi_core::PixelStore::new(width, height, Color::TRANSPARENT);
+        assert!(matches!(
+            doc.flatten_for_save_with(pixels),
+            Err(Error::InvalidDimensions)
+        ));
+        assert_eq!(doc.snapshot(), before);
+        assert_eq!(doc.history_steps(), history);
+    }
+}
+
+#[test]
 fn flatten_preserves_composite_and_undo_restores_hidden_layers_and_properties() {
     let mut d = fixture();
     d.add_layer("Visible ink").unwrap();

@@ -261,9 +261,7 @@ impl FileDialogs for PngDialog {
     }
 }
 
-fn layered_app(path: &Path) -> (AppWindow, SharedController) {
-    i_slint_backend_testing::init_no_event_loop();
-    let (ui, state) = create_app_with_dialogs(Rc::new(PngDialog(path.into()))).unwrap();
+fn large_layered_document() -> Document {
     // Touch every tile so each flattened copy needs 4 MiB.
     let mut pixels = PixelStore::new(1024, 1024, Color::TRANSPARENT);
     for y in (0..1024).step_by(TILE_SIZE as usize) {
@@ -271,11 +269,54 @@ fn layered_app(path: &Path) -> (AppWindow, SharedController) {
             pixels.set(x, y, Color::rgba(10, 20, 30, 255)).unwrap();
         }
     }
-    let document = Document::from_pixels(1024, 1024, 96., pixels).unwrap();
+    let mut document = Document::from_pixels(1024, 1024, 96., pixels).unwrap();
+    document.add_layer("Second").unwrap();
+    document
+}
+
+fn reserve_all_but_one_composite_and_png_scratch() -> MemoryReservation {
+    MemoryReservation::new(memory_budget() - memory_usage() - 6 * 1024 * 1024).unwrap()
+}
+
+#[test]
+fn flat_export_reuses_staged_tiles_with_room_for_one_composite() {
+    run_isolated(
+        "save_failures::flat_export_reuses_staged_tiles_with_room_for_one_composite",
+        || {
+            let dir = tempfile::tempdir().unwrap();
+            let path = dir.path().join("export.png");
+            let mut workspace = Workspace::default();
+            workspace.replace_document(large_layered_document());
+            let reservation = reserve_all_but_one_composite_and_png_scratch();
+            workspace.save_to(&path, 95, true).unwrap();
+            drop(reservation);
+            let saved = files::load(&path, "Background").unwrap();
+            assert_eq!(workspace.document().layers().len(), 1);
+            assert_eq!(
+                workspace.document().layers()[0].pixels(),
+                saved.layers()[0].pixels()
+            );
+            assert!(!workspace.active_tab().unwrap().dirty());
+        },
+    );
+}
+
+fn layered_app(path: &Path, document: Document) -> (AppWindow, SharedController) {
+    i_slint_backend_testing::init_no_event_loop();
+    let (ui, state) = create_app_with_dialogs(Rc::new(PngDialog(path.into()))).unwrap();
     state.borrow_mut().replace_document(document);
-    state.borrow_mut().add_layer("Second").unwrap();
     refresh_workspace(&ui, &state);
     (ui, state)
+}
+
+fn failing_checkpoint_app(path: &Path) -> (AppWindow, SharedController) {
+    // Reload without history so the first checkpoint needs the missing directory.
+    let bytes = large_layered_document().encode_project().unwrap();
+    let mut document = Document::decode_project(&bytes).unwrap();
+    document
+        .set_history_directory(path.with_extension("missing"))
+        .unwrap();
+    layered_app(path, document)
 }
 
 fn prompt_for_flat_save(ui: &AppWindow, action: FileAction) {
@@ -286,9 +327,7 @@ fn prompt_for_flat_save(ui: &AppWindow, action: FileAction) {
 }
 
 fn fail_flatten_after_write(ui: &AppWindow, path: &Path) {
-    // Leave room for staging and PNG scratch space, but not two flattened copies.
-    let reservation =
-        MemoryReservation::new(memory_budget() - memory_usage() - 6 * 1024 * 1024).unwrap();
+    let reservation = reserve_all_but_one_composite_and_png_scratch();
     ui.invoke_confirm_save_configuration(true);
     drop(reservation);
     assert!(path.is_file(), "{}", ui.get_file_error());
@@ -306,7 +345,7 @@ fn close_keeps_layers_when_flatten_fails_after_write() {
         || {
             let dir = tempfile::tempdir().unwrap();
             let path = dir.path().join("close.png");
-            let (ui, state) = layered_app(&path);
+            let (ui, state) = failing_checkpoint_app(&path);
             let before = state.borrow().document().snapshot();
             prompt_for_flat_save(&ui, FileAction::Close);
             fail_flatten_after_write(&ui, &path);
@@ -324,7 +363,7 @@ fn exit_stops_before_second_tab_when_flatten_fails_after_write() {
         || {
             let dir = tempfile::tempdir().unwrap();
             let path = dir.path().join("exit.png");
-            let (ui, state) = layered_app(&path);
+            let (ui, state) = failing_checkpoint_app(&path);
             let first = state.borrow().active_id();
             state
                 .borrow_mut()
@@ -350,7 +389,7 @@ fn exit_stops_before_second_tab_when_flatten_fails_after_write() {
 fn close_removes_tab_after_successful_flat_save() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("close.png");
-    let (ui, state) = layered_app(&path);
+    let (ui, state) = layered_app(&path, large_layered_document());
     prompt_for_flat_save(&ui, FileAction::Close);
     ui.invoke_confirm_save_configuration(true);
     assert!(path.is_file());
