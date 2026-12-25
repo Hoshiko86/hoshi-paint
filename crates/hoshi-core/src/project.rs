@@ -112,7 +112,17 @@ impl Document {
     /// Explicit, undoable preparation for a flat format, after user consent.
     pub fn flatten_for_save(&mut self, matte: Option<Color>) -> Result<(), Error> {
         self.finish_pixels()?;
-        let pixels = self.flattened_pixels(matte)?;
+        self.flatten_for_save_with(self.flattened_pixels(matte)?)
+    }
+    /// Applies an undoable flatten using a staged composite.
+    /// Finish edits before staging `flattened_pixels(matte)` and leave the
+    /// document unchanged until this call. A size mismatch is rejected before
+    /// finishing any floating pixels.
+    pub fn flatten_for_save_with(&mut self, pixels: PixelStore) -> Result<(), Error> {
+        if pixels.width() != self.width() || pixels.height() != self.height() {
+            return Err(Error::InvalidDimensions);
+        }
+        self.finish_pixels()?;
         if self.state.layers.len() == 1
             && self.state.layers[0].visible
             && self.state.layers[0].opacity == 255

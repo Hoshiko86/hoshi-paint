@@ -60,7 +60,6 @@ fn bind_open(ui: &AppWindow, state: SharedController, target: Rc<Cell<Option<(u3
             )
         };
         ui.invoke_clear_navigation_state();
-        crate::panel_hosts::close_adjustment_panels(&ui);
         selected.set(Some((draft.0, draft.1)));
         ui.set_layer_properties_name(draft.2.into());
         ui.set_layer_properties_visible(draft.3);

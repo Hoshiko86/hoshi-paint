@@ -1,13 +1,21 @@
 use crate::support::{layered, run_isolated};
 use hoshi_core::{
     Color, Document, HistoryLabel, ImageTransform, MemoryReservation, PixelStore, ProjectError,
-    memory_budget, memory_usage,
+    TILE_SIZE, memory_budget, memory_usage,
 };
 use hoshi_desktop::{
+    AppWindow, FileAction, SharedController, create_app_with_dialogs,
+    documents::FileDialogs,
     files::{self, FileError, FileFormat},
+    refresh_workspace,
     workspace::{Workspace, WorkspaceError},
 };
-use std::{ffi::OsString, fs, path::Path};
+use std::{
+    ffi::OsString,
+    fs,
+    path::{Path, PathBuf},
+    rc::Rc,
+};
 
 fn entries(dir: &Path) -> Vec<OsString> {
     let mut names: Vec<_> = fs::read_dir(dir)
@@ -239,6 +247,154 @@ fn failed_checkpoint_after_write_updates_path_but_leaves_tab_dirty() {
         hoshi_desktop::workspace::TabName::File("export.png".into())
     );
     assert_eq!(workspace.recent().front(), tab.path.as_ref());
+}
+
+struct PngDialog(PathBuf);
+
+impl FileDialogs for PngDialog {
+    fn open(&self, _: &slint::Window) -> Option<Vec<PathBuf>> {
+        None
+    }
+
+    fn save(&self, _: &slint::Window, _: &Path) -> Option<PathBuf> {
+        Some(self.0.clone())
+    }
+}
+
+fn large_layered_document() -> Document {
+    // Touch every tile so each flattened copy needs 4 MiB.
+    let mut pixels = PixelStore::new(1024, 1024, Color::TRANSPARENT);
+    for y in (0..1024).step_by(TILE_SIZE as usize) {
+        for x in (0..1024).step_by(TILE_SIZE as usize) {
+            pixels.set(x, y, Color::rgba(10, 20, 30, 255)).unwrap();
+        }
+    }
+    let mut document = Document::from_pixels(1024, 1024, 96., pixels).unwrap();
+    document.add_layer("Second").unwrap();
+    document
+}
+
+fn reserve_all_but_one_composite_and_png_scratch() -> MemoryReservation {
+    MemoryReservation::new(memory_budget() - memory_usage() - 6 * 1024 * 1024).unwrap()
+}
+
+#[test]
+fn flat_export_reuses_staged_tiles_with_room_for_one_composite() {
+    run_isolated(
+        "save_failures::flat_export_reuses_staged_tiles_with_room_for_one_composite",
+        || {
+            let dir = tempfile::tempdir().unwrap();
+            let path = dir.path().join("export.png");
+            let mut workspace = Workspace::default();
+            workspace.replace_document(large_layered_document());
+            let reservation = reserve_all_but_one_composite_and_png_scratch();
+            workspace.save_to(&path, 95, true).unwrap();
+            drop(reservation);
+            let saved = files::load(&path, "Background").unwrap();
+            assert_eq!(workspace.document().layers().len(), 1);
+            assert_eq!(
+                workspace.document().layers()[0].pixels(),
+                saved.layers()[0].pixels()
+            );
+            assert!(!workspace.active_tab().unwrap().dirty());
+        },
+    );
+}
+
+fn layered_app(path: &Path, document: Document) -> (AppWindow, SharedController) {
+    i_slint_backend_testing::init_no_event_loop();
+    let (ui, state) = create_app_with_dialogs(Rc::new(PngDialog(path.into()))).unwrap();
+    state.borrow_mut().replace_document(document);
+    refresh_workspace(&ui, &state);
+    (ui, state)
+}
+
+fn failing_checkpoint_app(path: &Path) -> (AppWindow, SharedController) {
+    // Reload without history so the first checkpoint needs the missing directory.
+    let bytes = large_layered_document().encode_project().unwrap();
+    let mut document = Document::decode_project(&bytes).unwrap();
+    document
+        .set_history_directory(path.with_extension("missing"))
+        .unwrap();
+    layered_app(path, document)
+}
+
+fn prompt_for_flat_save(ui: &AppWindow, action: FileAction) {
+    ui.invoke_file_action(action);
+    assert!(ui.get_file_prompt_visible());
+    ui.invoke_file_prompt_response(0);
+    assert!(ui.get_save_config_visible());
+}
+
+fn fail_flatten_after_write(ui: &AppWindow, path: &Path) {
+    let reservation = reserve_all_but_one_composite_and_png_scratch();
+    ui.invoke_confirm_save_configuration(true);
+    drop(reservation);
+    assert!(path.is_file(), "{}", ui.get_file_error());
+    assert!(
+        ui.get_file_error()
+            .contains(path.to_string_lossy().as_ref())
+    );
+    assert!(!ui.get_file_prompt_visible());
+}
+
+#[test]
+fn close_keeps_layers_when_flatten_fails_after_write() {
+    run_isolated(
+        "save_failures::close_keeps_layers_when_flatten_fails_after_write",
+        || {
+            let dir = tempfile::tempdir().unwrap();
+            let path = dir.path().join("close.png");
+            let (ui, state) = failing_checkpoint_app(&path);
+            let before = state.borrow().document().snapshot();
+            prompt_for_flat_save(&ui, FileAction::Close);
+            fail_flatten_after_write(&ui, &path);
+            let workspace = state.borrow();
+            assert!(workspace.active_tab().unwrap().dirty());
+            assert_eq!(workspace.document().snapshot(), before);
+        },
+    );
+}
+
+#[test]
+fn exit_stops_before_second_tab_when_flatten_fails_after_write() {
+    run_isolated(
+        "save_failures::exit_stops_before_second_tab_when_flatten_fails_after_write",
+        || {
+            let dir = tempfile::tempdir().unwrap();
+            let path = dir.path().join("exit.png");
+            let (ui, state) = failing_checkpoint_app(&path);
+            let first = state.borrow().active_id();
+            state
+                .borrow_mut()
+                .new_image(8, 8, 96., Color::TRANSPARENT)
+                .unwrap();
+            state.borrow_mut().rename_layer("Unsaved").unwrap();
+            let second = state.borrow().document().snapshot();
+            refresh_workspace(&ui, &state);
+            prompt_for_flat_save(&ui, FileAction::Exit);
+            fail_flatten_after_write(&ui, &path);
+            let workspace = state.borrow();
+            assert_eq!(workspace.active_id(), first);
+            assert_eq!(workspace.tabs().len(), 2);
+            assert!(workspace.tabs().iter().all(|tab| tab.dirty()));
+            let tab = &workspace.tabs()[1];
+            assert!(tab.path.is_none());
+            assert_eq!(tab.controller.document().snapshot(), second);
+        },
+    );
+}
+
+#[test]
+fn close_removes_tab_after_successful_flat_save() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("close.png");
+    let (ui, state) = layered_app(&path, large_layered_document());
+    prompt_for_flat_save(&ui, FileAction::Close);
+    ui.invoke_confirm_save_configuration(true);
+    assert!(path.is_file());
+    assert!(ui.get_file_error().is_empty());
+    assert!(state.borrow().tabs().is_empty());
 }
 
 #[test]

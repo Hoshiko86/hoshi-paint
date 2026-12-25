@@ -360,6 +360,7 @@ fn about_closes_in_window_layers_and_blocks_reopening() {
     assert!(ui.get_layers_float_visible());
     assert!(!app.layers.window().is_visible());
     ui.invoke_show_about();
+    slint::platform::update_timers_and_animations();
     assert!(ui.get_modal_visible());
     assert!(!ui.get_layers_float_visible());
     ui.invoke_show_layers();
@@ -631,7 +632,7 @@ fn layers_menu_transforms_the_active_layer() {
     ui.invoke_pointer_up(x + extent, y + extent);
     ui.invoke_action(2);
     let before = app.controller.borrow().document().undo_len();
-    let translations = ui.global::<Translations>();
+    let translations = ui.global::<hoshi_desktop::MenusText>();
     for (title, label) in [
         (
             translations.get_menu_layer_flip_horizontal(),

@@ -1,5 +1,5 @@
 use hoshi_desktop::{
-    AppPanels, AppWindow, ColorsText, DesktopTheme, FileAction, FloatRect, ToolsText, Translations,
+    AppPanels, AppWindow, ColorsText, DesktopTheme, FileAction, FloatRect, MenusText, ToolsText,
 };
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use slint::platform::{PointerEventButton, WindowEvent};
@@ -530,6 +530,7 @@ fn about_closes_in_window_history_and_colors_and_blocks_reopening() {
     ui.invoke_show_colors();
     assert!(ui.get_colors_float_visible());
     ui.invoke_show_about();
+    slint::platform::update_timers_and_animations();
     assert!(!ui.get_colors_float_visible());
     ui.invoke_show_colors();
     assert!(!ui.get_colors_visible());
@@ -689,7 +690,7 @@ fn startup_corners_follow_workspace_growth_and_view_reset_restores_them() {
     ui.set_layers_float(layers);
     flush(ui);
 
-    let text = ui.global::<Translations>();
+    let text = ui.global::<MenusText>();
     ElementHandle::find_by_accessible_label(ui, &text.get_menu_view())
         .next()
         .unwrap()
@@ -883,4 +884,32 @@ fn read_only_settings_root_keeps_the_previous_layout() {
     if !can_write {
         assert_eq!(std::fs::read(path).unwrap(), original);
     }
+}
+
+#[test]
+fn exit_prompt_saves_prior_visibility_without_reopening_panels() {
+    init_backend();
+    let root = tempfile::tempdir().unwrap();
+    let app = show_app(true, Some(root.path()), (1280., 1000.));
+    let ui = &app.ui;
+    ui.invoke_close_history();
+    app.controller
+        .borrow_mut()
+        .active_mut()
+        .unwrap()
+        .rename_layer("edited")
+        .unwrap();
+    ui.invoke_file_action(FileAction::Exit);
+    slint::platform::update_timers_and_animations();
+    assert!(ui.get_file_prompt_visible());
+    assert!(!ui.get_tools_visible() && !ui.get_colors_visible() && !ui.get_layers_visible());
+    ui.invoke_file_prompt_response(1);
+    slint::platform::update_timers_and_animations();
+    assert!(!ui.window().is_visible());
+    assert!(!ui.get_tools_visible() && !ui.get_colors_visible() && !ui.get_layers_visible());
+
+    let restored = show_app(true, Some(root.path()), (1280., 1000.));
+    let ui = &restored.ui;
+    assert!(ui.get_tools_visible() && ui.get_colors_visible() && ui.get_layers_visible());
+    assert!(!ui.get_history_visible());
 }

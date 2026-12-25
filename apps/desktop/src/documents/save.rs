@@ -2,14 +2,31 @@ use super::{Goal, Manager, SaveRequest};
 use crate::{AppWindow, files::FileFormat, refresh as refresh_app};
 use hoshi_controller::convert;
 use slint::ComponentHandle;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 impl Manager {
-    fn saved(&self, ui: &AppWindow, id: u32) {
+    fn saved(&self, ui: &AppWindow, id: u32, path: &Path) {
         let goal = self.flow.borrow().goal;
         if let Some(goal) = goal {
             self.flow.borrow_mut().queue.pop_front();
             if goal != Goal::SaveAll {
+                // A flat file can be written even if the flatten checkpoint fails.
+                if self
+                    .state
+                    .borrow()
+                    .tabs()
+                    .iter()
+                    .any(|tab| tab.id == id && tab.dirty())
+                {
+                    self.error(
+                        ui,
+                        self.text.format(
+                            "save_flattened_still_open",
+                            &[("path", &path.display().to_string())],
+                        ),
+                    );
+                    return;
+                }
                 let result = self.state.borrow_mut().close_discard(id);
                 if let Err(e) = result {
                     self.error(ui, crate::error_text::workspace(&self.text, &e));
@@ -115,7 +132,7 @@ impl Manager {
         );
         ui.set_file_busy(false);
         match result {
-            Ok(()) => self.saved(ui, id),
+            Ok(()) => self.saved(ui, id, &path),
             Err(error) => self.error(
                 ui,
                 self.text.format(

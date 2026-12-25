@@ -1,8 +1,9 @@
 //! Projects workspace state into AppWindow properties without mutating documents.
 
-use crate::{AppWindow, ControlKind, ControlPoint, workspace};
+use crate::{AppWindow, ControlKind, ControlPoint, ToolOptionsState, workspace};
 use hoshi_controller::{ColorSlot, Controller, HandleKind, ShapeMode, Tool, Viewport, convert};
 use hoshi_core::Document;
+use slint::ComponentHandle;
 use std::rc::Rc;
 
 pub(crate) fn refresh(ui: &AppWindow, controller: &workspace::Workspace) {
@@ -12,11 +13,12 @@ pub(crate) fn refresh(ui: &AppWindow, controller: &workspace::Workspace) {
     crate::render_canvas(ui, active);
     crate::history::refresh(ui, controller);
     crate::layers::refresh(ui, controller);
-    ui.set_shape_mode(match controller.shape_mode() {
-        ShapeMode::Fill => 0,
-        ShapeMode::Outline => 1,
-        ShapeMode::Both => 2,
-    });
+    ui.global::<ToolOptionsState>()
+        .set_shape_mode(match controller.shape_mode() {
+            ShapeMode::Fill => 0,
+            ShapeMode::Outline => 1,
+            ShapeMode::Both => 2,
+        });
     crate::shape_rendering::refresh(ui, controller);
     crate::tool_options::refresh(ui, controller);
     crate::shape_bounds::refresh(ui, controller);

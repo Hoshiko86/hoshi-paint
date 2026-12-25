@@ -1,6 +1,6 @@
 use super::{sync_in_window, update_colors};
 use crate::{
-    AppWindow, ColorPickerWindow, SharedController, localization::Localizer,
+    AppWindow, ColorPickerWindow, SharedController, ToolOptionsState, localization::Localizer,
     screen_pick::PickResult, update,
 };
 use slint::ComponentHandle;
@@ -18,7 +18,7 @@ pub(super) fn bind_screen_pick(
     let (main, colors, state) = (ui.as_weak(), picker.as_weak(), controller.clone());
     let (pending, polling) = (request.clone(), timer.clone());
     let words = text.clone();
-    ui.on_pick_screen(move || {
+    ui.global::<ToolOptionsState>().on_pick_screen(move || {
         if pending.borrow().is_some() {
             return;
         }

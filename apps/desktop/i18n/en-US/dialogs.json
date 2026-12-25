@@ -9,6 +9,7 @@
   "save_as": "Save As",
   "save_target_changed_before_write": "The active document changed before saving. Nothing was written.",
   "save_flatten_warning": "This image format stores a single flat image. Saving will flatten the layers.",
+  "save_flattened_still_open": "{path} was saved as a flat image, but the open image still has its layers and unsaved changes, so it was not closed.",
   "save_target_changed": "The active document changed. Nothing was written.",
   "save_failed_preserved": "Could not save {path}: {error}\nThe image remains open with its undo history.",
   "image_error_apply_limits": "Cannot apply: dimensions must be 1–262,144 pixels; resolution must be 1–100,000 pixels/inch.",

@@ -1,7 +1,7 @@
 use hoshi_controller::{Color, Tool};
 use hoshi_desktop::{
-    AppWindow, SelectModeChoice, SharedController, ToolsText, Translations, create_app,
-    refresh_workspace,
+    AppWindow, SelectModeChoice, SharedController, ToolOptionsState, ToolsText, Translations,
+    create_app, refresh_workspace,
 };
 use i_slint_backend_testing::{
     AccessibleRole, ElementHandle, TestingBackend, TestingBackendOptions,
@@ -130,7 +130,11 @@ fn fixed_size_drag_uses_the_requested_pixel_dimensions() {
     let (ui, state) = app();
     ui.invoke_close_tools();
     ui.invoke_choose_tool("rectangle-select".into());
-    ui.invoke_edit_select(SelectModeChoice::FixedSize, "10".into(), "5".into());
+    ui.global::<ToolOptionsState>().invoke_edit_select(
+        SelectModeChoice::FixedSize,
+        "10".into(),
+        "5".into(),
+    );
     ui.window().take_snapshot().unwrap();
 
     drag(&ui, 40., 80., None);

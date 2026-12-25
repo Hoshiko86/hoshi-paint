@@ -1,6 +1,7 @@
 use hoshi_controller::{Color, Tool};
 use hoshi_desktop::{
-    AppWindow, SharedController, ToolsText, Translations, create_app, refresh_workspace,
+    AppWindow, SharedController, ToolOptionsState, ToolsText, Translations, create_app,
+    refresh_workspace,
 };
 use i_slint_backend_testing::{
     AccessibleRole, ElementHandle, TestingBackend, TestingBackendOptions,
@@ -85,8 +86,9 @@ fn control_click_sets_source_and_drag_copies_pixels_in_one_history_step() {
         .set_primary_color(Color::rgba(20, 90, 150, 255))
         .unwrap();
     ui.invoke_choose_tool("clone-stamp".into());
-    ui.invoke_edit_brush_width(3.);
-    ui.invoke_toggle_shape_antialiasing(false);
+    ui.global::<ToolOptionsState>().invoke_edit_brush_width(3.);
+    ui.global::<ToolOptionsState>()
+        .invoke_toggle_shape_antialiasing(false);
     let before = state.borrow().history_position();
     ui.window().dispatch_event(WindowEvent::KeyPressed {
         text: Key::Control.into(),

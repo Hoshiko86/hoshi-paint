@@ -37,6 +37,7 @@ fn image_dialogs_validate_cancel_and_apply_with_real_shortcuts_and_dynamic_canva
         (96, 64)
     );
     ui.window().take_snapshot().unwrap();
+    ui.invoke_close_tools();
     let point = |x, y| LogicalPosition::new(ui.get_canvas_left() + x, ui.get_canvas_top() + y);
     ui.window().dispatch_event(WindowEvent::PointerPressed {
         position: point(10., 10.),

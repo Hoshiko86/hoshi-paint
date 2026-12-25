@@ -1,21 +1,22 @@
 //! Present exact integer bounds without passing coordinates through UI floats.
-use crate::{AppWindow, SharedController, update, workspace::Workspace};
+use crate::{AppWindow, SharedController, ToolOptionsState, update, workspace::Workspace};
 use hoshi_controller::BoundsField;
 use slint::ComponentHandle;
 
 pub(super) fn refresh(ui: &AppWindow, state: &Workspace) {
+    let options = ui.global::<ToolOptionsState>();
     let shape = state
         .active()
         .and_then(|active| active.document().active_shape());
-    ui.set_shape_x_text(shape.map(|s| s.x.to_string()).unwrap_or_default().into());
-    ui.set_shape_y_text(shape.map(|s| s.y.to_string()).unwrap_or_default().into());
-    ui.set_shape_width_text(
+    options.set_shape_x_text(shape.map(|s| s.x.to_string()).unwrap_or_default().into());
+    options.set_shape_y_text(shape.map(|s| s.y.to_string()).unwrap_or_default().into());
+    options.set_shape_width_text(
         shape
             .map(|s| s.width.to_string())
             .unwrap_or_default()
             .into(),
     );
-    ui.set_shape_height_text(
+    options.set_shape_height_text(
         shape
             .map(|s| s.height.to_string())
             .unwrap_or_default()
@@ -23,15 +24,16 @@ pub(super) fn refresh(ui: &AppWindow, state: &Workspace) {
     );
 }
 pub(super) fn bind(ui: &AppWindow, controller: SharedController) {
+    let options = ui.global::<ToolOptionsState>();
     let (weak, state) = (ui.as_weak(), controller.clone());
-    ui.on_bounds_lock_changed(move |enabled| {
+    options.on_bounds_lock_changed(move |enabled| {
         update(&weak, &state, |c| {
             c.set_numeric_aspect_lock(enabled);
             Ok(())
         });
     });
     let weak = ui.as_weak();
-    ui.on_edit_shape_bound(move |field, value, locked| {
+    options.on_edit_shape_bound(move |field, value, locked| {
         if controller
             .borrow()
             .active()

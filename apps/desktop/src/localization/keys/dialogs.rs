@@ -44,6 +44,7 @@ catalog_keys! {
         save_as,
         save_failed_preserved,
         save_flatten_warning,
+        save_flattened_still_open,
         save_target_changed,
         save_target_changed_before_write,
     }

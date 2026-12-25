@@ -9,6 +9,7 @@
   "save_as": "File chooser title for saving under a chosen name. Short command.",
   "save_target_changed_before_write": "Save error dialog when the active tab changes before format confirmation. Stress that the file was untouched.",
   "save_flatten_warning": "Save configuration warning. Flatten means combine layers into a single image.",
+  "save_flattened_still_open": "Shown during Close, Close All or Exit when the flat image was written to {path} but flattening the open document failed. The tab stays open with unsaved layers. {path} is the saved file path.",
   "save_target_changed": "Save error dialog when the active tab differs at write time. No data was written.",
   "save_failed_preserved": "Save error dialog. {path} is the destination filename with directories and {error} is the localized cause. Keep the recovery reassurance on a new line.",
   "image_error_apply_limits": "Image settings dialog error. Applying settings failed. Distinguish pixel dimensions from print resolution.",

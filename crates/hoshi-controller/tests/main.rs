@@ -7,6 +7,7 @@
 mod bounds;
 mod canvas;
 mod color;
+mod effects;
 mod eyedropper;
 mod history;
 mod input;

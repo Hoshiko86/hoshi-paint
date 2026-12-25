@@ -1,8 +1,8 @@
 use hoshi_controller::{Color, Tool};
 use hoshi_core::{Document, PixelStore};
 use hoshi_desktop::{
-    AppPanels, AppWindow, FloodModeChoice, FloodSamplingChoice, ToolsText, Translations,
-    refresh_workspace,
+    AppPanels, AppWindow, FloodModeChoice, FloodSamplingChoice, ToolOptionsState, ToolsText,
+    Translations, refresh_workspace,
 };
 use i_slint_backend_testing::{
     AccessibleRole, ElementHandle, TestingBackend, TestingBackendOptions,
@@ -164,7 +164,9 @@ fn horizontal_bucket_fill_paints_primary_then_secondary_rows() {
         state.set_secondary_color(secondary).unwrap();
     }
     app.ui.invoke_choose_tool("paint-bucket".into());
-    app.ui.invoke_select_flood_fill(1);
+    app.ui
+        .global::<ToolOptionsState>()
+        .invoke_select_flood_fill(1);
     click_canvas(&app.ui, PointerEventButton::Left);
     let state = app.controller.borrow();
     let pixels = state.document().layers()[0].pixels();
@@ -178,7 +180,9 @@ fn horizontal_bucket_fill_paints_primary_then_secondary_rows() {
 fn zero_tolerance_stops_the_wand_at_a_one_channel_difference() {
     let app = app_with_stripe(Color::rgba(254, 255, 255, 255));
     app.ui.invoke_choose_tool("magic-wand".into());
-    app.ui.invoke_edit_flood_tolerance(0);
+    app.ui
+        .global::<ToolOptionsState>()
+        .invoke_edit_flood_tolerance(0);
     click_canvas(&app.ui, PointerEventButton::Left);
     assert_eq!(
         app.controller.borrow().selection_bounds(),
@@ -190,7 +194,9 @@ fn zero_tolerance_stops_the_wand_at_a_one_channel_difference() {
 fn global_wand_selects_both_white_regions_and_skips_the_stripe() {
     let app = app();
     app.ui.invoke_choose_tool("magic-wand".into());
-    app.ui.invoke_select_flood_mode(FloodModeChoice::Global);
+    app.ui
+        .global::<ToolOptionsState>()
+        .invoke_select_flood_mode(FloodModeChoice::Global);
     click_canvas(&app.ui, PointerEventButton::Left);
     let state = app.controller.borrow();
     assert_eq!(state.selection_bounds(), Some((0, 0, 180, 120)));
@@ -208,6 +214,7 @@ fn image_sampling_uses_the_lower_stripe_to_bound_a_fill_on_a_transparent_layer()
         .unwrap();
     app.ui.invoke_choose_tool("paint-bucket".into());
     app.ui
+        .global::<ToolOptionsState>()
         .invoke_select_flood_sampling(FloodSamplingChoice::Image);
     click_canvas(&app.ui, PointerEventButton::Left);
     assert_pixels(&app, WHITE);

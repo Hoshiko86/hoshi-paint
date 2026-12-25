@@ -1,5 +1,5 @@
 //! Native numeric shape bounds and locked dimensions at the default window size.
-use hoshi_desktop::create_app;
+use hoshi_desktop::{ToolOptionsState, create_app};
 use slint::{ComponentHandle, LogicalSize};
 use std::time::Duration;
 /// Snapshot directory: `HOSHI_SMOKE_SNAPSHOT_DIR` (set by `cargo xtask test
@@ -29,10 +29,14 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
         ui.invoke_pointer_down(start.0, start.1);
         ui.invoke_pointer_move(end.0, end.1);
         ui.invoke_pointer_up(end.0, end.1);
-        ui.invoke_edit_shape_bound(0, "36".into(), false);
-        ui.invoke_edit_shape_bound(1, "42".into(), false);
-        ui.set_shape_bounds_locked(true);
-        ui.invoke_edit_shape_bound(2, "240".into(), true);
+        ui.global::<ToolOptionsState>()
+            .invoke_edit_shape_bound(0, "36".into(), false);
+        ui.global::<ToolOptionsState>()
+            .invoke_edit_shape_bound(1, "42".into(), false);
+        ui.global::<ToolOptionsState>()
+            .set_shape_bounds_locked(true);
+        ui.global::<ToolOptionsState>()
+            .invoke_edit_shape_bound(2, "240".into(), true);
         state.borrow_mut().set_shape_rotation(15).unwrap();
         hoshi_desktop::refresh_workspace(&ui, &state);
         let shape = state.borrow().document().active_shape().unwrap();

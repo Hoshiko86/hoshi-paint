@@ -9,6 +9,7 @@
   "save_as": "Guardar como",
   "save_target_changed_before_write": "El documento activo cambió antes de guardar. No se escribió nada.",
   "save_flatten_warning": "Este formato de imagen almacena una sola imagen plana. Al guardar se aplanarán las capas.",
+  "save_flattened_still_open": "{path} se guardó como imagen plana, pero la imagen abierta conserva sus capas y cambios sin guardar, así que no se cerró.",
   "save_target_changed": "El documento activo cambió. No se escribió nada.",
   "save_failed_preserved": "No se pudo guardar {path}: {error}\nLa imagen permanece abierta con su historial de deshacer.",
   "image_error_apply_limits": "No se puede aplicar: las dimensiones deben estar entre 1 y 262.144 píxeles y la resolución entre 1 y 100.000 píxeles por pulgada.",

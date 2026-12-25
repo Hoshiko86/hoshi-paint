@@ -81,7 +81,6 @@ impl Manager {
     }
     #[must_use]
     fn prepare(&self, ui: &AppWindow) -> bool {
-        crate::panel_hosts::close_adjustment_panels(ui);
         ui.invoke_clear_navigation_state();
         ui.invoke_focus_canvas();
         let result = {
@@ -177,7 +176,7 @@ impl Manager {
         }
     }
     fn begin(&self, ui: &AppWindow, goal: Goal, ids: impl FnOnce(&Workspace) -> VecDeque<u32>) {
-        // Preparing the close flow hides the panels, so snapshot their live state first.
+        // Capture visibility before a save prompt can hide the panels.
         let exit_layout = (goal == Goal::Exit)
             .then(|| crate::layout::capture(ui))
             .flatten();
@@ -215,6 +214,7 @@ impl Manager {
                 refresh_app(ui, &self.state.borrow());
                 if goal == Goal::Exit {
                     crate::layout::save(ui, exit_layout);
+                    crate::panel_hosts::hide_panels(ui);
                     crate::panel_windows::release_ownership(ui);
                     let _ = ui.hide();
                 }

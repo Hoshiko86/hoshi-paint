@@ -1,8 +1,8 @@
 use hoshi_controller::{Color, Tool};
 use hoshi_core::{HistoryLabel, Resampling, SelectionArea, SelectionMode};
 use hoshi_desktop::{
-    AppWindow, DialogsText, SharedController, ToolsText, Translations, create_app,
-    refresh_workspace,
+    AppWindow, DialogsText, SharedController, ToolOptionsState, ToolsText, Translations,
+    create_app, refresh_workspace,
 };
 use i_slint_backend_testing::{
     AccessibleRole, ElementHandle, TestingBackend, TestingBackendOptions,
@@ -210,7 +210,7 @@ fn copy_rotate_resize_and_resample_use_the_canvas_and_shared_settings() {
     refresh_workspace(&ui, &state);
     ui.invoke_close_tools();
     ui.invoke_choose_tool("paintbrush".into());
-    ui.invoke_edit_brush_width(12.);
+    ui.global::<ToolOptionsState>().invoke_edit_brush_width(12.);
     drag(
         &ui,
         canvas_position(&ui, 26., 26.),
@@ -305,6 +305,6 @@ fn copy_rotate_resize_and_resample_use_the_canvas_and_shared_settings() {
     );
     ui.invoke_activate_document(previous as i32);
     // The shared Nearest setting follows the tab switch.
-    assert_eq!(ui.get_pixel_resampling(), 7);
+    assert_eq!(ui.global::<ToolOptionsState>().get_pixel_resampling(), 7);
     ui.hide().unwrap();
 }

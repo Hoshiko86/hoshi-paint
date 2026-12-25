@@ -156,6 +156,7 @@ fn floating_tools_toggle_and_close_preserve_canvas_space() {
     assert!(ui.get_tools_float_visible());
 
     ui.invoke_show_about();
+    slint::platform::update_timers_and_animations();
     assert!(ui.get_modal_visible());
     assert!(!ui.get_tools_visible());
     ui.invoke_show_tools();
