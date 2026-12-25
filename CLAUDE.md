@@ -246,10 +246,9 @@ Nits are fixed in the PR, not filed (owner, 2026-11-18):
   else still merges only on the owner's ask.
 - Independent auditor (owner, 2026-12-21; `agent-second-opinion.yml`, ADR
   0018): PRs that change `docs/adr/`, `.github/workflows/`, or the saving,
-  history or memory paths, or get the `second-opinion` label, get an advisory audit from a guest
-  (a task that splits or adds a module on those paths also updates the
-  workflow's path list, or the module drops out of the audit)
-  provider (repo variable `SECOND_OPINION_PROVIDER`: `openai` default,
+  history or memory paths, or get the `second-opinion` label, get an advisory
+  audit from a guest provider (repo variable `SECOND_OPINION_PROVIDER`:
+  `openai` default,
   `gemini`, or `rotate` weekly; models in `SECOND_OPINION_MODEL` /
   `SECOND_OPINION_GEMINI_MODEL`, effort in `SECOND_OPINION_EFFORT`). It never
   falls back to Claude; a failed run is "not evaluated". Each audit records
@@ -259,7 +258,9 @@ Nits are fixed in the PR, not filed (owner, 2026-11-18):
   Advisory, except that findings Claude accepts on a `codex/*` PR go to Codex
   as a fix round and block the merge until re-checked; deferred ones are filed
   as issues automatically (owner, 2026-12-22). Any other gate needs the
-  owner's explicit approval after an evaluation. The mandate in
+  owner's explicit approval after an evaluation. A task that splits or adds
+  a module on those paths also updates the workflow's path list, or the
+  module drops out of the audit. The mandate in
   `.github/second-opinion/POLICY.md` is owner-controlled: never change it
   without the owner's approval.
 - Owner inbox: the `needs-owner` label (issues and PRs). Bots add it, with an
