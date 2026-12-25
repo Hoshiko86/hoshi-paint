@@ -1,12 +1,24 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
+   {
+    "pr": 1019,
+    "title": "[ADR19-P5] Move the Layers strings into their own Slint global",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1019",
+    "stage": "ci",
+    "waits": "CI running: Analyze (actions), Analyze (python), Analyze (rust) and 5 more",
+    "auto": true,
+    "opened": "2026-12-25T11:04:54Z",
+    "since": "2026-12-25T11:05:22Z",
+    "runner_wait_since": "2026-12-25T11:05:22Z",
+    "blocks": []
+   },
    {
     "pr": 1008,
     "title": "ADR 0019: record the Slint menu result (P1)",
@@ -21,31 +33,31 @@
    }
   ]
  },
- "generated": "2026-12-25T10:41:41+00:00",
+ "generated": "2026-12-25T11:05:10+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
+ "agents_working": 0,
  "active": 1,
  "rows": [
   {
    "issue": 1018,
    "title": "[ADR19-P5] Move the Layers strings into their own Slint global",
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1018",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
-   "questions": 0,
-   "answers": 0,
+   "pr": 1019,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1019",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
+   "questions": 1,
+   "answers": 1,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 54,
-   "elapsed_seconds": 54,
+   "active_seconds": 1463,
+   "elapsed_seconds": 1463,
    "started": "2026-12-25T10:40:47+00:00",
    "finished": null,
-   "run_started": "2026-12-25T10:40:49Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51772077503"
+   "run_started": "2026-12-25T11:04:58Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51774984360"
   },
   {
    "issue": 975,
