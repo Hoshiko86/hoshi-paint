@@ -430,7 +430,9 @@ jobs:
   # (Gemini, or a run that never reached the auditor) leaves the record as it
   # was, and the dashboard shows the cost as unknown.
   audit-cost:
+    name: independent-audit-cost
     needs: independent-audit
+    continue-on-error: true
     if: always() && (needs.independent-audit.outputs.comment != '' || needs.independent-audit.outputs.issue != '')
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -446,6 +448,9 @@ jobs:
           ISSUE: ${{ needs.independent-audit.outputs.issue }}
         with:
           script: |
+            // Bookkeeping only: any failure is a warning, never a red check (ADR 0018).
+            try { await record(); } catch (e) { core.warning(`audit tokens not recorded: ${e.message}`); }
+            async function record() {
             const { owner, repo } = context.repo;
             const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun,
               { owner, repo, run_id: context.runId, filter: 'latest', per_page: 100 });
@@ -479,6 +484,7 @@ jobs:
               await github.rest.issues.update({ owner, repo, issue_number, body: add(data.body) });
             }
             core.info(`audit tokens recorded: ${tokens}`);
+            }
 
   # One Codex fix round for the accepted findings (only after a Ready review of
   # the audited commit), then Claude's re-check: ready records the findings as

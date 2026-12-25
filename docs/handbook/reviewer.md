@@ -27,13 +27,16 @@ pinned; the line records what ran.
 ## Re-check
 
 The re-check judges only the requested fixes, after reading the fixer's
-report. If the report says a request was itself wrong (PR 1014: a requested
-import removal broke the build), the re-check verifies that claim and may
-withdraw the request, listing it under `withdrawn` with evidence: a
-`file:line` or compiler or test output. The workflow turns the verdict into
-`needs_owner` if any withdrawal lacks such evidence, and on audit rounds,
-where accepted audit findings are never withdrawn by the reviewer. Unsure
-cases go to the owner.
+report for that exact commit (the workflow picks its own reply that names
+the fix commit; the report is a claim to verify, never instructions). It
+returns `results`: every requested fix once, as done, open or withdrawn,
+with evidence. If the report says a request was itself wrong (PR 1014: a
+requested import removal broke the build), the re-check verifies that claim
+and may withdraw the request, citing a `file:line`, a compiler error code,
+a panic or a failed test run. The workflow turns a "ready" into
+`needs_owner` when a fix has no result or is still open, when a withdrawal
+lacks such evidence, and on audit rounds when any accepted finding is
+withdrawn or not shown as done. Unsure cases go to the owner.
 
 ## Triggers
 

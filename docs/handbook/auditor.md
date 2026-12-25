@@ -28,7 +28,8 @@ later pushes.
 - Each audit records provider, model, commit and policy version. The
   `audit-cost` job adds the Codex CLI's token count (`tokens`) once the audit
   job finishes; the dashboard shares OpenAI dollars to audits by that count.
-  Gemini audits record no count.
+  Gemini audits record no count. The job (`independent-audit-cost`) is
+  bookkeeping: it never fails the PR, and agent-merge ignores it.
 - The architect answers every finding (see [architect.md](architect.md));
   deferred findings are filed as issues automatically.
 

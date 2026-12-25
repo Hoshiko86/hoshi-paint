@@ -262,8 +262,9 @@ jobs:
             if (pendingScan.length) return skip(`code scanning or audit still running: ${pendingScan.map(c => c.name).join(', ')}`);
 
             // No check on this commit may have failed.
-            // The independent auditor is advisory (ADR 0018): its failure never blocks.
-            const bad = checks.filter(c => c.name !== 'independent-audit' &&
+            // The independent auditor is advisory (ADR 0018): its failure never blocks,
+            // and neither does its cost bookkeeping (independent-audit-cost).
+            const bad = checks.filter(c => !['independent-audit', 'independent-audit-cost'].includes(c.name) &&
               ['failure', 'cancelled', 'timed_out', 'action_required'].includes(c.conclusion));
             if (bad.length) return skip(`failed checks: ${bad.map(c => c.name).join(', ')}`);
 

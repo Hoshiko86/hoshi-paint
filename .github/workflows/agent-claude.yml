@@ -166,8 +166,9 @@ jobs:
                reviewed commit, read its log (`gh run view RUN_ID --log-failed`) and treat the
                failure as a finding: a fix if the cause is in this PR's files, otherwise
                needs_owner. If CI is still running, say so; the merge step waits for it.
-               Ignore the advisory `independent-audit` check (ADR 0018): its failures are
-               recorded on the PR as "not evaluated" and are not findings.
+               Ignore the advisory `independent-audit` and `independent-audit-cost` checks
+               (ADR 0018): their failures are recorded on the PR as "not evaluated" or
+               missing cost and are not findings.
             3. Write ONE review comment in the `comment` field of the structured output
                (don't post it yourself; this workflow posts it):
                - First line: **Verdict:** Ready / Fixes queued for Codex / Needs the owner.

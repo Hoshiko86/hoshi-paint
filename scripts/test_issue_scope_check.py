@@ -64,6 +64,13 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(result["missing"], ["panel_hosts", "HistoryLabel"])
         self.assertTrue(result["parsed"])
 
+    def test_brace_lists_cover_only_their_own_files(self):
+        body = "`show-about`\n\n## Files\n\n- `apps/desktop/tests/{main.rs,about.rs}`\n"
+        hits = {"show-about": ["apps/desktop/tests/about.rs", "apps/desktop/tests/layers_panel.rs"]}
+        result = scope.check(body, self.fake_grep(hits))
+        self.assertEqual(result["unlisted"], {"show-about": ["apps/desktop/tests/layers_panel.rs"]})
+        self.assertEqual(scope.expand_braces("- `a/{b.rs,` `c.rs}`"), "- `a/b.rs a/c.rs`")
+
     def test_unparsed_files_section_shows_every_match(self):
         body = "`some_name`\n\n## Files\n\n- ../outside.rs\n"
         result = scope.check(body, self.fake_grep({"some_name": ["crates/x/src/a.rs"]}))

@@ -642,6 +642,18 @@ class SpendTests(unittest.TestCase):
         self.assertTrue(out["complete"])
         self.assertEqual(out["usd_per_issue"], 27.0)
 
+    def test_audit_issue_tokens_count(self):
+        class FakeGitHub:
+            def pages(self, path, limit=None):
+                return [{"user": {"login": "github-actions[bot]"}, "created_at": "2026-12-25T10:00:00Z",
+                         "body": '<!-- second-opinion-audit {"provider": "openai", "tokens": 500} -->'},
+                        {"pull_request": {}, "created_at": "2026-12-25T10:00:00Z", "body": ""},
+                        {"created_at": "2026-11-01T10:00:00Z", "body": ""}]
+        since = dt.datetime(2026, 12, 1, tzinfo=dt.timezone.utc)
+        issues = health.fetch_audit_issues(FakeGitHub(), since)
+        self.assertEqual(len(issues), 1)
+        self.assertEqual(health.summarize_agent_runs(issues), {("openai", "audit"): {"runs": 1, "tokens": 500}})
+
     def test_build_spend_without_keys(self):
         out = health.build_spend({}, None, 0, None, None)
         self.assertFalse(out["configured"])

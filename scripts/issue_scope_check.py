@@ -80,10 +80,24 @@ def git_grep(regex):
     return sorted(filter(None, result.stdout.splitlines()))
 
 
+_BRACES = re.compile(r"([\w./-]*)\{([^{}\n]*)\}([\w./-]*)")
+
+
+def expand_braces(body):
+    """`dir/{a.rs,b.rs}` as `dir/a.rs dir/b.rs`.
+
+    The dispatcher reads a brace list as its whole folder, which is right for
+    reserving files but would hide unlisted siblings here."""
+    def expand(match):
+        items = [i for i in re.split(r"[,\s`]+", match[2]) if i]
+        return " ".join(f"{match[1]}{item}{match[3]}" for item in items)
+    return _BRACES.sub(expand, body or "")
+
+
 def listed_paths(body):
     """The issue's Files paths, or None when the section can't be parsed."""
     try:
-        return codex_dispatch.issue_files(body)
+        return codex_dispatch.issue_files(expand_braces(body))
     except ValueError:
         return None
 
