@@ -20,30 +20,30 @@
   "codex_running": 0,
   "merge_line": [
    {
-    "pr": 1034,
-    "title": "[LINE-DIRTY] A pending Line/Curve edit marks the tab as changed",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1034",
-    "stage": "ci",
-    "waits": "CI running: core (macos-latest), merge-after-review / gate",
-    "auto": true,
-    "opened": "2026-12-25T15:40:37Z",
-    "since": "2026-12-25T15:41:26Z",
-    "runner_wait_since": "2026-12-25T16:11:44Z",
-    "blocks": []
-   },
-   {
     "pr": 1042,
     "title": "[PANELS-1] Keep floating panels open across file, document and layer commands",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1042",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 4 more",
+    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 3 more",
     "auto": true,
     "opened": "2026-12-25T16:24:55Z",
-    "since": "2026-12-25T16:25:05Z",
+    "since": "2026-12-25T16:25:19Z",
     "runner_wait_since": "2026-12-25T16:25:19Z",
     "blocks": [
      1032
     ]
+   },
+   {
+    "pr": 1034,
+    "title": "[LINE-DIRTY] A pending Line/Curve edit marks the tab as changed",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1034",
+    "stage": "ci_failed",
+    "waits": "CI cancelled, needs a re-run: core (macos-latest)",
+    "auto": true,
+    "opened": "2026-12-25T15:40:37Z",
+    "since": "2026-12-25T16:26:46Z",
+    "runner_wait_since": null,
+    "blocks": []
    },
    {
     "pr": 1041,
@@ -59,7 +59,7 @@
    }
   ]
  },
- "generated": "2026-12-25T16:26:06+00:00",
+ "generated": "2026-12-25T16:27:18+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 2,
@@ -77,9 +77,17 @@
    "answers": 2,
    "attempts": 2,
    "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2801,
-   "elapsed_seconds": 4143,
+   "audit": {
+    "audits": 1,
+    "findings": 4,
+    "accepted": 0,
+    "resolved": 0,
+    "declined": 0,
+    "deferred": 4,
+    "answered_at": "2026-12-25T16:27:22+00:00"
+   },
+   "active_seconds": 2873,
+   "elapsed_seconds": 4215,
    "started": "2026-12-25T15:17:03+00:00",
    "finished": null,
    "run_started": "2026-12-25T16:24:58Z",
@@ -107,8 +115,8 @@
     "deferred": 1,
     "answered_at": "2026-12-25T15:42:22+00:00"
    },
-   "active_seconds": 4079,
-   "elapsed_seconds": 4079,
+   "active_seconds": 4151,
+   "elapsed_seconds": 4151,
    "started": "2026-12-25T15:18:07+00:00",
    "finished": null,
    "run_started": "2026-12-25T15:40:41Z",
