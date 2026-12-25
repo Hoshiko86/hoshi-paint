@@ -1,19 +1,8 @@
 // User-facing strings cross the adapter through this global. Rust initializes
 // every value from the selected catalog before showing the component tree.
 export global Translations {
-    in-out property <string> layer-properties;
-    in-out property <string> layer-opacity;
 
     in-out property <string> layers;
-    in-out property <string> layer-add;
-    in-out property <string> layer-duplicate;
-    in-out property <string> layer-merge;
-    in-out property <string> layer-copy;
-    in-out property <string> layer-delete;
-    in-out property <string> layer-move-up;
-    in-out property <string> layer-move-down;
-    in-out property <string> layer-visible;
-    in-out property <string> layer-numbered;
 
     // Tooltip text from the catalogs, as plain (unformatted) styled text.
     public pure function styled(text: string) -> styled-text {
@@ -93,7 +82,6 @@ export global Translations {
     in-out property <string> activate-document;
     in-out property <string> close-document;
     in-out property <string> layer;
-    in-out property <string> layer-name;
     in-out property <string> unit-pixels;
     in-out property <string> hint-zoom-in;
     in-out property <string> hint-zoom-out;
