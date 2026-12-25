@@ -1,39 +1,31 @@
 {
  "pipeline": {
-  "slots_used": 1,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
   "codex_running": 0,
-  "merge_line": []
+  "merge_line": [
+   {
+    "pr": 1008,
+    "title": "ADR 0019: record the Slint menu result (P1)",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1008",
+    "stage": "ci",
+    "waits": "CI running: Analyze (actions), Analyze (python), ci-ok and 1 more",
+    "auto": false,
+    "opened": "2026-12-25T06:40:27Z",
+    "since": "2026-12-25T06:40:38Z",
+    "runner_wait_since": null,
+    "blocks": []
+   }
+  ]
  },
- "generated": "2026-12-25T06:38:14+00:00",
+ "generated": "2026-12-25T06:40:54+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
-  {
-   "issue": 1006,
-   "title": "[ADR19-P1] Check whether a Slint Menu can live in its own component",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1006",
-   "pr": null,
-   "pr_url": null,
-   "phase": "owner",
-   "label": "Waiting on you",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 688,
-   "elapsed_seconds": 1952,
-   "started": "2026-12-25T06:05:42+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/1006"
-  },
   {
    "issue": 961,
    "title": "[SELJSON-1] Paste Selection geometry: polygon selection area in core and controller",
@@ -451,6 +443,27 @@
    "finished": "2026-12-25T06:33:24+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1007"
+  },
+  {
+   "issue": 1006,
+   "title": "[ADR19-P1] Check whether a Slint Menu can live in its own component",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1006",
+   "pr": null,
+   "pr_url": null,
+   "phase": "closed",
+   "label": "Closed",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 688,
+   "elapsed_seconds": 2089,
+   "started": "2026-12-25T06:05:42+00:00",
+   "finished": "2026-12-25T06:40:31+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/1006"
   }
  ]
 }
