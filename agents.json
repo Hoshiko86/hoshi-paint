@@ -33,7 +33,7 @@
    }
   ]
  },
- "generated": "2026-12-25T08:31:49+00:00",
+ "generated": "2026-12-25T08:32:43+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -52,8 +52,8 @@
    "attempts": 1,
    "fix_rounds": 2,
    "audit": null,
-   "active_seconds": 2915,
-   "elapsed_seconds": 3057,
+   "active_seconds": 2969,
+   "elapsed_seconds": 3111,
    "started": "2026-12-25T07:40:52+00:00",
    "finished": null,
    "run_started": "2026-12-25T08:31:47Z",
@@ -87,35 +87,6 @@
    "finished": "2026-12-24T09:46:36+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/978"
-  },
-  {
-   "issue": 977,
-   "title": "[CLEAN-43] Move history_store unit tests into history_store/tests.rs",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/977",
-   "pr": 980,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/980",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 1,
-   "answers": 1,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": {
-    "audits": 1,
-    "findings": 1,
-    "accepted": 0,
-    "resolved": 0,
-    "declined": 0,
-    "deferred": 1,
-    "answered_at": "2026-12-24T08:19:51+00:00"
-   },
-   "active_seconds": 3074,
-   "elapsed_seconds": 3074,
-   "started": "2026-12-24T07:41:10+00:00",
-   "finished": "2026-12-24T08:32:24+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/980"
   },
   {
    "issue": 982,
