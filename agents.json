@@ -23,11 +23,11 @@
     "pr": 1042,
     "title": "[PANELS-1] Keep floating panels open across file, document and layer commands",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1042",
-    "stage": "ci",
-    "waits": "CI running: merge-after-review / recheck",
+    "stage": "merging",
+    "waits": "Ready: merges automatically",
     "auto": true,
     "opened": "2026-12-25T16:24:55Z",
-    "since": "2026-12-25T16:45:22Z",
+    "since": "2026-12-25T16:26:00Z",
     "runner_wait_since": null,
     "blocks": [
      1032
@@ -47,7 +47,7 @@
    }
   ]
  },
- "generated": "2026-12-25T16:49:37+00:00",
+ "generated": "2026-12-25T16:51:13+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
  "active": 2,
@@ -66,8 +66,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1287,
-   "elapsed_seconds": 1287,
+   "active_seconds": 1383,
+   "elapsed_seconds": 1383,
    "started": "2026-12-25T16:28:10+00:00",
    "finished": null,
    "run_started": "2026-12-25T16:28:13Z",
@@ -80,7 +80,7 @@
    "pr": 1042,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1042",
    "phase": "merging",
-   "label": "Merging",
+   "label": "Ready, waiting to merge",
    "agent": false,
    "questions": 2,
    "answers": 2,
@@ -95,12 +95,12 @@
     "deferred": 4,
     "answered_at": "2026-12-25T16:27:22+00:00"
    },
-   "active_seconds": 4212,
-   "elapsed_seconds": 5554,
+   "active_seconds": 4308,
+   "elapsed_seconds": 5650,
    "started": "2026-12-25T15:17:03+00:00",
    "finished": null,
-   "run_started": "2026-12-25T16:24:58Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51814167783"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1042"
   },
   {
    "issue": 1002,
