@@ -1,8 +1,8 @@
 //! Static checks for ADR 0017 seam 1. The English lint checks the copy itself.
 #[cfg(test)]
 mod tests {
+    use crate::english::{slint_sources, with_nested_layout};
     use std::collections::{BTreeMap, BTreeSet};
-    use std::fs;
     use std::path::Path;
 
     // Keep punctuation for bindings, element ids and callback signatures.
@@ -234,22 +234,26 @@ mod tests {
         );
     }
 
+    fn layout_gaps(ui: &Path) -> Vec<String> {
+        slint_sources(ui)
+            .flat_map(|(name, source)| gaps(&name, &source))
+            .collect()
+    }
+
+    #[test]
+    fn nested_layout_reports_relative_gap_name() {
+        with_nested_layout("accessibility", "Button {}", |ui| {
+            assert_eq!(
+                layout_gaps(ui),
+                ["sub/bad.slint:Button[1] # missing accessible-label"]
+            );
+        });
+    }
+
     #[test]
     fn interactive_slint_elements_are_labelled() {
         let ui = Path::new(env!("CARGO_MANIFEST_DIR")).join("../apps/desktop/ui");
-        let mut actual = Vec::new();
-        let mut files = 0;
-        for entry in fs::read_dir(ui).unwrap() {
-            let path = entry.unwrap().path();
-            if path.extension().is_some_and(|ext| ext == "slint") {
-                files += 1;
-                actual.extend(gaps(
-                    path.file_name().unwrap().to_str().unwrap(),
-                    &fs::read_to_string(&path).unwrap(),
-                ));
-            }
-        }
-        assert!(files > 0);
+        let actual = layout_gaps(&ui);
         check_baseline(&actual, include_str!("../a11y-baseline.txt"));
     }
 

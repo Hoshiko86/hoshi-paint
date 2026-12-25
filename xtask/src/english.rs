@@ -257,6 +257,60 @@ fn reads_like_prose(text: &str) -> bool {
             .any(|pair| pair[0] == b' ' && pair[1].is_ascii_lowercase())
 }
 
+/// Yields sorted UI-relative names with forward slashes and their layout sources.
+#[cfg(test)]
+pub(crate) fn slint_sources(ui: &std::path::Path) -> impl Iterator<Item = (String, String)> {
+    use std::path::{Path, PathBuf};
+
+    fn collect(dir: &Path, files: &mut Vec<PathBuf>) {
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let entry = entry.unwrap();
+            let path = entry.path();
+            if entry.file_type().unwrap().is_dir() {
+                collect(&path, files);
+            } else if path.extension().is_some_and(|ext| ext == "slint") {
+                files.push(path);
+            }
+        }
+    }
+
+    let mut files = Vec::new();
+    collect(ui, &mut files);
+    files.sort();
+    assert!(!files.is_empty(), "no .slint files under {}", ui.display());
+    files.into_iter().map(move |path| {
+        let name = path
+            .strip_prefix(ui)
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .replace('\\', "/");
+        (name, std::fs::read_to_string(path).unwrap())
+    })
+}
+
+/// Runs a scanner against an isolated UI directory containing a nested layout.
+#[cfg(test)]
+pub(crate) fn with_nested_layout(label: &str, source: &str, scan: impl FnOnce(&std::path::Path)) {
+    use std::fs;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    let nonce = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let dir = std::env::temp_dir().join(format!(
+        "hoshi-slint-{label}-{}-{nonce}",
+        std::process::id()
+    ));
+    fs::create_dir(&dir).unwrap();
+    let ui = dir.join("ui");
+    fs::create_dir_all(ui.join("sub")).unwrap();
+    fs::write(ui.join("sub/bad.slint"), source).unwrap();
+    scan(&ui);
+    fs::remove_dir_all(dir).unwrap();
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -323,30 +377,26 @@ mod tests {
         );
     }
 
+    fn english_findings(dir: &Path) -> Vec<String> {
+        let mut found = Vec::new();
+        for (name, source) in slint_sources(dir) {
+            for (index, line) in source.lines().enumerate() {
+                for text in slint_copy(line) {
+                    if !SLINT_ALLOWED.contains(&(name.as_str(), text.as_str())) {
+                        found.push(format!("{name}:{}: \"{text}\"", index + 1));
+                    }
+                }
+            }
+        }
+        found
+    }
+
     #[test]
     fn no_english_literals_in_slint_layouts() {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("..")
             .join(SLINT_UI);
-        let mut files: Vec<PathBuf> = std::fs::read_dir(&dir)
-            .unwrap()
-            .map(|entry| entry.unwrap().path())
-            .filter(|path| path.extension().is_some_and(|e| e == "slint"))
-            .collect();
-        files.sort();
-        assert!(!files.is_empty(), "no .slint files under {SLINT_UI}");
-        let mut found = Vec::new();
-        for file in files {
-            let name = file.file_name().unwrap().to_string_lossy().into_owned();
-            let source = std::fs::read_to_string(&file).unwrap();
-            for (index, line) in source.lines().enumerate() {
-                for text in slint_copy(line) {
-                    if !SLINT_ALLOWED.contains(&(name.as_str(), text.as_str())) {
-                        found.push(format!("{SLINT_UI}/{name}:{}: \"{text}\"", index + 1));
-                    }
-                }
-            }
-        }
+        let found = english_findings(&dir);
         assert!(
             found.is_empty(),
             "English in .slint layouts; add a Translations property and catalog keys:\n{}",
@@ -458,23 +508,40 @@ mod tests {
         found
     }
 
+    fn icon_findings(dir: &Path) -> Vec<String> {
+        let mut found = Vec::new();
+        for (name, source) in slint_sources(dir) {
+            for line in icon_button_lines(&source) {
+                found.push(format!(
+                    "{name}:{line}: use IconButton for an icon-only control"
+                ));
+            }
+        }
+        found
+    }
+
+    #[test]
+    fn nested_layout_reports_relative_names_for_copy_and_icons() {
+        with_nested_layout(
+            "english",
+            r#"Text { text: "Units"; }
+Button { icon: image; }"#,
+            |ui| {
+                assert_eq!(english_findings(ui), [r#"sub/bad.slint:1: "Units""#]);
+                assert_eq!(
+                    icon_findings(ui),
+                    ["sub/bad.slint:2: use IconButton for an icon-only control"]
+                );
+            },
+        );
+    }
+
     #[test]
     fn no_std_icon_buttons_in_slint_layouts() {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("..")
             .join(SLINT_UI);
-        let mut found = Vec::new();
-        for entry in std::fs::read_dir(dir).unwrap() {
-            let file = entry.unwrap().path();
-            if file.extension().is_some_and(|e| e == "slint") {
-                for line in icon_button_lines(&std::fs::read_to_string(&file).unwrap()) {
-                    found.push(format!(
-                        "{}:{line}: use IconButton for an icon-only control",
-                        file.display()
-                    ));
-                }
-            }
-        }
+        let found = icon_findings(&dir);
         assert!(
             found.is_empty(),
             "icon-only std Button; use IconButton:\n{}",
