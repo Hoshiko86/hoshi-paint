@@ -127,6 +127,8 @@ fn lint(workspace: &Workspace) -> Result<(), Error> {
         "localization::tests::every_catalog_has_the_same_nonempty_keys",
         "localization::tests::catalog_validator_rejects_a_key_mismatch",
         "localization::tests::catalog_validator_rejects_a_placeholder_mismatch",
+        "shortcuts::tests::each_chord_is_unique",
+        "shortcuts::tests::reverse_lookup_returns_the_first_binding_and_round_trips",
     ]))?;
     license_inventory(workspace, true)?;
     workspace.run(cargo(&[

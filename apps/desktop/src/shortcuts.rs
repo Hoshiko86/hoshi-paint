@@ -3,6 +3,7 @@
 mod clipboard;
 mod commands;
 mod labels;
+mod table;
 
 use crate::layout::Panel;
 use crate::tool_keys::tool_for;
@@ -15,6 +16,10 @@ pub(crate) use labels::{KeyNames, label};
 use slint::{ComponentHandle, SharedString};
 use std::cell::{Cell, RefCell};
 use std::time::{Duration, Instant};
+use table::{
+    BACKSPACE, DELETE, END, ESCAPE, F4, F5, F6, F7, F8, HOME, PAGE_DOWN, PAGE_UP, RETURN, TAB,
+    TABLES,
+};
 
 /// A single key with its normalized modifiers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -181,206 +186,25 @@ pub(crate) enum Command {
 // Slint derives PartialEq for FileAction. Its fieldless variants have total equality.
 impl Eq for Command {}
 
-// These are Slint key chars. Slint's
-// From<Key> conversion is non-const, so the tests verify the literal values.
-const TAB: char = '\t';
-const RETURN: char = '\n';
-const ESCAPE: char = '\u{001b}';
-const DELETE: char = '\u{007F}';
-const BACKSPACE: char = '\u{0008}';
-const HOME: char = '\u{F729}';
-const END: char = '\u{F72B}';
-const PAGE_UP: char = '\u{F72C}';
-const PAGE_DOWN: char = '\u{F72D}';
-const F4: char = '\u{F707}';
-const F5: char = '\u{F708}';
-const F6: char = '\u{F709}';
-const F7: char = '\u{F70A}';
-const F8: char = '\u{F70B}';
-
-/// Non-tool bindings, with one row per exact chord.
-const TABLE: &[(Chord, Command)] = &[
-    (Chord::ctrl('n'), Command::File(FileAction::New)),
-    (Chord::ctrl('o'), Command::File(FileAction::Open)),
-    (Chord::ctrl('s'), Command::File(FileAction::Save)),
-    (Chord::ctrl_shift('s'), Command::File(FileAction::SaveAs)),
-    (
-        Chord {
-            alt: true,
-            ..Chord::ctrl('s')
-        },
-        Command::File(FileAction::SaveAll),
-    ),
-    (Chord::ctrl('w'), Command::File(FileAction::Close)),
-    (Chord::ctrl_shift('w'), Command::File(FileAction::CloseAll)),
-    (Chord::ctrl(TAB), Command::CycleDocument { backward: false }),
-    (
-        Chord::ctrl_shift(TAB),
-        Command::CycleDocument { backward: true },
-    ),
-    (
-        Chord::ctrl(PAGE_DOWN),
-        Command::CycleDocument { backward: false },
-    ),
-    (
-        Chord::ctrl(PAGE_UP),
-        Command::CycleDocument { backward: true },
-    ),
-    (Chord::plain(PAGE_UP), Command::Scroll(Scroll::Up)),
-    (Chord::plain(PAGE_DOWN), Command::Scroll(Scroll::Down)),
-    (Chord::shift(PAGE_UP), Command::Scroll(Scroll::Left)),
-    (Chord::shift(PAGE_DOWN), Command::Scroll(Scroll::Right)),
-    (Chord::plain(HOME), Command::Scroll(Scroll::Left)),
-    (Chord::plain(END), Command::Scroll(Scroll::Right)),
-    (Chord::shift(HOME), Command::Scroll(Scroll::TopLeft)),
-    (Chord::shift(END), Command::Scroll(Scroll::BottomRight)),
-    (Chord::ctrl(HOME), Command::Scroll(Scroll::TopLeftToCenter)),
-    (
-        Chord::ctrl(END),
-        Command::Scroll(Scroll::BottomRightToCenter),
-    ),
-    (Chord::ctrl('z'), Command::Undo),
-    (Chord::ctrl('y'), Command::Redo),
-    (
-        Chord::ctrl_shift('c'),
-        Command::Clipboard(ClipboardCommand::CopyFlattened),
-    ),
-    (Chord::ctrl('c'), Command::Clipboard(ClipboardCommand::Copy)),
-    (
-        Chord::ctrl('v'),
-        Command::Clipboard(ClipboardCommand::Paste),
-    ),
-    (
-        Chord::ctrl_shift('v'),
-        Command::Clipboard(ClipboardCommand::PasteIntoNewLayer),
-    ),
-    (
-        Chord::ctrl_alt('v', false),
-        Command::Clipboard(ClipboardCommand::PasteIntoNewImage),
-    ),
-    (
-        Chord::ctrl_alt('c', true),
-        Command::Clipboard(ClipboardCommand::CopySelection),
-    ),
-    (
-        Chord::ctrl_alt('v', true),
-        Command::Clipboard(ClipboardCommand::PasteSelectionReplace),
-    ),
-    (Chord::ctrl('x'), Command::Clipboard(ClipboardCommand::Cut)),
-    (
-        Chord::ctrl('a'),
-        Command::Selection(SelectionCommand::SelectAll),
-    ),
-    (
-        Chord::ctrl('d'),
-        Command::Selection(SelectionCommand::Deselect),
-    ),
-    (
-        Chord::ctrl('i'),
-        Command::Selection(SelectionCommand::Invert),
-    ),
-    (
-        Chord::plain(DELETE),
-        Command::Selection(SelectionCommand::Erase),
-    ),
-    (
-        Chord::plain(BACKSPACE),
-        Command::Selection(SelectionCommand::Fill),
-    ),
-    (
-        Chord::ctrl_shift('x'),
-        Command::Selection(SelectionCommand::Crop),
-    ),
-    (Chord::ctrl('+'), Command::Zoom(Zoom::In)),
-    (Chord::ctrl('='), Command::Zoom(Zoom::In)),
-    (Chord::ctrl_shift('+'), Command::Zoom(Zoom::In)),
-    (Chord::ctrl('-'), Command::Zoom(Zoom::Out)),
-    (Chord::ctrl('b'), Command::Zoom(Zoom::Window)),
-    (Chord::ctrl_shift('b'), Command::Zoom(Zoom::Selection)),
-    (Chord::ctrl('0'), Command::Zoom(Zoom::Actual)),
-    (Chord::ctrl('r'), Command::Resize),
-    (Chord::ctrl_shift('r'), Command::CanvasSize),
-    (Chord::ctrl('h'), Command::Rotate { clockwise: true }),
-    (Chord::ctrl('g'), Command::Rotate { clockwise: false }),
-    (Chord::ctrl_shift('f'), Command::Flatten),
-    (Chord::plain('c'), Command::SwitchColorSlot),
-    (Chord::plain('x'), Command::SwapColors),
-    (Chord::plain('d'), Command::ResetColors),
-    (Chord::plain(RETURN), Command::Commit { deselect: true }),
-    (Chord::plain(ESCAPE), Command::Commit { deselect: false }),
-    (Chord::ctrl_shift('n'), Command::Layer(LayerCommand::Add)),
-    (
-        Chord::ctrl_shift(DELETE),
-        Command::Layer(LayerCommand::Delete),
-    ),
-    (
-        Chord::ctrl_shift('d'),
-        Command::Layer(LayerCommand::Duplicate),
-    ),
-    (Chord::ctrl('m'), Command::Layer(LayerCommand::MergeDown)),
-    (
-        Chord::ctrl_alt(PAGE_UP, false),
-        Command::Layer(LayerCommand::SelectTop),
-    ),
-    (
-        Chord::ctrl_alt(PAGE_DOWN, false),
-        Command::Layer(LayerCommand::SelectBottom),
-    ),
-    (
-        Chord::ctrl_alt(PAGE_UP, true),
-        Command::Layer(LayerCommand::MoveTop),
-    ),
-    (
-        Chord::ctrl_alt(PAGE_DOWN, true),
-        Command::Layer(LayerCommand::MoveBottom),
-    ),
-    (
-        Chord::ctrl(','),
-        Command::Layer(LayerCommand::ToggleVisibility),
-    ),
-    (
-        Chord::alt(PAGE_UP, false),
-        Command::Layer(LayerCommand::SelectAbove),
-    ),
-    (
-        Chord::alt(PAGE_DOWN, false),
-        Command::Layer(LayerCommand::SelectBelow),
-    ),
-    (
-        Chord::alt(PAGE_UP, true),
-        Command::Layer(LayerCommand::MoveUp),
-    ),
-    (
-        Chord::alt(PAGE_DOWN, true),
-        Command::Layer(LayerCommand::MoveDown),
-    ),
-    (Chord::plain(F4), Command::Layer(LayerCommand::Properties)),
-    (Chord::plain(F5), Command::TogglePanel(Panel::Tools)),
-    (Chord::ctrl_shift(F5), Command::ResetPanel(Panel::Tools)),
-    (Chord::plain(F6), Command::TogglePanel(Panel::History)),
-    (Chord::ctrl_shift(F6), Command::ResetPanel(Panel::History)),
-    (Chord::plain(F7), Command::TogglePanel(Panel::Layers)),
-    (Chord::ctrl_shift(F7), Command::ResetPanel(Panel::Layers)),
-    (Chord::plain(F8), Command::TogglePanel(Panel::Colors)),
-    (Chord::ctrl_shift(F8), Command::ResetPanel(Panel::Colors)),
-];
-
 // ToolId declares the letters and orders each group contiguously.
 fn bindings() -> impl Iterator<Item = (Chord, Command)> {
     let tool_letters = ToolId::ALL
         .chunk_by(|left, right| left.shortcut() == right.shortcut())
         .filter_map(|group| group.first().map(|id| id.shortcut()));
-    TABLE.iter().copied().chain(tool_letters.flat_map(|letter| {
-        [false, true].map(|reverse| {
-            (
-                Chord {
-                    shift: reverse,
-                    ..Chord::plain(letter)
-                },
-                Command::Tool { letter, reverse },
-            )
-        })
-    }))
+    TABLES
+        .iter()
+        .flat_map(|table| table.iter().copied())
+        .chain(tool_letters.flat_map(|letter| {
+            [false, true].map(|reverse| {
+                (
+                    Chord {
+                        shift: reverse,
+                        ..Chord::plain(letter)
+                    },
+                    Command::Tool { letter, reverse },
+                )
+            })
+        }))
 }
 
 /// Looks up an exact chord in the table.
@@ -571,6 +395,7 @@ pub(crate) fn forward(
 #[cfg(test)]
 mod tests {
     use super::labels::format_label;
+    use super::table::{ESCAPE, F5, RETURN};
     use super::*;
     use slint::platform::Key;
 
@@ -1073,7 +898,10 @@ mod tests {
                 Command::Commit { deselect: false },
             ),
         ];
-        assert_eq!(TABLE.len(), bindings.len() + 8 + 14);
+        assert_eq!(
+            TABLES.iter().map(|table| table.len()).sum::<usize>(),
+            bindings.len() + 8 + 14
+        );
         for (text, ctrl, shift, alt, expected) in bindings {
             let chord = Chord::from_event(text, ctrl, shift, alt, false).unwrap();
             assert_eq!(command(chord), Some(expected), "{chord:?}");
