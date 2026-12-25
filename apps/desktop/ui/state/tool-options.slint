@@ -1,0 +1,77 @@
+export enum ShapeKindChoice { rectangle, rounded-rectangle, ellipse }
+export enum SelectModeChoice { normal, fixed-ratio, fixed-size }
+export enum FloodModeChoice { contiguous, global }
+export enum FloodSamplingChoice { layer, image }
+export enum PickerSamplingChoice { layer, image, screen }
+export enum PickerSizeChoice { single, square3, square5, square11, square31, square51 }
+export enum PickerAfterClickChoice { do-not-switch, previous-tool, switch-to-pencil }
+
+export global ToolOptionsState {
+    in property <int> pixel-resampling;
+    callback select-pixel-resampling(int);
+
+    in-out property <int> brush-hardness;
+    callback edit-brush-hardness(int);
+    in-out property <int> brush-spacing;
+    callback edit-brush-spacing(int);
+    in-out property <int> brush-fill;
+    callback select-brush-fill(int);
+    in-out property <bool> brush-smoothing;
+    callback toggle-brush-smoothing(bool);
+    callback edit-brush-width(float);
+
+    in property <string> shape-x-text;
+    in property <string> shape-y-text;
+    in property <string> shape-width-text;
+    in property <string> shape-height-text;
+    callback edit-shape-bound(int, string, bool);
+    in-out property <bool> shape-bounds-locked;
+    callback bounds-lock-changed(bool);
+    changed shape-bounds-locked => { ToolOptionsState.bounds-lock-changed(ToolOptionsState.shape-bounds-locked); }
+
+    in property <ShapeKindChoice> shape-kind;
+    in property <float> corner-radius;
+    callback select-shape-kind(ShapeKindChoice);
+    callback edit-corner-radius(string);
+
+    in property <SelectModeChoice> select-mode;
+    in property <string> select-ratio-width: "1";
+    in property <string> select-ratio-height: "1";
+    in property <string> select-size-width: "100";
+    in property <string> select-size-height: "100";
+    callback edit-select(SelectModeChoice, string, string);
+
+    in property <FloodModeChoice> flood-mode;
+    in property <FloodSamplingChoice> flood-sampling;
+    in property <int> flood-tolerance;
+    in property <int> flood-fill;
+    callback select-flood-fill(int);
+    callback select-flood-mode(FloodModeChoice);
+    callback select-flood-sampling(FloodSamplingChoice);
+    callback edit-flood-tolerance(int);
+
+    in property <PickerSamplingChoice> picker-sampling;
+    in property <PickerSizeChoice> picker-size;
+    in property <PickerAfterClickChoice> picker-after-click;
+    callback select-picker-sampling(PickerSamplingChoice);
+    callback select-picker-size(PickerSizeChoice);
+    callback select-picker-after-click(PickerAfterClickChoice);
+    callback pick-screen();
+
+    in property <int> shape-mode;
+    callback select-shape-mode(int);
+    in property <float> stroke-width-pixels: 2;
+    in property <bool> shape-antialiasing: true;
+    in property <int> line-kind;
+    in property <int> line-start-cap;
+    in property <int> line-end-cap;
+    in property <int> line-style;
+    in property <int> fill-pattern;
+    callback edit-stroke-width-pixels(float);
+    callback select-line-kind(int);
+    callback select-line-start-cap(int);
+    callback select-line-end-cap(int);
+    callback select-line-style(int);
+    callback select-fill-pattern(int);
+    callback toggle-shape-antialiasing(bool);
+}

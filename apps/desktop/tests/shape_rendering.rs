@@ -1,5 +1,5 @@
 use hoshi_controller::{FillPattern, LineStyle};
-use hoshi_desktop::create_app;
+use hoshi_desktop::{ToolOptionsState, create_app};
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::{Key, WindowEvent};
 use slint::{ComponentHandle, LogicalSize};
@@ -26,21 +26,22 @@ fn rendering_controls_update_preview_defaults_and_preserve_text_focus() {
     ui.window().set_size(LogicalSize::new(1120., 850.));
     ui.show().unwrap();
     ui.window().take_snapshot().unwrap();
-    ui.invoke_select_shape_mode(2);
+    let options = ui.global::<ToolOptionsState>();
+    options.invoke_select_shape_mode(2);
     ui.invoke_pointer_down(40., 50.);
     ui.invoke_pointer_move(200., 150.);
     ui.invoke_pointer_up(200., 150.);
     let original = state.borrow().composite();
-    ui.invoke_edit_stroke_width_pixels(0.01);
+    options.invoke_edit_stroke_width_pixels(0.01);
     assert_eq!(state.borrow().stroke_width_pixels(), 0.01);
-    ui.invoke_edit_stroke_width_pixels(6.5);
+    options.invoke_edit_stroke_width_pixels(6.5);
     assert_eq!(state.borrow().stroke_width_pixels(), 6.5);
     assert_ne!(state.borrow().composite(), original);
-    ui.invoke_select_line_style(3);
+    options.invoke_select_line_style(3);
     assert_eq!(state.borrow().line_style(), LineStyle::DashDot);
-    ui.invoke_select_fill_pattern(7);
+    options.invoke_select_fill_pattern(7);
     assert_eq!(state.borrow().fill_pattern(), FillPattern::Checkerboard);
-    ui.invoke_toggle_shape_antialiasing(false);
+    options.invoke_toggle_shape_antialiasing(false);
     assert!(!state.borrow().antialiasing());
     assert_eq!(
         state.borrow().document().undo_len(),

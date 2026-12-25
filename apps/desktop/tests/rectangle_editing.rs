@@ -1,6 +1,6 @@
 use hoshi_controller::{ColorSlot, ShapeMode};
 use hoshi_core::{Color, Shape, ShapeStyle};
-use hoshi_desktop::{AppWindow, create_app, refresh_workspace};
+use hoshi_desktop::{AppWindow, ToolOptionsState, create_app, refresh_workspace};
 use slint::platform::{Key, PointerEventButton as Button, WindowEvent};
 use slint::{ComponentHandle, LogicalPosition, LogicalSize};
 
@@ -216,7 +216,7 @@ fn shared_canvas_input_supports_shape_modifiers_pivot_keyboard_and_secondary_dra
         state.borrow().document().active_shape().unwrap().style,
         ShapeStyle::Fill(Color::rgba(255, 255, 255, 255))
     );
-    ui.invoke_select_shape_mode(2);
+    ui.global::<ToolOptionsState>().invoke_select_shape_mode(2);
     assert_eq!(state.borrow().shape_mode(), ShapeMode::Both);
     assert_eq!(
         state.borrow().document().active_shape().unwrap().style,

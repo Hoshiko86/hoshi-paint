@@ -1,7 +1,8 @@
 export { DesktopTheme } from "theme.slint";
 export { Palette } from "std-widgets.slint";
-import { ToolOptionsBar, ShapeKindChoice, SelectModeChoice, FloodModeChoice, FloodSamplingChoice, PickerSamplingChoice, PickerSizeChoice, PickerAfterClickChoice } from "tool-options-bar.slint";
-export { ShapeKindChoice, SelectModeChoice, FloodModeChoice, FloodSamplingChoice, PickerSamplingChoice, PickerSizeChoice, PickerAfterClickChoice } from "tool-options-bar.slint";
+import { ToolOptionsBar } from "tool-options-bar.slint";
+export { ToolOptionsState } from "state/tool-options.slint";
+export { ShapeKindChoice, SelectModeChoice, FloodModeChoice, FloodSamplingChoice, PickerSamplingChoice, PickerSizeChoice, PickerAfterClickChoice } from "state/tool-options.slint";
 // Main window. Rust binds its callbacks and properties (`lib.rs`,
 // `refresh` and the per-panel modules); `build.rs` compiles this file.
 import { ToolsPanel } from "tools.slint";
@@ -113,68 +114,12 @@ export component AppWindow inherits Window {
     private property <bool> selection-enabled: root.has-document && !root.modal-visible && root.has-selection;
     // Keep the shortcuts stable while a menu temporarily takes focus.
     private property <bool> canvas-keys;
-    in property <int> pixel-resampling;
-    callback select-pixel-resampling(int);
     private property <bool> move-pixels-active: root.has-document && root.selected-tool == "move-pixels";
     private property <bool> show-transform-handles: root.move-pixels-active || (root.has-shape && root.selected-tool == "shapes") || (root.has-shape && root.selected-tool == "line-curve");
     in property <bool> can-undo;
     in property <bool> can-redo;
     in property <string> selected-tool;
-    in-out property <int> brush-hardness;
-    callback edit-brush-hardness(int);
-    in-out property <int> brush-spacing;
-    callback edit-brush-spacing(int);
-    in-out property <int> brush-fill;
-    callback select-brush-fill(int);
-    in-out property <bool> brush-smoothing;
-    callback toggle-brush-smoothing(bool);
-    callback edit-brush-width(float);
-    in property <string> shape-x-text;
-    in property <string> shape-y-text;
-    in property <string> shape-width-text;
-    in property <string> shape-height-text;
-    callback edit-shape-bound(int, string, bool);
-    in-out property <bool> shape-bounds-locked;
-    callback bounds-lock-changed(bool);
-    changed shape-bounds-locked => { root.bounds-lock-changed(root.shape-bounds-locked); }
-    in property <ShapeKindChoice> shape-kind; in property <float> corner-radius;
-    callback select-shape-kind(ShapeKindChoice); callback edit-corner-radius(string);
-    in property <SelectModeChoice> select-mode;
-    in property <string> select-ratio-width: "1";
-    in property <string> select-ratio-height: "1";
-    in property <string> select-size-width: "100";
-    in property <string> select-size-height: "100";
-    callback edit-select(SelectModeChoice, string, string);
-    in property <FloodModeChoice> flood-mode;
-    in property <FloodSamplingChoice> flood-sampling;
-    in property <int> flood-tolerance;
-    in property <int> flood-fill;
-    callback select-flood-fill(int);
-    callback select-flood-mode(FloodModeChoice);
-    callback select-flood-sampling(FloodSamplingChoice);
-    callback edit-flood-tolerance(int);
-    in property <PickerSamplingChoice> picker-sampling;
-    in property <PickerSizeChoice> picker-size;
-    in property <PickerAfterClickChoice> picker-after-click;
     in-out property <bool> picker-screen-sampling;
-    callback select-picker-sampling(PickerSamplingChoice);
-    callback select-picker-size(PickerSizeChoice);
-    callback select-picker-after-click(PickerAfterClickChoice);
-    in property <int> shape-mode;
-    in property <float> stroke-width-pixels: 2;
-    in property <bool> shape-antialiasing: true;
-    in property <int> line-kind;
-    in property <int> line-start-cap;
-    in property <int> line-end-cap;
-    in property <int> line-style;
-    in property <int> fill-pattern;
-    callback edit-stroke-width-pixels(float);
-    callback select-line-kind(int);
-    callback select-line-start-cap(int);
-    callback select-line-end-cap(int);
-    callback select-line-style(int);
-    callback select-fill-pattern(int);
-    callback toggle-shape-antialiasing(bool);
     callback adjust-outline-width(int);
     in property <color> workspace-primary;
     in property <color> workspace-secondary;
@@ -183,7 +128,6 @@ export component AppWindow inherits Window {
     callback swap-colors();
     callback reset-colors();
     in property <int> color-slot;
-    callback select-shape-mode(int);
     callback select-color-slot(int);
     in property <color> selected-color;
     in property <string> selected-hex;
@@ -362,7 +306,6 @@ export component AppWindow inherits Window {
     callback edit-rgba(int, int, int, int);
     callback edit-hsv(float, float, float);
     callback edit-hex(string);
-    callback pick-screen();
     callback close-colors();
     callback show-colors();
     callback refresh-palette-library();
@@ -616,62 +559,8 @@ export component AppWindow inherits Window {
         }
         ToolOptionsBar {
             selected-tool: root.selected-tool; has-document: root.has-document; has-shape: root.has-shape;
-            has-floating: root.has-floating; pixel-resampling: root.pixel-resampling;
-            select-pixel-resampling(index) => { root.select-pixel-resampling(index); }
-            shape-kind: root.shape-kind; corner-radius: root.corner-radius; shape-mode: root.shape-mode;
-            shape-x-text: root.shape-x-text; shape-y-text: root.shape-y-text;
-            shape-width-text: root.shape-width-text; shape-height-text: root.shape-height-text;
-            bounds-locked: root.shape-bounds-locked;
-            edit-shape-bound(field, value, locked) => { root.edit-shape-bound(field, value, locked); }
-            bounds-lock-changed(value) => { root.shape-bounds-locked = value; }
-            stroke-width-pixels: root.stroke-width-pixels; antialiasing: root.shape-antialiasing;
-            line-kind: root.line-kind;
-            line-start-cap: root.line-start-cap;
-            line-end-cap: root.line-end-cap;
-            line-style: root.line-style; fill-pattern: root.fill-pattern;
-            select-mode: root.select-mode;
-            select-width: root.select-mode == SelectModeChoice.fixed-size ? root.select-size-width : root.select-ratio-width;
-            select-height: root.select-mode == SelectModeChoice.fixed-size ? root.select-size-height : root.select-ratio-height;
-            choose-select-mode(mode) => {
-                if mode == SelectModeChoice.fixed-size {
-                    root.edit-select(mode, root.select-size-width, root.select-size-height);
-                } else {
-                    root.edit-select(mode, root.select-ratio-width, root.select-ratio-height);
-                }
-            }
-            edit-select-dimensions(w, h) => { root.edit-select(root.select-mode, w, h); }
-            flood-mode: root.flood-mode;
-            flood-sampling: root.flood-sampling;
-            flood-tolerance: root.flood-tolerance;
-            flood-fill: root.flood-fill;
-            select-flood-fill(value) => { root.select-flood-fill(value); }
-            select-flood-mode(value) => { root.select-flood-mode(value); }
-            select-flood-sampling(value) => { root.select-flood-sampling(value); }
-            edit-flood-tolerance(value) => { root.edit-flood-tolerance(value); }
-            picker-sampling: root.picker-sampling; picker-size: root.picker-size; picker-after-click: root.picker-after-click;
-            brush-hardness: root.brush-hardness;
-            edit-brush-hardness(value) => { root.edit-brush-hardness(value); }
-            brush-spacing: root.brush-spacing;
-            edit-brush-spacing(value) => { root.edit-brush-spacing(value); }
-            brush-fill: root.brush-fill;
-            select-brush-fill(value) => { root.select-brush-fill(value); }
-            brush-smoothing: root.brush-smoothing;
-            toggle-brush-smoothing(value) => { root.toggle-brush-smoothing(value); }
-            edit-brush-width(value) => { root.edit-brush-width(value); }
-            select-shape-kind(value) => { root.select-shape-kind(value); } edit-corner-radius(value) => { root.edit-corner-radius(value); }
-            select-shape-mode(value) => { root.select-shape-mode(value); }
-            edit-stroke-width-pixels(value) => { root.edit-stroke-width-pixels(value); }
-            select-line-kind(value) => { root.select-line-kind(value); }
-            select-line-start-cap(value) => { root.select-line-start-cap(value); }
-            select-line-end-cap(value) => { root.select-line-end-cap(value); }
-            select-line-style(value) => { root.select-line-style(value); }
-            select-fill-pattern(value) => { root.select-fill-pattern(value); }
-            toggle-shape-antialiasing(value) => { root.toggle-shape-antialiasing(value); }
+            has-floating: root.has-floating;
             action(value) => { root.action(value); }
-            select-picker-sampling(value) => { root.select-picker-sampling(value); }
-            select-picker-size(value) => { root.select-picker-size(value); }
-            select-picker-after-click(value) => { root.select-picker-after-click(value); }
-            pick-screen => { root.pick-screen(); }
         }
         workspace := Rectangle {
             vertical-stretch: 1;

@@ -312,10 +312,11 @@ fn create_panels_with_services(
         }
     });
     let (weak, state) = (ui.as_weak(), controller.clone());
-    ui.on_edit_brush_width(move |width| {
-        let width = width.to_string().parse::<f64>().unwrap_or(f64::NAN);
-        update_workspace(&weak, &state, |w| w.edit_tool(|c| c.set_brush_width(width)));
-    });
+    ui.global::<ToolOptionsState>()
+        .on_edit_brush_width(move |width| {
+            let width = width.to_string().parse::<f64>().unwrap_or(f64::NAN);
+            update_workspace(&weak, &state, |w| w.edit_tool(|c| c.set_brush_width(width)));
+        });
     let (weak, state) = (ui.as_weak(), controller.clone());
     ui.on_choose_color(move |color| {
         update(&weak, &state, |c| {
@@ -329,14 +330,15 @@ fn create_panels_with_services(
     let (weak, state) = (ui.as_weak(), controller.clone());
     ui.on_rename(move |name| update(&weak, &state, |c| c.rename_layer(&name)));
     let (weak, state) = (ui.as_weak(), controller.clone());
-    ui.on_select_shape_mode(move |mode| {
-        let mode = match mode {
-            1 => ShapeMode::Outline,
-            2 => ShapeMode::Both,
-            _ => ShapeMode::Fill,
-        };
-        update_workspace(&weak, &state, |w| w.edit_tool(|c| c.set_shape_mode(mode)));
-    });
+    ui.global::<ToolOptionsState>()
+        .on_select_shape_mode(move |mode| {
+            let mode = match mode {
+                1 => ShapeMode::Outline,
+                2 => ShapeMode::Both,
+                _ => ShapeMode::Fill,
+            };
+            update_workspace(&weak, &state, |w| w.edit_tool(|c| c.set_shape_mode(mode)));
+        });
 
     let (weak, state) = (ui.as_weak(), controller.clone());
     ui.on_zoom_step(move |x, y, zoom_in| {
@@ -433,12 +435,17 @@ mod tests {
         ui.invoke_close_document(id as i32);
         assert!(!ui.get_has_document());
 
-        ui.invoke_edit_brush_hardness(40);
-        ui.invoke_select_line_style(1);
-        ui.invoke_select_picker_size(PickerSizeChoice::Square5);
-        assert_eq!(ui.get_brush_hardness(), 40);
-        assert_eq!(ui.get_line_style(), 1);
-        assert_eq!(ui.get_picker_size(), PickerSizeChoice::Square5);
+        ui.global::<ToolOptionsState>()
+            .invoke_edit_brush_hardness(40);
+        ui.global::<ToolOptionsState>().invoke_select_line_style(1);
+        ui.global::<ToolOptionsState>()
+            .invoke_select_picker_size(PickerSizeChoice::Square5);
+        assert_eq!(ui.global::<ToolOptionsState>().get_brush_hardness(), 40);
+        assert_eq!(ui.global::<ToolOptionsState>().get_line_style(), 1);
+        assert_eq!(
+            ui.global::<ToolOptionsState>().get_picker_size(),
+            PickerSizeChoice::Square5
+        );
 
         ui.invoke_file_action(FileAction::New);
         ui.invoke_edit_image_setting(ImageField::Width, "4".into());

@@ -6,8 +6,8 @@ use hoshi_core::{
 };
 use hoshi_desktop::{
     AppWindow, ColorsText, DialogsText, PickerAfterClickChoice, PickerSamplingChoice,
-    PickerSizeChoice, SelectModeChoice, ShapeKindChoice, SharedController, ToolsText, Translations,
-    create_app_with_colors, refresh_workspace,
+    PickerSizeChoice, SelectModeChoice, ShapeKindChoice, SharedController, ToolOptionsState,
+    ToolsText, Translations, create_app_with_colors, refresh_workspace,
 };
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use slint::platform::{Key, PointerEventButton, WindowEvent};
@@ -223,7 +223,7 @@ fn brush_and_eraser_share_validated_size_and_antialiasing() {
     key(&ui, Key::Return.into());
     assert_eq!(state.borrow().brush_width(), 4.5);
     for bad in [0., 2001.] {
-        ui.invoke_edit_brush_width(bad);
+        ui.global::<ToolOptionsState>().invoke_edit_brush_width(bad);
         assert_eq!(state.borrow().brush_width(), 4.5);
     }
     let antialias = ElementHandle::find_by_accessible_label(
@@ -299,7 +299,8 @@ fn shape_options_draw_and_finish_an_ellipse_with_one_history_entry() {
             .label,
         HistoryLabel::Ellipse
     );
-    ui.invoke_select_shape_kind(ShapeKindChoice::Rectangle);
+    ui.global::<ToolOptionsState>()
+        .invoke_select_shape_kind(ShapeKindChoice::Rectangle);
     assert_eq!(state.borrow().shape_kind(), ShapeKind::Rectangle);
     ui.hide().unwrap();
 }
@@ -313,7 +314,10 @@ fn rounded_rectangle_corner_size_updates_the_preview_and_next_shape() {
     choose(&ui, &ui.global::<ToolsText>().get_shape_kind(), 1);
     ui.window().take_snapshot().unwrap();
     assert_eq!(state.borrow().shape_kind(), ShapeKind::RoundedRectangle);
-    assert_eq!(ui.get_shape_kind(), ShapeKindChoice::RoundedRectangle);
+    assert_eq!(
+        ui.global::<ToolOptionsState>().get_shape_kind(),
+        ShapeKindChoice::RoundedRectangle
+    );
     assert_eq!(corner().unwrap().accessible_value().as_deref(), Some("20"));
 
     let draw = || {
@@ -346,7 +350,8 @@ fn rounded_rectangle_corner_size_updates_the_preview_and_next_shape() {
     button(&ui, &text.get_finish_shape()).mock_single_click(PointerEventButton::Left);
     assert_eq!(state.borrow().document().undo_len(), 1);
     assert_eq!(draw().corner_radius, 12.);
-    ui.invoke_select_shape_kind(ShapeKindChoice::Ellipse);
+    ui.global::<ToolOptionsState>()
+        .invoke_select_shape_kind(ShapeKindChoice::Ellipse);
     ui.window().take_snapshot().unwrap();
     assert!(corner().is_none());
     ui.hide().unwrap();
@@ -355,7 +360,8 @@ fn rounded_rectangle_corner_size_updates_the_preview_and_next_shape() {
 #[test]
 fn invalid_corner_size_restores_the_field_and_reports_the_error() {
     let (ui, state, _) = app();
-    ui.invoke_select_shape_kind(ShapeKindChoice::RoundedRectangle);
+    ui.global::<ToolOptionsState>()
+        .invoke_select_shape_kind(ShapeKindChoice::RoundedRectangle);
     ui.window().take_snapshot().unwrap();
     let label = ui.global::<Translations>().get_corner_size();
     for bad in ["-1", "1001", "abc"] {
@@ -376,18 +382,24 @@ fn invalid_corner_size_restores_the_field_and_reports_the_error() {
 fn corner_size_follows_the_shape_choice_between_tabs() {
     let (ui, state, _) = app();
     let first = state.borrow().active_id().unwrap();
-    ui.invoke_select_shape_kind(ShapeKindChoice::RoundedRectangle);
-    ui.invoke_edit_corner_radius("0".into());
+    ui.global::<ToolOptionsState>()
+        .invoke_select_shape_kind(ShapeKindChoice::RoundedRectangle);
+    ui.global::<ToolOptionsState>()
+        .invoke_edit_corner_radius("0".into());
     state
         .borrow_mut()
         .new_image(32, 32, 96., hoshi_core::Color::TRANSPARENT)
         .unwrap();
     assert_eq!(state.borrow().corner_radius(), 0.);
-    ui.invoke_edit_corner_radius("1000".into());
+    ui.global::<ToolOptionsState>()
+        .invoke_edit_corner_radius("1000".into());
     state.borrow_mut().activate(first).unwrap();
     refresh_workspace(&ui, &state);
-    assert_eq!(ui.get_shape_kind(), ShapeKindChoice::RoundedRectangle);
-    assert_eq!(ui.get_corner_radius(), 1000.);
+    assert_eq!(
+        ui.global::<ToolOptionsState>().get_shape_kind(),
+        ShapeKindChoice::RoundedRectangle
+    );
+    assert_eq!(ui.global::<ToolOptionsState>().get_corner_radius(), 1000.);
     ui.hide().unwrap();
 }
 
@@ -403,10 +415,14 @@ fn screen_is_a_session_choice_with_image_canvas_sampling_and_one_entry_point() {
     );
     assert!(ui.get_picker_screen_sampling());
     refresh_workspace(&ui, &state);
-    assert_eq!(ui.get_picker_sampling(), PickerSamplingChoice::Screen);
+    assert_eq!(
+        ui.global::<ToolOptionsState>().get_picker_sampling(),
+        PickerSamplingChoice::Screen
+    );
     let calls = Rc::new(Cell::new(0));
     let observed = calls.clone();
-    ui.on_pick_screen(move || observed.set(observed.get() + 1));
+    ui.global::<ToolOptionsState>()
+        .on_pick_screen(move || observed.set(observed.get() + 1));
     ui.window().take_snapshot().unwrap();
     ElementHandle::find_by_accessible_label(
         &ui,
@@ -420,9 +436,13 @@ fn screen_is_a_session_choice_with_image_canvas_sampling_and_one_entry_point() {
         (PickerSamplingChoice::Layer, PickerSampling::Layer),
         (PickerSamplingChoice::Image, PickerSampling::Image),
     ] {
-        ui.invoke_select_picker_sampling(choice);
+        ui.global::<ToolOptionsState>()
+            .invoke_select_picker_sampling(choice);
         assert_eq!(state.borrow().settings().picker.sampling, expected);
-        assert_eq!(ui.get_picker_sampling(), choice);
+        assert_eq!(
+            ui.global::<ToolOptionsState>().get_picker_sampling(),
+            choice
+        );
         assert!(!ui.get_picker_screen_sampling());
     }
     assert_eq!(state.borrow().document().undo_len(), 0);
@@ -443,9 +463,10 @@ fn every_picker_size_and_after_click_choice_preserves_other_settings_and_history
     ] {
         let mut expected = state.borrow().settings();
         expected.picker.size = size;
-        ui.invoke_select_picker_size(choice);
+        ui.global::<ToolOptionsState>()
+            .invoke_select_picker_size(choice);
         assert_eq!(state.borrow().settings(), expected);
-        assert_eq!(ui.get_picker_size(), choice);
+        assert_eq!(ui.global::<ToolOptionsState>().get_picker_size(), choice);
     }
     for (choice, after_click) in [
         (
@@ -460,9 +481,13 @@ fn every_picker_size_and_after_click_choice_preserves_other_settings_and_history
     ] {
         let mut expected = state.borrow().settings();
         expected.picker.after_click = after_click;
-        ui.invoke_select_picker_after_click(choice);
+        ui.global::<ToolOptionsState>()
+            .invoke_select_picker_after_click(choice);
         assert_eq!(state.borrow().settings(), expected);
-        assert_eq!(ui.get_picker_after_click(), choice);
+        assert_eq!(
+            ui.global::<ToolOptionsState>().get_picker_after_click(),
+            choice
+        );
     }
     assert_eq!(state.borrow().document().undo_len(), 0);
     ui.hide().unwrap();
@@ -471,7 +496,8 @@ fn every_picker_size_and_after_click_choice_preserves_other_settings_and_history
 #[test]
 fn previous_tool_restores_brush_after_a_real_canvas_pick() {
     let (ui, state, _) = app();
-    ui.invoke_select_picker_after_click(PickerAfterClickChoice::PreviousTool);
+    ui.global::<ToolOptionsState>()
+        .invoke_select_picker_after_click(PickerAfterClickChoice::PreviousTool);
     ui.invoke_choose_tool("paintbrush".into());
     ui.invoke_choose_tool("color-picker".into());
     let p = point(&ui, 30., 30.);
@@ -618,7 +644,7 @@ fn shape_bounds_overflow_preserves_edits_after_reopening() {
         .find(|element| element.accessible_checked().is_some())
         .unwrap()
         .mock_single_click(PointerEventButton::Left);
-    assert!(ui.get_shape_bounds_locked());
+    assert!(ui.global::<ToolOptionsState>().get_shape_bounds_locked());
     replace_bound(&ui, &width, "160");
     field(&ui, &y)
         .unwrap()
@@ -637,7 +663,7 @@ fn shape_bounds_overflow_preserves_edits_after_reopening() {
         field(&ui, &x).unwrap().accessible_value().as_deref(),
         Some("40")
     );
-    assert!(ui.get_shape_bounds_locked());
+    assert!(ui.global::<ToolOptionsState>().get_shape_bounds_locked());
     assert_eq!(
         field(&ui, &width).unwrap().accessible_value().as_deref(),
         Some("160")
@@ -674,7 +700,7 @@ fn numeric_fields_apply_on_enter_preserve_edit_mode_and_track_mouse_edits() {
         replace_bound(&ui, label, value);
         key(&ui, Key::Return.into());
     };
-    assert_eq!(ui.get_shape_width_text(), "80");
+    assert_eq!(ui.global::<ToolOptionsState>().get_shape_width_text(), "80");
     type_value("Shape X position", "-42");
     assert_eq!(state.borrow().document().active_shape().unwrap().x, -42);
     assert_eq!(
@@ -710,16 +736,19 @@ fn numeric_fields_apply_on_enter_preserve_edit_mode_and_track_mouse_edits() {
     assert_eq!(state.borrow().document().active_shape(), Some(shape));
     type_value("Shape height", "60");
     assert_eq!(state.borrow().document().active_shape().unwrap().width, 120);
-    ui.invoke_edit_shape_bound(0, "16777217".into(), false);
+    ui.global::<ToolOptionsState>()
+        .invoke_edit_shape_bound(0, "16777217".into(), false);
     assert_eq!(
         state.borrow().document().active_shape().unwrap().x,
         16777217,
         "coordinates must not lose precision through f32"
     );
-    ui.invoke_edit_shape_bound(0, "20".into(), false);
+    ui.global::<ToolOptionsState>()
+        .invoke_edit_shape_bound(0, "20".into(), false);
     ui.invoke_action(3);
-    assert_eq!(ui.get_shape_width_text(), "");
-    ui.invoke_edit_shape_bound(2, "500".into(), false);
+    assert_eq!(ui.global::<ToolOptionsState>().get_shape_width_text(), "");
+    ui.global::<ToolOptionsState>()
+        .invoke_edit_shape_bound(2, "500".into(), false);
     assert!(state.borrow().document().active_shape().is_none());
     ui.hide().unwrap();
 }
@@ -744,6 +773,37 @@ fn enter_percent(ui: &AppWindow, field: &ElementHandle, value: &str) {
         key(ui, c.to_string().into());
     }
     key(ui, Key::Return.into());
+}
+
+#[test]
+fn brush_hardness_control_tracks_tool_options_state() {
+    let (ui, _, _) = app();
+    ui.window().set_size(LogicalSize::new(1600., 850.));
+    ui.invoke_choose_tool("paintbrush".into());
+    ui.window().take_snapshot().unwrap();
+    let label = ui.global::<ToolsText>().get_brush_hardness();
+    let hardness = control(&ui, &label, AccessibleRole::TextInput);
+
+    ui.global::<ToolOptionsState>().set_brush_hardness(63);
+    ui.window().take_snapshot().unwrap();
+    assert_eq!(hardness.accessible_value().as_deref(), Some("63 %"));
+    ui.hide().unwrap();
+}
+
+#[test]
+fn bucket_tolerance_control_updates_controller_settings() {
+    let (ui, state, _) = app();
+    ui.invoke_choose_tool("paint-bucket".into());
+    ui.window().take_snapshot().unwrap();
+    let label = ui.global::<ToolsText>().get_flood_tolerance();
+    let tolerance = control(&ui, &label, AccessibleRole::TextInput);
+
+    enter_percent(&ui, &tolerance, "42");
+    assert_eq!(
+        state.borrow().settings().flood.tolerance,
+        Tolerance::new(42).unwrap()
+    );
+    ui.hide().unwrap();
 }
 
 #[test]
@@ -799,8 +859,8 @@ fn brush_options_show_defaults_and_share_commits_with_eraser() {
             .as_deref(),
         Some("40 %")
     );
-    assert_eq!(ui.get_brush_fill(), 1);
-    assert!(ui.get_brush_smoothing());
+    assert_eq!(ui.global::<ToolOptionsState>().get_brush_fill(), 1);
+    assert!(ui.global::<ToolOptionsState>().get_brush_smoothing());
     ui.hide().unwrap();
 }
 
@@ -975,7 +1035,7 @@ fn bucket_fill_choices_survive_switching_to_the_wand() {
         field(&ui, &label).unwrap().accessible_value(),
         Some(text.get_pattern_checkerboard())
     );
-    ui.invoke_select_flood_fill(0);
+    ui.global::<ToolOptionsState>().invoke_select_flood_fill(0);
     assert_eq!(state.borrow().settings().flood.fill, FillPattern::Solid);
     ui.hide().unwrap();
 }
@@ -1107,7 +1167,8 @@ fn invalid_selection_dimensions_restore_the_last_valid_value() {
             ["0", "", "1.5", over_limit.as_str()],
         ),
     ] {
-        ui.invoke_edit_select(mode, "12".into(), "3".into());
+        ui.global::<ToolOptionsState>()
+            .invoke_edit_select(mode, "12".into(), "3".into());
         ui.window().take_snapshot().unwrap();
         let previous = state.borrow().settings().select;
         for bad in bad_values {

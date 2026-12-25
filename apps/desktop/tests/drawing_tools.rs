@@ -1,5 +1,5 @@
 use hoshi_controller::{Color, Tool};
-use hoshi_desktop::{AppWindow, create_app, refresh_workspace};
+use hoshi_desktop::{AppWindow, ToolOptionsState, create_app, refresh_workspace};
 use slint::platform::{PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, LogicalPosition, LogicalSize};
 
@@ -34,9 +34,12 @@ fn drawing_tools_preserve_strokes_and_document_color_alpha() {
     ui.invoke_close_tools();
     ui.invoke_choose_tool("paintbrush".into());
     assert_eq!(state.borrow().tool(), Tool::Brush);
-    ui.invoke_edit_brush_width(2.5);
+    ui.global::<ToolOptionsState>().invoke_edit_brush_width(2.5);
     assert_eq!(state.borrow().brush_width(), 2.5);
-    assert_eq!(ui.get_stroke_width_pixels(), 2.5);
+    assert_eq!(
+        ui.global::<ToolOptionsState>().get_stroke_width_pixels(),
+        2.5
+    );
     let before = state.borrow().composite();
     press(&ui);
     let outside = LogicalPosition::new(-30.0, -30.0);
@@ -97,8 +100,9 @@ fn drawing_tools_preserve_strokes_and_document_color_alpha() {
     // Replace the OS boundary: this test checks the action's dispatch and state.
     let calls = std::rc::Rc::new(std::cell::Cell::new(0));
     let observed = calls.clone();
-    ui.on_pick_screen(move || observed.set(observed.get() + 1));
-    ui.invoke_pick_screen();
+    ui.global::<ToolOptionsState>()
+        .on_pick_screen(move || observed.set(observed.get() + 1));
+    ui.global::<ToolOptionsState>().invoke_pick_screen();
     assert_eq!(calls.get(), 1);
     assert_eq!(state.borrow().tool(), Tool::Eyedropper);
     assert_eq!(state.borrow().document().undo_len(), 0);
@@ -149,7 +153,8 @@ fn brush_width_rail_preserves_fractional_shared_width_and_rejects_invalid_edits(
     ui.window().set_size(LogicalSize::new(1120.0, 760.0));
     ui.show().unwrap();
     ui.invoke_choose_tool("paintbrush".into());
-    ui.invoke_edit_stroke_width_pixels(2.5);
+    ui.global::<ToolOptionsState>()
+        .invoke_edit_stroke_width_pixels(2.5);
     ui.window().take_snapshot().unwrap();
     assert_eq!(width_field(&ui).accessible_value().as_deref(), Some("2.5"));
 
@@ -160,7 +165,8 @@ fn brush_width_rail_preserves_fractional_shared_width_and_rejects_invalid_edits(
     assert_eq!(state.borrow().stroke_width_pixels(), 2.5);
     assert_eq!(width_field(&ui).accessible_value().as_deref(), Some("2.5"));
     for invalid in [0.25, 2001.0, f32::NAN] {
-        ui.invoke_edit_brush_width(invalid);
+        ui.global::<ToolOptionsState>()
+            .invoke_edit_brush_width(invalid);
         assert_eq!(state.borrow().brush_width(), 2.5);
         assert_eq!(width_field(&ui).accessible_value().as_deref(), Some("2.5"));
     }
@@ -175,7 +181,8 @@ fn brush_width_rail_preserves_fractional_shared_width_and_rejects_invalid_edits(
         .unwrap()
         .mock_single_click(PointerEventButton::Left);
     ui.window().take_snapshot().unwrap();
-    ui.invoke_edit_stroke_width_pixels(0.25);
+    ui.global::<ToolOptionsState>()
+        .invoke_edit_stroke_width_pixels(0.25);
     ui.invoke_choose_tool("eraser".into());
     ui.window().take_snapshot().unwrap();
     assert_eq!(width_field(&ui).accessible_value().as_deref(), Some("0.25"));
@@ -330,7 +337,8 @@ fn pencil_draws_one_pixel_lines_in_both_colors_regardless_of_brush_width() {
     ui.window().set_size(LogicalSize::new(1120., 760.));
     ui.show().unwrap();
     ui.invoke_choose_tool("paintbrush".into());
-    ui.invoke_edit_stroke_width_pixels(25.);
+    ui.global::<ToolOptionsState>()
+        .invoke_edit_stroke_width_pixels(25.);
     assert_eq!(state.borrow().brush_width(), 25.);
     ui.window().take_snapshot().unwrap();
     let text = ui.global::<ToolsText>();
