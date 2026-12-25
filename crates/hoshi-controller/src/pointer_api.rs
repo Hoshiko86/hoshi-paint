@@ -95,6 +95,9 @@ impl Controller {
         button: PointerButton,
         pressure: Pressure,
     ) -> Result<(), ControllerError> {
+        if self.has_effect_preview() {
+            return Ok(());
+        }
         let input = PointerInput { x, y, pressure };
         let p = self.document_point(x, y)?;
         let point = Point::new(p.0, p.1);

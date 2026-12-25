@@ -1,4 +1,4 @@
-use hoshi_core::Error;
+use hoshi_core::{Error, effects::EffectError};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ControllerError {
@@ -30,5 +30,17 @@ impl From<hoshi_core::FloodError> for ControllerError {
 impl From<Error> for ControllerError {
     fn from(value: Error) -> Self {
         Self::Core(value)
+    }
+}
+
+impl From<EffectError> for ControllerError {
+    fn from(value: EffectError) -> Self {
+        match value {
+            EffectError::Core(error) => Self::Core(error),
+            EffectError::MemoryLimit => Self::Core(Error::MemoryLimit),
+            EffectError::InvalidParameter { .. } | EffectError::ParameterCount { .. } => {
+                Self::InvalidInput
+            }
+        }
     }
 }

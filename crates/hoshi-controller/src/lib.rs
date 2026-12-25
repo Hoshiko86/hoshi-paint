@@ -25,6 +25,7 @@ pub mod color;
 mod colors_api;
 mod composite_cache;
 mod editing;
+mod effects_api;
 mod error;
 mod gesture_api;
 mod handles;
