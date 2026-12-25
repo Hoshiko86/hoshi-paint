@@ -4,6 +4,40 @@ use hoshi_controller::{Color, Controller, ControllerError};
 use hoshi_core::{Document, PixelStore};
 use std::path::{Path, PathBuf};
 
+impl DocumentTab {
+    fn save_flat(
+        &mut self,
+        path: &Path,
+        format: FileFormat,
+        quality: u8,
+    ) -> Result<(), WorkspaceError> {
+        let background = (format == FileFormat::Jpeg).then_some(Color::rgba(255, 255, 255, 255));
+        let document = self.controller.document();
+        // PixelStore reserves the staged tiles against the shared memory budget.
+        let pixels = document
+            .flattened_pixels(background)
+            .map_err(ControllerError::from)?;
+        let staged = Document::from_pixels(
+            document.width(),
+            document.height(),
+            document.resolution(),
+            pixels,
+        )
+        .map_err(ControllerError::from)?;
+        files::save_atomic(path, &staged, format, quality)?;
+
+        // A flatten checkpoint discards redo, so only attempt it after replacement.
+        if self.controller.flatten_for_export(background).is_ok() {
+            self.mark_saved();
+        } else {
+            // The file is saved, but even a previously clean tab now differs from it.
+            self.saved = staged.snapshot();
+            *self.cache.get_mut() = (self.saved.clone(), false);
+        }
+        Ok(())
+    }
+}
+
 impl Workspace {
     pub fn new_image(
         &mut self,
@@ -150,16 +184,10 @@ impl Workspace {
             .get_mut(self.active)
             .ok_or(WorkspaceError::NoDocument)?;
         if flatten {
-            let background =
-                (format == FileFormat::Jpeg).then_some(Color::rgba(255, 255, 255, 255));
-            tab.controller.flatten_for_export(background)?;
-        }
-        if let Err(error) = files::save_atomic(&path, tab.controller.document(), format, quality) {
-            if flatten {
-                // If rollback fails, leave the flatten undoable and report the save error.
-                let _ = tab.controller.undo();
-            }
-            return Err(error.into());
+            tab.save_flat(&path, format, quality)?;
+        } else {
+            files::save_atomic(&path, tab.controller.document(), format, quality)?;
+            tab.mark_saved();
         }
         tab.path = Some(path.clone());
         tab.name = TabName::File(
@@ -169,7 +197,6 @@ impl Workspace {
                 .into_owned(),
         );
         tab.jpeg_quality = quality.clamp(1, 100);
-        tab.mark_saved();
         self.remember(path);
         Ok(())
     }
