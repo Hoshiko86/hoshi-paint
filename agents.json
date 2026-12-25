@@ -1,38 +1,12 @@
 {
  "pipeline": {
-  "slots_used": 1,
+  "slots_used": 2,
   "slots": 4,
-  "up_next": [
-   {
-    "issue": 1032,
-    "title": "[ADR19-P11] Move the menu strings into their own Slint global",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1032",
-    "first": false,
-    "state": "files",
-    "waits": "apps/desktop/tests/in_window_panels.rs, apps/desktop/tests/layers_panel.rs, apps/desktop/tests/shortcuts.rs, apps/desktop/ui/main-window.slint in use by PR 1042",
-    "held_by": [
-     "PR 1042"
-    ]
-   }
-  ],
+  "up_next": [],
   "held": [],
   "main_red": false,
   "codex_running": 0,
   "merge_line": [
-   {
-    "pr": 1042,
-    "title": "[PANELS-1] Keep floating panels open across file, document and layer commands",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1042",
-    "stage": "merging",
-    "waits": "Ready: merges automatically",
-    "auto": true,
-    "opened": "2026-12-25T16:24:55Z",
-    "since": "2026-12-25T16:26:00Z",
-    "runner_wait_since": null,
-    "blocks": [
-     1032
-    ]
-   },
    {
     "pr": 1049,
     "title": "[SAVE-3] Close and Exit must not drop a tab whose flat save left it unsaved",
@@ -59,40 +33,11 @@
    }
   ]
  },
- "generated": "2026-12-25T16:54:21+00:00",
+ "generated": "2026-12-25T16:56:39+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 2,
  "rows": [
-  {
-   "issue": 1028,
-   "title": "[PANELS-1] Keep floating panels open across file, document and layer commands",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1028",
-   "pr": 1042,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1042",
-   "phase": "merging",
-   "label": "Ready, waiting to merge",
-   "agent": false,
-   "questions": 2,
-   "answers": 2,
-   "attempts": 2,
-   "fix_rounds": 0,
-   "audit": {
-    "audits": 1,
-    "findings": 4,
-    "accepted": 0,
-    "resolved": 0,
-    "declined": 0,
-    "deferred": 4,
-    "answered_at": "2026-12-25T16:27:22+00:00"
-   },
-   "active_seconds": 4310,
-   "elapsed_seconds": 5838,
-   "started": "2026-12-25T15:17:03+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1042"
-  },
   {
    "issue": 1039,
    "title": "[SAVE-3] Close and Exit must not drop a tab whose flat save left it unsaved",
@@ -108,14 +53,40 @@
    "fix_rounds": 0,
    "audit": {
     "audits": 1,
-    "findings": 1
+    "findings": 1,
+    "accepted": 0,
+    "resolved": 0,
+    "declined": 0,
+    "deferred": 1,
+    "answered_at": "2026-12-25T16:54:42+00:00"
    },
-   "active_seconds": 1571,
-   "elapsed_seconds": 1571,
+   "active_seconds": 1709,
+   "elapsed_seconds": 1709,
    "started": "2026-12-25T16:28:10+00:00",
    "finished": null,
    "run_started": "2026-12-25T16:52:56Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51817601694"
+  },
+  {
+   "issue": 1032,
+   "title": "[ADR19-P11] Move the menu strings into their own Slint global",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1032",
+   "pr": null,
+   "pr_url": null,
+   "phase": "idle",
+   "label": "Started, nothing running",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 10,
+   "elapsed_seconds": 13,
+   "started": "2026-12-25T16:56:26+00:00",
+   "finished": null,
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/1032"
   },
   {
    "issue": 1002,
@@ -347,6 +318,35 @@
    "finished": "2026-12-25T15:14:13+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1027"
+  },
+  {
+   "issue": 1028,
+   "title": "[PANELS-1] Keep floating panels open across file, document and layer commands",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1028",
+   "pr": 1042,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1042",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 2,
+   "answers": 2,
+   "attempts": 2,
+   "fix_rounds": 0,
+   "audit": {
+    "audits": 1,
+    "findings": 4,
+    "accepted": 0,
+    "resolved": 0,
+    "declined": 0,
+    "deferred": 4,
+    "answered_at": "2026-12-25T16:27:22+00:00"
+   },
+   "active_seconds": 4310,
+   "elapsed_seconds": 5939,
+   "started": "2026-12-25T15:17:03+00:00",
+   "finished": "2026-12-25T16:56:02+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1042"
   },
   {
    "issue": 874,
