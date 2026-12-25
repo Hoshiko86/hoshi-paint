@@ -205,6 +205,41 @@ class CiAndReviewTests(unittest.TestCase):
         self.assertEqual(result["percent_with_no_runner"], 60.0)
         self.assertEqual(result["last"], "failure")
 
+    def test_merges_landing_together_and_breaks(self):
+        def commit(sha, when):
+            return {"sha": sha, "commit": {"committer": {"date": when}}}
+        commits = [commit("m1", "2026-12-20T10:00:00Z"), commit("m2", "2026-12-20T10:05:00Z"),
+                   commit("m3", "2026-12-20T10:06:00Z"), commit("m4", "2026-12-20T11:00:00Z")]
+        def pull(number, sha, head):
+            return {"number": number, "title": f"PR {number}", "merged_at": "2026-12-20T10:00:00Z",
+                    "merge_commit_sha": sha, "head": {"sha": head}}
+        pulls = [pull(1, "m2", "h1"), pull(2, "m3", "h2"), pull(3, "m4", "h3"), pull(4, "gone", "h4")]
+        runs = [  # h2's CI started before m2 landed: m3 landed on a main it never saw
+            {"head_sha": "h1", "head_branch": "a", "conclusion": "success", "run_started_at": "2026-12-20T10:01:00Z"},
+            {"head_sha": "h2", "head_branch": "b", "conclusion": "success", "run_started_at": "2026-12-20T10:02:00Z"},
+            {"head_sha": "h3", "head_branch": "c", "conclusion": "success", "run_started_at": "2026-12-20T10:30:00Z"}]
+        verdicts = {"m1": "green", "m2": "cancelled", "m3": "red-test", "m4": "red-test"}
+        result = health.summarize_merge_overlap(pulls, commits, runs, verdicts)
+        self.assertEqual((result["merges"], result["unseen"], result["percent"]), (3, 1, 33.3))
+        self.assertEqual(result["breaks"], 1)  # m4 continues the same red streak
+        self.assertEqual(result["recent"][0]["sha"], "m3")
+        self.assertEqual([m["number"] for m in result["recent"][0]["merges"]], [2])
+        # A red after green with only clean merges in between is not a break.
+        self.assertEqual(health.summarize_merge_overlap(
+            pulls, commits, runs, {"m3": "green", "m4": "red-test"})["breaks"], 0)
+
+    def test_main_verdicts(self):
+        gh = Mock(spec=health.GitHub)
+        gh.get.return_value = {"jobs": [{"name": "core (macos-latest)", "conclusion": "cancelled", "steps": []}]}
+        runs = [{"head_branch": "main", "event": "push", "head_sha": "a", "conclusion": "failure", "id": 1},
+                {"head_branch": "main", "event": "workflow_dispatch", "head_sha": "a", "conclusion": "success", "id": 2},
+                {"head_branch": "main", "event": "workflow_dispatch", "head_sha": "b", "conclusion": "failure", "id": 3},
+                {"head_branch": "main", "event": "push", "head_sha": "c", "conclusion": "failure", "id": 4,
+                 "red_kind": "flaky"},
+                {"head_branch": "main", "event": "push", "head_sha": "d", "conclusion": "cancelled", "id": 5}]
+        self.assertEqual(health.main_verdicts(gh, runs),
+                         {"a": "green", "b": "red-other", "c": "red-test", "d": "cancelled"})
+
     def test_platform_names(self):
         self.assertEqual(health.job_platform("core (macos-latest)"), "macOS")
         self.assertEqual(health.job_platform("coverage"), "coverage")

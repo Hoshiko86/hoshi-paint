@@ -646,14 +646,116 @@ def collect_ci(gh: GitHub, now: dt.datetime) -> dict:
                     (end - start).total_seconds() / 60)
     first_attempt_failures = sum(1 for r in runs if r["conclusion"] != "success"
                                  and r.get("run_attempt", 1) == 1)
+    try:
+        together = collect_merge_overlap(gh, runs, now)
+    except Exception as error:  # noqa: BLE001 - keep the other CI numbers
+        together = {"ok": False, "error": str(error)[:300]}
     return {
         "window_days": WINDOW_DAYS, "runs": len(runs),
         "flaky": rerun_summary,
         "main": summarize_main(main),
+        "together": together,
         "red_first_try": first_attempt_failures,
         "minutes": [{"job": k, "median": median(v), "runs": len(v)}
                     for k, v in sorted(durations.items())],
     }
+
+
+# --------------------------------------- merges landing on an unseen main
+
+
+def main_verdicts(gh: GitHub, runs: list[dict]) -> dict[str, str]:
+    """Per main commit: green, red-test, red-other or cancelled, from every
+    CI run on it (push or dispatched). Any green run makes the commit green;
+    a red run counts as a test failure only if a real test step failed."""
+    by_sha: dict[str, list[dict]] = {}
+    for run in runs:
+        if run.get("head_branch") == "main" and run.get("event") in ("push", "workflow_dispatch"):
+            by_sha.setdefault(run["head_sha"], []).append(run)
+    verdicts_by_sha = {}
+    for sha, group in by_sha.items():
+        if any(r.get("conclusion") == "success" for r in group):
+            verdicts_by_sha[sha] = "green"
+            continue
+        reds = [r for r in group if r.get("conclusion") in RED]
+        if not reds:
+            verdicts_by_sha[sha] = "cancelled"
+            continue
+        kinds = set()
+        for run in reds:
+            kind = run.get("red_kind")
+            if kind is None:
+                jobs = gh.get(f"repos/{{repo}}/actions/runs/{run['id']}/jobs?per_page=100")
+                kind = classify_attempt(jobs.get("jobs", []))["kind"]
+            kinds.add(kind)
+        verdicts_by_sha[sha] = "red-test" if "flaky" in kinds else "red-other"
+    return verdicts_by_sha
+
+
+def summarize_merge_overlap(pulls: list[dict], commits: list[dict], runs: list[dict],
+                            verdicts_by_sha: dict[str, str]) -> dict:
+    """How often a PR merged onto a main its own CI never saw, and how often
+    main's tests then broke.
+
+    A merge "landed on an unseen main" when another PR merged after the
+    PR's last green CI run started: that run tested the PR against an older
+    main. A "break" is a main commit whose tests failed right after a green
+    main, where at least one merge since that green landed on an unseen main.
+    Main runs that only lacked a runner, or were cancelled, are skipped."""
+    ordered = sorted(commits, key=lambda c: c["commit"]["committer"]["date"])
+    times = [parse_time(c["commit"]["committer"]["date"]) for c in ordered]
+    position = {c["sha"]: i for i, c in enumerate(ordered)}
+    green_ci: dict[str, dt.datetime] = {}
+    for run in runs:
+        if run.get("conclusion") == "success" and run.get("head_branch") != "main":
+            start = parse_time(run.get("run_started_at") or run.get("created_at"))
+            if start and (run["head_sha"] not in green_ci or start > green_ci[run["head_sha"]]):
+                green_ci[run["head_sha"]] = start
+    merges: dict[str, dict] = {}
+    unknown = 0
+    for pull in pulls:
+        sha = pull.get("merge_commit_sha")
+        if not pull.get("merged_at") or sha not in position:
+            continue
+        tested = green_ci.get((pull.get("head") or {}).get("sha"))
+        if tested is None:
+            unknown += 1
+            continue
+        index = position[sha]
+        landed_since = sum(1 for k in range(index) if times[k] > tested)
+        merges[sha] = {"number": pull["number"], "title": pull.get("title") or "",
+                       "date": pull["merged_at"], "unseen": landed_since}
+    breaks = []
+    last_green, gap = None, []
+    for commit in ordered:
+        verdict = verdicts_by_sha.get(commit["sha"])
+        gap.append(commit["sha"])
+        if verdict == "green":
+            last_green, gap = commit["sha"], []
+        elif verdict == "red-test" and last_green is not None:
+            suspects = [merges[s] for s in gap if merges.get(s, {}).get("unseen")]
+            if suspects:
+                breaks.append({"date": commit["commit"]["committer"]["date"],
+                               "sha": commit["sha"],
+                               "merges": [{"number": m["number"], "title": m["title"]}
+                                          for m in suspects]})
+            last_green = None  # one break per red streak
+    unseen = [m for m in merges.values() if m["unseen"]]
+    breaks.sort(key=lambda b: b["date"], reverse=True)
+    return {"merges": len(merges), "unseen": len(unseen),
+            "percent": ratio(len(unseen), len(merges)), "unknown": unknown,
+            "breaks": len(breaks), "recent": breaks[:5],
+            "last_break": breaks[0]["date"] if breaks else None}
+
+
+def collect_merge_overlap(gh: GitHub, runs: list[dict], now: dt.datetime) -> dict:
+    since = now - dt.timedelta(days=WINDOW_DAYS)
+    commits = gh.pages(f"repos/{{repo}}/commits?sha=main&since={since:%Y-%m-%dT%H:%M:%SZ}", limit=10)
+    pulls = gh.pages("repos/{repo}/pulls?state=closed&base=main&sort=updated&direction=desc",
+                     limit=10, stop=lambda p: parse_time(p["updated_at"]) < since)
+    summary = summarize_merge_overlap(pulls, commits, runs, main_verdicts(gh, runs))
+    summary["window_days"] = WINDOW_DAYS
+    return summary
 
 
 # ------------------------------------------ reviews, stuck PRs, owner inbox
