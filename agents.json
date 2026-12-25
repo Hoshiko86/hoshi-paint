@@ -6,22 +6,9 @@
   "held": [],
   "main_red": false,
   "codex_running": 0,
-  "merge_line": [
-   {
-    "pr": 1008,
-    "title": "ADR 0019: record the Slint menu result (P1)",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1008",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
-    "auto": false,
-    "opened": "2026-12-25T06:40:27Z",
-    "since": "2026-12-25T06:43:24Z",
-    "runner_wait_since": null,
-    "blocks": []
-   }
-  ]
+  "merge_line": []
  },
- "generated": "2026-12-25T15:14:30+00:00",
+ "generated": "2026-12-25T15:15:12+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 0,
