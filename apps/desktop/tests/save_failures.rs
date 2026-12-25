@@ -1,6 +1,7 @@
 use crate::support::{layered, run_isolated};
 use hoshi_core::{
-    Color, Document, MemoryReservation, PixelStore, ProjectError, memory_budget, memory_usage,
+    Color, Document, HistoryLabel, ImageTransform, MemoryReservation, PixelStore, ProjectError,
+    memory_budget, memory_usage,
 };
 use hoshi_desktop::{
     files::{self, FileError, FileFormat},
@@ -62,6 +63,16 @@ fn flatten_save_failing_after_the_temp_file_restores_layers_and_history() {
             let mut workspace = Workspace::default();
             workspace.open_path(&project).unwrap();
             workspace.rename_layer("Unsaved").unwrap();
+            workspace
+                .transform_image(ImageTransform::FlipHorizontal)
+                .unwrap();
+            let first = workspace.document().snapshot();
+            workspace
+                .transform_image(ImageTransform::FlipVertical)
+                .unwrap();
+            let second = workspace.document().snapshot();
+            assert!(workspace.undo().unwrap());
+            assert!(workspace.undo().unwrap());
             let composite = workspace.document().composite(false);
             let undo_len = workspace.document().undo_len();
             assert_eq!(workspace.document().layers().len(), 3);
@@ -84,7 +95,7 @@ fn flatten_save_failing_after_the_temp_file_restores_layers_and_history() {
             );
             assert_eq!(workspace.document().composite(false), composite);
             assert_eq!(workspace.document().undo_len(), undo_len);
-            assert_eq!(workspace.document().redo_len(), 1);
+            assert_eq!(workspace.document().redo_len(), 2);
             assert!(workspace.active_tab().unwrap().dirty());
             drop(reservation);
             let layers = workspace.document().layers();
@@ -96,14 +107,18 @@ fn flatten_save_failing_after_the_temp_file_restores_layers_and_history() {
                     .collect::<Vec<_>>(),
                 [(true, 255), (true, 128), (false, 255)]
             );
+            assert!(workspace.redo().unwrap());
+            assert_eq!(workspace.document().snapshot(), first);
+            assert!(workspace.redo().unwrap());
+            assert_eq!(workspace.document().snapshot(), second);
         },
     );
 }
 
 #[test]
-fn failed_flatten_rollback_preserves_save_error_and_allows_later_undo() {
+fn failed_export_needs_no_rollback_even_with_tight_memory() {
     run_isolated(
-        "save_failures::failed_flatten_rollback_preserves_save_error_and_allows_later_undo",
+        "save_failures::failed_export_needs_no_rollback_even_with_tight_memory",
         || {
             let dir = tempfile::tempdir().unwrap();
             let path = dir.path().join("existing.png");
@@ -115,25 +130,115 @@ fn failed_flatten_rollback_preserves_save_error_and_allows_later_undo() {
                 workspace.add_layer(&"x".repeat(100)).unwrap();
             }
             let undo_len = workspace.document().undo_len();
-            // The flattened history record fits, but the original layer names alone
-            // exceed the space available to restore the previous record.
+            // Even the layer names would exceed the space available for rollback.
             let reservation =
                 MemoryReservation::new(memory_budget() - memory_usage() - 512).unwrap();
             assert!(matches!(
                 workspace.save_to(&path, 95, true),
                 Err(WorkspaceError::File(FileError::MemoryLimit))
             ));
-            assert_eq!(workspace.document().layers().len(), 1);
-            assert_eq!(workspace.document().undo_len(), undo_len + 1);
+            assert_eq!(workspace.document().layers().len(), 9);
+            assert_eq!(workspace.document().undo_len(), undo_len);
             assert!(workspace.active_tab().unwrap().dirty());
             assert_eq!(fs::read(&path).unwrap(), b"original");
             assert_eq!(entries(dir.path()), [OsString::from("existing.png")]);
             drop(reservation);
-            workspace.undo().unwrap();
-            assert_eq!(workspace.document().layers().len(), 9);
-            assert_eq!(workspace.document().undo_len(), undo_len);
+            assert!(workspace.undo().unwrap());
+            assert_eq!(workspace.document().layers().len(), 8);
+            assert_eq!(workspace.document().undo_len(), undo_len - 1);
         },
     );
+}
+
+#[test]
+fn staging_over_budget_leaves_document_and_destination_untouched() {
+    run_isolated(
+        "save_failures::staging_over_budget_leaves_document_and_destination_untouched",
+        || {
+            let dir = tempfile::tempdir().unwrap();
+            let path = dir.path().join("existing.png");
+            fs::write(&path, b"original").unwrap();
+            let mut workspace = Workspace::default();
+            workspace.replace_document(layered());
+            let before = workspace.document().snapshot();
+            let history = workspace.history_steps();
+            let reservation = MemoryReservation::new(memory_budget() - memory_usage()).unwrap();
+            assert!(matches!(
+                workspace.save_to(&path, 95, true),
+                Err(WorkspaceError::Controller(
+                    hoshi_controller::ControllerError::Core(hoshi_core::Error::MemoryLimit)
+                ))
+            ));
+            drop(reservation);
+            assert_eq!(workspace.document().snapshot(), before);
+            assert_eq!(workspace.history_steps(), history);
+            assert_eq!(fs::read(&path).unwrap(), b"original");
+            assert_eq!(entries(dir.path()), [OsString::from("existing.png")]);
+        },
+    );
+}
+
+#[test]
+fn successful_flat_exports_checkpoint_once_and_flat_resaves_keep_history() {
+    let dir = tempfile::tempdir().unwrap();
+    for (extension, matte) in [
+        ("png", None),
+        ("jpg", Some(Color::rgba(255, 255, 255, 255))),
+    ] {
+        let path = dir.path().join(format!("export.{extension}"));
+        let mut workspace = Workspace::default();
+        workspace.replace_document(layered());
+        let expected = workspace.document().flattened_pixels(matte).unwrap();
+        let undo_len = workspace.document().undo_len();
+        workspace.save_to(&path, 95, true).unwrap();
+        assert_eq!(workspace.document().layers().len(), 1);
+        assert_eq!(workspace.document().layers()[0].pixels(), &expected);
+        assert_eq!(workspace.document().undo_len(), undo_len + 1);
+        let history = workspace.history_steps();
+        assert_eq!(history.last().unwrap().label, HistoryLabel::FlattenForSave);
+        assert!(!workspace.active_tab().unwrap().dirty());
+        let saved = files::load(&path, "Background").unwrap();
+        if extension == "png" {
+            assert_eq!(saved.layers()[0].pixels(), &expected);
+        } else {
+            assert!(!saved.has_transparency());
+        }
+        workspace.save_to(&path, 95, false).unwrap();
+        assert_eq!(workspace.history_steps(), history);
+        assert!(!workspace.active_tab().unwrap().dirty());
+    }
+}
+
+#[test]
+fn failed_checkpoint_after_write_updates_path_but_leaves_tab_dirty() {
+    let dir = tempfile::tempdir().unwrap();
+    let project = dir.path().join("layers.hoshi");
+    files::save_atomic(&project, &layered(), FileFormat::Project, 95).unwrap();
+    let mut document = files::load(&project, "Background").unwrap();
+    document
+        .set_history_directory(dir.path().join("missing"))
+        .unwrap();
+    let mut workspace = Workspace::default();
+    workspace.replace_document(document);
+    workspace.save_to(&project, 95, false).unwrap();
+    assert!(!workspace.active_tab().unwrap().dirty());
+    let before = workspace.document().snapshot();
+    let expected = workspace.document().flattened_pixels(None).unwrap();
+    let path = dir.path().join("export.png");
+    workspace.save_to(&path, 95, true).unwrap();
+    assert_eq!(
+        files::load(&path, "Background").unwrap().layers()[0].pixels(),
+        &expected
+    );
+    assert_eq!(workspace.document().snapshot(), before);
+    let tab = workspace.active_tab().unwrap();
+    assert!(tab.dirty());
+    assert_eq!(tab.path, Some(path.canonicalize().unwrap()));
+    assert_eq!(
+        tab.name,
+        hoshi_desktop::workspace::TabName::File("export.png".into())
+    );
+    assert_eq!(workspace.recent().front(), tab.path.as_ref());
 }
 
 #[test]
