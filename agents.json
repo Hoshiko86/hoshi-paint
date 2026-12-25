@@ -8,18 +8,6 @@
   "codex_running": 0,
   "merge_line": [
    {
-    "pr": 1021,
-    "title": "[ADR19-P6] Move the error and History strings into their own Slint globals",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1021",
-    "stage": "ci",
-    "waits": "CI running: core (macos-latest), merge-after-review / gate",
-    "auto": true,
-    "opened": "2026-12-25T12:03:06Z",
-    "since": "2026-12-25T12:04:00Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
     "pr": 1008,
     "title": "ADR 0019: record the Slint menu result (P1)",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1008",
@@ -33,7 +21,7 @@
    }
   ]
  },
- "generated": "2026-12-25T12:19:48+00:00",
+ "generated": "2026-12-25T12:27:22+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -44,16 +32,16 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1020",
    "pr": 1021,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1021",
-   "phase": "merging",
-   "label": "Merging",
+   "phase": "review",
+   "label": "Claude is reviewing",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2369,
-   "elapsed_seconds": 2369,
+   "active_seconds": 2823,
+   "elapsed_seconds": 2823,
    "started": "2026-12-25T11:40:19+00:00",
    "finished": null,
    "run_started": "2026-12-25T12:03:09Z",
