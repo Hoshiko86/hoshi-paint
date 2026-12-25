@@ -143,6 +143,10 @@ jobs:
             echo "If one still fails and you can't fix it within scope, keep your changes, don't"
             echo "loosen or skip any test, and put the exact failing output in the report: the PR"
             echo "review loop picks it up from there."
+            echo "Smoke (\`cargo xtask test smoke\`) runs in CI on all three OSes and is required"
+            echo "before merge. This sandbox usually can't open an X server: try it once if you"
+            echo "touched apps/desktop; if the X server won't start, don't retry or work around it,"
+            echo "and write \"smoke: CI\" in the report, even if the issue lists smoke."
             echo "End with the AGENTS.md section 4 finish report."
             echo
             if [ -n "$NOTE" ]; then
