@@ -650,6 +650,7 @@ mod tests {
             (include_str!("../ui/text/errors.slint"), keys::errors::UI),
             (include_str!("../ui/text/history.slint"), keys::history::UI),
             (include_str!("../ui/text/layers.slint"), keys::layers::UI),
+            (include_str!("../ui/text/tools.slint"), keys::tools::UI),
         ];
         for (source, keys) in areas {
             let properties = string_properties(source);
@@ -999,7 +1000,8 @@ mod tests {
         apply(&window, &Localizer::new(&select_preferred(["es-ES"])));
         let translations = window.global::<Translations>();
         assert_eq!(translations.get_bounds_width(), "Ancho de la forma");
-        assert_eq!(translations.get_line_dash(), "Guiones");
+        let tools = window.global::<crate::ToolsText>();
+        assert_eq!(tools.get_line_dash(), "Guiones");
         assert_eq!(translations.get_antialiasing(), "Suavizado");
     }
 
@@ -1009,9 +1011,10 @@ mod tests {
         let window = AppWindow::new().unwrap();
         apply(&window, &Localizer::new(&select_preferred(["es-ES"])));
         let translations = window.global::<Translations>();
-        assert_eq!(translations.get_brush_hardness(), "Dureza");
-        assert_eq!(translations.get_brush_spacing(), "Espaciado");
-        assert_eq!(translations.get_brush_fill(), "Relleno");
+        let tools = window.global::<crate::ToolsText>();
+        assert_eq!(tools.get_brush_hardness(), "Dureza");
+        assert_eq!(tools.get_brush_spacing(), "Espaciado");
+        assert_eq!(tools.get_brush_fill(), "Relleno");
         assert_eq!(translations.get_path_smoothing(), "Suavizado del trazo");
     }
 

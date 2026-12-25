@@ -1,7 +1,9 @@
 use hoshi_controller::{Color, Controller, Tool};
 use hoshi_core::geometry::{Frame, Point};
 use hoshi_core::{SelectionArea, SelectionMode};
-use hoshi_desktop::{AppWindow, SharedController, Translations, create_app, refresh_workspace};
+use hoshi_desktop::{
+    AppWindow, SharedController, ToolsText, Translations, create_app, refresh_workspace,
+};
 use i_slint_backend_testing::{
     AccessibleRole, ElementHandle, TestingBackend, TestingBackendOptions,
 };
@@ -59,7 +61,8 @@ fn drag(ui: &AppWindow, left: f32, right: f32, modifier: Option<Key>) {
 fn ellipse_button_and_canvas_drags_replace_add_subtract_and_deselect() {
     let (ui, state) = app();
     let text = ui.global::<Translations>();
-    let button = ElementHandle::find_by_accessible_label(&ui, &text.get_ellipse_select())
+    let tools = ui.global::<ToolsText>();
+    let button = ElementHandle::find_by_accessible_label(&ui, &tools.get_ellipse_select())
         .find(|element| element.accessible_role() == Some(AccessibleRole::Button))
         .unwrap();
     button.mock_single_click(PointerEventButton::Left);
@@ -93,7 +96,7 @@ fn ellipse_button_and_canvas_drags_replace_add_subtract_and_deselect() {
             .get_history_rows()
             .row_data(state.borrow().history_position())
             .unwrap();
-        assert_eq!(row.label, text.get_ellipse_select());
+        assert_eq!(row.label, tools.get_ellipse_select());
     }
 
     ui.window().dispatch_event(WindowEvent::KeyPressed {

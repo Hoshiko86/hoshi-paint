@@ -6,7 +6,7 @@ use hoshi_core::{
 };
 use hoshi_desktop::{
     AppWindow, ColorsText, DialogsText, PickerAfterClickChoice, PickerSamplingChoice,
-    PickerSizeChoice, SelectModeChoice, ShapeKindChoice, SharedController, Translations,
+    PickerSizeChoice, SelectModeChoice, ShapeKindChoice, SharedController, ToolsText, Translations,
     create_app_with_colors, refresh_workspace,
 };
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
@@ -63,7 +63,7 @@ fn point(ui: &AppWindow, x: f32, y: f32) -> (f32, f32) {
 fn sections_follow_the_tool_without_moving_the_canvas() {
     let (ui, _, _) = app();
     let top = ui.get_canvas_top();
-    let labels = ui.global::<Translations>();
+    let labels = ui.global::<ToolsText>();
     for (tool, expected) in [
         ("paintbrush", [false, true, false]),
         ("eraser", [false, true, false]),
@@ -206,7 +206,7 @@ fn brush_and_eraser_share_validated_size_and_antialiasing() {
     let (ui, state, _) = app();
     ui.invoke_choose_tool("paintbrush".into());
     ui.window().take_snapshot().unwrap();
-    field(&ui, &ui.global::<Translations>().get_brush_width())
+    field(&ui, &ui.global::<ToolsText>().get_brush_width())
         .unwrap()
         .mock_single_click(PointerEventButton::Left);
     ui.window().dispatch_event(WindowEvent::KeyPressed {
@@ -237,7 +237,7 @@ fn brush_and_eraser_share_validated_size_and_antialiasing() {
     ui.invoke_choose_tool("eraser".into());
     ui.window().take_snapshot().unwrap();
     assert_eq!(
-        field(&ui, &ui.global::<Translations>().get_brush_width())
+        field(&ui, &ui.global::<ToolsText>().get_brush_width())
             .unwrap()
             .accessible_value()
             .as_deref(),
@@ -252,13 +252,13 @@ fn shape_options_draw_and_finish_an_ellipse_with_one_history_entry() {
     let (ui, state, _) = app();
     ui.window().set_size(LogicalSize::new(1600., 850.));
     ui.window().take_snapshot().unwrap();
-    choose(&ui, &ui.global::<Translations>().get_shape_kind(), 2);
+    choose(&ui, &ui.global::<ToolsText>().get_shape_kind(), 2);
     assert_eq!(state.borrow().shape_kind(), ShapeKind::Ellipse);
     let text = ui.global::<Translations>();
     choose(&ui, &text.get_draw_mode(), 2);
     replace_bound(&ui, &text.get_outline_width(), "6.5");
     key(&ui, Key::Return.into());
-    choose(&ui, &text.get_line_style(), 3);
+    choose(&ui, &ui.global::<ToolsText>().get_line_style(), 3);
     choose(&ui, &text.get_fill_pattern(), 7);
     ElementHandle::find_by_accessible_label(&ui, &text.get_antialiasing())
         .find(|element| element.accessible_checked().is_some())
@@ -310,7 +310,7 @@ fn rounded_rectangle_corner_size_updates_the_preview_and_next_shape() {
     let text = ui.global::<Translations>();
     let corner = || field(&ui, &text.get_corner_size());
     assert!(corner().is_none());
-    choose(&ui, &text.get_shape_kind(), 1);
+    choose(&ui, &ui.global::<ToolsText>().get_shape_kind(), 1);
     ui.window().take_snapshot().unwrap();
     assert_eq!(state.borrow().shape_kind(), ShapeKind::RoundedRectangle);
     assert_eq!(ui.get_shape_kind(), ShapeKindChoice::RoundedRectangle);
@@ -396,7 +396,7 @@ fn screen_is_a_session_choice_with_image_canvas_sampling_and_one_entry_point() {
     let (ui, state, _) = app();
     ui.invoke_choose_tool("color-picker".into());
     ui.window().take_snapshot().unwrap();
-    choose(&ui, &ui.global::<Translations>().get_picker_sampling(), 2);
+    choose(&ui, &ui.global::<ToolsText>().get_picker_sampling(), 2);
     assert_eq!(
         state.borrow().settings().picker.sampling,
         PickerSampling::Image
@@ -504,7 +504,7 @@ fn obsolete_controls_are_absent_and_the_colors_rail_button_still_opens_colors() 
     let rails = ElementHandle::find_by_element_type_name(&ui, "DrawingTools").collect::<Vec<_>>();
     assert!(!rails.is_empty());
     for rail in rails {
-        let label = text.get_brush_width();
+        let label = ui.global::<ToolsText>().get_brush_width();
         assert!(
             rail.query_descendants()
                 .match_predicate(move |e| e.accessible_label() == Some(label.clone()))
@@ -753,9 +753,10 @@ fn brush_options_show_defaults_and_share_commits_with_eraser() {
     ui.invoke_choose_tool("paintbrush".into());
     ui.window().take_snapshot().unwrap();
     let text = ui.global::<Translations>();
-    let hardness = control(&ui, &text.get_brush_hardness(), AccessibleRole::TextInput);
-    let spacing = control(&ui, &text.get_brush_spacing(), AccessibleRole::TextInput);
-    let fill = field(&ui, &text.get_brush_fill()).unwrap();
+    let tools = ui.global::<ToolsText>();
+    let hardness = control(&ui, &tools.get_brush_hardness(), AccessibleRole::TextInput);
+    let spacing = control(&ui, &tools.get_brush_spacing(), AccessibleRole::TextInput);
+    let fill = field(&ui, &tools.get_brush_fill()).unwrap();
     let smoothing = control(&ui, &text.get_path_smoothing(), AccessibleRole::Checkbox);
     let antialias = control(&ui, &text.get_antialiasing(), AccessibleRole::Checkbox);
     let positions = [&hardness, &spacing, &fill, &smoothing, &antialias]
@@ -765,7 +766,7 @@ fn brush_options_show_defaults_and_share_commits_with_eraser() {
     assert_eq!(spacing.accessible_value().as_deref(), Some("15 %"));
     assert_eq!(
         fill.accessible_value().as_deref(),
-        Some(text.get_pattern_solid().as_str())
+        Some(tools.get_pattern_solid().as_str())
     );
     assert_eq!(smoothing.accessible_checked(), Some(false));
     assert_eq!(antialias.accessible_checked(), Some(true));
@@ -780,7 +781,7 @@ fn brush_options_show_defaults_and_share_commits_with_eraser() {
     }
 
     let shape_fill = state.borrow().fill_pattern();
-    choose(&ui, &text.get_brush_fill(), 1);
+    choose(&ui, &tools.get_brush_fill(), 1);
     assert_eq!(
         state.borrow().brush_settings().fill,
         FillPattern::Horizontal
@@ -793,7 +794,7 @@ fn brush_options_show_defaults_and_share_commits_with_eraser() {
     ui.invoke_choose_tool("eraser".into());
     ui.window().take_snapshot().unwrap();
     assert_eq!(
-        control(&ui, &text.get_brush_hardness(), AccessibleRole::TextInput)
+        control(&ui, &tools.get_brush_hardness(), AccessibleRole::TextInput)
             .accessible_value()
             .as_deref(),
         Some("40 %")
@@ -809,7 +810,7 @@ fn brush_slider_commits_on_release() {
     ui.window().set_size(LogicalSize::new(1600., 850.));
     ui.invoke_choose_tool("paintbrush".into());
     ui.window().take_snapshot().unwrap();
-    let label = ui.global::<Translations>().get_brush_hardness();
+    let label = ui.global::<ToolsText>().get_brush_hardness();
     let slider = control(&ui, &label, AccessibleRole::Slider);
     let origin = slider.absolute_position();
     let size = slider.size();
@@ -845,13 +846,14 @@ fn narrow_brush_bar_moves_extra_controls_into_the_overflow() {
     ui.invoke_choose_tool("paintbrush".into());
     ui.window().take_snapshot().unwrap();
     let text = ui.global::<Translations>();
+    let tools = ui.global::<ToolsText>();
     control(&ui, &text.get_more_options(), AccessibleRole::Button)
         .mock_single_click(PointerEventButton::Left);
     ui.window().take_snapshot().unwrap();
     let positions = [
-        (text.get_brush_hardness(), AccessibleRole::TextInput),
-        (text.get_brush_spacing(), AccessibleRole::TextInput),
-        (text.get_brush_fill(), AccessibleRole::Combobox),
+        (tools.get_brush_hardness(), AccessibleRole::TextInput),
+        (tools.get_brush_spacing(), AccessibleRole::TextInput),
+        (tools.get_brush_fill(), AccessibleRole::Combobox),
         (text.get_path_smoothing(), AccessibleRole::Checkbox),
     ]
     .map(|(label, role)| control(&ui, &label, role).absolute_position().y);
@@ -909,6 +911,7 @@ fn shapes_show_shared_line_options() {
     ui.invoke_choose_tool("line-curve".into());
     ui.window().take_snapshot().unwrap();
     let text = ui.global::<Translations>();
+    let tools = ui.global::<ToolsText>();
     let antialias = || {
         ElementHandle::find_by_accessible_label(&ui, &text.get_antialiasing())
             .find(|e| e.accessible_checked().is_some())
@@ -916,15 +919,15 @@ fn shapes_show_shared_line_options() {
     };
     replace_bound(&ui, &text.get_outline_width(), "6.5");
     key(&ui, Key::Return.into());
-    choose(&ui, &text.get_line_style(), 1);
+    choose(&ui, &tools.get_line_style(), 1);
     choose(&ui, &text.get_fill_pattern(), 1);
     antialias().mock_single_click(PointerEventButton::Left);
     ui.invoke_choose_tool("shapes".into());
     ui.window().take_snapshot().unwrap();
     for (label, expected) in [
         (text.get_outline_width(), slint::SharedString::from("6.5")),
-        (text.get_line_style(), text.get_line_dash()),
-        (text.get_fill_pattern(), text.get_pattern_horizontal()),
+        (tools.get_line_style(), tools.get_line_dash()),
+        (text.get_fill_pattern(), tools.get_pattern_horizontal()),
     ] {
         assert_eq!(
             field(&ui, &label).unwrap().accessible_value().as_deref(),
@@ -938,7 +941,7 @@ fn shapes_show_shared_line_options() {
 #[test]
 fn bucket_fill_choices_survive_switching_to_the_wand() {
     let (ui, state, _) = app();
-    let text = ui.global::<Translations>();
+    let text = ui.global::<ToolsText>();
     let label = text.get_brush_fill();
     ui.invoke_choose_tool("paint-bucket".into());
     ui.window().take_snapshot().unwrap();
@@ -982,7 +985,7 @@ fn wand_and_bucket_share_flood_options_and_reject_invalid_tolerance() {
     let (ui, state, _) = app();
     ui.invoke_choose_tool("magic-wand".into());
     ui.window().take_snapshot().unwrap();
-    let text = ui.global::<Translations>();
+    let text = ui.global::<ToolsText>();
     let tolerance = || control(&ui, &text.get_flood_tolerance(), AccessibleRole::TextInput);
     let assert_options = |mode, sampling, percent: &str| {
         assert_eq!(
@@ -1033,7 +1036,7 @@ fn wand_and_bucket_share_flood_options_and_reject_invalid_tolerance() {
 #[test]
 fn selection_modes_remember_separate_dimensions_across_tools() {
     let (ui, state, _) = app();
-    let text = ui.global::<Translations>();
+    let text = ui.global::<ToolsText>();
     let mode = text.get_select_mode();
     let width = text.get_select_width();
     let height = text.get_select_height();
@@ -1095,7 +1098,7 @@ fn selection_modes_remember_separate_dimensions_across_tools() {
 fn invalid_selection_dimensions_restore_the_last_valid_value() {
     let (ui, state, _) = app();
     ui.invoke_choose_tool("ellipse-select".into());
-    let width = ui.global::<Translations>().get_select_width();
+    let width = ui.global::<ToolsText>().get_select_width();
     let over_limit = (hoshi_core::MAX_DIMENSION + 1).to_string();
     for (mode, bad_values) in [
         (SelectModeChoice::FixedRatio, ["0", "-1", "NaN", "inf"]),

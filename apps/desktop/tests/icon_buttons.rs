@@ -1,4 +1,4 @@
-use hoshi_desktop::{AppPanels, AppWindow, DesktopTheme, Palette, Translations};
+use hoshi_desktop::{AppPanels, AppWindow, DesktopTheme, Palette, ToolsText, Translations};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use slint::platform::{Key, PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, LogicalSize, language::ColorScheme};
@@ -91,7 +91,7 @@ fn pointer_focus_and_keyboard_activate_once_and_disabled_tools_do_not_activate()
         .on_choose_tool(move |_| observed.set(observed.get() + 1));
     app.ui.set_has_document(false);
     app.ui.window().take_snapshot().unwrap();
-    let brush = button(&app.ui, &labels.get_brush());
+    let brush = button(&app.ui, &app.ui.global::<ToolsText>().get_brush());
     assert_eq!(brush.accessible_enabled(), Some(false));
     assert!((brush.computed_opacity() - 0.4).abs() < 0.001);
     brush.mock_single_click(PointerEventButton::Left);
@@ -104,7 +104,7 @@ fn only_the_selected_rail_tool_reports_checked() {
     backend();
     let app = app();
     app.ui.set_in_window_panels(true);
-    let labels = app.ui.global::<Translations>();
+    let labels = app.ui.global::<ToolsText>();
     let tools = [
         ("shapes", labels.get_shapes()),
         ("paintbrush", labels.get_brush()),

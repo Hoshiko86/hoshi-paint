@@ -1,7 +1,8 @@
 use hoshi_controller::{Color, Tool};
 use hoshi_core::{HistoryLabel, Resampling, SelectionArea, SelectionMode};
 use hoshi_desktop::{
-    AppWindow, DialogsText, SharedController, Translations, create_app, refresh_workspace,
+    AppWindow, DialogsText, SharedController, ToolsText, Translations, create_app,
+    refresh_workspace,
 };
 use i_slint_backend_testing::{
     AccessibleRole, ElementHandle, TestingBackend, TestingBackendOptions,
@@ -62,7 +63,7 @@ fn drag(ui: &AppWindow, from: LogicalPosition, to: LogicalPosition, button: Poin
 }
 
 fn start_move(ui: &AppWindow) {
-    let text = ui.global::<Translations>();
+    let text = ui.global::<ToolsText>();
     control(ui, &text.get_move_pixels(), AccessibleRole::Button)
         .unwrap()
         .mock_single_click(PointerEventButton::Left);

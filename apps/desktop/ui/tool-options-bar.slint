@@ -4,6 +4,7 @@ import { Button, CheckBox, ComboBox, LineEdit, Palette, ScrollView, Slider } fro
 import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
 import { DialogsText } from "text/dialogs.slint";
+import { ToolsText } from "text/tools.slint";
 
 export enum ShapeKindChoice { rectangle, rounded-rectangle, ellipse }
 export enum SelectModeChoice { normal, fixed-ratio, fixed-size }
@@ -265,25 +266,25 @@ export component ToolOptionsBar inherits Rectangle {
     pure function size-at(index: int) -> PickerSizeChoice { return index == 0 ? PickerSizeChoice.single : index == 1 ? PickerSizeChoice.square3 : index == 2 ? PickerSizeChoice.square5 : index == 3 ? PickerSizeChoice.square11 : index == 4 ? PickerSizeChoice.square31 : PickerSizeChoice.square51; }
     pure function after-index(value: PickerAfterClickChoice) -> int { return value == PickerAfterClickChoice.do-not-switch ? 0 : value == PickerAfterClickChoice.previous-tool ? 1 : 2; }
     pure function after-at(index: int) -> PickerAfterClickChoice { return index == 0 ? PickerAfterClickChoice.do-not-switch : index == 1 ? PickerAfterClickChoice.previous-tool : PickerAfterClickChoice.switch-to-pencil; }
-    private property <[string]> fill-choices: [Translations.pattern-solid, Translations.pattern-horizontal, Translations.pattern-vertical, Translations.pattern-forward-diagonal, Translations.pattern-backward-diagonal, Translations.pattern-cross, Translations.pattern-diagonal-cross, Translations.pattern-checkerboard];
+    private property <[string]> fill-choices: [ToolsText.pattern-solid, ToolsText.pattern-horizontal, ToolsText.pattern-vertical, ToolsText.pattern-forward-diagonal, ToolsText.pattern-backward-diagonal, ToolsText.pattern-cross, ToolsText.pattern-diagonal-cross, ToolsText.pattern-checkerboard];
     if root.selected-tool == "paintbrush" || root.selected-tool == "eraser" || root.selected-tool == "clone-stamp": brush-bar := Rectangle {
         x: 6px; y: 2px; width: parent.width - 12px; height: 32px;
         property <bool> overflow: self.width < brush-size.preferred-width + brush-controls.preferred-width + brush-aa.preferred-width + 24px;
         brush-size := WidthField {
             x: 0px;
             width: self.preferred-width; height: parent.height;
-            enabled: root.has-document; input-label: Translations.brush-width; value: root.stroke-width-pixels;
+            enabled: root.has-document; input-label: ToolsText.brush-width; value: root.stroke-width-pixels;
             minimum: 1; maximum: 2000; edited(value) => { root.edit-brush-width(value); }
         }
         brush-controls := HorizontalLayout {
             x: brush-size.width + 12px; width: self.preferred-width; height: parent.height;
             visible: !brush-bar.overflow;
             spacing: 6px;
-            PercentField { enabled: root.has-document; label: Translations.brush-hardness; value: root.brush-hardness;
+            PercentField { enabled: root.has-document; label: ToolsText.brush-hardness; value: root.brush-hardness;
                 minimum: 0; maximum: 100; committed(value) => { root.edit-brush-hardness(value); } }
-            PercentField { enabled: root.has-document; label: Translations.brush-spacing; value: root.brush-spacing;
+            PercentField { enabled: root.has-document; label: ToolsText.brush-spacing; value: root.brush-spacing;
                 minimum: 1; maximum: 1000; committed(value) => { root.edit-brush-spacing(value); } }
-            if root.selected-tool != "clone-stamp": ChoiceField { enabled: root.has-document; label: Translations.brush-fill; input-label: Translations.brush-fill;
+            if root.selected-tool != "clone-stamp": ChoiceField { enabled: root.has-document; label: ToolsText.brush-fill; input-label: ToolsText.brush-fill;
                 choices: root.fill-choices; selected: root.brush-fill;
                 selected-index(index) => { root.select-brush-fill(index); } }
             SmoothingOption { enabled: root.has-document; value: root.brush-smoothing;
@@ -318,11 +319,11 @@ export component ToolOptionsBar inherits Rectangle {
                     border-width: 1px; border-color: DesktopTheme.border; border-radius: 4px;
                     VerticalLayout {
                         padding: 8px; spacing: 6px;
-                        PercentField { enabled: root.has-document; label: Translations.brush-hardness; value: root.brush-hardness;
+                        PercentField { enabled: root.has-document; label: ToolsText.brush-hardness; value: root.brush-hardness;
                             minimum: 0; maximum: 100; committed(value) => { root.edit-brush-hardness(value); } }
-                        PercentField { enabled: root.has-document; label: Translations.brush-spacing; value: root.brush-spacing;
+                        PercentField { enabled: root.has-document; label: ToolsText.brush-spacing; value: root.brush-spacing;
                             minimum: 1; maximum: 1000; committed(value) => { root.edit-brush-spacing(value); } }
-                        if root.selected-tool != "clone-stamp": ChoiceField { enabled: root.has-document; label: Translations.brush-fill; input-label: Translations.brush-fill;
+                        if root.selected-tool != "clone-stamp": ChoiceField { enabled: root.has-document; label: ToolsText.brush-fill; input-label: ToolsText.brush-fill;
                             choices: root.fill-choices; selected: root.brush-fill;
                             selected-index(index) => { root.select-brush-fill(index); } }
                         SmoothingOption { enabled: root.has-document; value: root.brush-smoothing;
@@ -411,17 +412,17 @@ export component ToolOptionsBar inherits Rectangle {
                 selected-index(index) => { root.select-line-kind(index); } }
             Separator { }
             ChoiceField { enabled: root.has-document; label: Translations.start-cap; input-label: Translations.start-cap;
-                choices: [Translations.cap-flat, Translations.cap-rounded, Translations.cap-arrow, Translations.cap-filled-arrow]; selected: root.line-start-cap;
+                choices: [ToolsText.cap-flat, ToolsText.cap-rounded, ToolsText.cap-arrow, ToolsText.cap-filled-arrow]; selected: root.line-start-cap;
                 selected-index(index) => { root.select-line-start-cap(index); } }
             Separator { }
             ChoiceField { enabled: root.has-document; label: Translations.end-cap; input-label: Translations.end-cap;
-                choices: [Translations.cap-flat, Translations.cap-rounded, Translations.cap-arrow, Translations.cap-filled-arrow]; selected: root.line-end-cap;
+                choices: [ToolsText.cap-flat, ToolsText.cap-rounded, ToolsText.cap-arrow, ToolsText.cap-filled-arrow]; selected: root.line-end-cap;
                 selected-index(index) => { root.select-line-end-cap(index); } }
             Separator { }
             WidthField { enabled: root.has-document; input-label: Translations.outline-width; value: root.stroke-width-pixels; minimum: 0.01; maximum: 65536; edited(value) => { root.edit-stroke-width-pixels(value); } }
             Separator { }
-            ChoiceField { enabled: root.has-document; label: Translations.line-style; input-label: Translations.line-style;
-                choices: [Translations.line-solid, Translations.line-dash, Translations.line-dot, Translations.line-dash-dot, Translations.line-dash-dot-dot]; selected: root.line-style;
+            ChoiceField { enabled: root.has-document; label: ToolsText.line-style; input-label: ToolsText.line-style;
+                choices: [ToolsText.line-solid, ToolsText.line-dash, ToolsText.line-dot, ToolsText.line-dash-dot, ToolsText.line-dash-dot-dot]; selected: root.line-style;
                 selected-index(index) => { root.select-line-style(index); } }
             Separator { }
             ChoiceField { enabled: root.has-document; label: Translations.fill-pattern; input-label: Translations.fill-pattern;
@@ -439,7 +440,7 @@ export component ToolOptionsBar inherits Rectangle {
         content-height: self.visible-height;
         shapes-options := HorizontalLayout {
             x: 6px; y: 2px; width: shapes-scroll.content-width - 12px; height: 32px; spacing: 6px; alignment: start;
-            ChoiceField { enabled: root.has-document; label: Translations.shape-kind; input-label: Translations.shape-kind;
+            ChoiceField { enabled: root.has-document; label: ToolsText.shape-kind; input-label: ToolsText.shape-kind;
                 choices: [Translations.rectangle, Translations.rounded-rectangle, Translations.ellipse]; selected: root.shape-index(root.shape-kind);
                 selected-index(index) => { root.select-shape-kind(root.shape-at(index)); }
                 tooltip: root.shape-kind == ShapeKindChoice.rounded-rectangle ? Translations.rounded-rectangle-tooltip : "";
@@ -455,8 +456,8 @@ export component ToolOptionsBar inherits Rectangle {
             Separator { }
             WidthField { enabled: root.has-document; input-label: Translations.outline-width; value: root.stroke-width-pixels; minimum: 0.01; maximum: 65536; edited(value) => { root.edit-stroke-width-pixels(value); } }
             Separator { }
-            ChoiceField { enabled: root.has-document; label: Translations.line-style; input-label: Translations.line-style;
-                choices: [Translations.line-solid, Translations.line-dash, Translations.line-dot, Translations.line-dash-dot, Translations.line-dash-dot-dot]; selected: root.line-style;
+            ChoiceField { enabled: root.has-document; label: ToolsText.line-style; input-label: ToolsText.line-style;
+                choices: [ToolsText.line-solid, ToolsText.line-dash, ToolsText.line-dot, ToolsText.line-dash-dot, ToolsText.line-dash-dot-dot]; selected: root.line-style;
                 selected-index(index) => { root.select-line-style(index); } }
             Separator { }
             ChoiceField { enabled: root.has-document; label: Translations.fill-pattern; input-label: Translations.fill-pattern;
@@ -474,19 +475,19 @@ export component ToolOptionsBar inherits Rectangle {
         select-options := HorizontalLayout {
             x: 6px; y: 2px; width: select-scroll.content-width - 12px; height: 32px; spacing: 6px; alignment: start;
             ChoiceField {
-                enabled: root.has-document; label: Translations.select-mode; input-label: Translations.select-mode;
-                choices: [Translations.select-mode-normal, Translations.select-mode-ratio, Translations.select-mode-size];
+                enabled: root.has-document; label: ToolsText.select-mode; input-label: ToolsText.select-mode;
+                choices: [ToolsText.select-mode-normal, ToolsText.select-mode-ratio, ToolsText.select-mode-size];
                 selected: root.select-mode == SelectModeChoice.normal ? 0 : root.select-mode == SelectModeChoice.fixed-ratio ? 1 : 2;
                 selected-index(index) => {
                     root.choose-select-mode(index == 0 ? SelectModeChoice.normal : index == 1 ? SelectModeChoice.fixed-ratio : SelectModeChoice.fixed-size);
                 }
             }
             if root.select-mode != SelectModeChoice.normal: SelectDimension {
-                enabled: root.has-document; label: Translations.select-width; value: root.select-width;
+                enabled: root.has-document; label: ToolsText.select-width; value: root.select-width;
                 committed(value) => { root.edit-select-dimensions(value, root.select-height); }
             }
             if root.select-mode != SelectModeChoice.normal: SelectDimension {
-                enabled: root.has-document; label: Translations.select-height; value: root.select-height;
+                enabled: root.has-document; label: ToolsText.select-height; value: root.select-height;
                 committed(value) => { root.edit-select-dimensions(root.select-width, value); }
             }
         }
@@ -498,21 +499,21 @@ export component ToolOptionsBar inherits Rectangle {
         content-height: self.visible-height;
         flood-options := HorizontalLayout {
             x: 6px; y: 2px; width: flood-scroll.content-width - 12px; height: 32px; spacing: 6px; alignment: start;
-            ChoiceField { enabled: root.has-document; label: Translations.flood-mode; input-label: Translations.flood-mode;
-                choices: [Translations.flood-contiguous, Translations.flood-global];
+            ChoiceField { enabled: root.has-document; label: ToolsText.flood-mode; input-label: ToolsText.flood-mode;
+                choices: [ToolsText.flood-contiguous, ToolsText.flood-global];
                 selected: root.flood-mode == FloodModeChoice.contiguous ? 0 : 1;
                 selected-index(index) => { root.select-flood-mode(index == 0 ? FloodModeChoice.contiguous : FloodModeChoice.global); } }
             Separator { }
-            ChoiceField { enabled: root.has-document; label: Translations.picker-sampling; input-label: Translations.picker-sampling;
-                choices: [Translations.picker-sampling-layer, Translations.picker-sampling-image];
+            ChoiceField { enabled: root.has-document; label: ToolsText.picker-sampling; input-label: ToolsText.picker-sampling;
+                choices: [ToolsText.picker-sampling-layer, ToolsText.picker-sampling-image];
                 selected: root.flood-sampling == FloodSamplingChoice.layer ? 0 : 1;
                 selected-index(index) => { root.select-flood-sampling(index == 0 ? FloodSamplingChoice.layer : FloodSamplingChoice.image); } }
             Separator { }
-            PercentField { enabled: root.has-document; label: Translations.flood-tolerance; value: root.flood-tolerance;
+            PercentField { enabled: root.has-document; label: ToolsText.flood-tolerance; value: root.flood-tolerance;
                 minimum: 0; maximum: 100; committed(value) => { root.edit-flood-tolerance(value); } }
             if root.selected-tool == "paint-bucket": Separator { }
             if root.selected-tool == "paint-bucket": ChoiceField {
-                enabled: root.has-document; label: Translations.brush-fill; input-label: Translations.brush-fill;
+                enabled: root.has-document; label: ToolsText.brush-fill; input-label: ToolsText.brush-fill;
                 choices: root.fill-choices; selected: root.flood-fill;
                 selected-index(index) => { root.select-flood-fill(index); }
             }
@@ -525,16 +526,16 @@ export component ToolOptionsBar inherits Rectangle {
         content-height: self.visible-height;
         picker-options := HorizontalLayout {
             x: 6px; y: 2px; width: picker-scroll.content-width - 12px; height: 32px; spacing: 6px; alignment: start;
-            ChoiceField { enabled: root.has-document; label: Translations.picker-sampling; input-label: Translations.picker-sampling;
-                choices: [Translations.picker-sampling-layer, Translations.picker-sampling-image, Translations.picker-sampling-screen]; selected: root.sampling-index(root.picker-sampling);
+            ChoiceField { enabled: root.has-document; label: ToolsText.picker-sampling; input-label: ToolsText.picker-sampling;
+                choices: [ToolsText.picker-sampling-layer, ToolsText.picker-sampling-image, ToolsText.picker-sampling-screen]; selected: root.sampling-index(root.picker-sampling);
                 selected-index(index) => { root.select-picker-sampling(root.sampling-at(index)); } }
             Separator { }
-            ChoiceField { enabled: root.has-document; label: Translations.picker-sample-size; input-label: Translations.picker-sample-size;
-                choices: [Translations.picker-size-single, Translations.picker-size-3, Translations.picker-size-5, Translations.picker-size-11, Translations.picker-size-31, Translations.picker-size-51]; selected: root.size-index(root.picker-size);
+            ChoiceField { enabled: root.has-document; label: ToolsText.picker-sample-size; input-label: ToolsText.picker-sample-size;
+                choices: [ToolsText.picker-size-single, ToolsText.picker-size-3, ToolsText.picker-size-5, ToolsText.picker-size-11, ToolsText.picker-size-31, ToolsText.picker-size-51]; selected: root.size-index(root.picker-size);
                 selected-index(index) => { root.select-picker-size(root.size-at(index)); } }
             Separator { }
-            ChoiceField { enabled: root.has-document; label: Translations.picker-after-click; input-label: Translations.picker-after-click;
-                choices: [Translations.picker-after-stay, Translations.picker-after-previous, Translations.picker-after-pencil]; selected: root.after-index(root.picker-after-click);
+            ChoiceField { enabled: root.has-document; label: ToolsText.picker-after-click; input-label: ToolsText.picker-after-click;
+                choices: [ToolsText.picker-after-stay, ToolsText.picker-after-previous, ToolsText.picker-after-pencil]; selected: root.after-index(root.picker-after-click);
                 selected-index(index) => { root.select-picker-after-click(root.after-at(index)); } }
             if root.picker-sampling == PickerSamplingChoice.screen: Button {
                 enabled: root.has-document;

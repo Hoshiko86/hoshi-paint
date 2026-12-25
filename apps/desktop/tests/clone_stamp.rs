@@ -1,5 +1,7 @@
 use hoshi_controller::{Color, Tool};
-use hoshi_desktop::{AppWindow, SharedController, Translations, create_app, refresh_workspace};
+use hoshi_desktop::{
+    AppWindow, SharedController, ToolsText, Translations, create_app, refresh_workspace,
+};
 use i_slint_backend_testing::{
     AccessibleRole, ElementHandle, TestingBackend, TestingBackendOptions,
 };
@@ -52,7 +54,7 @@ fn stroke(ui: &AppWindow, x: f32, end: f32) {
 #[test]
 fn button_and_l_select_clone_stamp() {
     let (ui, state) = app();
-    let text = ui.global::<Translations>();
+    let text = ui.global::<ToolsText>();
     let button = ElementHandle::find_by_accessible_label(&ui, &text.get_clone_stamp())
         .find(|element| element.accessible_role() == Some(AccessibleRole::Button))
         .unwrap();
@@ -116,10 +118,11 @@ fn brush_options_exclude_fill_in_the_bar_and_overflow() {
     ui.invoke_choose_tool("clone-stamp".into());
     ui.window().take_snapshot().unwrap();
     let text = ui.global::<Translations>();
+    let tools = ui.global::<ToolsText>();
     let check_options = || {
         for (label, role) in [
-            (text.get_brush_hardness(), AccessibleRole::TextInput),
-            (text.get_brush_spacing(), AccessibleRole::TextInput),
+            (tools.get_brush_hardness(), AccessibleRole::TextInput),
+            (tools.get_brush_spacing(), AccessibleRole::TextInput),
             (text.get_path_smoothing(), AccessibleRole::Checkbox),
         ] {
             assert!(
@@ -129,13 +132,13 @@ fn brush_options_exclude_fill_in_the_bar_and_overflow() {
             );
         }
         assert!(
-            ElementHandle::find_by_accessible_label(&ui, &text.get_brush_fill())
+            ElementHandle::find_by_accessible_label(&ui, &tools.get_brush_fill())
                 .next()
                 .is_none()
         );
     };
     assert!(
-        ElementHandle::find_by_accessible_label(&ui, &text.get_brush_width())
+        ElementHandle::find_by_accessible_label(&ui, &tools.get_brush_width())
             .any(|element| element.accessible_value().is_some())
     );
     assert!(

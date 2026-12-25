@@ -1,7 +1,7 @@
 use hoshi_core::{Color, Document};
 use hoshi_desktop::key_position::simulate_press;
 use hoshi_desktop::{
-    AppPanels, AppWindow, ClipboardCommand, ImageDialog, LayersText, Translations,
+    AppPanels, AppWindow, ClipboardCommand, ImageDialog, LayersText, ToolsText, Translations,
     refresh_workspace,
 };
 use i_slint_backend_testing::{
@@ -623,7 +623,7 @@ fn paintbrush_tooltip_displays_its_letter_in_both_tools_hosts() {
     ui.set_in_window_panels(true);
     ui.window().take_snapshot().unwrap();
     let translations = ui.global::<Translations>();
-    let label = translations.get_brush();
+    let label = ui.global::<ToolsText>().get_brush();
     assert_eq!(translations.get_hint_paintbrush(), "B");
     assert_paintbrush_hint(ui, &label, "in-window");
 

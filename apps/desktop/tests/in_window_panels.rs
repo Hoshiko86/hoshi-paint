@@ -1,5 +1,5 @@
 use hoshi_desktop::{
-    AppPanels, AppWindow, ColorsText, DesktopTheme, FileAction, FloatRect, Translations,
+    AppPanels, AppWindow, ColorsText, DesktopTheme, FileAction, FloatRect, ToolsText, Translations,
 };
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use slint::platform::{PointerEventButton, WindowEvent};
@@ -174,7 +174,7 @@ fn colors_more_and_less_change_size_with_the_same_origin() {
 fn floating_tools_has_two_buttons_per_row() {
     let app = app(true);
     let ui = &app.ui;
-    let text = ui.global::<Translations>();
+    let text = ui.global::<ToolsText>();
     assert!(ui.get_tools_float_visible());
     assert!(!app.tools.window().is_visible());
     let [

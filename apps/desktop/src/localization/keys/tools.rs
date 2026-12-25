@@ -1,4 +1,5 @@
 catalog_keys! {
+    global: ToolsText;
     ui {
         brush => set_brush,
         brush_fill => set_brush_fill,

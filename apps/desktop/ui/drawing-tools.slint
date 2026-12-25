@@ -1,6 +1,7 @@
 import { IconButton } from "icon-button.slint";
 import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
+import { ToolsText } from "text/tools.slint";
 import { Palette } from "std-widgets.slint";
 
 // The same buttons and checked state are used in the column and wrapping grid.
@@ -26,71 +27,71 @@ export component DrawingTools inherits Rectangle {
     IconButton {
         x: root.grid-offset; y: 0px; width: root.button-size; height: root.button-size;
         icon: @image-url("../icons/move.svg");
-        accessible-label: Translations.move-pixels;
+        accessible-label: ToolsText.move-pixels;
         checked: root.selected-tool == "move-pixels"; enabled: root.enabled;
-        Tooltip { Text { text: Translations.hinted(Translations.move-pixels, Translations.hint-move-pixels); color: Palette.foreground; } }
+        Tooltip { Text { text: Translations.hinted(ToolsText.move-pixels, Translations.hint-move-pixels); color: Palette.foreground; } }
         clicked => { root.choose-tool("move-pixels"); }
     }
     IconButton {
         x: root.grid-offset + mod(1, root.columns) * root.step; y: floor(1 / root.columns) * root.step; width: root.button-size; height: root.button-size;
         icon: @image-url("../icons/square-dashed.svg");
-        accessible-label: Translations.rectangle-select;
+        accessible-label: ToolsText.rectangle-select;
         checked: root.selected-tool == "rectangle-select"; enabled: root.enabled;
-        Tooltip { Text { text: Translations.hinted(Translations.rectangle-select, Translations.hint-rectangle-select); color: Palette.foreground; } }
+        Tooltip { Text { text: Translations.hinted(ToolsText.rectangle-select, Translations.hint-rectangle-select); color: Palette.foreground; } }
         clicked => { root.choose-tool("rectangle-select"); }
     }
     IconButton {
         x: root.grid-offset + mod(2, root.columns) * root.step; y: floor(2 / root.columns) * root.step; width: root.button-size; height: root.button-size;
         icon: @image-url("../icons/lasso-select.svg");
-        accessible-label: Translations.lasso-select;
+        accessible-label: ToolsText.lasso-select;
         checked: root.selected-tool == "lasso-select"; enabled: root.enabled;
-        Tooltip { Text { text: Translations.hinted(Translations.lasso-select, Translations.hint-lasso-select); color: Palette.foreground; } }
+        Tooltip { Text { text: Translations.hinted(ToolsText.lasso-select, Translations.hint-lasso-select); color: Palette.foreground; } }
         clicked => { root.choose-tool("lasso-select"); }
     }
     IconButton {
         x: root.grid-offset + mod(3, root.columns) * root.step; y: floor(3 / root.columns) * root.step; width: root.button-size; height: root.button-size;
         icon: @image-url("../icons/circle-dashed.svg");
-        accessible-label: Translations.ellipse-select;
+        accessible-label: ToolsText.ellipse-select;
         checked: root.selected-tool == "ellipse-select"; enabled: root.enabled;
-        Tooltip { Text { text: Translations.hinted(Translations.ellipse-select, Translations.hint-ellipse-select); color: Palette.foreground; } }
+        Tooltip { Text { text: Translations.hinted(ToolsText.ellipse-select, Translations.hint-ellipse-select); color: Palette.foreground; } }
         clicked => { root.choose-tool("ellipse-select"); }
     }
     IconButton {
         x: root.grid-offset + mod(4, root.columns) * root.step; y: floor(4 / root.columns) * root.step; width: root.button-size; height: root.button-size;
         icon: @image-url("../icons/wand-sparkles.svg");
-        accessible-label: Translations.magic-wand;
+        accessible-label: ToolsText.magic-wand;
         checked: root.selected-tool == "magic-wand"; enabled: root.enabled;
-        Tooltip { Text { text: Translations.hinted(Translations.magic-wand, Translations.hint-magic-wand); color: Palette.foreground; } }
+        Tooltip { Text { text: Translations.hinted(ToolsText.magic-wand, Translations.hint-magic-wand); color: Palette.foreground; } }
         clicked => { root.choose-tool("magic-wand"); }
     }
     IconButton {
         x: root.grid-offset + mod(5, root.columns) * root.step; y: floor(5 / root.columns) * root.step; width: root.button-size; height: root.button-size;
         icon: @image-url("../icons/line-curve.svg");
-        accessible-label: Translations.line-curve;
+        accessible-label: ToolsText.line-curve;
         checked: root.selected-tool == "line-curve"; enabled: root.enabled;
-        Tooltip { Text { text: Translations.hinted(Translations.line-curve, Translations.hint-line-curve); color: Palette.foreground; } }
+        Tooltip { Text { text: Translations.hinted(ToolsText.line-curve, Translations.hint-line-curve); color: Palette.foreground; } }
         clicked => { root.choose-tool("line-curve"); }
     }
     shapes := IconButton {
         x: root.grid-offset + mod(6, root.columns) * root.step; y: floor(6 / root.columns) * root.step; width: root.button-size; height: root.button-size;
         icon: @image-url("../icons/shapes.svg");
-        accessible-label: Translations.shapes;
+        accessible-label: ToolsText.shapes;
         checked: root.selected-tool == "shapes"; enabled: root.enabled;
         Tooltip {
             Text {
-                text: Translations.hinted(Translations.shapes + " · " + Translations.rectangle, Translations.hint-shapes);
+                text: Translations.hinted(ToolsText.shapes + " · " + Translations.rectangle, Translations.hint-shapes);
                 color: Palette.foreground;
             }
         }
         clicked => { root.choose-shapes(); }
     }
     for tool[index] in [
-        { id: "paint-bucket", label: Translations.paint-bucket, hint: Translations.hint-paint-bucket, icon: @image-url("../icons/paint-bucket.svg") },
-        { id: "paintbrush", label: Translations.brush, hint: Translations.hint-paintbrush, icon: @image-url("../icons/brush.svg") },
-        { id: "eraser", label: Translations.eraser, hint: Translations.hint-eraser, icon: @image-url("../icons/eraser.svg") },
-        { id: "pencil", label: Translations.pencil, hint: Translations.hint-pencil, icon: @image-url("../icons/pencil.svg") },
-        { id: "color-picker", label: Translations.eyedropper, hint: Translations.hint-color-picker, icon: @image-url("../icons/pipette.svg") },
-        { id: "clone-stamp", label: Translations.clone-stamp, hint: Translations.hint-clone-stamp, icon: @image-url("../icons/stamp.svg") }
+        { id: "paint-bucket", label: ToolsText.paint-bucket, hint: Translations.hint-paint-bucket, icon: @image-url("../icons/paint-bucket.svg") },
+        { id: "paintbrush", label: ToolsText.brush, hint: Translations.hint-paintbrush, icon: @image-url("../icons/brush.svg") },
+        { id: "eraser", label: ToolsText.eraser, hint: Translations.hint-eraser, icon: @image-url("../icons/eraser.svg") },
+        { id: "pencil", label: ToolsText.pencil, hint: ToolsText.hint-pencil, icon: @image-url("../icons/pencil.svg") },
+        { id: "color-picker", label: ToolsText.eyedropper, hint: Translations.hint-color-picker, icon: @image-url("../icons/pipette.svg") },
+        { id: "clone-stamp", label: ToolsText.clone-stamp, hint: ToolsText.hint-clone-stamp, icon: @image-url("../icons/stamp.svg") }
     ]: IconButton {
         x: root.grid-offset + mod(index + 7, root.columns) * root.step;
         y: floor((index + 7) / root.columns) * root.step;

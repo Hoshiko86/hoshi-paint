@@ -6,6 +6,7 @@ import { ShortcutScope } from "shortcut-scope.slint";
 import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
 import { ColorsText } from "text/colors.slint";
+import { ToolsText } from "text/tools.slint";
 import { Button, SpinBox, LineEdit, Palette, ScrollView } from "std-widgets.slint";
 // Local layout lengths until theme lengths become configurable (ADR 0007 §1).
 export global ColorLayout {
@@ -455,7 +456,7 @@ export component ColorPanel inherits Rectangle {
                 }
             }
             if root.expanded: Text {
-                text: root.error != "" ? root.error : root.has-active-shape ? Translations.picker-editing-shape : Translations.picker-next-color;
+                text: root.error != "" ? root.error : root.has-active-shape ? ToolsText.picker-editing-shape : ToolsText.picker-next-color;
                 color: root.error == "" ? DesktopTheme.muted-text : DesktopTheme.error-text;
                 height: ColorLayout.text-row; wrap: word-wrap;
             }
