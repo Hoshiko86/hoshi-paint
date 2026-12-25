@@ -12,10 +12,10 @@
     "title": "[FX-1] Gaussian Blur effect in the core",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1059",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 3 more",
+    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 2 more",
     "auto": true,
     "opened": "2026-12-25T21:07:34Z",
-    "since": "2026-12-25T21:28:06Z",
+    "since": "2026-12-25T21:28:15Z",
     "runner_wait_since": null,
     "blocks": []
    },
@@ -33,7 +33,7 @@
    }
   ]
  },
- "generated": "2026-12-25T21:28:53+00:00",
+ "generated": "2026-12-25T21:30:21+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -44,8 +44,8 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1056",
    "pr": 1059,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1059",
-   "phase": "review",
-   "label": "Claude is reviewing",
+   "phase": "ci",
+   "label": "Code scanning is running",
    "agent": false,
    "questions": 0,
    "answers": 0,
@@ -60,12 +60,12 @@
     "deferred": 2,
     "answered_at": "2026-12-25T21:09:18+00:00"
    },
-   "active_seconds": 2669,
-   "elapsed_seconds": 2669,
+   "active_seconds": 2757,
+   "elapsed_seconds": 2757,
    "started": "2026-12-25T20:44:24+00:00",
    "finished": null,
    "run_started": "2026-12-25T21:27:58Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51850548294"
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51850548053"
   },
   {
    "issue": 1005,
