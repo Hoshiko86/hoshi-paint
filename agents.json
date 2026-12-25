@@ -2,26 +2,30 @@
  "pipeline": {
   "slots_used": 0,
   "slots": 4,
-  "up_next": [],
+  "up_next": [
+   {
+    "issue": 1005,
+    "title": "[ADR19-P0] Scan .slint files in ui/ subfolders too",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1005",
+    "first": false,
+    "state": "next",
+    "waits": "Starts at the next dispatch"
+   },
+   {
+    "issue": 1006,
+    "title": "[ADR19-P1] Check whether a Slint Menu can live in its own component",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1006",
+    "first": false,
+    "state": "next",
+    "waits": "Starts at the next dispatch"
+   }
+  ],
   "held": [],
   "main_red": false,
   "codex_running": 0,
-  "merge_line": [
-   {
-    "pr": 996,
-    "title": "ADR 0019 (proposed): split catalogs, translations and UI state by area",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/996",
-    "stage": "blocked",
-    "waits": "Needs you",
-    "auto": false,
-    "opened": "2026-12-24T13:42:33Z",
-    "since": "2026-12-25T06:01:48Z",
-    "runner_wait_since": null,
-    "blocks": []
-   }
-  ]
+  "merge_line": []
  },
- "generated": "2026-12-25T06:03:53+00:00",
+ "generated": "2026-12-25T06:04:47+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 0,
