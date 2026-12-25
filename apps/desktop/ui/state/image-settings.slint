@@ -1,0 +1,25 @@
+export enum ImageDialog { closed, new-image, resize, canvas-size }
+export enum ImageField { width, height, resolution, percent }
+
+export global ImageSettingsState {
+    in-out property <ImageDialog> image-dialog-kind: ImageDialog.closed;
+    in-out property <string> image-width-text;
+    in-out property <string> image-height-text;
+    in-out property <string> image-resolution-text;
+    in-out property <string> image-percent-text;
+    in-out property <int> image-units;
+    in-out property <bool> image-aspect;
+    in-out property <bool> image-percentage;
+    in-out property <int> image-anchor: 4;
+    in-out property <int> image-background;
+    in-out property <int> image-resampling: 0;
+    in-out property <bool> image-gamma-correction: true;
+    in property <string> image-summary;
+    in property <string> image-error;
+
+    callback edit-image-setting(ImageField, string);
+    callback select-image-units(int);
+    callback select-image-aspect(bool);
+    callback select-image-percentage(bool);
+    callback apply-image-settings();
+}

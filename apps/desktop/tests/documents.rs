@@ -294,7 +294,8 @@ fn ui_file_flow_cancel_save_all_format_confirmation_and_close() {
     assert!(!ui.get_has_document());
     shortcut(&ui, "n", false, false);
     assert_eq!(
-        ui.get_image_dialog_kind(),
+        ui.global::<hoshi_desktop::ImageSettingsState>()
+            .get_image_dialog_kind(),
         hoshi_desktop::ImageDialog::NewImage
     );
     ui.invoke_close_image_settings();
@@ -490,10 +491,12 @@ fn new_image_shortcut_preserves_brush_hardness() {
 
     shortcut(&ui, "n", false, false);
     assert_eq!(
-        ui.get_image_dialog_kind(),
+        ui.global::<hoshi_desktop::ImageSettingsState>()
+            .get_image_dialog_kind(),
         hoshi_desktop::ImageDialog::NewImage
     );
-    ui.invoke_apply_image_settings();
+    ui.global::<hoshi_desktop::ImageSettingsState>()
+        .invoke_apply_image_settings();
 
     let workspace = state.borrow();
     assert_eq!(workspace.tabs().len(), 2);

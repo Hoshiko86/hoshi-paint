@@ -4,6 +4,23 @@ use slint::platform::{Key, PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, LogicalPosition, LogicalSize};
 
 #[test]
+fn resize_width_field_reflects_changes_to_image_settings_state() {
+    i_slint_backend_testing::init_no_event_loop();
+    let (ui, _) = create_app().unwrap();
+    ui.show().unwrap();
+    ui.invoke_show_image_settings(hoshi_desktop::ImageDialog::Resize);
+
+    let label = ui.global::<hoshi_desktop::DialogsText>().get_image_width();
+    let width = i_slint_backend_testing::ElementHandle::find_by_accessible_label(&ui, &label)
+        .find(|element| element.accessible_value().is_some())
+        .unwrap();
+    ui.global::<hoshi_desktop::ImageSettingsState>()
+        .set_image_width_text("731".into());
+    assert_eq!(width.accessible_value().as_deref(), Some("731"));
+    ui.hide().unwrap();
+}
+
+#[test]
 fn image_dialogs_validate_cancel_and_apply_with_real_shortcuts_and_dynamic_canvas_bounds() {
     slint::platform::set_platform(Box::new(i_slint_backend_testing::TestingBackend::new(
         i_slint_backend_testing::TestingBackendOptions {
@@ -14,17 +31,18 @@ fn image_dialogs_validate_cancel_and_apply_with_real_shortcuts_and_dynamic_canva
     )))
     .unwrap();
     let (ui, state) = create_app().unwrap();
+    let settings = ui.global::<hoshi_desktop::ImageSettingsState>();
     ui.window().set_size(LogicalSize::new(1120., 760.));
     ui.show().unwrap();
     ui.invoke_show_image_settings(hoshi_desktop::ImageDialog::NewImage);
-    ui.invoke_select_image_aspect(false);
-    ui.invoke_edit_image_setting(hoshi_desktop::ImageField::Width, "96".into());
-    ui.invoke_edit_image_setting(hoshi_desktop::ImageField::Height, "64".into());
-    ui.invoke_edit_image_setting(hoshi_desktop::ImageField::Resolution, "144".into());
-    ui.set_image_background(1);
-    ui.invoke_apply_image_settings();
+    settings.invoke_select_image_aspect(false);
+    settings.invoke_edit_image_setting(hoshi_desktop::ImageField::Width, "96".into());
+    settings.invoke_edit_image_setting(hoshi_desktop::ImageField::Height, "64".into());
+    settings.invoke_edit_image_setting(hoshi_desktop::ImageField::Resolution, "144".into());
+    settings.set_image_background(1);
+    settings.invoke_apply_image_settings();
     assert_eq!(
-        ui.get_image_dialog_kind(),
+        settings.get_image_dialog_kind(),
         hoshi_desktop::ImageDialog::Closed
     );
     assert_eq!((ui.get_image_width(), ui.get_image_height()), (96, 64));
@@ -63,7 +81,7 @@ fn image_dialogs_validate_cancel_and_apply_with_real_shortcuts_and_dynamic_canva
         text: Key::Control.into(),
     });
     assert_eq!(
-        ui.get_image_dialog_kind(),
+        settings.get_image_dialog_kind(),
         hoshi_desktop::ImageDialog::Resize
     );
     ui.window().take_snapshot().unwrap();
@@ -74,27 +92,27 @@ fn image_dialogs_validate_cancel_and_apply_with_real_shortcuts_and_dynamic_canva
         text: Key::Escape.into(),
     });
     assert_eq!(
-        ui.get_image_dialog_kind(),
+        settings.get_image_dialog_kind(),
         hoshi_desktop::ImageDialog::Closed
     );
     assert_eq!(state.borrow().document().active_shape(), shape);
     assert_eq!(state.borrow().document().undo_len(), 0);
     ui.invoke_show_image_settings(hoshi_desktop::ImageDialog::Resize);
-    ui.invoke_edit_image_setting(hoshi_desktop::ImageField::Width, "99999999".into());
-    ui.invoke_apply_image_settings();
+    settings.invoke_edit_image_setting(hoshi_desktop::ImageField::Width, "99999999".into());
+    settings.invoke_apply_image_settings();
     assert_eq!(
-        ui.get_image_dialog_kind(),
+        settings.get_image_dialog_kind(),
         hoshi_desktop::ImageDialog::Resize
     );
-    assert!(!ui.get_image_error().is_empty());
+    assert!(!settings.get_image_error().is_empty());
     assert_eq!(state.borrow().document().active_shape(), shape);
     assert_eq!(state.borrow().document().undo_len(), 0);
-    ui.invoke_edit_image_setting(hoshi_desktop::ImageField::Width, "48".into());
-    assert_eq!(ui.get_image_height_text(), "32");
-    ui.invoke_edit_image_setting(hoshi_desktop::ImageField::Resolution, "300".into());
-    ui.invoke_apply_image_settings();
+    settings.invoke_edit_image_setting(hoshi_desktop::ImageField::Width, "48".into());
+    assert_eq!(settings.get_image_height_text(), "32");
+    settings.invoke_edit_image_setting(hoshi_desktop::ImageField::Resolution, "300".into());
+    settings.invoke_apply_image_settings();
     assert_eq!(
-        ui.get_image_dialog_kind(),
+        settings.get_image_dialog_kind(),
         hoshi_desktop::ImageDialog::Closed
     );
     assert_eq!((ui.get_image_width(), ui.get_image_height()), (48, 32));
@@ -123,14 +141,14 @@ fn image_dialogs_validate_cancel_and_apply_with_real_shortcuts_and_dynamic_canva
         text: Key::Control.into(),
     });
     assert_eq!(
-        ui.get_image_dialog_kind(),
+        settings.get_image_dialog_kind(),
         hoshi_desktop::ImageDialog::CanvasSize
     );
 
-    ui.invoke_edit_image_setting(hoshi_desktop::ImageField::Width, "64".into());
-    ui.invoke_edit_image_setting(hoshi_desktop::ImageField::Height, "64".into());
-    ui.set_image_anchor(8);
-    ui.invoke_apply_image_settings();
+    settings.invoke_edit_image_setting(hoshi_desktop::ImageField::Width, "64".into());
+    settings.invoke_edit_image_setting(hoshi_desktop::ImageField::Height, "64".into());
+    settings.set_image_anchor(8);
+    settings.invoke_apply_image_settings();
     assert_eq!((ui.get_image_width(), ui.get_image_height()), (64, 64));
     let snapshot = ui.window().take_snapshot().unwrap();
     let view = state.borrow().viewport();
@@ -144,24 +162,24 @@ fn image_dialogs_validate_cancel_and_apply_with_real_shortcuts_and_dynamic_canva
     );
     // Unit switching and percentage previews never mutate the image before Apply.
     ui.invoke_show_image_settings(hoshi_desktop::ImageDialog::Resize);
-    ui.invoke_select_image_units(1);
-    ui.invoke_edit_image_setting(hoshi_desktop::ImageField::Width, "0.5".into());
-    assert!(ui.get_image_summary().starts_with("150 × 150 pixels"));
+    settings.invoke_select_image_units(1);
+    settings.invoke_edit_image_setting(hoshi_desktop::ImageField::Width, "0.5".into());
+    assert!(settings.get_image_summary().starts_with("150 × 150 pixels"));
     ui.invoke_close_image_settings();
     assert_eq!(state.borrow().document().width(), 64);
     ui.invoke_show_image_settings(hoshi_desktop::ImageDialog::Resize);
-    ui.invoke_select_image_percentage(true);
-    ui.invoke_edit_image_setting(hoshi_desktop::ImageField::Percent, "50".into());
-    ui.invoke_apply_image_settings();
+    settings.invoke_select_image_percentage(true);
+    settings.invoke_edit_image_setting(hoshi_desktop::ImageField::Percent, "50".into());
+    settings.invoke_apply_image_settings();
     assert_eq!((ui.get_image_width(), ui.get_image_height()), (32, 32));
     assert_eq!(state.borrow().primary_color(), Color::rgba(0, 0, 0, 255));
     // Physical-unit formatting must round-trip tiny sizes at high resolutions.
     ui.invoke_show_image_settings(hoshi_desktop::ImageDialog::NewImage);
-    ui.invoke_edit_image_setting(hoshi_desktop::ImageField::Width, "1".into());
-    ui.invoke_edit_image_setting(hoshi_desktop::ImageField::Resolution, "100000".into());
-    ui.invoke_select_image_units(1);
-    assert_eq!(ui.get_image_width_text(), "0.00001");
-    ui.invoke_apply_image_settings();
+    settings.invoke_edit_image_setting(hoshi_desktop::ImageField::Width, "1".into());
+    settings.invoke_edit_image_setting(hoshi_desktop::ImageField::Resolution, "100000".into());
+    settings.invoke_select_image_units(1);
+    assert_eq!(settings.get_image_width_text(), "0.00001");
+    settings.invoke_apply_image_settings();
     assert_eq!((ui.get_image_width(), ui.get_image_height()), (1, 1));
     assert_eq!(state.borrow().document().resolution(), 100000.);
     assert_eq!(state.borrow().document().undo_len(), 0);
@@ -179,6 +197,7 @@ fn image_dialog_shortcuts_select_enum_variants_and_cancel_closes() {
     )))
     .unwrap();
     let (ui, _) = create_app().unwrap();
+    let settings = ui.global::<hoshi_desktop::ImageSettingsState>();
     ui.show().unwrap();
     ui.invoke_close_image_settings();
     for (shift, expected) in [
@@ -205,7 +224,7 @@ fn image_dialog_shortcuts_select_enum_variants_and_cancel_closes() {
         ui.window().dispatch_event(WindowEvent::KeyReleased {
             text: Key::Control.into(),
         });
-        assert_eq!(ui.get_image_dialog_kind(), expected);
+        assert_eq!(settings.get_image_dialog_kind(), expected);
         ui.window().take_snapshot().unwrap();
         ui.window().dispatch_event(WindowEvent::KeyPressed {
             text: Key::Escape.into(),
@@ -214,7 +233,7 @@ fn image_dialog_shortcuts_select_enum_variants_and_cancel_closes() {
             text: Key::Escape.into(),
         });
         assert_eq!(
-            ui.get_image_dialog_kind(),
+            settings.get_image_dialog_kind(),
             hoshi_desktop::ImageDialog::Closed
         );
     }
@@ -227,6 +246,7 @@ fn canvas_size_fills_only_the_new_background_area() {
 
     i_slint_backend_testing::init_no_event_loop();
     let (ui, state) = create_app().unwrap();
+    let settings = ui.global::<hoshi_desktop::ImageSettingsState>();
     state.borrow_mut().add_layer("overlay").unwrap();
     let mut colors = state.borrow().colors();
     colors.primary = Color::rgba(12, 34, 56, 78);
@@ -243,12 +263,12 @@ fn canvas_size_fills_only_the_new_background_area() {
         let width = state.borrow().document().width();
         let original = state.borrow().document().layers()[0].pixels().get(0, 0);
         ui.invoke_show_image_settings(ImageDialog::CanvasSize);
-        assert_eq!(ui.get_image_background(), 0);
-        ui.set_image_anchor(0);
-        ui.invoke_edit_image_setting(ImageField::Width, (width + 1).to_string().into());
-        ui.set_image_background(choice);
-        ui.invoke_apply_image_settings();
-        assert_eq!(ui.get_image_dialog_kind(), ImageDialog::Closed);
+        assert_eq!(settings.get_image_background(), 0);
+        settings.set_image_anchor(0);
+        settings.invoke_edit_image_setting(ImageField::Width, (width + 1).to_string().into());
+        settings.set_image_background(choice);
+        settings.invoke_apply_image_settings();
+        assert_eq!(settings.get_image_dialog_kind(), ImageDialog::Closed);
         let workspace = state.borrow();
         let document = workspace.document();
         assert_eq!(document.width(), width + 1);
@@ -265,14 +285,15 @@ fn canvas_size_rejects_an_out_of_range_fill_choice() {
 
     i_slint_backend_testing::init_no_event_loop();
     let (ui, state) = create_app().unwrap();
+    let settings = ui.global::<hoshi_desktop::ImageSettingsState>();
     let width = state.borrow().document().width();
     ui.invoke_show_image_settings(ImageDialog::CanvasSize);
-    ui.invoke_edit_image_setting(ImageField::Width, (width + 1).to_string().into());
-    ui.set_image_background(5);
-    ui.invoke_apply_image_settings();
-    assert_eq!(ui.get_image_dialog_kind(), ImageDialog::CanvasSize);
+    settings.invoke_edit_image_setting(ImageField::Width, (width + 1).to_string().into());
+    settings.set_image_background(5);
+    settings.invoke_apply_image_settings();
+    assert_eq!(settings.get_image_dialog_kind(), ImageDialog::CanvasSize);
     assert_eq!(state.borrow().document().width(), width);
-    let error = ui.get_image_error();
+    let error = settings.get_image_error();
     assert!(
         [
             include_str!("../i18n/en-US/dialogs.json"),
