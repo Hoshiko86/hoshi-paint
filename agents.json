@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 4,
+  "slots_used": 2,
   "slots": 4,
   "up_next": [
    {
@@ -39,8 +39,20 @@
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 2,
+  "codex_running": 1,
   "merge_line": [
+   {
+    "pr": 1129,
+    "title": "[VIEW-5] Zoomed-out canvas averages pixels instead of skipping them (ADR 0013 \u00a76)",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1129",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-26T18:48:35Z",
+    "since": "2026-12-26T18:48:39Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
    {
     "pr": 1117,
     "title": "[FX-14] Sharpen effect and Photo submenu (Effects \u2192 Photo)",
@@ -83,9 +95,9 @@
    }
   ]
  },
- "generated": "2026-12-26T18:39:34+00:00",
+ "generated": "2026-12-26T18:48:52+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 2,
+ "agents_working": 1,
  "active": 3,
  "rows": [
   {
@@ -102,8 +114,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 864,
-   "elapsed_seconds": 864,
+   "active_seconds": 1422,
+   "elapsed_seconds": 1422,
    "started": "2026-12-26T18:25:10+00:00",
    "finished": null,
    "run_started": "2026-12-26T18:25:13Z",
@@ -113,22 +125,22 @@
    "issue": 1125,
    "title": "[VIEW-5] Zoomed-out canvas averages pixels instead of skipping them (ADR 0013 \u00a76)",
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1125",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
+   "pr": 1129,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1129",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 858,
-   "elapsed_seconds": 860,
+   "active_seconds": 1416,
+   "elapsed_seconds": 1418,
    "started": "2026-12-26T18:25:14+00:00",
    "finished": null,
-   "run_started": "2026-12-26T18:25:16Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51989536303"
+   "run_started": "2026-12-26T18:48:39Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51992346738"
   },
   {
    "issue": 1115,
@@ -153,7 +165,7 @@
     "answered_at": "2026-12-26T18:19:20+00:00"
    },
    "active_seconds": 3144,
-   "elapsed_seconds": 3511,
+   "elapsed_seconds": 4069,
    "started": "2026-12-26T17:41:03+00:00",
    "finished": null,
    "run_started": null,
@@ -365,7 +377,7 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2402,
+   "active_seconds": 2399,
    "elapsed_seconds": 2402,
    "started": "2026-12-25T23:40:21+00:00",
    "finished": "2026-12-26T00:20:23+00:00",
