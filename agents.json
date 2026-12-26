@@ -1,28 +1,17 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 1,
   "slots": 4,
   "up_next": [
-   {
-    "issue": 1123,
-    "title": "[FX-15] Gaussian Blur rounds instead of truncating (alpha and encoded RGB)",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1123",
-    "first": false,
-    "state": "files",
-    "waits": "crates/hoshi-core/tests/effects.rs in use by PR 1131",
-    "held_by": [
-     "PR 1131"
-    ]
-   },
    {
     "issue": 1128,
     "title": "[FX-16] Emboss and Reduce Noise keep full precision and round once",
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1128",
     "first": false,
     "state": "files",
-    "waits": "crates/hoshi-core/tests/effects.rs in use by PR 1131",
+    "waits": "crates/hoshi-core/tests/effects.rs in use by #1123",
     "held_by": [
-     "PR 1131"
+     "#1123"
     ]
    }
   ],
@@ -30,21 +19,6 @@
   "main_red": false,
   "codex_running": 0,
   "merge_line": [
-   {
-    "pr": 1131,
-    "title": "[ADJ-9] Hue / Saturation keeps fractional hue (no banding)",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1131",
-    "stage": "merging",
-    "waits": "Ready: merges automatically",
-    "auto": true,
-    "opened": "2026-12-26T22:09:42Z",
-    "since": "2026-12-26T23:40:41Z",
-    "runner_wait_since": null,
-    "blocks": [
-     1123,
-     1128
-    ]
-   },
    {
     "pr": 1133,
     "title": "Parity: Adjustments and Effects menus",
@@ -95,7 +69,7 @@
    }
   ]
  },
- "generated": "2026-12-26T23:40:12+00:00",
+ "generated": "2026-12-26T23:41:07+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
  "active": 2,
@@ -122,33 +96,33 @@
     "deferred": 1,
     "answered_at": "2026-12-26T22:41:59+00:00"
    },
-   "active_seconds": 8829,
-   "elapsed_seconds": 18902,
+   "active_seconds": 8884,
+   "elapsed_seconds": 18957,
    "started": "2026-12-26T18:25:10+00:00",
    "finished": null,
    "run_started": "2026-12-26T23:40:07Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52026276626"
   },
   {
-   "issue": 1116,
-   "title": "[ADJ-9] Hue / Saturation keeps fractional hue (no banding)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1116",
-   "pr": 1131,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1131",
-   "phase": "merging",
-   "label": "Merging",
+   "issue": 1123,
+   "title": "[FX-15] Gaussian Blur rounds instead of truncating (alpha and encoded RGB)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1123",
+   "pr": null,
+   "pr_url": null,
+   "phase": "idle",
+   "label": "Started, nothing running",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
-   "fix_rounds": 2,
+   "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 4216,
-   "elapsed_seconds": 6681,
-   "started": "2026-12-26T21:48:51+00:00",
+   "active_seconds": 0,
+   "elapsed_seconds": -10,
+   "started": "2026-12-26T23:41:18+00:00",
    "finished": null,
-   "run_started": "2026-12-26T23:39:53Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52026248985"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/1123"
   },
   {
    "issue": 1067,
@@ -594,6 +568,27 @@
    "finished": "2026-12-26T19:01:02+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1129"
+  },
+  {
+   "issue": 1116,
+   "title": "[ADJ-9] Hue / Saturation keeps fractional hue (no banding)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1116",
+   "pr": 1131,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1131",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 2,
+   "audit": null,
+   "active_seconds": 4261,
+   "elapsed_seconds": 6726,
+   "started": "2026-12-26T21:48:51+00:00",
+   "finished": "2026-12-26T23:40:57+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1131"
   }
  ]
 }
