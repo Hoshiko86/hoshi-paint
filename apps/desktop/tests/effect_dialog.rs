@@ -390,3 +390,19 @@ fn reduce_noise_opens_with_radius_and_strength_defaults() {
         (0., 1., 0.01)
     );
 }
+
+#[test]
+fn sharpen_opens_with_one_integer_amount() {
+    let (ui, _state) = app();
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.invoke_open("photo.sharpen".into());
+    assert!(dialog.get_open_dialog());
+    assert_eq!(dialog.get_title(), "Sharpen");
+    let rows = dialog.get_rows();
+    assert_eq!(rows.row_count(), 1);
+    let amount = rows.row_data(0).unwrap();
+    assert_eq!(amount.label, "Amount");
+    assert_eq!(amount.kind, EffectParamKind::Integer);
+    assert_eq!(amount.value, 2.);
+    assert_eq!((amount.minimum, amount.maximum, amount.step), (1., 20., 1.));
+}

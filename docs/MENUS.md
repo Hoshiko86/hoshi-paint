@@ -148,6 +148,6 @@ Only the effects marked ✅ are available in Hoshi's submenus.
 | Distort | Bulge…, Crystalize…, Dents…, Frosted Glass…, Morphology…, Pixelate… ✅, Polar Inversion…, Spherize…, Tile Reflection…, Twist…, Waves… |
 | Noise | Add Noise… ✅, Reduce Noise… ✅ |
 | Object | Drop Shadow… |
-| Photo | Glow…, Red Eye Removal…, Sharpen…, Soften Portrait…, Straighten…, Vignette… |
+| Photo | Glow…, Red Eye Removal…, Sharpen… ✅, Soften Portrait…, Straighten…, Vignette… |
 | Render | Clouds…, Julia Fractal…, Mandelbrot Fractal…, Turbulence… |
 | Stylize | Edge Detect…, Emboss… ✅, Halftone…, Outline… ✅, Relief… ✅ |

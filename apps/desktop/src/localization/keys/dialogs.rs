@@ -36,6 +36,7 @@ catalog_keys! {
     rust {
         effect_option_gamma_none,
         effect_option_gamma_srgb,
+        effect_param_amount,
         effect_param_angle,
         effect_param_blue,
         effect_param_brightness,
@@ -75,6 +76,7 @@ catalog_keys! {
         effect_title_reduce_noise,
         effect_title_relief,
         effect_title_sepia,
+        effect_title_sharpen,
         image_error_apply_limits,
         image_error_invalid_choice,
         image_error_not_positive,
