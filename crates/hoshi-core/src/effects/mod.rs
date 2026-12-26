@@ -214,6 +214,7 @@ pub fn effects() -> &'static [&'static dyn Effect] {
         &distort::Pixelate,
         &noise::AddNoise,
         &stylize::Emboss,
+        &stylize::Outline,
         &stylize::Relief,
     ]
 }

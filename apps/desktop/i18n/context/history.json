@@ -28,6 +28,7 @@
   "history_pixelate": "History row. Use the effect name. Applied the Pixelate effect to the layer.",
   "history_add_noise": "History row for applying Add Noise to the layer. Use the effect name.",
   "history_emboss": "History row. Use the effect name. Applied the Emboss effect to the layer.",
+  "history_outline": "History row. Use the effect name. Applied the Outline effect to the layer.",
   "history_relief": "History row. Use the effect name. Applied the Relief effect to the layer.",
   "history_hue_saturation": "History row. Use the adjustment name. Adjusted hue, saturation and lightness.",
   "history_invert_alpha": "History row. Use the adjustment name. Inverted opacity while keeping the stored colors.",

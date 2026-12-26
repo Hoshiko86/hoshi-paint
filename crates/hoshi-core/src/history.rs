@@ -115,11 +115,13 @@ pub enum HistoryLabel {
     MotionBlur,
     /// Applied the median filter.
     Median,
+    /// Applied an outline effect.
+    Outline,
 }
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 62] = [
+    pub const ALL: [Self; 63] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -182,6 +184,7 @@ impl HistoryLabel {
         Self::AddNoise,
         Self::MotionBlur,
         Self::Median,
+        Self::Outline,
     ];
 }
 
@@ -465,6 +468,7 @@ mod tests {
             HistoryLabel::AddNoise => 59,
             HistoryLabel::MotionBlur => 60,
             HistoryLabel::Median => 61,
+            HistoryLabel::Outline => 62,
         }
     }
 

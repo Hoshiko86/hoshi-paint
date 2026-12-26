@@ -62,6 +62,7 @@ catalog_keys! {
         menu_noise => set_menu_noise / get_menu_noise,
         menu_open => set_menu_open / get_menu_open,
         menu_open_recent => set_menu_open_recent / get_menu_open_recent,
+        menu_outline => set_menu_outline / get_menu_outline,
         menu_paste => set_menu_paste / get_menu_paste,
         menu_paste_into_new_image => set_menu_paste_into_new_image / get_menu_paste_into_new_image,
         menu_paste_into_new_layer => set_menu_paste_into_new_layer / get_menu_paste_into_new_layer,

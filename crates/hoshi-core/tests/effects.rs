@@ -1640,7 +1640,7 @@ fn median_extreme_percentiles_at_canvas_edge() {
     }
 }
 
-fn direct_median(src: &PixelStore, x: u32, y: u32, radius: u32) -> Color {
+fn direct_histograms(src: &PixelStore, x: u32, y: u32, radius: u32) -> (u32, [[u32; 256]; 4]) {
     let mut bins = [[0_u32; 256]; 4];
     let mut area = 0_u32;
     let cutoff = ((2 * radius + 1).pow(2) + 2) / 4;
@@ -1656,21 +1656,29 @@ fn direct_median(src: &PixelStore, x: u32, y: u32, radius: u32) -> Color {
             }
         }
     }
-    let [r, g, b, a] = bins.map(|channel| {
-        let mut remaining = (area * 50).div_ceil(100).max(1);
-        for (value, count) in (0..=255).zip(channel) {
-            if count >= remaining {
-                return value;
-            }
-            remaining -= count;
+    (area, bins)
+}
+
+fn direct_rank(channel: &[u32; 256], rank: u32) -> u8 {
+    let mut remaining = rank.max(1);
+    for (value, &count) in (0..=255).zip(channel) {
+        if count >= remaining {
+            return value;
         }
-        panic!("missing median")
-    });
+        remaining -= count;
+    }
+    panic!("missing rank")
+}
+
+fn direct_median(src: &PixelStore, x: u32, y: u32, radius: u32) -> Color {
+    let (area, bins) = direct_histograms(src, x, y, radius);
+    let [r, g, b, a] = bins
+        .each_ref()
+        .map(|channel| direct_rank(channel, (area * 50).div_ceil(100)));
     Color::rgba(r, g, b, a)
 }
 
-#[test]
-fn median_matches_full_histograms_across_tiles() {
+fn histogram_tile_source() -> PixelStore {
     let mut src = PixelStore::new(300, 300, Color::TRANSPARENT);
     let mut seed = 42_u32;
     for y in 0..300 {
@@ -1680,10 +1688,160 @@ fn median_matches_full_histograms_across_tiles() {
             src.set(x, y, Color::rgba(r, g, b, a)).unwrap();
         }
     }
+    src
+}
+
+#[test]
+fn median_matches_full_histograms_across_tiles() {
+    let src = histogram_tile_source();
     let out = render_layer(median(), &median_params(12, 50), &src).unwrap();
     for y in 0..300 {
         for x in 0..300 {
             assert_eq!(out.get(x, y), direct_median(&src, x, y, 12), "({x}, {y})");
+        }
+    }
+}
+
+fn outline() -> &'static dyn effects::Effect {
+    effects::effects()
+        .iter()
+        .copied()
+        .find(|e| e.id() == EffectId("stylize.outline"))
+        .unwrap()
+}
+
+fn outline_params(thickness: i32, intensity: i32) -> Params {
+    validate(outline().schema(), &[Int(thickness), Int(intensity)]).unwrap()
+}
+
+#[test]
+fn outline_schema_and_uniform_layers() {
+    let op = outline();
+    assert_eq!(op.category(), Category::Stylize);
+    assert!(
+        effects::effects()
+            .windows(3)
+            .any(|group| group
+                .iter()
+                .map(|e| e.id())
+                .eq([emboss().id(), op.id(), relief().id()]))
+    );
+    assert_eq!(defaults(op.schema()), outline_params(3, 50));
+    assert_eq!(op.halo(&outline_params(200, 100)), 200);
+    for (t, i, param) in [
+        (0, 50, "thickness"),
+        (201, 50, "thickness"),
+        (1, 101, "intensity"),
+    ] {
+        assert_eq!(
+            validate(op.schema(), &[Int(t), Int(i)]),
+            Err(EffectError::InvalidParameter { param })
+        );
+    }
+    for alpha in [255, 128] {
+        let src = PixelStore::new(9, 6, Color::rgba(12, 80, 199, alpha));
+        for thickness in [1, 10] {
+            let out = render_layer(op, &outline_params(thickness, 50), &src).unwrap();
+            for y in 0..6 {
+                for x in 0..9 {
+                    assert_eq!(out.get(x, y), Color::rgba(255, 255, 255, alpha));
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn outline_commits_channel_ranges_and_upper_alpha_in_one_step() {
+    let mut doc = Document::from_pixels(5, 4, 96., median_source()).unwrap();
+    let before = doc.undo_len();
+    doc.begin_effect(outline(), outline_params(1, 50)).unwrap();
+    assert!(doc.commit_effect().unwrap());
+    assert_eq!(doc.undo_len(), before + 1);
+    assert_eq!(
+        doc.history_step(before + 1).unwrap().label,
+        HistoryLabel::Outline
+    );
+    let expected = [
+        [
+            (218, 250, 235, 128),
+            (207, 247, 235, 128),
+            (207, 237, 235, 128),
+            (207, 227, 235, 255),
+            (218, 220, 235, 255),
+        ],
+        [
+            (218, 249, 235, 128),
+            (207, 247, 235, 128),
+            (207, 237, 235, 255),
+            (207, 227, 235, 255),
+            (218, 220, 235, 255),
+        ],
+        [
+            (218, 249, 235, 128),
+            (207, 247, 235, 255),
+            (207, 237, 235, 255),
+            (207, 227, 235, 255),
+            (218, 220, 235, 128),
+        ],
+        [
+            (218, 250, 235, 255),
+            (207, 247, 235, 255),
+            (207, 237, 235, 255),
+            (207, 227, 235, 128),
+            (218, 220, 235, 128),
+        ],
+    ];
+    for (y, row) in (0..).zip(expected) {
+        for (x, (r, g, b, a)) in (0..).zip(row) {
+            assert_eq!(doc.layers()[0].pixels().get(x, y), Color::rgba(r, g, b, a));
+        }
+    }
+}
+
+#[test]
+fn outline_extreme_intensities_at_canvas_edge() {
+    let src = median_source();
+    for (i, expected) in [
+        (
+            100,
+            [
+                (170, 232, 215, 255),
+                (133, 207, 195, 255),
+                (96, 172, 175, 255),
+                (122, 174, 195, 255),
+                (159, 189, 215, 255),
+            ],
+        ),
+        (
+            0,
+            [
+                (255, 255, 255, 128),
+                (255, 255, 255, 64),
+                (255, 255, 255, 128),
+                (255, 255, 255, 64),
+                (255, 255, 255, 128),
+            ],
+        ),
+    ] {
+        let out = render_layer(outline(), &outline_params(2, i), &src).unwrap();
+        for (x, (r, g, b, a)) in (0..).zip(expected) {
+            assert_eq!(out.get(x, 0), Color::rgba(r, g, b, a));
+        }
+    }
+}
+
+#[test]
+fn outline_matches_full_histograms_across_tiles() {
+    let src = histogram_tile_source();
+    let out = render_layer(outline(), &outline_params(9, 50), &src).unwrap();
+    for y in 0..300 {
+        for x in 0..300 {
+            let (area, [r, g, b, a]) = direct_histograms(&src, x, y, 9);
+            let upper = |channel| direct_rank(channel, 3 * area / 4);
+            let edge = |channel| 255 - upper(channel) + direct_rank(channel, area / 4);
+            let expected = Color::rgba(edge(&r), edge(&g), edge(&b), upper(&a));
+            assert_eq!(out.get(x, y), expected, "({x}, {y})");
         }
     }
 }
