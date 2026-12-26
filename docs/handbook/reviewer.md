@@ -4,7 +4,8 @@ Today: Claude, in `agent-claude.yml` (first review) and `agent-round.yml`
 (re-checks). Same rules as the architect. Model: the action's default
 (Sonnet as of 2026-12-25), except that reviews and re-checks of PRs touching
 saving, history or memory (the auditor's guarded paths) run on Opus
-(`claude-opus-5-6`; owner, 2026-12-25).
+(Claude Code's `opus` alias, the newest Opus the subscription offers; the
+comment footer records the exact model; owner, 2026-12-25).
 
 ## Job
 
