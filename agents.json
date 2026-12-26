@@ -21,40 +21,11 @@
    }
   ]
  },
- "generated": "2026-12-26T05:22:53+00:00",
+ "generated": "2026-12-26T05:23:35+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
-  {
-   "issue": 1079,
-   "title": "[FX-6] Emboss effect (Effects \u2192 Stylize)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1079",
-   "pr": 1081,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1081",
-   "phase": "review",
-   "label": "PR open, waiting for review",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 1,
-   "audit": {
-    "audits": 1,
-    "findings": 3,
-    "accepted": 1,
-    "resolved": 0,
-    "declined": 0,
-    "deferred": 2,
-    "answered_at": "2026-12-26T04:39:24+00:00"
-   },
-   "active_seconds": 4124,
-   "elapsed_seconds": 4126,
-   "started": "2026-12-26T04:14:07+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1081"
-  },
   {
    "issue": 1005,
    "title": "[ADR19-P0] Scan .slint files in ui/ subfolders too",
@@ -685,6 +656,35 @@
    "finished": "2026-12-26T04:13:47+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1080"
+  },
+  {
+   "issue": 1079,
+   "title": "[FX-6] Emboss effect (Effects \u2192 Stylize)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1079",
+   "pr": 1081,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1081",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 1,
+   "audit": {
+    "audits": 1,
+    "findings": 3,
+    "accepted": 1,
+    "resolved": 0,
+    "declined": 0,
+    "deferred": 2,
+    "answered_at": "2026-12-26T04:39:24+00:00"
+   },
+   "active_seconds": 4137,
+   "elapsed_seconds": 4139,
+   "started": "2026-12-26T04:14:07+00:00",
+   "finished": "2026-12-26T05:23:06+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1081"
   },
   {
    "issue": 1006,
