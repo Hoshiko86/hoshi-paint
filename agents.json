@@ -1,12 +1,24 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
+   {
+    "pr": 1106,
+    "title": "[FX-12] Outline effect (Effects \u2192 Stylize)",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1106",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-26T15:59:57Z",
+    "since": "2026-12-26T16:00:01Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
    {
     "pr": 1066,
     "title": "Bot posts can't carry hidden pipeline markers from model text",
@@ -21,31 +33,31 @@
    }
   ]
  },
- "generated": "2026-12-26T15:42:08+00:00",
+ "generated": "2026-12-26T16:00:22+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
+ "agents_working": 0,
  "active": 1,
  "rows": [
   {
    "issue": 1105,
    "title": "[FX-12] Outline effect (Effects \u2192 Stylize)",
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1105",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
+   "pr": 1106,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1106",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 73,
-   "elapsed_seconds": 73,
+   "active_seconds": 1167,
+   "elapsed_seconds": 1167,
    "started": "2026-12-26T15:40:55+00:00",
    "finished": null,
-   "run_started": "2026-12-26T15:40:58Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51969704690"
+   "run_started": "2026-12-26T16:00:00Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51971911415"
   },
   {
    "issue": 1028,
@@ -75,35 +87,6 @@
    "finished": "2026-12-25T16:56:02+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1042"
-  },
-  {
-   "issue": 874,
-   "title": "[SAVE-2] A failed flat export keeps the redo steps",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/874",
-   "pr": 1037,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1037",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": {
-    "audits": 1,
-    "findings": 3,
-    "accepted": 0,
-    "resolved": 0,
-    "declined": 0,
-    "deferred": 3,
-    "answered_at": "2026-12-25T15:44:24+00:00"
-   },
-   "active_seconds": 0,
-   "elapsed_seconds": 2148,
-   "started": "2026-12-25T15:18:04+00:00",
-   "finished": "2026-12-25T15:53:52+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1037"
   },
   {
    "issue": 940,
