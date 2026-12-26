@@ -62,15 +62,15 @@
     "waits": "Needs you",
     "auto": true,
     "opened": "2026-12-26T18:59:36Z",
-    "since": "2026-12-26T21:40:35Z",
+    "since": "2026-12-26T22:03:46Z",
     "runner_wait_since": null,
     "blocks": []
    }
   ]
  },
- "generated": "2026-12-26T21:49:41+00:00",
+ "generated": "2026-12-26T22:03:55+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 2,
+ "agents_working": 1,
  "active": 2,
  "rows": [
   {
@@ -87,8 +87,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 47,
-   "elapsed_seconds": 50,
+   "active_seconds": 901,
+   "elapsed_seconds": 904,
    "started": "2026-12-26T21:48:51+00:00",
    "finished": null,
    "run_started": "2026-12-26T21:48:54Z",
@@ -100,9 +100,9 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1124",
    "pr": 1130,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1130",
-   "phase": "fixing",
-   "label": "Codex is fixing review findings",
-   "agent": true,
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
    "questions": 1,
    "answers": 1,
    "attempts": 1,
@@ -116,12 +116,12 @@
     "deferred": 0,
     "answered_at": "2026-12-26T19:02:55+00:00"
    },
-   "active_seconds": 5160,
-   "elapsed_seconds": 12271,
+   "active_seconds": 6014,
+   "elapsed_seconds": 13125,
    "started": "2026-12-26T18:25:10+00:00",
    "finished": null,
-   "run_started": "2026-12-26T21:40:38Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52012667972"
+   "run_started": "2026-12-26T22:03:40Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52015303846"
   },
   {
    "issue": 1056,
