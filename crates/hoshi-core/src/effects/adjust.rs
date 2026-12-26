@@ -160,9 +160,6 @@ impl PixelOp for HueSaturation {
         ]
     }
     fn apply(&self, params: &Params, c: Color) -> Color {
-        if c.a == 0 {
-            return Color::TRANSPARENT;
-        }
         let (Some(hue @ -180..=180), Some(saturation @ 0..=200), Some(lightness @ -100..=100)) =
             (params.int(0), params.int(1), params.int(2))
         else {
@@ -170,6 +167,9 @@ impl PixelOp for HueSaturation {
         };
         if (hue, saturation, lightness) == (0, 100, 0) {
             return c;
+        }
+        if c.a == 0 {
+            return Color::TRANSPARENT;
         }
 
         let i = i32::from(intensity(c));

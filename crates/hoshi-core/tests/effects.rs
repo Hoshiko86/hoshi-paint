@@ -108,6 +108,7 @@ fn menu_and_transparency() {
     for op in ops {
         assert_eq!(op.category(), Category::Adjustment);
         let expected = match op.id().0 {
+            "adjust.hue-saturation" => Color::rgba(1, 2, 3, 0),
             "adjust.invert-alpha" => Color::rgba(1, 2, 3, 255),
             _ => Color::TRANSPARENT,
         };
@@ -227,6 +228,16 @@ fn brightness_contrast() {
     ] {
         let p = validate(op.schema(), &[Int(brightness), Int(contrast)]).unwrap();
         assert_eq!(op.apply(&p, c), Color::rgba(r, g, b, 83));
+    }
+}
+
+#[test]
+fn hue_saturation_defaults_preserve_stored_rgba() {
+    let op = adjustments()[2];
+    let params = defaults(op.schema());
+    for alpha in [0, 128, 255] {
+        let original = Color::rgba(12, 34, 56, alpha);
+        assert_eq!(op.apply(&params, original), original);
     }
 }
 
