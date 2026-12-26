@@ -1300,7 +1300,7 @@ fn motion_blur() -> &'static dyn effects::Effect {
 }
 
 #[test]
-fn motion_blur_defaults_preserve_uniform_color_where_samples_exist() {
+fn motion_blur_defaults_preserve_uniform_color() {
     let blur = motion_blur();
     let params = defaults(blur.schema());
     assert_eq!(blur.category(), Category::Blur);
@@ -1320,14 +1320,46 @@ fn motion_blur_defaults_preserve_uniform_color_where_samples_exist() {
         let out = render_layer(blur, &params, &src).unwrap();
         for y in 0..21 {
             for x in 0..21 {
-                // The 16 default samples straddle the origin. At these two
-                // corners both halves of the diagonal miss the canvas.
-                let expected = match (x, y) {
-                    (0, 0) | (20, 20) => Color::TRANSPARENT,
-                    _ => color,
-                };
-                assert_eq!(out.get(x, y), expected, "({x}, {y})");
+                assert_eq!(out.get(x, y), color, "({x}, {y})");
             }
+        }
+    }
+}
+
+#[test]
+fn centered_motion_blur_preserves_pixels_when_all_samples_miss() {
+    let blur = motion_blur();
+    for (width, height, angle) in [(1, 9, 0.), (9, 1, 90.), (1, 1, 25.)] {
+        let mut src = PixelStore::new(width, height, Color::rgba(13, 24, 35, 127));
+        src.set(0, 0, Color::rgba(200, 100, 50, 255)).unwrap();
+        let params = validate(blur.schema(), &[Float(angle), Int(10), Bool(true)]).unwrap();
+        let out = render_layer(blur, &params, &src).unwrap();
+        for y in 0..height {
+            for x in 0..width {
+                assert_eq!(out.get(x, y), src.get(x, y));
+            }
+        }
+    }
+}
+
+#[test]
+fn centered_motion_blur_keeps_edge_samples_in_both_directions() {
+    let blur = motion_blur();
+    let mut src = PixelStore::new(7, 3, Color::TRANSPARENT);
+    for x in 0..7 {
+        src.set(x, 0, Color::rgba(255, 0, 0, 255)).unwrap();
+    }
+    let render = |angle| {
+        let params = validate(blur.schema(), &[Float(angle), Int(4), Bool(true)]).unwrap();
+        render_layer(blur, &params, &src).unwrap()
+    };
+    let forward = render(30.);
+    let reverse = render(-150.);
+    // The seven samples include the top endpoint, giving 2/7 opacity.
+    assert_eq!(forward.get(3, 1).a, 73);
+    for y in 0..3 {
+        for x in 0..7 {
+            assert_eq!(forward.get(x, y), reverse.get(x, y), "({x}, {y})");
         }
     }
 }
@@ -1363,7 +1395,10 @@ fn direct_motion(src: &PixelStore, x: u32, y: u32, offsets: &[(f64, f64)]) -> Co
         }
         count += 1.;
     }
-    if count == 0. || totals[3] == 0. {
+    if count == 0. {
+        return src.get(x, y);
+    }
+    if totals[3] == 0. {
         return Color::TRANSPARENT;
     }
     let [r, g, b, a] = totals.map(|sum| sum / count);

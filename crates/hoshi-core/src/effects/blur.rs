@@ -255,6 +255,11 @@ impl Effect for MotionBlur {
         let distance = self.halo(params);
         let angle = params.float(0).unwrap_or_default();
         let centered = params.bool(2).unwrap_or_default();
+        let angle = if centered {
+            angle.rem_euclid(180.)
+        } else {
+            angle
+        };
         let count = (1 + distance) * 3 / 2;
         let mut offsets = [(0., 0.); 301]; // (1 + 200) * 3 / 2 at maximum distance
         let line = offsets
@@ -282,28 +287,34 @@ impl Effect for MotionBlur {
             *point = (sx + frac * dx, sy + frac * dy);
         }
         for (x, y, pixel) in out.pixels_mut() {
-            *pixel = motion_pixel(src, f64::from(x), f64::from(y), line);
+            *pixel = motion_pixel(src, x, y, line);
         }
         Ok(())
     }
 }
 
-fn motion_pixel(src: &SourceView<'_>, x: f64, y: f64, line: &[(f64, f64)]) -> Color {
+fn motion_pixel(src: &SourceView<'_>, x: u32, y: u32, line: &[(f64, f64)]) -> Color {
+    const EPSILON: f64 = 1e-9;
     let (width, height) = src.canvas_size();
+    let (max_x, max_y) = (f64::from(width - 1), f64::from(height - 1));
     let mut sum = [0.; 4];
     let mut kept = 0.;
     for &(dx, dy) in line {
-        let (u, v) = (x + dx, y + dy);
-        if u < 0. || v < 0. || u > f64::from(width - 1) || v > f64::from(height - 1) {
+        let (u, v) = (f64::from(x) + dx, f64::from(y) + dy);
+        if u < -EPSILON || v < -EPSILON || u > max_x + EPSILON || v > max_y + EPSILON {
             continue;
         }
+        let (u, v) = (u.clamp(0., max_x), v.clamp(0., max_y));
         for (total, sample) in sum.iter_mut().zip(bilinear(src, u, v)) {
             *total += sample;
         }
         kept += 1.;
     }
     let [r, g, b, a] = sum;
-    if kept == 0. || a == 0. {
+    if kept == 0. {
+        return src.get(i64::from(x), i64::from(y));
+    }
+    if a == 0. {
         return Color::TRANSPARENT;
     }
     let alpha = a / kept;
