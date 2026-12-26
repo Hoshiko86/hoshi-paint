@@ -24,6 +24,7 @@ fn title_key(id: &str) -> &'static str {
         "adjust.posterize" => "effect_title_posterize",
         "adjust.sepia" => "effect_title_sepia",
         "blur.gaussian" => "effect_title_gaussian_blur",
+        "stylize.emboss" => "effect_title_emboss",
         _ => "",
     }
 }
@@ -38,6 +39,7 @@ fn menu_key(id: &str) -> &'static str {
         "adjust.posterize" => "menu_posterize",
         "adjust.sepia" => "menu_sepia",
         "blur.gaussian" => "menu_gaussian_blur",
+        "stylize.emboss" => "menu_emboss",
         // A dialog can also be opened before it has a menu entry.
         _ => title_key(id),
     }
@@ -79,6 +81,7 @@ fn param_key(id: &str) -> &'static str {
         "intensity" => "effect_param_intensity",
         "radius" => "effect_param_radius",
         "gamma" => "effect_param_gamma",
+        "angle" => "effect_param_angle",
         _ => "",
     }
 }
@@ -230,6 +233,7 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
         posterize: "adjust.posterize".into(),
         sepia: "adjust.sepia".into(),
         gaussian_blur: "blur.gaussian".into(),
+        emboss: "stylize.emboss".into(),
     });
     let (weak, controller, words) = (ui.as_weak(), state.clone(), text.clone());
     dialog.on_open(move |id| {

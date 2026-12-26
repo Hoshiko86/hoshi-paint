@@ -17,6 +17,7 @@ catalog_keys! {
         history_duplicate_layer,
         history_ellipse,
         history_ellipse_select,
+        history_emboss,
         history_erase_selection,
         history_eraser,
         history_fill_selection,

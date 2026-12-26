@@ -2,6 +2,7 @@
 mod adjust;
 mod blur;
 mod render;
+mod stylize;
 use crate::{Color, HistoryLabel};
 pub(crate) use render::render_tiles;
 pub use render::{SourceView, TileBuf, render_layer};
@@ -17,6 +18,8 @@ pub enum Category {
     Adjustment,
     /// A blur effect.
     Blur,
+    /// A stylization effect.
+    Stylize,
 }
 
 /// Parameter constraints. Schema authors must supply valid defaults.
@@ -196,7 +199,7 @@ pub fn adjustments() -> &'static [&'static dyn PixelOp] {
 
 /// Non-adjustment effects in menu order.
 pub fn effects() -> &'static [&'static dyn Effect] {
-    &[&blur::GaussianBlur]
+    &[&blur::GaussianBlur, &stylize::Emboss]
 }
 
 /// A deterministic tile transformation over an immutable layer.

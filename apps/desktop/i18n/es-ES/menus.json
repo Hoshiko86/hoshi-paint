@@ -80,6 +80,8 @@
   "menu_repeat_effect": "&Repetir {effect}",
   "menu_blurs": "&Desenfoques",
   "menu_gaussian_blur": "Desenfoque &gaussiano…",
+  "menu_stylize": "&Estilizar",
+  "menu_emboss": "&Relieve…",
   "menu_help": "A&yuda",
   "menu_about": "&Acerca de Hoshi Paint",
   "menu_close": "&Cerrar"

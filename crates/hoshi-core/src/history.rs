@@ -101,11 +101,13 @@ pub enum HistoryLabel {
     GaussianBlur,
     /// Adjusted hue, saturation and lightness.
     HueSaturation,
+    /// Applied an emboss effect.
+    Emboss,
 }
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 55] = [
+    pub const ALL: [Self; 56] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -161,6 +163,7 @@ impl HistoryLabel {
         Self::Sepia,
         Self::GaussianBlur,
         Self::HueSaturation,
+        Self::Emboss,
     ];
 }
 
@@ -437,6 +440,7 @@ mod tests {
             HistoryLabel::Sepia => 52,
             HistoryLabel::GaussianBlur => 53,
             HistoryLabel::HueSaturation => 54,
+            HistoryLabel::Emboss => 55,
         }
     }
 
