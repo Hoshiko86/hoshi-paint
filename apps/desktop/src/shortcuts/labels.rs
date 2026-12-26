@@ -83,6 +83,11 @@ mod tests {
                 "Ctrl+Shift+T",
                 "⇧⌘T",
             ),
+            (
+                Command::Effect("adjust.hue-saturation"),
+                "Ctrl+Shift+U",
+                "⇧⌘U",
+            ),
             (Command::Effect("adjust.invert-alpha"), "Ctrl+Alt+I", "⌥⌘I"),
             (
                 Command::Effect("adjust.invert-colors"),

@@ -28,6 +28,7 @@ catalog_keys! {
         menu_flip_vertical => set_menu_flip_vertical / get_menu_flip_vertical,
         menu_gaussian_blur => set_menu_gaussian_blur / get_menu_gaussian_blur,
         menu_help => set_menu_help / get_menu_help,
+        menu_hue_saturation => set_menu_hue_saturation / get_menu_hue_saturation,
         menu_image => set_menu_image / get_menu_image,
         menu_invert_alpha => set_menu_invert_alpha / get_menu_invert_alpha,
         menu_invert_colors => set_menu_invert_colors / get_menu_invert_colors,

@@ -330,6 +330,7 @@ fn parameterized_adjustment_chords_open_the_matching_dialog() {
     let dialog = ui.global::<EffectDialogState>();
     for (key, id) in [
         ("t", "adjust.brightness-contrast"),
+        ("u", "adjust.hue-saturation"),
         ("p", "adjust.posterize"),
         ("e", "adjust.sepia"),
     ] {

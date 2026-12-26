@@ -67,6 +67,16 @@ fn hue_saturation_opens_with_three_integer_defaults() {
     }
 }
 
+#[test]
+fn applying_hue_saturation_sets_repeat_title() {
+    let (ui, _state) = app();
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.invoke_open("adjust.hue-saturation".into());
+    dialog.invoke_edit_param(0, 60.);
+    dialog.invoke_apply();
+    assert_eq!(ui.get_repeat_effect_title(), "Repeat Hue / Saturation");
+}
+
 fn brightness_preview(ui: &AppWindow, state: &SharedController) -> Vec<Color> {
     let dialog = ui.global::<EffectDialogState>();
     dialog.invoke_open("adjust.brightness-contrast".into());
