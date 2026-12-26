@@ -1290,3 +1290,160 @@ fn add_noise_selection_matches_whole_layer_and_commits_once() {
         }
     }
 }
+
+fn motion_blur() -> &'static dyn effects::Effect {
+    effects::effects()
+        .iter()
+        .copied()
+        .find(|e| e.id() == EffectId("blur.motion"))
+        .unwrap()
+}
+
+#[test]
+fn motion_blur_defaults_preserve_uniform_color_where_samples_exist() {
+    let blur = motion_blur();
+    let params = defaults(blur.schema());
+    assert_eq!(blur.category(), Category::Blur);
+    assert_eq!(
+        params,
+        validate(blur.schema(), &[Float(25.), Int(10), Bool(true)]).unwrap()
+    );
+    assert_eq!(blur.halo(&params), 10);
+    for distance in [0, 201] {
+        assert_eq!(
+            validate(blur.schema(), &[Float(25.), Int(distance), Bool(true)]),
+            Err(EffectError::InvalidParameter { param: "distance" })
+        );
+    }
+    for color in [Color::rgba(19, 135, 241, 255), Color::TRANSPARENT] {
+        let src = PixelStore::new(21, 21, color);
+        let out = render_layer(blur, &params, &src).unwrap();
+        for y in 0..21 {
+            for x in 0..21 {
+                // The 16 default samples straddle the origin. At these two
+                // corners both halves of the diagonal miss the canvas.
+                let expected = match (x, y) {
+                    (0, 0) | (20, 20) => Color::TRANSPARENT,
+                    _ => color,
+                };
+                assert_eq!(out.get(x, y), expected, "({x}, {y})");
+            }
+        }
+    }
+}
+
+fn direct_motion(src: &PixelStore, x: u32, y: u32, offsets: &[(f64, f64)]) -> Color {
+    use hoshi_core::convert::{saturating_u8, saturating_u32};
+    let mut totals = [0.; 4];
+    let mut count = 0.;
+    for &(dx, dy) in offsets {
+        let (u, v) = (f64::from(x) + dx, f64::from(y) + dy);
+        if !(0.0..=f64::from(src.width() - 1)).contains(&u)
+            || !(0.0..=f64::from(src.height() - 1)).contains(&v)
+        {
+            continue;
+        }
+        let (left, top) = (saturating_u32(u.floor()), saturating_u32(v.floor()));
+        let right = (left + 1).min(src.width() - 1);
+        let bottom = (top + 1).min(src.height() - 1);
+        let (fx, fy) = (u.fract(), v.fract());
+        let mut sample = [0.; 4];
+        for (sy, wy) in [(top, 1. - fy), (bottom, fy)] {
+            for (sx, wx) in [(left, 1. - fx), (right, fx)] {
+                let c = src.get(sx, sy);
+                let a = f64::from(c.a);
+                for (sum, channel) in sample.iter_mut().zip([c.r, c.g, c.b]) {
+                    *sum += (f64::from(channel) * a / 255.) * (wx * wy);
+                }
+                sample[3] += a * (wx * wy);
+            }
+        }
+        for i in 0..4 {
+            totals[i] += sample[i];
+        }
+        count += 1.;
+    }
+    if count == 0. || totals[3] == 0. {
+        return Color::TRANSPARENT;
+    }
+    let [r, g, b, a] = totals.map(|sum| sum / count);
+    let [r, g, b] = [r, g, b].map(|c| saturating_u8((c * 255. / a).round()));
+    Color::rgba(r, g, b, saturating_u8(a.round()))
+}
+
+#[test]
+fn motion_blur_samples_left_on_the_same_row_and_commits_once() {
+    let blur = motion_blur();
+    let params = validate(blur.schema(), &[Float(0.), Int(2), Bool(false)]).unwrap();
+    let offsets = [(0., 0.), (-2. / 3., 0.), (-4. / 3., 0.), (-2., 0.)];
+    let mut src = PixelStore::new(9, 3, Color::rgba(0, 255, 0, 255));
+    for x in 0_u8..9 {
+        src.set(x.into(), 1, Color::rgba(30 * x, 0, 120, 31 * x))
+            .unwrap();
+    }
+    let mut doc = Document::from_pixels(9, 3, 96., src.clone()).unwrap();
+    let before = doc.undo_len();
+    doc.begin_effect(blur, params).unwrap();
+    assert!(doc.commit_effect().unwrap());
+    assert_eq!(doc.undo_len(), before + 1);
+    assert_eq!(
+        doc.history_step(before + 1).unwrap().label,
+        HistoryLabel::MotionBlur
+    );
+    for x in 0..9 {
+        assert_eq!(
+            doc.layers()[0].pixels().get(x, 1),
+            direct_motion(&src, x, 1, &offsets)
+        );
+    }
+}
+
+#[test]
+fn vertical_motion_blur_preserves_a_single_column_stripe() {
+    let blur = motion_blur();
+    let params = validate(blur.schema(), &[Float(90.), Int(10), Bool(true)]).unwrap();
+    let mut src = PixelStore::new(3, 21, Color::TRANSPARENT);
+    let stripe = Color::rgba(71, 35, 210, 255);
+    for y in 0..21 {
+        src.set(1, y, stripe).unwrap();
+    }
+    let out = render_layer(blur, &params, &src).unwrap();
+    for y in 5..16 {
+        assert_eq!(out.get(1, y), stripe);
+    }
+}
+
+#[test]
+fn motion_blur_matches_bilinear_reference_across_tiles() {
+    let blur = motion_blur();
+    let mut src = PixelStore::new(300, 300, Color::TRANSPARENT);
+    for y in 0..300 {
+        for x in 0..300 {
+            let byte = |v: u32| u8::try_from(v % 256).unwrap();
+            src.set(
+                x,
+                y,
+                Color::rgba(byte(x), byte(y), byte(x * y), byte(3 * x + 7 * y)),
+            )
+            .unwrap();
+        }
+    }
+    let out = render_layer(blur, &defaults(blur.schema()), &src).unwrap();
+    let theta = 205_f64.to_radians();
+    let (dx, dy) = (10. * theta.cos(), -10. * theta.sin());
+    let offsets = (0..16)
+        .map(|i| {
+            let t = f64::from(i) / 15.;
+            (t * dx - dx / 2., t * dy - dy / 2.)
+        })
+        .collect::<Vec<_>>();
+    for y in 0..300 {
+        for x in 0..300 {
+            assert_eq!(
+                out.get(x, y),
+                direct_motion(&src, x, y, &offsets),
+                "({x}, {y})"
+            );
+        }
+    }
+}

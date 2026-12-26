@@ -208,6 +208,7 @@ pub fn adjustments() -> &'static [&'static dyn PixelOp] {
 pub fn effects() -> &'static [&'static dyn Effect] {
     &[
         &blur::GaussianBlur,
+        &blur::MotionBlur,
         &distort::Pixelate,
         &noise::AddNoise,
         &stylize::Emboss,
