@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 1,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [],
   "held": [],
@@ -21,40 +21,11 @@
    }
   ]
  },
- "generated": "2026-12-26T10:52:56+00:00",
+ "generated": "2026-12-26T10:53:45+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
-  {
-   "issue": 1097,
-   "title": "[FX-9] Add Noise effect (Effects \u2192 Noise)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1097",
-   "pr": 1098,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1098",
-   "phase": "review",
-   "label": "PR open, waiting for review",
-   "agent": false,
-   "questions": 1,
-   "answers": 1,
-   "attempts": 1,
-   "fix_rounds": 1,
-   "audit": {
-    "audits": 1,
-    "findings": 3,
-    "accepted": 3,
-    "resolved": 0,
-    "declined": 0,
-    "deferred": 0,
-    "answered_at": "2026-12-26T10:17:41+00:00"
-   },
-   "active_seconds": 4332,
-   "elapsed_seconds": 4332,
-   "started": "2026-12-26T09:40:44+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1098"
-  },
   {
    "issue": 1018,
    "title": "[ADR19-P5] Move the Layers strings into their own Slint global",
@@ -696,6 +667,35 @@
    "finished": "2026-12-26T09:19:25+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1092"
+  },
+  {
+   "issue": 1097,
+   "title": "[FX-9] Add Noise effect (Effects \u2192 Noise)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1097",
+   "pr": 1098,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1098",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 1,
+   "answers": 1,
+   "attempts": 1,
+   "fix_rounds": 1,
+   "audit": {
+    "audits": 1,
+    "findings": 3,
+    "accepted": 3,
+    "resolved": 0,
+    "declined": 0,
+    "deferred": 0,
+    "answered_at": "2026-12-26T10:17:41+00:00"
+   },
+   "active_seconds": 4356,
+   "elapsed_seconds": 4356,
+   "started": "2026-12-26T09:40:44+00:00",
+   "finished": "2026-12-26T10:53:20+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1098"
   }
  ]
 }
