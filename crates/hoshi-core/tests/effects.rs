@@ -1166,9 +1166,46 @@ fn add_noise_respects_identity_settings_and_seed() {
     assert_eq!(render(64, 0., 0), vec![gray; 1024]);
     let first = render(64, 50., 0);
     assert_eq!(first, render(64, 50., 0));
-    assert_ne!(first, render(64, 50., i32::MAX));
+    assert_ne!(first, render(64, 50., 16_777_216));
     assert!(first.contains(&gray));
     assert!(first.iter().any(|&pixel| pixel != gray));
+}
+
+#[test]
+fn add_noise_adjacent_seeds_do_not_swap_horizontal_neighbors() {
+    let op = add_noise();
+    let src = PixelStore::new(32, 1, Color::rgba(128, 128, 128, 255));
+    let render = |seed| {
+        let params = validate(op.schema(), &[Int(64), Int(100), Float(100.), Int(seed)]).unwrap();
+        render_layer(op, &params, &src).unwrap()
+    };
+    let zero = render(0);
+    let one = render(1);
+    assert!((0..32).any(|x| zero.get(x ^ 1, 0) != one.get(x, 0)));
+}
+
+#[test]
+fn add_noise_seed_max_round_trips_through_f32() {
+    let ParamKind::Int { max, .. } = add_noise().schema()[3].kind else {
+        panic!("expected integer seed");
+    };
+    assert_eq!(max, 16_777_216);
+    assert_eq!(i64::from(max), max as f32 as i64);
+}
+
+#[test]
+fn add_noise_identity_keeps_maximum_blank_canvas_sparse() {
+    use hoshi_core::MAX_DIMENSION;
+    let op = add_noise();
+    let src = PixelStore::new(MAX_DIMENSION, MAX_DIMENSION, Color::TRANSPARENT);
+    for (intensity, coverage) in [(0, 100.), (64, 0.)] {
+        let values = [Int(intensity), Int(100), Float(coverage), Int(0)];
+        let params = validate(op.schema(), &values).unwrap();
+        assert_eq!(op.halo(&params), 0);
+        let out = render_layer(op, &params, &src).unwrap();
+        assert!(out.is_uniform());
+        assert_eq!(out.background(), Color::TRANSPARENT);
+    }
 }
 
 #[test]

@@ -55,7 +55,7 @@ impl Effect for AddNoise {
                 id: "seed",
                 kind: ParamKind::Int {
                     min: 0,
-                    max: i32::MAX,
+                    max: 16_777_216, // Every integer through 2^24 is exact in the dialog's f32.
                     default: 0,
                 },
             },
@@ -64,8 +64,12 @@ impl Effect for AddNoise {
 
     /// Nonzero only to opt out of the sparse background shortcut. Noise
     /// depends on absolute coordinates and never reads neighboring pixels.
-    fn halo(&self, _: &Params) -> u32 {
-        1
+    fn halo(&self, params: &Params) -> u32 {
+        if params.int(0) == Some(0) || params.float(2) == Some(0.) {
+            0
+        } else {
+            1
+        }
     }
 
     fn render(
@@ -78,10 +82,12 @@ impl Effect for AddNoise {
         let sat = i64::from(params.int(1).unwrap_or(100)) * 4096 / 100;
         let coverage = params.float(2).unwrap_or(100.) / 100.;
         let seed = u64::from(params.int(3).unwrap_or_default().unsigned_abs());
+        // Mix once per tile so adjacent seeds don't just swap neighboring pixels.
+        let mixed_seed = SplitMix64(seed).next();
         let table = &*TABLE;
         for (x, y, pixel) in out.pixels_mut() {
             *pixel = src.get(x.into(), y.into());
-            let mut rng = SplitMix64::at(seed, x, y);
+            let mut rng = SplitMix64::at(mixed_seed, x, y);
             // Fill the mantissa of a number in [1, 2), then shift to [0, 1).
             let uniform = f64::from_bits(1.0_f64.to_bits() | (rng.next() >> 12)) - 1.;
             if coverage == 0. || uniform > coverage {
@@ -108,9 +114,9 @@ impl Effect for AddNoise {
 struct SplitMix64(u64);
 
 impl SplitMix64 {
-    /// Seed SplitMix64 with `seed ^ (y << 32 | x)` independently of tile order.
-    fn at(seed: u64, x: u32, y: u32) -> Self {
-        Self(seed ^ (u64::from(y) << 32 | u64::from(x)))
+    /// Combine the mixed seed with absolute coordinates independently of tile order.
+    fn at(mixed_seed: u64, x: u32, y: u32) -> Self {
+        Self(mixed_seed ^ (u64::from(y) << 32 | u64::from(x)))
     }
 
     fn next(&mut self) -> u64 {
