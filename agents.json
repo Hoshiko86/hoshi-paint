@@ -12,7 +12,7 @@
     "title": "[FX-8] Pixelate effect (Effects \u2192 Distort)",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1090",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 2 more",
+    "waits": "CI running: Analyze (rust)",
     "auto": true,
     "opened": "2026-12-26T07:05:40Z",
     "since": "2026-12-26T07:30:09Z",
@@ -33,7 +33,7 @@
    }
   ]
  },
- "generated": "2026-12-26T07:32:16+00:00",
+ "generated": "2026-12-26T07:39:43+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -60,8 +60,8 @@
     "deferred": 0,
     "answered_at": "2026-12-26T07:08:03+00:00"
    },
-   "active_seconds": 3081,
-   "elapsed_seconds": 3081,
+   "active_seconds": 3528,
+   "elapsed_seconds": 3528,
    "started": "2026-12-26T06:40:55+00:00",
    "finished": null,
    "run_started": "2026-12-26T07:29:50Z",
