@@ -65,6 +65,7 @@ use tools::{
 };
 pub use viewport::{ScrollAnchor, Viewport, ZoomStep};
 
+use hoshi_core::effects::{Effect, Params};
 pub use hoshi_core::{
     Anchor, Color, FillPattern, HistoryLabel, HistoryStep, ImageTransform, LayerTransform,
     LineStyle, RenderOptions, Resampling, ResizeOptions, ShapeStyle,
@@ -143,6 +144,8 @@ pub struct Controller {
     clone_offset: Option<(i64, i64)>,
     composite_cache: std::cell::RefCell<composite_cache::CompositeCache>,
     document: Document,
+    pending_effect: Option<(&'static dyn Effect, Params)>,
+    last_effect: Option<(&'static dyn Effect, Params)>,
     viewport: Viewport,
     handle_hit_radius: f64,
     tool: Tool,
@@ -177,6 +180,8 @@ impl Controller {
             clone_offset: None,
             composite_cache: Default::default(),
             document,
+            pending_effect: None,
+            last_effect: None,
             viewport: Viewport::default(),
             handle_hit_radius: 8.0,
             tool: Tool::Rectangle,
