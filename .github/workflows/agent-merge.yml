@@ -100,6 +100,8 @@ jobs:
           script: |
             const { owner, repo } = context.repo;
             const LABEL = 'agent-ready';
+            // Keep in step with agent-second-opinion.yml, which reads it.
+            const READY_AUDIT_OPEN = 'Claude: ready; accepted audit findings open';
             const CI = 'Desktop canvas and core';
 
             // Find the PR: given by the caller, or the open PR whose head is the
@@ -141,7 +143,14 @@ jobs:
               if (process.env.READY_SHA !== sha) {
                 return core.info(`#${number}: reviewed ${process.env.READY_SHA} but head is ${sha}; not marking ready.`);
               }
-              if (await auditOpen()) return core.info(`#${number}: accepted audit findings not fixed yet; not marking ready.`);
+              if (await auditOpen()) {
+                // Not ready while accepted audit findings are open, but say that
+                // Claude's verdict was ready: a later audit of this commit reads
+                // it and sends its findings to Codex instead of to the owner.
+                await github.rest.repos.createCommitStatus({ owner, repo, sha, state: 'failure',
+                  context: 'agent-review', description: READY_AUDIT_OPEN });
+                return core.info(`#${number}: accepted audit findings not fixed yet; not marking ready.`);
+              }
               await github.rest.repos.createCommitStatus({ owner, repo, sha, state: 'success',
                 context: 'agent-review', description: 'Claude: ready to merge' });
               await github.rest.issues.addLabels({ owner, repo, issue_number: number, labels: [LABEL] });

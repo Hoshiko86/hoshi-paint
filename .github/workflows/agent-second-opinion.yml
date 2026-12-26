@@ -410,7 +410,11 @@ jobs:
               if (review) break;
               await sleep(60_000);
             }
-            const reviewReady = review?.state === 'success';
+            // Ready, or ready with older accepted findings still open (agent-merge
+            // sets that description, keep in step): either way Claude's review of
+            // this commit is done, so the findings go to Codex.
+            const reviewReady = review?.state === 'success' ||
+              review?.description === 'Claude: ready; accepted audit findings open';
             await github.rest.repos.createCommitStatus({ ...context.repo, sha: process.env.SHA, state: 'failure',
               context: 'agent-review', description: `Independent audit: ${ids.length} accepted finding(s) to fix` });
             try { await github.rest.issues.removeLabel({ ...context.repo, issue_number, name: 'agent-ready' }); }
