@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-26T06:39:08+00:00",
+ "generated": "2026-12-26T13:45:32+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "7e0bffc",
+ "sha": "aee7db8",
  "metrics": {
   "coverage": {
    "crates": [
@@ -43,17 +43,17 @@
     {
      "kind": "Logic (unit)",
      "what": "core and controller unit tests in src/",
-     "count": 205
+     "count": 206
     },
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 570
+     "count": 591
     },
     {
      "kind": "UI (headless)",
      "what": "desktop tests on Slint's testing backend",
-     "count": 473
+     "count": 477
     },
     {
      "kind": "Native smoke",
@@ -66,7 +66,7 @@
      "count": 256
     }
    ],
-   "total": 1518,
+   "total": 1544,
    "ci": {
     "executed": 1291,
     "failures": 0,
@@ -324,15 +324,15 @@
    "done_percent": 30.7,
    "as_of": "2026-12-25",
    "doc_changed": "2026-12-25T23:41:48Z",
-   "merged_since": 9,
+   "merged_since": 13,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 391,
-    "with_questions": 50,
-    "percent_clean": 87.2,
-    "questions": 62,
+    "issues": 396,
+    "with_questions": 51,
+    "percent_clean": 87.1,
+    "questions": 63,
     "owner_pings": 23,
     "worst": [
      {
@@ -398,51 +398,18 @@
     ]
    },
    "cycle": {
-    "closed": 319,
+    "closed": 323,
     "median_hours": 0.69,
     "p85_hours": 3.83,
-    "in_progress": [],
+    "in_progress": [
+     {
+      "number": 1102,
+      "title": "[FX-11] Median effect (Effects \u2192 Blurs) and a local histogram helper",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1102",
+      "started": "2026-12-26T13:41:05+00:00"
+     }
+    ],
     "recent": [
-     {
-      "number": 1005,
-      "title": "[ADR19-P0] Scan .slint files in ui/ subfolders too",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1005",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-25T06:05:39+00:00",
-      "closed": "2026-12-25T06:33:28+00:00",
-      "cycle_hours": 0.46
-     },
-     {
-      "number": 1006,
-      "title": "[ADR19-P1] Check whether a Slint Menu can live in its own component",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1006",
-      "questions": 0,
-      "owner_pings": 1,
-      "started": "2026-12-25T06:05:42+00:00",
-      "closed": "2026-12-25T06:40:31+00:00",
-      "cycle_hours": 0.58
-     },
-     {
-      "number": 1009,
-      "title": "[ADR19-P2] One catalog folder per language, checks in lint",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1009",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-25T06:41:38+00:00",
-      "closed": "2026-12-25T07:18:56+00:00",
-      "cycle_hours": 0.62
-     },
-     {
-      "number": 1012,
-      "title": "[ADR19-P3] Split each language's translations into area files",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1012",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-25T07:40:14+00:00",
-      "closed": "2026-12-25T08:18:19+00:00",
-      "cycle_hours": 0.63
-     },
      {
       "number": 1013,
       "title": "[ADR19-P16] Split the shortcut table by area and check chords in lint",
@@ -702,6 +669,46 @@
       "started": "2026-12-26T05:40:50+00:00",
       "closed": "2026-12-26T06:21:47+00:00",
       "cycle_hours": 0.68
+     },
+     {
+      "number": 1089,
+      "title": "[FX-8] Pixelate effect (Effects \u2192 Distort)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1089",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-26T06:40:55+00:00",
+      "closed": "2026-12-26T07:44:13+00:00",
+      "cycle_hours": 1.05
+     },
+     {
+      "number": 1091,
+      "title": "[ADJ-8] Levels adjustment (Ctrl+L)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1091",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-26T08:40:45+00:00",
+      "closed": "2026-12-26T09:19:29+00:00",
+      "cycle_hours": 0.65
+     },
+     {
+      "number": 1097,
+      "title": "[FX-9] Add Noise effect (Effects \u2192 Noise)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1097",
+      "questions": 1,
+      "owner_pings": 0,
+      "started": "2026-12-26T09:40:44+00:00",
+      "closed": "2026-12-26T10:53:25+00:00",
+      "cycle_hours": 1.21
+     },
+     {
+      "number": 1099,
+      "title": "[FX-10] Motion Blur effect (Effects \u2192 Blurs)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1099",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-26T11:40:23+00:00",
+      "closed": "2026-12-26T12:48:32+00:00",
+      "cycle_hours": 1.14
      }
     ]
    },
@@ -783,19 +790,19 @@
     ]
    },
    "main": {
-    "runs": 101,
-    "green": 72,
+    "runs": 100,
+    "green": 71,
     "red": 5,
     "red_no_runner": 6,
     "cancelled": 18,
-    "percent": 93.5,
-    "percent_with_no_runner": 86.7,
+    "percent": 93.4,
+    "percent_with_no_runner": 86.6,
     "last": "success"
    },
    "together": {
-    "merges": 181,
+    "merges": 185,
     "unseen": 78,
-    "percent": 43.1,
+    "percent": 42.2,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -847,7 +854,7 @@
     "last_break": "2026-12-21T21:19:05Z",
     "window_days": 30
    },
-   "red_first_try": 268,
+   "red_first_try": 266,
    "minutes": [
     {
      "job": "Linux",
@@ -889,21 +896,61 @@
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 290,
-    "ready_first": 272,
+    "reviewed": 291,
+    "ready_first": 273,
     "percent": 93.8
    },
    "stuck": {
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.21,
-    "merged": 282
+    "merged": 283
    },
    "ok": true
   },
   "auditor": {
    "window_days": 90,
    "audits": [
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1100#issuecomment-8092538500",
+     "result": "evaluated",
+     "commit": "f84130e6e089127212d550d04447bffa79a84b1a",
+     "tokens": 77496,
+     "date": "2026-12-26T12:06:33Z",
+     "number": 1100,
+     "title": "[FX-10] Motion Blur effect (Effects \u2192 Blurs)",
+     "findings": 3
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1098#issuecomment-8090592391",
+     "result": "evaluated",
+     "commit": "7f743b5eb5645630f226344a990c8336eb2811a1",
+     "tokens": 89646,
+     "date": "2026-12-26T10:17:14Z",
+     "number": 1098,
+     "title": "[FX-9] Add Noise effect (Effects \u2192 Noise)",
+     "findings": 3
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1092#issuecomment-8089350197",
+     "result": "evaluated",
+     "commit": "0f0be3b6e3d68a4ed79e58b7bb728f4732ab008c",
+     "tokens": 90589,
+     "date": "2026-12-26T09:07:31Z",
+     "number": 1092,
+     "title": "[ADJ-8] Levels adjustment (Ctrl+L)",
+     "findings": 4
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1090#issuecomment-8087259612",
+     "result": "evaluated",
+     "commit": "e7fbe94c18cdea32ebc866edd075d94f54f9433f",
+     "tokens": 89885,
+     "date": "2026-12-26T07:07:32Z",
+     "number": 1090,
+     "title": "[FX-8] Pixelate effect (Effects \u2192 Distort)",
+     "findings": 2
+    },
     {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1085#issuecomment-8086242577",
      "result": "evaluated",
@@ -1515,24 +1562,24 @@
      "findings": 6
     }
    ],
-   "evaluated": 61,
+   "evaluated": 65,
    "not_evaluated": 0,
    "severity": {
     "high": 33,
-    "medium": 109,
-    "low": 44
+    "medium": 119,
+    "low": 46
    },
    "novelty": {
-    "new_valid": 178,
+    "new_valid": 189,
     "new_invalid": 2,
-    "already_known": 6,
+    "already_known": 7,
     "unclear": 0
    },
    "dispositions": {
-    "accepted": 111,
+    "accepted": 118,
     "resolved": 2,
     "declined": 5,
-    "deferred": 68
+    "deferred": 73
    },
    "deferred_unfiled": 0,
    "new_valid": [
@@ -2247,9 +2294,185 @@
     {
      "id": "F3",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1085#issuecomment-8086242577"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1090#issuecomment-8087259612"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1090#issuecomment-8087259612"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1092#issuecomment-8089350197"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1092#issuecomment-8089350197"
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1092#issuecomment-8089350197"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1098#issuecomment-8090592391"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1098#issuecomment-8090592391"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1098#issuecomment-8090592391"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1100#issuecomment-8092538500"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1100#issuecomment-8092538500"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1100#issuecomment-8092538500"
     }
    ],
    "findings": [
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1100#issuecomment-8092538500",
+     "number": 1100,
+     "title": "[FX-10] Motion Blur effect (Effects \u2192 Blurs)",
+     "date": "2026-12-26T12:06:33Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Floating-point error (e.g. -2.2e-16) makes sample bounds checks discard endpoints for one direction but not its 180\u00b0 reverse, so centered 30\u00b0 and -150\u00b0 blurs give different edge pixels."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1100#issuecomment-8092538500",
+     "number": 1100,
+     "title": "[FX-10] Motion Blur effect (Effects \u2192 Blurs)",
+     "date": "2026-12-26T12:06:33Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1101,
+     "summary": "The effect dialog renders its preview synchronously over the whole canvas, including implicit background tiles. A very large sparse canvas can freeze the UI with no way to cancel."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1100#issuecomment-8092538500",
+     "number": 1100,
+     "title": "[FX-10] Motion Blur effect (Effects \u2192 Blurs)",
+     "date": "2026-12-26T12:06:33Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "On a 1\u00d7N or N\u00d71 canvas, or any canvas whose thin axis the line runs along, the 16 centered samples skip the origin, so every sample falls outside and every pixel becomes transparent."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1098#issuecomment-8090592391",
+     "number": 1098,
+     "title": "[FX-9] Add Noise effect (Effects \u2192 Noise)",
+     "date": "2026-12-26T10:17:14Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Seeding SplitMix64 with seed ^ (y<<32|x) makes seed 1 equal seed 0 with horizontally adjacent pixels swapped, so successive noise passes with neighboring seeds are correlated."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1098#issuecomment-8090592391",
+     "number": 1098,
+     "title": "[FX-9] Add Noise effect (Effects \u2192 Noise)",
+     "date": "2026-12-26T10:17:14Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The seed range goes to i32::MAX, but the desktop dialog carries values as f32, so seeds above 2^24 collapse into each other and the advertised max rounds up."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1098#issuecomment-8090592391",
+     "number": 1098,
+     "title": "[FX-9] Add Noise effect (Effects \u2192 Noise)",
+     "date": "2026-12-26T10:17:14Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The halo is always 1, so even identity settings (intensity 0 or coverage 0) force a full-canvas render on a maximum-size sparse canvas and block the UI."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1092#issuecomment-8089350197",
+     "number": 1092,
+     "title": "[ADJ-8] Levels adjustment (Ctrl+L)",
+     "date": "2026-12-26T09:07:31Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1093,
+     "summary": "Pixel ops zero the RGB of fully transparent pixels, so even identity Levels can lose hidden RGB and add a history entry."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1092#issuecomment-8089350197",
+     "number": 1092,
+     "title": "[ADJ-8] Levels adjustment (Ctrl+L)",
+     "date": "2026-12-26T09:07:31Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1094,
+     "summary": "Crossed input/output ranges (low >= high) make Levels a silent identity, and OK still replaces Repeat Effect parameters."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1092#issuecomment-8089350197",
+     "number": 1092,
+     "title": "[ADJ-8] Levels adjustment (Ctrl+L)",
+     "date": "2026-12-26T09:07:31Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1095,
+     "summary": "The shared decimal LineEdit in effect-dialog.slint:36 parses raw floats, so Spanish input like '1,5' is dropped and Apply commits the old gamma (ADR 0016 \u00a73)."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1092#issuecomment-8089350197",
+     "number": 1092,
+     "title": "[ADJ-8] Levels adjustment (Ctrl+L)",
+     "date": "2026-12-26T09:07:31Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1096,
+     "summary": "f64 normalization at gamma 1 can round wrong (e.g. input [0,100], output [0,50], channel 29 gives 14 not 15) and per-pixel powf is non-deterministic across platforms."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1090#issuecomment-8087259612",
+     "number": 1090,
+     "title": "[FX-8] Pixelate effect (Effects \u2192 Distort)",
+     "date": "2026-12-26T07:07:32Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Pixelate turns fully transparent cells into transparent black, so a transparent-but-nonblack background (e.g. after Invert Alpha) differs from the retained background and allocates every tile, which can exceed the\u2026"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1090#issuecomment-8087259612",
+     "number": 1090,
+     "title": "[FX-8] Pixelate effect (Effects \u2192 Distort)",
+     "date": "2026-12-26T07:07:32Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Pixelate reports a positive halo even for cell size 1 (identity), so render_tiles walks every canvas tile and a huge blank canvas blocks the dialog opening."
+    },
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1085#issuecomment-8086242577",
@@ -4377,12 +4600,12 @@
    "watchers": 0,
    "outside_issues_prs": 0,
    "configured": true,
-   "views_14d": 267,
-   "visitors_14d": 70,
-   "clones_14d": 16395,
-   "cloners_14d": 1227,
-   "views_30d": 289,
-   "days_archived": 22,
+   "views_14d": 326,
+   "visitors_14d": 113,
+   "clones_14d": 19127,
+   "cloners_14d": 1378,
+   "views_30d": 349,
+   "days_archived": 23,
    "daily": [
     {
      "date": "2026-12-03",
@@ -4537,24 +4760,31 @@
      "views_unique": 31,
      "clones": 3169,
      "clones_unique": 436
+    },
+    {
+     "date": "2026-12-25",
+     "views": 60,
+     "views_unique": 44,
+     "clones": 2812,
+     "clones_unique": 448
     }
    ],
    "referrers": [
     {
+     "referrer": "hoshiko86.github.io",
+     "count": 3,
+     "uniques": 1
+    },
+    {
      "referrer": "github.com",
      "count": 2,
      "uniques": 2
-    },
-    {
-     "referrer": "hoshiko86.github.io",
-     "count": 2,
-     "uniques": 1
     }
    ],
    "paths": [
     {
      "path": "/Hoshiko86/hoshi-paint/pulls",
-     "count": 72,
+     "count": 83,
      "uniques": 1
     },
     {
@@ -4587,25 +4817,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 319,
+   "issues_closed": 323,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 303.7,
+     "usd": 317.45,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 147.1
+       "usd": 153.99
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 105.84
+       "usd": 110.7
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 48.53
+       "usd": 50.5
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -4613,7 +4843,7 @@
       },
       {
        "item": "gpt-6.3-astra, input",
-       "usd": 0.49
+       "usd": 0.51
       },
       {
        "item": "gpt-6.2-sol, cached input",
@@ -4636,7 +4866,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 394
+     "runs": 406
     },
     "anthropic": {
      "billing": "subscription",
@@ -4664,7 +4894,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 603,
+     "runs": 610,
      "price_since": "2026-12-21",
      "price_age_days": 5,
      "price_stale": false
@@ -4680,17 +4910,17 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 282,
-     "tokens": 10375590,
-     "usd": 267.4
+     "runs": 287,
+     "tokens": 10654452,
+     "usd": 270.42
     },
     {
      "provider": "openai",
      "role": "fix",
      "label": "Codex: fix a PR after review",
-     "runs": 51,
-     "tokens": 893116,
-     "usd": 23.02
+     "runs": 54,
+     "tokens": 989858,
+     "usd": 25.12
     },
     {
      "provider": "google",
@@ -4704,9 +4934,9 @@
      "provider": "openai",
      "role": "audit",
      "label": "Auditor: independent audit (OpenAI)",
-     "runs": 61,
-     "tokens": 515464,
-     "usd": 13.28
+     "runs": 65,
+     "tokens": 863080,
+     "usd": 21.91
     },
     {
      "provider": "google",
@@ -4720,7 +4950,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 524,
+     "runs": 528,
      "tokens": null,
      "usd": null
     },
@@ -4728,7 +4958,7 @@
      "provider": "anthropic",
      "role": "recheck",
      "label": "Claude: re-check after fixes",
-     "runs": 32,
+     "runs": 34,
      "tokens": null,
      "usd": null
     },
@@ -4736,7 +4966,7 @@
      "provider": "anthropic",
      "role": "scope",
      "label": "Claude: answer a Codex question",
-     "runs": 45,
+     "runs": 46,
      "tokens": null,
      "usd": null
     },
@@ -4872,14 +5102,14 @@
     },
     {
      "date": "2026-12-26",
-     "usd": 14.54
+     "usd": 28.29
     }
    ],
    "complete": true,
-   "usd_30d": 388.58,
-   "usd_7d": 246.49,
-   "usd_per_issue": 1.22,
-   "openai_tokens": 11784170,
+   "usd_30d": 402.33,
+   "usd_7d": 260.24,
+   "usd_per_issue": 1.25,
+   "openai_tokens": 12507390,
    "ok": true
   },
   "throughput": {
@@ -4975,13 +5205,13 @@
     },
     {
      "week": "2026-12-21",
-     "codex": 164,
+     "codex": 168,
      "claude": 52,
      "owner": 1,
-     "issues_closed": 165,
-     "questions": 32,
-     "merged": 217,
-     "median_cycle_hours": 0.76,
+     "issues_closed": 169,
+     "questions": 33,
+     "merged": 221,
+     "median_cycle_hours": 0.77,
      "partial": true
     }
    ],
@@ -5212,7 +5442,7 @@
     },
     {
      "date": "2026-12-26",
-     "merged": 8
+     "merged": 12
     }
    ],
    "best_weeks": [
@@ -5226,12 +5456,12 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 581,
-    "codex": 379,
+    "merged": 585,
+    "codex": 383,
     "claude": 181,
     "owner": 21,
-    "issues_closed": 389,
-    "per_active_day": 17.6,
+    "issues_closed": 393,
+    "per_active_day": 17.7,
     "active_days": 33,
     "days": 57
    },
