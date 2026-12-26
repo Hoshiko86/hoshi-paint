@@ -45,11 +45,11 @@
     "pr": 1117,
     "title": "[FX-14] Sharpen effect and Photo submenu (Effects \u2192 Photo)",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1117",
-    "stage": "blocked",
-    "waits": "On hold",
+    "stage": "merging",
+    "waits": "Ready: merges automatically",
     "auto": true,
     "opened": "2026-12-26T18:17:18Z",
-    "since": "2026-12-26T21:03:50Z",
+    "since": "2026-12-26T21:03:49Z",
     "runner_wait_since": null,
     "blocks": [
      1116,
@@ -89,15 +89,15 @@
     "waits": "Needs you",
     "auto": true,
     "opened": "2026-12-26T18:59:36Z",
-    "since": "2026-12-26T20:41:19Z",
+    "since": "2026-12-26T21:40:35Z",
     "runner_wait_since": null,
     "blocks": []
    }
   ]
  },
- "generated": "2026-12-26T21:18:04+00:00",
+ "generated": "2026-12-26T21:40:56+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 0,
+ "agents_working": 1,
  "active": 2,
  "rows": [
   {
@@ -106,13 +106,13 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1124",
    "pr": 1130,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1130",
-   "phase": "owner",
-   "label": "Waiting on you",
-   "agent": false,
+   "phase": "fixing",
+   "label": "Codex is fixing review findings",
+   "agent": true,
    "questions": 1,
    "answers": 1,
    "attempts": 1,
-   "fix_rounds": 1,
+   "fix_rounds": 2,
    "audit": {
     "audits": 1,
     "findings": 4,
@@ -122,12 +122,12 @@
     "deferred": 0,
     "answered_at": "2026-12-26T19:02:55+00:00"
    },
-   "active_seconds": 4617,
-   "elapsed_seconds": 10374,
+   "active_seconds": 4635,
+   "elapsed_seconds": 11746,
    "started": "2026-12-26T18:25:10+00:00",
    "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1130"
+   "run_started": "2026-12-26T21:40:38Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52012667972"
   },
   {
    "issue": 1115,
@@ -152,7 +152,7 @@
     "answered_at": "2026-12-26T18:19:20+00:00"
    },
    "active_seconds": 8970,
-   "elapsed_seconds": 13021,
+   "elapsed_seconds": 14393,
    "started": "2026-12-26T17:41:03+00:00",
    "finished": null,
    "run_started": null,
@@ -186,27 +186,6 @@
    "finished": "2026-12-25T23:16:37+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1059"
-  },
-  {
-   "issue": 1057,
-   "title": "[FX-2] Controller effect API: begin, adjust, apply, cancel",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1057",
-   "pr": 1058,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1058",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 0,
-   "elapsed_seconds": 2181,
-   "started": "2026-12-25T20:44:27+00:00",
-   "finished": "2026-12-25T21:20:48+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1058"
   },
   {
    "issue": 1062,
@@ -335,7 +314,7 @@
     "deferred": 0,
     "answered_at": "2026-12-26T01:58:10+00:00"
    },
-   "active_seconds": 2379,
+   "active_seconds": 1610,
    "elapsed_seconds": 4430,
    "started": "2026-12-26T01:31:48+00:00",
    "finished": "2026-12-26T02:45:38+00:00",
