@@ -1,11 +1,11 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 2,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 1066,
@@ -21,31 +21,31 @@
    }
   ]
  },
- "generated": "2026-12-26T10:53:45+00:00",
+ "generated": "2026-12-26T11:40:36+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 0,
- "active": 0,
+ "agents_working": 1,
+ "active": 1,
  "rows": [
   {
-   "issue": 1018,
-   "title": "[ADR19-P5] Move the Layers strings into their own Slint global",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1018",
-   "pr": 1019,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1019",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 1,
-   "answers": 1,
+   "issue": 1099,
+   "title": "[FX-10] Motion Blur effect (Effects \u2192 Blurs)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1099",
+   "pr": null,
+   "pr_url": null,
+   "phase": "coding",
+   "label": "Codex is implementing",
+   "agent": true,
+   "questions": 0,
+   "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 0,
-   "elapsed_seconds": 2956,
-   "started": "2026-12-25T10:40:47+00:00",
-   "finished": "2026-12-25T11:30:03+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1019"
+   "active_seconds": 13,
+   "elapsed_seconds": 13,
+   "started": "2026-12-26T11:40:23+00:00",
+   "finished": null,
+   "run_started": "2026-12-26T11:40:26Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51942488276"
   },
   {
    "issue": 1020,
@@ -290,7 +290,7 @@
     "deferred": 1,
     "answered_at": "2026-12-25T18:33:27+00:00"
    },
-   "active_seconds": 4546,
+   "active_seconds": 3736,
    "elapsed_seconds": 4549,
    "started": "2026-12-25T18:31:31+00:00",
    "finished": "2026-12-25T19:47:20+00:00",
