@@ -66,6 +66,30 @@ jobs:
         with:
           fetch-depth: 1
 
+      # Owner, 2026-12-25: reviews of PRs that touch saving, history or memory
+      # (the user's work) run on Opus; everything else keeps the action's
+      # default model. Same paths as the auditor's gate in
+      # agent-second-opinion.yml (keep in step). The run-record footer on the
+      # comment shows the model that actually ran.
+      - name: Pick the review model
+        id: model
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.pr }}
+        run: |
+          # If the file list can't be read, review on Opus: the safe side.
+          if ! files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" --paginate \
+            --jq '.[] | .filename, (.previous_filename // empty)'); then
+            files="crates/hoshi-core/src/history.rs"
+          fi
+          if printf '%s\n' "$files" | grep -qE '^crates/hoshi-core/src/(project|history|history_store|document_history|memory)(\.rs$|/)|^crates/hoshi-controller/src/(history_api|image_api)(\.rs$|/)|^apps/desktop/src/(files|workspace|documents)(\.rs$|/)'; then
+            echo "args=--model claude-opus-5-6" >> "$GITHUB_OUTPUT"
+            echo "Saving, history or memory paths changed: reviewing on Opus"
+          else
+            echo "args=" >> "$GITHUB_OUTPUT"
+            echo "No saving, history or memory paths: default model"
+          fi
+
       - name: Re-check
         id: recheck
         uses: anthropics/claude-code-action@4a461cbbb72e467c61b1e47547fc0d7dacece34a # v1
@@ -107,6 +131,7 @@ jobs:
               `fixes` is empty.
             Never edit files, push, approve, merge or comment.
           claude_args: |
+            ${{ steps.model.outputs.args }}
             --max-turns 25
             --allowedTools "Read,Glob,Grep,Bash(gh api:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr checks:*),Bash(gh run view:*)"
             --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["ready","fixes","needs_owner"]},"fixes":{"type":"string"},"comment":{"type":"string"}},"required":["verdict","fixes","comment"]}'
