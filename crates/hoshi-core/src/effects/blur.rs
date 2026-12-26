@@ -7,7 +7,9 @@ use crate::convert::{
 use crate::{Color, HistoryLabel, MemoryReservation};
 
 /// Uses Paint.NET 3.36's integer kernel weights and averages alpha using
-/// only those spatial weights. Linear-light filtering with the sRGB
+/// only those spatial weights. Alpha and encoded RGB round half up once
+/// instead of truncating as in 3.36 (ADR 0002 §2b).
+/// Linear-light filtering with the sRGB
 /// transfer curve is Hoshi's interpretation of "sRGB gamma". The exact 5.x
 /// formula is unpublished and comparison with 5.2 output is pending.
 pub(super) struct GaussianBlur;
@@ -112,10 +114,11 @@ fn weight(sample: u32, center: u32, radius: u32) -> i64 {
     16 * (i64::from(radius - sample.abs_diff(center)) + 1)
 }
 
+// At radius 200 each axis sums to 16 * 201². Even the largest RGB
+// numerator (16 * 201²)² * 255² is below 2.8e16, safe to round in i64.
 #[derive(Default)]
 struct Sums {
     wa: i64,
-    wc: i64,
     alpha: i64,
     rgb: [i64; 3],
     linear: [f64; 3],
@@ -128,29 +131,24 @@ impl Sums {
         if c.a == 0 {
             return;
         }
-        let a = i64::from(c.a);
-        self.alpha += wy * a;
-        let p = wy * (a + (a >> 7));
-        // Only the RGB sample multiplier is truncated here. The divisor is
-        // shifted once, after combining all columns.
-        self.wc += p;
+        let weight = wy * i64::from(c.a);
+        self.alpha += weight;
         let channels = [c.r, c.g, c.b];
         if let Some(table) = table {
-            let w = signed_f64(wy * a);
+            let w = signed_f64(weight);
             self.linear_weight += w;
             for (sum, channel) in self.linear.iter_mut().zip(channels) {
                 *sum += w * table[usize::from(channel)];
             }
         } else {
             for (sum, channel) in self.rgb.iter_mut().zip(channels) {
-                *sum += (p >> 8) * i64::from(channel);
+                *sum += weight * i64::from(channel);
             }
         }
     }
 
     fn add_column(&mut self, column: &Self, wx: i64) {
         self.wa += wx * column.wa;
-        self.wc += wx * column.wc;
         self.alpha += wx * column.alpha;
         for (sum, value) in self.rgb.iter_mut().zip(column.rgb) {
             *sum += wx * value;
@@ -162,16 +160,16 @@ impl Sums {
     }
 
     fn color(self) -> Color {
-        let wc = self.wc >> 8;
-        if self.wa == 0 || wc == 0 {
+        if self.wa == 0 || self.alpha == 0 {
             return Color::TRANSPARENT;
         }
         let [r, g, b] = if self.linear_weight > 0.0 {
             self.linear.map(|v| encode(v / self.linear_weight))
         } else {
-            self.rgb.map(|v| channel_u8(v / wc))
+            self.rgb
+                .map(|v| channel_u8((v + self.alpha / 2) / self.alpha))
         };
-        Color::rgba(r, g, b, channel_u8(self.alpha / self.wa))
+        Color::rgba(r, g, b, channel_u8((self.alpha + self.wa / 2) / self.wa))
     }
 }
 
