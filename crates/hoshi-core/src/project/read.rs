@@ -216,7 +216,12 @@ impl<R: Read> CheckedReader<R> {
             0 | 1 => return Err(ProjectError::InvalidData),
             _ => return Err(ProjectError::NewerFeature),
         }
-        for (i, &[r, g, b, a]) in (0..width * height).zip(raw.as_chunks::<4>().0) {
+        let colors = raw.as_chunks::<4>().0;
+        let c = pixels.background();
+        if colors.iter().all(|&rgba| rgba == [c.r, c.g, c.b, c.a]) {
+            return Ok(());
+        }
+        for (i, &[r, g, b, a]) in (0..width * height).zip(colors) {
             pixels
                 .set(x0 + i % width, y0 + i / width, Color::rgba(r, g, b, a))
                 .map_err(|_| ProjectError::MemoryLimit)?;

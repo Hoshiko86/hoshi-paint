@@ -188,10 +188,13 @@ pub(crate) fn file(text: &Localizer, error: &FileError) -> String {
         FileError::Image(error) => return with_detail(text, "error_file_image", error),
         FileError::PngDecode(error) => return with_detail(text, "error_file_png", error),
         FileError::PngEncode(error) => return with_detail(text, "error_file_png", error),
+        FileError::InvalidProject(error @ ProjectError::NewerFeature)
+        | FileError::Project(error) => {
+            return project(text, error);
+        }
         FileError::InvalidProject(error) => {
             return with_detail(text, "error_file_invalid_project", &project(text, error));
         }
-        FileError::Project(error) => return project(text, error),
         FileError::InvalidDimensions => {
             return text.format(
                 "error_file_dimensions",
@@ -316,10 +319,8 @@ mod tests {
             ),
         ] {
             let text = Localizer::new(&select_preferred([locale]));
-            assert_eq!(
-                super::project(&text, &hoshi_core::ProjectError::NewerFeature),
-                expected
-            );
+            let error = super::FileError::InvalidProject(hoshi_core::ProjectError::NewerFeature);
+            assert_eq!(super::file(&text, &error), expected);
         }
     }
 

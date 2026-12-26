@@ -269,8 +269,14 @@ impl<W: Write> CheckedWriter<W> {
     fn tile(&mut self, colors: &[Color]) -> Result<(), ProjectError> {
         let size = colors.len() * 4;
         let scratch = size + lz4_flex::block::get_maximum_output_size(size);
-        let _memory =
-            MemoryReservation::new(scratch as u64).map_err(|_| ProjectError::MemoryLimit)?;
+        let Ok(_memory) = MemoryReservation::new(scratch as u64) else {
+            self.bytes(&[0])?;
+            self.number(u32::try_from(size).map_err(|_| ProjectError::InvalidDocument)?)?;
+            for c in colors {
+                self.bytes(&[c.r, c.g, c.b, c.a])?;
+            }
+            return Ok(());
+        };
         let mut raw = Vec::with_capacity(size);
         for c in colors {
             raw.extend_from_slice(&[c.r, c.g, c.b, c.a]);
@@ -550,6 +556,23 @@ mod tests {
         bytes[end..].copy_from_slice(&crc.to_le_bytes());
     }
     #[test]
+    fn default_only_tile_loads_as_an_empty_layer() {
+        let d = Document::new_with_background(2, 1, 96., Color::rgba(1, 2, 3, 0)).unwrap();
+        let mut bytes = d.encode_project().unwrap();
+        bytes.truncate(bytes.len() - 8); // replace the zero tile count and checksum
+        for n in [1u32, 0, 0] {
+            bytes.extend_from_slice(&n.to_le_bytes());
+        }
+        bytes.push(0);
+        bytes.extend_from_slice(&8u32.to_le_bytes());
+        bytes.extend_from_slice(&[1, 2, 3, 0, 1, 2, 3, 0]);
+        bytes.extend_from_slice(&crc32fast::hash(&bytes).to_le_bytes());
+        let loaded = Document::decode_project(&bytes).unwrap();
+        assert_eq!(loaded.snapshot(), d.snapshot());
+        assert_eq!(loaded.layers()[0].pixels.tile_positions().count(), 0);
+    }
+
+    #[test]
     fn layered_round_trip_preserves_data_and_excludes_history() {
         let mut d = Document::from_rgba(
             2,
@@ -614,6 +637,46 @@ mod tests {
 #[cfg(test)]
 mod streaming_tests {
     use super::*;
+
+    #[test]
+    fn save_streams_raw_tile_at_memory_limit() {
+        // Isolate the process-wide budget from concurrent tests.
+        const CHILD: &str = "HOSHI_PROJECT_SAVE_BUDGET_TEST";
+        if std::env::var_os(CHILD).is_none() {
+            let output = std::process::Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "project::streaming_tests::save_streams_raw_tile_at_memory_limit",
+                    "--nocapture",
+                ])
+                .env(CHILD, "1")
+                .output()
+                .unwrap();
+            let stdout = String::from_utf8_lossy(&output.stdout);
+            let stderr = String::from_utf8_lossy(&output.stderr);
+            assert!(output.status.success(), "{stdout}\n{stderr}");
+            assert!(stdout.contains("running 1 test"), "{stdout}");
+            return;
+        }
+
+        let mut d = Document::new(16, 16).unwrap();
+        Arc::make_mut(&mut d.state.layers[0].pixels)
+            .set(0, 0, Color::rgba(1, 2, 3, 4))
+            .unwrap();
+        let budget = memory_budget();
+        configure_memory_budget(memory_usage()).unwrap();
+        let mut bytes = Vec::new();
+        d.write_project(&mut bytes).unwrap();
+        configure_memory_budget(budget).unwrap();
+        let size = 16 * 16 * 4;
+        let codec = bytes.len() - 4 - size - 5; // checksum, payload, codec and length
+        assert_eq!(bytes[codec], 0);
+        assert_eq!(
+            Document::decode_project(&bytes).unwrap().snapshot(),
+            d.snapshot()
+        );
+    }
+
     #[test]
     fn full_dimension_sparse_project_streams_one_changed_tile_and_preserves_far_corner() {
         let mut d = Document::new_with_background(
