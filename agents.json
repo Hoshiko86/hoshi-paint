@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 1,
   "slots": 4,
   "up_next": [],
   "held": [],
@@ -21,11 +21,32 @@
    }
   ]
  },
- "generated": "2026-12-26T16:16:47+00:00",
+ "generated": "2026-12-26T16:41:02+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 0,
+ "active": 1,
  "rows": [
+  {
+   "issue": 1110,
+   "title": "[FX-13] Reduce Noise effect (Effects \u2192 Noise)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1110",
+   "pr": null,
+   "pr_url": null,
+   "phase": "idle",
+   "label": "Started, nothing running",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 13,
+   "elapsed_seconds": 13,
+   "started": "2026-12-26T16:40:49+00:00",
+   "finished": null,
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/1110"
+  },
   {
    "issue": 1028,
    "title": "[PANELS-1] Keep floating panels open across file, document and layer commands",
@@ -214,7 +235,7 @@
     "deferred": 2,
     "answered_at": "2026-12-25T21:09:18+00:00"
    },
-   "active_seconds": 4329,
+   "active_seconds": 2936,
    "elapsed_seconds": 9133,
    "started": "2026-12-25T20:44:24+00:00",
    "finished": "2026-12-25T23:16:37+00:00",
