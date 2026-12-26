@@ -769,6 +769,26 @@ fn emboss_uses_hidden_rgb_and_returns_opaque_gray() {
 }
 
 #[test]
+fn emboss_angle_endpoints_render_identical_pixels() {
+    let op = emboss();
+    let mut src = PixelStore::new(3, 3, Color::TRANSPARENT);
+    src.set(1, 0, Color::rgba(255, 255, 255, 255)).unwrap();
+    src.set(2, 1, Color::rgba(64, 64, 64, 255)).unwrap();
+    let render = |angle| {
+        let params = validate(op.schema(), &[Float(angle)]).unwrap();
+        render_layer(op, &params, &src).unwrap()
+    };
+    let negative = render(-180.);
+    let positive = render(180.);
+    for y in 0..3 {
+        for x in 0..3 {
+            assert_eq!(negative.get(x, y), positive.get(x, y));
+        }
+    }
+    assert_eq!(positive.get(1, 1), Color::rgba(192, 192, 192, 255));
+}
+
+#[test]
 fn emboss_schema_and_uniform_interior() {
     let op = emboss();
     let params = defaults(op.schema());

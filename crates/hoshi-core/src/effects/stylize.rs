@@ -4,7 +4,7 @@ use super::{
 };
 use crate::convert::{channel_u8, saturating_i32};
 use crate::{Color, HistoryLabel};
-use std::f64::consts::FRAC_PI_4;
+use std::f64::consts::{FRAC_1_SQRT_2, FRAC_PI_4};
 
 /// Follows Paint.NET 3.36 via Pinta. Comparing against Paint.NET 5.2
 /// output remains a reference task for the owner.
@@ -45,8 +45,16 @@ impl Effect for Emboss {
         src: &SourceView<'_>,
         out: &mut TileBuf,
     ) -> Result<(), EffectError> {
-        let r = params.float(0).unwrap_or_default().to_radians();
-        let weight = |steps: f64| (r + steps * FRAC_PI_4).cos();
+        let angle = params.float(0).unwrap_or_default();
+        // Tiny cosine residuals can shift an integer sum across a truncation boundary.
+        let weight = |steps: f64| match (angle + steps * 45.).rem_euclid(360.) {
+            0. => 1.,
+            45. | 315. => FRAC_1_SQRT_2,
+            90. | 270. => 0.,
+            135. | 225. => -FRAC_1_SQRT_2,
+            180. => -1.,
+            _ => (angle.to_radians() + steps * FRAC_PI_4).cos(),
+        };
         // Row-major offsets, omitting the zero-weight center.
         let kernel = [
             (-1, -1, weight(1.)),
