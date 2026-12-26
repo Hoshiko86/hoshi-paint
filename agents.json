@@ -8,18 +8,6 @@
   "codex_running": 0,
   "merge_line": [
    {
-    "pr": 1090,
-    "title": "[FX-8] Pixelate effect (Effects \u2192 Distort)",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1090",
-    "stage": "ci",
-    "waits": "CI running: Analyze (rust)",
-    "auto": true,
-    "opened": "2026-12-26T07:05:40Z",
-    "since": "2026-12-26T07:30:09Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
     "pr": 1066,
     "title": "Bot posts can't carry hidden pipeline markers from model text",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1066",
@@ -33,40 +21,11 @@
    }
   ]
  },
- "generated": "2026-12-26T07:40:32+00:00",
+ "generated": "2026-12-26T07:44:29+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
-  {
-   "issue": 1089,
-   "title": "[FX-8] Pixelate effect (Effects \u2192 Distort)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1089",
-   "pr": 1090,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1090",
-   "phase": "ci",
-   "label": "Code scanning is running",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 1,
-   "audit": {
-    "audits": 1,
-    "findings": 2,
-    "accepted": 2,
-    "resolved": 0,
-    "declined": 0,
-    "deferred": 0,
-    "answered_at": "2026-12-26T07:08:03+00:00"
-   },
-   "active_seconds": 3577,
-   "elapsed_seconds": 3577,
-   "started": "2026-12-26T06:40:55+00:00",
-   "finished": null,
-   "run_started": "2026-12-26T07:29:50Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51915708470"
-  },
   {
    "issue": 1012,
    "title": "[ADR19-P3] Split each language's translations into area files",
@@ -713,6 +672,35 @@
    "finished": "2026-12-26T06:21:43+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1085"
+  },
+  {
+   "issue": 1089,
+   "title": "[FX-8] Pixelate effect (Effects \u2192 Distort)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1089",
+   "pr": 1090,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1090",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 1,
+   "audit": {
+    "audits": 1,
+    "findings": 2,
+    "accepted": 2,
+    "resolved": 0,
+    "declined": 0,
+    "deferred": 0,
+    "answered_at": "2026-12-26T07:08:03+00:00"
+   },
+   "active_seconds": 3794,
+   "elapsed_seconds": 3794,
+   "started": "2026-12-26T06:40:55+00:00",
+   "finished": "2026-12-26T07:44:09+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1090"
   }
  ]
 }
