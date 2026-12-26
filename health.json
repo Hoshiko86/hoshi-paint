@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-26T21:06:01+00:00",
+ "generated": "2026-12-26T22:25:43+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "f10b0f8",
+ "sha": "20f637b",
  "metrics": {
   "coverage": {
    "crates": [
@@ -43,17 +43,17 @@
     {
      "kind": "Logic (unit)",
      "what": "core and controller unit tests in src/",
-     "count": 207
+     "count": 208
     },
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 610
+     "count": 614
     },
     {
      "kind": "UI (headless)",
      "what": "desktop tests on Slint's testing backend",
-     "count": 480
+     "count": 481
     },
     {
      "kind": "Native smoke",
@@ -66,7 +66,7 @@
      "count": 256
     }
    ],
-   "total": 1567,
+   "total": 1573,
    "ci": {
     "executed": 1291,
     "failures": 0,
@@ -324,12 +324,12 @@
    "done_percent": 30.7,
    "as_of": "2026-12-25",
    "doc_changed": "2026-12-25T23:41:48Z",
-   "merged_since": 18,
+   "merged_since": 19,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 402,
+    "issues": 403,
     "with_questions": 52,
     "percent_clean": 87.1,
     "questions": 64,
@@ -398,9 +398,9 @@
     ]
    },
    "cycle": {
-    "closed": 327,
+    "closed": 328,
     "median_hours": 0.69,
-    "p85_hours": 3.68,
+    "p85_hours": 3.83,
     "in_progress": [
      {
       "number": 1128,
@@ -415,23 +415,13 @@
       "started": "2026-12-26T18:18:52+00:00"
      },
      {
-      "number": 1115,
-      "title": "[FX-14] Sharpen effect and Photo submenu (Effects \u2192 Photo)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1115",
-      "started": "2026-12-26T17:41:03+00:00"
+      "number": 1116,
+      "title": "[ADJ-9] Hue / Saturation keeps fractional hue (no banding)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1116",
+      "started": "2026-12-26T21:48:51+00:00"
      }
     ],
     "recent": [
-     {
-      "number": 1022,
-      "title": "[ADR19-P8] Move the Colors strings into their own Slint global",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1022",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-25T12:40:09+00:00",
-      "closed": "2026-12-25T13:25:37+00:00",
-      "cycle_hours": 0.76
-     },
      {
       "number": 1024,
       "title": "[ADR19-P9] Move the dialog strings into their own Slint global",
@@ -721,6 +711,16 @@
       "started": "2026-12-26T18:18:52+00:00",
       "closed": "2026-12-26T19:01:06+00:00",
       "cycle_hours": 0.7
+     },
+     {
+      "number": 1115,
+      "title": "[FX-14] Sharpen effect and Photo submenu (Effects \u2192 Photo)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1115",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-26T17:41:03+00:00",
+      "closed": "2026-12-26T21:48:32+00:00",
+      "cycle_hours": 4.12
      }
     ]
    },
@@ -734,13 +734,13 @@
     "count": 4,
     "percent": 0.4,
     "runner": {
-     "count": 84,
-     "percent": 8.4,
+     "count": 85,
+     "percent": 8.5,
      "by_platform": [
       {
        "platform": "macOS",
-       "count": 84,
-       "delay_minutes": 3409.4
+       "count": 85,
+       "delay_minutes": 3427.0
       }
      ]
     },
@@ -748,8 +748,8 @@
      "count": 1,
      "percent": 0.1
     },
-    "infra_reruns": 85,
-    "reruns": 109,
+    "infra_reruns": 86,
+    "reruns": 110,
     "recent": [
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51187613418",
@@ -812,9 +812,9 @@
     "last": "failure"
    },
    "together": {
-    "merges": 190,
+    "merges": 191,
     "unseen": 79,
-    "percent": 41.6,
+    "percent": 41.4,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -908,15 +908,15 @@
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 293,
+    "reviewed": 294,
     "ready_first": 274,
-    "percent": 93.5
+    "percent": 93.2
    },
    "stuck": {
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.21,
-    "merged": 283
+    "merged": 284
    },
    "ok": true
   },
@@ -4964,8 +4964,15 @@
    "ok": true
   },
   "owner": {
-   "count": 4,
+   "count": 5,
    "items": [
+    {
+     "number": 1131,
+     "title": "[ADJ-9] Hue / Saturation keeps fractional hue (no banding)",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1131",
+     "kind": "PR",
+     "since": "2026-12-26T22:09:42Z"
+    },
     {
      "number": 1130,
      "title": "[FMT-1] Save .hoshi version 3: lz4 tiles, room for 16-bit, linear light and extension chunks (ADR 0020)",
@@ -5272,25 +5279,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 327,
+   "issues_closed": 328,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 340.5,
+     "usd": 342.97,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 165.05
+       "usd": 166.55
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 119.19
+       "usd": 119.86
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 53.96
+       "usd": 54.26
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -5321,7 +5328,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 425
+     "runs": 428
     },
     "anthropic": {
      "billing": "subscription",
@@ -5349,7 +5356,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 625,
+     "runs": 627,
      "price_since": "2026-12-21",
      "price_age_days": 5,
      "price_stale": false
@@ -5365,17 +5372,17 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 294,
-     "tokens": 11164440,
-     "usd": 276.14
+     "runs": 295,
+     "tokens": 11193851,
+     "usd": 277.46
     },
     {
      "provider": "openai",
      "role": "fix",
      "label": "Codex: fix a PR after review",
-     "runs": 59,
-     "tokens": 1147775,
-     "usd": 28.39
+     "runs": 60,
+     "tokens": 1188454,
+     "usd": 29.46
     },
     {
      "provider": "google",
@@ -5389,9 +5396,9 @@
      "provider": "openai",
      "role": "audit",
      "label": "Auditor: independent audit (OpenAI)",
-     "runs": 72,
+     "runs": 73,
      "tokens": 1454543,
-     "usd": 35.98
+     "usd": 36.05
     },
     {
      "provider": "google",
@@ -5405,7 +5412,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 540,
+     "runs": 542,
      "tokens": null,
      "usd": null
     },
@@ -5557,14 +5564,14 @@
     },
     {
      "date": "2026-12-26",
-     "usd": 51.34
+     "usd": 53.81
     }
    ],
    "complete": true,
-   "usd_30d": 425.38,
-   "usd_7d": 283.29,
+   "usd_30d": 427.85,
+   "usd_7d": 285.76,
    "usd_per_issue": 1.3,
-   "openai_tokens": 13766758,
+   "openai_tokens": 13836848,
    "ok": true
   },
   "throughput": {
@@ -5660,13 +5667,13 @@
     },
     {
      "week": "2026-12-21",
-     "codex": 172,
+     "codex": 173,
      "claude": 53,
      "owner": 1,
-     "issues_closed": 173,
+     "issues_closed": 174,
      "questions": 33,
-     "merged": 226,
-     "median_cycle_hours": 0.76,
+     "merged": 227,
+     "median_cycle_hours": 0.77,
      "partial": true
     }
    ],
@@ -5897,7 +5904,7 @@
     },
     {
      "date": "2026-12-26",
-     "merged": 17
+     "merged": 18
     }
    ],
    "best_weeks": [
@@ -5911,11 +5918,11 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 590,
-    "codex": 387,
+    "merged": 591,
+    "codex": 388,
     "claude": 182,
     "owner": 21,
-    "issues_closed": 397,
+    "issues_closed": 398,
     "per_active_day": 17.9,
     "active_days": 33,
     "days": 57
