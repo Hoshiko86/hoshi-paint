@@ -1,6 +1,11 @@
 export global MenusText {
+    in property <string> repeat: menu-repeat;
     in-out property <string> menu-about;
     in-out property <string> menu-actual-size;
+    in-out property <string> menu-adjustments;
+    in-out property <string> menu-black-and-white;
+    in-out property <string> menu-blurs;
+    in-out property <string> menu-brightness-contrast;
     in-out property <string> menu-canvas-size;
     in-out property <string> menu-clear-recent;
     in-out property <string> menu-close;
@@ -12,6 +17,7 @@ export global MenusText {
     in-out property <string> menu-cut;
     in-out property <string> menu-deselect;
     in-out property <string> menu-edit;
+    in-out property <string> menu-effects;
     in-out property <string> menu-erase-selection;
     in-out property <string> menu-exit;
     in-out property <string> menu-file;
@@ -19,8 +25,11 @@ export global MenusText {
     in-out property <string> menu-flatten;
     in-out property <string> menu-flip-horizontal;
     in-out property <string> menu-flip-vertical;
+    in-out property <string> menu-gaussian-blur;
     in-out property <string> menu-help;
     in-out property <string> menu-image;
+    in-out property <string> menu-invert-alpha;
+    in-out property <string> menu-invert-colors;
     in-out property <string> menu-invert-selection;
     in-out property <string> menu-layer-above;
     in-out property <string> menu-layer-add;
@@ -54,7 +63,10 @@ export global MenusText {
     in-out property <string> menu-paste-selection-invert;
     in-out property <string> menu-paste-selection-replace;
     in-out property <string> menu-pixel-grid;
+    in-out property <string> menu-posterize;
     in-out property <string> menu-redo;
+    in-out property <string> menu-repeat;
+    in-out property <string> menu-repeat-effect;
     in-out property <string> menu-reset-layout;
     in-out property <string> menu-resize;
     in-out property <string> menu-rotate-180;
@@ -64,6 +76,7 @@ export global MenusText {
     in-out property <string> menu-save-all;
     in-out property <string> menu-save-as;
     in-out property <string> menu-select-all;
+    in-out property <string> menu-sepia;
     in-out property <string> menu-undo;
     in-out property <string> menu-view;
     in-out property <string> menu-zoom-in;

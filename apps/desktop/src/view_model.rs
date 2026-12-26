@@ -10,6 +10,7 @@ pub(crate) fn refresh(ui: &AppWindow, controller: &workspace::Workspace) {
     let active = controller.active();
     ui.set_has_document(active.is_some());
     refresh_document(ui, active);
+    crate::effect_dialog::refresh_repeat(ui, active, controller.text());
     crate::render_canvas(ui, active);
     crate::history::refresh(ui, controller);
     crate::layers::refresh(ui, controller);

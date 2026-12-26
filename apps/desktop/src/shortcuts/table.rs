@@ -1,3 +1,4 @@
+mod adjustments;
 mod colors;
 mod commit;
 mod edit;
@@ -34,6 +35,7 @@ pub(super) const TABLES: &[&[(Chord, Command)]] = &[
     edit::TABLE,
     zoom::TABLE,
     image::TABLE,
+    adjustments::TABLE,
     colors::TABLE,
     commit::TABLE,
     layers::TABLE,
@@ -52,6 +54,7 @@ fn bindings_include_each_area_in_order_then_tool_letters() {
         edit::TABLE,
         zoom::TABLE,
         image::TABLE,
+        adjustments::TABLE,
         colors::TABLE,
         commit::TABLE,
         layers::TABLE,

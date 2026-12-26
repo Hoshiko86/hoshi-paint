@@ -164,6 +164,19 @@ fn gaussian_options_follow_the_locale() {
     assert_eq!(rows.row_data(1).unwrap().value, 1.);
     dialog.invoke_cancel();
     assert!(!ui.get_modal_visible());
+    assert!(!ui.get_can_repeat_effect());
+    dialog.invoke_open("blur.gaussian".into());
+    dialog.invoke_apply();
+    assert!(!ui.get_modal_visible());
+    assert!(ui.get_can_repeat_effect());
+    assert_eq!(
+        ui.get_repeat_effect_title(),
+        if spanish {
+            "Repetir Desenfoque gaussiano"
+        } else {
+            "Repeat Gaussian Blur"
+        }
+    );
 }
 
 #[test]

@@ -49,6 +49,10 @@ export enum ClipboardCommand {
     copy-selection, paste-selection-replace, paste-selection-add, paste-selection-exclude, paste-selection-intersect, paste-selection-invert
 }
 export enum SelectionCommand { select-all, deselect, invert, erase, fill, crop }
+export struct EffectIds {
+    black-and-white: string, brightness-contrast: string, invert-alpha: string,
+    invert-colors: string, posterize: string, sepia: string, gaussian-blur: string,
+}
 export struct FloatRect { x: length, y: length, width: length, height: length }
 
 component FloatingPanelSurface inherits Rectangle {
@@ -178,6 +182,10 @@ export component AppWindow inherits Window {
     callback close-image-settings();
     close-image-settings => { ImageSettingsState.image-dialog-kind = ImageDialog.closed; canvas-focus.focus(); }
     callback image-command(int);
+    in property <EffectIds> effect-ids;
+    in property <bool> can-repeat-effect;
+    in property <string> repeat-effect-title;
+    callback repeat-effect();
     callback show-layer-properties();
     callback apply-layer-properties();
     callback cancel-layer-properties();
@@ -503,6 +511,24 @@ export component AppWindow inherits Window {
             MenuItem { title: MenusText.menu-layer-move-bottom; shortcut: @keys(Control + Alt + Shift + PageDown); enabled: root.layer-menu-enabled && root.layers-can-down; activated => { root.shortcut(Key.PageDown, true, true, true, false); } }
             MenuSeparator { }
             MenuItem { title: MenusText.menu-layer-properties; shortcut: @keys(F4); enabled: root.layer-menu-enabled; activated => { root.shortcut(Key.F4, false, false, false, false); } }
+        }
+        Menu {
+            title: MenusText.menu-adjustments;
+            MenuItem { title: MenusText.menu-black-and-white; shortcut: @keys(Control + Shift + G); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.black-and-white); } }
+            MenuItem { title: MenusText.menu-brightness-contrast; shortcut: @keys(Control + Shift + T); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.brightness-contrast); } }
+            MenuItem { title: MenusText.menu-invert-alpha; shortcut: @keys(Control + Alt + I); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.invert-alpha); } }
+            MenuItem { title: MenusText.menu-invert-colors; shortcut: @keys(Control + Shift + I); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.invert-colors); } }
+            MenuItem { title: MenusText.menu-posterize; shortcut: @keys(Control + Shift + P); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.posterize); } }
+            MenuItem { title: MenusText.menu-sepia; shortcut: @keys(Control + Shift + E); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.sepia); } }
+        }
+        Menu {
+            title: MenusText.menu-effects;
+            MenuItem { title: MenusText.repeat; shortcut: @keys(Control + F); enabled: root.can-repeat-effect && !root.modal-visible; activated => { root.repeat-effect(); } }
+            MenuSeparator { }
+            Menu {
+                title: MenusText.menu-blurs;
+                MenuItem { title: MenusText.menu-gaussian-blur; enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.gaussian-blur); } }
+            }
         }
         Menu {
             title: MenusText.menu-help;
