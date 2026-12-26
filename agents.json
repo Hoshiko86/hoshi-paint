@@ -1,12 +1,38 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 0,
   "slots": 4,
-  "up_next": [],
+  "up_next": [
+   {
+    "issue": 1075,
+    "title": "[FX-5] Adjustments and Effects menus, shortcuts and Repeat (Ctrl+F)",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1075",
+    "first": false,
+    "state": "files",
+    "waits": "apps/desktop/src/effect_dialog.rs, apps/desktop/tests/effect_dialog.rs in use by PR 1076",
+    "held_by": [
+     "PR 1076"
+    ]
+   }
+  ],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
+   {
+    "pr": 1076,
+    "title": "[ADJ-6] Hue / Saturation adjustment",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1076",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-26T01:56:35Z",
+    "since": "2026-12-26T01:56:39Z",
+    "runner_wait_since": null,
+    "blocks": [
+     1075
+    ]
+   },
    {
     "pr": 1066,
     "title": "Bot posts can't carry hidden pipeline markers from model text",
@@ -21,31 +47,31 @@
    }
   ]
  },
- "generated": "2026-12-26T01:32:49+00:00",
+ "generated": "2026-12-26T01:56:51+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
+ "agents_working": 0,
  "active": 1,
  "rows": [
   {
    "issue": 1073,
    "title": "[ADJ-6] Hue / Saturation adjustment",
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1073",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
-   "questions": 0,
-   "answers": 0,
+   "pr": 1076,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1076",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
+   "questions": 1,
+   "answers": 1,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 58,
-   "elapsed_seconds": 61,
+   "active_seconds": 1500,
+   "elapsed_seconds": 1503,
    "started": "2026-12-26T01:31:48+00:00",
    "finished": null,
-   "run_started": "2026-12-26T01:31:51Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51877950120"
+   "run_started": "2026-12-26T01:56:38Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51880586558"
   },
   {
    "issue": 1005,
@@ -308,7 +334,7 @@
     "deferred": 3,
     "answered_at": "2026-12-25T15:44:24+00:00"
    },
-   "active_seconds": 678,
+   "active_seconds": 591,
    "elapsed_seconds": 2148,
    "started": "2026-12-25T15:18:04+00:00",
    "finished": "2026-12-25T15:53:52+00:00",
