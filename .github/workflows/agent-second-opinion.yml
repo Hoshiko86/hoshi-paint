@@ -225,6 +225,8 @@ jobs:
             const fs = require('fs');
             let text = '';
             try { text = fs.readFileSync(process.env.OUT, 'utf8').trim(); } catch {}
+            // Hidden markers come only from workflows: any in the auditor's text are shown, not obeyed.
+            text = text.replace(/<!--/g, '&lt;!--');
             const evaluated = process.env.OUTCOME === 'true' && text.length > 0;
             const sha = process.env.SHA;
             const record = { provider: process.env.PROVIDER, model: process.env.MODEL, commit: sha,
@@ -381,7 +383,7 @@ jobs:
               deferred_unfiled: findings.filter(f => f.disposition === 'deferred' && !(f.issue > 0)).length,
               novelty: { self_reported: true, new_valid: novel('new_valid'), new_invalid: novel('new_invalid'),
                 already_known: novel('already_known'), unclear: novel('unclear') }, findings };
-            let body = `<!-- second-opinion-dispositions ${JSON.stringify(tally)} -->\n${result.comment.trim()}`;
+            let body = `<!-- second-opinion-dispositions ${JSON.stringify(tally)} -->\n${result.comment.replace(/<!--/g, '&lt;!--').trim()}`;
             const materialDeclined = findings.filter(f => f.disposition === 'declined' && f.severity !== 'low');
             if (materialDeclined.length) {
               body += `\n\n@Hoshiko86 the architect declined ${materialDeclined.map(f => f.id).join(', ')}: the risk stays open, so it's your call.`;
