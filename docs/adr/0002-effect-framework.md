@@ -98,8 +98,13 @@ renders most effects on the GPU at 32-bit float per channel
   the input bytes, and a uniform layer stays uniform.
 - **Determinism stays §5:** float results agree within ±1 per channel across
   OSes; transcendental functions use tables or `libm`.
-- A deliberate 3.36 match (a quirk Paint.NET 5.2 still shows) needs a
-  doc comment naming the 5.2 evidence. "3.36 does it" alone is not enough.
+- **No quirk is recreated without the owner.** A quirk is Paint.NET
+  behavior an artist would call a defect: lost precision, a lightened or
+  darkened area that should stay unchanged, aliasing, or an off-by-one.
+  The default is the better behavior. Evidence that 5.2 still does it is
+  not enough: the owner reviews and acknowledges each quirk first, and the
+  doc comment then cites that decision. An issue that would copy one stops
+  and asks.
 
 Audit of main @ `ce792fc` (read in code, not measured): Hue / Saturation
 (three 8-bit steps; #1116 fixes only the hue truncation), Sepia (truncated
