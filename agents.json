@@ -11,11 +11,23 @@
     "pr": 1117,
     "title": "[FX-14] Sharpen effect and Photo submenu (Effects \u2192 Photo)",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1117",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
+    "stage": "ci",
+    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 4 more",
     "auto": true,
     "opened": "2026-12-26T18:17:18Z",
-    "since": "2026-12-26T18:17:22Z",
+    "since": "2026-12-26T18:17:28Z",
+    "runner_wait_since": "2026-12-26T18:17:39Z",
+    "blocks": []
+   },
+   {
+    "pr": 1118,
+    "title": "ADRs: effect math rule, .hoshi V3, zoom-out averaging, linear-light option",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1118",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": false,
+    "opened": "2026-12-26T18:18:52Z",
+    "since": "2026-12-26T18:18:55Z",
     "runner_wait_since": null,
     "blocks": []
    },
@@ -33,7 +45,7 @@
    }
   ]
  },
- "generated": "2026-12-26T18:17:43+00:00",
+ "generated": "2026-12-26T18:18:41+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -51,9 +63,12 @@
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2200,
-   "elapsed_seconds": 2200,
+   "audit": {
+    "audits": 1,
+    "findings": 5
+   },
+   "active_seconds": 2258,
+   "elapsed_seconds": 2258,
    "started": "2026-12-26T17:41:03+00:00",
    "finished": null,
    "run_started": "2026-12-26T18:17:21Z",
