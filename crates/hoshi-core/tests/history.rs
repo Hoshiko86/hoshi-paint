@@ -188,6 +188,7 @@ fn adjustment_history_codes_round_trip() {
         (58, HistoryLabel::Levels),
         (59, HistoryLabel::AddNoise),
         (60, HistoryLabel::MotionBlur),
+        (61, HistoryLabel::Median),
     ] {
         assert_eq!(HistoryLabel::ALL[code], label);
         let position = HistoryLabel::ALL.iter().position(|&item| item == label);

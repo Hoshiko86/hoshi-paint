@@ -332,3 +332,18 @@ fn motion_blur_opens_with_angle_distance_and_centered_defaults() {
         assert_eq!(row.value, value);
     }
 }
+
+#[test]
+fn median_opens_with_radius_and_percentile_defaults() {
+    let (ui, _state) = app();
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.invoke_open("blur.median".into());
+    let rows = dialog.get_rows();
+    assert_eq!(rows.row_count(), 2);
+    for (index, label, value) in [(0, "Radius", 10.), (1, "Percentile", 50.)] {
+        let row = rows.row_data(index).unwrap();
+        assert_eq!(row.label, label);
+        assert_eq!(row.kind, EffectParamKind::Integer);
+        assert_eq!(row.value, value);
+    }
+}

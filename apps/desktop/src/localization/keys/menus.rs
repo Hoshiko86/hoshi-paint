@@ -56,6 +56,7 @@ catalog_keys! {
         menu_layer_visibility => set_menu_layer_visibility / get_menu_layer_visibility,
         menu_layers => set_menu_layers / get_menu_layers,
         menu_levels => set_menu_levels / get_menu_levels,
+        menu_median => set_menu_median / get_menu_median,
         menu_motion_blur => set_menu_motion_blur / get_menu_motion_blur,
         menu_new => set_menu_new / get_menu_new,
         menu_noise => set_menu_noise / get_menu_noise,

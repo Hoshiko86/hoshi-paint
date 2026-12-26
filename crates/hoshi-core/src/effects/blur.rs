@@ -193,6 +193,81 @@ fn encode(l: f64) -> u8 {
     saturating_u8((value * 255.).round())
 }
 
+/// Selects the first bin reaching the requested rank so uniform images stay
+/// unchanged. Pinta and Paint.NET 3.36 return one bin higher. Comparison
+/// with Paint.NET 5.2 output remains a reference task for the owner.
+pub(super) struct Median;
+
+const MEDIAN_SCHEMA: &[ParamSpec] = &[
+    ParamSpec {
+        id: "radius",
+        kind: ParamKind::Int {
+            min: 1,
+            max: 200,
+            default: 10,
+        },
+    },
+    ParamSpec {
+        id: "percentile",
+        kind: ParamKind::Int {
+            min: 0,
+            max: 100,
+            default: 50,
+        },
+    },
+];
+
+impl Effect for Median {
+    fn id(&self) -> EffectId {
+        EffectId("blur.median")
+    }
+
+    fn history_label(&self) -> HistoryLabel {
+        HistoryLabel::Median
+    }
+
+    fn category(&self) -> Category {
+        Category::Blur
+    }
+
+    fn schema(&self) -> &'static [ParamSpec] {
+        MEDIAN_SCHEMA
+    }
+
+    fn halo(&self, params: &Params) -> u32 {
+        params
+            .int(0)
+            .and_then(|r| r.try_into().ok())
+            .unwrap_or_default()
+    }
+
+    fn render(
+        &self,
+        params: &Params,
+        src: &SourceView<'_>,
+        out: &mut TileBuf,
+    ) -> Result<(), EffectError> {
+        let percentile = params
+            .int(1)
+            .and_then(|p| u32::try_from(p).ok())
+            .unwrap_or_default();
+        super::local_histogram::render(src, out, self.halo(params), |area, bins| {
+            let rank = (area * percentile).div_ceil(100).max(1);
+            let [r, g, b, a] = bins.each_ref().map(|channel| {
+                let mut sum = 0;
+                for (value, count) in (0..=u8::MAX).zip(channel) {
+                    sum += count;
+                    if sum >= rank {
+                        return value;
+                    }
+                }
+                u8::MAX
+            });
+            Color::rgba(r, g, b, a)
+        })
+    }
+}
+
 /// Uses Paint.NET 3.36's equally weighted line samples with Hoshi's bilinear
 /// interpolation and rounding. Paint.NET 5.1 switched to unpublished Gaussian
 /// weights. Comparison with 5.2 output remains a reference task for the owner.
