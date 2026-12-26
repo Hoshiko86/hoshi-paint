@@ -1,5 +1,5 @@
 use hoshi_core::{Color, HistoryLabel};
-use hoshi_desktop::{AppPanels, LayersText, Translations, refresh_workspace};
+use hoshi_desktop::{AppPanels, LayerPropertiesState, LayersText, Translations, refresh_workspace};
 use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use slint::{
     ComponentHandle, LogicalPosition, LogicalSize,
@@ -53,17 +53,18 @@ fn rectangle(app: &AppPanels) {
 #[test]
 fn combined_properties_make_one_labelled_entry_and_one_ui_undo_restores_them() {
     let app = app();
+    let properties = app.ui.global::<LayerPropertiesState>();
     app.ui.invoke_show_layers();
     let labels = app.ui.global::<LayersText>();
     click(app.layers.as_ref(), &labels.get_layer_properties());
-    assert!(app.ui.get_layer_properties_open() && app.ui.get_modal_visible());
+    assert!(properties.get_layer_properties_open() && app.ui.get_modal_visible());
     let before = app.controller.borrow().document().snapshot();
     let length = app.controller.borrow().document().undo_len();
-    app.ui.set_layer_properties_visible(false);
-    app.ui.set_layer_properties_opacity(128);
+    properties.set_layer_properties_visible(false);
+    properties.set_layer_properties_opacity(128);
     assert_eq!(app.controller.borrow().document().snapshot(), before);
     click(&app.ui, &app.ui.global::<Translations>().get_ok());
-    assert!(!app.ui.get_layer_properties_open());
+    assert!(!properties.get_layer_properties_open());
     {
         let c = app.controller.borrow();
         let d = c.document();
@@ -80,20 +81,36 @@ fn combined_properties_make_one_labelled_entry_and_one_ui_undo_restores_them() {
     assert_eq!(app.controller.borrow().document().undo_len(), length);
 }
 #[test]
+fn applying_opacity_from_global_changes_the_selected_layer_in_one_history_step() {
+    let app = app();
+    let length = app.controller.borrow().document().undo_len();
+    app.ui.invoke_show_layer_properties();
+    let properties = app.ui.global::<LayerPropertiesState>();
+    assert!(properties.get_layer_properties_open());
+    properties.set_layer_properties_opacity(87);
+    app.ui.invoke_apply_layer_properties();
+
+    let controller = app.controller.borrow();
+    let document = controller.document();
+    assert_eq!(document.layers()[document.selected_layer()].opacity(), 87);
+    assert_eq!(document.undo_len(), length + 1);
+}
+#[test]
 fn cancel_and_escape_discard_drafts_without_history_or_document_changes() {
     let app = app();
+    let properties = app.ui.global::<LayerPropertiesState>();
     let before = app.controller.borrow().document().snapshot();
     let length = app.controller.borrow().document().undo_len();
     for escape in [false, true] {
         app.ui.invoke_show_layer_properties();
-        app.ui.set_layer_properties_visible(false);
-        app.ui.set_layer_properties_opacity(100);
+        properties.set_layer_properties_visible(false);
+        properties.set_layer_properties_opacity(100);
         if escape {
             key(&app.ui, Key::Escape);
         } else {
             click(&app.ui, &app.ui.global::<Translations>().get_cancel());
         }
-        assert!(!app.ui.get_layer_properties_open());
+        assert!(!properties.get_layer_properties_open());
         assert!(!app.ui.get_modal_visible());
         assert_eq!(app.controller.borrow().document().snapshot(), before);
         assert_eq!(app.controller.borrow().document().undo_len(), length);
@@ -102,6 +119,7 @@ fn cancel_and_escape_discard_drafts_without_history_or_document_changes() {
 #[test]
 fn unchanged_ok_is_a_noop_even_with_an_active_shape() {
     let app = app();
+    let properties = app.ui.global::<LayerPropertiesState>();
     for active in [false, true] {
         if active {
             rectangle(&app);
@@ -110,7 +128,7 @@ fn unchanged_ok_is_a_noop_even_with_an_active_shape() {
         let shape = app.controller.borrow().document().active_shape();
         app.ui.invoke_show_layer_properties();
         key(&app.ui, Key::Return);
-        assert!(!app.ui.get_layer_properties_open());
+        assert!(!properties.get_layer_properties_open());
         assert_eq!(app.controller.borrow().document().undo_len(), length);
         assert_eq!(app.controller.borrow().document().active_shape(), shape);
     }
@@ -118,18 +136,19 @@ fn unchanged_ok_is_a_noop_even_with_an_active_shape() {
 #[test]
 fn ok_commits_the_live_rectangle_before_properties_while_cancel_keeps_it_active() {
     let app = app();
+    let properties = app.ui.global::<LayerPropertiesState>();
     rectangle(&app);
     let shape = app.controller.borrow().document().active_shape();
     let length = app.controller.borrow().document().undo_len();
     app.ui.invoke_show_layer_properties();
-    app.ui.set_layer_properties_opacity(128);
+    properties.set_layer_properties_opacity(128);
     app.ui.invoke_cancel_layer_properties();
     assert_eq!(app.controller.borrow().document().active_shape(), shape);
     assert_eq!(app.controller.borrow().document().undo_len(), length);
     app.ui.invoke_show_layer_properties();
-    app.ui.set_layer_properties_opacity(128);
+    properties.set_layer_properties_opacity(128);
     key(&app.ui, Key::Return);
-    assert!(!app.ui.get_layer_properties_open());
+    assert!(!properties.get_layer_properties_open());
     assert_eq!(app.controller.borrow().document().undo_len(), length + 2);
     assert!(app.controller.borrow().document().active_shape().is_none());
     assert_ne!(
@@ -174,6 +193,7 @@ fn double_click(ui: &impl ComponentHandle, label: &str) {
 #[test]
 fn double_clicking_a_nonselected_name_selects_it_and_opens_its_values_in_both_floating_hosts() {
     let app = app();
+    let properties = app.ui.global::<LayerPropertiesState>();
     app.controller
         .borrow_mut()
         .set_layer_properties(0, false, 77)
@@ -193,16 +213,17 @@ fn double_clicking_a_nonselected_name_selects_it_and_opens_its_values_in_both_fl
             double_click(&app.ui, &name);
         }
         assert_eq!(app.controller.borrow().document().selected_layer(), 0);
-        assert!(app.ui.get_layer_properties_open());
-        assert_eq!(app.ui.get_layer_properties_name(), name);
-        assert!(!app.ui.get_layer_properties_visible());
-        assert_eq!(app.ui.get_layer_properties_opacity(), 77);
+        assert!(properties.get_layer_properties_open());
+        assert_eq!(properties.get_layer_properties_name(), name);
+        assert!(!properties.get_layer_properties_visible());
+        assert_eq!(properties.get_layer_properties_opacity(), 77);
         app.ui.invoke_cancel_layer_properties();
     }
 }
 #[test]
 fn half_opacity_blends_over_an_opaque_layer_and_drafts_do_not_preview() {
     let app = app();
+    let properties = app.ui.global::<LayerPropertiesState>();
     app.controller
         .borrow_mut()
         .new_image(8, 8, 96., Color::rgba(255, 255, 255, 255))
@@ -225,7 +246,7 @@ fn half_opacity_blends_over_an_opaque_layer_and_drafts_do_not_preview() {
         red
     );
     app.ui.invoke_show_layer_properties();
-    app.ui.set_layer_properties_opacity(128);
+    properties.set_layer_properties_opacity(128);
     assert_eq!(
         app.controller
             .borrow()
@@ -253,32 +274,33 @@ fn half_opacity_blends_over_an_opaque_layer_and_drafts_do_not_preview() {
 #[test]
 fn invalid_opacity_stays_open_and_modal_or_empty_workspaces_cannot_open() {
     let app = app();
+    let properties = app.ui.global::<LayerPropertiesState>();
     app.ui.set_file_prompt_visible(true);
     app.ui.invoke_show_layer_properties();
-    assert!(!app.ui.get_layer_properties_open());
+    assert!(!properties.get_layer_properties_open());
     app.ui.set_file_prompt_visible(false);
     app.ui.invoke_show_layer_properties();
     let before = app.controller.borrow().document().snapshot();
     let length = app.controller.borrow().document().undo_len();
     for value in [-1, 256, i32::MAX] {
-        app.ui.set_layer_properties_visible(false);
-        app.ui.set_layer_properties_opacity(value);
+        properties.set_layer_properties_visible(false);
+        properties.set_layer_properties_opacity(value);
         app.ui.invoke_apply_layer_properties();
-        assert!(app.ui.get_layer_properties_open());
+        assert!(properties.get_layer_properties_open());
         assert_eq!(app.controller.borrow().document().snapshot(), before);
         assert_eq!(app.controller.borrow().document().undo_len(), length);
     }
-    app.ui.set_layer_properties_opacity(-1);
+    properties.set_layer_properties_opacity(-1);
     click(&app.ui, &app.ui.global::<Translations>().get_ok());
-    assert!(app.ui.get_layer_properties_open());
+    assert!(properties.get_layer_properties_open());
     key(&app.ui, Key::Escape);
-    assert!(!app.ui.get_layer_properties_open());
+    assert!(!properties.get_layer_properties_open());
     app.ui.invoke_cancel_layer_properties();
     let id = app.controller.borrow().active_id().unwrap();
     app.controller.borrow_mut().close_discard(id).unwrap();
     refresh_workspace(&app.ui, &app.controller);
     app.ui.invoke_show_layer_properties();
-    assert!(!app.ui.get_layer_properties_open());
+    assert!(!properties.get_layer_properties_open());
     app.ui.invoke_apply_layer_properties();
     assert!(!app.controller.borrow().has_document());
     assert!(app.ui.get_file_error().is_empty());
@@ -286,20 +308,22 @@ fn invalid_opacity_stays_open_and_modal_or_empty_workspaces_cannot_open() {
 #[test]
 fn floating_properties_button_opens_the_same_modal() {
     let app = app();
+    let properties = app.ui.global::<LayerPropertiesState>();
     app.ui.invoke_show_layers();
     let labels = app.layers.global::<LayersText>();
     click(app.layers.as_ref(), &labels.get_layer_properties());
-    assert!(app.ui.get_layer_properties_open());
+    assert!(properties.get_layer_properties_open());
     assert!(!app.layers.window().is_visible());
-    app.ui.set_layer_properties_opacity(50);
+    properties.set_layer_properties_opacity(50);
     app.ui.invoke_apply_layer_properties();
     assert_eq!(app.controller.borrow().document().layers()[0].opacity(), 50);
 }
 #[test]
 fn slider_spinbox_and_checkbox_edit_only_drafts_and_enter_applies_their_values() {
     let app = app();
+    let properties = app.ui.global::<LayerPropertiesState>();
     app.ui.invoke_show_layer_properties();
-    app.ui.set_layer_properties_opacity(96);
+    properties.set_layer_properties_opacity(96);
     app.ui.window().take_snapshot().unwrap();
     let labels = app.ui.global::<LayersText>();
     let control = |role| {
@@ -319,7 +343,7 @@ fn slider_spinbox_and_checkbox_edit_only_drafts_and_enter_applies_their_values()
     );
     slider.mock_single_click(PointerEventButton::Left);
     slint::platform::update_timers_and_animations();
-    let from_slider = app.ui.get_layer_properties_opacity();
+    let from_slider = properties.get_layer_properties_opacity();
     assert!((1..255).contains(&from_slider));
     assert_ne!(from_slider, 96);
     assert_eq!(
@@ -329,7 +353,7 @@ fn slider_spinbox_and_checkbox_edit_only_drafts_and_enter_applies_their_values()
     spinbox.mock_single_click(PointerEventButton::Left);
     key(&app.ui, Key::UpArrow);
     slint::platform::update_timers_and_animations();
-    let from_spinbox = app.ui.get_layer_properties_opacity();
+    let from_spinbox = properties.get_layer_properties_opacity();
     assert_eq!(from_spinbox, from_slider + 1);
     assert_eq!(
         slider.accessible_value().unwrap().parse::<f32>().unwrap(),
@@ -339,7 +363,7 @@ fn slider_spinbox_and_checkbox_edit_only_drafts_and_enter_applies_their_values()
         .find(|e| e.accessible_role() == Some(AccessibleRole::Checkbox))
         .unwrap();
     checkbox.mock_single_click(PointerEventButton::Left);
-    assert!(!app.ui.get_layer_properties_visible());
+    assert!(!properties.get_layer_properties_visible());
     assert!(app.controller.borrow().document().layers()[0].visible());
     assert_eq!(
         app.controller.borrow().document().layers()[0].opacity(),
@@ -348,7 +372,7 @@ fn slider_spinbox_and_checkbox_edit_only_drafts_and_enter_applies_their_values()
     // Return from the SpinBox commits its text before the modal applies.
     spinbox.mock_single_click(PointerEventButton::Left);
     key(&app.ui, Key::Return);
-    assert!(!app.ui.get_layer_properties_open());
+    assert!(!properties.get_layer_properties_open());
     assert_eq!(
         app.controller.borrow().document().layers()[0].opacity(),
         from_spinbox as u8

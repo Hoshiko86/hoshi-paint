@@ -1,13 +1,16 @@
 import { Button, CheckBox, Slider, SpinBox } from "std-widgets.slint";
 import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
+import { LayerPropertiesState } from "state/layer-properties.slint";
 import { LayersText } from "text/layers.slint";
 
 export component LayerPropertiesDialog inherits Rectangle {
-    in property <string> layer-name;
-    in-out property <bool> layer-visible;
-    in-out property <int> opacity-value: 255;
-    changed opacity-value => { opacity-slider.value = root.opacity-value; opacity-spin.value = root.opacity-value; }
+    // Widget edits replace their value bindings, so keep both controls in sync.
+    private property <int> observed-opacity: LayerPropertiesState.layer-properties-opacity;
+    changed observed-opacity => {
+        opacity-slider.value = root.observed-opacity;
+        opacity-spin.value = root.observed-opacity;
+    }
     callback apply();
     callback cancel();
     background: DesktopTheme.panel-background;
@@ -28,18 +31,18 @@ export component LayerPropertiesDialog inherits Rectangle {
         VerticalLayout {
             padding: 20px; spacing: 12px;
             Text { text: LayersText.layer-properties; color: DesktopTheme.text; font-size: DesktopTheme.font-heading; font-weight: 700; }
-            Text { text: root.layer-name; color: DesktopTheme.text; wrap: word-wrap; }
-            CheckBox { text: LayersText.layer-visible; checked <=> root.layer-visible; accessible-label: LayersText.layer-visible; }
+            Text { text: LayerPropertiesState.layer-properties-name; color: DesktopTheme.text; wrap: word-wrap; }
+            CheckBox { text: LayersText.layer-visible; checked <=> LayerPropertiesState.layer-properties-visible; accessible-label: LayersText.layer-visible; }
             // A future Blend Mode row belongs between visibility and opacity.
             HorizontalLayout {
                 spacing: 8px;
                 Text { text: LayersText.layer-opacity; color: DesktopTheme.text; vertical-alignment: center; }
-                opacity-slider := Slider { minimum: 0; maximum: 255; step: 1; value: root.opacity-value;
+                opacity-slider := Slider { minimum: 0; maximum: 255; step: 1; value: LayerPropertiesState.layer-properties-opacity;
                     accessible-label: LayersText.layer-opacity;
-                    changed(value) => { root.opacity-value = round(value); self.value = root.opacity-value; }
+                    changed(value) => { LayerPropertiesState.layer-properties-opacity = round(value); self.value = LayerPropertiesState.layer-properties-opacity; }
                 }
-                opacity-spin := SpinBox { minimum: 0; maximum: 255; value: root.opacity-value;
-                    edited(value) => { root.opacity-value = value; } accessible-label: LayersText.layer-opacity; }
+                opacity-spin := SpinBox { minimum: 0; maximum: 255; value: LayerPropertiesState.layer-properties-opacity;
+                    edited(value) => { LayerPropertiesState.layer-properties-opacity = value; } accessible-label: LayersText.layer-opacity; }
             }
             HorizontalLayout {
                 spacing: 8px;
