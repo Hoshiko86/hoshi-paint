@@ -1,0 +1,106 @@
+import { Button, CheckBox, ComboBox, LineEdit, Slider, SpinBox } from "std-widgets.slint";
+import { DesktopTheme } from "theme.slint";
+import { Translations } from "localization.slint";
+import { EffectDialogState, EffectParamKind, EffectParamRow } from "state/effect-dialog.slint";
+
+component ParamControls inherits HorizontalLayout {
+    in property <EffectParamRow> spec;
+    callback edit(float);
+    spacing: 8px;
+    accessible-role: groupbox;
+    accessible-label: root.spec.label;
+    if root.spec.kind != EffectParamKind.boolean: Text {
+        text: root.spec.label;
+        color: DesktopTheme.text;
+        vertical-alignment: center;
+    }
+    if root.spec.kind == EffectParamKind.integer || root.spec.kind == EffectParamKind.decimal: Slider {
+        minimum: root.spec.minimum;
+        maximum: root.spec.maximum;
+        step: root.spec.step;
+        accessible-label: root.spec.label;
+        private property <float> stored: root.spec.value;
+        value: self.stored;
+        changed stored => { self.value = self.stored; }
+        changed(value) => { root.edit(root.spec.kind == EffectParamKind.integer ? round(value) : value); self.value = root.spec.value; }
+    }
+    if root.spec.kind == EffectParamKind.integer: SpinBox {
+        minimum: round(root.spec.minimum);
+        maximum: round(root.spec.maximum);
+        accessible-label: root.spec.label;
+        private property <int> stored: round(root.spec.value);
+        value: self.stored;
+        changed stored => { self.value = self.stored; }
+        edited(value) => { root.edit(value); }
+    }
+    if root.spec.kind == EffectParamKind.decimal: LineEdit {
+        width: 100px;
+        accessible-label: root.spec.label;
+        private property <float> stored: root.spec.value;
+        text: "" + self.stored;
+        changed stored => { if !self.has-focus { self.text = "" + self.stored; } }
+        changed has-focus => { if !self.has-focus { self.text = "" + self.stored; } }
+        edited(value) => { if value.is-float() { root.edit(value.to-float()); } }
+        accepted => { self.text = "" + self.stored; }
+    }
+    if root.spec.kind == EffectParamKind.boolean: CheckBox {
+        text: root.spec.label;
+        accessible-label: root.spec.label;
+        checked: root.spec.value != 0;
+        toggled => { root.edit(self.checked ? 1 : 0); }
+    }
+    if root.spec.kind == EffectParamKind.choice: ComboBox {
+        accessible-label: root.spec.label;
+        model: root.spec.options;
+        current-index: round(root.spec.value);
+        selected(value) => { root.edit(self.current-index); }
+    }
+}
+
+export component EffectDialog inherits Rectangle {
+    callback apply();
+    callback cancel();
+    accessible-role: groupbox;
+    accessible-label: EffectDialogState.title;
+    background: DesktopTheme.panel-background;
+    border-width: 1px; border-color: DesktopTheme.panel-border; border-radius: 8px;
+    preferred-height: content.preferred-height;
+    TouchArea { }
+    FocusScope {
+        width: parent.width; height: parent.height;
+        init => { self.focus(); }
+        key-pressed(event) => {
+            if event.text == Key.Escape { root.cancel(); return accept; }
+            if event.text == Key.Return { return accept; }
+            reject
+        }
+        // Let the SpinBox commit typed input on press before applying.
+        key-released(event) => {
+            if event.text == Key.Return { root.apply(); return accept; }
+            reject
+        }
+        content := VerticalLayout {
+            padding: 20px; spacing: 12px;
+            Text {
+                text: EffectDialogState.title; color: DesktopTheme.text;
+                font-size: DesktopTheme.font-heading; font-weight: 700;
+            }
+            for param[index] in EffectDialogState.rows: ParamControls {
+                spec: param;
+                edit(value) => { EffectDialogState.edit-param(index, value); }
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                Rectangle { horizontal-stretch: 1; }
+                Button {
+                    text: Translations.cancel; accessible-role: button;
+                    accessible-label: Translations.cancel; clicked => { root.cancel(); }
+                }
+                Button {
+                    text: Translations.ok; accessible-role: button;
+                    accessible-label: Translations.ok; clicked => { root.apply(); }
+                }
+            }
+        }
+    }
+}

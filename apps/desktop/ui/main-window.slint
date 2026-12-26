@@ -13,6 +13,9 @@ import { ShortcutScope, FileAction } from "shortcut-scope.slint";
 export { FileAction } from "shortcut-scope.slint";
 export { PasteCanvasChoice } from "file-prompts.slint";
 import { PasteCanvasChoice, PasteCanvasPrompt, SavePrompt, SaveConfiguration, FileErrorPrompt } from "file-prompts.slint";
+import { EffectDialog } from "effect-dialog.slint";
+import { EffectDialogState } from "state/effect-dialog.slint";
+export { EffectDialogState, EffectParamRow, EffectParamKind } from "state/effect-dialog.slint";
 import { ImageSettings } from "image-settings.slint";
 import { ImageSettingsState, ImageDialog } from "state/image-settings.slint";
 export { ImageSettingsState } from "state/image-settings.slint";
@@ -178,7 +181,7 @@ export component AppWindow inherits Window {
     callback show-layer-properties();
     callback apply-layer-properties();
     callback cancel-layer-properties();
-    out property <bool> modal-visible: LayerPropertiesState.layer-properties-open || root.about-open || ImageSettingsState.image-dialog-kind != ImageDialog.closed || root.paste-canvas-visible || root.file-prompt-visible || root.save-config-visible || root.file-error != "" || root.file-busy;
+    out property <bool> modal-visible: EffectDialogState.open-dialog || LayerPropertiesState.layer-properties-open || root.about-open || ImageSettingsState.image-dialog-kind != ImageDialog.closed || root.paste-canvas-visible || root.file-prompt-visible || root.save-config-visible || root.file-error != "" || root.file-busy;
     callback modal-visibility-changed(bool);
     changed modal-visible => { root.modal-visibility-changed(root.modal-visible); }
     out property <float> canvas-left: viewport.absolute-position.x / 1px;
@@ -873,6 +876,20 @@ export component AppWindow inherits Window {
             width: min(460px, parent.width - 24px); height: 280px;
             apply => { root.apply-layer-properties(); if !root.modal-visible { canvas-focus.focus(); } }
             cancel => { root.cancel-layer-properties(); if !root.modal-visible { canvas-focus.focus(); } }
+        }
+    }
+    if EffectDialogState.open-dialog: Rectangle {
+        background: DesktopTheme.scrim;
+        TouchArea {
+            accessible-role: button;
+            accessible-label: Translations.cancel;
+            clicked => { EffectDialogState.cancel(); canvas-focus.focus(); }
+        }
+        EffectDialog {
+            x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
+            width: min(480px, parent.width - 24px); height: self.preferred-height;
+            apply => { EffectDialogState.apply(); canvas-focus.focus(); }
+            cancel => { EffectDialogState.cancel(); canvas-focus.focus(); }
         }
     }
     Rectangle {

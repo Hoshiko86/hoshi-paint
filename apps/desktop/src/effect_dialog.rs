@@ -1,0 +1,304 @@
+//! Schema-driven controls for synchronous effect previews.
+use crate::{
+    AppWindow, EffectDialogState, EffectParamKind, EffectParamRow, SharedController, error_text,
+    localization::Localizer, refresh_workspace,
+};
+use hoshi_controller::{Controller, ControllerError};
+use hoshi_core::convert::{index_f64, saturating_i32, saturating_usize, unit_f32};
+use hoshi_core::effects::{
+    Effect, ParamKind, ParamSpec, ParamValue, adjustments, defaults, effects, validate,
+};
+use slint::{ComponentHandle, Model, ModelRc, VecModel};
+
+fn registry() -> impl Iterator<Item = &'static dyn Effect> {
+    adjustments()
+        .iter()
+        .map(|op| op as &dyn Effect)
+        .chain(effects().iter().copied())
+}
+
+fn title_key(id: &str) -> &'static str {
+    match id {
+        "adjust.brightness-contrast" => "effect_title_brightness_contrast",
+        "adjust.posterize" => "effect_title_posterize",
+        "adjust.sepia" => "effect_title_sepia",
+        "blur.gaussian" => "effect_title_gaussian_blur",
+        _ => "",
+    }
+}
+
+fn param_key(id: &str) -> &'static str {
+    match id {
+        "brightness" => "effect_param_brightness",
+        "contrast" => "effect_param_contrast",
+        "red" => "effect_param_red",
+        "green" => "effect_param_green",
+        "blue" => "effect_param_blue",
+        "intensity" => "effect_param_intensity",
+        "radius" => "effect_param_radius",
+        "gamma" => "effect_param_gamma",
+        _ => "",
+    }
+}
+
+fn option_key(param: &str, option: &str) -> &'static str {
+    match (param, option) {
+        ("gamma", "srgb") => "effect_option_gamma_srgb",
+        ("gamma", "none") => "effect_option_gamma_none",
+        _ => "",
+    }
+}
+
+fn row(spec: &ParamSpec, text: &Localizer) -> EffectParamRow {
+    let mut row = EffectParamRow {
+        label: text.text(param_key(spec.id)).into(),
+        ..Default::default()
+    };
+    match spec.kind {
+        ParamKind::Int { min, max, default } => {
+            row.kind = EffectParamKind::Integer;
+            row.minimum = unit_f32(f64::from(min));
+            row.maximum = unit_f32(f64::from(max));
+            row.step = 1.;
+            row.value = unit_f32(f64::from(default));
+        }
+        ParamKind::Float {
+            min,
+            max,
+            default,
+            step,
+        } => {
+            row.kind = EffectParamKind::Decimal;
+            row.minimum = unit_f32(min);
+            row.maximum = unit_f32(max);
+            row.step = unit_f32(step);
+            row.value = unit_f32(default);
+        }
+        ParamKind::Bool { default } => {
+            row.kind = EffectParamKind::Boolean;
+            row.value = f32::from(default);
+        }
+        ParamKind::Choice { options, default } => {
+            row.kind = EffectParamKind::Choice;
+            row.options = ModelRc::new(VecModel::from(
+                options
+                    .iter()
+                    .map(|id| text.text(option_key(spec.id, id)).into())
+                    .collect::<Vec<_>>(),
+            ));
+            row.value = unit_f32(index_f64(default));
+        }
+    }
+    row
+}
+
+fn value(kind: ParamKind, input: f32) -> Option<ParamValue> {
+    match kind {
+        ParamKind::Int { .. } if input.fract() == 0. => {
+            Some(ParamValue::Int(saturating_i32(f64::from(input))))
+        }
+        ParamKind::Float { min, max, step, .. }
+            if (unit_f32(min)..=unit_f32(max)).contains(&input) =>
+        {
+            let steps = ((f64::from(input) - min) / step).round();
+            Some(ParamValue::Float((min + steps * step).clamp(min, max)))
+        }
+        ParamKind::Bool { .. } if input == 0. || input == 1. => Some(ParamValue::Bool(input == 1.)),
+        ParamKind::Choice { .. } if input >= 0. && input.fract() == 0. => {
+            Some(ParamValue::Choice(saturating_usize(f64::from(input))))
+        }
+        _ => None,
+    }
+}
+
+// Modal callbacks cannot use update, which ignores input while a dialog is visible.
+fn run(
+    ui: &AppWindow,
+    state: &SharedController,
+    action: impl FnOnce(&mut Controller) -> Result<(), ControllerError>,
+) -> bool {
+    let result = {
+        let mut workspace = state.borrow_mut();
+        let Some(controller) = workspace.active_mut() else {
+            return false;
+        };
+        action(controller)
+    };
+    refresh_workspace(ui, state);
+    if let Err(error) = result {
+        let message = error_text::controller(state.borrow().text(), &error);
+        ui.set_status(message.into());
+        return false;
+    }
+    true
+}
+
+fn apply(controller: &mut Controller) -> Result<(), ControllerError> {
+    controller
+        .apply_effect()
+        .map(|_| ())
+        .inspect_err(|_| controller.cancel_effect())
+}
+
+fn edit(ui: &AppWindow, state: &SharedController, index: usize, input: f32) {
+    let dialog = ui.global::<EffectDialogState>();
+    if !dialog.get_open_dialog() {
+        return;
+    }
+    let id = dialog.get_effect_id();
+    let Some(effect) = registry().find(|e| e.id().0 == id.as_str()) else {
+        return;
+    };
+    let rows = dialog.get_rows();
+    let Some(mut changed) = rows.row_data(index) else {
+        return;
+    };
+    let schema = effect.schema();
+    let values = schema
+        .iter()
+        .enumerate()
+        .map(|(i, spec)| {
+            let raw = if i == index {
+                input
+            } else {
+                rows.row_data(i)?.value
+            };
+            value(spec.kind, raw)
+        })
+        .collect::<Option<Vec<_>>>();
+    let Some(values) = values else { return };
+    let Ok(params) = validate(schema, &values) else {
+        return;
+    };
+    changed.value = params.float(index).map_or(input, unit_f32);
+    if run(ui, state, |c| c.set_effect_params(params)) {
+        rows.set_row_data(index, changed);
+    }
+}
+
+/// Binds the effect entry point and the modal preview lifecycle.
+pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
+    let dialog = ui.global::<EffectDialogState>();
+    let (weak, controller, words) = (ui.as_weak(), state.clone(), text.clone());
+    dialog.on_open(move |id| {
+        let Some(ui) = weak.upgrade() else { return };
+        if ui.get_modal_visible() || !ui.get_has_document() {
+            return;
+        }
+        let Some(effect) = registry().find(|e| e.id().0 == id.as_str()) else {
+            return;
+        };
+        let schema = effect.schema();
+        let started = run(&ui, &controller, |c| {
+            c.begin_effect(effect, defaults(schema))?;
+            if schema.is_empty() {
+                apply(c)?;
+            }
+            Ok(())
+        });
+        if !started || schema.is_empty() {
+            return;
+        }
+        ui.invoke_clear_navigation_state();
+        let dialog = ui.global::<EffectDialogState>();
+        dialog.set_title(words.text(title_key(&id)).into());
+        dialog.set_effect_id(id);
+        let rows = schema
+            .iter()
+            .map(|spec| row(spec, &words))
+            .collect::<Vec<_>>();
+        dialog.set_rows(ModelRc::new(VecModel::from(rows)));
+        dialog.set_open_dialog(true);
+    });
+    let (weak, controller) = (ui.as_weak(), state.clone());
+    dialog.on_edit_param(move |index, input| {
+        if let (Some(ui), Ok(index)) = (weak.upgrade(), usize::try_from(index)) {
+            edit(&ui, &controller, index, input);
+        }
+    });
+    let (weak, controller) = (ui.as_weak(), state.clone());
+    dialog.on_apply(move || {
+        if let Some(ui) = weak.upgrade()
+            && ui.global::<EffectDialogState>().get_open_dialog()
+        {
+            ui.global::<EffectDialogState>().set_open_dialog(false);
+            run(&ui, &controller, apply);
+        }
+    });
+    let weak = ui.as_weak();
+    dialog.on_cancel(move || {
+        if let Some(ui) = weak.upgrade()
+            && ui.global::<EffectDialogState>().get_open_dialog()
+        {
+            ui.global::<EffectDialogState>().set_open_dialog(false);
+            run(&ui, &state, |c| {
+                c.cancel_effect();
+                Ok(())
+            });
+        }
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::localization::REQUIRED_KEYS;
+
+    #[test]
+    fn decimal_and_boolean_controls_respect_the_schema() {
+        let text = Localizer::new(&crate::localization::select_preferred(["en-US"]));
+        let decimal = ParamSpec {
+            id: "radius",
+            kind: ParamKind::Float {
+                min: 0.25,
+                max: 2.,
+                default: 1.,
+                step: 0.25,
+            },
+        };
+        let control = row(&decimal, &text);
+        assert_eq!(control.kind, EffectParamKind::Decimal);
+        assert_eq!(
+            (
+                control.minimum,
+                control.maximum,
+                control.value,
+                control.step
+            ),
+            (0.25, 2., 1., 0.25)
+        );
+        assert_eq!(value(decimal.kind, 1.21), Some(ParamValue::Float(1.25)));
+        assert_eq!(value(decimal.kind, 2.1), None);
+        let toggle = ParamSpec {
+            id: "gamma",
+            kind: ParamKind::Bool { default: true },
+        };
+        let control = row(&toggle, &text);
+        assert_eq!(control.kind, EffectParamKind::Boolean);
+        assert_eq!(control.value, 1.);
+        assert_eq!(value(toggle.kind, 0.), Some(ParamValue::Bool(false)));
+        assert_eq!(value(toggle.kind, 2.), None);
+    }
+
+    #[test]
+    fn all_dialog_strings_are_required() {
+        for effect in registry().filter(|e| !e.schema().is_empty()) {
+            assert!(
+                REQUIRED_KEYS.contains(&title_key(effect.id().0)),
+                "{:?}",
+                effect.id()
+            );
+            for spec in effect.schema() {
+                assert!(REQUIRED_KEYS.contains(&param_key(spec.id)), "{}", spec.id);
+                if let ParamKind::Choice { options, .. } = spec.kind {
+                    for option in options {
+                        assert!(
+                            REQUIRED_KEYS.contains(&option_key(spec.id, option)),
+                            "{option}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+}

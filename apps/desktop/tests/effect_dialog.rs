@@ -1,0 +1,170 @@
+use hoshi_core::Color;
+use hoshi_desktop::{
+    AppWindow, EffectDialogState, EffectParamKind, SharedController, create_app, refresh_workspace,
+};
+use slint::{
+    ComponentHandle, Model,
+    platform::{Key, WindowEvent},
+};
+
+const RED: Color = Color::rgba(255, 0, 0, 255);
+
+fn app() -> (AppWindow, SharedController) {
+    slint::platform::set_platform(Box::new(i_slint_backend_testing::TestingBackend::new(
+        i_slint_backend_testing::TestingBackendOptions {
+            mock_time: true,
+            threading: false,
+            renderer_name: Some("software".into()),
+        },
+    )))
+    .unwrap();
+    let (ui, state) = create_app().unwrap();
+    state.borrow_mut().new_image(4, 4, 96., RED).unwrap();
+    refresh_workspace(&ui, &state);
+    ui.window().set_size(slint::LogicalSize::new(1120., 850.));
+    ui.show().unwrap();
+    (ui, state)
+}
+
+fn key(ui: &AppWindow, key: Key) {
+    ui.window().take_snapshot().unwrap();
+    let text: slint::SharedString = key.into();
+    ui.window()
+        .dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+    ui.window()
+        .dispatch_event(WindowEvent::KeyReleased { text });
+}
+
+#[test]
+fn invert_applies_immediately_as_one_edit() {
+    let (ui, state) = app();
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.invoke_open("adjust.invert-colors".into());
+    assert!(!dialog.get_open_dialog() && !ui.get_modal_visible());
+    let c = state.borrow();
+    assert!(!c.has_effect_preview());
+    assert_eq!(
+        c.document().composite(false),
+        vec![Color::rgba(0, 255, 255, 255); 16]
+    );
+    assert_eq!(c.document().undo_len(), 1);
+}
+
+fn brightness_preview(ui: &AppWindow, state: &SharedController) -> Vec<Color> {
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.invoke_open("adjust.brightness-contrast".into());
+    assert!(dialog.get_open_dialog() && ui.get_modal_visible());
+    assert_eq!(dialog.get_title(), "Brightness / Contrast");
+    let rows = dialog.get_rows();
+    assert_eq!(rows.row_count(), 2);
+    for (row, label) in rows.iter().zip(["Brightness", "Contrast"]) {
+        assert_eq!(row.kind, EffectParamKind::Integer);
+        assert_eq!(row.label, label);
+        assert_eq!(row.value, 0.);
+    }
+    dialog.invoke_edit_param(0, 50.);
+    let preview = state.borrow().document().composite(true);
+    assert_ne!(preview, vec![RED; 16]);
+    assert_eq!(state.borrow().document().composite(false), vec![RED; 16]);
+    let canvas = ui.get_canvas_image().to_rgba8().unwrap();
+    let pixel = preview[0];
+    assert_eq!(
+        canvas.as_bytes(),
+        [pixel.r, pixel.g, pixel.b, pixel.a].repeat(16)
+    );
+    for invalid in [101., 0.5, f32::NAN] {
+        dialog.invoke_edit_param(0, invalid);
+    }
+    dialog.invoke_edit_param(2, 10.);
+    dialog.invoke_open("adjust.invert-colors".into());
+    assert_eq!(rows.row_data(0).unwrap().value, 50.);
+    assert_eq!(state.borrow().document().composite(true), preview);
+    assert_eq!(state.borrow().document().undo_len(), 0);
+    preview
+}
+
+#[test]
+fn enter_commits_only_the_last_valid_preview() {
+    let (ui, state) = app();
+    let preview = brightness_preview(&ui, &state);
+    key(&ui, Key::Return);
+    assert!(!ui.get_modal_visible());
+    assert!(!state.borrow().has_effect_preview());
+    assert_eq!(state.borrow().document().composite(false), preview);
+    assert_eq!(state.borrow().document().undo_len(), 1);
+}
+
+#[test]
+fn escape_discards_the_preview() {
+    let (ui, state) = app();
+    brightness_preview(&ui, &state);
+    key(&ui, Key::Escape);
+    assert!(!ui.get_modal_visible());
+    assert!(!state.borrow().has_effect_preview());
+    assert_eq!(state.borrow().document().composite(false), vec![RED; 16]);
+    assert_eq!(state.borrow().document().undo_len(), 0);
+    assert_eq!(
+        ui.get_canvas_image().to_rgba8().unwrap().as_bytes(),
+        [255, 0, 0, 255].repeat(16)
+    );
+}
+
+#[test]
+fn gaussian_options_follow_the_locale() {
+    let spanish = std::env::var("HOSHI_LOCALE").as_deref() == Ok("es-ES");
+    if !spanish {
+        let output = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "effect_dialog::gaussian_options_follow_the_locale",
+            ])
+            .env("HOSHI_LOCALE", "es-ES")
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stdout)
+        );
+        assert!(String::from_utf8_lossy(&output.stdout).contains("running 1 test"));
+    }
+    let (ui, _state) = app();
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.invoke_open("blur.gaussian".into());
+    let rows = dialog.get_rows();
+    assert_eq!(rows.row_count(), 2);
+    assert_eq!(rows.row_data(0).unwrap().kind, EffectParamKind::Integer);
+    let gamma = rows.row_data(1).unwrap();
+    assert_eq!(gamma.kind, EffectParamKind::Choice);
+    assert_eq!(gamma.options.row_count(), 2);
+    assert_eq!(gamma.options.row_data(0).unwrap(), "sRGB");
+    assert_eq!(
+        gamma.options.row_data(1).unwrap(),
+        if spanish { "Ninguna" } else { "None" }
+    );
+    dialog.invoke_edit_param(1, 1.);
+    dialog.invoke_edit_param(1, -1.);
+    assert_eq!(rows.row_data(1).unwrap().value, 1.);
+    dialog.invoke_cancel();
+    assert!(!ui.get_modal_visible());
+}
+
+#[test]
+fn unknown_id_and_empty_workspace_are_ignored() {
+    let (ui, state) = app();
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.invoke_open("unknown".into());
+    assert!(!ui.get_modal_visible());
+    {
+        let mut workspace = state.borrow_mut();
+        assert!(!workspace.has_effect_preview());
+        assert_eq!(workspace.document().undo_len(), 0);
+        while let Some(id) = workspace.active_id() {
+            workspace.close_discard(id).unwrap();
+        }
+    }
+    refresh_workspace(&ui, &state);
+    dialog.invoke_open("adjust.sepia".into());
+    assert!(!ui.get_modal_visible());
+    assert!(!state.borrow().has_document());
+}

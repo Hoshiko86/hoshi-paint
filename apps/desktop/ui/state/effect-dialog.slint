@@ -1,0 +1,22 @@
+export enum EffectParamKind { integer, decimal, boolean, choice }
+
+export struct EffectParamRow {
+    kind: EffectParamKind,
+    label: string,
+    minimum: float,
+    maximum: float,
+    step: float,
+    value: float,
+    options: [string],
+}
+
+export global EffectDialogState {
+    in-out property <bool> open-dialog;
+    in-out property <string> effect-id;
+    in-out property <string> title;
+    in-out property <[EffectParamRow]> rows;
+    callback open(string);
+    callback edit-param(int, float);
+    callback apply();
+    callback cancel();
+}
