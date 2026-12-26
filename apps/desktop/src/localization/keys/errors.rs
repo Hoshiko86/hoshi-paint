@@ -47,6 +47,7 @@ catalog_keys! {
         error_project_checksum,
         error_project_invalid_data,
         error_project_invalid_document,
+        error_project_newer_feature,
         error_project_version,
         error_tga_dimensions,
         error_tiff_dimensions,

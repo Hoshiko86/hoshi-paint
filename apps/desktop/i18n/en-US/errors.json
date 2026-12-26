@@ -46,5 +46,6 @@
   "error_project_checksum": "The project checksum does not match; the file may be damaged.",
   "error_project_invalid_data": "The file is truncated or has invalid project data.",
   "error_project_invalid_document": "The document exceeds supported dimensions, layers, resolution, or layer-name limits.",
+  "error_project_newer_feature": "This project uses a feature that needs a newer version of Hoshi Paint.",
   "error_project_version": "Project version {version} is not supported by this build."
 }

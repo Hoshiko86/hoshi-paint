@@ -4,7 +4,7 @@ impl Document {
     pub fn decode_project(bytes: &[u8]) -> Result<Self, ProjectError> {
         Self::read_project(std::io::Cursor::new(bytes))
     }
-    /// Reads old dense V1 and sparse V2 files. Invalid input never replaces an open document.
+    /// Reads dense V1 and sparse V2/V3 files. Invalid input never replaces an open document.
     pub fn read_project(input: impl Read) -> Result<Self, ProjectError> {
         let mut r = CheckedReader {
             inner: input,
@@ -14,7 +14,7 @@ impl Document {
             return Err(ProjectError::InvalidData);
         }
         let version = r.number()?;
-        if !matches!(version, 1 | 2) {
+        if !(1..=VERSION).contains(&version) {
             return Err(ProjectError::UnsupportedVersion(version));
         }
         let (width, height, resolution, selected, count) = (
@@ -30,73 +30,15 @@ impl Document {
         if count == 0 || count > MAX_LAYERS || selected >= count {
             return Err(ProjectError::InvalidDocument);
         }
+        if version == 3 {
+            if r.array::<4>()? != [0; 4] {
+                return Err(ProjectError::NewerFeature);
+            }
+            r.chunks()?;
+        }
         let mut layers = Vec::with_capacity(count);
         for _ in 0..count {
-            let length = r.number()? as usize;
-            if length == 0 || length > NAME_LIMIT {
-                return Err(ProjectError::InvalidData);
-            }
-            let mut name = vec![0; length];
-            r.bytes(&mut name)?;
-            let name = String::from_utf8(name).map_err(|_| ProjectError::InvalidData)?;
-            if !valid_layer_name(&name) {
-                return Err(ProjectError::InvalidData);
-            }
-            let props = r.array::<2>()?;
-            if props[0] > 1 {
-                return Err(ProjectError::InvalidData);
-            }
-            let mut pixels;
-            if version == 1 {
-                let first = r.color()?;
-                pixels = PixelStore::new(width, height, first);
-                for y in 0..height {
-                    for x in 0..width {
-                        if x == 0 && y == 0 {
-                            continue;
-                        }
-                        pixels
-                            .set(x, y, r.color()?)
-                            .map_err(|_| ProjectError::MemoryLimit)?;
-                    }
-                }
-            } else {
-                pixels = PixelStore::new(width, height, r.color()?);
-                let tile_count = r.number()?;
-                let (columns, rows) = (width.div_ceil(TILE_SIZE), height.div_ceil(TILE_SIZE));
-                if u64::from(tile_count) > u64::from(columns) * u64::from(rows) {
-                    return Err(ProjectError::InvalidData);
-                }
-                let _coordinates = MemoryReservation::new(u64::from(tile_count) * 32)
-                    .map_err(|_| ProjectError::MemoryLimit)?;
-                let mut seen = std::collections::HashSet::new();
-                for _ in 0..tile_count {
-                    let (tx, ty) = (r.number()?, r.number()?);
-                    if tx >= columns || ty >= rows {
-                        return Err(ProjectError::InvalidData);
-                    }
-                    // Do not allocate a huge coordinate table solely because an
-                    // untrusted header declared many tiles; grow as data arrives.
-                    seen.try_reserve(1).map_err(|_| ProjectError::MemoryLimit)?;
-                    if !seen.insert((tx, ty)) {
-                        return Err(ProjectError::InvalidData);
-                    }
-                    let (x0, y0) = (tx * TILE_SIZE, ty * TILE_SIZE);
-                    for y in y0..(y0 + TILE_SIZE).min(height) {
-                        for x in x0..(x0 + TILE_SIZE).min(width) {
-                            pixels
-                                .set(x, y, r.color()?)
-                                .map_err(|_| ProjectError::MemoryLimit)?;
-                        }
-                    }
-                }
-            }
-            layers.push(Layer {
-                name,
-                visible: props[0] == 1,
-                opacity: props[1],
-                pixels: Arc::new(pixels),
-            });
+            layers.push(r.layer(version, width, height)?);
         }
         let calculated = r.crc.finalize();
         let mut stored = [0; 4];
@@ -130,6 +72,158 @@ struct CheckedReader<R> {
     crc: crc32fast::Hasher,
 }
 impl<R: Read> CheckedReader<R> {
+    fn chunks(&mut self) -> Result<(), ProjectError> {
+        let count = self.number()?;
+        if count > 64 {
+            return Err(ProjectError::InvalidData);
+        }
+        let mut tags = Vec::with_capacity(count as usize);
+        for _ in 0..count {
+            let tag = self.array::<4>()?;
+            let mut remaining = self.number()? as usize;
+            if remaining > 16 * 1024 * 1024 || tags.contains(&tag) || !tag[0].is_ascii_alphabetic()
+            {
+                return Err(ProjectError::InvalidData);
+            }
+            if tag[0].is_ascii_uppercase() {
+                return Err(ProjectError::NewerFeature);
+            }
+            tags.push(tag);
+            let mut buffer = [0; 8192];
+            while remaining > 0 {
+                let take = remaining.min(buffer.len());
+                self.bytes(buffer.split_at_mut(take).0)?;
+                remaining -= take;
+            }
+        }
+        Ok(())
+    }
+
+    fn layer(&mut self, version: u32, width: u32, height: u32) -> Result<Layer, ProjectError> {
+        let length = self.number()? as usize;
+        if length == 0 || length > NAME_LIMIT {
+            return Err(ProjectError::InvalidData);
+        }
+        let mut name = vec![0; length];
+        self.bytes(&mut name)?;
+        let name = String::from_utf8(name).map_err(|_| ProjectError::InvalidData)?;
+        if !valid_layer_name(&name) {
+            return Err(ProjectError::InvalidData);
+        }
+        let props = self.array::<2>()?;
+        if props[0] > 1 {
+            return Err(ProjectError::InvalidData);
+        }
+
+        if version == 3 {
+            self.chunks()?;
+        }
+        let pixels = if version == 1 {
+            self.dense(width, height)?
+        } else {
+            self.sparse(version, width, height)?
+        };
+        Ok(Layer {
+            name,
+            visible: props[0] == 1,
+            opacity: props[1],
+            pixels: Arc::new(pixels),
+        })
+    }
+
+    fn dense(&mut self, width: u32, height: u32) -> Result<PixelStore, ProjectError> {
+        let first = self.color()?;
+        let mut pixels = PixelStore::new(width, height, first);
+        for y in 0..height {
+            for x in 0..width {
+                if x == 0 && y == 0 {
+                    continue;
+                }
+                pixels
+                    .set(x, y, self.color()?)
+                    .map_err(|_| ProjectError::MemoryLimit)?;
+            }
+        }
+
+        Ok(pixels)
+    }
+
+    fn sparse(
+        &mut self,
+        version: u32,
+        width: u32,
+        height: u32,
+    ) -> Result<PixelStore, ProjectError> {
+        let mut pixels = PixelStore::new(width, height, self.color()?);
+        let tile_count = self.number()?;
+        let (columns, rows) = (width.div_ceil(TILE_SIZE), height.div_ceil(TILE_SIZE));
+        if u64::from(tile_count) > u64::from(columns) * u64::from(rows) {
+            return Err(ProjectError::InvalidData);
+        }
+        let _coordinates = MemoryReservation::new(u64::from(tile_count) * 32)
+            .map_err(|_| ProjectError::MemoryLimit)?;
+        let mut seen = std::collections::HashSet::new();
+        for _ in 0..tile_count {
+            let (tx, ty) = (self.number()?, self.number()?);
+            if tx >= columns || ty >= rows {
+                return Err(ProjectError::InvalidData);
+            }
+            // Do not allocate a huge coordinate table solely because an
+            // untrusted header declared many tiles; grow as data arrives.
+            seen.try_reserve(1).map_err(|_| ProjectError::MemoryLimit)?;
+            if !seen.insert((tx, ty)) {
+                return Err(ProjectError::InvalidData);
+            }
+            let (x0, y0) = (tx * TILE_SIZE, ty * TILE_SIZE);
+
+            if version == 3 {
+                self.tile(&mut pixels, x0, y0)?;
+            } else {
+                for y in y0..(y0 + TILE_SIZE).min(height) {
+                    for x in x0..(x0 + TILE_SIZE).min(width) {
+                        pixels
+                            .set(x, y, self.color()?)
+                            .map_err(|_| ProjectError::MemoryLimit)?;
+                    }
+                }
+            }
+        }
+        Ok(pixels)
+    }
+
+    fn tile(&mut self, pixels: &mut PixelStore, x0: u32, y0: u32) -> Result<(), ProjectError> {
+        let [codec] = self.array()?;
+        let length = self.number()? as usize;
+        let width = (pixels.width() - x0).min(TILE_SIZE);
+        let height = (pixels.height() - y0).min(TILE_SIZE);
+        let size = (width * height * 4) as usize;
+        let _decoded =
+            MemoryReservation::new(size as u64).map_err(|_| ProjectError::MemoryLimit)?;
+        let mut raw = vec![0; size];
+        match codec {
+            0 if length == size => self.bytes(&mut raw)?,
+            1 if length <= lz4_flex::block::get_maximum_output_size(size) => {
+                let _encoded =
+                    MemoryReservation::new(length as u64).map_err(|_| ProjectError::MemoryLimit)?;
+                let mut block = vec![0; length];
+                self.bytes(&mut block)?;
+                let filled = lz4_flex::block::decompress_into(&block, &mut raw)
+                    .map_err(|_| ProjectError::InvalidData)?;
+                if filled != size {
+                    return Err(ProjectError::InvalidData);
+                }
+            }
+            0 | 1 => return Err(ProjectError::InvalidData),
+            _ => return Err(ProjectError::NewerFeature),
+        }
+        for (i, &[r, g, b, a]) in (0..width * height).zip(raw.as_chunks::<4>().0) {
+            pixels
+                .set(x0 + i % width, y0 + i / width, Color::rgba(r, g, b, a))
+                .map_err(|_| ProjectError::MemoryLimit)?;
+        }
+        Ok(())
+    }
+
     fn bytes(&mut self, bytes: &mut [u8]) -> Result<(), ProjectError> {
         self.inner.read_exact(bytes)?;
         self.crc.update(bytes);
