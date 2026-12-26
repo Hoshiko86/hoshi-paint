@@ -1,8 +1,8 @@
 use hoshi_core::{Color, Document};
 use hoshi_desktop::key_position::simulate_press;
 use hoshi_desktop::{
-    AppPanels, AppWindow, ClipboardCommand, ImageDialog, LayersText, ToolsText, Translations,
-    refresh_workspace,
+    AppPanels, AppWindow, ClipboardCommand, EffectDialogState, ImageDialog, LayersText, ToolsText,
+    Translations, refresh_workspace,
 };
 use i_slint_backend_testing::{
     AccessibleRole, ElementHandle, TestingBackend, TestingBackendOptions, get_mocked_time,
@@ -249,6 +249,119 @@ fn about_blocks_the_dispatcher_without_changing_the_document() {
     assert_eq!(app.controller.borrow().document().undo_len(), 1);
     assert_eq!(app.controller.borrow().composite(), pixels);
     app.ui.hide().unwrap();
+}
+
+#[test]
+fn immediate_adjustments_change_pixels_once_and_repeat_follows_the_active_tab() {
+    let app = app();
+    let ui = &app.ui;
+    let red = Color::rgba(255, 0, 0, 255);
+    let repeat = || ui.invoke_shortcut("f".into(), true, false, false, false);
+    for (key, alt, name) in [
+        ("g", false, "Black and White"),
+        ("i", true, "Invert Alpha"),
+        ("i", false, "Invert Colors"),
+    ] {
+        app.controller
+            .borrow_mut()
+            .new_image(2, 2, 96., red)
+            .unwrap();
+        refresh_workspace(ui, &app.controller);
+        assert!(!ui.get_can_repeat_effect());
+        assert_eq!(ui.get_repeat_effect_title(), "Repeat");
+        assert!(!repeat());
+        assert_eq!(app.controller.borrow().document().undo_len(), 0);
+        assert!(ui.invoke_shortcut(key.into(), true, !alt, alt, false));
+        assert!(!ui.global::<EffectDialogState>().get_open_dialog());
+        assert!(ui.get_can_repeat_effect());
+        assert_eq!(
+            ui.get_repeat_effect_title().as_str(),
+            format!("Repeat {name}")
+        );
+        let workspace = app.controller.borrow();
+        assert_ne!(workspace.document().composite(false), vec![red; 4]);
+        assert_eq!(workspace.document().undo_len(), 1);
+    }
+    assert_eq!(
+        app.controller.borrow().document().composite(false),
+        vec![Color::rgba(0, 255, 255, 255); 4]
+    );
+    assert!(repeat());
+    assert_eq!(
+        app.controller.borrow().document().composite(false),
+        vec![red; 4]
+    );
+    assert_eq!(app.controller.borrow().document().undo_len(), 2);
+    ui.invoke_cycle_document(true);
+    assert_eq!(ui.get_repeat_effect_title(), "Repeat Invert Alpha");
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn adjustments_and_effects_menus_apply_and_repeat_an_edit() {
+    let app = app();
+    let ui = &app.ui;
+    app.controller
+        .borrow_mut()
+        .new_image(2, 2, 96., Color::rgba(255, 0, 0, 255))
+        .unwrap();
+    refresh_workspace(ui, &app.controller);
+    let menus = ui.global::<hoshi_desktop::MenusText>();
+    let click = |label: &str| {
+        ui.window().take_snapshot().unwrap();
+        ElementHandle::find_by_accessible_label(ui, label)
+            .next()
+            .unwrap_or_else(|| panic!("missing menu item {label}"))
+            .mock_single_click(PointerEventButton::Left);
+    };
+    click(&menus.get_menu_adjustments());
+    click("Ctrl+Shift+I");
+    assert_eq!(app.controller.borrow().document().undo_len(), 1);
+    click(&menus.get_menu_effects());
+    click("Repeat Invert Colors");
+    assert_eq!(app.controller.borrow().document().undo_len(), 2);
+    ui.hide().unwrap();
+}
+
+#[test]
+fn parameterized_adjustment_chords_open_the_matching_dialog() {
+    let app = app();
+    let ui = &app.ui;
+    let dialog = ui.global::<EffectDialogState>();
+    for (key, id) in [
+        ("t", "adjust.brightness-contrast"),
+        ("p", "adjust.posterize"),
+        ("e", "adjust.sepia"),
+    ] {
+        assert!(ui.invoke_shortcut(key.into(), true, true, false, false));
+        assert!(dialog.get_open_dialog());
+        assert_eq!(dialog.get_effect_id(), id);
+        dialog.invoke_cancel();
+        assert_eq!(app.controller.borrow().document().undo_len(), 0);
+    }
+}
+
+#[test]
+fn effect_chords_are_refused_with_a_modal_or_without_a_document() {
+    let app = app();
+    let ui = &app.ui;
+    let refused = || {
+        for key in ["g", "t", "i", "p", "e"] {
+            assert!(!ui.invoke_shortcut(key.into(), true, true, false, false));
+        }
+        assert!(!ui.invoke_shortcut("i".into(), true, false, true, false));
+        assert!(!ui.invoke_shortcut("f".into(), true, false, false, false));
+    };
+    assert!(ui.invoke_shortcut("i".into(), true, true, false, false));
+    assert!(ui.get_can_repeat_effect());
+    assert!(ui.invoke_shortcut("t".into(), true, true, false, false));
+    refused();
+    ui.global::<EffectDialogState>().invoke_cancel();
+    let id = app.controller.borrow().active_id().unwrap();
+    app.controller.borrow_mut().close_discard(id).unwrap();
+    refresh_workspace(ui, &app.controller);
+    assert!(!ui.get_has_document());
+    refused();
 }
 
 #[test]

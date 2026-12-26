@@ -68,6 +68,20 @@ pub(super) fn run(
             }
             ui.invoke_image_command(if clockwise { 2 } else { 3 });
         }
+        Command::Effect(_) | Command::RepeatEffect
+            if !ui.get_has_document() || ui.get_modal_visible() =>
+        {
+            return false;
+        }
+        Command::Effect(id) => ui
+            .global::<crate::EffectDialogState>()
+            .invoke_open(id.into()),
+        Command::RepeatEffect => {
+            if !ui.get_can_repeat_effect() {
+                return false;
+            }
+            ui.invoke_repeat_effect();
+        }
         Command::Flatten => ui.invoke_image_command(5),
         Command::SwitchColorSlot => ui.invoke_select_color_slot(1 - ui.get_color_slot()),
         Command::SwapColors => ui.invoke_swap_colors(),

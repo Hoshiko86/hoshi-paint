@@ -73,6 +73,25 @@ mod tests {
     #[test]
     fn labels_format_the_first_table_binding_on_each_platform() {
         let bindings = [
+            (
+                Command::Effect("adjust.black-and-white"),
+                "Ctrl+Shift+G",
+                "⇧⌘G",
+            ),
+            (
+                Command::Effect("adjust.brightness-contrast"),
+                "Ctrl+Shift+T",
+                "⇧⌘T",
+            ),
+            (Command::Effect("adjust.invert-alpha"), "Ctrl+Alt+I", "⌥⌘I"),
+            (
+                Command::Effect("adjust.invert-colors"),
+                "Ctrl+Shift+I",
+                "⇧⌘I",
+            ),
+            (Command::Effect("adjust.posterize"), "Ctrl+Shift+P", "⇧⌘P"),
+            (Command::Effect("adjust.sepia"), "Ctrl+Shift+E", "⇧⌘E"),
+            (Command::RepeatEffect, "Ctrl+F", "⌘F"),
             (Command::Undo, "Ctrl+Z", "⌘Z"),
             (
                 Command::Selection(SelectionCommand::SelectAll),

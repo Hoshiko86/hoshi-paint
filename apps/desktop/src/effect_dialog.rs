@@ -28,6 +28,43 @@ fn title_key(id: &str) -> &'static str {
     }
 }
 
+fn menu_key(id: &str) -> &'static str {
+    match id {
+        "adjust.black-and-white" => "menu_black_and_white",
+        "adjust.brightness-contrast" => "menu_brightness_contrast",
+        "adjust.invert-alpha" => "menu_invert_alpha",
+        "adjust.invert-colors" => "menu_invert_colors",
+        "adjust.posterize" => "menu_posterize",
+        "adjust.sepia" => "menu_sepia",
+        "blur.gaussian" => "menu_gaussian_blur",
+        // A dialog can also be opened before it has a menu entry.
+        _ => title_key(id),
+    }
+}
+
+/// Projects the active tab's last effect into the command and its menu title.
+pub(super) fn refresh_repeat(ui: &AppWindow, active: Option<&Controller>, text: &Localizer) {
+    let last = active.and_then(Controller::last_effect);
+    ui.set_can_repeat_effect(last.is_some());
+    let title = if let Some(effect) = last {
+        let name = text
+            .text(menu_key(effect.id().0))
+            .trim_end_matches('…')
+            .replace('&', "");
+        text.format("menu_repeat_effect", &[("effect", &name)])
+    } else {
+        text.text("menu_repeat").to_owned()
+    };
+    // Only the native Windows menu needs the access marker.
+    ui.set_repeat_effect_title(title.replace('&', "").into());
+    ui.global::<crate::MenusText>()
+        .set_repeat(if cfg!(windows) {
+            title.into()
+        } else {
+            ui.get_repeat_effect_title()
+        });
+}
+
 fn param_key(id: &str) -> &'static str {
     match id {
         "brightness" => "effect_param_brightness",
@@ -183,6 +220,15 @@ fn edit(ui: &AppWindow, state: &SharedController, index: usize, input: f32) {
 /// Binds the effect entry point and the modal preview lifecycle.
 pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
     let dialog = ui.global::<EffectDialogState>();
+    ui.set_effect_ids(crate::EffectIds {
+        black_and_white: "adjust.black-and-white".into(),
+        brightness_contrast: "adjust.brightness-contrast".into(),
+        invert_alpha: "adjust.invert-alpha".into(),
+        invert_colors: "adjust.invert-colors".into(),
+        posterize: "adjust.posterize".into(),
+        sepia: "adjust.sepia".into(),
+        gaussian_blur: "blur.gaussian".into(),
+    });
     let (weak, controller, words) = (ui.as_weak(), state.clone(), text.clone());
     dialog.on_open(move |id| {
         let Some(ui) = weak.upgrade() else { return };

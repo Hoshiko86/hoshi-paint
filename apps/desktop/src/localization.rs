@@ -451,6 +451,8 @@ fn apply_locale_and_hints(translations: Translations<'_>, localizer: &Localizer)
 mod tests {
     use super::*;
 
+    const REPEAT_TITLES: (&str, &str) = ("menu_repeat", "menu_repeat_effect");
+
     fn menu_groups() -> BTreeMap<String, Vec<String>> {
         let source = include_str!("../ui/main-window.slint").replace("\r\n", "\n");
         let (_, menu_bar) = source.split_once("    MenuBar {\n").unwrap();
@@ -479,7 +481,10 @@ mod tests {
                         .and_then(|line| line.split_once("title: MenusText."))
                 })
                 .unwrap();
-            let key = title.split_once(';').unwrap().0.replace('-', "_");
+            let key = match title.split_once(';').unwrap().0 {
+                "repeat" => REPEAT_TITLES.0.to_owned(),
+                key => key.replace('-', "_"),
+            };
             let group = parents.last().map_or("", |(_, parent)| parent);
             groups
                 .entry(group.to_owned())
@@ -495,7 +500,13 @@ mod tests {
     #[test]
     fn menu_access_keys_are_unique_within_each_menu() {
         let groups = menu_groups();
-        let title_keys: BTreeSet<_> = groups.values().flatten().map(String::as_str).collect();
+        let (repeat, alternative) = REPEAT_TITLES;
+        let title_keys: BTreeSet<_> = groups
+            .values()
+            .flatten()
+            .map(String::as_str)
+            .chain([alternative])
+            .collect();
         for locale in LOCALES {
             let values = catalog(locale);
             let tag = locale.tag();
@@ -505,25 +516,29 @@ mod tests {
                 .filter(|key| key.starts_with("menu_"))
                 .collect();
             assert_eq!(title_keys, catalog_keys);
+            let access_letter = |key: &str| {
+                let mut chars = values[key].chars().peekable();
+                let mut marker = None;
+                while let Some(ch) = chars.next() {
+                    if ch == '&' && chars.next_if_eq(&'&').is_none() {
+                        let letter = chars.next().filter(|letter| {
+                            if tag == FALLBACK.tag() && key == "menu_layer_rotate_180" {
+                                *letter == '1'
+                            } else {
+                                letter.is_alphabetic()
+                            }
+                        });
+                        assert!(letter.is_some() && marker.is_none(), "{tag}: {key}");
+                        marker = letter;
+                    }
+                }
+                marker.unwrap_or_else(|| panic!("{tag}: missing marker in {key}"))
+            };
+            assert_eq!(access_letter(repeat), access_letter(alternative), "{tag}");
             for keys in groups.values() {
                 let mut letters = BTreeSet::new();
                 for key in keys {
-                    let mut chars = values[key].chars().peekable();
-                    let mut marker = None;
-                    while let Some(ch) = chars.next() {
-                        if ch == '&' && chars.next_if_eq(&'&').is_none() {
-                            let letter = chars.next().filter(|letter| {
-                                if tag == FALLBACK.tag() && key == "menu_layer_rotate_180" {
-                                    *letter == '1'
-                                } else {
-                                    letter.is_alphabetic()
-                                }
-                            });
-                            assert!(letter.is_some() && marker.is_none(), "{tag}: {key}");
-                            marker = letter;
-                        }
-                    }
-                    let letter = marker.unwrap_or_else(|| panic!("{tag}: missing marker in {key}"));
+                    let letter = access_letter(key);
                     assert!(
                         letters.insert(letter.to_lowercase().collect::<String>()),
                         "{tag}: duplicate marker in {key}"

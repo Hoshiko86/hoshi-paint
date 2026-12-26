@@ -11,7 +11,7 @@ today:
 
 Keyboard routing and hints follow [ADR 0011](adr/0011-keyboard-shortcuts.md);
 feature status lives in [PARITY.md](PARITY.md). Hoshi's menu bar today has
-**File**, **Edit**, **View**, **Image**, **Layers** and **Help** (2026-12-08).
+**File**, **Edit**, **View**, **Image**, **Layers**, **Adjustments**, **Effects** and **Help**.
 
 On Windows, press Alt and a menu's access letter (Alt+F for File in English),
 then press an item's access letter. Letters vary by language. Linux and macOS
@@ -116,32 +116,34 @@ Layout** puts every panel back in its default corner (ADR 0012, #419).
 
 ## Adjustments
 
-All ❌ in Hoshi today.
-
-| Command | Shortcut |
-| --- | --- |
-| Auto-Level | Ctrl+Shift+L |
-| Black and White | Ctrl+Shift+G |
-| Brightness / Contrast… | Ctrl+Shift+T |
-| Curves… | Ctrl+Shift+M |
-| Exposure… | |
-| Highlights / Shadows… | |
-| Hue / Saturation… | Ctrl+Shift+U |
-| Invert Alpha | Ctrl+Alt+I |
-| Invert Colors | Ctrl+Shift+I |
-| Levels… | Ctrl+L |
-| Posterize… | Ctrl+Shift+P |
-| Sepia… | Ctrl+Shift+E |
-| Temperature / Tint… | |
+| Command | Shortcut | Hoshi |
+| --- | --- | --- |
+| Auto-Level | Ctrl+Shift+L | ❌ |
+| Black and White | Ctrl+Shift+G | ✅ |
+| Brightness / Contrast… | Ctrl+Shift+T | ✅ |
+| Curves… | Ctrl+Shift+M | ❌ |
+| Exposure… | | ❌ |
+| Highlights / Shadows… | | ❌ |
+| Hue / Saturation… | Ctrl+Shift+U | ❌ |
+| Invert Alpha | Ctrl+Alt+I | ✅ |
+| Invert Colors | Ctrl+Shift+I | ✅ |
+| Levels… | Ctrl+L | ❌ |
+| Posterize… | Ctrl+Shift+P | ✅ |
+| Sepia… | Ctrl+Shift+E | ✅ |
+| Temperature / Tint… | | ❌ |
 
 ## Effects
 
-All ❌ in Hoshi today. None have shortcuts.
+| Command | Shortcut | Hoshi |
+| --- | --- | --- |
+| Repeat last effect | Ctrl+F | ✅ |
+
+Only the effects marked ✅ are available in Hoshi's submenus.
 
 | Submenu | Effects |
 | --- | --- |
 | Artistic | Ink Sketch…, Linocut…, Mosaic…, Oil Painting…, Pencil Sketch…, Pointillism…, Stained Glass… |
-| Blurs | Bokeh Blur…, Fragment Blur…, Gaussian Blur…, Median Blur…, Motion Blur…, Radial Blur…, Sketch Blur…, Square Blur…, Surface Blur…, Zoom Blur… |
+| Blurs | Bokeh Blur…, Fragment Blur…, Gaussian Blur… ✅, Median Blur…, Motion Blur…, Radial Blur…, Sketch Blur…, Square Blur…, Surface Blur…, Zoom Blur… |
 | Color | Ordered Dither…, Quantize / Dither… |
 | Distort | Bulge…, Crystalize…, Dents…, Frosted Glass…, Morphology…, Pixelate…, Polar Inversion…, Spherize…, Tile Reflection…, Twist…, Waves… |
 | Noise | Add Noise…, Reduce Noise… |
