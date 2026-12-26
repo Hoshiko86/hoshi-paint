@@ -16,7 +16,11 @@ fn document() -> Document {
 }
 
 fn invert() -> &'static dyn Effect {
-    &adjustments()[3]
+    adjustments()
+        .iter()
+        .map(|op| op as &dyn Effect)
+        .find(|op| op.id().0 == "adjust.invert-colors")
+        .expect("missing invert colors adjustment")
 }
 
 fn begin(doc: &mut Document) -> Result<(), EffectError> {

@@ -28,6 +28,7 @@ catalog_keys! {
         history_flip_layer_vertical,
         history_flip_vertical,
         history_gaussian_blur,
+        history_hue_saturation,
         history_import_from_file,
         history_invert_alpha,
         history_invert_colors,

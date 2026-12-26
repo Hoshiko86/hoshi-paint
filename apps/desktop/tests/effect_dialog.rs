@@ -50,6 +50,23 @@ fn invert_applies_immediately_as_one_edit() {
     assert_eq!(c.document().undo_len(), 1);
 }
 
+#[test]
+fn hue_saturation_opens_with_three_integer_defaults() {
+    let (ui, _state) = app();
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.invoke_open("adjust.hue-saturation".into());
+    assert!(dialog.get_open_dialog());
+    assert_eq!(dialog.get_title(), "Hue / Saturation");
+    let rows = dialog.get_rows();
+    assert_eq!(rows.row_count(), 3);
+    let expected = [("Hue", 0.), ("Saturation", 100.), ("Lightness", 0.)];
+    for (row, (label, value)) in rows.iter().zip(expected) {
+        assert_eq!(row.kind, EffectParamKind::Integer);
+        assert_eq!(row.label, label);
+        assert_eq!(row.value, value);
+    }
+}
+
 fn brightness_preview(ui: &AppWindow, state: &SharedController) -> Vec<Color> {
     let dialog = ui.global::<EffectDialogState>();
     dialog.invoke_open("adjust.brightness-contrast".into());
