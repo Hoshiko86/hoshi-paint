@@ -252,7 +252,7 @@ impl Effect for Median {
             .and_then(|p| u32::try_from(p).ok())
             .unwrap_or_default();
         super::local_histogram::render(src, out, self.halo(params), |area, bins| {
-            let rank = (area * percentile / 100).max(1);
+            let rank = (area * percentile).div_ceil(100).max(1);
             let [r, g, b, a] = bins.each_ref().map(|channel| {
                 let mut sum = 0;
                 for (value, count) in (0..=u8::MAX).zip(channel) {

@@ -1550,6 +1550,17 @@ fn median_source() -> PixelStore {
 }
 
 #[test]
+fn median_selects_white_from_four_black_and_five_white_pixels() {
+    let white = Color::rgba(255, 255, 255, 255);
+    let mut src = PixelStore::new(3, 3, white);
+    for (x, y) in [(0, 0), (1, 0), (0, 1), (1, 1)] {
+        src.set(x, y, Color::rgba(0, 0, 0, 255)).unwrap();
+    }
+    let out = render_layer(median(), &median_params(1, 50), &src).unwrap();
+    assert_eq!(out.get(1, 1), white);
+}
+
+#[test]
 fn median_commits_independent_rgba_ranks_in_one_step() {
     let mut doc = Document::from_pixels(5, 4, 96., median_source()).unwrap();
     let before = doc.undo_len();
@@ -1570,16 +1581,16 @@ fn median_commits_independent_rgba_ranks_in_one_step() {
         ],
         [
             (22, 5, 180, 128),
-            (37, 6, 180, 64),
-            (74, 20, 160, 64),
-            (111, 45, 140, 64),
+            (48, 8, 180, 128),
+            (85, 23, 160, 128),
+            (122, 48, 140, 128),
             (133, 51, 120, 128),
         ],
         [
             (33, 8, 180, 64),
-            (48, 9, 180, 64),
-            (85, 23, 160, 64),
-            (122, 48, 140, 128),
+            (59, 11, 180, 128),
+            (96, 26, 160, 128),
+            (133, 51, 140, 128),
             (144, 54, 120, 128),
         ],
         [
@@ -1631,7 +1642,7 @@ fn median_extreme_percentiles_at_canvas_edge() {
 
 fn direct_median(src: &PixelStore, x: u32, y: u32, radius: u32) -> Color {
     let mut bins = [[0_u32; 256]; 4];
-    let mut area = 0;
+    let mut area = 0_u32;
     let cutoff = ((2 * radius + 1).pow(2) + 2) / 4;
     for sy in y.saturating_sub(radius)..=(y + radius).min(src.height() - 1) {
         for sx in x.saturating_sub(radius)..=(x + radius).min(src.width() - 1) {
@@ -1646,7 +1657,7 @@ fn direct_median(src: &PixelStore, x: u32, y: u32, radius: u32) -> Color {
         }
     }
     let [r, g, b, a] = bins.map(|channel| {
-        let mut remaining = (area / 2).max(1);
+        let mut remaining = (area * 50).div_ceil(100).max(1);
         for (value, count) in (0..=255).zip(channel) {
             if count >= remaining {
                 return value;
