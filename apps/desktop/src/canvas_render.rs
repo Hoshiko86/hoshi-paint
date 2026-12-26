@@ -24,12 +24,14 @@ pub(crate) fn render_canvas(ui: &AppWindow, controller: Option<&Controller>) {
     };
     let document = controller.document();
     let large = u64::from(document.width()) * u64::from(document.height()) > 1_048_576;
-    ui.set_viewport_preview(large);
-    let pixels = if large {
+    let scale = f64::from(ui.window().scale_factor());
+    let viewport = large || controller.viewport().zoom * scale < 1.;
+    ui.set_viewport_preview(viewport);
+    let pixels = if viewport {
         controller.cached_viewport_into::<CanvasPixels>(
             convert::saturating_u32(f64::from(ui.get_canvas_width().ceil().max(1.))),
             convert::saturating_u32(f64::from(ui.get_canvas_height().ceil().max(1.))),
-            f64::from(ui.window().scale_factor()),
+            scale,
         )
     } else {
         controller.cached_document_into::<CanvasPixels>()

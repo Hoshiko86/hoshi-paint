@@ -19,6 +19,7 @@ mod named_colors;
 mod painting;
 mod palette;
 mod pencil;
+mod preview_minify;
 mod rendering;
 mod selection;
 mod settings;
