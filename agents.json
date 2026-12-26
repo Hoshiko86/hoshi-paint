@@ -95,11 +95,40 @@
    }
   ]
  },
- "generated": "2026-12-26T20:41:11+00:00",
+ "generated": "2026-12-26T20:42:11+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
  "active": 2,
  "rows": [
+  {
+   "issue": 1124,
+   "title": "[FMT-1] Save .hoshi version 3: lz4 tiles, room for 16-bit, linear light and extension chunks (ADR 0020)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1124",
+   "pr": 1130,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1130",
+   "phase": "owner",
+   "label": "Waiting on you",
+   "agent": false,
+   "questions": 1,
+   "answers": 1,
+   "attempts": 1,
+   "fix_rounds": 1,
+   "audit": {
+    "audits": 1,
+    "findings": 4,
+    "accepted": 4,
+    "resolved": 0,
+    "declined": 0,
+    "deferred": 0,
+    "answered_at": "2026-12-26T19:02:55+00:00"
+   },
+   "active_seconds": 4617,
+   "elapsed_seconds": 8221,
+   "started": "2026-12-26T18:25:10+00:00",
+   "finished": null,
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1130"
+  },
   {
    "issue": 1115,
    "title": "[FX-14] Sharpen effect and Photo submenu (Effects \u2192 Photo)",
@@ -122,41 +151,12 @@
     "deferred": 4,
     "answered_at": "2026-12-26T18:19:20+00:00"
    },
-   "active_seconds": 6814,
-   "elapsed_seconds": 10808,
+   "active_seconds": 6874,
+   "elapsed_seconds": 10868,
    "started": "2026-12-26T17:41:03+00:00",
    "finished": null,
    "run_started": "2026-12-26T20:39:58Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52005593423"
-  },
-  {
-   "issue": 1124,
-   "title": "[FMT-1] Save .hoshi version 3: lz4 tiles, room for 16-bit, linear light and extension chunks (ADR 0020)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1124",
-   "pr": 1130,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1130",
-   "phase": "review",
-   "label": "Claude is reviewing",
-   "agent": false,
-   "questions": 1,
-   "answers": 1,
-   "attempts": 1,
-   "fix_rounds": 1,
-   "audit": {
-    "audits": 1,
-    "findings": 4,
-    "accepted": 4,
-    "resolved": 0,
-    "declined": 0,
-    "deferred": 0,
-    "answered_at": "2026-12-26T19:02:55+00:00"
-   },
-   "active_seconds": 4594,
-   "elapsed_seconds": 8161,
-   "started": "2026-12-26T18:25:10+00:00",
-   "finished": null,
-   "run_started": "2026-12-26T20:40:17Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52005635217"
   },
   {
    "issue": 1032,
