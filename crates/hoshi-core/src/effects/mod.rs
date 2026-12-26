@@ -1,6 +1,7 @@
 //! Parameter schemas, adjustments and effects.
 mod adjust;
 mod blur;
+mod distort;
 mod render;
 mod stylize;
 use crate::{Color, HistoryLabel};
@@ -18,6 +19,8 @@ pub enum Category {
     Adjustment,
     /// A blur effect.
     Blur,
+    /// A distortion effect.
+    Distort,
     /// A stylization effect.
     Stylize,
 }
@@ -199,7 +202,12 @@ pub fn adjustments() -> &'static [&'static dyn PixelOp] {
 
 /// Non-adjustment effects in menu order.
 pub fn effects() -> &'static [&'static dyn Effect] {
-    &[&blur::GaussianBlur, &stylize::Emboss, &stylize::Relief]
+    &[
+        &blur::GaussianBlur,
+        &distort::Pixelate,
+        &stylize::Emboss,
+        &stylize::Relief,
+    ]
 }
 
 /// A deterministic tile transformation over an immutable layer.

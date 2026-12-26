@@ -80,6 +80,8 @@
   "menu_repeat_effect": "Repeats the last effect. Keep {effect} for its localized name and match the letter in menu_repeat. Keep one & before the access-key letter.",
   "menu_blurs": "Submenu for blur effects. Keep one & before the access-key letter.",
   "menu_gaussian_blur": "Opens the Gaussian blur dialog. Keep one & before the access-key letter.",
+  "menu_distort": "Submenu for distortion effects. Keep one & before the access-key letter.",
+  "menu_pixelate": "Opens the Pixelate dialog. Keep one & before the access-key letter.",
   "menu_stylize": "Submenu for stylize effects. Keep one & before the access-key letter.",
   "menu_emboss": "Opens the Emboss dialog. Keep one & before the access-key letter.",
   "menu_relief": "Opens the Relief dialog. Keep one & before the access-key letter.",

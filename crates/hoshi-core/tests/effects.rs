@@ -907,3 +907,166 @@ fn relief_commits_one_edit_clipped_to_selection() {
         }
     }
 }
+
+fn pixelate() -> &'static dyn effects::Effect {
+    effects::effects()
+        .iter()
+        .copied()
+        .find(|e| e.id() == EffectId("distort.pixelate"))
+        .unwrap()
+}
+
+fn pixelate_source() -> PixelStore {
+    let mut src = PixelStore::new(5, 3, Color::TRANSPARENT);
+    for y in 0u8..3 {
+        for (x, a) in (0u8..5).zip([255, 128, 0, 64, 255]) {
+            let color = Color::rgba(40 * x + 10 * y, 200 - 30 * x, 15 * y, a);
+            src.set(x.into(), y.into(), color).unwrap();
+        }
+    }
+    src
+}
+
+#[test]
+fn pixelate_weights_corners_and_clips_partial_cells() {
+    let op = pixelate();
+    assert_eq!(op.category(), Category::Distort);
+    let params = defaults(op.schema());
+    assert_eq!(params.int(0), Some(2));
+    let out = render_layer(op, &params, &pixelate_source()).unwrap();
+    let top = [
+        Color::rgba(18, 190, 8, 192),
+        Color::rgba(125, 110, 8, 32),
+        Color::rgba(165, 80, 8, 255),
+    ];
+    let bottom = [
+        Color::rgba(33, 190, 30, 192),
+        Color::rgba(140, 110, 30, 32),
+        Color::rgba(180, 80, 30, 255),
+    ];
+    for (y, row) in (0..3).zip([top, top, bottom]) {
+        for x in 0..5 {
+            assert_eq!(out.get(x, y), row[usize::try_from(x / 2).unwrap()]);
+        }
+    }
+}
+
+#[test]
+fn pixelate_validates_cell_size_and_preserves_identity_and_uniform_layers() {
+    let op = pixelate();
+    for n in [0, 101] {
+        assert_eq!(
+            validate(op.schema(), &[Int(n)]),
+            Err(EffectError::InvalidParameter { param: "cell_size" })
+        );
+    }
+    for (n, src) in [
+        (1, pixelate_source()),
+        (7, PixelStore::new(16, 11, Color::rgba(29, 254, 132, 57))),
+    ] {
+        let params = validate(op.schema(), &[Int(n)]).unwrap();
+        let out = render_layer(op, &params, &src).unwrap();
+        for y in 0..src.height() {
+            for x in 0..src.width() {
+                assert_eq!(out.get(x, y), src.get(x, y));
+            }
+        }
+    }
+}
+
+#[test]
+fn pixelate_keeps_transparent_white_sparse() {
+    let op = pixelate();
+    let white = Color::rgba(255, 255, 255, 0);
+    let src = PixelStore::new(8192, 8192, white);
+    let params = validate(op.schema(), &[Int(100)]).unwrap();
+    let out = render_layer(op, &params, &src).unwrap();
+    assert!(out.is_uniform());
+    assert_eq!(out.background(), white);
+}
+
+#[test]
+fn pixelate_identity_keeps_maximum_blank_canvas_sparse() {
+    use hoshi_core::MAX_DIMENSION;
+    let op = pixelate();
+    let params = validate(op.schema(), &[Int(1)]).unwrap();
+    assert_eq!(op.halo(&params), 0);
+    let src = PixelStore::new(MAX_DIMENSION, MAX_DIMENSION, Color::TRANSPARENT);
+    let out = render_layer(op, &params, &src).unwrap();
+    assert!(out.is_uniform());
+    assert_eq!(out.background(), Color::TRANSPARENT);
+}
+
+fn direct_pixelate(src: &PixelStore, x: u32, y: u32, n: u32) -> Color {
+    use hoshi_core::convert::saturating_u8;
+    let left = x / n * n;
+    let top = y / n * n;
+    let mut alpha = 0.;
+    let mut rgb = [0.; 3];
+    for cy in [top, (top + n).min(src.height()) - 1] {
+        for cx in [left, (left + n).min(src.width()) - 1] {
+            let c = src.get(cx, cy);
+            alpha += f64::from(c.a);
+            for (sum, channel) in rgb.iter_mut().zip([c.r, c.g, c.b]) {
+                *sum += f64::from(channel) * f64::from(c.a);
+            }
+        }
+    }
+    if alpha == 0. {
+        return src.get(left, top);
+    }
+    let [r, g, b] = rgb.map(|v| saturating_u8((v / alpha).round()));
+    Color::rgba(r, g, b, saturating_u8((alpha / 4.).round()))
+}
+
+#[test]
+fn pixelate_matches_direct_reference_across_tiles() {
+    let mut src = PixelStore::new(300, 300, Color::TRANSPARENT);
+    for y in 0..300u32 {
+        for x in 0..300u32 {
+            let [r, g, b, a] = (y * 300 + x).wrapping_mul(2654435761).to_le_bytes();
+            let alpha = if x < 100 && y < 100 { 0 } else { a };
+            src.set(x, y, Color::rgba(r, g, b, alpha)).unwrap();
+        }
+    }
+    let op = pixelate();
+    let params = validate(op.schema(), &[Int(100)]).unwrap();
+    assert_eq!(op.halo(&params), 100);
+    let out = render_layer(op, &params, &src).unwrap();
+    for y in 0..300 {
+        for x in 0..300 {
+            assert_eq!(out.get(x, y), direct_pixelate(&src, x, y, 100), "({x},{y})");
+        }
+    }
+}
+
+#[test]
+fn pixelate_commits_one_edit_clipped_to_selection() {
+    let mut doc = Document::from_pixels(5, 3, 96., pixelate_source()).unwrap();
+    doc.select(
+        SelectionArea::Rectangle {
+            x: 1.,
+            y: 1.,
+            width: 1.,
+            height: 1.,
+        },
+        SelectionMode::Replace,
+    )
+    .unwrap();
+    let before = doc.undo_len();
+    doc.begin_effect(pixelate(), defaults(pixelate().schema()))
+        .unwrap();
+    assert!(doc.commit_effect().unwrap());
+    assert_eq!(doc.undo_len(), before + 1);
+    assert_eq!(
+        doc.history_step(before + 1).unwrap().label,
+        HistoryLabel::Pixelate
+    );
+    let mut expected = pixelate_source();
+    expected.set(1, 1, Color::rgba(18, 190, 8, 192)).unwrap();
+    for y in 0..3 {
+        for x in 0..5 {
+            assert_eq!(doc.layers()[0].pixels().get(x, y), expected.get(x, y));
+        }
+    }
+}

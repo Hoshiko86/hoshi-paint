@@ -244,3 +244,21 @@ fn relief_opens_with_one_decimal_angle() {
     dialog.invoke_apply();
     assert_eq!(ui.get_repeat_effect_title(), "Repeat Relief");
 }
+
+#[test]
+fn pixelate_opens_with_one_integer_cell_size() {
+    let (ui, _state) = app();
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.invoke_open("distort.pixelate".into());
+    assert!(dialog.get_open_dialog());
+    assert_eq!(dialog.get_title(), "Pixelate");
+    let rows = dialog.get_rows();
+    assert_eq!(rows.row_count(), 1);
+    let row = rows.row_data(0).unwrap();
+    assert_eq!(row.kind, EffectParamKind::Integer);
+    assert_eq!(row.label, "Cell Size");
+    assert_eq!(row.value, 2.);
+    assert_eq!((row.minimum, row.maximum, row.step), (1., 100., 1.));
+    dialog.invoke_apply();
+    assert_eq!(ui.get_repeat_effect_title(), "Repeat Pixelate");
+}
