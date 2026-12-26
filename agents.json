@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 1,
   "slots": 4,
   "up_next": [],
   "held": [],
@@ -21,31 +21,31 @@
    }
   ]
  },
- "generated": "2026-12-26T07:44:29+00:00",
+ "generated": "2026-12-26T08:40:58+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 0,
+ "active": 1,
  "rows": [
   {
-   "issue": 1012,
-   "title": "[ADR19-P3] Split each language's translations into area files",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1012",
-   "pr": 1015,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1015",
-   "phase": "merged",
-   "label": "Merged",
+   "issue": 1091,
+   "title": "[ADJ-8] Levels adjustment (Ctrl+L)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1091",
+   "pr": null,
+   "pr_url": null,
+   "phase": "idle",
+   "label": "Started, nothing running",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 0,
-   "elapsed_seconds": 2280,
-   "started": "2026-12-25T07:40:14+00:00",
-   "finished": "2026-12-25T08:18:14+00:00",
+   "active_seconds": 13,
+   "elapsed_seconds": 13,
+   "started": "2026-12-26T08:40:45+00:00",
+   "finished": null,
    "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1015"
+   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/1091"
   },
   {
    "issue": 1013,
@@ -303,7 +303,7 @@
     "deferred": 1,
     "answered_at": "2026-12-25T16:54:42+00:00"
    },
-   "active_seconds": 3715,
+   "active_seconds": 0,
    "elapsed_seconds": 5587,
    "started": "2026-12-25T16:28:10+00:00",
    "finished": "2026-12-25T18:01:17+00:00",
@@ -324,7 +324,7 @@
    "attempts": 2,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 4249,
+   "active_seconds": 3996,
    "elapsed_seconds": 14621,
    "started": "2026-12-25T16:56:26+00:00",
    "finished": "2026-12-25T21:00:07+00:00",
