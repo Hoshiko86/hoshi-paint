@@ -363,3 +363,30 @@ fn outline_opens_with_thickness_and_intensity_defaults() {
         assert_eq!(row.value, value);
     }
 }
+
+#[test]
+fn reduce_noise_opens_with_radius_and_strength_defaults() {
+    let (ui, _state) = app();
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.invoke_open("noise.reduce_noise".into());
+    assert!(dialog.get_open_dialog());
+    assert_eq!(dialog.get_title(), "Reduce Noise");
+    let rows = dialog.get_rows();
+    assert_eq!(rows.row_count(), 2);
+    let radius = rows.row_data(0).unwrap();
+    assert_eq!(radius.label, "Radius");
+    assert_eq!(radius.kind, EffectParamKind::Integer);
+    assert_eq!(radius.value, 6.);
+    assert_eq!(
+        (radius.minimum, radius.maximum, radius.step),
+        (1., 200., 1.)
+    );
+    let strength = rows.row_data(1).unwrap();
+    assert_eq!(strength.label, "Strength");
+    assert_eq!(strength.kind, EffectParamKind::Decimal);
+    assert_eq!(strength.value, 0.4);
+    assert_eq!(
+        (strength.minimum, strength.maximum, strength.step),
+        (0., 1., 0.01)
+    );
+}

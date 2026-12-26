@@ -1845,3 +1845,136 @@ fn outline_matches_full_histograms_across_tiles() {
         }
     }
 }
+
+fn reduce_noise() -> &'static dyn effects::Effect {
+    effects::effects()
+        .iter()
+        .copied()
+        .find(|e| e.id() == EffectId("noise.reduce_noise"))
+        .unwrap()
+}
+
+fn reduce_noise_params(radius: i32, strength: f64) -> Params {
+    validate(reduce_noise().schema(), &[Int(radius), Float(strength)]).unwrap()
+}
+
+#[test]
+fn reduce_noise_schema_and_menu_order() {
+    let op = reduce_noise();
+    assert_eq!(op.category(), Category::Noise);
+    assert!(
+        effects::effects()
+            .windows(2)
+            .any(|pair| { pair[0].id() == add_noise().id() && pair[1].id() == op.id() })
+    );
+    assert_eq!(defaults(op.schema()), reduce_noise_params(6, 0.4));
+    assert_eq!(op.halo(&reduce_noise_params(200, 1.)), 200);
+    for (radius, strength, param) in [
+        (0, 0.4, "radius"),
+        (201, 0.4, "radius"),
+        (6, -0.01, "strength"),
+        (6, 1.01, "strength"),
+    ] {
+        assert_eq!(
+            validate(op.schema(), &[Int(radius), Float(strength)]),
+            Err(EffectError::InvalidParameter { param })
+        );
+    }
+}
+
+#[test]
+fn reduce_noise_commits_straight_channels_in_one_step() {
+    let mut doc = Document::from_pixels(5, 4, 96., median_source()).unwrap();
+    let before = doc.undo_len();
+    doc.begin_effect(reduce_noise(), reduce_noise_params(1, 0.4))
+        .unwrap();
+    assert!(doc.commit_effect().unwrap());
+    assert_eq!(doc.undo_len(), before + 1);
+    assert_eq!(
+        doc.history_step(before + 1).unwrap().label,
+        HistoryLabel::ReduceNoise
+    );
+    let expected = [
+        [
+            (0, 0, 205, 255),
+            (34, 0, 187, 128),
+            (73, 16, 165, 0),
+            (113, 43, 143, 255),
+            (149, 77, 127, 64),
+        ],
+        [
+            (9, 0, 205, 128),
+            (43, 1, 187, 0),
+            (83, 17, 165, 255),
+            (123, 44, 143, 64),
+            (158, 78, 126, 255),
+        ],
+        [
+            (21, 3, 205, 0),
+            (55, 4, 187, 255),
+            (95, 20, 165, 64),
+            (134, 47, 143, 255),
+            (170, 82, 126, 128),
+        ],
+        [
+            (31, 5, 205, 255),
+            (66, 6, 186, 64),
+            (106, 23, 165, 255),
+            (145, 50, 143, 128),
+            (180, 84, 126, 0),
+        ],
+    ];
+    for (y, row) in (0..).zip(expected) {
+        for (x, (r, g, b, a)) in (0..).zip(row) {
+            assert_eq!(doc.layers()[0].pixels().get(x, y), Color::rgba(r, g, b, a));
+        }
+    }
+}
+
+#[test]
+fn reduce_noise_strength_extremes_and_uniform_gray() {
+    let src = median_source();
+    let out = render_layer(reduce_noise(), &reduce_noise_params(2, 1.), &src).unwrap();
+    let row = [
+        (0, 0, 208, 255),
+        (31, 0, 192, 128),
+        (70, 7, 170, 0),
+        (110, 34, 151, 255),
+        (146, 69, 137, 64),
+    ];
+    for (x, (r, g, b, a)) in (0..).zip(row) {
+        assert_eq!(out.get(x, 0), Color::rgba(r, g, b, a));
+    }
+    let unchanged = render_layer(reduce_noise(), &reduce_noise_params(2, 0.), &src).unwrap();
+    let gray = PixelStore::new(5, 4, Color::rgba(128, 128, 128, 255));
+    let lighter = render_layer(reduce_noise(), &reduce_noise_params(3, 0.4), &gray).unwrap();
+    for y in 0..4 {
+        for x in 0..5 {
+            assert_eq!(unchanged.get(x, y), src.get(x, y));
+            assert_eq!(lighter.get(x, y), Color::rgba(134, 134, 134, 255));
+        }
+    }
+}
+
+#[test]
+fn reduce_noise_matches_full_histograms_across_tiles() {
+    let src = histogram_tile_source();
+    let out = render_layer(reduce_noise(), &reduce_noise_params(9, 0.4), &src).unwrap();
+    for y in 0..300 {
+        for x in 0..300 {
+            let c = src.get(x, y);
+            let (area, bins) = direct_histograms(&src, x, y, 9);
+            let [r, g, b] = [c.r, c.g, c.b].map(f64::from);
+            let intensity = (0.114 * b + 0.587 * g + 0.299 * r) / 255.;
+            let scale = 0.2 * 0.4 * (1. - 0.75 * intensity);
+            let channel = |i: usize, value: u8| {
+                let below: u32 = bins[i].iter().take(usize::from(value)).sum();
+                let rank = f64::from(255 * below / area);
+                let v = f64::from(value);
+                (v + scale * (v - rank)).round().clamp(0., 255.) as u8
+            };
+            let expected = Color::rgba(channel(0, c.r), channel(1, c.g), channel(2, c.b), c.a);
+            assert_eq!(out.get(x, y), expected, "({x}, {y})");
+        }
+    }
+}

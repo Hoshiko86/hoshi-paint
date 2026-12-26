@@ -213,6 +213,7 @@ pub fn effects() -> &'static [&'static dyn Effect] {
         &blur::MotionBlur,
         &distort::Pixelate,
         &noise::AddNoise,
+        &noise::ReduceNoise,
         &stylize::Emboss,
         &stylize::Outline,
         &stylize::Relief,

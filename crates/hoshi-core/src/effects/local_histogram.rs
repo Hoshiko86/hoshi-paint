@@ -10,6 +10,16 @@ pub(super) fn render(
     radius: u32,
     color: impl Fn(u32, &Bins) -> Color,
 ) -> Result<(), EffectError> {
+    render_at(src, out, radius, |_, _, area, bins| color(area, bins))
+}
+
+/// Supplies disk center coordinates for effects that also need the source pixel.
+pub(super) fn render_at(
+    src: &SourceView<'_>,
+    out: &mut TileBuf,
+    radius: u32,
+    color: impl Fn(i64, i64, u32, &Bins) -> Color,
+) -> Result<(), EffectError> {
     if radius > 200 {
         return Err(EffectError::InvalidParameter { param: "radius" });
     }
@@ -54,7 +64,7 @@ pub(super) fn render(
                 }
             }
         }
-        *pixel = color(area, &bins);
+        *pixel = color(x, y.into(), area, &bins);
     }
     Ok(())
 }
@@ -76,4 +86,9 @@ pub(super) fn percentile(channel: &[u32; 256], rank: u32) -> u8 {
         }
     }
     u8::MAX
+}
+
+/// Counts samples strictly below the center channel value.
+pub(super) fn count_below(channel: &[u32; 256], value: u8) -> u32 {
+    channel[..usize::from(value)].iter().sum()
 }

@@ -27,6 +27,7 @@
   "history_motion_blur": "Motion Blur",
   "history_pixelate": "Pixelate",
   "history_add_noise": "Add Noise",
+  "history_reduce_noise": "Reduce Noise",
   "history_emboss": "Emboss",
   "history_outline": "Outline",
   "history_relief": "Relief",
