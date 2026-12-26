@@ -1,7 +1,8 @@
 # 0002. Effect and adjustment framework
 
 - Status: Accepted (owner, 2026-11-12, #49); slices 1 and 3 shipped in
-  reduced form as ADJ-1 (#514, 2026-12-18; see slice notes)
+  reduced form as ADJ-1 (#514, 2026-12-18; see slice notes); amended
+  (owner, 2026-12-26): §2b effect math precision, slice 5a
 - Date: 2026-11-12
 - Related: ADR 0001 (clipping), 0004 (precision), ROADMAP 0.3.0/0.4.0,
   ARCHITECTURE.md "versioned project container and Wasm effects"
@@ -76,6 +77,38 @@ that effect** (owner decision). `fn working_space(&self) -> WorkingSpace
 `Choice` parameter whose default matches Paint.NET. Linearization uses the
 document profile (ADR 0005), or sRGB when there is none. The default for each
 effect is recorded in its slice and checked against the docs.
+
+**2b. Paint.NET 3.36 is a behavior reference, not a formula source**
+(amended 2026-12-26: 3.36's 8-bit integer steps band gradients, #1116, and
+nearly carried an alpha quirk into Gaussian Blur, PR 1059). Paint.NET 5.0+
+renders most effects on the GPU at 32-bit float per channel
+([5.0 release][pdn50], checked 2026-12-26). Hoshi keeps what each effect *does*
+(parameters, ranges, defaults, working space, look) and does the math better:
+
+- **Quantize once.** Intermediate values stay `f32`/`f64` (or fixed point
+  with at least 16 fractional bits) from the decoded input to the stored
+  output. No `u8` between internal steps, and no 8-bit lookup table fed by
+  another rounded value.
+- **Round, never truncate**, at that single output step (half up, as ADR
+  0004 §2). Integer division that drops a remainder counts as truncation.
+- **Spatial filters weigh by alpha** (premultiplied, or straight-alpha math
+  that is exactly equivalent), so hidden RGB under transparent pixels never
+  bleeds into visible ones.
+- **Identity settings are exact:** parameters that mean "no change" return
+  the input bytes, and a uniform layer stays uniform.
+- **Determinism stays §5:** float results agree within ±1 per channel across
+  OSes; transcendental functions use tables or `libm`.
+- A deliberate 3.36 match (a quirk Paint.NET 5.2 still shows) needs a
+  doc comment naming the 5.2 evidence. "3.36 does it" alone is not enough.
+
+Audit of main @ `ce792fc` (read in code, not measured): Hue / Saturation
+(three 8-bit steps; #1116 fixes only the hue truncation), Sepia (truncated
+luma into a truncated curve, then a blend), Brightness / Contrast and Black
+and White (truncated luma; Brightness / Contrast's shift truncates toward
+zero), Gaussian Blur's encoded-gamma path (truncating RGB and alpha
+divisions) and Add Noise (truncated luma) break the rule. Invert Colors and
+Alpha, Levels, Posterize, Pixelate, Median, Motion Blur, Reduce Noise,
+Emboss, Outline and Relief already follow it, or quantize once by design.
 
 **3. Jobs run in the controller with std threads; no shared mutable state.**
 
@@ -172,6 +205,11 @@ noted as the fallback for platforms that forbid JIT, such as iOS.
    2, ADR 0001 slices 5–6 · `ActiveEdit::Effect`, `commit_effect`, one entry.
 5. **Job runner** — `controller/src/effects/job.rs` (+ tests) · 4 · scoped
    workers, generation, cancel, progress; output identical for 1 vs N threads.
+   *5a (amended 2026-12-26), first: the controller renders the effect's tile
+   positions with `std::thread::scope` workers through a pure core render
+   entry point and hands the tiles to `begin_effect`/`set_effect_params`.
+   Still synchronous, but multi-core. It follows the §2b fixes. Generation,
+   cancel and progress stay in slice 5.*
 6. **Controller API** — `controller/src/effects/mod.rs`, `controller/src/lib.rs` ·
    5 · `begin_effect`, `set_effect_params`, `apply_effect`, `cancel_effect`.
 7. **Schema-driven dialog** — desktop `effect_dialog.rs` + one `.slint` file ·
