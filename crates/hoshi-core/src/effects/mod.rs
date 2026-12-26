@@ -2,6 +2,7 @@
 mod adjust;
 mod blur;
 mod distort;
+mod local_histogram;
 mod noise;
 mod render;
 mod stylize;
@@ -208,6 +209,7 @@ pub fn adjustments() -> &'static [&'static dyn PixelOp] {
 pub fn effects() -> &'static [&'static dyn Effect] {
     &[
         &blur::GaussianBlur,
+        &blur::Median,
         &blur::MotionBlur,
         &distort::Pixelate,
         &noise::AddNoise,

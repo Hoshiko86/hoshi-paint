@@ -1,0 +1,66 @@
+use super::{EffectError, SourceView, TileBuf};
+use crate::Color;
+
+type Bins = [[u32; 256]; 4];
+
+/// Renders clipped disks of radius up to 200 using straight RGBA counts.
+pub(super) fn render(
+    src: &SourceView<'_>,
+    out: &mut TileBuf,
+    radius: u32,
+    color: impl Fn(u32, &Bins) -> Color,
+) -> Result<(), EffectError> {
+    if radius > 200 {
+        return Err(EffectError::InvalidParameter { param: "radius" });
+    }
+    let cutoff = ((2 * radius + 1).pow(2) + 2) / 4;
+    let r = i64::from(radius);
+    let mut widths = [0_i64; 401];
+    for (dy, half) in (-r..=r).zip(&mut widths) {
+        *half = (i64::from(cutoff) - dy * dy).isqrt();
+    }
+
+    let (width, height) = src.canvas_size();
+    let (left, _, _, _) = src.tile_rect();
+    let mut bins = [[0; 256]; 4];
+    let mut area = 0;
+    for (x, y, pixel) in out.pixels_mut() {
+        let first = x == left;
+        if first {
+            bins = [[0; 256]; 4];
+            area = 0;
+        }
+        let x = i64::from(x);
+        for (sy, &half) in (i64::from(y) - r..=i64::from(y) + r).zip(&widths) {
+            if !(0..i64::from(height)).contains(&sy) {
+                continue;
+            }
+            let right = x + half;
+            if first {
+                for sx in (x - half).max(0)..=right.min(i64::from(width) - 1) {
+                    update(&mut bins, src.get(sx, sy), |count| *count += 1);
+                    area += 1;
+                }
+            } else {
+                // Only the previous left endpoint leaves and the new right enters.
+                let leaving = x - half - 1;
+                if leaving >= 0 {
+                    update(&mut bins, src.get(leaving, sy), |count| *count -= 1);
+                    area -= 1;
+                }
+                if right < i64::from(width) {
+                    update(&mut bins, src.get(right, sy), |count| *count += 1);
+                    area += 1;
+                }
+            }
+        }
+        *pixel = color(area, &bins);
+    }
+    Ok(())
+}
+
+fn update(bins: &mut Bins, c: Color, change: impl Fn(&mut u32)) {
+    for (channel, value) in bins.iter_mut().zip([c.r, c.g, c.b, c.a]) {
+        change(&mut channel[usize::from(value)]);
+    }
+}

@@ -23,6 +23,7 @@
   "history_flip_layer_vertical": "Voltear capa verticalmente",
   "history_rotate_layer_180": "Girar capa 180°",
   "history_gaussian_blur": "Desenfoque gaussiano",
+  "history_median": "Mediana",
   "history_motion_blur": "Desenfoque de movimiento",
   "history_pixelate": "Pixelar",
   "history_add_noise": "Añadir ruido",

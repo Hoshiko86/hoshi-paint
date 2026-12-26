@@ -23,6 +23,7 @@
   "history_flip_layer_vertical": "History row. Short label for the step that mirrored one layer top to bottom.",
   "history_rotate_layer_180": "History row. Short label for the step that turned one layer by half a revolution.",
   "history_gaussian_blur": "History row. Use the effect name. Applied a Gaussian blur to the layer.",
+  "history_median": "History row for applying the Median filter. Use the effect name.",
   "history_motion_blur": "History row for applying motion blur to the layer. Use the effect name.",
   "history_pixelate": "History row. Use the effect name. Applied the Pixelate effect to the layer.",
   "history_add_noise": "History row for applying Add Noise to the layer. Use the effect name.",

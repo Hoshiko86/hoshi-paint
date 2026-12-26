@@ -51,7 +51,7 @@ export enum ClipboardCommand {
 export enum SelectionCommand { select-all, deselect, invert, erase, fill, crop }
 export struct EffectIds {
     black-and-white: string, brightness-contrast: string, hue-saturation: string,
-    invert-alpha: string, invert-colors: string, levels: string, posterize: string, sepia: string, gaussian-blur: string, motion-blur: string, pixelate: string, add-noise: string, emboss: string, relief: string,
+    invert-alpha: string, invert-colors: string, levels: string, posterize: string, sepia: string, gaussian-blur: string, median: string, motion-blur: string, pixelate: string, add-noise: string, emboss: string, relief: string,
 }
 export struct FloatRect { x: length, y: length, width: length, height: length }
 
@@ -530,6 +530,7 @@ export component AppWindow inherits Window {
             Menu {
                 title: MenusText.menu-blurs;
                 MenuItem { title: MenusText.menu-gaussian-blur; enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.gaussian-blur); } }
+                MenuItem { title: MenusText.menu-median; enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.median); } }
                 MenuItem { title: MenusText.menu-motion-blur; enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.motion-blur); } }
             }
             Menu {

@@ -1482,3 +1482,197 @@ fn motion_blur_matches_bilinear_reference_across_tiles() {
         }
     }
 }
+
+fn median() -> &'static dyn effects::Effect {
+    effects::effects()
+        .iter()
+        .copied()
+        .find(|e| e.id() == EffectId("blur.median"))
+        .unwrap()
+}
+
+fn median_params(radius: i32, percentile: i32) -> Params {
+    validate(median().schema(), &[Int(radius), Int(percentile)]).unwrap()
+}
+
+#[test]
+fn median_schema_and_uniform_layer() {
+    let blur = median();
+    assert_eq!(blur.category(), Category::Blur);
+    let blurs: Vec<_> = effects::effects()
+        .iter()
+        .filter(|effect| effect.category() == Category::Blur)
+        .map(|effect| effect.id())
+        .collect();
+    assert!(
+        blurs
+            .windows(3)
+            .any(|ids| ids == [gaussian().id(), blur.id(), motion_blur().id()])
+    );
+    assert_eq!(defaults(blur.schema()), median_params(10, 50));
+    assert_eq!(blur.halo(&median_params(200, 100)), 200);
+    for (r, p, param) in [
+        (0, 50, "radius"),
+        (201, 50, "radius"),
+        (1, 101, "percentile"),
+    ] {
+        assert_eq!(
+            validate(blur.schema(), &[Int(r), Int(p)]),
+            Err(EffectError::InvalidParameter { param })
+        );
+    }
+    let color = Color::rgba(0, 119, 255, 73);
+    let src = PixelStore::new(9, 6, color);
+    for r in [1, 5, 30] {
+        for p in [0, 50, 100] {
+            let params = median_params(r, p);
+            assert_eq!(blur.halo(&params), r.try_into().unwrap());
+            let out = render_layer(blur, &params, &src).unwrap();
+            for y in 0..6 {
+                for x in 0..9 {
+                    assert_eq!(out.get(x, y), color);
+                }
+            }
+        }
+    }
+}
+
+fn median_source() -> PixelStore {
+    let mut src = PixelStore::new(5, 4, Color::TRANSPARENT);
+    for y in 0_u8..4 {
+        for x in 0_u8..5 {
+            let alpha = [255, 128, 0, 255, 64][usize::from((x + y) % 5)];
+            let color = Color::rgba(37 * x + 11 * y, 5 * x * x + 3 * y, 200 - 20 * x, alpha);
+            src.set(x.into(), y.into(), color).unwrap();
+        }
+    }
+    src
+}
+
+#[test]
+fn median_commits_independent_rgba_ranks_in_one_step() {
+    let mut doc = Document::from_pixels(5, 4, 96., median_source()).unwrap();
+    let before = doc.undo_len();
+    doc.begin_effect(median(), median_params(1, 50)).unwrap();
+    assert!(doc.commit_effect().unwrap());
+    assert_eq!(doc.undo_len(), before + 1);
+    assert_eq!(
+        doc.history_step(before + 1).unwrap().label,
+        HistoryLabel::Median
+    );
+    let expected = [
+        [
+            (11, 3, 180, 128),
+            (37, 5, 180, 128),
+            (74, 20, 160, 64),
+            (111, 45, 140, 64),
+            (122, 48, 120, 64),
+        ],
+        [
+            (22, 5, 180, 128),
+            (37, 6, 180, 64),
+            (74, 20, 160, 64),
+            (111, 45, 140, 64),
+            (133, 51, 120, 128),
+        ],
+        [
+            (33, 8, 180, 64),
+            (48, 9, 180, 64),
+            (85, 23, 160, 64),
+            (122, 48, 140, 128),
+            (144, 54, 120, 128),
+        ],
+        [
+            (33, 9, 180, 64),
+            (59, 11, 180, 64),
+            (96, 26, 160, 128),
+            (133, 51, 140, 128),
+            (144, 54, 120, 128),
+        ],
+    ];
+    for (y, row) in (0..).zip(expected) {
+        for (x, (r, g, b, a)) in (0..).zip(row) {
+            assert_eq!(doc.layers()[0].pixels().get(x, y), Color::rgba(r, g, b, a));
+        }
+    }
+}
+
+#[test]
+fn median_extreme_percentiles_at_canvas_edge() {
+    let src = median_source();
+    for (p, expected) in [
+        (
+            0,
+            [
+                (0, 0, 160, 0),
+                (0, 0, 140, 0),
+                (0, 0, 120, 0),
+                (37, 5, 120, 0),
+                (74, 20, 120, 0),
+            ],
+        ),
+        (
+            100,
+            [
+                (85, 23, 200, 255),
+                (122, 48, 200, 255),
+                (159, 83, 200, 255),
+                (170, 86, 180, 255),
+                (170, 86, 160, 255),
+            ],
+        ),
+    ] {
+        let out = render_layer(median(), &median_params(2, p), &src).unwrap();
+        for (x, (r, g, b, a)) in (0..).zip(expected) {
+            assert_eq!(out.get(x, 0), Color::rgba(r, g, b, a));
+        }
+    }
+}
+
+fn direct_median(src: &PixelStore, x: u32, y: u32, radius: u32) -> Color {
+    let mut bins = [[0_u32; 256]; 4];
+    let mut area = 0;
+    let cutoff = ((2 * radius + 1).pow(2) + 2) / 4;
+    for sy in y.saturating_sub(radius)..=(y + radius).min(src.height() - 1) {
+        for sx in x.saturating_sub(radius)..=(x + radius).min(src.width() - 1) {
+            if sx.abs_diff(x).pow(2) + sy.abs_diff(y).pow(2) <= cutoff {
+                let c = src.get(sx, sy);
+                bins[0][usize::from(c.r)] += 1;
+                bins[1][usize::from(c.g)] += 1;
+                bins[2][usize::from(c.b)] += 1;
+                bins[3][usize::from(c.a)] += 1;
+                area += 1;
+            }
+        }
+    }
+    let [r, g, b, a] = bins.map(|channel| {
+        let mut remaining = (area / 2).max(1);
+        for (value, count) in (0..=255).zip(channel) {
+            if count >= remaining {
+                return value;
+            }
+            remaining -= count;
+        }
+        panic!("missing median")
+    });
+    Color::rgba(r, g, b, a)
+}
+
+#[test]
+fn median_matches_full_histograms_across_tiles() {
+    let mut src = PixelStore::new(300, 300, Color::TRANSPARENT);
+    let mut seed = 42_u32;
+    for y in 0..300 {
+        for x in 0..300 {
+            seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+            let [r, g, b, a] = seed.to_le_bytes();
+            src.set(x, y, Color::rgba(r, g, b, a)).unwrap();
+        }
+    }
+    let out = render_layer(median(), &median_params(12, 50), &src).unwrap();
+    for y in 0..300 {
+        for x in 0..300 {
+            assert_eq!(out.get(x, y), direct_median(&src, x, y, 12), "({x}, {y})");
+        }
+    }
+}
