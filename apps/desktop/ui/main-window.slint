@@ -50,8 +50,8 @@ export enum ClipboardCommand {
 }
 export enum SelectionCommand { select-all, deselect, invert, erase, fill, crop }
 export struct EffectIds {
-    black-and-white: string, brightness-contrast: string, invert-alpha: string,
-    invert-colors: string, posterize: string, sepia: string, gaussian-blur: string,
+    black-and-white: string, brightness-contrast: string, hue-saturation: string,
+    invert-alpha: string, invert-colors: string, posterize: string, sepia: string, gaussian-blur: string,
 }
 export struct FloatRect { x: length, y: length, width: length, height: length }
 
@@ -516,6 +516,7 @@ export component AppWindow inherits Window {
             title: MenusText.menu-adjustments;
             MenuItem { title: MenusText.menu-black-and-white; shortcut: @keys(Control + Shift + G); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.black-and-white); } }
             MenuItem { title: MenusText.menu-brightness-contrast; shortcut: @keys(Control + Shift + T); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.brightness-contrast); } }
+            MenuItem { title: MenusText.menu-hue-saturation; shortcut: @keys(Control + Shift + U); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.hue-saturation); } }
             MenuItem { title: MenusText.menu-invert-alpha; shortcut: @keys(Control + Alt + I); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.invert-alpha); } }
             MenuItem { title: MenusText.menu-invert-colors; shortcut: @keys(Control + Shift + I); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.invert-colors); } }
             MenuItem { title: MenusText.menu-posterize; shortcut: @keys(Control + Shift + P); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.posterize); } }

@@ -32,6 +32,7 @@ fn menu_key(id: &str) -> &'static str {
     match id {
         "adjust.black-and-white" => "menu_black_and_white",
         "adjust.brightness-contrast" => "menu_brightness_contrast",
+        "adjust.hue-saturation" => "menu_hue_saturation",
         "adjust.invert-alpha" => "menu_invert_alpha",
         "adjust.invert-colors" => "menu_invert_colors",
         "adjust.posterize" => "menu_posterize",
@@ -223,6 +224,7 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
     ui.set_effect_ids(crate::EffectIds {
         black_and_white: "adjust.black-and-white".into(),
         brightness_contrast: "adjust.brightness-contrast".into(),
+        hue_saturation: "adjust.hue-saturation".into(),
         invert_alpha: "adjust.invert-alpha".into(),
         invert_colors: "adjust.invert-colors".into(),
         posterize: "adjust.posterize".into(),

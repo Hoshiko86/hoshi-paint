@@ -587,6 +587,10 @@ mod tests {
                 "menu-brightness-contrast",
                 Command::Effect("adjust.brightness-contrast"),
             ),
+            (
+                "menu-hue-saturation",
+                Command::Effect("adjust.hue-saturation"),
+            ),
             ("menu-invert-alpha", Command::Effect("adjust.invert-alpha")),
             (
                 "menu-invert-colors",
@@ -911,6 +915,13 @@ mod tests {
                 true,
                 false,
                 Command::Effect("adjust.brightness-contrast"),
+            ),
+            (
+                "U",
+                true,
+                true,
+                false,
+                Command::Effect("adjust.hue-saturation"),
             ),
             (
                 "i",
