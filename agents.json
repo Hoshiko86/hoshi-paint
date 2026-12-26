@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 1,
   "slots": 4,
   "up_next": [],
   "held": [],
@@ -21,11 +21,32 @@
    }
   ]
  },
- "generated": "2026-12-26T09:20:31+00:00",
+ "generated": "2026-12-26T09:40:56+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 0,
+ "active": 1,
  "rows": [
+  {
+   "issue": 1097,
+   "title": "[FX-9] Add Noise effect (Effects \u2192 Noise)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1097",
+   "pr": null,
+   "pr_url": null,
+   "phase": "idle",
+   "label": "Started, nothing running",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 12,
+   "elapsed_seconds": 12,
+   "started": "2026-12-26T09:40:44+00:00",
+   "finished": null,
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/1097"
+  },
   {
    "issue": 1016,
    "title": "[ADR19-P4] One translation key list per area",
