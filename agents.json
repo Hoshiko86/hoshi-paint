@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 1,
   "slots": 4,
   "up_next": [],
   "held": [],
@@ -21,31 +21,31 @@
    }
   ]
  },
- "generated": "2026-12-26T12:48:56+00:00",
+ "generated": "2026-12-26T13:41:17+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 0,
+ "active": 1,
  "rows": [
   {
-   "issue": 1022,
-   "title": "[ADR19-P8] Move the Colors strings into their own Slint global",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1022",
-   "pr": 1023,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1023",
-   "phase": "merged",
-   "label": "Merged",
+   "issue": 1102,
+   "title": "[FX-11] Median effect (Effects \u2192 Blurs) and a local histogram helper",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1102",
+   "pr": null,
+   "pr_url": null,
+   "phase": "idle",
+   "label": "Started, nothing running",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 0,
-   "elapsed_seconds": 2723,
-   "started": "2026-12-25T12:40:09+00:00",
-   "finished": "2026-12-25T13:25:32+00:00",
+   "active_seconds": 12,
+   "elapsed_seconds": 12,
+   "started": "2026-12-26T13:41:05+00:00",
+   "finished": null,
    "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1023"
+   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/1102"
   },
   {
    "issue": 1024,
@@ -277,7 +277,7 @@
     "deferred": 1,
     "answered_at": "2026-12-25T19:04:45+00:00"
    },
-   "active_seconds": 2248,
+   "active_seconds": 881,
    "elapsed_seconds": 3529,
    "started": "2026-12-25T18:41:17+00:00",
    "finished": "2026-12-25T19:40:06+00:00",
