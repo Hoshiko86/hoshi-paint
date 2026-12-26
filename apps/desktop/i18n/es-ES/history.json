@@ -24,6 +24,7 @@
   "history_rotate_layer_180": "Girar capa 180°",
   "history_gaussian_blur": "Desenfoque gaussiano",
   "history_pixelate": "Pixelar",
+  "history_add_noise": "Añadir ruido",
   "history_emboss": "Repujado",
   "history_relief": "Relieve",
   "history_hue_saturation": "Tono/Saturación",

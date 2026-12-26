@@ -2,6 +2,7 @@
 mod adjust;
 mod blur;
 mod distort;
+mod noise;
 mod render;
 mod stylize;
 use crate::{Color, HistoryLabel};
@@ -21,6 +22,8 @@ pub enum Category {
     Blur,
     /// A distortion effect.
     Distort,
+    /// A noise effect.
+    Noise,
     /// A stylization effect.
     Stylize,
 }
@@ -206,6 +209,7 @@ pub fn effects() -> &'static [&'static dyn Effect] {
     &[
         &blur::GaussianBlur,
         &distort::Pixelate,
+        &noise::AddNoise,
         &stylize::Emboss,
         &stylize::Relief,
     ]
