@@ -68,6 +68,33 @@ fn hue_saturation_opens_with_three_integer_defaults() {
 }
 
 #[test]
+fn levels_opens_with_ordered_ranges_gamma_and_channels() {
+    use EffectParamKind::{Boolean, Decimal, Integer};
+    let (ui, _state) = app();
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.invoke_open("adjust.levels".into());
+    assert!(dialog.get_open_dialog());
+    assert_eq!(dialog.get_title(), "Levels");
+    let rows = dialog.get_rows();
+    let expected = [
+        (Integer, "Input black", 0.),
+        (Integer, "Input white", 255.),
+        (Integer, "Output black", 0.),
+        (Integer, "Output white", 255.),
+        (Decimal, "Gamma", 1.),
+        (Boolean, "Red", 1.),
+        (Boolean, "Green", 1.),
+        (Boolean, "Blue", 1.),
+    ];
+    assert_eq!(rows.row_count(), expected.len());
+    for (row, (kind, label, value)) in rows.iter().zip(expected) {
+        assert_eq!(row.kind, kind);
+        assert_eq!(row.label, label);
+        assert_eq!(row.value, value);
+    }
+}
+
+#[test]
 fn applying_hue_saturation_sets_repeat_title() {
     let (ui, _state) = app();
     let dialog = ui.global::<EffectDialogState>();

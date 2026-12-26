@@ -43,6 +43,7 @@
   "history_move_pixels": "History row for moving selected content. Short verb phrase matching the tool name.",
   "history_oldest": "History row marking the earliest state still available to restore. Short noun phrase.",
   "history_pencil": "History row for a pencil stroke. Use the short tool noun.",
+  "history_levels": "History row for the Levels adjustment. Use the adjustment name.",
   "history_posterize": "History row. Use the adjustment name. Reduced the layer colors to fewer levels.",
   "history_clone_stamp": "History row for a stroke that copies pixels from a source area. Use the tool name.",
   "history_rectangle": "History row for drawing a rectangle. One shape noun.",

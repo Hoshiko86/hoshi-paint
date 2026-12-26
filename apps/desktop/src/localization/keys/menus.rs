@@ -54,6 +54,7 @@ catalog_keys! {
         menu_layer_top => set_menu_layer_top / get_menu_layer_top,
         menu_layer_visibility => set_menu_layer_visibility / get_menu_layer_visibility,
         menu_layers => set_menu_layers / get_menu_layers,
+        menu_levels => set_menu_levels / get_menu_levels,
         menu_new => set_menu_new / get_menu_new,
         menu_open => set_menu_open / get_menu_open,
         menu_open_recent => set_menu_open_recent / get_menu_open_recent,

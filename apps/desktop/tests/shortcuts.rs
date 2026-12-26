@@ -328,13 +328,14 @@ fn parameterized_adjustment_chords_open_the_matching_dialog() {
     let app = app();
     let ui = &app.ui;
     let dialog = ui.global::<EffectDialogState>();
-    for (key, id) in [
-        ("t", "adjust.brightness-contrast"),
-        ("u", "adjust.hue-saturation"),
-        ("p", "adjust.posterize"),
-        ("e", "adjust.sepia"),
+    for (key, shift, id) in [
+        ("t", true, "adjust.brightness-contrast"),
+        ("u", true, "adjust.hue-saturation"),
+        ("l", false, "adjust.levels"),
+        ("p", true, "adjust.posterize"),
+        ("e", true, "adjust.sepia"),
     ] {
-        assert!(ui.invoke_shortcut(key.into(), true, true, false, false));
+        assert!(ui.invoke_shortcut(key.into(), true, shift, false, false));
         assert!(dialog.get_open_dialog());
         assert_eq!(dialog.get_effect_id(), id);
         dialog.invoke_cancel();

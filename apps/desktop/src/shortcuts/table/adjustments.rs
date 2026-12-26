@@ -22,6 +22,7 @@ pub(super) const TABLE: &[(Chord, Command)] = &[
         Chord::ctrl_shift('i'),
         Command::Effect("adjust.invert-colors"),
     ),
+    (Chord::ctrl('l'), Command::Effect("adjust.levels")),
     (Chord::ctrl_shift('p'), Command::Effect("adjust.posterize")),
     (Chord::ctrl_shift('e'), Command::Effect("adjust.sepia")),
     (Chord::ctrl('f'), Command::RepeatEffect),

@@ -73,6 +73,7 @@
   "menu_hue_saturation": "Opens the hue and saturation dialog. Keep one & before the access-key letter.",
   "menu_invert_alpha": "Inverts opacity. Keep one & before the access-key letter.",
   "menu_invert_colors": "Inverts color channels. Keep one & before the access-key letter.",
+  "menu_levels": "Opens the Levels dialog. Keep one & before the access-key letter.",
   "menu_posterize": "Opens the posterization dialog. Keep one & before the access-key letter.",
   "menu_sepia": "Opens the sepia dialog. Keep one & before the access-key letter.",
   "menu_effects": "Menu bar heading for effects. Keep one & before the access-key letter.",
