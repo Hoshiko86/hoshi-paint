@@ -76,11 +76,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ inputs.pr }}
+          SHA: ${{ needs.fix.outputs.sha }}
         run: |
-          # If the file list can't be read, review on Opus: the safe side.
-          if ! files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" --paginate \
-            --jq '.[] | .filename, (.previous_filename // empty)'); then
-            files="crates/hoshi-core/src/history.rs"
+          # The files of the reviewed commit against the PR's base, not the live
+          # PR list (a later push could hide a sensitive change), as the
+          # auditor's gate does. Unreadable, or at the compare API's 300-file
+          # cap, means Opus: the safe side.
+          files="crates/hoshi-core/src/history.rs"
+          if base=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .base.sha) &&
+             compare=$(gh api "repos/$GITHUB_REPOSITORY/compare/$base...$SHA") &&
+             [ "$(printf '%s' "$compare" | jq '.files | length')" -lt 300 ]; then
+            files=$(printf '%s' "$compare" | jq -r '.files[] | .filename, (.previous_filename // empty)')
           fi
           if printf '%s\n' "$files" | grep -qE '^crates/hoshi-core/src/(project|history|history_store|document_history|memory)(\.rs$|/)|^crates/hoshi-controller/src/(history_api|image_api)(\.rs$|/)|^apps/desktop/src/(files|workspace|documents)(\.rs$|/)'; then
             echo "args=--model opus" >> "$GITHUB_OUTPUT"
