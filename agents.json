@@ -1,12 +1,24 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
+   {
+    "pr": 1085,
+    "title": "[FX-7] Relief effect (Effects \u2192 Stylize)",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1085",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-26T06:07:19Z",
+    "since": "2026-12-26T06:07:23Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
    {
     "pr": 1066,
     "title": "Bot posts can't carry hidden pipeline markers from model text",
@@ -21,31 +33,31 @@
    }
   ]
  },
- "generated": "2026-12-26T05:42:03+00:00",
+ "generated": "2026-12-26T06:07:46+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
+ "agents_working": 0,
  "active": 1,
  "rows": [
   {
    "issue": 1084,
    "title": "[FX-7] Relief effect (Effects \u2192 Stylize)",
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1084",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
+   "pr": 1085,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1085",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 73,
-   "elapsed_seconds": 73,
+   "active_seconds": 1616,
+   "elapsed_seconds": 1616,
    "started": "2026-12-26T05:40:50+00:00",
    "finished": null,
-   "run_started": "2026-12-26T05:40:53Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51904314767"
+   "run_started": "2026-12-26T06:07:23Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51907056546"
   },
   {
    "issue": 1005,
