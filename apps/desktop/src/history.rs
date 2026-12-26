@@ -76,6 +76,7 @@ fn label_key(label: HistoryLabel) -> &'static str {
         HistoryLabel::Pixelate => "history_pixelate",
         HistoryLabel::AddNoise => "history_add_noise",
         HistoryLabel::ReduceNoise => "history_reduce_noise",
+        HistoryLabel::Sharpen => "history_sharpen",
         HistoryLabel::Emboss => "history_emboss",
         HistoryLabel::Outline => "history_outline",
         HistoryLabel::Relief => "history_relief",

@@ -119,11 +119,13 @@ pub enum HistoryLabel {
     Outline,
     /// Applied the reduce noise effect.
     ReduceNoise,
+    /// Applied the sharpen effect.
+    Sharpen,
 }
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 64] = [
+    pub const ALL: [Self; 65] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -188,6 +190,7 @@ impl HistoryLabel {
         Self::Median,
         Self::Outline,
         Self::ReduceNoise,
+        Self::Sharpen,
     ];
 }
 
@@ -473,6 +476,7 @@ mod tests {
             HistoryLabel::Median => 61,
             HistoryLabel::Outline => 62,
             HistoryLabel::ReduceNoise => 63,
+            HistoryLabel::Sharpen => 64,
         }
     }
 

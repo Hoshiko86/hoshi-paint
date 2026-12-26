@@ -4,6 +4,7 @@ mod blur;
 mod distort;
 mod local_histogram;
 mod noise;
+mod photo;
 mod render;
 mod stylize;
 use crate::{Color, HistoryLabel};
@@ -25,6 +26,8 @@ pub enum Category {
     Distort,
     /// A noise effect.
     Noise,
+    /// A photographic effect.
+    Photo,
     /// A stylization effect.
     Stylize,
 }
@@ -214,6 +217,7 @@ pub fn effects() -> &'static [&'static dyn Effect] {
         &distort::Pixelate,
         &noise::AddNoise,
         &noise::ReduceNoise,
+        &photo::Sharpen,
         &stylize::Emboss,
         &stylize::Outline,
         &stylize::Relief,
@@ -286,5 +290,30 @@ impl<T: PixelOp> Effect for T {
             *pixel = self.apply(params, src.get(x.into(), y.into()));
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sharpen_has_a_unique_registry_entry_with_one_amount_parameter() {
+        let mut matches = effects()
+            .iter()
+            .filter(|op| op.id() == EffectId("photo.sharpen"));
+        let sharpen = matches.next().unwrap();
+        assert!(matches.next().is_none());
+        assert_eq!(
+            sharpen.schema(),
+            &[ParamSpec {
+                id: "amount",
+                kind: ParamKind::Int {
+                    min: 1,
+                    max: 20,
+                    default: 2,
+                },
+            }]
+        );
     }
 }

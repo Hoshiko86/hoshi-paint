@@ -1978,3 +1978,130 @@ fn reduce_noise_matches_full_histograms_across_tiles() {
         }
     }
 }
+
+fn sharpen() -> &'static dyn effects::Effect {
+    effects::effects()
+        .iter()
+        .copied()
+        .find(|e| e.id() == EffectId("photo.sharpen"))
+        .unwrap()
+}
+
+fn sharpen_params(amount: i32) -> Params {
+    validate(sharpen().schema(), &[Int(amount)]).unwrap()
+}
+
+#[test]
+fn sharpen_schema_menu_order_and_uniform_image() {
+    let op = sharpen();
+    assert_eq!(op.category(), Category::Photo);
+    let order = [reduce_noise().id(), op.id(), emboss().id()];
+    assert!(
+        effects::effects()
+            .windows(3)
+            .any(|group| group.iter().map(|e| e.id()).eq(order))
+    );
+    assert_eq!(defaults(op.schema()), sharpen_params(2));
+    for amount in [0, 21] {
+        assert_eq!(
+            validate(op.schema(), &[Int(amount)]),
+            Err(EffectError::InvalidParameter { param: "amount" })
+        );
+    }
+    let color = Color::rgba(0, 119, 255, 73);
+    let src = PixelStore::new(9, 6, color);
+    for amount in [1, 20] {
+        let params = sharpen_params(amount);
+        assert_eq!(op.halo(&params), amount as u32);
+        let out = render_layer(op, &params, &src).unwrap();
+        for y in 0..6 {
+            for x in 0..9 {
+                assert_eq!(out.get(x, y), color);
+            }
+        }
+    }
+}
+
+#[test]
+fn sharpen_commits_straight_rgba_in_one_step() {
+    let mut doc = Document::from_pixels(5, 4, 96., median_source()).unwrap();
+    let before = doc.undo_len();
+    doc.begin_effect(sharpen(), sharpen_params(1)).unwrap();
+    assert!(doc.commit_effect().unwrap());
+    assert_eq!(doc.undo_len(), before + 1);
+    assert_eq!(
+        doc.history_step(before + 1).unwrap().label,
+        HistoryLabel::Sharpen
+    );
+    let expected = [
+        [
+            (0, 0, 210, 255),
+            (37, 5, 180, 128),
+            (74, 20, 160, 0),
+            (111, 45, 140, 255),
+            (161, 96, 120, 64),
+        ],
+        [
+            (6, 2, 210, 128),
+            (48, 8, 180, 0),
+            (85, 23, 160, 255),
+            (122, 48, 140, 64),
+            (172, 99, 120, 255),
+        ],
+        [
+            (17, 5, 210, 0),
+            (59, 11, 180, 255),
+            (96, 26, 160, 64),
+            (133, 51, 140, 255),
+            (183, 102, 120, 128),
+        ],
+        [
+            (33, 9, 210, 255),
+            (76, 16, 180, 64),
+            (113, 31, 160, 255),
+            (150, 56, 140, 128),
+            (200, 107, 120, 0),
+        ],
+    ];
+    for (y, row) in (0..).zip(expected) {
+        for (x, (r, g, b, a)) in (0..).zip(row) {
+            assert_eq!(doc.layers()[0].pixels().get(x, y), Color::rgba(r, g, b, a));
+        }
+    }
+}
+
+#[test]
+fn sharpen_default_amount_at_canvas_edge() {
+    let out = render_layer(sharpen(), &defaults(sharpen().schema()), &median_source()).unwrap();
+    let expected = [
+        (0, 0, 210, 255),
+        (26, 2, 180, 128),
+        (69, 19, 160, 0),
+        (111, 45, 140, 255),
+        (161, 96, 110, 64),
+    ];
+    for (x, (r, g, b, a)) in (0..).zip(expected) {
+        assert_eq!(out.get(x, 0), Color::rgba(r, g, b, a));
+    }
+}
+
+#[test]
+fn sharpen_matches_direct_medians_across_tiles() {
+    let src = histogram_tile_source();
+    let out = render_layer(sharpen(), &sharpen_params(9), &src).unwrap();
+    let channel = |s: u8, m: u8| {
+        let s = f64::from(s);
+        (s + 0.5 * (s - f64::from(m))).round().clamp(0., 255.) as u8
+    };
+    for y in 0..300 {
+        for x in 0..300 {
+            let s = src.get(x, y);
+            let m = direct_median(&src, x, y, 9);
+            let expected =
+                Color::rgba(channel(s.r, m.r), channel(s.g, m.g), channel(s.b, m.b), s.a);
+            let actual = out.get(x, y);
+            assert_eq!(actual.a, s.a, "({x}, {y})");
+            assert_eq!(actual, expected, "({x}, {y})");
+        }
+    }
+}
