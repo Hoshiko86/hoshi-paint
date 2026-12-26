@@ -51,7 +51,7 @@ export enum ClipboardCommand {
 export enum SelectionCommand { select-all, deselect, invert, erase, fill, crop }
 export struct EffectIds {
     black-and-white: string, brightness-contrast: string, hue-saturation: string,
-    invert-alpha: string, invert-colors: string, posterize: string, sepia: string, gaussian-blur: string, emboss: string,
+    invert-alpha: string, invert-colors: string, posterize: string, sepia: string, gaussian-blur: string, emboss: string, relief: string,
 }
 export struct FloatRect { x: length, y: length, width: length, height: length }
 
@@ -533,6 +533,7 @@ export component AppWindow inherits Window {
             Menu {
                 title: MenusText.menu-stylize;
                 MenuItem { title: MenusText.menu-emboss; enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.emboss); } }
+                MenuItem { title: MenusText.menu-relief; enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.relief); } }
             }
         }
         Menu {

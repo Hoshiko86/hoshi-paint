@@ -199,7 +199,7 @@ pub fn adjustments() -> &'static [&'static dyn PixelOp] {
 
 /// Non-adjustment effects in menu order.
 pub fn effects() -> &'static [&'static dyn Effect] {
-    &[&blur::GaussianBlur, &stylize::Emboss]
+    &[&blur::GaussianBlur, &stylize::Emboss, &stylize::Relief]
 }
 
 /// A deterministic tile transformation over an immutable layer.

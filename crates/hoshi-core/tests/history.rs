@@ -183,6 +183,7 @@ fn adjustment_history_codes_round_trip() {
         (53, HistoryLabel::GaussianBlur),
         (54, HistoryLabel::HueSaturation),
         (55, HistoryLabel::Emboss),
+        (56, HistoryLabel::Relief),
     ] {
         assert_eq!(HistoryLabel::ALL[code], label);
         let position = HistoryLabel::ALL.iter().position(|&item| item == label);

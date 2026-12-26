@@ -833,3 +833,77 @@ fn emboss_commits_one_edit_clipped_to_selection() {
         }
     }
 }
+
+fn relief() -> &'static dyn effects::Effect {
+    effects::effects()
+        .iter()
+        .copied()
+        .find(|e| e.id() == EffectId("stylize.relief"))
+        .unwrap()
+}
+
+#[test]
+fn relief_uses_hidden_rgb_and_returns_opaque_color() {
+    let params = validate(relief().schema(), &[Float(30.)]).unwrap();
+    let out = render_layer(relief(), &params, &emboss_source()).unwrap();
+    let expected = [
+        [(0, 38, 98), (0, 221, 255), (56, 255, 255)],
+        [(0, 0, 0), (0, 100, 255), (65, 255, 255)],
+        [(0, 0, 0), (0, 0, 22), (39, 162, 255)],
+    ];
+    for (y, row) in (0..3).zip(expected) {
+        for (x, (r, g, b)) in (0..3).zip(row) {
+            assert_eq!(out.get(x, y), Color::rgba(r, g, b, 255));
+        }
+    }
+}
+
+#[test]
+fn relief_schema_and_uniform_interior() {
+    let op = relief();
+    let params = defaults(op.schema());
+    assert_eq!(op.category(), Category::Stylize);
+    assert_eq!(op.halo(&params), 1);
+    assert_eq!(
+        validate(op.schema(), &[Float(181.)]),
+        Err(EffectError::InvalidParameter { param: "angle" })
+    );
+    let color = Color::rgba(40, 80, 120, 255);
+    let src = PixelStore::new(3, 3, color);
+    for angle in [45., 30.] {
+        let params = validate(op.schema(), &[Float(angle)]).unwrap();
+        let out = render_layer(op, &params, &src).unwrap();
+        assert_eq!(out.get(1, 1), color);
+    }
+}
+
+#[test]
+fn relief_commits_one_edit_clipped_to_selection() {
+    let mut doc = Document::from_pixels(3, 3, 96., emboss_source()).unwrap();
+    doc.select(
+        SelectionArea::Rectangle {
+            x: 0.,
+            y: 0.,
+            width: 1.,
+            height: 1.,
+        },
+        SelectionMode::Replace,
+    )
+    .unwrap();
+    let before = doc.undo_len();
+    let params = validate(relief().schema(), &[Float(30.)]).unwrap();
+    doc.begin_effect(relief(), params).unwrap();
+    assert!(doc.commit_effect().unwrap());
+    assert_eq!(doc.undo_len(), before + 1);
+    assert_eq!(
+        doc.history_step(before + 1).unwrap().label,
+        HistoryLabel::Relief
+    );
+    let mut expected = emboss_source();
+    expected.set(0, 0, Color::rgba(0, 38, 98, 255)).unwrap();
+    for y in 0..3 {
+        for x in 0..3 {
+            assert_eq!(doc.layers()[0].pixels().get(x, y), expected.get(x, y));
+        }
+    }
+}

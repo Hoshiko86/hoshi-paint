@@ -68,6 +68,7 @@ catalog_keys! {
         menu_pixel_grid => set_menu_pixel_grid / get_menu_pixel_grid,
         menu_posterize => set_menu_posterize / get_menu_posterize,
         menu_redo => set_menu_redo / get_menu_redo,
+        menu_relief => set_menu_relief / get_menu_relief,
         menu_repeat => set_menu_repeat / get_menu_repeat,
         menu_repeat_effect => set_menu_repeat_effect / get_menu_repeat_effect,
         menu_reset_layout => set_menu_reset_layout / get_menu_reset_layout,

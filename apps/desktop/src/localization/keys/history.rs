@@ -48,6 +48,7 @@ catalog_keys! {
         history_posterize,
         history_rectangle,
         history_rectangle_select,
+        history_relief,
         history_rename_layer,
         history_reorder_layer,
         history_resize,
