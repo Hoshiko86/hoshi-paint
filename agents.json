@@ -1,12 +1,24 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
+   {
+    "pr": 1077,
+    "title": "[FX-5] Adjustments and Effects menus, shortcuts and Repeat (Ctrl+F)",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1077",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-26T03:14:18Z",
+    "since": "2026-12-26T03:14:22Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
    {
     "pr": 1066,
     "title": "Bot posts can't carry hidden pipeline markers from model text",
@@ -21,31 +33,31 @@
    }
   ]
  },
- "generated": "2026-12-26T02:46:55+00:00",
+ "generated": "2026-12-26T03:14:34+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
+ "agents_working": 0,
  "active": 1,
  "rows": [
   {
    "issue": 1075,
    "title": "[FX-5] Adjustments and Effects menus, shortcuts and Repeat (Ctrl+F)",
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1075",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
-   "questions": 0,
-   "answers": 0,
+   "pr": 1077,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1077",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
+   "questions": 1,
+   "answers": 1,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 54,
-   "elapsed_seconds": 57,
+   "active_seconds": 1713,
+   "elapsed_seconds": 1716,
    "started": "2026-12-26T02:45:58+00:00",
    "finished": null,
-   "run_started": "2026-12-26T02:46:01Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51885926658"
+   "run_started": "2026-12-26T03:14:21Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51888936960"
   },
   {
    "issue": 1005,
@@ -279,7 +291,7 @@
     "deferred": 4,
     "answered_at": "2026-12-25T16:27:22+00:00"
    },
-   "active_seconds": 2875,
+   "active_seconds": 1577,
    "elapsed_seconds": 5939,
    "started": "2026-12-25T15:17:03+00:00",
    "finished": "2026-12-25T16:56:02+00:00",
