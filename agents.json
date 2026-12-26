@@ -11,11 +11,11 @@
     "pr": 1090,
     "title": "[FX-8] Pixelate effect (Effects \u2192 Distort)",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1090",
-    "stage": "fixes",
-    "waits": "Independent audit: 2 accepted finding(s) to fix",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
     "auto": true,
     "opened": "2026-12-26T07:05:40Z",
-    "since": "2026-12-26T07:08:04Z",
+    "since": "2026-12-26T07:29:51Z",
     "runner_wait_since": null,
     "blocks": []
    },
@@ -33,7 +33,7 @@
    }
   ]
  },
- "generated": "2026-12-26T07:20:16+00:00",
+ "generated": "2026-12-26T07:30:01+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -44,13 +44,13 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1089",
    "pr": 1090,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1090",
-   "phase": "auditfix",
-   "label": "Audit findings to fix",
+   "phase": "review",
+   "label": "Claude is reviewing",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
-   "fix_rounds": 0,
+   "fix_rounds": 1,
    "audit": {
     "audits": 1,
     "findings": 2,
@@ -60,12 +60,12 @@
     "deferred": 0,
     "answered_at": "2026-12-26T07:08:03+00:00"
    },
-   "active_seconds": 2361,
-   "elapsed_seconds": 2361,
+   "active_seconds": 2946,
+   "elapsed_seconds": 2946,
    "started": "2026-12-26T06:40:55+00:00",
    "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1090"
+   "run_started": "2026-12-26T07:29:50Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51915708544"
   },
   {
    "issue": 1012,
