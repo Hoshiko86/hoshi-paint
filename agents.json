@@ -11,12 +11,12 @@
     "pr": 1081,
     "title": "[FX-6] Emboss effect (Effects \u2192 Stylize)",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1081",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
+    "stage": "ci",
+    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 3 more",
     "auto": true,
     "opened": "2026-12-26T04:37:28Z",
-    "since": "2026-12-26T05:02:24Z",
-    "runner_wait_since": null,
+    "since": "2026-12-26T05:02:31Z",
+    "runner_wait_since": "2026-12-26T05:02:43Z",
     "blocks": []
    },
    {
@@ -33,7 +33,7 @@
    }
   ]
  },
- "generated": "2026-12-26T05:02:36+00:00",
+ "generated": "2026-12-26T05:03:26+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -60,8 +60,8 @@
     "deferred": 2,
     "answered_at": "2026-12-26T04:39:24+00:00"
    },
-   "active_seconds": 2907,
-   "elapsed_seconds": 2909,
+   "active_seconds": 2957,
+   "elapsed_seconds": 2959,
    "started": "2026-12-26T04:14:07+00:00",
    "finished": null,
    "run_started": "2026-12-26T05:02:23Z",
@@ -386,7 +386,7 @@
     "deferred": 1,
     "answered_at": "2026-12-25T16:54:42+00:00"
    },
-   "active_seconds": 5198,
+   "active_seconds": 3722,
    "elapsed_seconds": 5587,
    "started": "2026-12-25T16:28:10+00:00",
    "finished": "2026-12-25T18:01:17+00:00",
