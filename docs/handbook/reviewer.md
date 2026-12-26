@@ -24,6 +24,10 @@ actually ran, its turns and minutes, and the API-equivalent cost from the
 action's run record (hidden marker `<!-- claude-run {...} -->`). No model is
 pinned; the line records what ran.
 
+Hidden markers such as `audit-fix-resolved` count only when a workflow
+writes them: every bot post of model or auditor text (review, re-check, audit,
+audit answer) escapes `<!--` first, so a quoted marker is shown, not obeyed.
+
 ## Triggers
 
 - PR opened or marked ready for review.

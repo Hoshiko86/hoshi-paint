@@ -149,7 +149,9 @@ jobs:
             };
             try { result = JSON.parse(process.env.RESULT || '{}'); } catch {}
             const verdict = result.verdict;
-            const comment = (result.comment || '').trim();
+            // Hidden markers (audit-fix-resolved and the like) come only from this
+            // workflow: any in the model's text are shown, not obeyed.
+            const comment = (result.comment || '').replace(/<!--/g, '&lt;!--').trim();
             let body = (comment ||
               `**Re-check (round ${process.env.ROUND}/3):** no verdict was returned. See the [workflow run](${process.env.RUN_URL}).`).slice(0, 60000);
             // Accepted audit findings stay open (agent-merge refuses) until this marker.
