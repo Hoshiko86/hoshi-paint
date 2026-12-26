@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [
    {
@@ -9,16 +9,30 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1079",
     "first": false,
     "state": "files",
-    "waits": "apps/desktop/i18n/context/menus.json, apps/desktop/i18n/en-US/menus.json, apps/desktop/i18n/es-ES/menus.json, apps/desktop/src/effect_dialog.rs, apps/desktop/src/localization/keys/menus.rs, apps/desktop/tests/effect_dialog.rs, apps/desktop/ui/main-window.slint, apps/desktop/ui/text/menus.slint, docs/MENUS.md in use by #1078",
+    "waits": "apps/desktop/i18n/context/menus.json, apps/desktop/i18n/en-US/menus.json, apps/desktop/i18n/es-ES/menus.json, apps/desktop/src/effect_dialog.rs, apps/desktop/src/localization/keys/menus.rs, apps/desktop/tests/effect_dialog.rs, apps/desktop/ui/main-window.slint, apps/desktop/ui/text/menus.slint, docs/MENUS.md in use by PR 1080",
     "held_by": [
-     "#1078"
+     "PR 1080"
     ]
    }
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
+   {
+    "pr": 1080,
+    "title": "[ADJ-7] Hue / Saturation menu item and Ctrl+Shift+U",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1080",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-26T03:59:46Z",
+    "since": "2026-12-26T03:59:50Z",
+    "runner_wait_since": null,
+    "blocks": [
+     1079
+    ]
+   },
    {
     "pr": 1066,
     "title": "Bot posts can't carry hidden pipeline markers from model text",
@@ -33,31 +47,31 @@
    }
   ]
  },
- "generated": "2026-12-26T03:41:38+00:00",
+ "generated": "2026-12-26T04:00:00+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
+ "agents_working": 0,
  "active": 1,
  "rows": [
   {
    "issue": 1078,
    "title": "[ADJ-7] Hue / Saturation menu item and Ctrl+Shift+U",
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1078",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
+   "pr": 1080,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1080",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 54,
-   "elapsed_seconds": 54,
+   "active_seconds": 1156,
+   "elapsed_seconds": 1156,
    "started": "2026-12-26T03:40:44+00:00",
    "finished": null,
-   "run_started": "2026-12-26T03:40:47Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51891783582"
+   "run_started": "2026-12-26T03:59:49Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51893724398"
   },
   {
    "issue": 1005,
