@@ -25,6 +25,7 @@ fn title_key(id: &str) -> &'static str {
         "adjust.sepia" => "effect_title_sepia",
         "blur.gaussian" => "effect_title_gaussian_blur",
         "stylize.emboss" => "effect_title_emboss",
+        "stylize.relief" => "effect_title_relief",
         _ => "",
     }
 }
@@ -40,6 +41,7 @@ fn menu_key(id: &str) -> &'static str {
         "adjust.sepia" => "menu_sepia",
         "blur.gaussian" => "menu_gaussian_blur",
         "stylize.emboss" => "menu_emboss",
+        "stylize.relief" => "menu_relief",
         // A dialog can also be opened before it has a menu entry.
         _ => title_key(id),
     }
@@ -234,6 +236,7 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
         sepia: "adjust.sepia".into(),
         gaussian_blur: "blur.gaussian".into(),
         emboss: "stylize.emboss".into(),
+        relief: "stylize.relief".into(),
     });
     let (weak, controller, words) = (ui.as_weak(), state.clone(), text.clone());
     dialog.on_open(move |id| {

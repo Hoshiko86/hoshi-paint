@@ -24,6 +24,7 @@
   "history_rotate_layer_180": "History row. Short label for the step that turned one layer by half a revolution.",
   "history_gaussian_blur": "History row. Use the effect name. Applied a Gaussian blur to the layer.",
   "history_emboss": "History row. Use the effect name. Applied the Emboss effect to the layer.",
+  "history_relief": "History row. Use the effect name. Applied the Relief effect to the layer.",
   "history_hue_saturation": "History row. Use the adjustment name. Adjusted hue, saturation and lightness.",
   "history_invert_alpha": "History row. Use the adjustment name. Inverted opacity while keeping the stored colors.",
   "history_invert_colors": "History row. Use the adjustment name. Inverted the layer colors.",

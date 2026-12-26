@@ -53,6 +53,7 @@ catalog_keys! {
         effect_title_gaussian_blur,
         effect_title_hue_saturation,
         effect_title_posterize,
+        effect_title_relief,
         effect_title_sepia,
         image_error_apply_limits,
         image_error_invalid_choice,

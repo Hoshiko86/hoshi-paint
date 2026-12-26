@@ -226,3 +226,21 @@ fn emboss_opens_with_one_decimal_angle() {
     dialog.invoke_apply();
     assert_eq!(ui.get_repeat_effect_title(), "Repeat Emboss");
 }
+
+#[test]
+fn relief_opens_with_one_decimal_angle() {
+    let (ui, _state) = app();
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.invoke_open("stylize.relief".into());
+    assert!(dialog.get_open_dialog());
+    assert_eq!(dialog.get_title(), "Relief");
+    let rows = dialog.get_rows();
+    assert_eq!(rows.row_count(), 1);
+    let row = rows.row_data(0).unwrap();
+    assert_eq!(row.kind, EffectParamKind::Decimal);
+    assert_eq!(row.label, "Angle");
+    assert_eq!(row.value, 45.);
+    assert_eq!((row.minimum, row.maximum, row.step), (-180., 180., 1.));
+    dialog.invoke_apply();
+    assert_eq!(ui.get_repeat_effect_title(), "Repeat Relief");
+}

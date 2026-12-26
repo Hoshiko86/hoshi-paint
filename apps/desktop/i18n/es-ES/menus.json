@@ -81,7 +81,8 @@
   "menu_blurs": "&Desenfoques",
   "menu_gaussian_blur": "Desenfoque &gaussiano…",
   "menu_stylize": "&Estilizar",
-  "menu_emboss": "&Relieve…",
+  "menu_emboss": "&Repujado…",
+  "menu_relief": "Re&lieve…",
   "menu_help": "A&yuda",
   "menu_about": "&Acerca de Hoshi Paint",
   "menu_close": "&Cerrar"
