@@ -8,18 +8,6 @@
   "codex_running": 0,
   "merge_line": [
    {
-    "pr": 1081,
-    "title": "[FX-6] Emboss effect (Effects \u2192 Stylize)",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1081",
-    "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 2 more",
-    "auto": true,
-    "opened": "2026-12-26T04:37:28Z",
-    "since": "2026-12-26T05:02:43Z",
-    "runner_wait_since": "2026-12-26T05:02:43Z",
-    "blocks": []
-   },
-   {
     "pr": 1066,
     "title": "Bot posts can't carry hidden pipeline markers from model text",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1066",
@@ -33,7 +21,7 @@
    }
   ]
  },
- "generated": "2026-12-26T05:04:48+00:00",
+ "generated": "2026-12-26T05:22:53+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -44,8 +32,8 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1079",
    "pr": 1081,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1081",
-   "phase": "ci",
-   "label": "Code scanning is running",
+   "phase": "review",
+   "label": "PR open, waiting for review",
    "agent": false,
    "questions": 0,
    "answers": 0,
@@ -60,12 +48,12 @@
     "deferred": 2,
     "answered_at": "2026-12-26T04:39:24+00:00"
    },
-   "active_seconds": 3039,
-   "elapsed_seconds": 3041,
+   "active_seconds": 4124,
+   "elapsed_seconds": 4126,
    "started": "2026-12-26T04:14:07+00:00",
    "finished": null,
-   "run_started": "2026-12-26T05:02:23Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51900287301"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1081"
   },
   {
    "issue": 1005,
@@ -386,7 +374,7 @@
     "deferred": 1,
     "answered_at": "2026-12-25T16:54:42+00:00"
    },
-   "active_seconds": 3716,
+   "active_seconds": 3715,
    "elapsed_seconds": 5587,
    "started": "2026-12-25T16:28:10+00:00",
    "finished": "2026-12-25T18:01:17+00:00",
