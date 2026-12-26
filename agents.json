@@ -1,24 +1,12 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 1,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
   "codex_running": 0,
   "merge_line": [
-   {
-    "pr": 1100,
-    "title": "[FX-10] Motion Blur effect (Effects \u2192 Blurs)",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1100",
-    "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 2 more",
-    "auto": true,
-    "opened": "2026-12-26T12:05:04Z",
-    "since": "2026-12-26T12:27:47Z",
-    "runner_wait_since": "2026-12-26T12:27:53Z",
-    "blocks": []
-   },
    {
     "pr": 1066,
     "title": "Bot posts can't carry hidden pipeline markers from model text",
@@ -33,7 +21,7 @@
    }
   ]
  },
- "generated": "2026-12-26T12:29:52+00:00",
+ "generated": "2026-12-26T12:48:09+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -44,8 +32,8 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1099",
    "pr": 1100,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1100",
-   "phase": "ci",
-   "label": "Code scanning is running",
+   "phase": "review",
+   "label": "PR open, waiting for review",
    "agent": false,
    "questions": 0,
    "answers": 0,
@@ -60,12 +48,12 @@
     "deferred": 1,
     "answered_at": "2026-12-26T12:06:58+00:00"
    },
-   "active_seconds": 2969,
-   "elapsed_seconds": 2969,
+   "active_seconds": 4066,
+   "elapsed_seconds": 4066,
    "started": "2026-12-26T11:40:23+00:00",
    "finished": null,
-   "run_started": "2026-12-26T12:27:30Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51947637555"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1100"
   },
   {
    "issue": 1022,
@@ -289,7 +277,7 @@
     "deferred": 1,
     "answered_at": "2026-12-25T18:33:27+00:00"
    },
-   "active_seconds": 2953,
+   "active_seconds": 134,
    "elapsed_seconds": 4549,
    "started": "2026-12-25T18:31:31+00:00",
    "finished": "2026-12-25T19:47:20+00:00",
