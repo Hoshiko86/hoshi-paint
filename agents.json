@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [
    {
@@ -9,16 +9,30 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1073",
     "first": false,
     "state": "files",
-    "waits": "apps/desktop/i18n/context/dialogs.json, apps/desktop/i18n/en-US/dialogs.json, apps/desktop/i18n/es-ES/dialogs.json, apps/desktop/src/effect_dialog.rs, apps/desktop/src/localization/keys/dialogs.rs, apps/desktop/tests/effect_dialog.rs in use by #1072",
+    "waits": "apps/desktop/i18n/context/dialogs.json, apps/desktop/i18n/en-US/dialogs.json, apps/desktop/i18n/es-ES/dialogs.json, apps/desktop/src/effect_dialog.rs, apps/desktop/src/localization/keys/dialogs.rs, apps/desktop/tests/effect_dialog.rs in use by PR 1074",
     "held_by": [
-     "#1072"
+     "PR 1074"
     ]
    }
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
+   {
+    "pr": 1074,
+    "title": "[FX-4] Schema-driven effect dialog with live preview",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1074",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-26T01:09:48Z",
+    "since": "2026-12-26T01:09:51Z",
+    "runner_wait_since": null,
+    "blocks": [
+     1073
+    ]
+   },
    {
     "pr": 1066,
     "title": "Bot posts can't carry hidden pipeline markers from model text",
@@ -33,31 +47,31 @@
    }
   ]
  },
- "generated": "2026-12-26T00:47:28+00:00",
+ "generated": "2026-12-26T01:10:13+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
+ "agents_working": 0,
  "active": 1,
  "rows": [
   {
    "issue": 1072,
    "title": "[FX-4] Schema-driven effect dialog with live preview",
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1072",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
+   "pr": 1074,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1074",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 345,
-   "elapsed_seconds": 350,
+   "active_seconds": 1710,
+   "elapsed_seconds": 1715,
    "started": "2026-12-26T00:41:38+00:00",
    "finished": null,
-   "run_started": "2026-12-26T00:41:46Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51872395366"
+   "run_started": "2026-12-26T01:09:50Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51875517931"
   },
   {
    "issue": 1005,
