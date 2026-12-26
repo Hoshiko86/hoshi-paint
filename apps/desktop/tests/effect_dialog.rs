@@ -314,3 +314,21 @@ fn add_noise_opens_with_four_default_parameters() {
     dialog.invoke_apply();
     assert_eq!(ui.get_repeat_effect_title(), "Repeat Add Noise");
 }
+
+#[test]
+fn motion_blur_opens_with_angle_distance_and_centered_defaults() {
+    let (ui, _state) = app();
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.invoke_open("blur.motion".into());
+    let rows = dialog.get_rows();
+    assert_eq!(rows.row_count(), 3);
+    for (index, kind, value) in [
+        (0, EffectParamKind::Decimal, 25.),
+        (1, EffectParamKind::Integer, 10.),
+        (2, EffectParamKind::Boolean, 1.),
+    ] {
+        let row = rows.row_data(index).unwrap();
+        assert_eq!(row.kind, kind);
+        assert_eq!(row.value, value);
+    }
+}

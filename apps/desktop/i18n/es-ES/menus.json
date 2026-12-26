@@ -81,6 +81,7 @@
   "menu_repeat_effect": "Re&petir {effect}",
   "menu_blurs": "De&senfoques",
   "menu_gaussian_blur": "Desenfoque &gaussiano…",
+  "menu_motion_blur": "Desenfoque de &movimiento…",
   "menu_distort": "&Distorsionar",
   "menu_pixelate": "&Pixelar…",
   "menu_noise": "&Ruido",

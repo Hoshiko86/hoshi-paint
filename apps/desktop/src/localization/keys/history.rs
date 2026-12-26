@@ -40,6 +40,7 @@ catalog_keys! {
         history_levels,
         history_line_curve,
         history_magic_wand,
+        history_motion_blur,
         history_move_pixels,
         history_oldest,
         history_paint_bucket,

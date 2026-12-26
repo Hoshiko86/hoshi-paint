@@ -1,7 +1,9 @@
 use super::{
     Category, Effect, EffectError, EffectId, ParamKind, ParamSpec, Params, SourceView, TileBuf,
 };
-use crate::convert::{channel_u8, index_f64, pixel_index, saturating_u8, signed_f64, size_u64};
+use crate::convert::{
+    channel_u8, index_f64, pixel_index, saturating_i64, saturating_u8, signed_f64, size_u64,
+};
 use crate::{Color, HistoryLabel, MemoryReservation};
 
 /// Uses Paint.NET 3.36's integer kernel weights and averages alpha using
@@ -189,6 +191,160 @@ fn encode(l: f64) -> u8 {
         1.055 * l.powf(1. / 2.4) - 0.055
     };
     saturating_u8((value * 255.).round())
+}
+
+/// Uses Paint.NET 3.36's equally weighted line samples with Hoshi's bilinear
+/// interpolation and rounding. Paint.NET 5.1 switched to unpublished Gaussian
+/// weights. Comparison with 5.2 output remains a reference task for the owner.
+pub(super) struct MotionBlur;
+
+const MAX_DISTANCE: i32 = 200;
+
+impl Effect for MotionBlur {
+    fn id(&self) -> EffectId {
+        EffectId("blur.motion")
+    }
+
+    fn history_label(&self) -> HistoryLabel {
+        HistoryLabel::MotionBlur
+    }
+
+    fn category(&self) -> Category {
+        Category::Blur
+    }
+
+    fn schema(&self) -> &'static [ParamSpec] {
+        &[
+            ParamSpec {
+                id: "angle",
+                kind: ParamKind::Float {
+                    min: -180.,
+                    max: 180.,
+                    default: 25.,
+                    step: 1.,
+                },
+            },
+            ParamSpec {
+                id: "distance",
+                kind: ParamKind::Int {
+                    min: 1,
+                    max: MAX_DISTANCE,
+                    default: 10,
+                },
+            },
+            ParamSpec {
+                id: "centered",
+                kind: ParamKind::Bool { default: true },
+            },
+        ]
+    }
+
+    fn halo(&self, params: &Params) -> u32 {
+        params
+            .int(1)
+            .and_then(|d| d.try_into().ok())
+            .unwrap_or_default()
+    }
+
+    fn render(
+        &self,
+        params: &Params,
+        src: &SourceView<'_>,
+        out: &mut TileBuf,
+    ) -> Result<(), EffectError> {
+        let distance = self.halo(params);
+        let angle = params.float(0).unwrap_or_default();
+        let centered = params.bool(2).unwrap_or_default();
+        let angle = if centered {
+            angle.rem_euclid(180.)
+        } else {
+            angle
+        };
+        let count = (1 + distance) * 3 / 2;
+        let mut offsets = [(0., 0.); 301]; // (1 + 200) * 3 / 2 at maximum distance
+        let line = offsets
+            .get_mut(..pixel_index(count)?)
+            .ok_or(EffectError::InvalidParameter { param: "distance" })?;
+        let (sin, cos) = (angle + 180.).to_radians().sin_cos();
+        // Keep cardinal lines exactly on the canvas at the first row or column.
+        let dx = if angle.abs() == 90. {
+            0.
+        } else {
+            f64::from(distance) * cos
+        };
+        let dy = if angle == 0. || angle.abs() == 180. {
+            0.
+        } else {
+            -f64::from(distance) * sin
+        };
+        let (sx, sy) = if centered {
+            (-dx / 2., -dy / 2.)
+        } else {
+            (0., 0.)
+        };
+        for (i, point) in (0..count).zip(line.iter_mut()) {
+            let frac = f64::from(i) / f64::from(count - 1);
+            *point = (sx + frac * dx, sy + frac * dy);
+        }
+        for (x, y, pixel) in out.pixels_mut() {
+            *pixel = motion_pixel(src, x, y, line);
+        }
+        Ok(())
+    }
+}
+
+fn motion_pixel(src: &SourceView<'_>, x: u32, y: u32, line: &[(f64, f64)]) -> Color {
+    const EPSILON: f64 = 1e-9;
+    let (width, height) = src.canvas_size();
+    let (max_x, max_y) = (f64::from(width - 1), f64::from(height - 1));
+    let mut sum = [0.; 4];
+    let mut kept = 0.;
+    for &(dx, dy) in line {
+        let (u, v) = (f64::from(x) + dx, f64::from(y) + dy);
+        if u < -EPSILON || v < -EPSILON || u > max_x + EPSILON || v > max_y + EPSILON {
+            continue;
+        }
+        let (u, v) = (u.clamp(0., max_x), v.clamp(0., max_y));
+        for (total, sample) in sum.iter_mut().zip(bilinear(src, u, v)) {
+            *total += sample;
+        }
+        kept += 1.;
+    }
+    let [r, g, b, a] = sum;
+    if kept == 0. {
+        return src.get(i64::from(x), i64::from(y));
+    }
+    if a == 0. {
+        return Color::TRANSPARENT;
+    }
+    let alpha = a / kept;
+    let channel = |c: f64| saturating_u8((c / kept * 255. / alpha).round());
+    Color::rgba(
+        channel(r),
+        channel(g),
+        channel(b),
+        saturating_u8(alpha.round()),
+    )
+}
+
+fn bilinear(src: &SourceView<'_>, x: f64, y: f64) -> [f64; 4] {
+    let (x0, y0) = (saturating_i64(x.floor()), saturating_i64(y.floor()));
+    let (fx, fy) = (x.fract(), y.fract());
+    let mut sample = [0.; 4];
+    for (u, v, weight) in [
+        (x0, y0, (1. - fx) * (1. - fy)),
+        (x0 + 1, y0, fx * (1. - fy)),
+        (x0, y0 + 1, (1. - fx) * fy),
+        (x0 + 1, y0 + 1, fx * fy),
+    ] {
+        let c = src.get(u, v);
+        let a = f64::from(c.a);
+        let [r, g, b] = [c.r, c.g, c.b].map(|v| f64::from(v) * a / 255.);
+        for (total, value) in sample.iter_mut().zip([r, g, b, a]) {
+            *total += value * weight;
+        }
+    }
+    sample
 }
 
 #[cfg(test)]

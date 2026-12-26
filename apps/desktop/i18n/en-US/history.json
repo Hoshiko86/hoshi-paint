@@ -23,6 +23,7 @@
   "history_flip_layer_vertical": "Flip Layer Vertical",
   "history_rotate_layer_180": "Rotate Layer 180°",
   "history_gaussian_blur": "Gaussian Blur",
+  "history_motion_blur": "Motion Blur",
   "history_pixelate": "Pixelate",
   "history_add_noise": "Add Noise",
   "history_emboss": "Emboss",

@@ -70,6 +70,7 @@ fn label_key(label: HistoryLabel) -> &'static str {
         HistoryLabel::Posterize => "history_posterize",
         HistoryLabel::Sepia => "history_sepia",
         HistoryLabel::GaussianBlur => "history_gaussian_blur",
+        HistoryLabel::MotionBlur => "history_motion_blur",
         HistoryLabel::HueSaturation => "history_hue_saturation",
         HistoryLabel::Pixelate => "history_pixelate",
         HistoryLabel::AddNoise => "history_add_noise",
