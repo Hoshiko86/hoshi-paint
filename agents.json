@@ -12,10 +12,10 @@
     "title": "[FX-9] Add Noise effect (Effects \u2192 Noise)",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1098",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 3 more",
+    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 2 more",
     "auto": true,
     "opened": "2026-12-26T10:15:08Z",
-    "since": "2026-12-26T10:41:41Z",
+    "since": "2026-12-26T10:41:52Z",
     "runner_wait_since": null,
     "blocks": []
    },
@@ -33,7 +33,7 @@
    }
   ]
  },
- "generated": "2026-12-26T10:42:32+00:00",
+ "generated": "2026-12-26T10:44:12+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -44,8 +44,8 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1097",
    "pr": 1098,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1098",
-   "phase": "review",
-   "label": "Claude is reviewing",
+   "phase": "ci",
+   "label": "CI is running",
    "agent": false,
    "questions": 1,
    "answers": 1,
@@ -60,12 +60,12 @@
     "deferred": 0,
     "answered_at": "2026-12-26T10:17:41+00:00"
    },
-   "active_seconds": 3708,
-   "elapsed_seconds": 3708,
+   "active_seconds": 3808,
+   "elapsed_seconds": 3808,
    "started": "2026-12-26T09:40:44+00:00",
    "finished": null,
    "run_started": "2026-12-26T10:41:32Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51936149457"
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51936149394"
   },
   {
    "issue": 1018,
