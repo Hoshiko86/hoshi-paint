@@ -12,10 +12,10 @@
     "title": "[FX-10] Motion Blur effect (Effects \u2192 Blurs)",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1100",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 3 more",
+    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 2 more",
     "auto": true,
     "opened": "2026-12-26T12:05:04Z",
-    "since": "2026-12-26T12:27:37Z",
+    "since": "2026-12-26T12:27:47Z",
     "runner_wait_since": "2026-12-26T12:27:53Z",
     "blocks": []
    },
@@ -33,7 +33,7 @@
    }
   ]
  },
- "generated": "2026-12-26T12:28:47+00:00",
+ "generated": "2026-12-26T12:29:52+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -44,8 +44,8 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1099",
    "pr": 1100,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1100",
-   "phase": "review",
-   "label": "Claude is reviewing",
+   "phase": "ci",
+   "label": "Code scanning is running",
    "agent": false,
    "questions": 0,
    "answers": 0,
@@ -60,12 +60,12 @@
     "deferred": 1,
     "answered_at": "2026-12-26T12:06:58+00:00"
    },
-   "active_seconds": 2904,
-   "elapsed_seconds": 2904,
+   "active_seconds": 2969,
+   "elapsed_seconds": 2969,
    "started": "2026-12-26T11:40:23+00:00",
    "finished": null,
    "run_started": "2026-12-26T12:27:30Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51947637606"
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51947637555"
   },
   {
    "issue": 1022,
