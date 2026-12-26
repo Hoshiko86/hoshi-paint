@@ -12,11 +12,11 @@
     "title": "[FX-11] Median effect (Effects \u2192 Blurs) and a local histogram helper",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1103",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 2 more",
+    "waits": "CI running: core (macos-latest)",
     "auto": true,
     "opened": "2026-12-26T14:19:22Z",
-    "since": "2026-12-26T14:46:12Z",
-    "runner_wait_since": "2026-12-26T14:46:17Z",
+    "since": "2026-12-26T15:01:42Z",
+    "runner_wait_since": "2026-12-26T15:01:42Z",
     "blocks": []
    },
    {
@@ -33,7 +33,7 @@
    }
   ]
  },
- "generated": "2026-12-26T14:48:12+00:00",
+ "generated": "2026-12-26T15:01:42+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -45,7 +45,7 @@
    "pr": 1103,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1103",
    "phase": "ci",
-   "label": "Code scanning is running",
+   "label": "CI is running",
    "agent": false,
    "questions": 0,
    "answers": 0,
@@ -60,12 +60,12 @@
     "deferred": 1,
     "answered_at": "2026-12-26T14:21:31+00:00"
    },
-   "active_seconds": 4027,
-   "elapsed_seconds": 4027,
+   "active_seconds": 4837,
+   "elapsed_seconds": 4837,
    "started": "2026-12-26T13:41:05+00:00",
    "finished": null,
-   "run_started": "2026-12-26T14:45:51Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51963235577"
+   "run_started": "2026-12-26T15:01:41Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51963235510"
   },
   {
    "issue": 1026,
