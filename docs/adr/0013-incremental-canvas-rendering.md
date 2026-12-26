@@ -93,10 +93,12 @@ from gamma-correct mipmaps ([roadmap][road], checked 2026-12-26).
   identity check invalidates it. Levels reserve the cache budget. When they
   don't fit, the view falls back to point sampling and never fails an edit.
 - At device zoom *z* in [1/8, 1) the view samples level
-  `floor(log2(1 / z))` bilinearly. Below 1/8, where the cache doesn't build
-  whole tiles today, and inside live-edit bounds (§3), each screen pixel
-  averages a 4×4 grid of direct samples in the same space. A stroke then
-  looks the same before and after its commit, within ±2 per channel.
+  `floor(log2(1 / z))` bilinearly. Tiles inside live-edit bounds (§3) are
+  composited into scratch tiles and run through the same mip filter,
+  uncached, so committing a stroke changes no pixel by more than ±1. Below
+  1/8, where the cache doesn't build whole tiles today, committed and live
+  pixels alike average a 4×4 grid of direct samples per screen pixel. That
+  grid can miss a thin feature: it is the bounded-cost fallback, not exact.
 - Below 100 % both image sizes take the viewport path. At 100 % and above,
   output is unchanged: pixels stay crisp, as in Paint.NET.
 

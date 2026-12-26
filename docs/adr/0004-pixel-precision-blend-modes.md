@@ -182,7 +182,7 @@ frame — too slow on one core. Therefore:
 7. **`BLND` chunk** — `core/src/project.rs`, `core/src/project/read.rs`,
    `docs/FILE_FORMAT.md` · 5, ADR 0020 slice 1 · write and read the layer
    blend chunk, unknown-mode rejection (amended 2026-12-26).
-8. **Layer Properties dialog** — desktop layer properties file + `.slint` · 5 ·
+8. **Layer Properties dialog** — desktop layer properties file + `.slint` · 5, 7 ·
    blend dropdown with localized labels.
 9. **Linear-light option** — core composite + document property + V3
    `blend_space`, then a desktop slice for its UI · 7 · §2a; Encoded output

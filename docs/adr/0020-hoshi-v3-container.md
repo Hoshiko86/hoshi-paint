@@ -46,7 +46,9 @@ fields, comes a chunk list: `u32 count`, then per chunk `[u8; 4] tag`,
 means **critical**: a reader that doesn't know it fails with `NewerFeature`.
 Lowercase means **ancillary**: unknown ones are skipped. Tags are unique
 within their list, and each list holds at most 64 chunks of at most 16 MiB.
-Reserved tags: `ICCP` (document ICC profile, critical, ADR 0005) and `BLND`
+Ancillary chunks are **disposable by definition**: a reader that doesn't
+know one drops it, and its next save omits it. Data whose loss would change
+the image or the user's work must use a critical tag. Reserved tags: `ICCP` (document ICC profile, critical, ADR 0005) and `BLND`
 (layer blend mode, critical, ADR 0004). Both are rejected until their
 features land. V3 writers write empty lists today.
 
@@ -64,10 +66,11 @@ payload. Codec 0 = raw row-major pixels. Codec 1 = one `lz4_flex` block of
 the same bytes. The writer uses codec 1 only when it is smaller. The reader
 knows the exact decoded size from the tile's cropped dimensions and the
 pixel format. It reserves that size from the memory budget first, then
-rejects a payload over the lz4 bound for that size, a decode that doesn't
-fill the buffer exactly, or an unknown codec (`InvalidData`). Codes 2–255
-are reserved for later codecs (for example zstd or a channel-split filter)
-and need no version bump.
+rejects a payload over the lz4 bound for that size or a decode that doesn't
+fill the buffer exactly (`InvalidData`). Codes 2–255 are reserved for later
+codecs (for example zstd or a channel-split filter) and need no version
+bump. A reader that meets one fails with `NewerFeature`, not `InvalidData`,
+because the file is valid.
 
 **6. Unchanged:** a whole-file CRC-32 at the end, streaming read and write,
 atomic save through a sibling temporary file, tile order unspecified, and

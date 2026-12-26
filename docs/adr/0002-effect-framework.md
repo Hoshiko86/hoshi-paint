@@ -106,15 +106,19 @@ renders most effects on the GPU at 32-bit float per channel
   doc comment then cites that decision. An issue that would copy one stops
   and asks.
 
-Audit of main @ `ce792fc` (read in code, not measured): Hue / Saturation
-(three 8-bit steps; #1116 fixes only the hue truncation), Sepia (truncated
-luma into a truncated curve, then a blend), Brightness / Contrast and Black
-and White (truncated luma; Brightness / Contrast's shift truncates toward
-zero), Gaussian Blur's encoded-gamma path (truncating RGB and alpha
-divisions) break the rule. Invert Colors and Alpha, Levels, Posterize,
-Pixelate, Median, Motion Blur, Reduce Noise, Add Noise (its truncation acts
-on generated noise, not image data), Emboss, Outline and Relief already
-follow it, or quantize once by design.
+Audit of main @ `ce792fc` (read in code, not measured). These break the
+precision rules: Hue / Saturation (three 8-bit steps; #1116 fixes only the
+hue truncation), Sepia (truncated luma into a truncated curve, then a
+blend), Brightness / Contrast and Black and White (truncated luma, and
+Brightness / Contrast's shift truncates toward zero), Gaussian Blur's
+encoded-gamma path (truncating RGB and alpha divisions), Emboss (8-bit luma
+per sample, truncated sum) and Reduce Noise (truncated rank). These copy
+quirks that await the owner's review: Emboss and Relief read the hidden RGB
+under transparent pixels, Reduce Noise lightens flat areas, Pixelate takes
+each cell's color from its four corners, and Motion Blur weighs its samples
+evenly (Paint.NET 5.1 moved away from that). Invert Colors and Alpha,
+Levels, Posterize, Median, Outline and Add Noise (its truncation acts on
+generated noise, not image data) follow the rule.
 
 **3. Jobs run in the controller with std threads; no shared mutable state.**
 
