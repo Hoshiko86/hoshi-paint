@@ -95,10 +95,10 @@
    }
   ]
  },
- "generated": "2026-12-26T19:00:56+00:00",
+ "generated": "2026-12-26T19:01:55+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
- "active": 3,
+ "active": 2,
  "rows": [
   {
    "issue": 1124,
@@ -114,8 +114,8 @@
    "attempts": 1,
    "fix_rounds": 1,
    "audit": null,
-   "active_seconds": 2146,
-   "elapsed_seconds": 2146,
+   "active_seconds": 2205,
+   "elapsed_seconds": 2205,
    "started": "2026-12-26T18:25:10+00:00",
    "finished": null,
    "run_started": "2026-12-26T18:59:40Z",
@@ -144,32 +144,11 @@
     "answered_at": "2026-12-26T18:19:20+00:00"
    },
    "active_seconds": 3144,
-   "elapsed_seconds": 4793,
+   "elapsed_seconds": 4852,
    "started": "2026-12-26T17:41:03+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1117"
-  },
-  {
-   "issue": 1125,
-   "title": "[VIEW-5] Zoomed-out canvas averages pixels instead of skipping them (ADR 0013 \u00a76)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1125",
-   "pr": 1129,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1129",
-   "phase": "merging",
-   "label": "Ready, waiting to merge",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2140,
-   "elapsed_seconds": 2142,
-   "started": "2026-12-26T18:25:14+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1129"
   },
   {
    "issue": 1032,
@@ -736,6 +715,27 @@
    "finished": "2026-12-26T17:21:21+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1111"
+  },
+  {
+   "issue": 1125,
+   "title": "[VIEW-5] Zoomed-out canvas averages pixels instead of skipping them (ADR 0013 \u00a76)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1125",
+   "pr": 1129,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1129",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 2146,
+   "elapsed_seconds": 2148,
+   "started": "2026-12-26T18:25:14+00:00",
+   "finished": "2026-12-26T19:01:02+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1129"
   }
  ]
 }
