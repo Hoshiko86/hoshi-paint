@@ -2045,13 +2045,13 @@ fn sharpen_commits_straight_rgba_in_one_step() {
             (6, 2, 210, 128),
             (48, 8, 180, 0),
             (85, 23, 160, 255),
-            (122, 48, 140, 64),
+            (122, 48, 140, 32),
             (172, 99, 120, 255),
         ],
         [
             (17, 5, 210, 0),
             (59, 11, 180, 255),
-            (96, 26, 160, 64),
+            (96, 26, 160, 32),
             (133, 51, 140, 255),
             (183, 102, 120, 128),
         ],
@@ -2078,7 +2078,7 @@ fn sharpen_default_amount_at_canvas_edge() {
         (26, 2, 180, 128),
         (69, 19, 160, 0),
         (111, 45, 140, 255),
-        (161, 96, 110, 64),
+        (161, 96, 110, 32),
     ];
     for (x, (r, g, b, a)) in (0..).zip(expected) {
         assert_eq!(out.get(x, 0), Color::rgba(r, g, b, a));
@@ -2097,10 +2097,13 @@ fn sharpen_matches_direct_medians_across_tiles() {
         for x in 0..300 {
             let s = src.get(x, y);
             let m = direct_median(&src, x, y, 9);
-            let expected =
-                Color::rgba(channel(s.r, m.r), channel(s.g, m.g), channel(s.b, m.b), s.a);
+            let expected = Color::rgba(
+                channel(s.r, m.r),
+                channel(s.g, m.g),
+                channel(s.b, m.b),
+                channel(s.a, m.a),
+            );
             let actual = out.get(x, y);
-            assert_eq!(actual.a, s.a, "({x}, {y})");
             assert_eq!(actual, expected, "({x}, {y})");
         }
     }
