@@ -347,3 +347,19 @@ fn median_opens_with_radius_and_percentile_defaults() {
         assert_eq!(row.value, value);
     }
 }
+
+#[test]
+fn outline_opens_with_thickness_and_intensity_defaults() {
+    let (ui, _state) = app();
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.invoke_open("stylize.outline".into());
+    assert_eq!(dialog.get_title(), "Outline");
+    let rows = dialog.get_rows();
+    assert_eq!(rows.row_count(), 2);
+    for (index, label, value) in [(0, "Thickness", 3.), (1, "Intensity", 50.)] {
+        let row = rows.row_data(index).unwrap();
+        assert_eq!(row.label, label);
+        assert_eq!(row.kind, EffectParamKind::Integer);
+        assert_eq!(row.value, value);
+    }
+}

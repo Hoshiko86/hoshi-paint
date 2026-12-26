@@ -44,6 +44,7 @@ catalog_keys! {
         history_motion_blur,
         history_move_pixels,
         history_oldest,
+        history_outline,
         history_paint_bucket,
         history_paste,
         history_paste_into_new_layer,

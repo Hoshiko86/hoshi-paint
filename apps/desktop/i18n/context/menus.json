@@ -89,6 +89,7 @@
   "menu_add_noise": "Opens the Add Noise dialog. Keep one & before the access-key letter.",
   "menu_stylize": "Submenu for stylize effects. Keep one & before the access-key letter.",
   "menu_emboss": "Opens the Emboss dialog. Keep one & before the access-key letter.",
+  "menu_outline": "Opens the Outline dialog. Keep one & before the access-key letter.",
   "menu_relief": "Opens the Relief dialog. Keep one & before the access-key letter.",
   "menu_help": "Menu bar heading for application information. One short word. Menu item; keep one & before the access-key letter.",
   "menu_about": "Help command showing application details. Preserve Hoshi Paint. Keep to one short line. Menu item; keep one & before the access-key letter.",

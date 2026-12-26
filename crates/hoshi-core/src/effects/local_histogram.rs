@@ -64,3 +64,16 @@ fn update(bins: &mut Bins, c: Color, change: impl Fn(&mut u32)) {
         change(&mut channel[usize::from(value)]);
     }
 }
+
+/// Returns the first bin reaching the requested rank, treating zero as one.
+pub(super) fn percentile(channel: &[u32; 256], rank: u32) -> u8 {
+    let rank = rank.max(1);
+    let mut sum = 0;
+    for (value, count) in (0..=u8::MAX).zip(channel) {
+        sum += count;
+        if sum >= rank {
+            return value;
+        }
+    }
+    u8::MAX
+}

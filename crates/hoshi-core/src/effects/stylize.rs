@@ -1,6 +1,9 @@
 use super::{
     Category, Effect, EffectError, EffectId, ParamKind, ParamSpec, Params, PixelOp, SourceView,
-    TileBuf, adjust::BlackAndWhite, defaults,
+    TileBuf,
+    adjust::BlackAndWhite,
+    defaults,
+    local_histogram::{self, percentile},
 };
 use crate::convert::{channel_u8, saturating_i32, saturating_u8};
 use crate::{Color, HistoryLabel};
@@ -58,6 +61,73 @@ impl Effect for Emboss {
             *pixel = Color::rgba(v, v, v, 255);
         }
         Ok(())
+    }
+}
+
+/// Uses the first bin reaching each rank, like Median. Pinta's Paint.NET
+/// 3.36 scan goes one bin past it, turning uniform alpha 128 into 129.
+/// The Paint.NET 5.2 Quality setting is omitted. Comparing against 5.2
+/// output remains a reference task for the owner.
+pub(super) struct Outline;
+
+impl Effect for Outline {
+    fn id(&self) -> EffectId {
+        EffectId("stylize.outline")
+    }
+
+    fn history_label(&self) -> HistoryLabel {
+        HistoryLabel::Outline
+    }
+
+    fn category(&self) -> Category {
+        Category::Stylize
+    }
+
+    fn schema(&self) -> &'static [ParamSpec] {
+        &[
+            ParamSpec {
+                id: "thickness",
+                kind: ParamKind::Int {
+                    min: 1,
+                    max: 200,
+                    default: 3,
+                },
+            },
+            ParamSpec {
+                id: "intensity",
+                kind: ParamKind::Int {
+                    min: 0,
+                    max: 100,
+                    default: 50,
+                },
+            },
+        ]
+    }
+
+    fn halo(&self, params: &Params) -> u32 {
+        params
+            .int(0)
+            .and_then(|t| t.try_into().ok())
+            .unwrap_or_default()
+    }
+
+    fn render(
+        &self,
+        params: &Params,
+        src: &SourceView<'_>,
+        out: &mut TileBuf,
+    ) -> Result<(), EffectError> {
+        let intensity = params
+            .int(1)
+            .and_then(|i| u32::try_from(i).ok())
+            .filter(|&i| i <= 100)
+            .ok_or(EffectError::InvalidParameter { param: "intensity" })?;
+        local_histogram::render(src, out, self.halo(params), |area, [r, g, b, a]| {
+            let low = area * (100 - intensity) / 200;
+            let high = area * (100 + intensity) / 200;
+            let edge = |channel| 255 - (percentile(channel, high) - percentile(channel, low));
+            Color::rgba(edge(r), edge(g), edge(b), percentile(a, high))
+        })
     }
 }
 
