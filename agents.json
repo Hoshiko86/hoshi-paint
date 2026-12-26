@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 1,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [],
   "held": [],
@@ -21,32 +21,11 @@
    }
   ]
  },
- "generated": "2026-12-26T03:25:47+00:00",
+ "generated": "2026-12-26T03:26:54+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
-  {
-   "issue": 1075,
-   "title": "[FX-5] Adjustments and Effects menus, shortcuts and Repeat (Ctrl+F)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1075",
-   "pr": 1077,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1077",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 1,
-   "answers": 1,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2386,
-   "elapsed_seconds": 2389,
-   "started": "2026-12-26T02:45:58+00:00",
-   "finished": null,
-   "run_started": "2026-12-26T03:14:21Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51888936960"
-  },
   {
    "issue": 1005,
    "title": "[ADR19-P0] Scan .slint files in ui/ subfolders too",
@@ -635,6 +614,27 @@
    "finished": "2026-12-26T02:45:38+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1076"
+  },
+  {
+   "issue": 1075,
+   "title": "[FX-5] Adjustments and Effects menus, shortcuts and Repeat (Ctrl+F)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1075",
+   "pr": 1077,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1077",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 1,
+   "answers": 1,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 2411,
+   "elapsed_seconds": 2414,
+   "started": "2026-12-26T02:45:58+00:00",
+   "finished": "2026-12-26T03:26:12+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1077"
   },
   {
    "issue": 1006,
