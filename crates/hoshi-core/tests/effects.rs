@@ -291,6 +291,27 @@ fn hue_saturation_pixels() {
 }
 
 #[test]
+fn hue_saturation_keeps_fractional_hue() {
+    let op = adjustments()[2];
+    let lighten = validate(op.schema(), &[Int(0), Int(100), Int(1)]).unwrap();
+    let gradient = |g| op.apply(&lighten, Color::rgba(255, g, 0, 255));
+    for g in 0..=4 {
+        assert_eq!(gradient(g), Color::rgba(255, g + 2, 2, 255));
+    }
+
+    let rotate = validate(op.schema(), &[Int(30), Int(100), Int(0)]).unwrap();
+    assert_eq!(
+        op.apply(&rotate, Color::rgba(255, 3, 0, 255)),
+        Color::rgba(255, 131, 0, 255)
+    );
+
+    let mut greens: Vec<_> = (0..=255).map(|g| gradient(g).g).collect();
+    assert!(greens.is_sorted());
+    greens.dedup();
+    assert!(greens.len() >= 250, "only {} distinct greens", greens.len());
+}
+
+#[test]
 fn hue_saturation_rejects_out_of_range_parameters() {
     let schema = adjustments()[2].schema();
     for (values, param) in [

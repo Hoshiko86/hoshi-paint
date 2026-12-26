@@ -119,8 +119,8 @@ impl PixelOp for BrightnessContrast {
 }
 
 /// Uses Paint.NET 3.36's saturation step and lightness constants via Pinta.
-/// Hoshi rotates hue in f64 and blends lightness with a divisor of 255
-/// instead of 256 so full white stays 255 rather than 254.
+/// Unlike 3.36, Hoshi keeps fractional hue in f64 to prevent gradient banding.
+/// Lightness blending uses a divisor of 255 instead of 256 so full white stays 255.
 /// Comparison with Paint.NET 5.2 output is pending owner review.
 pub(super) struct HueSaturation;
 
@@ -186,6 +186,9 @@ impl PixelOp for HueSaturation {
 }
 
 fn rotate_hue(rgb: [u8; 3], offset: i32) -> [u8; 3] {
+    if offset == 0 {
+        return rgb;
+    }
     let [r, g, b] = rgb.map(|v| f64::from(v) / 255.0);
     let max = r.max(g).max(b);
     let delta = max - r.min(g).min(b);
@@ -200,7 +203,7 @@ fn rotate_hue(rgb: [u8; 3], offset: i32) -> [u8; 3] {
     } else {
         60.0 * ((r - g) / delta + 4.0)
     };
-    let hue = hue.rem_euclid(360.0).trunc() + f64::from(offset);
+    let hue = hue.rem_euclid(360.0) + f64::from(offset);
     let sector = hue.rem_euclid(360.0) / 60.0;
     let saturation = delta / max;
     let chroma = max * saturation;
