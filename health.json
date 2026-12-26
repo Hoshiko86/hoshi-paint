@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-25T19:00:16+00:00",
+ "generated": "2026-12-26T02:06:35+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "74bd8d6",
+ "sha": "69546dc",
  "metrics": {
   "coverage": {
    "crates": [
@@ -9,32 +9,32 @@
      "package": "hoshi-core",
      "path": "crates/hoshi-core/",
      "floor": 96,
-     "lines": 9669,
-     "covered": 9369,
+     "lines": 9945,
+     "covered": 9637,
      "percent": 96.9
     },
     {
      "package": "hoshi-controller",
      "path": "crates/hoshi-controller/",
      "floor": 97,
-     "lines": 4496,
-     "covered": 4419,
-     "percent": 98.29
+     "lines": 4567,
+     "covered": 4482,
+     "percent": 98.14
     },
     {
      "package": "hoshi-desktop",
      "path": "apps/desktop/",
      "floor": 82,
-     "lines": 11474,
-     "covered": 10335,
-     "percent": 90.07
+     "lines": 11555,
+     "covered": 10422,
+     "percent": 90.19
     }
    ],
-   "percent": 94.09,
+   "percent": 94.15,
    "source": {
-    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51814597213",
-    "sha": "b41ae66",
-    "date": "2026-12-25T16:28:29Z"
+    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51865788238",
+    "sha": "2f7f2ba",
+    "date": "2026-12-25T23:41:51Z"
    },
    "ok": true
   },
@@ -43,17 +43,17 @@
     {
      "kind": "Logic (unit)",
      "what": "core and controller unit tests in src/",
-     "count": 201
+     "count": 205
     },
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 536
+     "count": 560
     },
     {
      "kind": "UI (headless)",
      "what": "desktop tests on Slint's testing backend",
-     "count": 453
+     "count": 465
     },
     {
      "kind": "Native smoke",
@@ -63,18 +63,18 @@
     {
      "kind": "Tooling",
      "what": "xtask and scripts/ tests",
-     "count": 246
+     "count": 256
     }
    ],
-   "total": 1450,
+   "total": 1500,
    "ci": {
-    "executed": 1252,
+    "executed": 1291,
     "failures": 0,
-    "seconds": 32.2,
+    "seconds": 43.8,
     "source": {
-     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51814597213",
-     "sha": "b41ae66",
-     "date": "2026-12-25T16:28:29Z"
+     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51865788238",
+     "sha": "2f7f2ba",
+     "date": "2026-12-25T23:41:51Z"
     }
    },
    "ok": true
@@ -268,16 +268,16 @@
     {
      "area": "Adjustments",
      "done": 0,
-     "partial": 5,
+     "partial": 7,
      "planned": 0,
-     "missing": 9
+     "missing": 7
     },
     {
      "area": "Effects",
      "done": 0,
-     "partial": 0,
+     "partial": 1,
      "planned": 0,
-     "missing": 50
+     "missing": 49
     },
     {
      "area": "Colors & palettes",
@@ -316,23 +316,23 @@
     }
    ],
    "done": 69,
-   "partial": 51,
+   "partial": 54,
    "planned": 10,
-   "missing": 95,
+   "missing": 92,
    "rows": 225,
-   "percent": 42.0,
+   "percent": 42.7,
    "done_percent": 30.7,
-   "as_of": "2026-12-24",
-   "doc_changed": "2026-12-24T23:42:00Z",
-   "merged_since": 20,
+   "as_of": "2026-12-25",
+   "doc_changed": "2026-12-25T23:41:48Z",
+   "merged_since": 4,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 379,
-    "with_questions": 46,
-    "percent_clean": 87.9,
-    "questions": 58,
+    "issues": 387,
+    "with_questions": 49,
+    "percent_clean": 87.3,
+    "questions": 61,
     "owner_pings": 23,
     "worst": [
      {
@@ -362,8 +362,8 @@
       "questions": 2,
       "owner_pings": 1,
       "started": "2026-12-25T16:56:26+00:00",
-      "closed": null,
-      "cycle_hours": null
+      "closed": "2026-12-25T21:00:12+00:00",
+      "cycle_hours": 4.06
      },
      {
       "number": 1028,
@@ -398,130 +398,18 @@
     ]
    },
    "cycle": {
-    "closed": 306,
+    "closed": 314,
     "median_hours": 0.69,
-    "p85_hours": 4.72,
+    "p85_hours": 3.94,
     "in_progress": [
      {
-      "number": 1040,
-      "title": "[SAVE-4] Flat export reuses the staged composite instead of building a second one",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1040",
-      "started": "2026-12-25T15:42:31+00:00"
-     },
-     {
-      "number": 1035,
-      "title": "[ADJ-3] Posterize and Sepia adjustments in the core",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1035",
-      "started": "2026-12-25T18:31:31+00:00"
-     },
-     {
-      "number": 1032,
-      "title": "[ADR19-P11] Move the menu strings into their own Slint global",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1032",
-      "started": "2026-12-25T16:56:26+00:00"
+      "number": 1073,
+      "title": "[ADJ-6] Hue / Saturation adjustment",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1073",
+      "started": "2026-12-26T01:31:48+00:00"
      }
     ],
     "recent": [
-     {
-      "number": 961,
-      "title": "[SELJSON-1] Paste Selection geometry: polygon selection area in core and controller",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/961",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-24T06:10:44+00:00",
-      "closed": "2026-12-24T07:20:06+00:00",
-      "cycle_hours": 1.16
-     },
-     {
-      "number": 970,
-      "title": "[SELJSON-2] Desktop: clipboard text writes and the selection JSON codec",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/970",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-24T06:41:21+00:00",
-      "closed": "2026-12-24T07:23:06+00:00",
-      "cycle_hours": 0.7
-     },
-     {
-      "number": 976,
-      "title": "[CLEAN-42] Move panel follow and snap motion out of panel_windows/owned.rs",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/976",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-24T07:41:08+00:00",
-      "closed": "2026-12-24T08:22:18+00:00",
-      "cycle_hours": 0.69
-     },
-     {
-      "number": 977,
-      "title": "[CLEAN-43] Move history_store unit tests into history_store/tests.rs",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/977",
-      "questions": 1,
-      "owner_pings": 0,
-      "started": "2026-12-24T07:41:10+00:00",
-      "closed": "2026-12-24T08:32:28+00:00",
-      "cycle_hours": 0.85
-     },
-     {
-      "number": 982,
-      "title": "[BUCKET-3] Paint Bucket fill style: hatch patterns in core and controller",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/982",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-24T08:40:25+00:00",
-      "closed": "2026-12-24T09:29:44+00:00",
-      "cycle_hours": 0.82
-     },
-     {
-      "number": 969,
-      "title": "[IMPORT-1] Import From File as a new layer: core and controller",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/969",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-24T07:20:24+00:00",
-      "closed": "2026-12-24T09:46:40+00:00",
-      "cycle_hours": 2.44
-     },
-     {
-      "number": 974,
-      "title": "[SELJSON-3] Edit menu: Copy Selection and Paste Selection with combine modes",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/974",
-      "questions": 1,
-      "owner_pings": 0,
-      "started": "2026-12-24T09:46:58+00:00",
-      "closed": "2026-12-24T10:32:31+00:00",
-      "cycle_hours": 0.76
-     },
-     {
-      "number": 988,
-      "title": "[CTEST-6] Pin brush path smoothing with exact tests",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/988",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-24T10:41:58+00:00",
-      "closed": "2026-12-24T11:29:11+00:00",
-      "cycle_hours": 0.79
-     },
-     {
-      "number": 975,
-      "title": "[PASTE-7] Prompt to expand the canvas when a paste is larger than the image",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/975",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-24T10:33:04+00:00",
-      "closed": "2026-12-24T11:35:56+00:00",
-      "cycle_hours": 1.05
-     },
-     {
-      "number": 987,
-      "title": "[BUCKET-4] Paint Bucket Fill choice in the tool options bar",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/987",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-24T11:36:18+00:00",
-      "closed": "2026-12-24T12:12:40+00:00",
-      "cycle_hours": 0.61
-     },
      {
       "number": 985,
       "title": "[CLONE-1] Clone Stamp stroke in core: copy pixels from a source offset",
@@ -721,6 +609,106 @@
       "started": "2026-12-25T15:42:31+00:00",
       "closed": "2026-12-25T18:01:21+00:00",
       "cycle_hours": 2.31
+     },
+     {
+      "number": 1040,
+      "title": "[SAVE-4] Flat export reuses the staged composite instead of building a second one",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1040",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-25T15:42:31+00:00",
+      "closed": "2026-12-25T19:40:10+00:00",
+      "cycle_hours": 3.96
+     },
+     {
+      "number": 1035,
+      "title": "[ADJ-3] Posterize and Sepia adjustments in the core",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1035",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-25T18:31:31+00:00",
+      "closed": "2026-12-25T19:47:24+00:00",
+      "cycle_hours": 1.26
+     },
+     {
+      "number": 1032,
+      "title": "[ADR19-P11] Move the menu strings into their own Slint global",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1032",
+      "questions": 2,
+      "owner_pings": 1,
+      "started": "2026-12-25T16:56:26+00:00",
+      "closed": "2026-12-25T21:00:12+00:00",
+      "cycle_hours": 4.06
+     },
+     {
+      "number": 1057,
+      "title": "[FX-2] Controller effect API: begin, adjust, apply, cancel",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1057",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-25T20:44:27+00:00",
+      "closed": "2026-12-25T21:20:52+00:00",
+      "cycle_hours": 0.61
+     },
+     {
+      "number": 1062,
+      "title": "[ADR19-P12] Move tool option state into a ToolOptionsState global",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1062",
+      "questions": 1,
+      "owner_pings": 0,
+      "started": "2026-12-25T21:40:58+00:00",
+      "closed": "2026-12-25T22:36:05+00:00",
+      "cycle_hours": 0.92
+     },
+     {
+      "number": 1056,
+      "title": "[FX-1] Gaussian Blur effect in the core",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1056",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-25T20:44:24+00:00",
+      "closed": "2026-12-25T23:16:41+00:00",
+      "cycle_hours": 2.54
+     },
+     {
+      "number": 1064,
+      "title": "[ADR19-P13] Move image settings dialog state into an ImageSettingsState global",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1064",
+      "questions": 1,
+      "owner_pings": 0,
+      "started": "2026-12-25T22:42:08+00:00",
+      "closed": "2026-12-25T23:26:36+00:00",
+      "cycle_hours": 0.74
+     },
+     {
+      "number": 1067,
+      "title": "[ADR19-P14] Move Layer Properties dialog state into a LayerPropertiesState global",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1067",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-25T23:26:53+00:00",
+      "closed": "2026-12-26T00:03:31+00:00",
+      "cycle_hours": 0.61
+     },
+     {
+      "number": 1069,
+      "title": "[FX-3] Repeat the last effect in the controller",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1069",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-25T23:40:21+00:00",
+      "closed": "2026-12-26T00:20:27+00:00",
+      "cycle_hours": 0.67
+     },
+     {
+      "number": 1072,
+      "title": "[FX-4] Schema-driven effect dialog with live preview",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1072",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-26T00:41:38+00:00",
+      "closed": "2026-12-26T01:31:35+00:00",
+      "cycle_hours": 0.83
      }
     ]
    },
@@ -734,13 +722,13 @@
     "count": 4,
     "percent": 0.4,
     "runner": {
-     "count": 80,
-     "percent": 8.0,
+     "count": 81,
+     "percent": 8.1,
      "by_platform": [
       {
        "platform": "macOS",
-       "count": 80,
-       "delay_minutes": 3336.5
+       "count": 81,
+       "delay_minutes": 3360.1
       }
      ]
     },
@@ -748,8 +736,8 @@
      "count": 1,
      "percent": 0.1
     },
-    "infra_reruns": 81,
-    "reruns": 102,
+    "infra_reruns": 82,
+    "reruns": 105,
     "recent": [
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51187613418",
@@ -802,19 +790,19 @@
     ]
    },
    "main": {
-    "runs": 107,
-    "green": 75,
+    "runs": 101,
+    "green": 72,
     "red": 5,
-    "red_no_runner": 7,
-    "cancelled": 20,
-    "percent": 93.8,
-    "percent_with_no_runner": 86.2,
+    "red_no_runner": 6,
+    "cancelled": 18,
+    "percent": 93.5,
+    "percent_with_no_runner": 86.7,
     "last": "success"
    },
    "together": {
-    "merges": 164,
-    "unseen": 74,
-    "percent": 45.1,
+    "merges": 176,
+    "unseen": 78,
+    "percent": 44.3,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -866,70 +854,93 @@
     "last_break": "2026-12-21T21:19:05Z",
     "window_days": 30
    },
-   "red_first_try": 271,
+   "red_first_try": 270,
    "minutes": [
     {
      "job": "Linux",
-     "median": 5.68,
-     "runs": 12
+     "median": 5.7,
+     "runs": 13
     },
     {
      "job": "Windows",
-     "median": 11.49,
-     "runs": 12
+     "median": 11.83,
+     "runs": 13
     },
     {
      "job": "ci-ok",
      "median": 0.05,
-     "runs": 10
+     "runs": 12
     },
     {
      "job": "coverage",
      "median": 7.6,
-     "runs": 11
+     "runs": 13
     },
     {
      "job": "macOS",
-     "median": 9.48,
-     "runs": 11
+     "median": 9.33,
+     "runs": 12
     },
     {
      "job": "plan",
-     "median": 0.26,
-     "runs": 12
+     "median": 0.25,
+     "runs": 13
     },
     {
      "job": "project-sync-tests",
      "median": 0.1,
-     "runs": 12
+     "runs": 13
     }
    ],
    "ok": true
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 287,
-    "ready_first": 267,
-    "percent": 93.0
+    "reviewed": 288,
+    "ready_first": 270,
+    "percent": 93.8
    },
    "stuck": {
-    "open": [
-     {
-      "number": 1051,
-      "title": "[ADR19-P11] Move the menu strings into their own Slint global",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1051",
-      "hours": 1.0
-     }
-    ],
-    "count": 1,
+    "open": [],
+    "count": 0,
     "median_ready_to_merge_hours": 0.21,
-    "merged": 276
+    "merged": 279
    },
    "ok": true
   },
   "auditor": {
    "window_days": 90,
    "audits": [
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1076#issuecomment-8081889318",
+     "result": "evaluated",
+     "commit": "634f8c7118d80f814fb471b0ccdc04477f8c135c",
+     "tokens": 80332,
+     "date": "2026-12-26T01:57:46Z",
+     "number": 1076,
+     "title": "[ADJ-6] Hue / Saturation adjustment",
+     "findings": 2
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1066#issuecomment-8078749748",
+     "result": "evaluated",
+     "commit": "00d98ade0cbb9b989db3e5970acdd5bd612f4db0",
+     "tokens": 56834,
+     "date": "2026-12-25T23:12:59Z",
+     "number": 1066,
+     "title": "Bot posts can't carry hidden pipeline markers from model text",
+     "findings": 5
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1059#issuecomment-8076474909",
+     "result": "evaluated",
+     "commit": "b49da4c3c65847ec3ffb9c9e562077cddaa714f1",
+     "tokens": null,
+     "date": "2026-12-25T21:08:45Z",
+     "number": 1059,
+     "title": "[FX-1] Gaussian Blur effect in the core",
+     "findings": 3
+    },
     {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1054#issuecomment-8074133146",
      "result": "evaluated",
@@ -967,7 +978,7 @@
      "tokens": 91790,
      "date": "2026-12-25T16:45:50Z",
      "number": 1047,
-     "title": "Agent pipeline: current catalog paths, smoke in CI, scope check, run records, evidence-based withdrawal",
+     "title": "Agent pipeline: current catalog paths, smoke in CI, scope check, run records",
      "findings": 5
     },
     {
@@ -977,7 +988,7 @@
      "tokens": 89665,
      "date": "2026-12-25T16:37:29Z",
      "number": 1047,
-     "title": "Agent pipeline: current catalog paths, smoke in CI, scope check, run records, evidence-based withdrawal",
+     "title": "Agent pipeline: current catalog paths, smoke in CI, scope check, run records",
      "findings": 5
     },
     {
@@ -1491,24 +1502,24 @@
      "findings": 6
     }
    ],
-   "evaluated": 56,
+   "evaluated": 59,
    "not_evaluated": 0,
    "severity": {
-    "high": 30,
-    "medium": 99,
-    "low": 41
+    "high": 33,
+    "medium": 105,
+    "low": 42
    },
    "novelty": {
-    "new_valid": 164,
+    "new_valid": 172,
     "new_invalid": 2,
-    "already_known": 4,
+    "already_known": 6,
     "unclear": 0
    },
    "dispositions": {
-    "accepted": 103,
+    "accepted": 110,
     "resolved": 2,
-    "declined": 4,
-    "deferred": 61
+    "declined": 5,
+    "deferred": 63
    },
    "deferred_unfiled": 0,
    "new_valid": [
@@ -2167,9 +2178,151 @@
     {
      "id": "F2",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1054#issuecomment-8074133146"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1059#issuecomment-8076474909"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1059#issuecomment-8076474909"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1066#issuecomment-8078749748"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1066#issuecomment-8078749748"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1066#issuecomment-8078749748"
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1066#issuecomment-8078749748"
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1066#issuecomment-8078749748"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1076#issuecomment-8081889318"
     }
    ],
    "findings": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1076#issuecomment-8081889318",
+     "number": 1076,
+     "title": "[ADJ-6] Hue / Saturation adjustment",
+     "date": "2026-12-26T01:57:46Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Hue/Saturation with default parameters (0,100,0) still zeroes RGB under fully transparent pixels because the a==0 check runs before the identity check, so (12,34,56,0) becomes (0,0,0,0)."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1076#issuecomment-8081889318",
+     "number": 1076,
+     "title": "[ADJ-6] Hue / Saturation adjustment",
+     "date": "2026-12-26T01:57:46Z",
+     "severity": "medium",
+     "disposition": "declined",
+     "issue": null,
+     "summary": "Source hue is truncated to whole degrees in rotate_hue, so lightness-only changes quantize saturated gradients, for example (255,0,0) to (255,4,0) all map to (255,2,2) at parameters (0,100,1)."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1066#issuecomment-8078749748",
+     "number": 1066,
+     "title": "Bot posts can't carry hidden pipeline markers from model text",
+     "date": "2026-12-25T23:12:59Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Request text before the first bullet is dropped when numbering fixes, so an unbulleted fix followed by a bulleted one gets no ID and can be overlooked while every ID check passes."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1066#issuecomment-8078749748",
+     "number": 1066,
+     "title": "Bot posts can't carry hidden pipeline markers from model text",
+     "date": "2026-12-25T23:12:59Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The model's free-form comment is posted by the bot, so a line like `<!-- audit-fix-resolved {...} -->` in it counts as a resolution marker in agent-merge.yml:126-130 and can unlock the merge without a real audit\u2026"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1066#issuecomment-8078749748",
+     "number": 1066,
+     "title": "Bot posts can't carry hidden pipeline markers from model text",
+     "date": "2026-12-25T23:12:59Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The no-`fixes`-on-the-last-round rule exists only in the prompt (line 165); a schema-valid `fixes` verdict on round 3 or the single audit round is dispatched or promised with no round to run it."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1066#issuecomment-8078749748",
+     "number": 1066,
+     "title": "Bot posts can't carry hidden pipeline markers from model text",
+     "date": "2026-12-25T23:12:59Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "An open result with an empty `fix` yields a bare `- ` request that loses the instruction, and the top-level `fixes` field is not tied to the checked results, so escalation and dispatch can disagree."
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1066#issuecomment-8078749748",
+     "number": 1066,
+     "title": "Bot posts can't carry hidden pipeline markers from model text",
+     "date": "2026-12-25T23:12:59Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Evidence is required only for withdrawals, so a `done` result with empty evidence passes and an audit round emits audit-fix-resolved unverified; withdrawal evidence may also be missing from the published comment."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1059#issuecomment-8076474909",
+     "number": 1059,
+     "title": "[FX-1] Gaussian Blur effect in the core",
+     "date": "2026-12-25T21:08:45Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Alpha is accumulated as weight*a*a/255, so a uniform layer with alpha 128 blurs to alpha 64 (alpha 15 to 0), losing opacity where a blur should leave a uniform area unchanged."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1059#issuecomment-8076474909",
+     "number": 1059,
+     "title": "[FX-1] Gaussian Blur effect in the core",
+     "date": "2026-12-25T21:08:45Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1060,
+     "summary": "Every output row rebuilds all vertical column sums, and the render traverses the whole canvas even with no allocated tiles, so radius 200 on a huge sparse canvas takes unbounded synchronous time."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1059#issuecomment-8076474909",
+     "number": 1059,
+     "title": "[FX-1] Gaussian Blur effect in the core",
+     "date": "2026-12-25T21:08:45Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1061,
+     "summary": "The default sRGB path uses platform-dependent powf in encode(), so output could differ by 1 level across OSes near quantization boundaries."
+    },
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1054#issuecomment-8074133146",
@@ -2240,7 +2393,7 @@
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1047#issuecomment-8071453820",
      "number": 1047,
-     "title": "Agent pipeline: current catalog paths, smoke in CI, scope check, run records, evidence-based withdrawal",
+     "title": "Agent pipeline: current catalog paths, smoke in CI, scope check, run records",
      "date": "2026-12-25T16:45:50Z",
      "severity": "high",
      "disposition": "accepted",
@@ -2251,7 +2404,7 @@
      "id": "F2",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1047#issuecomment-8071453820",
      "number": 1047,
-     "title": "Agent pipeline: current catalog paths, smoke in CI, scope check, run records, evidence-based withdrawal",
+     "title": "Agent pipeline: current catalog paths, smoke in CI, scope check, run records",
      "date": "2026-12-25T16:45:50Z",
      "severity": "high",
      "disposition": "accepted",
@@ -2262,7 +2415,7 @@
      "id": "F3",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1047#issuecomment-8071453820",
      "number": 1047,
-     "title": "Agent pipeline: current catalog paths, smoke in CI, scope check, run records, evidence-based withdrawal",
+     "title": "Agent pipeline: current catalog paths, smoke in CI, scope check, run records",
      "date": "2026-12-25T16:45:50Z",
      "severity": "high",
      "disposition": "accepted",
@@ -2273,7 +2426,7 @@
      "id": "F4",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1047#issuecomment-8071453820",
      "number": 1047,
-     "title": "Agent pipeline: current catalog paths, smoke in CI, scope check, run records, evidence-based withdrawal",
+     "title": "Agent pipeline: current catalog paths, smoke in CI, scope check, run records",
      "date": "2026-12-25T16:45:50Z",
      "severity": "medium",
      "disposition": "accepted",
@@ -2284,7 +2437,7 @@
      "id": "F5",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1047#issuecomment-8071453820",
      "number": 1047,
-     "title": "Agent pipeline: current catalog paths, smoke in CI, scope check, run records, evidence-based withdrawal",
+     "title": "Agent pipeline: current catalog paths, smoke in CI, scope check, run records",
      "date": "2026-12-25T16:45:50Z",
      "severity": "low",
      "disposition": "accepted",
@@ -2295,7 +2448,7 @@
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1047#issuecomment-8071289487",
      "number": 1047,
-     "title": "Agent pipeline: current catalog paths, smoke in CI, scope check, run records, evidence-based withdrawal",
+     "title": "Agent pipeline: current catalog paths, smoke in CI, scope check, run records",
      "date": "2026-12-25T16:37:29Z",
      "severity": "high",
      "disposition": "accepted",
@@ -2306,7 +2459,7 @@
      "id": "F2",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1047#issuecomment-8071289487",
      "number": 1047,
-     "title": "Agent pipeline: current catalog paths, smoke in CI, scope check, run records, evidence-based withdrawal",
+     "title": "Agent pipeline: current catalog paths, smoke in CI, scope check, run records",
      "date": "2026-12-25T16:37:29Z",
      "severity": "high",
      "disposition": "accepted",
@@ -2317,7 +2470,7 @@
      "id": "F3",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1047#issuecomment-8071289487",
      "number": 1047,
-     "title": "Agent pipeline: current catalog paths, smoke in CI, scope check, run records, evidence-based withdrawal",
+     "title": "Agent pipeline: current catalog paths, smoke in CI, scope check, run records",
      "date": "2026-12-25T16:37:29Z",
      "severity": "medium",
      "disposition": "accepted",
@@ -2328,7 +2481,7 @@
      "id": "F4",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1047#issuecomment-8071289487",
      "number": 1047,
-     "title": "Agent pipeline: current catalog paths, smoke in CI, scope check, run records, evidence-based withdrawal",
+     "title": "Agent pipeline: current catalog paths, smoke in CI, scope check, run records",
      "date": "2026-12-25T16:37:29Z",
      "severity": "low",
      "disposition": "accepted",
@@ -2339,7 +2492,7 @@
      "id": "F5",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1047#issuecomment-8071289487",
      "number": 1047,
-     "title": "Agent pipeline: current catalog paths, smoke in CI, scope check, run records, evidence-based withdrawal",
+     "title": "Agent pipeline: current catalog paths, smoke in CI, scope check, run records",
      "date": "2026-12-25T16:37:29Z",
      "severity": "low",
      "disposition": "accepted",
@@ -4044,8 +4197,15 @@
    "ok": true
   },
   "owner": {
-   "count": 1,
+   "count": 2,
    "items": [
+    {
+     "number": 1066,
+     "title": "Bot posts can't carry hidden pipeline markers from model text",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1066",
+     "kind": "PR",
+     "since": "2026-12-25T23:11:39Z"
+    },
     {
      "number": 12,
      "title": "[PERF-1] Reference hardware, budgets, bounded tile/delta history",
@@ -4071,7 +4231,7 @@
     "items": []
    },
    "updates": {
-    "count": 77,
+    "count": 78,
     "items": [
      "ab_glyph v0.2.32 -> v0.2.33",
      "ahash v0.8.13 -> v0.8.17",
@@ -4324,25 +4484,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 306,
+   "issues_closed": 314,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 279.45,
+     "usd": 293.53,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 135.47
+       "usd": 142.07
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 96.85
+       "usd": 102.2
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 44.93
+       "usd": 47.02
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -4350,7 +4510,7 @@
       },
       {
        "item": "gpt-6.3-astra, input",
-       "usd": 0.46
+       "usd": 0.48
       },
       {
        "item": "gpt-6.2-sol, cached input",
@@ -4373,7 +4533,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 313
+     "runs": 386
     },
     "anthropic": {
      "billing": "subscription",
@@ -4396,20 +4556,20 @@
      "usage": {
       "usd": 63.36,
       "as_of": "2026-12-21",
-      "age_days": 4,
+      "age_days": 5,
       "stale": false
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 582,
+     "runs": 597,
      "price_since": "2026-12-21",
-     "price_age_days": 4,
+     "price_age_days": 5,
      "price_stale": false
     },
     "google": {
      "billing": "free tier",
      "usd": 0.0,
-     "runs": 5
+     "runs": 3
     }
    },
    "roles": [
@@ -4417,23 +4577,39 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 266,
-     "tokens": 9580589,
-     "usd": 258.64
+     "runs": 277,
+     "tokens": 10104961,
+     "usd": 262.79
     },
     {
      "provider": "openai",
      "role": "fix",
      "label": "Codex: fix a PR after review",
-     "runs": 47,
-     "tokens": 770963,
-     "usd": 20.81
+     "runs": 50,
+     "tokens": 863398,
+     "usd": 22.45
     },
     {
      "provider": "google",
      "role": "fix",
      "label": "Gemini: fix a PR (fallback)",
-     "runs": 5,
+     "runs": 3,
+     "tokens": null,
+     "usd": null
+    },
+    {
+     "provider": "openai",
+     "role": "audit",
+     "label": "Auditor: independent audit (OpenAI)",
+     "runs": 59,
+     "tokens": 318621,
+     "usd": 8.29
+    },
+    {
+     "provider": "google",
+     "role": "audit",
+     "label": "Auditor: independent audit (Gemini)",
+     "runs": 0,
      "tokens": null,
      "usd": null
     },
@@ -4441,7 +4617,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 509,
+     "runs": 520,
      "tokens": null,
      "usd": null
     },
@@ -4449,7 +4625,7 @@
      "provider": "anthropic",
      "role": "recheck",
      "label": "Claude: re-check after fixes",
-     "runs": 29,
+     "runs": 31,
      "tokens": null,
      "usd": null
     },
@@ -4457,7 +4633,7 @@
      "provider": "anthropic",
      "role": "scope",
      "label": "Claude: answer a Codex question",
-     "runs": 41,
+     "runs": 44,
      "tokens": null,
      "usd": null
     },
@@ -4465,16 +4641,12 @@
      "provider": "anthropic",
      "role": "architect",
      "label": "Claude: architect requests",
-     "runs": 3,
+     "runs": 2,
      "tokens": null,
      "usd": null
     }
    ],
    "daily": [
-    {
-     "date": "2026-11-25",
-     "usd": 0
-    },
     {
      "date": "2026-11-26",
      "usd": 0
@@ -4593,14 +4765,18 @@
     },
     {
      "date": "2026-12-25",
-     "usd": 32.43
+     "usd": 42.14
+    },
+    {
+     "date": "2026-12-26",
+     "usd": 4.37
     }
    ],
    "complete": true,
-   "usd_30d": 364.33,
-   "usd_7d": 263.22,
-   "usd_per_issue": 1.19,
-   "openai_tokens": 10351552,
+   "usd_30d": 378.41,
+   "usd_7d": 236.32,
+   "usd_per_issue": 1.21,
+   "openai_tokens": 11286980,
    "ok": true
   },
   "throughput": {
@@ -4696,13 +4872,13 @@
     },
     {
      "week": "2026-12-21",
-     "codex": 149,
-     "claude": 50,
+     "codex": 159,
+     "claude": 52,
      "owner": 1,
-     "issues_closed": 150,
-     "questions": 26,
-     "merged": 200,
-     "median_cycle_hours": 0.76,
+     "issues_closed": 160,
+     "questions": 30,
+     "merged": 212,
+     "median_cycle_hours": 0.77,
      "partial": true
     }
    ],
@@ -4929,7 +5105,11 @@
     },
     {
      "date": "2026-12-25",
-     "merged": 20
+     "merged": 29
+    },
+    {
+     "date": "2026-12-26",
+     "merged": 3
     }
    ],
    "best_weeks": [
@@ -4943,14 +5123,14 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 564,
-    "codex": 364,
-    "claude": 179,
+    "merged": 576,
+    "codex": 374,
+    "claude": 181,
     "owner": 21,
-    "issues_closed": 374,
-    "per_active_day": 17.6,
-    "active_days": 32,
-    "days": 56
+    "issues_closed": 384,
+    "per_active_day": 17.5,
+    "active_days": 33,
+    "days": 57
    },
    "ok": true
   }
