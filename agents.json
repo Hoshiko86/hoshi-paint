@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 1,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [],
   "held": [],
@@ -21,40 +21,11 @@
    }
   ]
  },
- "generated": "2026-12-26T15:21:12+00:00",
+ "generated": "2026-12-26T15:21:54+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
-  {
-   "issue": 1102,
-   "title": "[FX-11] Median effect (Effects \u2192 Blurs) and a local histogram helper",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1102",
-   "pr": 1103,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1103",
-   "phase": "review",
-   "label": "PR open, waiting for review",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 1,
-   "audit": {
-    "audits": 1,
-    "findings": 2,
-    "accepted": 1,
-    "resolved": 0,
-    "declined": 0,
-    "deferred": 1,
-    "answered_at": "2026-12-26T14:21:31+00:00"
-   },
-   "active_seconds": 6007,
-   "elapsed_seconds": 6007,
-   "started": "2026-12-26T13:41:05+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1103"
-  },
   {
    "issue": 1028,
    "title": "[PANELS-1] Keep floating panels open across file, document and layer commands",
@@ -185,7 +156,7 @@
    "attempts": 2,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2006,
+   "active_seconds": 1803,
    "elapsed_seconds": 14621,
    "started": "2026-12-25T16:56:26+00:00",
    "finished": "2026-12-25T21:00:07+00:00",
@@ -649,6 +620,35 @@
    "finished": "2026-12-26T12:48:28+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1100"
+  },
+  {
+   "issue": 1102,
+   "title": "[FX-11] Median effect (Effects \u2192 Blurs) and a local histogram helper",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1102",
+   "pr": 1103,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1103",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 1,
+   "audit": {
+    "audits": 1,
+    "findings": 2,
+    "accepted": 1,
+    "resolved": 0,
+    "declined": 0,
+    "deferred": 1,
+    "answered_at": "2026-12-26T14:21:31+00:00"
+   },
+   "active_seconds": 6022,
+   "elapsed_seconds": 6022,
+   "started": "2026-12-26T13:41:05+00:00",
+   "finished": "2026-12-26T15:21:27+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1103"
   }
  ]
 }
