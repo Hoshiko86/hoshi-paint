@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-26T13:45:32+00:00",
+ "generated": "2026-12-26T21:06:01+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "aee7db8",
+ "sha": "f10b0f8",
  "metrics": {
   "coverage": {
    "crates": [
@@ -43,17 +43,17 @@
     {
      "kind": "Logic (unit)",
      "what": "core and controller unit tests in src/",
-     "count": 206
+     "count": 207
     },
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 591
+     "count": 610
     },
     {
      "kind": "UI (headless)",
      "what": "desktop tests on Slint's testing backend",
-     "count": 477
+     "count": 480
     },
     {
      "kind": "Native smoke",
@@ -66,7 +66,7 @@
      "count": 256
     }
    ],
-   "total": 1544,
+   "total": 1567,
    "ci": {
     "executed": 1291,
     "failures": 0,
@@ -324,15 +324,15 @@
    "done_percent": 30.7,
    "as_of": "2026-12-25",
    "doc_changed": "2026-12-25T23:41:48Z",
-   "merged_since": 13,
+   "merged_since": 18,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 396,
-    "with_questions": 51,
+    "issues": 402,
+    "with_questions": 52,
     "percent_clean": 87.1,
-    "questions": 63,
+    "questions": 64,
     "owner_pings": 23,
     "worst": [
      {
@@ -398,58 +398,30 @@
     ]
    },
    "cycle": {
-    "closed": 323,
+    "closed": 327,
     "median_hours": 0.69,
-    "p85_hours": 3.83,
+    "p85_hours": 3.68,
     "in_progress": [
      {
-      "number": 1102,
-      "title": "[FX-11] Median effect (Effects \u2192 Blurs) and a local histogram helper",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1102",
-      "started": "2026-12-26T13:41:05+00:00"
+      "number": 1128,
+      "title": "[FX-16] Emboss and Reduce Noise keep full precision and round once",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1128",
+      "started": "2026-12-26T18:18:52+00:00"
+     },
+     {
+      "number": 1124,
+      "title": "[FMT-1] Save .hoshi version 3: lz4 tiles, room for 16-bit, linear light and extension chunks (ADR 0020)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1124",
+      "started": "2026-12-26T18:18:52+00:00"
+     },
+     {
+      "number": 1115,
+      "title": "[FX-14] Sharpen effect and Photo submenu (Effects \u2192 Photo)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1115",
+      "started": "2026-12-26T17:41:03+00:00"
      }
     ],
     "recent": [
-     {
-      "number": 1013,
-      "title": "[ADR19-P16] Split the shortcut table by area and check chords in lint",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1013",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-25T07:40:52+00:00",
-      "closed": "2026-12-25T08:46:01+00:00",
-      "cycle_hours": 1.09
-     },
-     {
-      "number": 1016,
-      "title": "[ADR19-P4] One translation key list per area",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1016",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-25T08:46:17+00:00",
-      "closed": "2026-12-25T09:43:25+00:00",
-      "cycle_hours": 0.95
-     },
-     {
-      "number": 1018,
-      "title": "[ADR19-P5] Move the Layers strings into their own Slint global",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1018",
-      "questions": 1,
-      "owner_pings": 0,
-      "started": "2026-12-25T10:40:47+00:00",
-      "closed": "2026-12-25T11:30:07+00:00",
-      "cycle_hours": 0.82
-     },
-     {
-      "number": 1020,
-      "title": "[ADR19-P6] Move the error and History strings into their own Slint globals",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1020",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-25T11:40:19+00:00",
-      "closed": "2026-12-25T12:27:40+00:00",
-      "cycle_hours": 0.79
-     },
      {
       "number": 1022,
       "title": "[ADR19-P8] Move the Colors strings into their own Slint global",
@@ -709,6 +681,46 @@
       "started": "2026-12-26T11:40:23+00:00",
       "closed": "2026-12-26T12:48:32+00:00",
       "cycle_hours": 1.14
+     },
+     {
+      "number": 1102,
+      "title": "[FX-11] Median effect (Effects \u2192 Blurs) and a local histogram helper",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1102",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-26T13:41:05+00:00",
+      "closed": "2026-12-26T15:21:32+00:00",
+      "cycle_hours": 1.67
+     },
+     {
+      "number": 1105,
+      "title": "[FX-12] Outline effect (Effects \u2192 Stylize)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1105",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-26T15:40:55+00:00",
+      "closed": "2026-12-26T16:15:47+00:00",
+      "cycle_hours": 0.58
+     },
+     {
+      "number": 1110,
+      "title": "[FX-13] Reduce Noise effect (Effects \u2192 Noise)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1110",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-26T16:40:49+00:00",
+      "closed": "2026-12-26T17:21:26+00:00",
+      "cycle_hours": 0.68
+     },
+     {
+      "number": 1125,
+      "title": "[VIEW-5] Zoomed-out canvas averages pixels instead of skipping them (ADR 0013 \u00a76)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1125",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-26T18:18:52+00:00",
+      "closed": "2026-12-26T19:01:06+00:00",
+      "cycle_hours": 0.7
      }
     ]
    },
@@ -722,13 +734,13 @@
     "count": 4,
     "percent": 0.4,
     "runner": {
-     "count": 82,
-     "percent": 8.2,
+     "count": 84,
+     "percent": 8.4,
      "by_platform": [
       {
        "platform": "macOS",
-       "count": 82,
-       "delay_minutes": 3370.9
+       "count": 84,
+       "delay_minutes": 3409.4
       }
      ]
     },
@@ -736,8 +748,8 @@
      "count": 1,
      "percent": 0.1
     },
-    "infra_reruns": 83,
-    "reruns": 106,
+    "infra_reruns": 85,
+    "reruns": 109,
     "recent": [
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51187613418",
@@ -791,18 +803,18 @@
    },
    "main": {
     "runs": 100,
-    "green": 71,
+    "green": 70,
     "red": 5,
-    "red_no_runner": 6,
+    "red_no_runner": 7,
     "cancelled": 18,
-    "percent": 93.4,
-    "percent_with_no_runner": 86.6,
-    "last": "success"
+    "percent": 93.3,
+    "percent_with_no_runner": 85.4,
+    "last": "failure"
    },
    "together": {
-    "merges": 185,
-    "unseen": 78,
-    "percent": 42.2,
+    "merges": 190,
+    "unseen": 79,
+    "percent": 41.6,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -854,22 +866,22 @@
     "last_break": "2026-12-21T21:19:05Z",
     "window_days": 30
    },
-   "red_first_try": 266,
+   "red_first_try": 260,
    "minutes": [
     {
      "job": "Linux",
-     "median": 5.7,
+     "median": 5.82,
      "runs": 13
     },
     {
      "job": "Windows",
-     "median": 11.83,
+     "median": 12.17,
      "runs": 13
     },
     {
      "job": "ci-ok",
      "median": 0.05,
-     "runs": 12
+     "runs": 11
     },
     {
      "job": "coverage",
@@ -878,8 +890,8 @@
     },
     {
      "job": "macOS",
-     "median": 9.33,
-     "runs": 12
+     "median": 9.18,
+     "runs": 11
     },
     {
      "job": "plan",
@@ -896,9 +908,9 @@
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 291,
-    "ready_first": 273,
-    "percent": 93.8
+    "reviewed": 293,
+    "ready_first": 274,
+    "percent": 93.5
    },
    "stuck": {
     "open": [],
@@ -911,6 +923,76 @@
   "auditor": {
    "window_days": 90,
    "audits": [
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1130#issuecomment-8100880458",
+     "result": "evaluated",
+     "commit": "df7b64551d7fec502b8bb57c0c946481b2db2847",
+     "tokens": 88183,
+     "date": "2026-12-26T19:02:15Z",
+     "number": 1130,
+     "title": "[FMT-1] Save .hoshi version 3: lz4 tiles, room for 16-bit, linear light and extension chunks (ADR 0020)",
+     "findings": 4
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1127#issuecomment-8100142957",
+     "result": "evaluated",
+     "commit": "f485b898bdc7f0954914c370f9d7bc1dc43a2f21",
+     "tokens": 46921,
+     "date": "2026-12-26T18:24:49Z",
+     "number": 1127,
+     "title": "Review saving, history and memory PRs on Opus",
+     "findings": 2
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1118#issuecomment-8100055039",
+     "result": "evaluated",
+     "commit": "05582da93ab2d07306816cbc1cb391412ce9f41c",
+     "tokens": 75252,
+     "date": "2026-12-26T18:20:28Z",
+     "number": 1118,
+     "title": "ADRs: effect math rule, .hoshi V3, zoom-out averaging, linear-light option",
+     "findings": 5
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1117#issuecomment-8100023700",
+     "result": "evaluated",
+     "commit": "ffba06c0cb4b2fdb70f7e174002083aabf9e6eca",
+     "tokens": 105703,
+     "date": "2026-12-26T18:18:52Z",
+     "number": 1117,
+     "title": "[FX-14] Sharpen effect and Photo submenu (Effects \u2192 Photo)",
+     "findings": 5
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1111#issuecomment-8098632062",
+     "result": "evaluated",
+     "commit": "852a4b88cadd3edc79cd6feab60fa7e81639bb9f",
+     "tokens": 105287,
+     "date": "2026-12-26T17:10:20Z",
+     "number": 1111,
+     "title": "[FX-13] Reduce Noise effect (Effects \u2192 Noise)",
+     "findings": 4
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1106#issuecomment-8097249464",
+     "result": "evaluated",
+     "commit": "e83c84647d3b2f27112f5b3d8f168b1c197f078f",
+     "tokens": 94450,
+     "date": "2026-12-26T16:01:29Z",
+     "number": 1106,
+     "title": "[FX-12] Outline effect (Effects \u2192 Stylize)",
+     "findings": 3
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1103#issuecomment-8095197565",
+     "result": "evaluated",
+     "commit": "90dc6d6ba9f697fdebcd8773039a59940350f963",
+     "tokens": 75667,
+     "date": "2026-12-26T14:21:03Z",
+     "number": 1103,
+     "title": "[FX-11] Median effect (Effects \u2192 Blurs) and a local histogram helper",
+     "findings": 2
+    },
     {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1100#issuecomment-8092538500",
      "result": "evaluated",
@@ -1562,24 +1644,24 @@
      "findings": 6
     }
    ],
-   "evaluated": 65,
+   "evaluated": 72,
    "not_evaluated": 0,
    "severity": {
-    "high": 33,
-    "medium": 119,
-    "low": 46
+    "high": 36,
+    "medium": 133,
+    "low": 54
    },
    "novelty": {
-    "new_valid": 189,
+    "new_valid": 210,
     "new_invalid": 2,
-    "already_known": 7,
+    "already_known": 11,
     "unclear": 0
    },
    "dispositions": {
-    "accepted": 118,
+    "accepted": 129,
     "resolved": 2,
-    "declined": 5,
-    "deferred": 73
+    "declined": 8,
+    "deferred": 84
    },
    "deferred_unfiled": 0,
    "new_valid": [
@@ -2338,9 +2420,368 @@
     {
      "id": "F3",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1100#issuecomment-8092538500"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1103#issuecomment-8095197565"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1103#issuecomment-8095197565"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1106#issuecomment-8097249464"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1106#issuecomment-8097249464"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1111#issuecomment-8098632062"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1111#issuecomment-8098632062"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1111#issuecomment-8098632062"
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1111#issuecomment-8098632062"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1117#issuecomment-8100023700"
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1117#issuecomment-8100023700"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1118#issuecomment-8100055039"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1118#issuecomment-8100055039"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1118#issuecomment-8100055039"
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1118#issuecomment-8100055039"
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1118#issuecomment-8100055039"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1127#issuecomment-8100142957"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1127#issuecomment-8100142957"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1130#issuecomment-8100880458"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1130#issuecomment-8100880458"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1130#issuecomment-8100880458"
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1130#issuecomment-8100880458"
     }
    ],
    "findings": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1130#issuecomment-8100880458",
+     "number": 1130,
+     "title": "[FMT-1] Save .hoshi version 3: lz4 tiles, room for 16-bit, linear light and extension chunks (ADR 0020)",
+     "date": "2026-12-26T19:02:15Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "ADR 0020 \u00a72 specifies three u8 header fields (pixel_format, blend_space, flags) before the u32 document chunk count, but the writer and reader use four zero bytes, so the first layer sits at byte 40 instead of 39 and\u2026"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1130#issuecomment-8100880458",
+     "number": 1130,
+     "title": "[FMT-1] Save .hoshi version 3: lz4 tiles, room for 16-bit, linear light and extension chunks (ADR 0020)",
+     "date": "2026-12-26T19:02:15Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "CheckedWriter::tile reserves size plus the lz4 maximum output size (over 128 KiB) as scratch, so a document that loaded under the memory budget can fail to save with MemoryLimit where V2 streamed the pixels without that\u2026"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1130#issuecomment-8100880458",
+     "number": 1130,
+     "title": "[FMT-1] Save .hoshi version 3: lz4 tiles, room for 16-bit, linear light and extension chunks (ADR 0020)",
+     "date": "2026-12-26T19:02:15Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Each compressed tile whose pixels all equal the layer default still runs 16,384 PixelStore::set calls with no resident tile allocated, so the memory budget doesn't bound the work. A hostile file with huge layers of such\u2026"
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1130#issuecomment-8100880458",
+     "number": 1130,
+     "title": "[FMT-1] Save .hoshi version 3: lz4 tiles, room for 16-bit, linear light and extension chunks (ADR 0020)",
+     "date": "2026-12-26T19:02:15Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "FileError::InvalidProject(NewerFeature) renders as \"Invalid Hoshi project\" followed by the \"needs a newer Hoshi Paint\" text, in both locales. That contradicts itself for a valid file with an unsupported feature."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1127#issuecomment-8100142957",
+     "number": 1127,
+     "title": "Review saving, history and memory PRs on Opus",
+     "date": "2026-12-26T18:24:49Z",
+     "severity": "medium",
+     "disposition": "declined",
+     "issue": null,
+     "summary": "The model pick reads the PR's live file list, so a push landing between the pick and the review could leave an earlier commit reviewed on the default model."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1127#issuecomment-8100142957",
+     "number": 1127,
+     "title": "Review saving, history and memory PRs on Opus",
+     "date": "2026-12-26T18:24:49Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The PR files endpoint returns at most 3,000 files, so a sensitive path beyond that is missed and the read-failure fallback never fires."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1118#issuecomment-8100055039",
+     "number": 1118,
+     "title": "ADRs: effect math rule, .hoshi V3, zoom-out averaging, linear-light option",
+     "date": "2026-12-26T18:20:28Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Blend dropdown (slice 8) depends only on slice 5, so it could ship before the BLND chunk (slice 7) and saved Multiply layers would reopen as Normal while marked clean."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1118#issuecomment-8100055039",
+     "number": 1118,
+     "title": "ADRs: effect math rule, .hoshi V3, zoom-out averaging, linear-light option",
+     "date": "2026-12-26T18:20:28Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "An older V3 reader skips unknown ancillary chunks and writes empty lists, so edit+save of a newer file silently drops their metadata."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1118#issuecomment-8100055039",
+     "number": 1118,
+     "title": "ADRs: effect math rule, .hoshi V3, zoom-out averaging, linear-light option",
+     "date": "2026-12-26T18:20:28Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "A fixed 4x4 sample grid at 12.5% zoom can miss a one-pixel stroke that the committed mip shows at alpha ~32, breaking the +/-2 promise."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1118#issuecomment-8100055039",
+     "number": 1118,
+     "title": "ADRs: effect math rule, .hoshi V3, zoom-out averaging, linear-light option",
+     "date": "2026-12-26T18:20:28Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The compliance audit lists Emboss, Relief and Reduce Noise as compliant, but Emboss quantizes luma per sample and truncates, Reduce Noise rounds an intermediate integer rank, and both deliberately use hidden RGB."
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1118#issuecomment-8100055039",
+     "number": 1118,
+     "title": "ADRs: effect math rule, .hoshi V3, zoom-out averaging, linear-light option",
+     "date": "2026-12-26T18:20:28Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "ADR 0020 says unknown tile codecs return InvalidData while reserved codes 2-255 are meant to be future codecs, contradicting the NewerFeature rule."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1117#issuecomment-8100023700",
+     "number": 1117,
+     "title": "[FX-14] Sharpen effect and Photo submenu (Effects \u2192 Photo)",
+     "date": "2026-12-26T18:18:52Z",
+     "severity": "high",
+     "disposition": "deferred",
+     "issue": 1086,
+     "summary": "Controller::begin_effect calls finish_edit, committing a floating Move Pixels placement and truncating redo history even if the effect is then cancelled."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1117#issuecomment-8100023700",
+     "number": 1117,
+     "title": "[FX-14] Sharpen effect and Photo submenu (Effects \u2192 Photo)",
+     "date": "2026-12-26T18:18:52Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1119,
+     "summary": "Opening Sharpen on a huge blank canvas renders synchronously with no cancel, blocking the UI."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1117#issuecomment-8100023700",
+     "number": 1117,
+     "title": "[FX-14] Sharpen effect and Photo submenu (Effects \u2192 Photo)",
+     "date": "2026-12-26T18:18:52Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1120,
+     "summary": "Sharpen samples straight RGBA, so RGB hidden under transparent pixels changes visible edge colour."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1117#issuecomment-8100023700",
+     "number": 1117,
+     "title": "[FX-14] Sharpen effect and Photo submenu (Effects \u2192 Photo)",
+     "date": "2026-12-26T18:18:52Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1121,
+     "summary": "The shared effect dialog closes before apply and cancels the preview on a failed history write, so the user loses the preview and Amount despite core retaining it for retry."
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1117#issuecomment-8100023700",
+     "number": 1117,
+     "title": "[FX-14] Sharpen effect and Photo submenu (Effects \u2192 Photo)",
+     "date": "2026-12-26T18:18:52Z",
+     "severity": "low",
+     "disposition": "declined",
+     "issue": null,
+     "summary": "Sharpen omits the Paint.NET 5.0 Threshold control."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1111#issuecomment-8098632062",
+     "number": 1111,
+     "title": "[FX-13] Reduce Noise effect (Effects \u2192 Noise)",
+     "date": "2026-12-26T17:10:20Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1112,
+     "summary": "Controller::begin_effect calls finish_edit first, committing floating-pixel placement and truncating redo even if the effect fails or is cancelled."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1111#issuecomment-8098632062",
+     "number": 1111,
+     "title": "[FX-13] Reduce Noise effect (Effects \u2192 Noise)",
+     "date": "2026-12-26T17:10:20Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1113,
+     "summary": "Reduce Noise always has a nonzero halo, so even zero strength or a uniform huge canvas renders every pixel synchronously when the dialog opens."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1111#issuecomment-8098632062",
+     "number": 1111,
+     "title": "[FX-13] Reduce Noise effect (Effects \u2192 Noise)",
+     "date": "2026-12-26T17:10:20Z",
+     "severity": "low",
+     "disposition": "declined",
+     "issue": null,
+     "summary": "Hidden RGB of transparent neighbors influences the filtered color of visible pixels."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1111#issuecomment-8098632062",
+     "number": 1111,
+     "title": "[FX-13] Reduce Noise effect (Effects \u2192 Noise)",
+     "date": "2026-12-26T17:10:20Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1114,
+     "summary": "The effect dialog's decimal field uses locale-independent formatting and parsing, so es-ES '0,4' is not honored (ADR 0016)."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1106#issuecomment-8097249464",
+     "number": 1106,
+     "title": "[FX-12] Outline effect (Effects \u2192 Stylize)",
+     "date": "2026-12-26T16:01:29Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1107,
+     "summary": "Outline on a blank sparse layer turns the transparent-black background into transparent white, which differs from the source background, so render_tiles allocates every output tile (about 1 GiB at 16,384\u00b2) and bloats\u2026"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1106#issuecomment-8097249464",
+     "number": 1106,
+     "title": "[FX-12] Outline effect (Effects \u2192 Stylize)",
+     "date": "2026-12-26T16:01:29Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1108,
+     "summary": "At thickness 200 Outline's histogram loop does billions of samples synchronously on the UI thread during parameter edits, with no cancellation."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1106#issuecomment-8097249464",
+     "number": 1106,
+     "title": "[FX-12] Outline effect (Effects \u2192 Stylize)",
+     "date": "2026-12-26T16:01:29Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1109,
+     "summary": "The shared Apply handler cancels the preview and closes the dialog when apply_effect fails, so a transient history or memory error loses the user's settings and rendered preview, although core keeps them for retry (ADR\u2026"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1103#issuecomment-8095197565",
+     "number": 1103,
+     "title": "[FX-11] Median effect (Effects \u2192 Blurs) and a local histogram helper",
+     "date": "2026-12-26T14:21:03Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Median rank is floor(area*percentile/100), so a 9-pixel neighbourhood with 4 black and 5 white pixels at 50% picks black instead of the true median white."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1103#issuecomment-8095197565",
+     "number": 1103,
+     "title": "[FX-11] Median effect (Effects \u2192 Blurs) and a local histogram helper",
+     "date": "2026-12-26T14:21:03Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1104,
+     "summary": "Median at large radii rebuilds the histogram per tile row and runs synchronously in the preview, so a radius-200 preview on a 2048x2048 image blocks the UI and cannot be cancelled."
+    },
     {
      "id": "F2",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1100#issuecomment-8092538500",
@@ -4523,14 +4964,28 @@
    "ok": true
   },
   "owner": {
-   "count": 2,
+   "count": 4,
    "items": [
     {
-     "number": 1066,
-     "title": "Bot posts can't carry hidden pipeline markers from model text",
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1066",
+     "number": 1130,
+     "title": "[FMT-1] Save .hoshi version 3: lz4 tiles, room for 16-bit, linear light and extension chunks (ADR 0020)",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1130",
      "kind": "PR",
-     "since": "2026-12-25T23:11:39Z"
+     "since": "2026-12-26T18:59:36Z"
+    },
+    {
+     "number": 1127,
+     "title": "Review saving, history and memory PRs on Opus",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1127",
+     "kind": "PR",
+     "since": "2026-12-26T18:23:37Z"
+    },
+    {
+     "number": 1118,
+     "title": "ADRs: effect math rule, .hoshi V3, zoom-out averaging, linear-light option",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1118",
+     "kind": "PR",
+     "since": "2026-12-26T18:18:52Z"
     },
     {
      "number": 12,
@@ -4557,7 +5012,7 @@
     "items": []
    },
    "updates": {
-    "count": 78,
+    "count": 79,
     "items": [
      "ab_glyph v0.2.32 -> v0.2.33",
      "ahash v0.8.13 -> v0.8.17",
@@ -4570,7 +5025,7 @@
      "async-process v2.5.0 -> v2.6.0",
      "async-signal v0.2.14 -> v0.2.15",
      "async-task v4.7.1 -> v4.8.0",
-     "autocfg v1.5.1 -> v1.5.2"
+     "async-trait v0.1.92 -> v0.1.95"
     ],
     "behind_major": 18,
     "behind_items": [
@@ -4817,25 +5272,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 323,
+   "issues_closed": 327,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 317.45,
+     "usd": 340.5,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 153.99
+       "usd": 165.05
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 110.7
+       "usd": 119.19
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 50.5
+       "usd": 53.96
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -4843,7 +5298,7 @@
       },
       {
        "item": "gpt-6.3-astra, input",
-       "usd": 0.51
+       "usd": 0.55
       },
       {
        "item": "gpt-6.2-sol, cached input",
@@ -4866,7 +5321,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 406
+     "runs": 425
     },
     "anthropic": {
      "billing": "subscription",
@@ -4894,7 +5349,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 610,
+     "runs": 625,
      "price_since": "2026-12-21",
      "price_age_days": 5,
      "price_stale": false
@@ -4910,17 +5365,17 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 287,
-     "tokens": 10654452,
-     "usd": 270.42
+     "runs": 294,
+     "tokens": 11164440,
+     "usd": 276.14
     },
     {
      "provider": "openai",
      "role": "fix",
      "label": "Codex: fix a PR after review",
-     "runs": 54,
-     "tokens": 989858,
-     "usd": 25.12
+     "runs": 59,
+     "tokens": 1147775,
+     "usd": 28.39
     },
     {
      "provider": "google",
@@ -4934,9 +5389,9 @@
      "provider": "openai",
      "role": "audit",
      "label": "Auditor: independent audit (OpenAI)",
-     "runs": 65,
-     "tokens": 863080,
-     "usd": 21.91
+     "runs": 72,
+     "tokens": 1454543,
+     "usd": 35.98
     },
     {
      "provider": "google",
@@ -4950,7 +5405,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 528,
+     "runs": 540,
      "tokens": null,
      "usd": null
     },
@@ -4958,7 +5413,7 @@
      "provider": "anthropic",
      "role": "recheck",
      "label": "Claude: re-check after fixes",
-     "runs": 34,
+     "runs": 36,
      "tokens": null,
      "usd": null
     },
@@ -4966,7 +5421,7 @@
      "provider": "anthropic",
      "role": "scope",
      "label": "Claude: answer a Codex question",
-     "runs": 46,
+     "runs": 47,
      "tokens": null,
      "usd": null
     },
@@ -5102,14 +5557,14 @@
     },
     {
      "date": "2026-12-26",
-     "usd": 28.29
+     "usd": 51.34
     }
    ],
    "complete": true,
-   "usd_30d": 402.33,
-   "usd_7d": 260.24,
-   "usd_per_issue": 1.25,
-   "openai_tokens": 12507390,
+   "usd_30d": 425.38,
+   "usd_7d": 283.29,
+   "usd_per_issue": 1.3,
+   "openai_tokens": 13766758,
    "ok": true
   },
   "throughput": {
@@ -5205,13 +5660,13 @@
     },
     {
      "week": "2026-12-21",
-     "codex": 168,
-     "claude": 52,
+     "codex": 172,
+     "claude": 53,
      "owner": 1,
-     "issues_closed": 169,
+     "issues_closed": 173,
      "questions": 33,
-     "merged": 221,
-     "median_cycle_hours": 0.77,
+     "merged": 226,
+     "median_cycle_hours": 0.76,
      "partial": true
     }
    ],
@@ -5442,7 +5897,7 @@
     },
     {
      "date": "2026-12-26",
-     "merged": 12
+     "merged": 17
     }
    ],
    "best_weeks": [
@@ -5456,12 +5911,12 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 585,
-    "codex": 383,
-    "claude": 181,
+    "merged": 590,
+    "codex": 387,
+    "claude": 182,
     "owner": 21,
-    "issues_closed": 393,
-    "per_active_day": 17.7,
+    "issues_closed": 397,
+    "per_active_day": 17.9,
     "active_days": 33,
     "days": 57
    },
