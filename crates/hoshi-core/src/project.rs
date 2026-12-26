@@ -193,7 +193,7 @@ impl Document {
         ] {
             w.number(value)?;
         }
-        w.bytes(&[0; 4])?; // pixel format, blend space and flags
+        w.bytes(&[0; 3])?; // one u8 each for pixel_format, blend_space and flags
         w.number(0)?; // document chunks
         for (index, layer) in self.state.layers.iter().enumerate() {
             let pixels = project_pixels(index, layer, finished);
@@ -240,7 +240,7 @@ impl Document {
                         * (13 + u64::from(TILE_SIZE) * u64::from(TILE_SIZE) * 4)
             })
             .sum::<u64>()
-            + 44;
+            + 43;
         let _memory = MemoryReservation::new(estimate).map_err(|_| ProjectError::MemoryLimit)?;
         let mut output = Vec::new();
         output
@@ -582,7 +582,7 @@ mod tests {
     fn corrupt_or_hostile_projects_are_rejected_before_allocation() {
         let original = Document::new(2, 2).unwrap().encode_project().unwrap();
         let mut bytes = original.clone();
-        bytes[46] ^= 1;
+        bytes[45] ^= 1;
         assert!(matches!(
             Document::decode_project(&bytes).err().unwrap(),
             ProjectError::Checksum
@@ -597,7 +597,7 @@ mod tests {
             Document::decode_project(&bytes).err().unwrap(),
             ProjectError::UnsupportedVersion(99)
         ));
-        for (offset, value) in [(12, u32::MAX), (24, 32), (28, 33), (40, u32::MAX)] {
+        for (offset, value) in [(12, u32::MAX), (24, 32), (28, 33), (39, u32::MAX)] {
             let mut bytes = original.clone();
             bytes[offset..offset + 4].copy_from_slice(&value.to_le_bytes());
             checksum(&mut bytes);
@@ -673,7 +673,7 @@ mod streaming_tests {
         pixels.set(0, 0, Color::rgba(255, 0, 0, 255)).unwrap();
         pixels.set(128, 0, Color::rgba(0, 0, 255, 255)).unwrap();
         let mut bytes = d.encode_project().unwrap();
-        let first = 40 + 4 + "Background".len() + 2 + 4 + 4 + 4;
+        let first = 39 + 4 + "Background".len() + 2 + 4 + 4 + 4;
         let length = u32::from_le_bytes(bytes[first + 9..first + 13].try_into().unwrap());
         let second = first + 13 + length as usize;
         let coordinates = bytes[first..first + 8].to_vec();

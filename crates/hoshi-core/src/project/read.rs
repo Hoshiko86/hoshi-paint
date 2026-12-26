@@ -31,7 +31,7 @@ impl Document {
             return Err(ProjectError::InvalidDocument);
         }
         if version == 3 {
-            if r.array::<4>()? != [0; 4] {
+            if r.array::<3>()? != [0; 3] {
                 return Err(ProjectError::NewerFeature);
             }
             r.chunks()?;

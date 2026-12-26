@@ -599,8 +599,8 @@ fn import_at_layer_limit_preserves_document_and_history() {
     let project = Document::new(1, 1).unwrap().encode_project().unwrap();
     let mut bytes = project[..28].to_vec();
     bytes.extend_from_slice(&u32::try_from(MAX_LAYERS).unwrap().to_le_bytes());
-    bytes.extend_from_slice(&project[32..40]);
-    bytes.extend_from_slice(&project[40..project.len() - 4].repeat(MAX_LAYERS));
+    bytes.extend_from_slice(&project[32..39]);
+    bytes.extend_from_slice(&project[39..project.len() - 4].repeat(MAX_LAYERS));
     bytes.extend_from_slice(&crc32fast::hash(&bytes).to_le_bytes());
     let mut doc = Document::decode_project(&bytes).unwrap();
     let before = doc.snapshot();

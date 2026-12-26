@@ -111,10 +111,12 @@ fn sparse_layers_round_trip_with_both_codecs() {
     doc.select_layer(0).unwrap();
     let bytes = doc.encode_project().unwrap();
     assert_eq!(number(&bytes, 8), 3);
-    assert_eq!(&bytes[32..40], &[0; 8]);
-    assert_eq!(&bytes[51..55], &[255; 4]);
-    assert_eq!(number(&bytes, 55), 3);
-    let mut pos = 59;
+    assert_eq!(&bytes[32..35], &[0; 3]);
+    assert_eq!(number(&bytes, 35), 0);
+    assert_eq!(number(&bytes, 39), 1);
+    assert_eq!(&bytes[50..54], &[255; 4]);
+    assert_eq!(number(&bytes, 54), 3);
+    let mut pos = 58;
     let mut records = Vec::new();
     for _ in 0..3 {
         records.push((number(&bytes, pos), number(&bytes, pos + 4), bytes[pos + 8]));
@@ -195,7 +197,8 @@ fn legacy_pixels_and_properties_survive_upgrade() {
 
 fn v3(document: &[u8], layer: &[u8], codec: u8, payload: &[u8]) -> Vec<u8> {
     let mut data = header(3);
-    for field in [EMPTY, document, LAYER, layer, SPARSE] {
+    data.extend_from_slice(&[0; 3]);
+    for field in [document, LAYER, layer, SPARSE] {
         data.extend_from_slice(field);
     }
     data.push(codec);
@@ -226,14 +229,14 @@ fn chunk(tag: &[u8; 4], len: u32) -> Vec<u8> {
 
 #[test]
 fn unsupported_features_are_distinct_from_corruption() {
-    for i in 32..36 {
+    for (field, offset) in [("pixel_format", 32), ("blend_space", 33), ("flags", 34)] {
         let mut data = v3(EMPTY, EMPTY, 0, RGBA);
-        data[i] = 1;
+        data[offset] = 1;
         data.truncate(data.len() - 4);
-        assert!(matches!(
-            rejected(&checksum(data)),
-            ProjectError::NewerFeature
-        ));
+        assert!(
+            matches!(rejected(&checksum(data)), ProjectError::NewerFeature),
+            "{field}"
+        );
     }
     for tag in [b"ICCP", b"BLND", b"NEXT"] {
         let list = chunk(tag, 0);
@@ -260,7 +263,7 @@ fn ancillary_data_is_checksummed_then_discarded_per_list() {
     let mut data = v3(&list, &list, 0, RGBA);
     let loaded = Document::decode_project(&data).unwrap();
     assert_eq!(loaded.encode_project().unwrap(), v3(EMPTY, EMPTY, 0, RGBA));
-    data[48] ^= 1;
+    data[47] ^= 1;
     assert!(matches!(rejected(&data), ProjectError::Checksum));
 }
 

@@ -14,15 +14,15 @@ The file contains no undo history, executable content or external paths.
 | Resolution | u32, pixels per inch multiplied by 1000, range 1000–100,000,000 |
 | Selected layer | u32, zero-based index below the layer count |
 | Layer count | u32, 1–65,535 (`MAX_LAYERS`), subject to available memory |
-| `pixel_format`, `blend_space`, `flags` | Four bytes in total at offsets 32–35, all zero |
-| Document chunks | One chunk list, starting at offset 36 |
+| `pixel_format`, `blend_space`, `flags` | Three u8 fields at offsets 32, 33 and 34 respectively, all zero |
+| Document chunks | One chunk list with its u32 count at offsets 35–38 |
 | Layers | One record per layer, bottom to top |
 | Checksum | u32 IEEE CRC-32 over every preceding byte, followed immediately by EOF |
 
 The zero values select RGBA8, existing blending and no flags. Nonzero values
 require a newer reader. This leaves room for formats such as 16-bit samples and
 linear-light blending. With an empty document chunk list, layer data starts at
-byte 40. The checksum detects accidental corruption and provides no authentication.
+byte 39. The checksum detects accidental corruption and provides no authentication.
 
 ## Layers
 
@@ -78,7 +78,7 @@ mismatch gives `Checksum`. Unknown versions give `UnsupportedVersion`.
 
 The reader and writer stream through `std::io` without a fixed total file size
 limit. Tiles and working buffers share the image-memory budget. The in-memory
-encoder allows 44 bytes for header and checksum, 18 bytes plus the UTF-8 name
+encoder allows 43 bytes for header and checksum, 18 bytes plus the UTF-8 name
 per layer and up to 13 bytes plus 65,536 raw bytes per allocated tile.
 The reader reserves decoded space based on the canvas geometry before decoding.
 A failed read leaves the open document unchanged. Desktop saves replace the
