@@ -36,6 +36,7 @@ catalog_keys! {
         history_invert_selection,
         history_lasso_select,
         history_layer_properties,
+        history_levels,
         history_line_curve,
         history_magic_wand,
         history_move_pixels,

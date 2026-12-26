@@ -217,6 +217,111 @@ fn rotate_hue(rgb: [u8; 3], offset: i32) -> [u8; 3] {
     channels.map(|t| saturating_u8(((t + m) * 255.0).round()))
 }
 
+/// Maps selected channels through Paint.NET 3.36's Level curve via Pinta.
+/// Hoshi rounds because 3.36's truncation can lose a level to floating-point
+/// residue even at the identity settings. Comparison with Paint.NET 5.2
+/// output is pending owner review.
+pub(super) struct Levels;
+
+impl PixelOp for Levels {
+    fn history_label(&self) -> HistoryLabel {
+        HistoryLabel::Levels
+    }
+    fn id(&self) -> EffectId {
+        EffectId("adjust.levels")
+    }
+    fn schema(&self) -> &'static [ParamSpec] {
+        const LOW: ParamKind = ParamKind::Int {
+            min: 0,
+            max: 254,
+            default: 0,
+        };
+        const HIGH: ParamKind = ParamKind::Int {
+            min: 1,
+            max: 255,
+            default: 255,
+        };
+        const CHANNEL: ParamKind = ParamKind::Bool { default: true };
+        &[
+            ParamSpec {
+                id: "input_low",
+                kind: LOW,
+            },
+            ParamSpec {
+                id: "input_high",
+                kind: HIGH,
+            },
+            ParamSpec {
+                id: "output_low",
+                kind: LOW,
+            },
+            ParamSpec {
+                id: "output_high",
+                kind: HIGH,
+            },
+            ParamSpec {
+                id: "gamma",
+                kind: ParamKind::Float {
+                    min: 0.1,
+                    max: 10.0,
+                    default: 1.0,
+                    step: 0.01,
+                },
+            },
+            ParamSpec {
+                id: "red",
+                kind: CHANNEL,
+            },
+            ParamSpec {
+                id: "green",
+                kind: CHANNEL,
+            },
+            ParamSpec {
+                id: "blue",
+                kind: CHANNEL,
+            },
+        ]
+    }
+    fn apply(&self, params: &Params, c: Color) -> Color {
+        use super::ParamValue::{Bool, Float, Int};
+        let &[
+            Int(lo),
+            Int(hi),
+            Int(olo),
+            Int(ohi),
+            Float(gamma),
+            Bool(red),
+            Bool(green),
+            Bool(blue),
+        ] = params.0.as_slice()
+        else {
+            return c;
+        };
+        if hi <= lo || ohi < olo {
+            return c;
+        }
+        if c.a == 0 {
+            return Color::TRANSPARENT;
+        }
+        let [lo, hi, olo, ohi] = [lo, hi, olo, ohi].map(f64::from);
+        let map = |channel: u8, enabled: bool| {
+            if !enabled {
+                return channel;
+            }
+            let v = f64::from(channel);
+            let output = if v < lo {
+                olo
+            } else if v >= hi {
+                ohi
+            } else {
+                olo + (ohi - olo) * ((v - lo) / (hi - lo)).powf(gamma)
+            };
+            saturating_u8(output.round())
+        };
+        Color::rgba(map(c.r, red), map(c.g, green), map(c.b, blue), c.a)
+    }
+}
+
 /// Quantizes RGB independently. Hoshi omits the alpha level mentioned for
 /// Paint.NET 5.0 because the current docs omit it. The owner will compare
 /// the results with Paint.NET 5.2.

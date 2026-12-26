@@ -51,7 +51,7 @@ export enum ClipboardCommand {
 export enum SelectionCommand { select-all, deselect, invert, erase, fill, crop }
 export struct EffectIds {
     black-and-white: string, brightness-contrast: string, hue-saturation: string,
-    invert-alpha: string, invert-colors: string, posterize: string, sepia: string, gaussian-blur: string, pixelate: string, emboss: string, relief: string,
+    invert-alpha: string, invert-colors: string, levels: string, posterize: string, sepia: string, gaussian-blur: string, pixelate: string, emboss: string, relief: string,
 }
 export struct FloatRect { x: length, y: length, width: length, height: length }
 
@@ -519,6 +519,7 @@ export component AppWindow inherits Window {
             MenuItem { title: MenusText.menu-hue-saturation; shortcut: @keys(Control + Shift + U); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.hue-saturation); } }
             MenuItem { title: MenusText.menu-invert-alpha; shortcut: @keys(Control + Alt + I); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.invert-alpha); } }
             MenuItem { title: MenusText.menu-invert-colors; shortcut: @keys(Control + Shift + I); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.invert-colors); } }
+            MenuItem { title: MenusText.menu-levels; shortcut: @keys(Control + L); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.levels); } }
             MenuItem { title: MenusText.menu-posterize; shortcut: @keys(Control + Shift + P); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.posterize); } }
             MenuItem { title: MenusText.menu-sepia; shortcut: @keys(Control + Shift + E); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.sepia); } }
         }

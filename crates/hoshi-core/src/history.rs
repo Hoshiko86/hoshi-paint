@@ -107,11 +107,13 @@ pub enum HistoryLabel {
     Relief,
     /// Applied the pixelate effect.
     Pixelate,
+    /// Adjusted input and output levels and gamma.
+    Levels,
 }
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 58] = [
+    pub const ALL: [Self; 59] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -170,6 +172,7 @@ impl HistoryLabel {
         Self::Emboss,
         Self::Relief,
         Self::Pixelate,
+        Self::Levels,
     ];
 }
 
@@ -449,6 +452,7 @@ mod tests {
             HistoryLabel::Emboss => 55,
             HistoryLabel::Relief => 56,
             HistoryLabel::Pixelate => 57,
+            HistoryLabel::Levels => 58,
         }
     }
 
