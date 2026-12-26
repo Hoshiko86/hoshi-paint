@@ -24,6 +24,17 @@
     "held_by": [
      "PR 1117"
     ]
+   },
+   {
+    "issue": 1128,
+    "title": "[FX-16] Emboss and Reduce Noise keep full precision and round once",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1128",
+    "first": false,
+    "state": "files",
+    "waits": "crates/hoshi-core/tests/effects.rs in use by PR 1117",
+    "held_by": [
+     "PR 1117"
+    ]
    }
   ],
   "held": [],
@@ -42,7 +53,8 @@
     "runner_wait_since": null,
     "blocks": [
      1116,
-     1123
+     1123,
+     1128
     ]
    },
    {
@@ -71,7 +83,7 @@
    }
   ]
  },
- "generated": "2026-12-26T18:32:02+00:00",
+ "generated": "2026-12-26T18:32:56+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 2,
  "active": 3,
@@ -90,8 +102,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 412,
-   "elapsed_seconds": 412,
+   "active_seconds": 466,
+   "elapsed_seconds": 466,
    "started": "2026-12-26T18:25:10+00:00",
    "finished": null,
    "run_started": "2026-12-26T18:25:13Z",
@@ -111,8 +123,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 406,
-   "elapsed_seconds": 408,
+   "active_seconds": 460,
+   "elapsed_seconds": 462,
    "started": "2026-12-26T18:25:14+00:00",
    "finished": null,
    "run_started": "2026-12-26T18:25:16Z",
@@ -140,8 +152,8 @@
     "deferred": 4,
     "answered_at": "2026-12-26T18:19:20+00:00"
    },
-   "active_seconds": 3059,
-   "elapsed_seconds": 3059,
+   "active_seconds": 3113,
+   "elapsed_seconds": 3113,
    "started": "2026-12-26T17:41:03+00:00",
    "finished": null,
    "run_started": "2026-12-26T18:17:21Z",
@@ -332,7 +344,7 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2190,
+   "active_seconds": 965,
    "elapsed_seconds": 2193,
    "started": "2026-12-25T23:26:53+00:00",
    "finished": "2026-12-26T00:03:26+00:00",
