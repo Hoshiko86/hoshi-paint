@@ -33,7 +33,11 @@ impl Effect for Pixelate {
     }
 
     fn halo(&self, params: &Params) -> u32 {
-        params.int(0).and_then(|n| n.try_into().ok()).unwrap_or(1)
+        params
+            .int(0)
+            .filter(|&n| n > 1)
+            .and_then(|n| n.try_into().ok())
+            .unwrap_or(0)
     }
 
     fn render(
@@ -73,7 +77,8 @@ impl Effect for Pixelate {
 fn blend(corners: [Color; 4]) -> Color {
     let sa: u32 = corners.iter().map(|c| u32::from(c.a)).sum();
     if sa == 0 {
-        return Color::TRANSPARENT;
+        // Preserve hidden RGB so a uniform transparent background stays sparse.
+        return corners[0];
     }
     let mean = |channel: fn(Color) -> u8| {
         let sum: u32 = corners

@@ -974,6 +974,29 @@ fn pixelate_validates_cell_size_and_preserves_identity_and_uniform_layers() {
     }
 }
 
+#[test]
+fn pixelate_keeps_transparent_white_sparse() {
+    let op = pixelate();
+    let white = Color::rgba(255, 255, 255, 0);
+    let src = PixelStore::new(8192, 8192, white);
+    let params = validate(op.schema(), &[Int(100)]).unwrap();
+    let out = render_layer(op, &params, &src).unwrap();
+    assert!(out.is_uniform());
+    assert_eq!(out.background(), white);
+}
+
+#[test]
+fn pixelate_identity_keeps_maximum_blank_canvas_sparse() {
+    use hoshi_core::MAX_DIMENSION;
+    let op = pixelate();
+    let params = validate(op.schema(), &[Int(1)]).unwrap();
+    assert_eq!(op.halo(&params), 0);
+    let src = PixelStore::new(MAX_DIMENSION, MAX_DIMENSION, Color::TRANSPARENT);
+    let out = render_layer(op, &params, &src).unwrap();
+    assert!(out.is_uniform());
+    assert_eq!(out.background(), Color::TRANSPARENT);
+}
+
 fn direct_pixelate(src: &PixelStore, x: u32, y: u32, n: u32) -> Color {
     use hoshi_core::convert::saturating_u8;
     let left = x / n * n;
@@ -990,7 +1013,7 @@ fn direct_pixelate(src: &PixelStore, x: u32, y: u32, n: u32) -> Color {
         }
     }
     if alpha == 0. {
-        return Color::TRANSPARENT;
+        return src.get(left, top);
     }
     let [r, g, b] = rgb.map(|v| saturating_u8((v / alpha).round()));
     Color::rgba(r, g, b, saturating_u8((alpha / 4.).round()))
