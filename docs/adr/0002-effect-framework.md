@@ -106,9 +106,10 @@ Audit of main @ `ce792fc` (read in code, not measured): Hue / Saturation
 luma into a truncated curve, then a blend), Brightness / Contrast and Black
 and White (truncated luma; Brightness / Contrast's shift truncates toward
 zero), Gaussian Blur's encoded-gamma path (truncating RGB and alpha
-divisions) and Add Noise (truncated luma) break the rule. Invert Colors and
-Alpha, Levels, Posterize, Pixelate, Median, Motion Blur, Reduce Noise,
-Emboss, Outline and Relief already follow it, or quantize once by design.
+divisions) break the rule. Invert Colors and Alpha, Levels, Posterize,
+Pixelate, Median, Motion Blur, Reduce Noise, Add Noise (its truncation acts
+on generated noise, not image data), Emboss, Outline and Relief already
+follow it, or quantize once by design.
 
 **3. Jobs run in the controller with std threads; no shared mutable state.**
 

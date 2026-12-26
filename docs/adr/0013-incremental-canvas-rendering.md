@@ -87,15 +87,16 @@ both paths point-sample today, `sample_preview` in the controller and
 `image-rendering: pixelated` for small images in the desktop, so thin lines
 flicker or vanish when zoomed out). Paint.NET 5.0.4+ draws zoomed-out views
 from gamma-correct mipmaps ([roadmap][road], checked 2026-12-26).
-- The cache keeps **mip levels** of each composite tile: level *n* is the
-  2×2 average of level *n − 1*, in premultiplied linear light, stored as
-  encoded RGBA8. A level's key is its source tiles' keys, so §2's identity
-  check invalidates it. Levels reserve the cache budget. When they don't
-  fit, the view falls back to point sampling and never fails an edit.
-- At device zoom *z* < 1 the view samples level `floor(log2(1 / z))`
-  bilinearly. Live-edit bounds (§3) average a 4×4 grid of direct samples
-  per screen pixel instead, so a stroke looks the same before and after
-  its commit, within ±2 per channel.
+- The cache keeps **mip levels 1–3** of each composite tile: level *n* is
+  the 2×2 average of level *n − 1*, in premultiplied linear light, stored
+  as encoded RGBA8. A level's key is its source tile's signature, so §2's
+  identity check invalidates it. Levels reserve the cache budget. When they
+  don't fit, the view falls back to point sampling and never fails an edit.
+- At device zoom *z* in [1/8, 1) the view samples level
+  `floor(log2(1 / z))` bilinearly. Below 1/8, where the cache doesn't build
+  whole tiles today, and inside live-edit bounds (§3), each screen pixel
+  averages a 4×4 grid of direct samples in the same space. A stroke then
+  looks the same before and after its commit, within ±2 per channel.
 - Below 100 % both image sizes take the viewport path. At 100 % and above,
   output is unchanged: pixels stay crisp, as in Paint.NET.
 
