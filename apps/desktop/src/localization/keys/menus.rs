@@ -76,6 +76,7 @@ catalog_keys! {
         menu_pixelate => set_menu_pixelate / get_menu_pixelate,
         menu_posterize => set_menu_posterize / get_menu_posterize,
         menu_redo => set_menu_redo / get_menu_redo,
+        menu_reduce_noise => set_menu_reduce_noise / get_menu_reduce_noise,
         menu_relief => set_menu_relief / get_menu_relief,
         menu_repeat => set_menu_repeat / get_menu_repeat,
         menu_repeat_effect => set_menu_repeat_effect / get_menu_repeat_effect,

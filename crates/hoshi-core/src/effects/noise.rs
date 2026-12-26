@@ -1,9 +1,10 @@
 use super::{
     Category, Effect, EffectError, EffectId, ParamKind, ParamSpec, Params, SourceView, TileBuf,
+    local_histogram,
 };
 use crate::{
-    HistoryLabel,
-    convert::{channel_u8, saturating_usize},
+    Color, HistoryLabel,
+    convert::{channel_u8, saturating_u8, saturating_usize},
 };
 use std::sync::LazyLock;
 
@@ -179,4 +180,70 @@ fn noise_table_is_ordered_and_spans_zero() {
     assert!(TABLE.is_sorted());
     assert!(TABLE.first().unwrap() < &0);
     assert!(TABLE.last().unwrap() > &0);
+}
+
+/// Paint.NET's negative fraction moves a channel away from its rank, so even
+/// uniform mid-gray gets lighter. Hoshi rounds straight colors while Pinta
+/// truncates premultiplied colors. Opaque results agree apart from rounding.
+/// Checking against Paint.NET 5.2 output remains an owner reference task.
+pub(super) struct ReduceNoise;
+
+impl Effect for ReduceNoise {
+    fn id(&self) -> EffectId {
+        EffectId("noise.reduce_noise")
+    }
+
+    fn history_label(&self) -> HistoryLabel {
+        HistoryLabel::ReduceNoise
+    }
+
+    fn category(&self) -> Category {
+        Category::Noise
+    }
+
+    fn schema(&self) -> &'static [ParamSpec] {
+        &[
+            ParamSpec {
+                id: "radius",
+                kind: ParamKind::Int {
+                    min: 1,
+                    max: 200,
+                    default: 6,
+                },
+            },
+            ParamSpec {
+                id: "strength",
+                kind: ParamKind::Float {
+                    min: 0.,
+                    max: 1.,
+                    default: 0.4,
+                    step: 0.01,
+                },
+            },
+        ]
+    }
+
+    fn halo(&self, params: &Params) -> u32 {
+        params.int(0).and_then(|r| r.try_into().ok()).unwrap_or(6)
+    }
+
+    fn render(
+        &self,
+        params: &Params,
+        src: &SourceView<'_>,
+        out: &mut TileBuf,
+    ) -> Result<(), EffectError> {
+        let strength = params.float(1).unwrap_or(0.4);
+        local_histogram::render_at(src, out, self.halo(params), |x, y, area, [r, g, b, _]| {
+            let c = src.get(x, y);
+            let luma = 0.114 * f64::from(c.b) + 0.587 * f64::from(c.g) + 0.299 * f64::from(c.r);
+            let frac = -0.2 * strength * (1. - 0.75 * (luma / 255.));
+            let adjust = |channel: &[u32; 256], value: u8| {
+                let n = local_histogram::count_below(channel, value) * 255 / area;
+                let v = f64::from(value);
+                saturating_u8((v + (f64::from(n) - v) * frac).round())
+            };
+            Color::rgba(adjust(r, c.r), adjust(g, c.g), adjust(b, c.b), c.a)
+        })
+    }
 }

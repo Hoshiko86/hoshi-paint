@@ -87,6 +87,7 @@
   "menu_pixelate": "Opens the Pixelate dialog. Keep one & before the access-key letter.",
   "menu_noise": "Effects submenu for noise filters. Keep one & before the access-key letter.",
   "menu_add_noise": "Opens the Add Noise dialog. Keep one & before the access-key letter.",
+  "menu_reduce_noise": "Opens the Reduce Noise dialog. Keep one & before the access-key letter.",
   "menu_stylize": "Submenu for stylize effects. Keep one & before the access-key letter.",
   "menu_emboss": "Opens the Emboss dialog. Keep one & before the access-key letter.",
   "menu_outline": "Opens the Outline dialog. Keep one & before the access-key letter.",
