@@ -1,11 +1,11 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 2,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 1066,
@@ -21,11 +21,32 @@
    }
   ]
  },
- "generated": "2026-12-26T05:23:35+00:00",
+ "generated": "2026-12-26T05:41:03+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 0,
- "active": 0,
+ "agents_working": 1,
+ "active": 1,
  "rows": [
+  {
+   "issue": 1084,
+   "title": "[FX-7] Relief effect (Effects \u2192 Stylize)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1084",
+   "pr": null,
+   "pr_url": null,
+   "phase": "coding",
+   "label": "Codex is implementing",
+   "agent": true,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 13,
+   "elapsed_seconds": 13,
+   "started": "2026-12-26T05:40:50+00:00",
+   "finished": null,
+   "run_started": "2026-12-26T05:40:53Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51904314767"
+  },
   {
    "issue": 1005,
    "title": "[ADR19-P0] Scan .slint files in ui/ subfolders too",
