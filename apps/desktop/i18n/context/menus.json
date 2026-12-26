@@ -83,6 +83,8 @@
   "menu_gaussian_blur": "Opens the Gaussian blur dialog. Keep one & before the access-key letter.",
   "menu_distort": "Submenu for distortion effects. Keep one & before the access-key letter.",
   "menu_pixelate": "Opens the Pixelate dialog. Keep one & before the access-key letter.",
+  "menu_noise": "Effects submenu for noise filters. Keep one & before the access-key letter.",
+  "menu_add_noise": "Opens the Add Noise dialog. Keep one & before the access-key letter.",
   "menu_stylize": "Submenu for stylize effects. Keep one & before the access-key letter.",
   "menu_emboss": "Opens the Emboss dialog. Keep one & before the access-key letter.",
   "menu_relief": "Opens the Relief dialog. Keep one & before the access-key letter.",

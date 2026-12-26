@@ -83,6 +83,8 @@
   "menu_gaussian_blur": "&Gaussian Blur…",
   "menu_distort": "&Distort",
   "menu_pixelate": "&Pixelate…",
+  "menu_noise": "&Noise",
+  "menu_add_noise": "&Add Noise…",
   "menu_stylize": "&Stylize",
   "menu_emboss": "&Emboss…",
   "menu_relief": "&Relief…",

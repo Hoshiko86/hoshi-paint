@@ -3,6 +3,7 @@ catalog_keys! {
     ui {
         menu_about => set_menu_about / get_menu_about,
         menu_actual_size => set_menu_actual_size / get_menu_actual_size,
+        menu_add_noise => set_menu_add_noise / get_menu_add_noise,
         menu_adjustments => set_menu_adjustments / get_menu_adjustments,
         menu_black_and_white => set_menu_black_and_white / get_menu_black_and_white,
         menu_blurs => set_menu_blurs / get_menu_blurs,
@@ -56,6 +57,7 @@ catalog_keys! {
         menu_layers => set_menu_layers / get_menu_layers,
         menu_levels => set_menu_levels / get_menu_levels,
         menu_new => set_menu_new / get_menu_new,
+        menu_noise => set_menu_noise / get_menu_noise,
         menu_open => set_menu_open / get_menu_open,
         menu_open_recent => set_menu_open_recent / get_menu_open_recent,
         menu_paste => set_menu_paste / get_menu_paste,

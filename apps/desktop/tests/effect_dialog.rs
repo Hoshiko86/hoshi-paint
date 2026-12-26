@@ -289,3 +289,28 @@ fn pixelate_opens_with_one_integer_cell_size() {
     dialog.invoke_apply();
     assert_eq!(ui.get_repeat_effect_title(), "Repeat Pixelate");
 }
+
+#[test]
+fn add_noise_opens_with_four_default_parameters() {
+    let (ui, _state) = app();
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.invoke_open("noise.add".into());
+    assert!(dialog.get_open_dialog());
+    assert_eq!(dialog.get_title(), "Add Noise");
+    let rows = dialog.get_rows();
+    let expected = [
+        ("Intensity", EffectParamKind::Integer, 64.),
+        ("Color Saturation", EffectParamKind::Integer, 100.),
+        ("Coverage", EffectParamKind::Decimal, 100.),
+        ("Random Noise Seed", EffectParamKind::Integer, 0.),
+    ];
+    assert_eq!(rows.row_count(), expected.len());
+    for (index, (label, kind, value)) in expected.into_iter().enumerate() {
+        let row = rows.row_data(index).unwrap();
+        assert_eq!(row.label, label);
+        assert_eq!(row.kind, kind);
+        assert_eq!(row.value, value);
+    }
+    dialog.invoke_apply();
+    assert_eq!(ui.get_repeat_effect_title(), "Repeat Add Noise");
+}

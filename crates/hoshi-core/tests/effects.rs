@@ -1135,3 +1135,158 @@ fn pixelate_commits_one_edit_clipped_to_selection() {
         }
     }
 }
+
+fn add_noise() -> &'static dyn effects::Effect {
+    effects::effects()
+        .iter()
+        .copied()
+        .find(|e| e.id() == EffectId("noise.add"))
+        .unwrap()
+}
+
+#[test]
+fn add_noise_respects_identity_settings_and_seed() {
+    let op = add_noise();
+    assert_eq!(op.category(), Category::Noise);
+    let gray = Color::rgba(128, 128, 128, 99);
+    let src = PixelStore::new(32, 32, gray);
+    let render = |intensity, coverage, seed| {
+        let params = validate(
+            op.schema(),
+            &[Int(intensity), Int(100), Float(coverage), Int(seed)],
+        )
+        .unwrap();
+        let out = render_layer(op, &params, &src).unwrap();
+        (0..32)
+            .flat_map(|y| (0..32).map(move |x| (x, y)))
+            .map(|(x, y)| out.get(x, y))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(render(0, 100., 0), vec![gray; 1024]);
+    assert_eq!(render(64, 0., 0), vec![gray; 1024]);
+    let first = render(64, 50., 0);
+    assert_eq!(first, render(64, 50., 0));
+    assert_ne!(first, render(64, 50., 16_777_216));
+    assert!(first.contains(&gray));
+    assert!(first.iter().any(|&pixel| pixel != gray));
+}
+
+#[test]
+fn add_noise_adjacent_seeds_do_not_swap_horizontal_neighbors() {
+    let op = add_noise();
+    let src = PixelStore::new(32, 1, Color::rgba(128, 128, 128, 255));
+    let render = |seed| {
+        let params = validate(op.schema(), &[Int(64), Int(100), Float(100.), Int(seed)]).unwrap();
+        render_layer(op, &params, &src).unwrap()
+    };
+    let zero = render(0);
+    let one = render(1);
+    assert!((0..32).any(|x| zero.get(x ^ 1, 0) != one.get(x, 0)));
+}
+
+#[test]
+fn add_noise_seed_max_round_trips_through_f32() {
+    let ParamKind::Int { max, .. } = add_noise().schema()[3].kind else {
+        panic!("expected integer seed");
+    };
+    assert_eq!(max, 16_777_216);
+    assert_eq!(i64::from(max), max as f32 as i64);
+}
+
+#[test]
+fn add_noise_identity_keeps_maximum_blank_canvas_sparse() {
+    use hoshi_core::MAX_DIMENSION;
+    let op = add_noise();
+    let src = PixelStore::new(MAX_DIMENSION, MAX_DIMENSION, Color::TRANSPARENT);
+    for (intensity, coverage) in [(0, 100.), (64, 0.)] {
+        let values = [Int(intensity), Int(100), Float(coverage), Int(0)];
+        let params = validate(op.schema(), &values).unwrap();
+        assert_eq!(op.halo(&params), 0);
+        let out = render_layer(op, &params, &src).unwrap();
+        assert!(out.is_uniform());
+        assert_eq!(out.background(), Color::TRANSPARENT);
+    }
+}
+
+#[test]
+fn add_noise_defaults_change_most_pixels_without_bias() {
+    let op = add_noise();
+    let gray = Color::rgba(128, 128, 128, 255);
+    let src = PixelStore::new(256, 256, gray);
+    let out = render_layer(op, &defaults(op.schema()), &src).unwrap();
+    let mut sums = [0_u32; 3];
+    let mut changed = 0;
+    for y in 0..256 {
+        for x in 0..256 {
+            let c = out.get(x, y);
+            assert_eq!(c.a, gray.a);
+            changed += i32::from(c != gray);
+            for (sum, channel) in sums.iter_mut().zip([c.r, c.g, c.b]) {
+                *sum += u32::from(channel);
+            }
+        }
+    }
+    assert!(changed * 100 >= 95 * 256 * 256);
+    for sum in sums {
+        assert!((126.0..=130.0).contains(&(f64::from(sum) / 65536.)));
+    }
+}
+
+#[test]
+fn add_noise_without_saturation_preserves_gray_and_all_alpha_values() {
+    let op = add_noise();
+    let params = validate(op.schema(), &[Int(64), Int(0), Float(100.), Int(0)]).unwrap();
+    let mut src = PixelStore::new(32, 256, Color::TRANSPARENT);
+    for a in 0..=255 {
+        for x in 0..32 {
+            src.set(x, u32::from(a), Color::rgba(128, 128, 128, a))
+                .unwrap();
+        }
+    }
+    let out = render_layer(op, &params, &src).unwrap();
+    for a in 0..=255 {
+        let mut changed = false;
+        for x in 0..32 {
+            let c = out.get(x, u32::from(a));
+            assert_eq!(c.a, a);
+            assert_eq!((c.r, c.g), (c.g, c.b));
+            changed |= c.r != 128;
+        }
+        assert!(changed);
+    }
+}
+
+#[test]
+fn add_noise_selection_matches_whole_layer_and_commits_once() {
+    let op = add_noise();
+    let gray = Color::rgba(128, 128, 128, 255);
+    let src = PixelStore::new(300, 300, gray);
+    let params = defaults(op.schema());
+    let full = render_layer(op, &params, &src).unwrap();
+    let mut doc = Document::from_pixels(300, 300, 96., src).unwrap();
+    doc.select(
+        SelectionArea::Rectangle {
+            x: 0.,
+            y: 0.,
+            width: 150.,
+            height: 300.,
+        },
+        SelectionMode::Replace,
+    )
+    .unwrap();
+    let before = doc.undo_len();
+    doc.begin_effect(op, params).unwrap();
+    assert!(doc.commit_effect().unwrap());
+    assert_eq!(doc.undo_len(), before + 1);
+    assert_eq!(
+        doc.history_step(before + 1).unwrap().label,
+        HistoryLabel::AddNoise
+    );
+    let clipped = doc.layers()[0].pixels();
+    for y in 0..300 {
+        for x in 0..300 {
+            let expected = if x < 150 { full.get(x, y) } else { gray };
+            assert_eq!(clipped.get(x, y), expected, "({x},{y})");
+        }
+    }
+}
