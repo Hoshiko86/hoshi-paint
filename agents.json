@@ -1,11 +1,11 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 2,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 1066,
@@ -21,31 +21,31 @@
    }
   ]
  },
- "generated": "2026-12-26T06:22:13+00:00",
+ "generated": "2026-12-26T06:41:09+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 0,
- "active": 0,
+ "agents_working": 1,
+ "active": 1,
  "rows": [
   {
-   "issue": 1005,
-   "title": "[ADR19-P0] Scan .slint files in ui/ subfolders too",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1005",
-   "pr": 1007,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1007",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
+   "issue": 1089,
+   "title": "[FX-8] Pixelate effect (Effects \u2192 Distort)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1089",
+   "pr": null,
+   "pr_url": null,
+   "phase": "coding",
+   "label": "Codex is implementing",
+   "agent": true,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 0,
-   "elapsed_seconds": 1665,
-   "started": "2026-12-25T06:05:39+00:00",
-   "finished": "2026-12-25T06:33:24+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1007"
+   "active_seconds": 14,
+   "elapsed_seconds": 14,
+   "started": "2026-12-26T06:40:55+00:00",
+   "finished": null,
+   "run_started": "2026-12-26T06:40:57Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51910594041"
   },
   {
    "issue": 1009,
@@ -714,27 +714,6 @@
    "finished": "2026-12-26T06:21:43+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1085"
-  },
-  {
-   "issue": 1006,
-   "title": "[ADR19-P1] Check whether a Slint Menu can live in its own component",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1006",
-   "pr": null,
-   "pr_url": null,
-   "phase": "closed",
-   "label": "Closed",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 0,
-   "elapsed_seconds": 2089,
-   "started": "2026-12-25T06:05:42+00:00",
-   "finished": "2026-12-25T06:40:31+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/1006"
   }
  ]
 }
