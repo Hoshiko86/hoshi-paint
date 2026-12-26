@@ -38,6 +38,19 @@ fn huge_document_uses_a_viewport_texture_and_updates_when_window_resizes() {
             (expected.width, expected.height)
         );
         assert!(actual.as_bytes() == expected.rgba);
+        if !large {
+            state
+                .borrow_mut()
+                .active_mut()
+                .unwrap()
+                .zoom_at(0., 0., 0.5)
+                .unwrap();
+            refresh_workspace(&ui, &state);
+            assert!(ui.get_viewport_preview());
+            state.borrow_mut().reset_view();
+            refresh_workspace(&ui, &state);
+            assert!(!ui.get_viewport_preview());
+        }
     }
     state
         .borrow_mut()

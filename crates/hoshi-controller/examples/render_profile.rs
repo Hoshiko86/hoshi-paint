@@ -1,6 +1,7 @@
 //! CPU rendering baseline for ADR 0013.
 //! Run with `cargo run -p hoshi-controller --example render_profile --release --locked`.
-//! The optional argument sets the number of repetitions per workload.
+//! The optional argument sets the number of repetitions per workload. Append --zoom-only
+//! to measure just the cached viewport at four fixed zooms.
 
 use hoshi_controller::{Color, Controller, PreviewImage, ShapeMode, Tool};
 use std::{hint::black_box, time::Instant};
@@ -177,7 +178,8 @@ fn measure_editing(
 
 fn main() {
     let samples = std::env::args()
-        .nth(1)
+        .skip(1)
+        .find(|arg| arg != "--zoom-only")
         .map(|value| value.parse::<usize>().unwrap())
         .unwrap_or(30);
     assert!((1..=10_000).contains(&samples), "use 1..=10000 samples");
@@ -196,6 +198,27 @@ fn main() {
         "{:28} {:>7} {:>10} {:>10} {:>10}",
         "name", "samples", "p50_ms", "p95_ms", "max_ms"
     );
+
+    let cached = |c: &mut Controller| {
+        black_box(c.cached_viewport_into::<PreviewImage>(VIEW_WIDTH, VIEW_HEIGHT, 1.));
+    };
+    if std::env::args().any(|arg| arg == "--zoom-only") {
+        let mut large = populated_document(LARGE, 8);
+        for divisor in [1, 2, 4, 16] {
+            large.reset_view();
+            large.zoom_at(0., 0., 1. / f64::from(divisor)).unwrap();
+            cached(&mut large);
+            measure(
+                &format!("cached_zoom_1/{divisor}_2048x8"),
+                samples,
+                &mut large,
+                |_| {},
+                cached,
+                |_| {},
+            );
+        }
+        return;
+    }
 
     let mut small = populated_document(SMALL, 2);
     measure(
@@ -223,9 +246,6 @@ fn main() {
     let mut large = populated_document(LARGE, 8);
     measure_viewport(samples, &mut large, render_viewport, "");
     measure_editing(samples, &mut large, render_viewport, "");
-    let cached = |c: &mut Controller| {
-        black_box(c.cached_viewport_into::<PreviewImage>(VIEW_WIDTH, VIEW_HEIGHT, 1.));
-    };
     measure_viewport(samples, &mut large, cached, "cached_");
     measure_editing(samples, &mut large, cached, "cached_");
 }

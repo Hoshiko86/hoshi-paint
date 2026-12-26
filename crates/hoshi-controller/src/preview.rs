@@ -7,6 +7,7 @@ mod sampling;
 
 use overlay::{GridAxis, draw_selection_segment};
 pub use sampling::PreviewImage;
+pub(crate) use sampling::downsample;
 use sampling::{
     Axes, bounded_preview_size, preview_axis, preview_pixel, sample_preview, thumbnail_axes,
     thumbnail_with, tile_runs,
@@ -113,6 +114,9 @@ impl Controller {
         logical_height: u32,
         scale_factor: f64,
     ) -> B {
+        if self.viewport.zoom * scale_factor < 1. {
+            return self.cached_viewport_into(logical_width, logical_height, scale_factor);
+        }
         let (width, height) = bounded_preview_size(logical_width, logical_height, scale_factor);
         let mut buffer = B::with_size(width, height);
         let sampler = self.document.sampler(true);
@@ -162,6 +166,10 @@ impl Controller {
         scale_factor: f64,
     ) -> B {
         let (width, height) = bounded_preview_size(logical_width, logical_height, scale_factor);
+        let z = self.viewport.zoom * scale_factor;
+        if z < 1. {
+            return sampling::minified(self, [width, height], [logical_width, logical_height], z);
+        }
         self.cached_preview(
             width,
             height,

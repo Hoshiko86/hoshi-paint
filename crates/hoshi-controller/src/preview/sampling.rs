@@ -163,3 +163,226 @@ pub(super) fn preview_pixel(pixel: Color, x: u32, y: u32) -> [u8; 4] {
     };
     [channel(pixel.r), channel(pixel.g), channel(pixel.b), 255]
 }
+
+static LINEAR: std::sync::LazyLock<[f32; 256]> = std::sync::LazyLock::new(|| {
+    std::array::from_fn(|i| {
+        let v = convert::unit_f32(convert::index_f64(i) / 255.);
+        if v <= 0.04045 {
+            v / 12.92
+        } else {
+            ((v + 0.055) / 1.055).powf(2.4)
+        }
+    })
+});
+
+#[derive(Default)]
+struct Average {
+    rgb: [f32; 3],
+    alpha: f32,
+    weight: f32,
+}
+
+impl Average {
+    fn add(&mut self, color: Color, weight: f32) {
+        let alpha = f32::from(color.a) * weight;
+        self.weight += weight;
+        self.alpha += alpha;
+        for (sum, byte) in self.rgb.iter_mut().zip([color.r, color.g, color.b]) {
+            *sum += LINEAR[usize::from(byte)] * alpha;
+        }
+    }
+
+    fn color(self) -> Color {
+        if self.alpha == 0. {
+            return Color::TRANSPARENT;
+        }
+        let byte = |v: f32| convert::saturating_u8(f64::from(v.round()));
+        let [r, g, b] = self.rgb.map(|sum| {
+            let v = sum / self.alpha;
+            byte(
+                255. * if v <= 0.0031308 {
+                    12.92 * v
+                } else {
+                    1.055 * v.powf(1. / 2.4) - 0.055
+                },
+            )
+        });
+        Color::rgba(r, g, b, byte(self.alpha / self.weight))
+    }
+}
+
+/// Halves a tightly packed tile, counting only existing samples at odd edges.
+pub(crate) fn downsample(
+    source: &[Color],
+    w: u32,
+    h: u32,
+) -> Result<Vec<Color>, hoshi_core::Error> {
+    let mut pixels = Vec::new();
+    pixels
+        .try_reserve_exact((w.div_ceil(2) * h.div_ceil(2)) as usize)
+        .map_err(|_| hoshi_core::Error::MemoryLimit)?;
+    for rows in source.chunks(2 * w as usize) {
+        for x in (0..w as usize).step_by(2) {
+            let mut average = Average::default();
+            for row in rows.chunks(w as usize) {
+                for &pixel in row.iter().skip(x).take(2) {
+                    average.add(pixel, 1.);
+                }
+            }
+            pixels.push(average.color());
+        }
+    }
+    Ok(pixels)
+}
+
+struct Sample {
+    screen: u32,
+    point: u32,
+    grid: [u32; 4],
+    tiles: [u32; 2],
+    local: [u32; 2],
+    fraction: f32,
+}
+
+impl Sample {
+    fn overlaps(&self, start: u32, len: u32) -> bool {
+        self.grid[3] >= start && self.grid[0] < start + len
+    }
+}
+
+fn samples(
+    pixels: u32,
+    logical: u32,
+    offset: f64,
+    extent: u32,
+    zoom: f64,
+    divisor: u32,
+) -> Vec<Sample> {
+    let step = f64::from(logical) / f64::from(pixels) / zoom;
+    let level_extent = extent.div_ceil(divisor);
+    let side = TILE_SIZE / divisor;
+    let clamp = |x| convert::saturating_u32(x).min(extent - 1);
+    (0..pixels)
+        .filter_map(|screen| {
+            let left = f64::from(screen) * step - offset / zoom;
+            if left + step <= 0. || left >= f64::from(extent) {
+                return None;
+            }
+            let center = left + step * 0.5;
+            let pos = (center / f64::from(divisor) - 0.5).clamp(0., f64::from(level_extent - 1));
+            let lo = convert::saturating_u32(pos);
+            let pair = [lo, convert::saturating_u32(pos.ceil())];
+            Some(Sample {
+                screen,
+                point: clamp(center),
+                grid: [0.125, 0.375, 0.625, 0.875].map(|t| clamp(left + t * step)),
+                tiles: pair.map(|p| p / side),
+                local: pair.map(|p| p % side),
+                fraction: convert::unit_f32(pos.fract()),
+            })
+        })
+        .collect()
+}
+
+// Each run uses a single pair of tile indices, usually both the same.
+fn runs(axis: &[Sample]) -> impl Iterator<Item = ([u32; 2], &[Sample])> {
+    axis.chunk_by(|a, b| a.tiles == b.tiles)
+        .filter_map(|run| Some((run.first()?.tiles, run)))
+}
+
+fn bilinear(
+    tiles: &[[&[Color]; 2]; 2],
+    strides: [u32; 2],
+    x: &Sample,
+    y: &Sample,
+) -> Option<Color> {
+    let [[tl, tr], [bl, br]] = *tiles;
+    let [left, right] = x.local;
+    let [top, bottom] = y.local;
+    let [a, b] = strides;
+    let first = *tl.get((top * a + left) as usize)?;
+    if x.fraction == 0. && y.fraction == 0. {
+        return Some(first);
+    }
+    let mut average = Average::default();
+    let (u, v) = (x.fraction, y.fraction);
+    average.add(first, (1. - u) * (1. - v));
+    average.add(*tr.get((top * b + right) as usize)?, u * (1. - v));
+    average.add(*bl.get((bottom * a + left) as usize)?, (1. - u) * v);
+    average.add(*br.get((bottom * b + right) as usize)?, u * v);
+    Some(average.color())
+}
+
+fn grid_sample(sampler: &hoshi_core::CompositeSampler<'_>, x: &Sample, y: &Sample) -> Color {
+    let mut average = Average::default();
+    for sy in y.grid {
+        for sx in x.grid {
+            average.add(sampler.pixel(sx, sy), 1.);
+        }
+    }
+    average.color()
+}
+
+pub(super) fn minified<B: PreviewBuffer>(
+    controller: &crate::Controller,
+    [width, height]: [u32; 2],
+    [logical_width, logical_height]: [u32; 2],
+    z: f64,
+) -> B {
+    let doc = controller.document();
+    let view = controller.viewport();
+    // floor(log2(1/z)), with exact transitions at powers of two.
+    let level = [0.5, 0.25, 0.125]
+        .into_iter()
+        .filter(|&limit| z <= limit)
+        .count();
+    let divisor = 1 << level;
+    let axis = |pixels, logical, offset, extent| {
+        samples(pixels, logical, offset, extent, view.zoom, divisor)
+    };
+    let xs = axis(width, logical_width, view.offset_x, doc.width());
+    let ys = axis(height, logical_height, view.offset_y, doc.height());
+    let mut buffer = B::with_size(width, height);
+    let pixels = buffer.rgba_mut().as_chunks_mut::<4>().0;
+    let sampler = doc.sampler(true);
+    let live = doc.live_edit_bounds();
+    let mut cache = controller.composite_cache.try_borrow_mut().ok();
+    if let Some(cache) = cache.as_mut() {
+        cache.sync_size(doc);
+    }
+    for (ty, rows) in runs(&ys) {
+        for (tx, cols) in runs(&xs) {
+            let strides = tx.map(|t| {
+                (doc.width() - t * TILE_SIZE)
+                    .min(TILE_SIZE)
+                    .div_ceil(divisor)
+            });
+            let tiles = if z < 0.125 {
+                None
+            } else {
+                cache
+                    .as_mut()
+                    .and_then(|c| c.neighborhood(doc, tx, ty, level))
+            };
+            for y in rows {
+                for x in cols {
+                    let Some(out) = pixels.get_mut((y.screen * width + x.screen) as usize) else {
+                        break;
+                    };
+                    let inside = live
+                        .is_some_and(|(left, top, w, h)| x.overlaps(left, w) && y.overlaps(top, h));
+                    let color = if z < 0.125 || inside {
+                        grid_sample(&sampler, x, y)
+                    } else {
+                        tiles
+                            .as_ref()
+                            .and_then(|t| bilinear(t, strides, x, y))
+                            .unwrap_or_else(|| sampler.pixel(x.point, y.point))
+                    };
+                    *out = preview_pixel(color, x.screen, y.screen);
+                }
+            }
+        }
+    }
+    buffer
+}
