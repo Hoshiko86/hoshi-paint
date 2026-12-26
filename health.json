@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-26T02:06:35+00:00",
+ "generated": "2026-12-26T06:39:08+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "69546dc",
+ "sha": "7e0bffc",
  "metrics": {
   "coverage": {
    "crates": [
@@ -48,12 +48,12 @@
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 560
+     "count": 570
     },
     {
      "kind": "UI (headless)",
      "what": "desktop tests on Slint's testing backend",
-     "count": 465
+     "count": 473
     },
     {
      "kind": "Native smoke",
@@ -66,7 +66,7 @@
      "count": 256
     }
    ],
-   "total": 1500,
+   "total": 1518,
    "ci": {
     "executed": 1291,
     "failures": 0,
@@ -324,15 +324,15 @@
    "done_percent": 30.7,
    "as_of": "2026-12-25",
    "doc_changed": "2026-12-25T23:41:48Z",
-   "merged_since": 4,
+   "merged_since": 9,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 387,
-    "with_questions": 49,
-    "percent_clean": 87.3,
-    "questions": 61,
+    "issues": 391,
+    "with_questions": 50,
+    "percent_clean": 87.2,
+    "questions": 62,
     "owner_pings": 23,
     "worst": [
      {
@@ -398,68 +398,11 @@
     ]
    },
    "cycle": {
-    "closed": 314,
+    "closed": 319,
     "median_hours": 0.69,
-    "p85_hours": 3.94,
-    "in_progress": [
-     {
-      "number": 1073,
-      "title": "[ADJ-6] Hue / Saturation adjustment",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1073",
-      "started": "2026-12-26T01:31:48+00:00"
-     }
-    ],
+    "p85_hours": 3.83,
+    "in_progress": [],
     "recent": [
-     {
-      "number": 985,
-      "title": "[CLONE-1] Clone Stamp stroke in core: copy pixels from a source offset",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/985",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-24T11:36:16+00:00",
-      "closed": "2026-12-24T13:11:43+00:00",
-      "cycle_hours": 1.59
-     },
-     {
-      "number": 994,
-      "title": "[CLONE-2] Clone Stamp tool in the controller: Ctrl+click source, locked offset",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/994",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-24T13:40:38+00:00",
-      "closed": "2026-12-24T14:16:55+00:00",
-      "cycle_hours": 0.6
-     },
-     {
-      "number": 986,
-      "title": "[IMPORT-2] Layers menu: Import From File\u2026",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/986",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-24T13:12:00+00:00",
-      "closed": "2026-12-24T14:24:18+00:00",
-      "cycle_hours": 1.21
-     },
-     {
-      "number": 1000,
-      "title": "[CLONE-3] Clone Stamp in the desktop app: Tools button, L key and brush options",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1000",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-24T14:40:44+00:00",
-      "closed": "2026-12-24T15:51:13+00:00",
-      "cycle_hours": 1.17
-     },
-     {
-      "number": 1002,
-      "title": "[CLONE-4] Clone Stamp source and destination circles on the canvas",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1002",
-      "questions": 1,
-      "owner_pings": 0,
-      "started": "2026-12-24T16:40:30+00:00",
-      "closed": "2026-12-24T18:40:36+00:00",
-      "cycle_hours": 2.0
-     },
      {
       "number": 1005,
       "title": "[ADR19-P0] Scan .slint files in ui/ subfolders too",
@@ -709,6 +652,56 @@
       "started": "2026-12-26T00:41:38+00:00",
       "closed": "2026-12-26T01:31:35+00:00",
       "cycle_hours": 0.83
+     },
+     {
+      "number": 1073,
+      "title": "[ADJ-6] Hue / Saturation adjustment",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1073",
+      "questions": 1,
+      "owner_pings": 0,
+      "started": "2026-12-26T01:31:48+00:00",
+      "closed": "2026-12-26T02:45:42+00:00",
+      "cycle_hours": 1.23
+     },
+     {
+      "number": 1075,
+      "title": "[FX-5] Adjustments and Effects menus, shortcuts and Repeat (Ctrl+F)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1075",
+      "questions": 1,
+      "owner_pings": 0,
+      "started": "2026-12-26T02:45:58+00:00",
+      "closed": "2026-12-26T03:26:16+00:00",
+      "cycle_hours": 0.67
+     },
+     {
+      "number": 1078,
+      "title": "[ADJ-7] Hue / Saturation menu item and Ctrl+Shift+U",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1078",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-26T03:40:44+00:00",
+      "closed": "2026-12-26T04:13:51+00:00",
+      "cycle_hours": 0.55
+     },
+     {
+      "number": 1079,
+      "title": "[FX-6] Emboss effect (Effects \u2192 Stylize)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1079",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-26T04:14:07+00:00",
+      "closed": "2026-12-26T05:23:10+00:00",
+      "cycle_hours": 1.15
+     },
+     {
+      "number": 1084,
+      "title": "[FX-7] Relief effect (Effects \u2192 Stylize)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1084",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-26T05:40:50+00:00",
+      "closed": "2026-12-26T06:21:47+00:00",
+      "cycle_hours": 0.68
      }
     ]
    },
@@ -722,13 +715,13 @@
     "count": 4,
     "percent": 0.4,
     "runner": {
-     "count": 81,
-     "percent": 8.1,
+     "count": 82,
+     "percent": 8.2,
      "by_platform": [
       {
        "platform": "macOS",
-       "count": 81,
-       "delay_minutes": 3360.1
+       "count": 82,
+       "delay_minutes": 3370.9
       }
      ]
     },
@@ -736,8 +729,8 @@
      "count": 1,
      "percent": 0.1
     },
-    "infra_reruns": 82,
-    "reruns": 105,
+    "infra_reruns": 83,
+    "reruns": 106,
     "recent": [
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51187613418",
@@ -800,9 +793,9 @@
     "last": "success"
    },
    "together": {
-    "merges": 176,
+    "merges": 181,
     "unseen": 78,
-    "percent": 44.3,
+    "percent": 43.1,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -854,7 +847,7 @@
     "last_break": "2026-12-21T21:19:05Z",
     "window_days": 30
    },
-   "red_first_try": 270,
+   "red_first_try": 268,
    "minutes": [
     {
      "job": "Linux",
@@ -896,21 +889,41 @@
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 288,
-    "ready_first": 270,
+    "reviewed": 290,
+    "ready_first": 272,
     "percent": 93.8
    },
    "stuck": {
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.21,
-    "merged": 279
+    "merged": 282
    },
    "ok": true
   },
   "auditor": {
    "window_days": 90,
    "audits": [
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1085#issuecomment-8086242577",
+     "result": "evaluated",
+     "commit": "eea69c250fc1e31ca4ff0e98e4eace5b36f027ee",
+     "tokens": 101287,
+     "date": "2026-12-26T06:09:06Z",
+     "number": 1085,
+     "title": "[FX-7] Relief effect (Effects \u2192 Stylize)",
+     "findings": 3
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1081#issuecomment-8084709430",
+     "result": "evaluated",
+     "commit": "79321fe89e49a62485ca8d77d790907a633a63d7",
+     "tokens": 95556,
+     "date": "2026-12-26T04:38:57Z",
+     "number": 1081,
+     "title": "[FX-6] Emboss effect (Effects \u2192 Stylize)",
+     "findings": 3
+    },
     {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1076#issuecomment-8081889318",
      "result": "evaluated",
@@ -1502,24 +1515,24 @@
      "findings": 6
     }
    ],
-   "evaluated": 59,
+   "evaluated": 61,
    "not_evaluated": 0,
    "severity": {
     "high": 33,
-    "medium": 105,
-    "low": 42
+    "medium": 109,
+    "low": 44
    },
    "novelty": {
-    "new_valid": 172,
+    "new_valid": 178,
     "new_invalid": 2,
     "already_known": 6,
     "unclear": 0
    },
    "dispositions": {
-    "accepted": 110,
+    "accepted": 111,
     "resolved": 2,
     "declined": 5,
-    "deferred": 63
+    "deferred": 68
    },
    "deferred_unfiled": 0,
    "new_valid": [
@@ -2210,9 +2223,99 @@
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1076#issuecomment-8081889318"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1081#issuecomment-8084709430"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1081#issuecomment-8084709430"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1081#issuecomment-8084709430"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1085#issuecomment-8086242577"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1085#issuecomment-8086242577"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1085#issuecomment-8086242577"
     }
    ],
    "findings": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1085#issuecomment-8086242577",
+     "number": 1085,
+     "title": "[FX-7] Relief effect (Effects \u2192 Stylize)",
+     "date": "2026-12-26T06:09:06Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1086,
+     "summary": "begin_effect calls finish_edit, which commits a floating Move Pixels placement and truncates redo history even if the user then cancels the effect dialog."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1085#issuecomment-8086242577",
+     "number": 1085,
+     "title": "[FX-7] Relief effect (Effects \u2192 Stylize)",
+     "date": "2026-12-26T06:09:06Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1087,
+     "summary": "Relief on a blank transparent large canvas yields uniform opaque black, but it allocates every output tile synchronously (about 1 GiB at 16,384\u00b2) before the dialog shows."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1085#issuecomment-8086242577",
+     "number": 1085,
+     "title": "[FX-7] Relief effect (Effects \u2192 Stylize)",
+     "date": "2026-12-26T06:09:06Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1088,
+     "summary": "When Apply fails (for example history storage is full), apps/desktop/src/effect_dialog.rs closes the dialog and cancels the preview, so the user loses the chosen angle even though the document is intact."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1081#issuecomment-8084709430",
+     "number": 1081,
+     "title": "[FX-6] Emboss effect (Effects \u2192 Stylize)",
+     "date": "2026-12-26T04:38:57Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1082,
+     "summary": "Emboss on a blank huge layer yields uniform opaque gray, but render_tiles with halo>0 keeps the transparent background, so every tile is allocated (preview and commit), defeating sparse storage."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1081#issuecomment-8084709430",
+     "number": 1081,
+     "title": "[FX-6] Emboss effect (Effects \u2192 Stylize)",
+     "date": "2026-12-26T04:38:57Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1083,
+     "summary": "Typing 200 in the decimal field previews 2 and 20, then silently rejects 200 (max 180), so Apply commits 20\u00b0; decimal parsing is also not locale-aware."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1081#issuecomment-8084709430",
+     "number": 1081,
+     "title": "[FX-6] Emboss effect (Effects \u2192 Stylize)",
+     "date": "2026-12-26T04:38:57Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Equivalent angles (-180 vs +180) give different pixels because cos residuals (~1e-16) truncate across integer boundaries in saturating_i32."
+    },
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1076#issuecomment-8081889318",
@@ -4484,25 +4587,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 314,
+   "issues_closed": 319,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 293.53,
+     "usd": 303.7,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 142.07
+       "usd": 147.1
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 102.2
+       "usd": 105.84
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 47.02
+       "usd": 48.53
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -4510,7 +4613,7 @@
       },
       {
        "item": "gpt-6.3-astra, input",
-       "usd": 0.48
+       "usd": 0.49
       },
       {
        "item": "gpt-6.2-sol, cached input",
@@ -4533,7 +4636,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 386
+     "runs": 394
     },
     "anthropic": {
      "billing": "subscription",
@@ -4561,7 +4664,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 597,
+     "runs": 603,
      "price_since": "2026-12-21",
      "price_age_days": 5,
      "price_stale": false
@@ -4577,17 +4680,17 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 277,
-     "tokens": 10104961,
-     "usd": 262.79
+     "runs": 282,
+     "tokens": 10375590,
+     "usd": 267.4
     },
     {
      "provider": "openai",
      "role": "fix",
      "label": "Codex: fix a PR after review",
-     "runs": 50,
-     "tokens": 863398,
-     "usd": 22.45
+     "runs": 51,
+     "tokens": 893116,
+     "usd": 23.02
     },
     {
      "provider": "google",
@@ -4601,9 +4704,9 @@
      "provider": "openai",
      "role": "audit",
      "label": "Auditor: independent audit (OpenAI)",
-     "runs": 59,
-     "tokens": 318621,
-     "usd": 8.29
+     "runs": 61,
+     "tokens": 515464,
+     "usd": 13.28
     },
     {
      "provider": "google",
@@ -4617,7 +4720,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 520,
+     "runs": 524,
      "tokens": null,
      "usd": null
     },
@@ -4625,7 +4728,7 @@
      "provider": "anthropic",
      "role": "recheck",
      "label": "Claude: re-check after fixes",
-     "runs": 31,
+     "runs": 32,
      "tokens": null,
      "usd": null
     },
@@ -4633,7 +4736,7 @@
      "provider": "anthropic",
      "role": "scope",
      "label": "Claude: answer a Codex question",
-     "runs": 44,
+     "runs": 45,
      "tokens": null,
      "usd": null
     },
@@ -4769,14 +4872,14 @@
     },
     {
      "date": "2026-12-26",
-     "usd": 4.37
+     "usd": 14.54
     }
    ],
    "complete": true,
-   "usd_30d": 378.41,
-   "usd_7d": 236.32,
-   "usd_per_issue": 1.21,
-   "openai_tokens": 11286980,
+   "usd_30d": 388.58,
+   "usd_7d": 246.49,
+   "usd_per_issue": 1.22,
+   "openai_tokens": 11784170,
    "ok": true
   },
   "throughput": {
@@ -4872,13 +4975,13 @@
     },
     {
      "week": "2026-12-21",
-     "codex": 159,
+     "codex": 164,
      "claude": 52,
      "owner": 1,
-     "issues_closed": 160,
-     "questions": 30,
-     "merged": 212,
-     "median_cycle_hours": 0.77,
+     "issues_closed": 165,
+     "questions": 32,
+     "merged": 217,
+     "median_cycle_hours": 0.76,
      "partial": true
     }
    ],
@@ -5109,7 +5212,7 @@
     },
     {
      "date": "2026-12-26",
-     "merged": 3
+     "merged": 8
     }
    ],
    "best_weeks": [
@@ -5123,12 +5226,12 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 576,
-    "codex": 374,
+    "merged": 581,
+    "codex": 379,
     "claude": 181,
     "owner": 21,
-    "issues_closed": 384,
-    "per_active_day": 17.5,
+    "issues_closed": 389,
+    "per_active_day": 17.6,
     "active_days": 33,
     "days": 57
    },

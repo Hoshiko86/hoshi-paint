@@ -798,19 +798,19 @@
  {
   "date": "2026-12-26",
   "coverage": 94.15,
-  "tests": 1500,
+  "tests": 1518,
   "mutation_score": 83.1,
   "parity": 42.7,
-  "issues_clean": 87.3,
+  "issues_clean": 87.2,
   "cycle_median_hours": 0.69,
   "flaky_percent": 0.4,
-  "runner_wait_percent": 8.1,
+  "runner_wait_percent": 8.2,
   "main_green": 93.5,
   "first_pass": 93.8,
   "owner_inbox": 2,
-  "spend_7d": 236.32,
+  "spend_7d": 246.49,
   "visitors_14d": 70,
-  "merged_week": 212,
+  "merged_week": 217,
   "stars": 0
  }
 ]
