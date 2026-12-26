@@ -49,7 +49,7 @@
     "waits": "On hold",
     "auto": true,
     "opened": "2026-12-26T18:17:18Z",
-    "since": "2026-12-26T19:39:58Z",
+    "since": "2026-12-26T20:03:46Z",
     "runner_wait_since": null,
     "blocks": [
      1116,
@@ -95,9 +95,9 @@
    }
   ]
  },
- "generated": "2026-12-26T19:41:47+00:00",
+ "generated": "2026-12-26T20:03:51+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
+ "agents_working": 0,
  "active": 2,
  "rows": [
   {
@@ -123,7 +123,7 @@
     "answered_at": "2026-12-26T19:02:55+00:00"
    },
    "active_seconds": 4540,
-   "elapsed_seconds": 4597,
+   "elapsed_seconds": 5921,
    "started": "2026-12-26T18:25:10+00:00",
    "finished": null,
    "run_started": null,
@@ -135,9 +135,9 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1115",
    "pr": 1117,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1117",
-   "phase": "fixing",
-   "label": "Codex is fixing review findings",
-   "agent": true,
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
@@ -151,12 +151,12 @@
     "deferred": 4,
     "answered_at": "2026-12-26T18:19:20+00:00"
    },
-   "active_seconds": 3250,
-   "elapsed_seconds": 7244,
+   "active_seconds": 4574,
+   "elapsed_seconds": 8568,
    "started": "2026-12-26T17:41:03+00:00",
    "finished": null,
-   "run_started": "2026-12-26T19:40:01Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51998516994"
+   "run_started": "2026-12-26T20:03:38Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52001274262"
   },
   {
    "issue": 1032,
@@ -178,35 +178,6 @@
    "finished": "2026-12-25T21:00:07+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1051"
-  },
-  {
-   "issue": 1035,
-   "title": "[ADJ-3] Posterize and Sepia adjustments in the core",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1035",
-   "pr": 1052,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1052",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 1,
-   "audit": {
-    "audits": 1,
-    "findings": 3,
-    "accepted": 2,
-    "resolved": 0,
-    "declined": 0,
-    "deferred": 1,
-    "answered_at": "2026-12-25T18:33:27+00:00"
-   },
-   "active_seconds": 0,
-   "elapsed_seconds": 4549,
-   "started": "2026-12-25T18:31:31+00:00",
-   "finished": "2026-12-25T19:47:20+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1052"
   },
   {
    "issue": 1056,
