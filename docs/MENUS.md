@@ -150,4 +150,4 @@ Only the effects marked ✅ are available in Hoshi's submenus.
 | Object | Drop Shadow… |
 | Photo | Glow…, Red Eye Removal…, Sharpen…, Soften Portrait…, Straighten…, Vignette… |
 | Render | Clouds…, Julia Fractal…, Mandelbrot Fractal…, Turbulence… |
-| Stylize | Edge Detect…, Emboss…, Halftone…, Outline…, Relief… |
+| Stylize | Edge Detect…, Emboss… ✅, Halftone…, Outline…, Relief… |

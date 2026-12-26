@@ -17,6 +17,8 @@
   "effect_param_gamma": "Gamma",
   "effect_option_gamma_srgb": "sRGB",
   "effect_option_gamma_none": "Ninguna",
+  "effect_title_emboss": "Relieve",
+  "effect_param_angle": "Ángulo",
   "save_changes_title": "¿Guardar cambios?",
   "save_changes_prefix": "¿Guardar los cambios en ",
   "save_changes_suffix": " antes de cerrar?",

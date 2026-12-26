@@ -36,6 +36,7 @@ catalog_keys! {
     rust {
         effect_option_gamma_none,
         effect_option_gamma_srgb,
+        effect_param_angle,
         effect_param_blue,
         effect_param_brightness,
         effect_param_contrast,
@@ -48,6 +49,7 @@ catalog_keys! {
         effect_param_red,
         effect_param_saturation,
         effect_title_brightness_contrast,
+        effect_title_emboss,
         effect_title_gaussian_blur,
         effect_title_hue_saturation,
         effect_title_posterize,

@@ -735,3 +735,101 @@ fn gaussian_matches_direct_kernel_across_tiles() {
         }
     }
 }
+
+fn emboss() -> &'static dyn effects::Effect {
+    effects::effects()
+        .iter()
+        .copied()
+        .find(|e| e.id() == EffectId("stylize.emboss"))
+        .unwrap()
+}
+
+fn emboss_source() -> PixelStore {
+    let mut src = PixelStore::new(3, 3, Color::TRANSPARENT);
+    for y in 0u8..3 {
+        for x in 0u8..3 {
+            let alpha = if (x + y) % 3 == 0 { 0 } else { 255 };
+            let color = Color::rgba(10 * x + 5 * y, 100, 200 - 20 * x, alpha);
+            src.set(x.into(), y.into(), color).unwrap();
+        }
+    }
+    src
+}
+
+#[test]
+fn emboss_uses_hidden_rgb_and_returns_opaque_gray() {
+    let params = validate(emboss().schema(), &[Float(30.)]).unwrap();
+    let out = render_layer(emboss(), &params, &emboss_source()).unwrap();
+    let expected = [[77, 226, 255], [0, 128, 255], [0, 26, 181]];
+    for (y, row) in (0..3).zip(expected) {
+        for (x, v) in (0..3).zip(row) {
+            assert_eq!(out.get(x, y), Color::rgba(v, v, v, 255));
+        }
+    }
+}
+
+#[test]
+fn emboss_angle_endpoints_render_identical_pixels() {
+    let op = emboss();
+    let mut src = PixelStore::new(3, 3, Color::TRANSPARENT);
+    src.set(1, 0, Color::rgba(255, 255, 255, 255)).unwrap();
+    src.set(2, 1, Color::rgba(64, 64, 64, 255)).unwrap();
+    let render = |angle| {
+        let params = validate(op.schema(), &[Float(angle)]).unwrap();
+        render_layer(op, &params, &src).unwrap()
+    };
+    let negative = render(-180.);
+    let positive = render(180.);
+    for y in 0..3 {
+        for x in 0..3 {
+            assert_eq!(negative.get(x, y), positive.get(x, y));
+        }
+    }
+    assert_eq!(positive.get(1, 1), Color::rgba(192, 192, 192, 255));
+}
+
+#[test]
+fn emboss_schema_and_uniform_interior() {
+    let op = emboss();
+    let params = defaults(op.schema());
+    assert_eq!(op.category(), Category::Stylize);
+    assert_eq!(op.halo(&params), 1);
+    assert_eq!(
+        validate(op.schema(), &[Float(181.)]),
+        Err(EffectError::InvalidParameter { param: "angle" })
+    );
+    let src = PixelStore::new(3, 3, Color::rgba(50, 150, 100, 80));
+    let out = render_layer(op, &params, &src).unwrap();
+    assert_eq!(out.get(1, 1), Color::rgba(128, 128, 128, 255));
+}
+
+#[test]
+fn emboss_commits_one_edit_clipped_to_selection() {
+    let mut doc = Document::from_pixels(3, 3, 96., emboss_source()).unwrap();
+    doc.select(
+        SelectionArea::Rectangle {
+            x: 0.,
+            y: 0.,
+            width: 1.,
+            height: 1.,
+        },
+        SelectionMode::Replace,
+    )
+    .unwrap();
+    let before = doc.undo_len();
+    let params = validate(emboss().schema(), &[Float(30.)]).unwrap();
+    doc.begin_effect(emboss(), params).unwrap();
+    assert!(doc.commit_effect().unwrap());
+    assert_eq!(doc.undo_len(), before + 1);
+    assert_eq!(
+        doc.history_step(before + 1).unwrap().label,
+        HistoryLabel::Emboss
+    );
+    let mut expected = emboss_source();
+    expected.set(0, 0, Color::rgba(77, 77, 77, 255)).unwrap();
+    for y in 0..3 {
+        for x in 0..3 {
+            assert_eq!(doc.layers()[0].pixels().get(x, y), expected.get(x, y));
+        }
+    }
+}

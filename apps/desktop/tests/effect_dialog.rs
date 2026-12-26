@@ -208,3 +208,21 @@ fn unknown_id_and_empty_workspace_are_ignored() {
     assert!(!ui.get_modal_visible());
     assert!(!state.borrow().has_document());
 }
+
+#[test]
+fn emboss_opens_with_one_decimal_angle() {
+    let (ui, _state) = app();
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.invoke_open("stylize.emboss".into());
+    assert!(dialog.get_open_dialog());
+    assert_eq!(dialog.get_title(), "Emboss");
+    let rows = dialog.get_rows();
+    assert_eq!(rows.row_count(), 1);
+    let row = rows.row_data(0).unwrap();
+    assert_eq!(row.kind, EffectParamKind::Decimal);
+    assert_eq!(row.label, "Angle");
+    assert_eq!(row.value, 0.);
+    assert_eq!((row.minimum, row.maximum, row.step), (-180., 180., 1.));
+    dialog.invoke_apply();
+    assert_eq!(ui.get_repeat_effect_title(), "Repeat Emboss");
+}

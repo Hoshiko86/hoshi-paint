@@ -80,6 +80,8 @@
   "menu_repeat_effect": "Repeats the last effect. Keep {effect} for its localized name and match the letter in menu_repeat. Keep one & before the access-key letter.",
   "menu_blurs": "Submenu for blur effects. Keep one & before the access-key letter.",
   "menu_gaussian_blur": "Opens the Gaussian blur dialog. Keep one & before the access-key letter.",
+  "menu_stylize": "Submenu for stylize effects. Keep one & before the access-key letter.",
+  "menu_emboss": "Opens the Emboss dialog. Keep one & before the access-key letter.",
   "menu_help": "Menu bar heading for application information. One short word. Menu item; keep one & before the access-key letter.",
   "menu_about": "Help command showing application details. Preserve Hoshi Paint. Keep to one short line. Menu item; keep one & before the access-key letter.",
   "menu_close": "File command to close the active tab, also on the About dialog button. One short word. Menu item; keep one & before the access-key letter."
