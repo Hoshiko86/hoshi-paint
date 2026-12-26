@@ -24,6 +24,7 @@ mod color_library;
 mod color_wheel;
 mod colors;
 pub mod documents;
+mod effect_dialog;
 mod error_text;
 pub mod files;
 mod floating_hosts;
@@ -296,6 +297,7 @@ fn create_panels_with_services(
     )));
     controller.borrow_mut().set_text(text.clone());
     image_settings::bind(&ui, controller.clone(), &text);
+    effect_dialog::bind(&ui, controller.clone(), &text);
     selection_overlay::bind(&ui, controller.clone());
     bind_rendering(&ui, controller.clone());
     floating_hosts::bind(&ui);
