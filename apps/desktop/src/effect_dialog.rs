@@ -24,6 +24,7 @@ fn title_key(id: &str) -> &'static str {
         "adjust.posterize" => "effect_title_posterize",
         "adjust.sepia" => "effect_title_sepia",
         "blur.gaussian" => "effect_title_gaussian_blur",
+        "distort.pixelate" => "effect_title_pixelate",
         "stylize.emboss" => "effect_title_emboss",
         "stylize.relief" => "effect_title_relief",
         _ => "",
@@ -40,6 +41,7 @@ fn menu_key(id: &str) -> &'static str {
         "adjust.posterize" => "menu_posterize",
         "adjust.sepia" => "menu_sepia",
         "blur.gaussian" => "menu_gaussian_blur",
+        "distort.pixelate" => "menu_pixelate",
         "stylize.emboss" => "menu_emboss",
         "stylize.relief" => "menu_relief",
         // A dialog can also be opened before it has a menu entry.
@@ -83,6 +85,7 @@ fn param_key(id: &str) -> &'static str {
         "intensity" => "effect_param_intensity",
         "radius" => "effect_param_radius",
         "gamma" => "effect_param_gamma",
+        "cell_size" => "effect_param_cell_size",
         "angle" => "effect_param_angle",
         _ => "",
     }
@@ -235,6 +238,7 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
         posterize: "adjust.posterize".into(),
         sepia: "adjust.sepia".into(),
         gaussian_blur: "blur.gaussian".into(),
+        pixelate: "distort.pixelate".into(),
         emboss: "stylize.emboss".into(),
         relief: "stylize.relief".into(),
     });

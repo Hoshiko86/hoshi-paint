@@ -45,6 +45,7 @@ catalog_keys! {
         history_paste_into_new_layer,
         history_paste_selection,
         history_pencil,
+        history_pixelate,
         history_posterize,
         history_rectangle,
         history_rectangle_select,

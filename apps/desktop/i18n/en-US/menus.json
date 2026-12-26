@@ -80,6 +80,8 @@
   "menu_repeat_effect": "&Repeat {effect}",
   "menu_blurs": "&Blurs",
   "menu_gaussian_blur": "&Gaussian Blur…",
+  "menu_distort": "&Distort",
+  "menu_pixelate": "&Pixelate…",
   "menu_stylize": "&Stylize",
   "menu_emboss": "&Emboss…",
   "menu_relief": "&Relief…",

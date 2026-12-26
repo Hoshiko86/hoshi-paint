@@ -145,7 +145,7 @@ Only the effects marked ✅ are available in Hoshi's submenus.
 | Artistic | Ink Sketch…, Linocut…, Mosaic…, Oil Painting…, Pencil Sketch…, Pointillism…, Stained Glass… |
 | Blurs | Bokeh Blur…, Fragment Blur…, Gaussian Blur… ✅, Median Blur…, Motion Blur…, Radial Blur…, Sketch Blur…, Square Blur…, Surface Blur…, Zoom Blur… |
 | Color | Ordered Dither…, Quantize / Dither… |
-| Distort | Bulge…, Crystalize…, Dents…, Frosted Glass…, Morphology…, Pixelate…, Polar Inversion…, Spherize…, Tile Reflection…, Twist…, Waves… |
+| Distort | Bulge…, Crystalize…, Dents…, Frosted Glass…, Morphology…, Pixelate… ✅, Polar Inversion…, Spherize…, Tile Reflection…, Twist…, Waves… |
 | Noise | Add Noise…, Reduce Noise… |
 | Object | Drop Shadow… |
 | Photo | Glow…, Red Eye Removal…, Sharpen…, Soften Portrait…, Straighten…, Vignette… |
