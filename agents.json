@@ -1,11 +1,23 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 2,
   "slots": 4,
-  "up_next": [],
+  "up_next": [
+   {
+    "issue": 1073,
+    "title": "[ADJ-6] Hue / Saturation adjustment",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1073",
+    "first": false,
+    "state": "files",
+    "waits": "apps/desktop/i18n/context/dialogs.json, apps/desktop/i18n/en-US/dialogs.json, apps/desktop/i18n/es-ES/dialogs.json, apps/desktop/src/effect_dialog.rs, apps/desktop/src/localization/keys/dialogs.rs, apps/desktop/tests/effect_dialog.rs in use by #1072",
+    "held_by": [
+     "#1072"
+    ]
+   }
+  ],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 1066,
@@ -21,11 +33,32 @@
    }
   ]
  },
- "generated": "2026-12-26T00:21:59+00:00",
+ "generated": "2026-12-26T00:41:57+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 0,
- "active": 0,
+ "agents_working": 1,
+ "active": 1,
  "rows": [
+  {
+   "issue": 1072,
+   "title": "[FX-4] Schema-driven effect dialog with live preview",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1072",
+   "pr": null,
+   "pr_url": null,
+   "phase": "coding",
+   "label": "Codex is implementing",
+   "agent": true,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 14,
+   "elapsed_seconds": 19,
+   "started": "2026-12-26T00:41:38+00:00",
+   "finished": null,
+   "run_started": "2026-12-26T00:41:46Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51872395366"
+  },
   {
    "issue": 1005,
    "title": "[ADR19-P0] Scan .slint files in ui/ subfolders too",
