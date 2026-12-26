@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 1,
   "slots": 4,
   "up_next": [],
   "held": [],
@@ -21,11 +21,32 @@
    }
   ]
  },
- "generated": "2026-12-26T03:27:50+00:00",
+ "generated": "2026-12-26T03:40:57+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 0,
+ "active": 1,
  "rows": [
+  {
+   "issue": 1078,
+   "title": "[ADJ-7] Hue / Saturation menu item and Ctrl+Shift+U",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1078",
+   "pr": null,
+   "pr_url": null,
+   "phase": "idle",
+   "label": "Started, nothing running",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 13,
+   "elapsed_seconds": 13,
+   "started": "2026-12-26T03:40:44+00:00",
+   "finished": null,
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/issues/1078"
+  },
   {
    "issue": 1005,
    "title": "[ADR19-P0] Scan .slint files in ui/ subfolders too",
