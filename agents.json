@@ -49,7 +49,7 @@
     "waits": "On hold",
     "auto": true,
     "opened": "2026-12-26T18:17:18Z",
-    "since": "2026-12-26T20:39:56Z",
+    "since": "2026-12-26T21:00:55Z",
     "runner_wait_since": null,
     "blocks": [
      1116,
@@ -95,9 +95,9 @@
    }
   ]
  },
- "generated": "2026-12-26T20:46:40+00:00",
+ "generated": "2026-12-26T21:00:59+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
+ "agents_working": 0,
  "active": 2,
  "rows": [
   {
@@ -123,7 +123,7 @@
     "answered_at": "2026-12-26T19:02:55+00:00"
    },
    "active_seconds": 4617,
-   "elapsed_seconds": 8490,
+   "elapsed_seconds": 9349,
    "started": "2026-12-26T18:25:10+00:00",
    "finished": null,
    "run_started": null,
@@ -135,9 +135,9 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1115",
    "pr": 1117,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1117",
-   "phase": "fixing",
-   "label": "Codex is fixing review findings",
-   "agent": true,
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
@@ -151,33 +151,12 @@
     "deferred": 4,
     "answered_at": "2026-12-26T18:19:20+00:00"
    },
-   "active_seconds": 7143,
-   "elapsed_seconds": 11137,
+   "active_seconds": 8002,
+   "elapsed_seconds": 11996,
    "started": "2026-12-26T17:41:03+00:00",
    "finished": null,
-   "run_started": "2026-12-26T20:39:58Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52005593423"
-  },
-  {
-   "issue": 1032,
-   "title": "[ADR19-P11] Move the menu strings into their own Slint global",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1032",
-   "pr": 1051,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1051",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 2,
-   "answers": 2,
-   "attempts": 2,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 0,
-   "elapsed_seconds": 14621,
-   "started": "2026-12-25T16:56:26+00:00",
-   "finished": "2026-12-25T21:00:07+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1051"
+   "run_started": "2026-12-26T21:00:46Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52007991971"
   },
   {
    "issue": 1056,
@@ -356,7 +335,7 @@
     "deferred": 0,
     "answered_at": "2026-12-26T01:58:10+00:00"
    },
-   "active_seconds": 4427,
+   "active_seconds": 2940,
    "elapsed_seconds": 4430,
    "started": "2026-12-26T01:31:48+00:00",
    "finished": "2026-12-26T02:45:38+00:00",
