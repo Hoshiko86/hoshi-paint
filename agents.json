@@ -24,11 +24,11 @@
     "title": "[ADJ-6] Hue / Saturation adjustment",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1076",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 2 more",
+    "waits": "CI running: core (macos-latest)",
     "auto": true,
     "opened": "2026-12-26T01:56:35Z",
-    "since": "2026-12-26T02:19:09Z",
-    "runner_wait_since": "2026-12-26T02:19:09Z",
+    "since": "2026-12-26T02:34:38Z",
+    "runner_wait_since": null,
     "blocks": [
      1075
     ]
@@ -47,7 +47,7 @@
    }
   ]
  },
- "generated": "2026-12-26T02:21:15+00:00",
+ "generated": "2026-12-26T02:34:51+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -59,7 +59,7 @@
    "pr": 1076,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1076",
    "phase": "ci",
-   "label": "Code scanning is running",
+   "label": "CI is running",
    "agent": false,
    "questions": 1,
    "answers": 1,
@@ -74,12 +74,12 @@
     "deferred": 0,
     "answered_at": "2026-12-26T01:58:10+00:00"
    },
-   "active_seconds": 2964,
-   "elapsed_seconds": 2967,
+   "active_seconds": 3780,
+   "elapsed_seconds": 3783,
    "started": "2026-12-26T01:31:48+00:00",
    "finished": null,
-   "run_started": "2026-12-26T02:18:48Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51882987319"
+   "run_started": "2026-12-26T02:34:32Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51882987370"
   },
   {
    "issue": 1005,
