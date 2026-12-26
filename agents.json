@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 1,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [],
   "held": [],
@@ -21,40 +21,11 @@
    }
   ]
  },
- "generated": "2026-12-26T12:48:09+00:00",
+ "generated": "2026-12-26T12:48:56+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
-  {
-   "issue": 1099,
-   "title": "[FX-10] Motion Blur effect (Effects \u2192 Blurs)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1099",
-   "pr": 1100,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1100",
-   "phase": "review",
-   "label": "PR open, waiting for review",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 1,
-   "audit": {
-    "audits": 1,
-    "findings": 3,
-    "accepted": 2,
-    "resolved": 0,
-    "declined": 0,
-    "deferred": 1,
-    "answered_at": "2026-12-26T12:06:58+00:00"
-   },
-   "active_seconds": 4066,
-   "elapsed_seconds": 4066,
-   "started": "2026-12-26T11:40:23+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1100"
-  },
   {
    "issue": 1022,
    "title": "[ADR19-P8] Move the Colors strings into their own Slint global",
@@ -277,7 +248,7 @@
     "deferred": 1,
     "answered_at": "2026-12-25T18:33:27+00:00"
    },
-   "active_seconds": 134,
+   "active_seconds": 0,
    "elapsed_seconds": 4549,
    "started": "2026-12-25T18:31:31+00:00",
    "finished": "2026-12-25T19:47:20+00:00",
@@ -683,6 +654,35 @@
    "finished": "2026-12-26T10:53:20+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1098"
+  },
+  {
+   "issue": 1099,
+   "title": "[FX-10] Motion Blur effect (Effects \u2192 Blurs)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1099",
+   "pr": 1100,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1100",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 1,
+   "audit": {
+    "audits": 1,
+    "findings": 3,
+    "accepted": 2,
+    "resolved": 0,
+    "declined": 0,
+    "deferred": 1,
+    "answered_at": "2026-12-26T12:06:58+00:00"
+   },
+   "active_seconds": 4085,
+   "elapsed_seconds": 4085,
+   "started": "2026-12-26T11:40:23+00:00",
+   "finished": "2026-12-26T12:48:28+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1100"
   }
  ]
 }
