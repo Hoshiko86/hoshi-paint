@@ -69,6 +69,7 @@ fn label_key(label: HistoryLabel) -> &'static str {
         HistoryLabel::Posterize => "history_posterize",
         HistoryLabel::Sepia => "history_sepia",
         HistoryLabel::GaussianBlur => "history_gaussian_blur",
+        HistoryLabel::HueSaturation => "history_hue_saturation",
         HistoryLabel::BlackAndWhite => "history_black_and_white",
         HistoryLabel::BrightnessContrast => "history_brightness_contrast",
         HistoryLabel::SelectAll => "history_select_all",

@@ -98,6 +98,7 @@ fn menu_and_transparency() {
         [
             "adjust.black-and-white",
             "adjust.brightness-contrast",
+            "adjust.hue-saturation",
             "adjust.invert-alpha",
             "adjust.invert-colors",
             "adjust.posterize",
@@ -107,6 +108,7 @@ fn menu_and_transparency() {
     for op in ops {
         assert_eq!(op.category(), Category::Adjustment);
         let expected = match op.id().0 {
+            "adjust.hue-saturation" => Color::rgba(1, 2, 3, 0),
             "adjust.invert-alpha" => Color::rgba(1, 2, 3, 255),
             _ => Color::TRANSPARENT,
         };
@@ -119,7 +121,7 @@ fn menu_and_transparency() {
 
 #[test]
 fn invert_alpha_preserves_stored_rgb_and_is_its_own_inverse() {
-    let op = adjustments()[2];
+    let op = adjustments()[3];
     let params = validate(op.schema(), &[]).unwrap();
     for (alpha, expected) in [(255, 0), (0, 255), (128, 127)] {
         let original = Color::rgba(12, 34, 56, alpha);
@@ -145,7 +147,7 @@ fn invert_alpha_commits_only_the_selection_in_one_history_step() {
     )
     .unwrap();
     let before = doc.undo_len();
-    let op = &adjustments()[2];
+    let op = &adjustments()[3];
     doc.begin_effect(op, defaults(op.schema())).unwrap();
     assert!(doc.commit_effect().unwrap());
     assert_eq!(doc.undo_len(), before + 1);
@@ -162,7 +164,7 @@ fn invert_alpha_commits_only_the_selection_in_one_history_step() {
 
 #[test]
 fn invert_twice() {
-    let op = adjustments()[3];
+    let op = adjustments()[4];
     let p = validate(op.schema(), &[]).unwrap();
     for a in [1, 127, 255] {
         for r in 0..=255u8 {
@@ -230,6 +232,79 @@ fn brightness_contrast() {
 }
 
 #[test]
+fn hue_saturation_defaults_preserve_stored_rgba() {
+    let op = adjustments()[2];
+    let params = defaults(op.schema());
+    for alpha in [0, 128, 255] {
+        let original = Color::rgba(12, 34, 56, alpha);
+        assert_eq!(op.apply(&params, original), original);
+    }
+}
+
+#[test]
+fn hue_saturation_pixels() {
+    let op = adjustments()[2];
+    let original = Color::rgba(200, 100, 50, 255);
+    let neutral = defaults(op.schema());
+    assert_eq!(
+        neutral,
+        validate(op.schema(), &[Int(0), Int(100), Int(0)]).unwrap()
+    );
+    for c in [original, Color::rgba(255, 1, 0, 17)] {
+        assert_eq!(op.apply(&neutral, c), c);
+    }
+    let apply = |c, values: [i32; 3]| {
+        let params = validate(op.schema(), &values.map(Int)).unwrap();
+        op.apply(&params, c)
+    };
+    for (values, r, g, b) in [
+        ([180, 100, 0], 50, 150, 200),
+        ([-180, 100, 0], 50, 150, 200),
+        ([0, 0, 0], 124, 124, 124),
+        ([0, 200, 0], 255, 72, 0),
+        ([0, 100, 50], 227, 177, 152),
+        ([0, 100, -50], 100, 50, 25),
+    ] {
+        assert_eq!(
+            apply(original, values),
+            Color::rgba(r, g, b, 255),
+            "{values:?}"
+        );
+    }
+    assert_eq!(
+        apply(Color::rgba(10, 20, 30, 128), [90, 150, 20]),
+        Color::rgba(80, 56, 80, 128)
+    );
+    assert_eq!(
+        apply(Color::rgba(10, 20, 30, 0), [90, 150, 20]),
+        Color::TRANSPARENT
+    );
+    let white = Color::rgba(255, 255, 255, 255);
+    let black = Color::rgba(0, 0, 0, 255);
+    assert_eq!(apply(white, [0, 100, 100]), white);
+    assert_eq!(apply(black, [0, 100, -100]), black);
+    assert_eq!(
+        apply(Color::rgba(255, 0, 255, 17), [120, 100, 0]),
+        Color::rgba(255, 255, 0, 17)
+    );
+}
+
+#[test]
+fn hue_saturation_rejects_out_of_range_parameters() {
+    let schema = adjustments()[2].schema();
+    for (values, param) in [
+        ([181, 100, 0], "hue"),
+        ([0, -1, 0], "saturation"),
+        ([0, 100, 101], "lightness"),
+    ] {
+        assert_eq!(
+            validate(schema, &values.map(Int)),
+            Err(EffectError::InvalidParameter { param })
+        );
+    }
+}
+
+#[test]
 fn rendered_adjustments_match_individual_pixels() {
     let mut source = PixelStore::new(259, 131, Color::rgba(15, 96, 213, 100));
     for y in 0..source.height() {
@@ -246,6 +321,7 @@ fn rendered_adjustments_match_individual_pixels() {
         assert_eq!(effect.category(), op.category());
         let values: &[ParamValue] = match op.id().0 {
             "adjust.brightness-contrast" => &[Int(17), Int(-30)],
+            "adjust.hue-saturation" => &[Int(-45), Int(150), Int(20)],
             "adjust.posterize" => &[Int(2), Int(64), Int(16)],
             "adjust.sepia" => &[Int(50)],
             _ => &[],
@@ -265,7 +341,7 @@ fn rendered_adjustments_match_individual_pixels() {
 #[test]
 fn huge_adjusted_layer_stays_sparse() {
     let mut source = PixelStore::new(262_144, 262_144, Color::TRANSPARENT);
-    let op = adjustments()[3];
+    let op = adjustments()[4];
     let params = defaults(op.schema());
     let empty = render_layer(&op, &params, &source).unwrap();
     assert!(empty.is_uniform());
@@ -340,7 +416,7 @@ fn parameters_from_another_schema_are_checked_before_rendering() {
 
 #[test]
 fn posterize_tables_and_independent_channels() {
-    let op = adjustments()[4];
+    let op = adjustments()[5];
     let params = defaults(op.schema());
     for (v, expected) in [
         (0, 0),
@@ -375,7 +451,7 @@ fn posterize_tables_and_independent_channels() {
 
 #[test]
 fn sepia_curves_and_blending() {
-    let op = adjustments()[5];
+    let op = adjustments()[6];
     let full = defaults(op.schema());
     let zero = validate(op.schema(), &[Int(0)]).unwrap();
     for ((r, g, b), (red, green, blue)) in [
@@ -399,10 +475,15 @@ fn sepia_curves_and_blending() {
 }
 
 #[test]
-fn posterize_and_sepia_commit_only_the_selection_in_one_step() {
+fn adjustments_commit_only_the_selection_in_one_step() {
     for (index, label, expected) in [
-        (4, HistoryLabel::Posterize, Color::rgba(204, 102, 51, 255)),
-        (5, HistoryLabel::Sepia, Color::rgba(143, 124, 107, 255)),
+        (
+            2,
+            HistoryLabel::HueSaturation,
+            Color::rgba(50, 150, 200, 255),
+        ),
+        (5, HistoryLabel::Posterize, Color::rgba(204, 102, 51, 255)),
+        (6, HistoryLabel::Sepia, Color::rgba(143, 124, 107, 255)),
     ] {
         let original = Color::rgba(200, 100, 50, 255);
         let pixels = PixelStore::new(2, 1, original);
@@ -419,7 +500,12 @@ fn posterize_and_sepia_commit_only_the_selection_in_one_step() {
         .unwrap();
         let before = doc.undo_len();
         let op = &adjustments()[index];
-        doc.begin_effect(op, defaults(op.schema())).unwrap();
+        let params = if label == HistoryLabel::HueSaturation {
+            validate(op.schema(), &[Int(180), Int(100), Int(0)]).unwrap()
+        } else {
+            defaults(op.schema())
+        };
+        doc.begin_effect(op, params).unwrap();
         assert!(doc.commit_effect().unwrap());
         assert_eq!(doc.undo_len(), before + 1);
         assert_eq!(doc.history_step(before + 1).unwrap().label, label);

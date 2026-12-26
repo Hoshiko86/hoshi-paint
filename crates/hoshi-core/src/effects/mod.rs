@@ -186,6 +186,7 @@ pub fn adjustments() -> &'static [&'static dyn PixelOp] {
     &[
         &adjust::BlackAndWhite,
         &adjust::BrightnessContrast,
+        &adjust::HueSaturation,
         &adjust::InvertAlpha,
         &adjust::InvertColors,
         &adjust::Posterize,

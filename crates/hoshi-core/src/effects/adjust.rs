@@ -118,6 +118,105 @@ impl PixelOp for BrightnessContrast {
     }
 }
 
+/// Uses Paint.NET 3.36's saturation step and lightness constants via Pinta.
+/// Hoshi rotates hue in f64 and blends lightness with a divisor of 255
+/// instead of 256 so full white stays 255 rather than 254.
+/// Comparison with Paint.NET 5.2 output is pending owner review.
+pub(super) struct HueSaturation;
+
+impl PixelOp for HueSaturation {
+    fn history_label(&self) -> HistoryLabel {
+        HistoryLabel::HueSaturation
+    }
+    fn id(&self) -> EffectId {
+        EffectId("adjust.hue-saturation")
+    }
+    fn schema(&self) -> &'static [ParamSpec] {
+        &[
+            ParamSpec {
+                id: "hue",
+                kind: ParamKind::Int {
+                    min: -180,
+                    max: 180,
+                    default: 0,
+                },
+            },
+            ParamSpec {
+                id: "saturation",
+                kind: ParamKind::Int {
+                    min: 0,
+                    max: 200,
+                    default: 100,
+                },
+            },
+            ParamSpec {
+                id: "lightness",
+                kind: ParamKind::Int {
+                    min: -100,
+                    max: 100,
+                    default: 0,
+                },
+            },
+        ]
+    }
+    fn apply(&self, params: &Params, c: Color) -> Color {
+        let (Some(hue @ -180..=180), Some(saturation @ 0..=200), Some(lightness @ -100..=100)) =
+            (params.int(0), params.int(1), params.int(2))
+        else {
+            return c;
+        };
+        if (hue, saturation, lightness) == (0, 100, 0) {
+            return c;
+        }
+        if c.a == 0 {
+            return Color::TRANSPARENT;
+        }
+
+        let i = i32::from(intensity(c));
+        let factor = saturation * 1024 / 100;
+        let saturated =
+            [c.r, c.g, c.b].map(|v| channel_u8((i * 1024 + (i32::from(v) - i) * factor) >> 10));
+        let rotated = rotate_hue(saturated, hue);
+        let a = lightness.abs() * 255 / 100;
+        let target = if lightness > 0 { 255 } else { 0 };
+        let [r, g, b] =
+            rotated.map(|v| channel_u8((i32::from(v) * (255 - a) + target * a + 127) / 255));
+        Color::rgba(r, g, b, c.a)
+    }
+}
+
+fn rotate_hue(rgb: [u8; 3], offset: i32) -> [u8; 3] {
+    let [r, g, b] = rgb.map(|v| f64::from(v) / 255.0);
+    let max = r.max(g).max(b);
+    let delta = max - r.min(g).min(b);
+    if delta == 0.0 {
+        // Zero saturation, including black, makes hue irrelevant.
+        return rgb;
+    }
+    let hue = if max == r {
+        60.0 * ((g - b) / delta)
+    } else if max == g {
+        60.0 * ((b - r) / delta + 2.0)
+    } else {
+        60.0 * ((r - g) / delta + 4.0)
+    };
+    let hue = hue.rem_euclid(360.0).trunc() + f64::from(offset);
+    let sector = hue.rem_euclid(360.0) / 60.0;
+    let saturation = delta / max;
+    let chroma = max * saturation;
+    let x = chroma * (1.0 - (sector % 2.0 - 1.0).abs());
+    let m = max - chroma;
+    let channels = match sector {
+        ..1.0 => [chroma, x, 0.0],
+        ..2.0 => [x, chroma, 0.0],
+        ..3.0 => [0.0, chroma, x],
+        ..4.0 => [0.0, x, chroma],
+        ..5.0 => [x, 0.0, chroma],
+        _ => [chroma, 0.0, x],
+    };
+    channels.map(|t| saturating_u8(((t + m) * 255.0).round()))
+}
+
 /// Quantizes RGB independently. Hoshi omits the alpha level mentioned for
 /// Paint.NET 5.0 because the current docs omit it. The owner will compare
 /// the results with Paint.NET 5.2.

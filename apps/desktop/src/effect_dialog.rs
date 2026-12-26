@@ -20,6 +20,7 @@ fn registry() -> impl Iterator<Item = &'static dyn Effect> {
 fn title_key(id: &str) -> &'static str {
     match id {
         "adjust.brightness-contrast" => "effect_title_brightness_contrast",
+        "adjust.hue-saturation" => "effect_title_hue_saturation",
         "adjust.posterize" => "effect_title_posterize",
         "adjust.sepia" => "effect_title_sepia",
         "blur.gaussian" => "effect_title_gaussian_blur",
@@ -31,6 +32,9 @@ fn param_key(id: &str) -> &'static str {
     match id {
         "brightness" => "effect_param_brightness",
         "contrast" => "effect_param_contrast",
+        "hue" => "effect_param_hue",
+        "saturation" => "effect_param_saturation",
+        "lightness" => "effect_param_lightness",
         "red" => "effect_param_red",
         "green" => "effect_param_green",
         "blue" => "effect_param_blue",
