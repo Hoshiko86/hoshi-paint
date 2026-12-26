@@ -262,7 +262,7 @@ fn hue_saturation_pixels() {
         ([180, 100, 0], 50, 150, 200),
         ([-180, 100, 0], 50, 150, 200),
         ([0, 0, 0], 124, 124, 124),
-        ([0, 200, 0], 255, 72, 0),
+        ([0, 200, 0], 255, 76, 0),
         ([0, 100, 50], 227, 177, 152),
         ([0, 100, -50], 100, 50, 25),
     ] {
@@ -288,6 +288,27 @@ fn hue_saturation_pixels() {
         apply(Color::rgba(255, 0, 255, 17), [120, 100, 0]),
         Color::rgba(255, 255, 0, 17)
     );
+}
+
+#[test]
+fn hue_saturation_keeps_fractional_hue() {
+    let op = adjustments()[2];
+    let lighten = validate(op.schema(), &[Int(0), Int(100), Int(1)]).unwrap();
+    let gradient = |g| op.apply(&lighten, Color::rgba(255, g, 0, 255));
+    for g in 0..=4 {
+        assert_eq!(gradient(g), Color::rgba(255, g + 2, 2, 255));
+    }
+
+    let rotate = validate(op.schema(), &[Int(30), Int(100), Int(0)]).unwrap();
+    assert_eq!(
+        op.apply(&rotate, Color::rgba(255, 3, 0, 255)),
+        Color::rgba(255, 131, 0, 255)
+    );
+
+    let mut greens: Vec<_> = (0..=255).map(|g| gradient(g).g).collect();
+    assert!(greens.is_sorted());
+    greens.dedup();
+    assert!(greens.len() >= 250, "only {} distinct greens", greens.len());
 }
 
 #[test]
