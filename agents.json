@@ -8,31 +8,14 @@
     "title": "[FX-5] Adjustments and Effects menus, shortcuts and Repeat (Ctrl+F)",
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1075",
     "first": false,
-    "state": "files",
-    "waits": "apps/desktop/src/effect_dialog.rs, apps/desktop/tests/effect_dialog.rs in use by PR 1076",
-    "held_by": [
-     "PR 1076"
-    ]
+    "state": "next",
+    "waits": "Starts at the next dispatch"
    }
   ],
   "held": [],
   "main_red": false,
   "codex_running": 0,
   "merge_line": [
-   {
-    "pr": 1076,
-    "title": "[ADJ-6] Hue / Saturation adjustment",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1076",
-    "stage": "ci",
-    "waits": "CI running: core (macos-latest)",
-    "auto": true,
-    "opened": "2026-12-26T01:56:35Z",
-    "since": "2026-12-26T02:34:38Z",
-    "runner_wait_since": null,
-    "blocks": [
-     1075
-    ]
-   },
    {
     "pr": 1066,
     "title": "Bot posts can't carry hidden pipeline markers from model text",
@@ -47,7 +30,7 @@
    }
   ]
  },
- "generated": "2026-12-26T02:35:42+00:00",
+ "generated": "2026-12-26T02:45:21+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -58,8 +41,8 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1073",
    "pr": 1076,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1076",
-   "phase": "ci",
-   "label": "CI is running",
+   "phase": "review",
+   "label": "PR open, waiting for review",
    "agent": false,
    "questions": 1,
    "answers": 1,
@@ -74,12 +57,12 @@
     "deferred": 0,
     "answered_at": "2026-12-26T01:58:10+00:00"
    },
-   "active_seconds": 3831,
-   "elapsed_seconds": 3834,
+   "active_seconds": 4410,
+   "elapsed_seconds": 4413,
    "started": "2026-12-26T01:31:48+00:00",
    "finished": null,
-   "run_started": "2026-12-26T02:34:32Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51882987370"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1076"
   },
   {
    "issue": 1005,
