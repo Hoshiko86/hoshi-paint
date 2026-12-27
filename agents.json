@@ -55,9 +55,9 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1156",
     "first": false,
     "state": "files",
-    "waits": "crates/hoshi-core/tests/floating.rs in use by #1143",
+    "waits": "crates/hoshi-core/tests/floating.rs in use by PR 1178",
     "held_by": [
-     "#1143"
+     "PR 1178"
     ]
    },
    {
@@ -75,7 +75,7 @@
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 4,
+  "codex_running": 3,
   "merge_line": [
    {
     "pr": 1164,
@@ -106,6 +106,20 @@
     "blocks": []
    },
    {
+    "pr": 1178,
+    "title": "[MOVE-3] Shrinking with Move Selected Pixels blends pixels like Image \u2192 Resize (source mips)",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1178",
+    "stage": "ci",
+    "waits": "CI running: codeql-plan, core (macos-latest), core (ubuntu-latest) and 4 more",
+    "auto": true,
+    "opened": "2026-12-27T06:57:31Z",
+    "since": "2026-12-27T06:57:34Z",
+    "runner_wait_since": "2026-12-27T06:57:34Z",
+    "blocks": [
+     1156
+    ]
+   },
+   {
     "pr": 1175,
     "title": "[AUDIT] Duplicated layers share tiles in memory but are written and loaded as separate tiles, so a file saved within bud",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1175",
@@ -121,10 +135,10 @@
    }
   ]
  },
- "generated": "2026-12-27T06:56:57+00:00",
+ "generated": "2026-12-27T07:00:32+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 0,
- "active": 3,
+ "agents_working": 1,
+ "active": 4,
  "rows": [
   {
    "issue": 1154,
@@ -141,32 +155,32 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 1357,
-   "elapsed_seconds": 16040,
+   "elapsed_seconds": 16255,
    "started": "2026-12-27T02:29:37+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/issues/1154"
   },
   {
-   "issue": 1165,
-   "title": "[AUDIT] Duplicated layers share tiles in memory but are written and loaded as separate tiles, so a file saved within bud",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1165",
-   "pr": 1175,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1175",
-   "phase": "starting",
-   "label": "Starting Codex",
-   "agent": false,
+   "issue": 1143,
+   "title": "[MOVE-3] Shrinking with Move Selected Pixels blends pixels like Image \u2192 Resize (source mips)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1143",
+   "pr": 1178,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1178",
+   "phase": "coding",
+   "label": "Codex is implementing",
+   "agent": true,
    "questions": 0,
    "answers": 0,
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 96,
-   "elapsed_seconds": 96,
-   "started": "2026-12-27T06:55:21+00:00",
+   "active_seconds": 181,
+   "elapsed_seconds": 181,
+   "started": "2026-12-27T06:57:31+00:00",
    "finished": null,
-   "run_started": "2026-12-27T06:23:13Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52068407986"
+   "run_started": "2026-12-27T06:23:11Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52068403552"
   },
   {
    "issue": 1139,
@@ -183,11 +197,32 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 5339,
-   "elapsed_seconds": 17810,
+   "elapsed_seconds": 18025,
    "started": "2026-12-27T02:00:07+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1164"
+  },
+  {
+   "issue": 1165,
+   "title": "[AUDIT] Duplicated layers share tiles in memory but are written and loaded as separate tiles, so a file saved within bud",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1165",
+   "pr": 1175,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1175",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 311,
+   "elapsed_seconds": 311,
+   "started": "2026-12-27T06:55:21+00:00",
+   "finished": null,
+   "run_started": "2026-12-27T06:55:24Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52071715613"
   },
   {
    "issue": 1089,
