@@ -39,6 +39,7 @@
   "history_gaussian_blur": "Gaussian Blur",
   "history_median": "Median",
   "history_motion_blur": "Motion Blur",
+  "history_zoom_blur": "Zoom Blur",
   "history_pixelate": "Pixelate",
   "history_add_noise": "Add Noise",
   "history_reduce_noise": "Reduce Noise",

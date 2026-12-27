@@ -151,11 +151,13 @@ pub enum HistoryLabel {
     SixPointStar,
     /// Applied the curves adjustment.
     Curves,
+    /// Applied zoom blur.
+    ZoomBlur,
 }
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 80] = [
+    pub const ALL: [Self; 81] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -236,6 +238,7 @@ impl HistoryLabel {
         Self::FivePointStar,
         Self::SixPointStar,
         Self::Curves,
+        Self::ZoomBlur,
     ];
 }
 
@@ -537,6 +540,7 @@ mod tests {
             HistoryLabel::FivePointStar => 77,
             HistoryLabel::SixPointStar => 78,
             HistoryLabel::Curves => 79,
+            HistoryLabel::ZoomBlur => 80,
         }
     }
 

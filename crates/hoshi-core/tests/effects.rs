@@ -2649,3 +2649,207 @@ fn sharpen_matches_direct_medians_across_tiles() {
         }
     }
 }
+
+fn zoom_blur() -> &'static dyn effects::Effect {
+    effects::effects()
+        .iter()
+        .copied()
+        .find(|e| e.id() == EffectId("blur.zoom"))
+        .unwrap()
+}
+
+fn zoom_params(amount: i32, x: f64, y: f64) -> Params {
+    validate(zoom_blur().schema(), &[Int(amount), Float(x), Float(y)]).unwrap()
+}
+
+#[test]
+fn zoom_blur_schema_and_identity() {
+    let blur = zoom_blur();
+    assert_eq!(blur.category(), Category::Blur);
+    assert!(
+        effects::effects()
+            .windows(2)
+            .any(|pair| pair[0].id() == motion_blur().id() && pair[1].id() == blur.id())
+    );
+    assert_eq!(defaults(blur.schema()), zoom_params(10, 0., 0.));
+    for amount in [-1, 101] {
+        assert!(validate(blur.schema(), &[Int(amount), Float(0.), Float(0.)]).is_err());
+    }
+    for offset in [-2.01, 2.01] {
+        assert!(validate(blur.schema(), &[Int(10), Float(offset), Float(0.)]).is_err());
+        assert!(validate(blur.schema(), &[Int(10), Float(0.), Float(offset)]).is_err());
+    }
+    let params = zoom_params(0, 0., 0.);
+    assert_eq!(blur.halo(&params), 0);
+    let src = median_source();
+    let out = render_layer(blur, &params, &src).unwrap();
+    for y in 0..4 {
+        for x in 0..5 {
+            assert_eq!(out.get(x, y), src.get(x, y));
+        }
+    }
+
+    let hidden = Color::rgba(42, 17, 9, 0);
+    let src = PixelStore::new(3, 1, hidden);
+    let out = render_layer(blur, &zoom_params(100, 0., 0.), &src).unwrap();
+    assert_eq!(out.get(1, 0), hidden);
+    assert_eq!(out.get(0, 0), Color::TRANSPARENT);
+}
+
+fn check_zoom(params: Params, expected: [[(u8, u8, u8, u8); 5]; 4]) {
+    let blur = zoom_blur();
+    assert_eq!(blur.halo(&params), 1);
+    let mut doc = Document::from_pixels(5, 4, 96., median_source()).unwrap();
+    let before = doc.undo_len();
+    doc.begin_effect(blur, params).unwrap();
+    assert!(doc.commit_effect().unwrap());
+    assert_eq!(doc.undo_len(), before + 1);
+    assert_eq!(
+        doc.history_step(before + 1).unwrap().label,
+        HistoryLabel::ZoomBlur
+    );
+    for (y, row) in (0..).zip(expected) {
+        for (x, (r, g, b, a)) in (0..).zip(row) {
+            assert_eq!(
+                doc.layers()[0].pixels().get(x, y),
+                Color::rgba(r, g, b, a),
+                "({x}, {y})"
+            );
+        }
+    }
+}
+
+#[test]
+fn zoom_blur_halfway_to_center() {
+    check_zoom(
+        zoom_params(50, 0., 0.),
+        [
+            [
+                (7, 1, 197, 144),
+                (56, 12, 172, 120),
+                (85, 23, 160, 96),
+                (106, 40, 145, 203),
+                (129, 60, 132, 112),
+            ],
+            [
+                (26, 5, 194, 88),
+                (80, 20, 165, 68),
+                (85, 23, 160, 231),
+                (107, 37, 149, 112),
+                (150, 73, 126, 177),
+            ],
+            [
+                (58, 11, 181, 104),
+                (63, 13, 177, 203),
+                (92, 25, 160, 88),
+                (127, 47, 143, 207),
+                (146, 64, 132, 174),
+            ],
+            [
+                (45, 10, 191, 203),
+                (73, 16, 175, 112),
+                (106, 29, 160, 183),
+                (133, 48, 144, 148),
+                (138, 54, 139, 112),
+            ],
+        ],
+    );
+}
+
+#[test]
+fn zoom_blur_to_top_left() {
+    check_zoom(
+        zoom_params(100, -1., -1.),
+        [
+            [
+                (0, 0, 200, 255),
+                (12, 2, 193, 192),
+                (12, 2, 193, 128),
+                (52, 19, 172, 160),
+                (61, 25, 167, 140),
+            ],
+            [
+                (4, 1, 200, 192),
+                (4, 1, 198, 128),
+                (41, 11, 180, 181),
+                (46, 14, 178, 143),
+                (80, 35, 160, 167),
+            ],
+            [
+                (4, 1, 200, 128),
+                (27, 5, 191, 181),
+                (31, 8, 187, 131),
+                (70, 24, 168, 179),
+                (78, 30, 163, 161),
+            ],
+            [
+                (15, 4, 200, 160),
+                (27, 5, 192, 143),
+                (54, 13, 181, 179),
+                (65, 21, 173, 143),
+                (69, 24, 169, 135),
+            ],
+        ],
+    );
+}
+
+fn direct_zoom(src: &PixelStore, x: u32, y: u32, dx: f64, dy: f64) -> Color {
+    use hoshi_core::convert::{saturating_u8, saturating_u32};
+
+    let steps = saturating_u32((dx * dx + dy * dy).sqrt().ceil()).min(256);
+    if steps == 0 {
+        return src.get(x, y);
+    }
+    let mut sums = [0.; 4];
+    for i in 0..=steps {
+        let axis = |p: u32, d: f64, size: u32| {
+            let pos = f64::from(p) + d * f64::from(i) / f64::from(steps);
+            let pos = pos.clamp(0., f64::from(size - 1));
+            let lo = saturating_u32(pos.floor());
+            let hi = saturating_u32(pos.ceil());
+            [(lo, 1. - pos.fract()), (hi, pos.fract())]
+        };
+        let mut sample = [0.; 4];
+        for (sy, wy) in axis(y, dy, src.height()) {
+            for (sx, wx) in axis(x, dx, src.width()) {
+                let c = src.get(sx, sy);
+                let a = f64::from(c.a);
+                for (total, channel) in sample.iter_mut().zip([c.r, c.g, c.b, 255]) {
+                    *total += f64::from(channel) * a / 255. * (wx * wy);
+                }
+            }
+        }
+        for (total, value) in sums.iter_mut().zip(sample) {
+            *total += value;
+        }
+    }
+    let [r, g, b, a] = sums.map(|v| v / f64::from(steps + 1));
+    if a == 0. {
+        return Color::TRANSPARENT;
+    }
+    let [r, g, b] = [r, g, b].map(|v| saturating_u8((v * 255. / a).round()));
+    Color::rgba(r, g, b, saturating_u8(a.round()))
+}
+
+#[test]
+fn zoom_blur_matches_direct_reference_across_tiles() {
+    let src = histogram_tile_source();
+    let out = render_layer(zoom_blur(), &zoom_params(40, 0.3, -0.6), &src).unwrap();
+    for y in 0..300 {
+        for x in 0..300 {
+            let dx = (149.5 * 1.3 - f64::from(x)) * 40. / 100.;
+            let dy = (149.5 * 0.4 - f64::from(y)) * 40. / 100.;
+            assert_eq!(out.get(x, y), direct_zoom(&src, x, y, dx, dy), "({x}, {y})");
+        }
+    }
+}
+
+#[test]
+fn zoom_blur_caps_long_paths_and_clamps_outside_samples() {
+    let mut src = PixelStore::new(301, 1, Color::rgba(0, 0, 0, 255));
+    // The midpoint contributes one green level only with the sample cap.
+    src.set(225, 0, Color::rgba(0, 160, 0, 255)).unwrap();
+    src.set(300, 0, Color::rgba(255, 0, 0, 255)).unwrap();
+    let out = render_layer(zoom_blur(), &zoom_params(100, 2., -2.), &src).unwrap();
+    assert_eq!(out.get(0, 0), direct_zoom(&src, 0, 0, 450., 0.));
+}

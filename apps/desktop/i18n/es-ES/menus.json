@@ -83,6 +83,7 @@
   "menu_gaussian_blur": "Desenfoque &gaussiano…",
   "menu_median": "M&ediana…",
   "menu_motion_blur": "Desenfoque de &movimiento…",
+  "menu_zoom_blur": "Desenfoque de &zoom…",
   "menu_distort": "&Distorsionar",
   "menu_pixelate": "&Pixelar…",
   "menu_noise": "&Ruido",
