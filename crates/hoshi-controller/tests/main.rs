@@ -14,6 +14,7 @@ mod input;
 mod large_preview;
 mod layers;
 mod line_curve;
+mod live_preview;
 mod move_pixels;
 mod named_colors;
 mod painting;

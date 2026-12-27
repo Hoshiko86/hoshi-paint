@@ -1,7 +1,7 @@
 //! CPU rendering baseline for ADR 0013.
 //! Run with `cargo run -p hoshi-controller --example render_profile --release --locked`.
 //! The optional argument sets the number of repetitions per workload. Append --zoom-only
-//! to measure just the cached viewport at four fixed zooms.
+//! to measure just the cached viewport at four fixed zooms, or --live-only for live edits.
 
 use hoshi_controller::{Color, Controller, PreviewImage, ShapeMode, Tool};
 use std::{hint::black_box, time::Instant};
@@ -176,10 +176,69 @@ fn measure_editing(
     );
 }
 
+fn measure_live(samples: usize, layers: u8, render: fn(&mut Controller)) {
+    let mut c = populated_document(LARGE, layers);
+    c.set_brush_width(24.).unwrap();
+    render(&mut c);
+    let name = |edit: &str| format!("{edit}_2048x{layers}");
+    measure(
+        &name("brush_200"),
+        samples,
+        &mut c,
+        |c| c.pointer_down(210., 280.).unwrap(),
+        |c| brush_moves(c, render),
+        |c| c.cancel_pointer().unwrap(),
+    );
+
+    c.set_tool(Tool::Rectangle).unwrap();
+    c.pointer_down(100., 100.).unwrap();
+    let mut step = 0;
+    measure(
+        &name("rectangle_move"),
+        samples,
+        &mut c,
+        |_| {},
+        |c| {
+            step = (step + 1) % 80;
+            c.pointer_move(1100. + f64::from(step), 800.).unwrap();
+            render(c);
+        },
+        |_| {},
+    );
+    c.pointer_up().unwrap();
+    render(&mut c);
+    measure(
+        &name("rectangle_idle"),
+        samples,
+        &mut c,
+        |_| {},
+        render,
+        |_| {},
+    );
+    c.cancel();
+
+    c.select_all().unwrap();
+    c.set_tool(Tool::MovePixels).unwrap();
+    c.pointer_down(400., 400.).unwrap();
+    measure(
+        &name("move_pixels"),
+        samples,
+        &mut c,
+        |_| {},
+        |c| {
+            step = (step + 1) % 80;
+            c.pointer_move(420. + f64::from(step), 410.).unwrap();
+            render(c);
+        },
+        |_| {},
+    );
+    c.cancel_pointer().unwrap();
+}
+
 fn main() {
     let samples = std::env::args()
         .skip(1)
-        .find(|arg| arg != "--zoom-only")
+        .find(|arg| !arg.starts_with("--"))
         .map(|value| value.parse::<usize>().unwrap())
         .unwrap_or(30);
     assert!((1..=10_000).contains(&samples), "use 1..=10000 samples");
@@ -217,6 +276,13 @@ fn main() {
                 |_| {},
             );
         }
+        return;
+    }
+
+    for layers in [1, 8] {
+        measure_live(samples, layers, cached);
+    }
+    if std::env::args().any(|arg| arg == "--live-only") {
         return;
     }
 

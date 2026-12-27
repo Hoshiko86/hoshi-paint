@@ -114,10 +114,17 @@ impl Controller {
         logical_height: u32,
         scale_factor: f64,
     ) -> B {
-        if self.viewport.zoom * scale_factor < 1. {
-            return self.cached_viewport_into(logical_width, logical_height, scale_factor);
-        }
         let (width, height) = bounded_preview_size(logical_width, logical_height, scale_factor);
+        let z = self.viewport.zoom * scale_factor;
+        if z < 1. {
+            return sampling::minified(
+                self,
+                [width, height],
+                [logical_width, logical_height],
+                z,
+                None,
+            );
+        }
         let mut buffer = B::with_size(width, height);
         let sampler = self.document.sampler(true);
         let (xs, ys) = self.viewport_axes(width, height, logical_width, logical_height);
@@ -158,7 +165,7 @@ impl Controller {
         self.cached_preview(width, height, thumbnail_axes(w, h, width, height))
     }
 
-    /// Renders the same grid as render_viewport_into, reusing committed tiles.
+    /// Renders the same grid as render_viewport_into, reusing committed and live tiles.
     pub fn cached_viewport_into<B: PreviewBuffer>(
         &self,
         logical_width: u32,
@@ -168,7 +175,13 @@ impl Controller {
         let (width, height) = bounded_preview_size(logical_width, logical_height, scale_factor);
         let z = self.viewport.zoom * scale_factor;
         if z < 1. {
-            return sampling::minified(self, [width, height], [logical_width, logical_height], z);
+            return sampling::minified(
+                self,
+                [width, height],
+                [logical_width, logical_height],
+                z,
+                self.composite_cache.try_borrow_mut().ok().as_deref_mut(),
+            );
         }
         self.cached_preview(
             width,
@@ -188,7 +201,6 @@ impl Controller {
         };
         cache.sync_size(doc);
         let pixels = rgba.as_chunks_mut::<4>().0;
-        let live = doc.live_edit_bounds();
         let columns = tile_runs(&xs);
         for (ty, rows) in tile_runs(&ys) {
             for (tx, cols) in &columns {
@@ -206,17 +218,11 @@ impl Controller {
                         let Some(out) = pixels.get_mut(row * width as usize + col) else {
                             break;
                         };
-                        let inside = live.is_some_and(|(left, top, w, h)| {
-                            x >= left && x < left + w && y >= top && y < top + h
-                        });
                         let offset = ((y % TILE_SIZE) * stride + x % TILE_SIZE) as usize;
-                        let color = if inside {
-                            sampler.pixel(x, y)
-                        } else {
-                            tile.and_then(|t| t.get(offset))
-                                .copied()
-                                .unwrap_or_else(|| sampler.pixel(x, y))
-                        };
+                        let color = tile
+                            .and_then(|t| t.get(offset))
+                            .copied()
+                            .unwrap_or_else(|| sampler.pixel(x, y));
                         *out = preview_pixel(color, x, y);
                     }
                 }

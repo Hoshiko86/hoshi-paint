@@ -220,6 +220,10 @@ fn invalid_tile_or_length_leaves_the_output_untouched() {
             doc.composite_tile(tx, ty, &mut output),
             Err(Error::InvalidDimensions)
         );
+        assert_eq!(
+            doc.composite_live_tile(tx, ty, &mut output),
+            Err(Error::InvalidDimensions)
+        );
     }
     assert_eq!(
         doc.composite_tile(1, 1, &mut output),
@@ -229,7 +233,137 @@ fn invalid_tile_or_length_leaves_the_output_untouched() {
         doc.composite_tile(1, 1, &mut []),
         Err(Error::InvalidDimensions)
     );
+    assert_eq!(
+        doc.composite_live_tile(1, 1, &mut output),
+        Err(Error::InvalidDimensions)
+    );
     assert_eq!(output, [RED; 2]);
     doc.composite_tile(1, 1, &mut output[..1]).unwrap();
     assert_eq!(output, [CLEAR, RED]);
+}
+
+fn check_live(doc: &Document) -> u64 {
+    let sampler = doc.sampler(true);
+    for tx in 0..doc.width().div_ceil(TILE_SIZE) {
+        let left = tx * TILE_SIZE;
+        let width = TILE_SIZE.min(doc.width() - left);
+        let mut pixels = vec![CLEAR; (width * doc.height()) as usize];
+        doc.composite_live_tile(tx, 0, &mut pixels).unwrap();
+        for (i, pixel) in (0..).zip(pixels) {
+            assert_eq!(pixel, sampler.pixel(left + i % width, i / width));
+        }
+    }
+    assert_eq!(doc.live_tile_revision(u32::MAX, 0), None);
+    doc.live_tile_revision(0, 0).unwrap()
+}
+
+#[test]
+fn stroke_revisions_follow_only_increased_coverage() {
+    let mut doc = Document::new(300, 32).unwrap();
+    assert_eq!(doc.live_tile_revision(0, 0), None);
+    begin_stroke(&mut doc, 10., 12., RED);
+    let initial = check_live(&doc);
+    assert_eq!(doc.live_tile_revision(1, 0), None);
+    doc.extend_stroke(Point::new(150., 12.)).unwrap();
+    let first = check_live(&doc);
+    assert_ne!(first, initial);
+    let second = doc.live_tile_revision(1, 0).unwrap();
+    doc.extend_stroke(Point::new(175., 12.)).unwrap();
+    assert_eq!(check_live(&doc), first);
+    assert_ne!(doc.live_tile_revision(1, 0), Some(second));
+    let second = doc.live_tile_revision(1, 0).unwrap();
+    doc.extend_stroke(Point::new(10., 12.)).unwrap();
+    assert_eq!(check_live(&doc), first);
+    assert_eq!(doc.live_tile_revision(1, 0), Some(second));
+    assert_eq!(doc.live_tile_revision(2, 0), None);
+    assert!(doc.extend_stroke(Point::new(f64::NAN, 0.)).is_err());
+    assert_eq!(doc.live_tile_revision(1, 0), Some(second));
+    doc.cancel_stroke();
+    assert_eq!(doc.live_tile_revision(1, 0), None);
+}
+
+#[test]
+fn shape_and_line_revisions_follow_geometry_and_paint() {
+    use hoshi_core::{CurveKind, LineCap, LineCurve, Shape, ShapeKind, ShapeStyle};
+    let mut doc = Document::new(150, 32).unwrap();
+    let mut shape = Shape::new(ShapeKind::Rectangle, 4, 4, 130, 20, ShapeStyle::Fill(RED));
+    doc.begin_shape(shape).unwrap();
+    let start = check_live(&doc);
+    assert_eq!(doc.live_tile_revision(1, 0), Some(start));
+    doc.adjust_shape(shape).unwrap();
+    assert_eq!(check_live(&doc), start);
+    shape.width = 90;
+    doc.adjust_shape(shape).unwrap();
+    let resized = check_live(&doc);
+    assert_ne!(resized, start);
+    assert_eq!(doc.live_tile_revision(1, 0), None);
+    shape.style = ShapeStyle::Fill(CLEAR);
+    doc.adjust_shape(shape).unwrap();
+    assert_ne!(check_live(&doc), resized);
+    doc.cancel_shape();
+
+    let mut line = LineCurve::straight(
+        Point::new(3., 4.),
+        Point::new(145., 12.),
+        CurveKind::Straight,
+        [LineCap::Flat; 2],
+        3.,
+        RED,
+        Default::default(),
+    );
+    doc.begin_line(line).unwrap();
+    let start = check_live(&doc);
+    doc.adjust_line(line).unwrap();
+    assert_eq!(check_live(&doc), start);
+    line.points[1].y += 10.;
+    doc.adjust_line(line).unwrap();
+    let bent = check_live(&doc);
+    assert_ne!(bent, start);
+    assert_eq!(doc.live_tile_revision(1, 0), Some(bent));
+}
+
+#[test]
+fn drag_and_effect_revisions_follow_transforms_and_parameters() {
+    use hoshi_core::effects::{ParamValue, adjustments, defaults, validate};
+    use hoshi_core::{HistoryLabel, geometry::Affine};
+    let mut doc = Document::new(150, 32).unwrap();
+    begin_stroke(&mut doc, 10., 12., RED);
+    doc.commit_stroke().unwrap();
+    doc.select_all().unwrap();
+    doc.begin_pixel_drag(false).unwrap();
+    let mut revision = check_live(&doc);
+    for transform in [
+        Affine::translate(4.5, 2.),
+        Affine::scale(0.8, 1.),
+        Affine::rotate_about(Point::new(10., 12.), 25.),
+    ] {
+        doc.update_pixel_drag_transform(transform).unwrap();
+        let changed = check_live(&doc);
+        assert_ne!(revision, changed);
+        doc.update_pixel_drag_transform(transform).unwrap();
+        assert_eq!(check_live(&doc), changed);
+        revision = changed;
+    }
+    doc.set_pixel_resampling(Resampling::Nearest);
+    let nearest = check_live(&doc);
+    assert_ne!(nearest, revision);
+    doc.set_pixel_resampling(Resampling::Nearest);
+    assert_eq!(check_live(&doc), nearest);
+    doc.cancel_pixel_drag();
+
+    let effect = adjustments()
+        .iter()
+        .find(|e| e.history_label() == HistoryLabel::BrightnessContrast)
+        .unwrap();
+    doc.begin_effect(effect, defaults(effect.schema())).unwrap();
+    let start = check_live(&doc);
+    doc.set_effect_params(defaults(effect.schema())).unwrap();
+    assert_eq!(check_live(&doc), start);
+    let params = validate(effect.schema(), &[ParamValue::Int(40), ParamValue::Int(0)]).unwrap();
+    doc.set_effect_params(params).unwrap();
+    let brighter = check_live(&doc);
+    assert_ne!(start, brighter);
+    assert_eq!(doc.live_tile_revision(1, 0), Some(brighter));
+    doc.cancel_effect();
+    assert_eq!(doc.live_tile_revision(0, 0), None);
 }

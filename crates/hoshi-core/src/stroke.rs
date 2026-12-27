@@ -66,11 +66,17 @@ pub(crate) struct CoverageMask {
     width: u32,
     height: u32,
     tiles: MaskStore,
+    revisions: std::collections::HashMap<(u32, u32), u64>,
 }
 
 type RecordPixel<'a> = dyn FnMut(u32, u32, u8) -> Result<(), Error> + 'a;
 
 impl CoverageMask {
+    /// Zero denotes untouched tiles inside a sparse stroke's bounding box.
+    pub(crate) fn tile_revision(&self, tx: u32, ty: u32) -> u64 {
+        self.revisions.get(&(tx, ty)).copied().unwrap_or(0)
+    }
+
     /// Nonzero stroke coverage bounds with exclusive right and bottom edges.
     pub(crate) fn covered_bounds(&self) -> Option<(u32, u32, u32, u32)> {
         self.tiles.covered_bounds()
@@ -81,6 +87,7 @@ impl CoverageMask {
         Self {
             width,
             height,
+            revisions: Default::default(),
             tiles: MaskStore::new(width, height, 0),
         }
     }

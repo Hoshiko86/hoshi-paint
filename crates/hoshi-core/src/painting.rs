@@ -28,6 +28,11 @@ pub(crate) struct ActiveStroke {
 }
 
 impl ActiveStroke {
+    /// Revision of this stroke's coverage at tile coordinates.
+    pub(crate) fn tile_revision(&self, tx: u32, ty: u32) -> u64 {
+        self.mask.tile_revision(tx, ty)
+    }
+
     /// Nonzero stroke coverage bounds with exclusive right and bottom edges.
     pub(crate) fn covered_bounds(&self) -> Option<(u32, u32, u32, u32)> {
         self.mask.covered_bounds()

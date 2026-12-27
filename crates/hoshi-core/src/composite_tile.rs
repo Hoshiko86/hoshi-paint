@@ -77,13 +77,22 @@ impl Document {
     /// Writes committed pixels in row-major order, including committed floating pixels.
     /// The buffer must fit the exact tile dimensions, clipped at the canvas edges.
     pub fn composite_tile(&self, tx: u32, ty: u32, out: &mut [Color]) -> Result<(), Error> {
+        self.write_tile(tx, ty, out, false)
+    }
+
+    /// Writes the exact clipped row-major tile, including any live preview.
+    pub fn composite_live_tile(&self, tx: u32, ty: u32, out: &mut [Color]) -> Result<(), Error> {
+        self.write_tile(tx, ty, out, true)
+    }
+
+    fn write_tile(&self, tx: u32, ty: u32, out: &mut [Color], live: bool) -> Result<(), Error> {
         let (x, y) = self.tile_ranges(tx, ty)?;
         let size = ((x.end - x.start) * (y.end - y.start)) as usize;
         if out.len() != size {
             return Err(Error::InvalidDimensions);
         }
 
-        let sampler = self.sampler(false);
+        let sampler = self.sampler(live);
         let coordinates = y.flat_map(|row| x.clone().map(move |col| (col, row)));
         for (pixel, (col, row)) in out.iter_mut().zip(coordinates) {
             *pixel = sampler.pixel(col, row);

@@ -1,10 +1,17 @@
-//! Committed composites only. Live edits are applied by the preview sampler.
+//! Committed and live tiles share one memory budget and eviction order.
 use hoshi_core::{Color, Document, Error, MemoryReservation, TILE_SIZE, TileSignature};
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 const CACHE_BUDGET_DIVISOR: u64 = 4;
 
-type Key = (u32, u32);
+#[derive(Clone, Copy, Eq, Hash, Ord, PartialEq, PartialOrd)]
+struct Key(u32, u32, Option<u64>);
+
+impl Key {
+    fn new(doc: &Document, tx: u32, ty: u32) -> Self {
+        Self(tx, ty, doc.live_tile_revision(tx, ty))
+    }
+}
 
 struct Mips {
     levels: [Vec<Color>; 3],
@@ -22,12 +29,15 @@ struct Entry {
 #[derive(Default)]
 pub(super) struct CompositeCache {
     entries: HashMap<Key, Entry>,
+    live: HashSet<Key>,
     recency: BTreeSet<(u64, Key)>,
     bytes: u64,
     clock: u64,
     size: (u32, u32),
     #[cfg(test)]
     composites: usize,
+    #[cfg(test)]
+    live_builds: usize,
     #[cfg(test)]
     mip_builds: usize,
 }
@@ -43,10 +53,21 @@ impl CompositeCache {
             self.clear();
             self.size = size;
         }
+        // Retire stale previews even when the edit shrinks or moves offscreen.
+        let stale: Vec<_> = self
+            .live
+            .iter()
+            .copied()
+            .filter(|key| doc.live_tile_revision(key.0, key.1) != key.2)
+            .collect();
+        for key in stale {
+            self.remove(key);
+        }
     }
 
     fn remove(&mut self, key: Key) {
         if let Some(entry) = self.entries.remove(&key) {
+            self.live.remove(&key);
             self.bytes -= size_of_val(entry.pixels.as_slice()) as u64;
             if let Some(mips) = entry.mips {
                 for level in mips.levels {
@@ -120,14 +141,15 @@ impl CompositeCache {
         for ty in ys[0]..=ys[1] {
             for tx in xs[0]..=xs[1] {
                 self.tile(doc, tx, ty).ok()?;
-                if level > 0 && self.entries.get(&(tx, ty))?.mips.is_none() {
-                    self.build_mips(doc, (tx, ty)).ok()?;
+                let key = Key::new(doc, tx, ty);
+                if level > 0 && self.entries.get(&key)?.mips.is_none() {
+                    self.build_mips(doc, key).ok()?;
                 }
             }
         }
         // A tight budget may have evicted an earlier neighbor.
         let get = |x, y| {
-            let entry = self.entries.get(&(x, y))?;
+            let entry = self.entries.get(&Key::new(doc, x, y))?;
             if level == 0 {
                 Some(entry.pixels.as_slice())
             } else {
@@ -140,7 +162,7 @@ impl CompositeCache {
 
     // If even one tile cannot fit, the caller samples directly without scratch space.
     pub(super) fn tile(&mut self, doc: &Document, tx: u32, ty: u32) -> Result<&[Color], Error> {
-        let key = (tx, ty);
+        let key = Key::new(doc, tx, ty);
         let signature = doc.tile_signature(tx, ty)?;
         self.clock += 1;
         if let Some(entry) = self.entries.get(&key) {
@@ -160,10 +182,19 @@ impl CompositeCache {
                 .try_reserve_exact(len)
                 .map_err(|_| Error::MemoryLimit)?;
             pixels.resize(len, Color::TRANSPARENT);
-            doc.composite_tile(tx, ty, &mut pixels)?;
-            #[cfg(test)]
-            {
-                self.composites += 1;
+            if key.2.is_some() {
+                doc.composite_live_tile(tx, ty, &mut pixels)?;
+                self.live.insert(key);
+                #[cfg(test)]
+                {
+                    self.live_builds += 1;
+                }
+            } else {
+                doc.composite_tile(tx, ty, &mut pixels)?;
+                #[cfg(test)]
+                {
+                    self.composites += 1;
+                }
             }
             self.bytes += size_of_val(pixels.as_slice()) as u64;
             self.entries.insert(
@@ -188,6 +219,30 @@ impl CompositeCache {
 mod tests {
     use crate::{Controller, PreviewImage, Tool};
     use hoshi_core::{configure_memory_budget, memory_usage};
+
+    #[test]
+    fn idle_frames_reuse_live_tiles_and_moves_only_rebuild_changed_coverage() {
+        for zoom in [1., 0.25] {
+            let mut c = Controller::new(384, 128).unwrap();
+            c.set_tool(Tool::Brush).unwrap();
+            c.set_brush_width(8.).unwrap();
+            c.pointer_down(10., 20.).unwrap();
+            c.pointer_move(165., 20.).unwrap();
+            let render = |c: &mut Controller| {
+                c.zoom_at(0., 0., zoom).unwrap();
+                c.cached_viewport_into::<PreviewImage>(384, 128, 1.);
+                c.reset_view();
+                c.composite_cache.get_mut().live_builds
+            };
+            assert_eq!(render(&mut c), 2);
+            assert_eq!(render(&mut c), 2);
+            c.pointer_move(184., 20.).unwrap();
+            assert_eq!(render(&mut c), 3);
+            c.pointer_up().unwrap();
+            assert_eq!(render(&mut c), 3);
+            assert!(c.composite_cache.get_mut().live.is_empty());
+        }
+    }
 
     #[test]
     fn only_the_edited_tile_rebuilds_mips() {
@@ -259,11 +314,31 @@ mod tests {
         assert_eq!(c.composite_cache.get_mut().entries.len(), 2);
         c.composite_cache.get_mut().tile(&c.document, 1, 0).unwrap();
         c.composite_cache.get_mut().tile(&c.document, 0, 0).unwrap();
-        assert!(!c.composite_cache.get_mut().entries.contains_key(&(2, 0)));
+        assert!(
+            !c.composite_cache
+                .get_mut()
+                .entries
+                .contains_key(&super::Key(2, 0, None))
+        );
         c.composite_cache.get_mut().clear();
         assert_eq!(memory_usage(), initial);
         configure_memory_budget(initial + 1).unwrap();
         assert_eq!(c.cached_document_into::<PreviewImage>().rgba, expected.rgba);
         assert!(c.composite_cache.get_mut().entries.is_empty());
+
+        c.set_tool(Tool::Rectangle).unwrap();
+        c.pointer_down(10., 10.).unwrap();
+        c.pointer_move(300., 70.).unwrap();
+        assert_eq!(
+            c.cached_document_into::<PreviewImage>().rgba,
+            c.render_viewport(384, 128, 1.).rgba
+        );
+        assert!(c.composite_cache.get_mut().live.is_empty());
+        configure_memory_budget(initial + 2 * 128 * 128 * 4).unwrap();
+        c.cached_document_into::<PreviewImage>();
+        assert_eq!(c.composite_cache.get_mut().live.len(), 2);
+        c.cancel();
+        c.cached_document_into::<PreviewImage>();
+        assert!(c.composite_cache.get_mut().live.is_empty());
     }
 }

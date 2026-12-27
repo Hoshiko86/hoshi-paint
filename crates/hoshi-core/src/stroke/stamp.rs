@@ -217,9 +217,19 @@ impl CoverageMask {
             pixels.push((x, y, value));
             Ok(())
         })?;
+        let revision = crate::pixels::next_tile_id()?;
         pending.commit()?;
+        let mut last_changed = None;
         for (x, y, value) in pixels {
+            let changed = value > self.tiles.get(x, y);
             self.tiles.set_max(x, y, value)?;
+            if changed {
+                let key = (x / crate::TILE_SIZE, y / crate::TILE_SIZE);
+                if last_changed != Some(key) {
+                    self.revisions.insert(key, revision);
+                    last_changed = Some(key);
+                }
+            }
         }
         Ok(())
     }

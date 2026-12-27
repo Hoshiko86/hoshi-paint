@@ -245,8 +245,8 @@ struct Sample {
 }
 
 impl Sample {
-    fn overlaps(&self, start: u32, len: u32) -> bool {
-        self.grid[3] >= start && self.grid[0] < start + len
+    fn source_start(&self, index: usize, divisor: u32) -> Option<u32> {
+        Some(self.tiles.get(index)? * TILE_SIZE + self.local.get(index)? * divisor)
     }
 }
 
@@ -290,27 +290,41 @@ fn runs(axis: &[Sample]) -> impl Iterator<Item = ([u32; 2], &[Sample])> {
         .filter_map(|run| Some((run.first()?.tiles, run)))
 }
 
-fn bilinear(
-    tiles: &[[&[Color]; 2]; 2],
-    strides: [u32; 2],
-    x: &Sample,
-    y: &Sample,
-) -> Option<Color> {
-    let [[tl, tr], [bl, br]] = *tiles;
-    let [left, right] = x.local;
-    let [top, bottom] = y.local;
-    let [a, b] = strides;
-    let first = *tl.get((top * a + left) as usize)?;
+fn bilinear(x: &Sample, y: &Sample, get: impl Fn(usize, usize) -> Option<Color>) -> Option<Color> {
+    let first = get(0, 0)?;
     if x.fraction == 0. && y.fraction == 0. {
         return Some(first);
     }
     let mut average = Average::default();
     let (u, v) = (x.fraction, y.fraction);
     average.add(first, (1. - u) * (1. - v));
-    average.add(*tr.get((top * b + right) as usize)?, u * (1. - v));
-    average.add(*bl.get((bottom * a + left) as usize)?, (1. - u) * v);
-    average.add(*br.get((bottom * b + right) as usize)?, u * v);
+    average.add(get(1, 0)?, u * (1. - v));
+    average.add(get(0, 1)?, (1. - u) * v);
+    average.add(get(1, 1)?, u * v);
     Some(average.color())
+}
+
+// Match the rounding at each mip level without consulting the tile cache.
+fn direct_mip(
+    sampler: &hoshi_core::CompositeSampler<'_>,
+    size: [u32; 2],
+    x: u32,
+    y: u32,
+    divisor: u32,
+) -> Color {
+    if divisor == 1 {
+        return sampler.pixel(x, y);
+    }
+    let half = divisor / 2;
+    let mut average = Average::default();
+    for sy in [y, y + half] {
+        for sx in [x, x + half] {
+            if sx < size[0] && sy < size[1] {
+                average.add(direct_mip(sampler, size, sx, sy, half), 1.);
+            }
+        }
+    }
+    average.color()
 }
 
 fn grid_sample(sampler: &hoshi_core::CompositeSampler<'_>, x: &Sample, y: &Sample) -> Color {
@@ -328,6 +342,7 @@ pub(super) fn minified<B: PreviewBuffer>(
     [width, height]: [u32; 2],
     [logical_width, logical_height]: [u32; 2],
     z: f64,
+    mut cache: Option<&mut crate::composite_cache::CompositeCache>,
 ) -> B {
     let doc = controller.document();
     let view = controller.viewport();
@@ -345,8 +360,7 @@ pub(super) fn minified<B: PreviewBuffer>(
     let mut buffer = B::with_size(width, height);
     let pixels = buffer.rgba_mut().as_chunks_mut::<4>().0;
     let sampler = doc.sampler(true);
-    let live = doc.live_edit_bounds();
-    let mut cache = controller.composite_cache.try_borrow_mut().ok();
+    let direct = cache.is_none();
     if let Some(cache) = cache.as_mut() {
         cache.sync_size(doc);
     }
@@ -369,15 +383,24 @@ pub(super) fn minified<B: PreviewBuffer>(
                     let Some(out) = pixels.get_mut((y.screen * width + x.screen) as usize) else {
                         break;
                     };
-                    let inside = live
-                        .is_some_and(|(left, top, w, h)| x.overlaps(left, w) && y.overlaps(top, h));
-                    let color = if z < 0.125 || inside {
+                    let color = if z < 0.125 {
                         grid_sample(&sampler, x, y)
                     } else {
-                        tiles
-                            .as_ref()
-                            .and_then(|t| bilinear(t, strides, x, y))
-                            .unwrap_or_else(|| sampler.pixel(x.point, y.point))
+                        bilinear(x, y, |i, j| {
+                            if direct {
+                                return Some(direct_mip(
+                                    &sampler,
+                                    [doc.width(), doc.height()],
+                                    x.source_start(i, divisor)?,
+                                    y.source_start(j, divisor)?,
+                                    divisor,
+                                ));
+                            }
+                            let offset = y.local.get(j)? * strides.get(i)? + x.local.get(i)?;
+                            let tile = tiles.as_ref()?.get(j)?.get(i)?;
+                            tile.get(offset as usize).copied()
+                        })
+                        .unwrap_or_else(|| sampler.pixel(x.point, y.point))
                     };
                     *out = preview_pixel(color, x.screen, y.screen);
                 }
