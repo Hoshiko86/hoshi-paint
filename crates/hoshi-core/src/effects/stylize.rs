@@ -1,16 +1,14 @@
 use super::{
-    Category, Effect, EffectError, EffectId, ParamKind, ParamSpec, Params, PixelOp, SourceView,
-    TileBuf,
-    adjust::BlackAndWhite,
-    defaults,
+    Category, Effect, EffectError, EffectId, ParamKind, ParamSpec, Params, SourceView, TileBuf,
     local_histogram::{self, percentile},
 };
-use crate::convert::{channel_u8, saturating_i32, saturating_u8};
+use crate::convert::saturating_u8;
 use crate::{Color, HistoryLabel};
 use std::f64::consts::{FRAC_1_SQRT_2, FRAC_PI_4};
 
-/// Follows Paint.NET 3.36 via Pinta. Comparing against Paint.NET 5.2
-/// output remains a reference task for the owner.
+/// Paint.NET 3.36 uses opaque byte luma, exposing hidden RGB as edges.
+/// Hoshi premultiplies in f64 and rounds only the final gray level
+/// (owner decision 2026-12-27, ADR 0002 §2b).
 pub(super) struct Emboss;
 
 impl Effect for Emboss {
@@ -49,15 +47,16 @@ impl Effect for Emboss {
         out: &mut TileBuf,
     ) -> Result<(), EffectError> {
         let kernel = kernel(params, 0.);
-        let luma_params = defaults(PixelOp::schema(&BlackAndWhite));
         for (x, y, pixel) in out.pixels_mut() {
             let mut sum = 0.;
             for (weight, color) in samples(src, &kernel, x, y) {
-                // Force opaque input so BlackAndWhite uses even hidden RGB.
-                let sample = Color { a: 255, ..color };
-                sum += weight * f64::from(BlackAndWhite.apply(&luma_params, sample).r);
+                let luma = (19595. * f64::from(color.r)
+                    + 38470. * f64::from(color.g)
+                    + 7471. * f64::from(color.b))
+                    / 65536.;
+                sum += weight * (luma * f64::from(color.a) / 255.);
             }
-            let v = channel_u8(saturating_i32(sum) + 128);
+            let v = saturating_u8(((sum + 128.).clamp(0., 255.) + 0.5).floor());
             *pixel = Color::rgba(v, v, v, 255);
         }
         Ok(())
@@ -131,9 +130,10 @@ impl Effect for Outline {
     }
 }
 
-/// Paint.NET 3.36 via Pinta truncates each channel, so floating-point residue
-/// can darken a uniform area by one level on some platforms. Rounding preserves
-/// uniform interiors. Comparing with Paint.NET 5.2 remains a task for the owner.
+/// Paint.NET 3.36 forces opaque output and truncates channels. Hoshi
+/// filters premultiplied RGB, preserves source alpha and rounds once to
+/// avoid revealing erased colors or darkening uniform areas
+/// (owner decision 2026-12-27, ADR 0002 §2b).
 pub(super) struct Relief;
 
 impl Effect for Relief {
@@ -173,18 +173,27 @@ impl Effect for Relief {
     ) -> Result<(), EffectError> {
         let kernel = kernel(params, 1.);
         for (x, y, pixel) in out.pixels_mut() {
+            let a = src.get(x.into(), y.into()).a;
+            if a == 0 {
+                *pixel = Color::TRANSPARENT;
+                continue;
+            }
             let (mut r, mut g, mut b) = (0., 0., 0.);
             for (weight, color) in samples(src, &kernel, x, y) {
-                r += weight * f64::from(color.r);
-                g += weight * f64::from(color.g);
-                b += weight * f64::from(color.b);
+                let premultiply = |ch: u8| f64::from(ch) * f64::from(color.a) / 255.;
+                r += weight * premultiply(color.r);
+                g += weight * premultiply(color.g);
+                b += weight * premultiply(color.b);
             }
-            *pixel = Color::rgba(
-                saturating_u8(r.round()),
-                saturating_u8(g.round()),
-                saturating_u8(b.round()),
-                255,
-            );
+            let straight = |sum: f64| {
+                let value = if a == 255 {
+                    sum
+                } else {
+                    sum * 255. / f64::from(a)
+                };
+                saturating_u8(value.round())
+            };
+            *pixel = Color::rgba(straight(r), straight(g), straight(b), a);
         }
         Ok(())
     }
@@ -230,5 +239,6 @@ fn samples<'a>(
             && (0..i64::from(width)).contains(&sx)
             && (0..i64::from(height)).contains(&sy))
         .then(|| (weight, src.get(sx, sy)))
+        .filter(|(_, color)| color.a != 0)
     })
 }

@@ -92,3 +92,22 @@ pub(super) fn percentile(channel: &[u32; 256], rank: u32) -> u8 {
 pub(super) fn count_below(channel: &[u32; 256], value: u8) -> u32 {
     channel[..usize::from(value)].iter().sum()
 }
+
+/// Counts samples equal to the center channel value.
+pub(super) fn count_equal(channel: &[u32; 256], value: u8) -> u32 {
+    channel[usize::from(value)]
+}
+
+/// Returns the lowest occupied bin of a nonempty disk.
+pub(super) fn lowest(channel: &[u32; 256]) -> u8 {
+    percentile(channel, 1)
+}
+
+/// Returns the highest occupied bin of a nonempty disk.
+pub(super) fn highest(channel: &[u32; 256]) -> u8 {
+    (0..=u8::MAX)
+        .zip(channel)
+        .rev()
+        .find_map(|(value, &count)| (count != 0).then_some(value))
+        .unwrap_or_default()
+}
