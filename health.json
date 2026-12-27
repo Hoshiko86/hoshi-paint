@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-27T10:05:47+00:00",
+ "generated": "2026-12-27T10:42:45+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "d401612",
+ "sha": "6124c1d",
  "metrics": {
   "coverage": {
    "crates": [
@@ -43,12 +43,12 @@
     {
      "kind": "Logic (unit)",
      "what": "core and controller unit tests in src/",
-     "count": 226
+     "count": 227
     },
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 665
+     "count": 668
     },
     {
      "kind": "UI (headless)",
@@ -66,7 +66,7 @@
      "count": 263
     }
    ],
-   "total": 1652,
+   "total": 1656,
    "ci": {
     "executed": 1409,
     "failures": 0,
@@ -325,16 +325,16 @@
    "done_percent": 37.3,
    "as_of": "2026-12-26",
    "doc_changed": "2026-12-27T02:32:08Z",
-   "merged_since": 17,
+   "merged_since": 18,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 420,
+    "issues": 422,
     "with_questions": 56,
     "percent_clean": 86.7,
     "questions": 68,
-    "owner_pings": 25,
+    "owner_pings": 24,
     "worst": [
      {
       "number": 581,
@@ -399,21 +399,21 @@
     ]
    },
    "cycle": {
-    "closed": 343,
-    "median_hours": 0.73,
+    "closed": 344,
+    "median_hours": 0.72,
     "p85_hours": 3.96,
     "in_progress": [
      {
-      "number": 1191,
-      "title": "[SHAPES-2] Pentagon to Octagon and the 3- to 6-point stars",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1191",
-      "started": "2026-12-27T09:40:59+00:00"
+      "number": 1199,
+      "title": "[MSEL-2] Move Selection tool in the controller",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1199",
+      "started": "2026-12-27T10:41:56+00:00"
      },
      {
-      "number": 1158,
-      "title": "[PERF-8b] Nightly speed trend for the main tools on the dashboard",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1158",
-      "started": "2026-12-27T03:03:16+00:00"
+      "number": 1155,
+      "title": "[PERF-4] Fast tile compositing on every core (byte-identical)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1155",
+      "started": "2026-12-27T10:40:36+00:00"
      },
      {
       "number": 1154,
@@ -428,6 +428,12 @@
       "started": "2026-12-27T09:38:06+00:00"
      },
      {
+      "number": 1146,
+      "title": "[CURVES-1] Curves adjustment and curve parameters in core",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1146",
+      "started": "2026-12-27T10:17:33+00:00"
+     },
+     {
       "number": 1145,
       "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
       "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1145",
@@ -435,16 +441,6 @@
      }
     ],
     "recent": [
-     {
-      "number": 1072,
-      "title": "[FX-4] Schema-driven effect dialog with live preview",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1072",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-26T00:41:38+00:00",
-      "closed": "2026-12-26T01:31:35+00:00",
-      "cycle_hours": 0.83
-     },
      {
       "number": 1073,
       "title": "[ADJ-6] Hue / Saturation adjustment",
@@ -734,6 +730,16 @@
       "started": "2026-12-27T08:59:07+00:00",
       "closed": "2026-12-27T09:50:14+00:00",
       "cycle_hours": 0.85
+     },
+     {
+      "number": 1191,
+      "title": "[SHAPES-2] Pentagon to Octagon and the 3- to 6-point stars",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1191",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-27T09:40:59+00:00",
+      "closed": "2026-12-27T10:17:13+00:00",
+      "cycle_hours": 0.6
      }
     ]
    },
@@ -747,13 +753,13 @@
     "count": 3,
     "percent": 0.3,
     "runner": {
-     "count": 93,
-     "percent": 9.3,
+     "count": 94,
+     "percent": 9.4,
      "by_platform": [
       {
        "platform": "macOS",
-       "count": 93,
-       "delay_minutes": 3652.1
+       "count": 94,
+       "delay_minutes": 3670.2
       }
      ]
     },
@@ -761,8 +767,8 @@
      "count": 1,
      "percent": 0.1
     },
-    "infra_reruns": 94,
-    "reruns": 117,
+    "infra_reruns": 95,
+    "reruns": 119,
     "recent": [
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51187613418",
@@ -803,19 +809,19 @@
     ]
    },
    "main": {
-    "runs": 103,
-    "green": 70,
+    "runs": 102,
+    "green": 69,
     "red": 5,
     "red_no_runner": 7,
     "cancelled": 21,
-    "percent": 93.3,
-    "percent_with_no_runner": 85.4,
+    "percent": 93.2,
+    "percent_with_no_runner": 85.2,
     "last": "success"
    },
    "together": {
-    "merges": 216,
+    "merges": 217,
     "unseen": 92,
-    "percent": 42.6,
+    "percent": 42.4,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -867,7 +873,7 @@
     "last_break": "2026-12-21T21:19:05Z",
     "window_days": 30
    },
-   "red_first_try": 247,
+   "red_first_try": 244,
    "minutes": [
     {
      "job": "Linux",
@@ -924,6 +930,26 @@
   "auditor": {
    "window_days": 90,
    "audits": [
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1200#issuecomment-8118423827",
+     "result": "evaluated",
+     "commit": "fcd3b8811665613f284f97ea0835c55d0fdbeb5e",
+     "tokens": 83222,
+     "date": "2026-12-27T10:47:44Z",
+     "number": 1200,
+     "title": "Nightly speed trend for the main tools on the dashboard (#1158)",
+     "findings": 5
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1198#issuecomment-8118326358",
+     "result": "evaluated",
+     "commit": "f16a8a155ed3341e19662abe6dfdb2d3db5491c3",
+     "tokens": 75952,
+     "date": "2026-12-27T10:42:13Z",
+     "number": 1198,
+     "title": "[CURVES-1] Curves adjustment and curve parameters in core",
+     "findings": 1
+    },
     {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1194#issuecomment-8117674798",
      "result": "evaluated",
@@ -1845,21 +1871,21 @@
      "findings": 6
     }
    ],
-   "evaluated": 92,
+   "evaluated": 94,
    "not_evaluated": 0,
    "severity": {
     "high": 57,
-    "medium": 171,
-    "low": 68
+    "medium": 173,
+    "low": 72
    },
    "novelty": {
-    "new_valid": 280,
+    "new_valid": 286,
     "new_invalid": 3,
     "already_known": 13,
     "unclear": 0
    },
    "dispositions": {
-    "accepted": 179,
+    "accepted": 185,
     "resolved": 2,
     "declined": 10,
     "deferred": 105
@@ -2985,9 +3011,99 @@
     {
      "id": "F5",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1194#issuecomment-8117674798"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1198#issuecomment-8118326358"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1200#issuecomment-8118423827"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1200#issuecomment-8118423827"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1200#issuecomment-8118423827"
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1200#issuecomment-8118423827"
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1200#issuecomment-8118423827"
     }
    ],
    "findings": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1200#issuecomment-8118423827",
+     "number": 1200,
+     "title": "Nightly speed trend for the main tools on the dashboard (#1158)",
+     "date": "2026-12-27T10:47:44Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "workflow_dispatch can run speed.yml from any branch with contents:write, so branch code runs with write credentials and can overwrite main's daily point."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1200#issuecomment-8118423827",
+     "number": 1200,
+     "title": "Nightly speed trend for the main tools on the dashboard (#1158)",
+     "date": "2026-12-27T10:47:44Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "move_finish_frame times pointer_up, which leaves pixels floating, so a regression in rasterizing the final placement (Finish/commit) would not show in the benchmark."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1200#issuecomment-8118423827",
+     "number": 1200,
+     "title": "Nightly speed trend for the main tools on the dashboard (#1158)",
+     "date": "2026-12-27T10:47:44Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "`git commit ... || exit 0` hides real commit failures, so the run shows success while the published trend stays stale."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1200#issuecomment-8118423827",
+     "number": 1200,
+     "title": "Nightly speed trend for the main tools on the dashboard (#1158)",
+     "date": "2026-12-27T10:47:44Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Nights with an unknown (None) CPU model match each other as baseline, and the sparkline mixes all CPU models, so a runner-hardware switch looks like a 100\u2192200\u2192100 ms spike."
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1200#issuecomment-8118423827",
+     "number": 1200,
+     "title": "Nightly speed trend for the main tools on the dashboard (#1158)",
+     "date": "2026-12-27T10:47:44Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The shared median() rounds to 2 decimals before the 25% threshold, so 3\u00d77.604 ms vs 9.504 ms is flagged slower although the exact threshold is 9.505 ms."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1198#issuecomment-8118326358",
+     "number": 1198,
+     "title": "[CURVES-1] Curves adjustment and curve parameters in core",
+     "date": "2026-12-27T10:42:13Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Luminosity curve mode computes y as 0.299r+0.587g+0.114b in floats, so neutral gray 39 gives 38.99999999999999 and a mathematically exact 58.5 rounds down to 58 instead of 59 (half-up, ADR 0002 \u00a72b)."
+    },
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1194#issuecomment-8117674798",
@@ -6251,6 +6367,13 @@
    "count": 4,
    "items": [
     {
+     "number": 1200,
+     "title": "Nightly speed trend for the main tools on the dashboard (#1158)",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1200",
+     "kind": "PR",
+     "since": "2026-12-27T10:45:57Z"
+    },
+    {
      "number": 1180,
      "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1180",
@@ -6263,13 +6386,6 @@
      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1158",
      "kind": "issue",
      "since": "2026-12-27T02:03:43Z"
-    },
-    {
-     "number": 1154,
-     "title": "[PERF-6] Canvas redraws at most once per event-loop turn while the pointer moves",
-     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1154",
-     "kind": "issue",
-     "since": "2026-12-27T02:03:41Z"
     },
     {
      "number": 12,
@@ -6556,25 +6672,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 343,
+   "issues_closed": 344,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 399.88,
+     "usd": 410.78,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 193.4
+       "usd": 198.34
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 140.84
+       "usd": 145.09
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 63.26
+       "usd": 64.94
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -6582,7 +6698,7 @@
       },
       {
        "item": "gpt-6.3-astra, input",
-       "usd": 0.64
+       "usd": 0.66
       },
       {
        "item": "gpt-6.2-sol, cached input",
@@ -6605,7 +6721,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 478
+     "runs": 483
     },
     "anthropic": {
      "billing": "subscription",
@@ -6633,7 +6749,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 672,
+     "runs": 676,
      "price_since": "2026-12-21",
      "price_age_days": 6,
      "price_stale": false
@@ -6649,17 +6765,17 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 316,
-     "tokens": 12376383,
-     "usd": 292.22
+     "runs": 318,
+     "tokens": 12497697,
+     "usd": 297.6
     },
     {
      "provider": "openai",
      "role": "fix",
      "label": "Codex: fix a PR after review",
-     "runs": 70,
-     "tokens": 1554182,
-     "usd": 36.7
+     "runs": 71,
+     "tokens": 1588238,
+     "usd": 37.82
     },
     {
      "provider": "google",
@@ -6673,9 +6789,9 @@
      "provider": "openai",
      "role": "audit",
      "label": "Auditor: independent audit (OpenAI)",
-     "runs": 92,
-     "tokens": 3005534,
-     "usd": 70.96
+     "runs": 94,
+     "tokens": 3164708,
+     "usd": 75.36
     },
     {
      "provider": "google",
@@ -6689,7 +6805,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 579,
+     "runs": 581,
      "tokens": null,
      "usd": null
     },
@@ -6697,7 +6813,7 @@
      "provider": "anthropic",
      "role": "recheck",
      "label": "Claude: re-check after fixes",
-     "runs": 40,
+     "runs": 41,
      "tokens": null,
      "usd": null
     },
@@ -6705,7 +6821,7 @@
      "provider": "anthropic",
      "role": "scope",
      "label": "Claude: answer a Codex question",
-     "runs": 51,
+     "runs": 52,
      "tokens": null,
      "usd": null
     },
@@ -6841,14 +6957,14 @@
     },
     {
      "date": "2026-12-27",
-     "usd": 54.5
+     "usd": 65.4
     }
    ],
    "complete": true,
-   "usd_30d": 484.76,
-   "usd_7d": 342.67,
-   "usd_per_issue": 1.41,
-   "openai_tokens": 16936099,
+   "usd_30d": 495.66,
+   "usd_7d": 353.57,
+   "usd_per_issue": 1.44,
+   "openai_tokens": 17250643,
    "ok": true
   },
   "throughput": {
@@ -6944,13 +7060,13 @@
     },
     {
      "week": "2026-12-21",
-     "codex": 189,
+     "codex": 190,
      "claude": 63,
      "owner": 1,
-     "issues_closed": 189,
+     "issues_closed": 190,
      "questions": 35,
-     "merged": 253,
-     "median_cycle_hours": 0.83,
+     "merged": 254,
+     "median_cycle_hours": 0.82,
      "partial": true
     }
    ],
@@ -7185,7 +7301,7 @@
     },
     {
      "date": "2026-12-27",
-     "merged": 24
+     "merged": 25
     }
    ],
    "best_weeks": [
@@ -7199,12 +7315,12 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 617,
-    "codex": 404,
+    "merged": 618,
+    "codex": 405,
     "claude": 192,
     "owner": 21,
-    "issues_closed": 413,
-    "per_active_day": 18.1,
+    "issues_closed": 414,
+    "per_active_day": 18.2,
     "active_days": 34,
     "days": 58
    },
