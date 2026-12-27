@@ -44,20 +44,6 @@
     "blocks": []
    },
    {
-    "pr": 1228,
-    "title": "[SKETCHBLUR] Effects \u2192 Blurs \u2192 Sketch Blur",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1228",
-    "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 4 more",
-    "auto": true,
-    "opened": "2026-12-27T22:46:01Z",
-    "since": "2026-12-27T22:46:12Z",
-    "runner_wait_since": "2026-12-27T22:46:24Z",
-    "blocks": [
-     1223
-    ]
-   },
-   {
     "pr": 1187,
     "title": "Mutation shards: cap memory and log resources",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1187",
@@ -68,6 +54,20 @@
     "since": "2026-12-27T08:37:20Z",
     "runner_wait_since": null,
     "blocks": []
+   },
+   {
+    "pr": 1228,
+    "title": "[SKETCHBLUR] Effects \u2192 Blurs \u2192 Sketch Blur",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1228",
+    "stage": "fixes",
+    "waits": "Independent audit: 2 accepted finding(s) to fix",
+    "auto": true,
+    "opened": "2026-12-27T22:46:01Z",
+    "since": "2026-12-27T22:48:02Z",
+    "runner_wait_since": null,
+    "blocks": [
+     1223
+    ]
    },
    {
     "pr": 1180,
@@ -95,7 +95,7 @@
    }
   ]
  },
- "generated": "2026-12-27T22:47:18+00:00",
+ "generated": "2026-12-27T23:04:23+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 2,
@@ -115,7 +115,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 1249,
-   "elapsed_seconds": 56165,
+   "elapsed_seconds": 57190,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
@@ -127,20 +127,20 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1222",
    "pr": 1228,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1228",
-   "phase": "merging",
-   "label": "Merging",
+   "phase": "review",
+   "label": "PR open, waiting for review",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 77,
-   "elapsed_seconds": 77,
+   "active_seconds": 1102,
+   "elapsed_seconds": 1102,
    "started": "2026-12-27T22:46:01+00:00",
    "finished": null,
-   "run_started": "2026-12-27T22:46:04Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52183302553"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1228"
   },
   {
    "issue": 1124,
