@@ -4,6 +4,17 @@
   "slots": 4,
   "up_next": [
    {
+    "issue": 1122,
+    "title": "[ADJ-10] Hue / Saturation, Sepia, Brightness / Contrast and Black and White round once (no banding)",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1122",
+    "first": false,
+    "state": "files",
+    "waits": "crates/hoshi-core/tests/effects.rs in use by PR 1134",
+    "held_by": [
+     "PR 1134"
+    ]
+   },
+   {
     "issue": 1128,
     "title": "[FX-16] Emboss and Reduce Noise keep full precision and round once",
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1128",
@@ -30,6 +41,7 @@
     "since": "2026-12-27T00:01:09Z",
     "runner_wait_since": null,
     "blocks": [
+     1122,
      1128
     ]
    },
@@ -65,13 +77,13 @@
     "waits": "Needs you",
     "auto": true,
     "opened": "2026-12-26T18:59:36Z",
-    "since": "2026-12-27T00:08:22Z",
+    "since": "2026-12-27T00:42:33Z",
     "runner_wait_since": null,
     "blocks": []
    }
   ]
  },
- "generated": "2026-12-27T00:37:06+00:00",
+ "generated": "2026-12-27T00:46:21+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 2,
@@ -82,28 +94,28 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1124",
    "pr": 1130,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1130",
-   "phase": "ci",
-   "label": "CI is running",
+   "phase": "owner",
+   "label": "Waiting on you",
    "agent": false,
    "questions": 1,
    "answers": 1,
    "attempts": 1,
    "fix_rounds": 3,
    "audit": {
-    "audits": 2,
-    "findings": 4,
-    "accepted": 3,
+    "audits": 3,
+    "findings": 3,
+    "accepted": 2,
     "resolved": 0,
     "declined": 0,
     "deferred": 1,
-    "answered_at": "2026-12-26T22:41:59+00:00"
+    "answered_at": "2026-12-27T00:42:33+00:00"
    },
-   "active_seconds": 11040,
-   "elapsed_seconds": 22316,
+   "active_seconds": 11595,
+   "elapsed_seconds": 22871,
    "started": "2026-12-26T18:25:10+00:00",
    "finished": null,
-   "run_started": "2026-12-27T00:36:09Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52029011460"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1130"
   },
   {
    "issue": 1123,
@@ -119,8 +131,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 3346,
-   "elapsed_seconds": 3348,
+   "active_seconds": 3901,
+   "elapsed_seconds": 3903,
    "started": "2026-12-26T23:41:18+00:00",
    "finished": null,
    "run_started": "2026-12-27T00:00:03Z",
@@ -298,7 +310,7 @@
     "deferred": 0,
     "answered_at": "2026-12-26T07:08:03+00:00"
    },
-   "active_seconds": 2306,
+   "active_seconds": 859,
    "elapsed_seconds": 3794,
    "started": "2026-12-26T06:40:55+00:00",
    "finished": "2026-12-26T07:44:09+00:00",
