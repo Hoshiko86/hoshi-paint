@@ -79,9 +79,9 @@ pub enum Error {
     Core(#[from] crate::Error),
 }
 
-/// Samples only canvas coordinates, comparing every candidate to the original seed.
+/// The sampler fills the supplied slice with the requested columns in order.
 pub(crate) fn flood_mask(
-    sample: impl Fn(u32, &mut [Color]),
+    sample: impl Fn(u32, Range<u32>, &mut [Color]),
     width: u32,
     height: u32,
     seed: (u32, u32),
@@ -97,53 +97,57 @@ pub(crate) fn flood_mask(
         return Ok(MaskStore::new(width, height, 255));
     }
     let mut row = scratch(width, Color::TRANSPARENT)?;
-    sample(y, &mut row);
-    let color = *row.get(x as usize).ok_or(crate::Error::InvalidDimensions)?;
-    let matches = |pixel| tolerance.matches(color, pixel, alpha);
+    let mut color = Color::TRANSPARENT;
+    sample(y, x..x + 1, std::slice::from_mut(&mut color));
     let mut mask = MaskStore::new(width, height, 0);
+    let mut scan = |mask: &mut MaskStore, y, span: Range<u32>, pending: Option<&mut Vec<_>>| {
+        let pixels = row
+            .get_mut(span.start as usize..span.end as usize)
+            .ok_or(crate::Error::InvalidDimensions)?;
+        sample(y, span.clone(), pixels);
+        let hit = |x: u32| {
+            let Some(pixel) = row.get_mut(x as usize) else {
+                return false;
+            };
+            // Only runs touching a span boundary can need more columns.
+            if !span.contains(&x) {
+                sample(y, x..x + 1, std::slice::from_mut(pixel));
+            }
+            tolerance.matches(color, *pixel, alpha)
+        };
+        discover(mask, y, span.clone(), hit, pending)
+    };
     match mode {
         FloodMode::Global => {
-            for next in std::iter::once(y).chain((0..height).filter(|&n| n != y)) {
-                if next != y {
-                    sample(next, &mut row);
-                }
-                discover(&mut mask, next, 0..width, &row, &[], matches, None)?;
+            for next in 0..height {
+                scan(&mut mask, next, 0..width, None)?;
             }
         }
         FloodMode::Contiguous => {
             let mut visited = scratch(width, 0)?;
             let mut pending = Vec::new();
-            discover(
-                &mut mask,
-                y,
-                x..x + 1,
-                &row,
-                &visited,
-                matches,
-                Some(&mut pending),
-            )?;
+            scan(&mut mask, y, x..x + 1, Some(&mut pending))?;
             while let Some((span, y)) = pending.pop() {
                 for next in [y.checked_sub(1), (y + 1 < height).then_some(y + 1)]
                     .into_iter()
                     .flatten()
                 {
-                    mask.get_run(next, 0..width, &mut visited);
-                    if visited
-                        .get(span.start as usize..span.end as usize)
-                        .is_some_and(|s| !s.contains(&0))
-                    {
-                        continue;
+                    let flags = visited
+                        .get_mut(..span.len())
+                        .ok_or(crate::Error::InvalidDimensions)?;
+                    mask.get_run(next, span.clone(), flags);
+                    // A previously discovered run is maximal, so no new match
+                    // can expand into it. Sample only the unvisited groups.
+                    let mut start = span.start;
+                    for group in flags.chunk_by(|a, b| a == b) {
+                        let len = u32::try_from(group.len())
+                            .map_err(|_| crate::Error::InvalidDimensions)?;
+                        let end = start + len;
+                        if group.first() == Some(&0) {
+                            scan(&mut mask, next, start..end, Some(&mut pending))?;
+                        }
+                        start = end;
                     }
-                    sample(next, &mut row);
-                    discover(
-                        &mut mask,
-                        next,
-                        span.clone(),
-                        &row,
-                        &visited,
-                        matches,
-                        Some(&mut pending),
-                    )?;
                 }
             }
         }
@@ -159,21 +163,16 @@ fn scratch<T: Copy>(width: u32, value: T) -> Result<Vec<T>, crate::Error> {
     Ok(row)
 }
 
-// Each previously discovered run is maximal, so expansion from an unvisited
-// match cannot cross into a visited run. Only the initial probe needs a check.
 fn discover(
     mask: &mut MaskStore,
     y: u32,
     span: Range<u32>,
-    row: &[Color],
-    visited: &[u8],
-    matches: impl Fn(Color) -> bool,
+    mut hit: impl FnMut(u32) -> bool,
     mut pending: Option<&mut Vec<(Range<u32>, u32)>>,
 ) -> Result<(), crate::Error> {
-    let hit = |x: u32| row.get(x as usize).is_some_and(|&pixel| matches(pixel));
     let mut x = span.start;
     while x < span.end {
-        if visited.get(x as usize).is_some_and(|&v| v != 0) || !hit(x) {
+        if !hit(x) {
             x += 1;
             continue;
         }
@@ -336,8 +335,8 @@ mod tests {
         alpha: ToleranceAlpha,
     ) -> Result<MaskStore, Error> {
         super::flood_mask(
-            |y, row| {
-                for (x, pixel) in (0..width).zip(row) {
+            |y, columns, row| {
+                for (x, pixel) in columns.zip(row) {
                     *pixel = sample(x, y);
                 }
             },
@@ -423,6 +422,29 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn contiguous_sampling_stops_at_the_first_mismatch_on_each_side() {
+        let mask = flood_mask(
+            |x, y| {
+                let radius = y + 1;
+                assert!(x.abs_diff(50) <= radius + 1);
+                if x.abs_diff(50) <= radius {
+                    BLACK
+                } else {
+                    WHITE
+                }
+            },
+            100,
+            3,
+            (50, 0),
+            Tolerance::new(0).unwrap(),
+            Contiguous,
+            Straight,
+        )
+        .unwrap();
+        assert_eq!(mask.covered_bounds(), Some((47, 0, 54, 3)));
     }
 
     #[test]

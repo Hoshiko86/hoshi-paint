@@ -271,20 +271,20 @@ impl Document {
             .as_deref()
             .filter(|floating| floating.layer == self.selected_layer());
         let image = self.sampler(false);
-        let sample = |y, row: &mut [crate::Color]| match sampling {
+        let sample = |y, columns: std::ops::Range<u32>, row: &mut [crate::Color]| match sampling {
             FloodSampling::Layer => {
-                layer.pixels.read_row(y, 0..self.width(), row);
+                layer.pixels.read_row(y, columns.clone(), row);
                 if let Some(floating) = floating.filter(|f| {
                     f.affected_bounds()
                         .any(|(_, top, _, bottom)| (top..bottom).contains(&y))
                 }) {
-                    for (x, pixel) in (0..self.width()).zip(row) {
+                    for (x, pixel) in columns.zip(row) {
                         *pixel = floating.pixel(*pixel, x, y, self.pixel_resampling);
                     }
                 }
             }
             FloodSampling::Image => {
-                for (x, pixel) in (0..self.width()).zip(row) {
+                for (x, pixel) in columns.zip(row) {
                     *pixel = image.pixel(x, y);
                 }
             }
