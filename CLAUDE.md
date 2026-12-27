@@ -134,6 +134,13 @@ Status lives in GitHub issues (`codex-task` label); this list is the plan.
   tag-driven unsigned release workflow (slice 2, #440). Next: macOS signing →
   Windows signing/Store → Flathub → update check.
 - **Backlog:** web version via Slint WebAssembly (#326), after desktop parity.
+- **Open PSD (owner, 2026-12-27; Hoshi extra, after v0.0.0):** Hoshi's own
+  read-only reader, no PSD library (typed errors, no panics, `memory.rs`
+  budget, fuzzed). Layers, names, opacity, visibility and mappable blend modes
+  stay editable; masks, clipping, groups and text are baked; files with
+  effects or adjustment layers offer the stored flattened image. CMYK/Lab wait
+  on ICC-2/ICC-3 (#1149, #1150). Saving PSD is a separate, later decision. File
+  slices PSD-1..6 only after v0.0.0 ships.
 - Decisions (owner): **Paint.NET 5.2 parity** is the goal (`docs/PARITY.md`,
   ADRs in `docs/adr/`); iPad/iOS after desktop parity. Color Picker tool samples
   the canvas like Paint.NET: left click → Primary, right → Secondary; default
