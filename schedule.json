@@ -1,0 +1,256 @@
+{
+ "generated": "2026-12-27T03:02:55+00:00",
+ "timezone": "America/Chicago",
+ "jobs": [
+  {
+   "id": "health",
+   "name": "Dashboard refresh",
+   "kind": "github",
+   "owner": "GitHub Actions (script)",
+   "what": "Recomputes every number on the health dashboard and the History page.",
+   "schedule": "Hourly at :40",
+   "next": [
+    "2026-12-27T03:40+00:00",
+    "2026-12-27T04:40+00:00",
+    "2026-12-27T05:40+00:00",
+    "2026-12-27T06:40+00:00",
+    "2026-12-27T07:40+00:00",
+    "2026-12-27T08:40+00:00",
+    "2026-12-27T09:40+00:00",
+    "2026-12-27T10:40+00:00"
+   ],
+   "last": {
+    "at": "2026-12-27T02:11:32Z",
+    "status": "completed",
+    "conclusion": "failure",
+    "event": "push",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52042662812"
+   }
+  },
+  {
+   "id": "mutants",
+   "name": "Mutation testing",
+   "kind": "github",
+   "owner": "GitHub Actions (script)",
+   "what": "Mutates core and controller code to check the tests catch it (test strength). About 2.5 hours on 20 runners.",
+   "schedule": "Saturdays at 8:00 PM",
+   "next": [
+    "2027-01-03T02:00+00:00",
+    "2027-01-10T02:00+00:00"
+   ],
+   "last": {
+    "at": "2026-12-19",
+    "status": "completed",
+    "conclusion": "success",
+    "note": "Score 83.1%",
+    "url": null
+   }
+  },
+  {
+   "id": "agents",
+   "name": "Agents page and this page",
+   "kind": "github",
+   "owner": "GitHub Actions (script)",
+   "what": "Refreshes the live Codex view. Also runs whenever an agent or CI run starts or ends.",
+   "schedule": "Every 15 minutes",
+   "next": [
+    "2026-12-27T03:15+00:00",
+    "2026-12-27T03:30+00:00",
+    "2026-12-27T03:45+00:00",
+    "2026-12-27T04:00+00:00",
+    "2026-12-27T04:15+00:00",
+    "2026-12-27T04:30+00:00",
+    "2026-12-27T04:45+00:00",
+    "2026-12-27T05:00+00:00"
+   ],
+   "last": {
+    "at": "2026-12-27T03:00:35Z",
+    "status": "completed",
+    "conclusion": "cancelled",
+    "event": "workflow_run",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52047760646"
+   }
+  },
+  {
+   "id": "dispatch",
+   "name": "Codex queue",
+   "kind": "github",
+   "owner": "Dispatcher (script)",
+   "what": "Starts the next queued Codex task when a slot is free. Also runs after every merge and Codex run.",
+   "schedule": "Every 15 minutes",
+   "next": [
+    "2026-12-27T03:15+00:00",
+    "2026-12-27T03:30+00:00",
+    "2026-12-27T03:45+00:00",
+    "2026-12-27T04:00+00:00",
+    "2026-12-27T04:15+00:00",
+    "2026-12-27T04:30+00:00",
+    "2026-12-27T04:45+00:00",
+    "2026-12-27T05:00+00:00"
+   ],
+   "last": {
+    "at": "2026-12-27T03:00:09Z",
+    "status": "completed",
+    "conclusion": "success",
+    "event": "workflow_run",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52047705293"
+   }
+  },
+  {
+   "id": "codeql",
+   "name": "Security code scan",
+   "kind": "github",
+   "owner": "GitHub code scanning",
+   "what": "Full weekly CodeQL scan of main. Pull requests are scanned as they open.",
+   "schedule": "Mondays at 12:17 AM",
+   "next": [
+    "2026-12-28T06:17+00:00",
+    "2027-01-04T06:17+00:00",
+    "2027-01-11T06:17+00:00"
+   ],
+   "last": {
+    "at": "2026-12-21T15:25:52Z",
+    "status": "completed",
+    "conclusion": "success",
+    "event": "schedule",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/50833737463"
+   }
+  },
+  {
+   "id": "parity",
+   "name": "Paint.NET parity update",
+   "kind": "claude",
+   "owner": "Claude",
+   "what": "Updates docs/PARITY.md from the day's feature merges and merges that PR when it touches only that file.",
+   "schedule": "Daily at 5:37 PM",
+   "next": [
+    "2026-12-27T23:37+00:00",
+    "2026-12-28T23:37+00:00",
+    "2026-12-29T23:37+00:00",
+    "2026-12-30T23:37+00:00",
+    "2026-12-31T23:37+00:00",
+    "2027-01-01T23:37+00:00",
+    "2027-01-02T23:37+00:00",
+    "2027-01-03T23:37+00:00"
+   ],
+   "last": null
+  },
+  {
+   "id": "dash-watch",
+   "name": "Dashboard watchdog",
+   "kind": "claude",
+   "owner": "Claude",
+   "what": "Restarts the dashboard refresh or the Agents page if GitHub skipped their schedule.",
+   "schedule": "Hourly at :05",
+   "next": [
+    "2026-12-27T03:05+00:00",
+    "2026-12-27T04:05+00:00",
+    "2026-12-27T05:05+00:00",
+    "2026-12-27T06:05+00:00",
+    "2026-12-27T07:05+00:00",
+    "2026-12-27T08:05+00:00",
+    "2026-12-27T09:05+00:00",
+    "2026-12-27T10:05+00:00"
+   ],
+   "last": null
+  },
+  {
+   "id": "queue-watch",
+   "name": "Codex queue watchdog",
+   "kind": "claude",
+   "owner": "Claude",
+   "what": "Restarts the Codex queue if it stalls and re-runs CI that never got a Mac.",
+   "schedule": "Hourly at :39",
+   "next": [
+    "2026-12-27T03:39+00:00",
+    "2026-12-27T04:39+00:00",
+    "2026-12-27T05:39+00:00",
+    "2026-12-27T06:39+00:00",
+    "2026-12-27T07:39+00:00",
+    "2026-12-27T08:39+00:00",
+    "2026-12-27T09:39+00:00",
+    "2026-12-27T10:39+00:00"
+   ],
+   "last": null
+  }
+ ],
+ "on_events": [
+  {
+   "name": "First review of a PR",
+   "owner": "Claude (reviewer)",
+   "when": "A PR opens or leaves draft, or the owner or Codex comments @claude review."
+  },
+  {
+   "name": "Fix rounds",
+   "owner": "Codex, Gemini as fallback",
+   "when": "A review asks for in-scope fixes; at most three rounds, each re-checked by Claude."
+  },
+  {
+   "name": "Independent audit",
+   "owner": "OpenAI or Gemini (auditor)",
+   "when": "A PR touches ADRs, workflows, or the saving, history or memory code."
+  },
+  {
+   "name": "Auto-merge",
+   "owner": "GitHub Actions (script)",
+   "when": "A codex/* PR is reviewed ready and every check, including macOS and code scanning, is green."
+  },
+  {
+   "name": "Implement an issue",
+   "owner": "Codex (implementer)",
+   "when": "The dispatcher or the owner comments /codex-implement on a queued issue."
+  },
+  {
+   "name": "CI",
+   "owner": "GitHub Actions",
+   "when": "Every push to a PR and to main, on Linux, Windows and macOS."
+  }
+ ],
+ "roles": [
+  {
+   "role": "Owner",
+   "who": "Owner",
+   "does": "Sets direction (Paint.NET 5.2 parity, then iPad), makes the decisions, and merges anything that isn't auto-merged."
+  },
+  {
+   "role": "Coordinator",
+   "who": "Claude",
+   "does": "Talks with the owner, splits asks into threads, keeps the notes and the Claude scheduled tasks."
+  },
+  {
+   "role": "Architect",
+   "who": "Claude",
+   "does": "Owns the design and ADRs, writes the Codex task issues, and answers Codex's scope questions."
+  },
+  {
+   "role": "Reviewer",
+   "who": "Claude",
+   "does": "Reviews every PR against the checklist and gives a verdict: ready, fixes, or needs the owner."
+  },
+  {
+   "role": "Implementer",
+   "who": "Codex",
+   "does": "Implements one task issue in exactly its listed files and opens a codex/N PR."
+  },
+  {
+   "role": "Fixer",
+   "who": "Codex, then Gemini",
+   "does": "Pushes the in-scope fixes a review asks for."
+  },
+  {
+   "role": "Independent auditor",
+   "who": "OpenAI or Gemini",
+   "does": "Gives an advisory second opinion on guarded PRs; Claude answers every finding."
+  },
+  {
+   "role": "Dispatcher",
+   "who": "Script",
+   "does": "Starts queued Codex tasks, never two at once whose files overlap."
+  },
+  {
+   "role": "Dashboard",
+   "who": "Script",
+   "does": "Publishes these pages from GitHub data; no AI involved."
+  }
+ ]
+}

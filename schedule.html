@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoshi Paint schedule</title>
+<!-- Static page: reads schedule.json (scripts/health_schedule.py, refreshed with agents.json). -->
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --border: #e3e3e0; --grid: #ececec;
+  --text-primary: #191919; --text-secondary: #666666; --link: #1b64be;
+  --good: #0aac23; --warn: #b86e00; --bad: #d03b3b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --border: #2c2c2c; --grid: #2a2a2a;
+    --text-primary: #efefef; --text-secondary: #9c9c9c; --link: #6aabf1;
+    --good: #2fbf45; --warn: #e3a03c; --bad: #ef6b6b;
+  }
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--surface-0); color: var(--text-primary);
+  font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+a { color: var(--link); }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+h1 { font-size: 22px; margin: 0; }
+h2 { font-size: 17px; margin: 28px 0 6px; }
+.muted { color: var(--text-secondary); font-size: 13px; }
+.intro { margin: 4px 0 12px; }
+.cards { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+.card h3 { font-size: 15px; margin: 0; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h3 .who { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-align: right; }
+.card p { margin: 4px 0 0; font-size: 14px; }
+.when { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; margin-top: 8px; font-size: 13px; }
+.when dt { color: var(--text-secondary); }
+.when dd { margin: 0; font-variant-numeric: tabular-nums; }
+.state { font-weight: 600; }
+.state.good { color: var(--good); } .state.warn { color: var(--warn); } .state.bad { color: var(--bad); }
+.list { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; margin: 0; padding: 0; list-style: none; }
+.list li { padding: 10px 14px; border-bottom: 1px solid var(--grid); font-size: 14px; }
+.list li:last-child { border-bottom: 0; }
+.list b { display: block; }
+.list small { color: var(--text-secondary); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Schedule and roles</h1>
+    <a href="./">Health dashboard</a>
+    <a href="agents.html">Codex agents</a>
+    <a href="history.html">History</a>
+    <span class="muted" id="stamp">Loading…</span>
+  </header>
+  <h2>Scheduled jobs</h2>
+  <p class="muted intro">Times are US Central. GitHub often starts scheduled runs late and sometimes skips them; the two watchdogs restart what it misses. Claude's scheduled tasks run outside GitHub, so this page can't show their last run.</p>
+  <div class="cards" id="jobs"></div>
+  <h2>Runs on events</h2>
+  <p class="muted intro">These have no clock. They start when something happens on GitHub.</p>
+  <ul class="list" id="events"></ul>
+  <h2>Who does what</h2>
+  <ul class="list" id="roles"></ul>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ZONE = "America/Chicago";
+let data = null;
+
+function clock(when) {
+  const sameDay = new Date().toLocaleDateString("en-US", { timeZone: ZONE }) === when.toLocaleDateString("en-US", { timeZone: ZONE });
+  const opts = sameDay ? { hour: "numeric", minute: "2-digit", timeZone: ZONE }
+    : { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: ZONE };
+  return when.toLocaleString("en-US", opts);
+}
+function ago(when) {
+  const mins = Math.round((Date.now() - when) / 60000);
+  if (Math.abs(mins) < 1) return "now";
+  const past = mins > 0, m = Math.abs(mins);
+  const text = m < 60 ? `${m} min` : m < 2880 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1440)} days`;
+  return past ? `${text} ago` : `in ${text}`;
+}
+function lastRun(job) {
+  if (job.kind === "claude") return `<span class="muted">Not tracked here</span>`;
+  const last = job.last;
+  if (!last || !last.at) return `<span class="muted">${job.last_error ? "Couldn't read" : "None yet"}</span>`;
+  const when = new Date(last.at.length === 10 ? `${last.at}T12:00:00Z` : last.at);
+  const day = last.at.length === 10;
+  let state = "", cls = "";
+  if (last.status !== "completed") { state = last.status === "queued" ? "Waiting for a runner" : "Running"; cls = "warn"; }
+  else if (last.conclusion === "success") { state = last.note || "OK"; cls = "good"; }
+  else if (last.conclusion === "cancelled") { state = "Cancelled"; cls = "warn"; }
+  else if (last.conclusion === "partial") { state = last.note || "Partial"; cls = "warn"; }
+  else { state = last.conclusion ? last.conclusion[0].toUpperCase() + last.conclusion.slice(1) : ""; cls = "bad"; }
+  const time = day ? when.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }) : `${clock(when)} (${ago(when)})`;
+  const label = `<span class="state ${cls}">${esc(state)}</span>`;
+  return `${last.url ? `<a href="${esc(last.url)}">${esc(time)}</a>` : esc(time)} · ${label}`;
+}
+function nextRun(job) {
+  const next = (job.next || []).map((t) => new Date(t)).find((t) => t > Date.now());
+  return next ? `${esc(clock(next))} (${esc(ago(next))})` : `<span class="muted">After the next refresh</span>`;
+}
+function render() {
+  if (!data) return;
+  $("#jobs").innerHTML = data.jobs.map((j) => `<div class="card">
+    <h3><span>${esc(j.name)}</span><span class="who">${esc(j.owner)}</span></h3>
+    <p>${esc(j.what)}</p>
+    <dl class="when"><dt>When</dt><dd>${esc(j.schedule)}</dd>
+      <dt>Last run</dt><dd>${lastRun(j)}</dd>
+      <dt>Next run</dt><dd>${nextRun(j)}</dd></dl></div>`).join("");
+  $("#events").innerHTML = data.on_events.map((e) => `<li><b>${esc(e.name)}</b>${esc(e.when)}<br><small>${esc(e.owner)}</small></li>`).join("");
+  $("#roles").innerHTML = data.roles.map((r) => `<li><b>${esc(r.role)} · ${esc(r.who)}</b>${esc(r.does)}</li>`).join("");
+  $("#stamp").textContent = `Updated ${clock(new Date(data.generated))} Central`;
+}
+async function load() {
+  try {
+    const res = await fetch(`schedule.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) throw new Error(res.status);
+    data = await res.json();
+    render();
+  } catch (error) {
+    $("#stamp").textContent = "Couldn't load the schedule. It appears after the next Agents page refresh.";
+  }
+}
+load();
+setInterval(load, 60000);
+setInterval(render, 30000);
+</script>
+</body>
+</html>
