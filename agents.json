@@ -95,10 +95,10 @@
    }
   ]
  },
- "generated": "2026-12-27T11:50:14+00:00",
+ "generated": "2026-12-27T11:51:04+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 3,
+ "active": 2,
  "rows": [
   {
    "issue": 1145,
@@ -115,7 +115,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 5809,
-   "elapsed_seconds": 16741,
+   "elapsed_seconds": 16791,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
@@ -135,33 +135,12 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2421,
-   "elapsed_seconds": 2421,
+   "active_seconds": 2471,
+   "elapsed_seconds": 2471,
    "started": "2026-12-27T11:09:53+00:00",
    "finished": null,
    "run_started": "2026-12-27T11:50:01Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52102330164"
-  },
-  {
-   "issue": 1199,
-   "title": "[MSEL-2] Move Selection tool in the controller",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1199",
-   "pr": 1202,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1202",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2695,
-   "elapsed_seconds": 2695,
-   "started": "2026-12-27T11:05:19+00:00",
-   "finished": null,
-   "run_started": "2026-12-27T11:05:22Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52099069021"
   },
   {
    "issue": 1099,
@@ -735,6 +714,27 @@
    "finished": "2026-12-27T11:22:57+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1198"
+  },
+  {
+   "issue": 1199,
+   "title": "[MSEL-2] Move Selection tool in the controller",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1199",
+   "pr": 1202,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1202",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 2714,
+   "elapsed_seconds": 2714,
+   "started": "2026-12-27T11:05:19+00:00",
+   "finished": "2026-12-27T11:50:33+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1202"
   }
  ]
 }
