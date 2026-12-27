@@ -24,6 +24,17 @@
     "held_by": [
      "PR 1225"
     ]
+   },
+   {
+    "issue": 1223,
+    "title": "[BOKEHBLUR] Effects \u2192 Blurs \u2192 Bokeh Blur",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1223",
+    "first": false,
+    "state": "files",
+    "waits": "apps/desktop/i18n/context/dialogs.json, apps/desktop/i18n/context/history.json, apps/desktop/i18n/context/menus.json, apps/desktop/i18n/en-US/dialogs.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/en-US/menus.json, apps/desktop/i18n/es-ES/dialogs.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/i18n/es-ES/menus.json, apps/desktop/src/effect_dialog.rs, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/dialogs.rs, apps/desktop/src/localization/keys/history.rs, apps/desktop/src/localization/keys/menus.rs, apps/desktop/tests/effect_dialog.rs, apps/desktop/ui/main-window.slint, apps/desktop/ui/text/menus.slint, crates/hoshi-core/src/effects/mod.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/tests/effects.rs, crates/hoshi-core/tests/history.rs, docs/MENUS.md in use by PR 1225",
+    "held_by": [
+     "PR 1225"
+    ]
    }
   ],
   "held": [],
@@ -78,7 +89,8 @@
     "runner_wait_since": null,
     "blocks": [
      1221,
-     1222
+     1222,
+     1223
     ]
    },
    {
@@ -107,7 +119,7 @@
    }
   ]
  },
- "generated": "2026-12-27T20:27:35+00:00",
+ "generated": "2026-12-27T20:42:06+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 2,
@@ -127,7 +139,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 2546,
-   "elapsed_seconds": 47782,
+   "elapsed_seconds": 48653,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
@@ -147,8 +159,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 88,
-   "elapsed_seconds": 88,
+   "active_seconds": 959,
+   "elapsed_seconds": 959,
    "started": "2026-12-27T20:26:07+00:00",
    "finished": null,
    "run_started": "2026-12-27T20:26:10Z",
@@ -499,7 +511,7 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 5306,
+   "active_seconds": 1654,
    "elapsed_seconds": 5309,
    "started": "2026-12-27T08:09:11+00:00",
    "finished": "2026-12-27T09:37:40+00:00",
