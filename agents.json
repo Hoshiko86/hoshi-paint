@@ -9,11 +9,10 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1126",
     "first": false,
     "state": "files",
-    "waits": "crates/hoshi-controller/src/lib.rs, crates/hoshi-core/src/effects/mod.rs, crates/hoshi-core/src/lib.rs, crates/hoshi-core/src/pixels.rs in use by #1155, #1199, PR 1194, PR 1198",
+    "waits": "crates/hoshi-controller/src/lib.rs, crates/hoshi-core/src/effects/mod.rs, crates/hoshi-core/src/pixels.rs in use by #1155, #1199, PR 1198",
     "held_by": [
      "#1155",
      "#1199",
-     "PR 1194",
      "PR 1198"
     ]
    },
@@ -34,20 +33,6 @@
   "main_red": false,
   "codex_running": 3,
   "merge_line": [
-   {
-    "pr": 1194,
-    "title": "[ICC-2] Core: documents carry an RGB color profile (Display P3, Adobe RGB) through history and .hoshi (ADR 0005)",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1194",
-    "stage": "merging",
-    "waits": "Ready: merges automatically",
-    "auto": true,
-    "opened": "2026-12-27T10:06:50Z",
-    "since": "2026-12-27T10:29:21Z",
-    "runner_wait_since": null,
-    "blocks": [
-     1126
-    ]
-   },
    {
     "pr": 1159,
     "title": "Audit markers: escape Codex reports; resolved closes only what it names",
@@ -112,10 +97,10 @@
    }
   ]
  },
- "generated": "2026-12-27T10:50:12+00:00",
+ "generated": "2026-12-27T10:53:17+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
- "active": 4,
+ "active": 3,
  "rows": [
   {
    "issue": 1145,
@@ -132,7 +117,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 5811,
-   "elapsed_seconds": 13139,
+   "elapsed_seconds": 13324,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
@@ -152,33 +137,12 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 608,
-   "elapsed_seconds": 30035,
+   "active_seconds": 793,
+   "elapsed_seconds": 30220,
    "started": "2026-12-27T02:29:37+00:00",
    "finished": null,
    "run_started": "2026-12-27T10:40:05Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52096278261"
-  },
-  {
-   "issue": 1149,
-   "title": "[ICC-2] Core: documents carry an RGB color profile (Display P3, Adobe RGB) through history and .hoshi (ADR 0005)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1149",
-   "pr": 1194,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1194",
-   "phase": "review",
-   "label": "PR open, waiting for review",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2602,
-   "elapsed_seconds": 2602,
-   "started": "2026-12-27T10:06:50+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1194"
   },
   {
    "issue": 1146,
@@ -194,8 +158,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 580,
-   "elapsed_seconds": 580,
+   "active_seconds": 765,
+   "elapsed_seconds": 765,
    "started": "2026-12-27T10:40:32+00:00",
    "finished": null,
    "run_started": "2026-12-27T10:40:34Z",
@@ -739,6 +703,27 @@
    "finished": "2026-12-27T10:17:09+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1192"
+  },
+  {
+   "issue": 1149,
+   "title": "[ICC-2] Core: documents carry an RGB color profile (Display P3, Adobe RGB) through history and .hoshi (ADR 0005)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1149",
+   "pr": 1194,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1194",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 2721,
+   "elapsed_seconds": 2721,
+   "started": "2026-12-27T10:06:50+00:00",
+   "finished": "2026-12-27T10:52:11+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1194"
   }
  ]
 }
