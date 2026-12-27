@@ -431,7 +431,7 @@ Per-format save support is therefore (unverified), except where Save Options nam
 | TIFF | Listed | 🟡 | Open only (first page) |
 | WebP | Listed; max 16383 px | 🟡 | Open only |
 | DDS | Listed; DDS FileType Plus bundled (5.2) | ❌ | |
-| HEIC/HEIF | Requires the Microsoft HEVC extension | ❌ | |
+| HEIC/HEIF | Requires the Microsoft HEVC extension | ❌ | After v0.0.0, under evaluation: opening only, and HEVC patent licensing must be settled before any implementation is chosen |
 | AVIF | Listed; max 65536 px | ❌ | |
 | JPEG XL | Listed | ❌ | |
 | JPEG XR (.jxr .wdp .wmp) | Listed | ❌ | |
