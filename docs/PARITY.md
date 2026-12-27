@@ -1,6 +1,6 @@
 # Paint.NET parity inventory
 
-As of **2026-12-26**. Compares Paint.NET **5.2** (released 2026-11-10) with Hoshi
+As of **2026-12-27**. Compares Paint.NET **5.2** (released 2026-11-10) with Hoshi
 Paint at current `main` (the Slint desktop app `apps/desktop`, ADR 0006, + `hoshi-core` + `hoshi-controller`).
 
 Hoshi Paint is *inspired by* Paint.NET's workflow. It is an original
@@ -87,7 +87,7 @@ enum also has `Pan`, which has no button.
 | [Lasso Select](https://www.getpaint.net/doc/latest/LassoSelectionTool.html) | Freeform outline | ✅ | Tools button and the S cycle Rectangle → Lasso → Ellipse → Magic Wand (#919), controller tool (#869) |
 | [Magic Wand](https://www.getpaint.net/doc/latest/MagicWand.html) | Tolerance; Contiguous/Global flood (Shift = global); Layer/Image sampling | ✅ | Tools button and S key (#851), Flood mode, Sampling and Tolerance in the tool options bar (#853), controller tool (#846), core (#774, #786) |
 | [Move Pixels](https://www.getpaint.net/doc/latest/MoveTools.html) (renamed 5.2) | Move/resize/rotate pixels, Ctrl = copy; resampling incl. Nearest Neighbor (Antialiased) (5.2) | ✅ | Tool in the desktop (#469): lift, move, Ctrl-copy, scale, rotate, Finish Pixels, one undo step (#429, #441, #454); eight resampling methods in the tool options bar (#958) |
-| [Move Selection](https://www.getpaint.net/doc/latest/MoveTools.html) | Edits the outline only | 📋 | #52 (roadmap 0.1.0) |
+| [Move Selection](https://www.getpaint.net/doc/latest/MoveTools.html) | Edits the outline only | ✅ | Second Tools button and the M cycle with Move Pixels, with handles, rotate and hover cursors (#1206); controller tool sharing Move Pixels' gestures (#1202), core live outline (#1179) |
 | [Zoom tool](https://www.getpaint.net/doc/latest/ViewTools.html) | Left click in, right click out | 🟡 | Zoom buttons, View menu and Ctrl++/−/B/0 (#395), wheel zoom at the pointer; no Zoom tool |
 | [Pan tool](https://www.getpaint.net/doc/latest/ViewTools.html) | H; Space+drag from any tool; middle drag | 🟡 | Middle-drag, Space+drag and H (#404); no Pan tool button |
 | [Paint Bucket](https://www.getpaint.net/doc/latest/PaintBucket.html) | Tolerance, flood mode, Layer/Image sampling, Ctrl = Image (5.2); fill style, AA, blend mode | 🟡 | Tools button and F key (#851), Flood mode, Sampling and Tolerance (#853), Fill style with the eight patterns (#983, #991), controller tool (#849), core (#820). Missing: antialiasing, blend mode |
@@ -100,7 +100,7 @@ enum also has `Pan`, which has no button.
 | [Recolor](https://www.getpaint.net/doc/latest/RecolorTool.html) | Replaces Secondary with Primary; tolerance, sampling, brush options | ❌ | Not in an issue |
 | [Text](https://www.getpaint.net/doc/latest/TextTool.html) | Font, size (points or Fixed 96 DPI), Bold/Italic/Underline/Strikeout, rendering mode, justification, AA; movable until commit | ❌ | Roadmap 0.6.0; tracker #567 |
 | [Line/Curve](https://www.getpaint.net/doc/latest/LineCurveTool.html) | Straight (5.0) / Cubic Spline / Bézier; start/end caps; line and fill styles; AA; blend; right-drag rotate | 🟡 | Tool button and O key; draw, reshape, rotate, nudge (#494, #500, #507); options bar: curve type, start/end caps, width, dash, fill, AA (#524). Blend mode waits on layer blend modes (ADR 0004) |
-| [Shapes](https://www.getpaint.net/doc/latest/ShapeTools.html) | Presets: rectangle, rounded rectangle, ellipse, diamond, trapezoid, parallelogram, triangles, polygons/stars, arrows, callouts, symbols (lightning, check, multiply, gear, heart); A / Shift+A cycle | 🟡 | Rectangle, Rounded Rectangle with Corner Size (#757) and Ellipse in the tool options bar (#249); Line/Curve is its own tool (ADR 0015). Others: roadmap 0.2.0 |
+| [Shapes](https://www.getpaint.net/doc/latest/ShapeTools.html) | Presets: rectangle, rounded rectangle, ellipse, diamond, trapezoid, parallelogram, triangles, polygons/stars, arrows, callouts, symbols (lightning, check, multiply, gear, heart); A / Shift+A cycle | 🟡 | Rectangle, Rounded Rectangle with Corner Size (#757), Ellipse (#249), Diamond, Trapezoid, Parallelogram, Triangle, Right Triangle (#1186), Pentagon to Octagon and 3- to 6-point stars (#1192) in the tool options bar; Line/Curve is its own tool (ADR 0015). Missing: arrows, callouts, symbols, A / Shift+A cycle |
 | Shape: draw mode | Outline / Fill / Outline+Fill, Primary/Secondary roles | ✅ | Roles follow the mouse button |
 | Shape: brush width | Decimal; `[` `]`, Ctrl = ±5 | ✅ | 0.01–65,536 px; same keys |
 | Shape: line style | Dash styles in the toolbar | 🟡 | Solid, Dash, Dot, Dash-dot, Dash-dot-dot; no caps; dash gaps transparent in Fill & Outline, as in Paint.NET (#73) |
@@ -227,7 +227,7 @@ Docs: [AdjustmentsMenu](https://www.getpaint.net/doc/latest/AdjustmentsMenu.html
 [Levels](https://www.getpaint.net/doc/latest/Levels.html).
 
 Hoshi has an Adjustments menu with shortcuts (#1077) and a schema-driven dialog with
-live preview (#1074, ADR 0002). Missing: Auto-Level, Curves and the 5.0 adjustments,
+live preview (#1074, ADR 0002). Missing: Auto-Level and the 5.0 adjustments,
 and a background job runner for slow previews (tracker #561).
 
 | Feature | Paint.NET notes | Hoshi status | Issue/notes |
@@ -236,7 +236,7 @@ and a background job runner for slow previews (tracker #561).
 | Auto-Level | Ctrl+Shift+L; no dialog; equivalent to Levels → Auto | ❌ | |
 | Black and White | Ctrl+Shift+G; no dialog | ✅ | Adjustments menu and Ctrl+Shift+G (#1077) |
 | Brightness / Contrast | Ctrl+Shift+T | ✅ | Adjustments menu, dialog and Ctrl+Shift+T (#1074, #1077) |
-| Curves | Ctrl+Shift+M; Luminosity or RGB | ❌ | |
+| Curves | Ctrl+Shift+M; Luminosity or RGB | ✅ | Adjustments → Curves… and Ctrl+Shift+M; curve editor in Luminosity and RGB modes, live preview, one undo step (#1217, core #1198) |
 | Exposure (5.0) | | ❌ | |
 | Highlights / Shadows (5.0) | | ❌ | |
 | Hue / Saturation | Ctrl+Shift+U; hue, saturation, lightness | ✅ | Adjustments menu, dialog and Ctrl+Shift+U (#1076, #1080) |
@@ -280,15 +280,15 @@ Doc: [EffectsBlursMenu](https://www.getpaint.net/doc/latest/EffectsBlursMenu.htm
 | Feature | Paint.NET notes | Hoshi status | Issue/notes |
 | --- | --- | --- | --- |
 | Bokeh Blur (5.0) | Radius, gamma, quality | ❌ | |
-| Fragment Blur | | ❌ | |
+| Fragment Blur | | ✅ | Effects → Blurs; fragment count, distance, rotation (#1225) |
 | Gaussian Blur | Radius in 0.1 px steps; gamma boost; quality 1–4 | 🟡 | Effects → Blurs with radius and gamma (#1059, #1077). No quality setting |
 | Median Blur (5.1) | Formerly Noise → Median | ✅ | Effects → Blurs; radius and percentile (#1103) |
 | Motion Blur | Gaussian kernel (5.1) | ✅ | Effects → Blurs; angle, distance, centered (#1100) |
-| Radial Blur | | ❌ | |
-| Sketch Blur (5.1) | | ❌ | |
-| Square Blur (5.1) | | ❌ | |
-| Surface Blur | | ❌ | |
-| Zoom Blur | | ❌ | |
+| Radial Blur | | ✅ | Effects → Blurs; angle, center, quality (#1213) |
+| Sketch Blur (5.1) | | ✅ | Effects → Blurs; radius, percentile, smoothness (#1228) |
+| Square Blur (5.1) | | ✅ | Effects → Blurs; radius, gamma (#1224) |
+| Surface Blur | | ✅ | Effects → Blurs; radius, threshold (#1226) |
+| Zoom Blur | | ✅ | Effects → Blurs; amount, center (#1210) |
 
 ### Color
 
@@ -512,26 +512,26 @@ Counts are per table row in each area. Hoshi-only extras are not counted.
 
 | Area | ✅ | 🟡 | 📋 | ❌ | Rows |
 | --- | --- | --- | --- | --- | --- |
-| Tools | 11 | 13 | 2 | 3 | 29 |
+| Tools | 12 | 13 | 1 | 3 | 29 |
 | Selection | 7 | 0 | 3 | 0 | 10 |
 | Edit & clipboard | 7 | 0 | 0 | 1 | 8 |
 | View | 2 | 8 | 1 | 3 | 14 |
 | Image menu | 4 | 4 | 0 | 1 | 9 |
 | Layers (incl. blend modes) | 11 | 1 | 2 | 3 | 17 |
-| Adjustments | 7 | 2 | 0 | 5 | 14 |
-| Effects | 8 | 3 | 0 | 39 | 50 |
+| Adjustments | 8 | 2 | 0 | 4 | 14 |
+| Effects | 14 | 3 | 0 | 33 | 50 |
 | Colors & palettes | 9 | 3 | 0 | 0 | 12 |
 | History | 8 | 0 | 0 | 0 | 8 |
 | File formats | 3 | 10 | 0 | 12 | 25 |
 | Settings, shortcuts, plugins | 3 | 4 | 1 | 9 | 17 |
 | Platform | 4 | 3 | 1 | 4 | 12 |
-| **Total** | **84** | **51** | **10** | **80** | **225** |
+| **Total** | **92** | **51** | **9** | **73** | **225** |
 
-The largest gaps (2026-12-26), in the order planned:
-1. **Selections in the UI** (#52): Move Selection. Rectangle (#610, #944), Lasso (#919), Ellipse (#812) and Magic Wand (#851, #853) selection tools, Cut/Copy/Paste and the paste variants (#855, #859, #897, #907, #989), Copy/Paste Selection (#984), Erase/Fill/Crop to Selection (#751), Move Pixels, marching ants and the Edit menu's selection commands have shipped (#469, #453, #484).
+The largest gaps (2026-12-27), in the order planned:
+1. **Selections in the UI** (#52): Move Selection (#1206), Rectangle (#610, #944), Lasso (#919), Ellipse (#812) and Magic Wand (#851, #853) selection tools, Cut/Copy/Paste and the paste variants (#855, #859, #897, #907, #989), Copy/Paste Selection (#984), Erase/Fill/Crop to Selection (#751), Move Pixels, marching ants and the Edit menu's selection commands have shipped (#469, #453, #484).
 2. **Missing tools**: Text, Gradient (#24), Recolor (tracker #565); Paint Bucket's antialiasing and blend mode, Clone Stamp's pressure and blend mode (both tools shipped, #851, #1001). Line/Curve and Pencil have shipped except their blend modes.
 3. **Layer blend modes on real layers** (ADR 0004 formulas done, #351): FP32 multi-layer compositing via ADR 0013's tile cache, the blend property, `.hoshi` V3; also Rotate / Zoom.
-4. **Adjustments and effects** (ADR 0002): the Adjustments and Effects menus, the live-preview dialog and Repeat have shipped (#1074, #1077), with 8 adjustments and 10 effects; next Auto-Level, Curves, the 5.0 adjustments, the remaining ~40 effects and a background job runner.
+4. **Adjustments and effects** (ADR 0002): the Adjustments and Effects menus, the live-preview dialog and Repeat have shipped (#1074, #1077), with 9 adjustments including Curves (#1217) and 16 effects including six more blurs (#1210, #1213, #1224–#1226, #1228); next Auto-Level, Bokeh Blur, the 5.0 adjustments, the remaining ~34 effects and a background job runner.
 5. **View polish**: Pixel Grid done (#449, View menu only); next Rulers, Units, keyboard scrolling, zoom steps, and a Pixel Grid toolbar toggle.
 6. **Pen pressure** (ADR 0005) and tool blend modes.
 
