@@ -1,11 +1,11 @@
 use super::{
     Category, Effect, EffectError, EffectId, ParamKind, ParamSpec, Params, SourceView, TileBuf,
 };
-use crate::{Color, HistoryLabel, convert::channel_u8};
+use crate::{Color, HistoryLabel, TILE_SIZE, convert::channel_u8};
 
-/// Paint.NET 3.36 corner sampling. The alpha-weighted mean is the straight-alpha
-/// equivalent of Pinta's premultiplied blend. Paint.NET 5.2's Scale Down and
-/// Scale Up choices are deferred until their algorithms are known.
+/// Hoshi averages the whole cell instead of Paint.NET 3.36's four corners
+/// (owner decision 2026-12-27). Paint.NET 5.2's Scale Down and Scale Up
+/// options remain out of scope.
 pub(super) struct Pixelate;
 
 impl Effect for Pixelate {
@@ -47,26 +47,25 @@ impl Effect for Pixelate {
         out: &mut TileBuf,
     ) -> Result<(), EffectError> {
         let n = self.halo(params);
-        let mut color = Color::TRANSPARENT;
-        let (left, _, _, _) = src.tile_rect();
-        for (x, y, pixel) in out.pixels_mut() {
-            if n <= 1 {
+        if n <= 1 {
+            for (x, y, pixel) in out.pixels_mut() {
                 *pixel = src.get(x.into(), y.into());
-                continue;
             }
-            // Start each row even when the tile begins partway through a cell.
+            return Ok(());
+        }
+
+        let (left, top, _, _) = src.tile_rect();
+        let mut row = [Color::TRANSPARENT; TILE_SIZE as usize];
+        let mut color = Color::TRANSPARENT;
+        for (x, y, pixel) in out.pixels_mut() {
+            // The first cell can straddle either tile boundary.
             if x == left || x.is_multiple_of(n) {
-                let x0 = i64::from(x - x % n);
-                let y0 = i64::from(y - y % n);
-                let x1 = x0 + i64::from(n - 1);
-                let y1 = y0 + i64::from(n - 1);
-                // SourceView clamps the far corners to the canvas edges.
-                color = blend([
-                    src.get(x0, y0),
-                    src.get(x1, y0),
-                    src.get(x0, y1),
-                    src.get(x1, y1),
-                ]);
+                let column = (x / n - left / n) as usize;
+                let cached = row.get_mut(column).ok_or(EffectError::MemoryLimit)?;
+                if y == top || y.is_multiple_of(n) {
+                    *cached = cell_mean(src, x - x % n, y - y % n, n);
+                }
+                color = *cached;
             }
             *pixel = color;
         }
@@ -74,23 +73,32 @@ impl Effect for Pixelate {
     }
 }
 
-fn blend(corners: [Color; 4]) -> Color {
-    let sa: u32 = corners.iter().map(|c| u32::from(c.a)).sum();
-    if sa == 0 {
-        // Preserve hidden RGB so a uniform transparent background stays sparse.
-        return corners[0];
+fn cell_mean(src: &SourceView<'_>, left: u32, top: u32, n: u32) -> Color {
+    let (width, height) = src.canvas_size();
+    let right = left.saturating_add(n).min(width);
+    let bottom = top.saturating_add(n).min(height);
+    let count = (right - left) * (bottom - top);
+    // At most 100 × 100 samples contribute 255 × 255 each per channel.
+    let (mut red, mut green, mut blue, mut alpha) = (0u32, 0u32, 0u32, 0u32);
+    for y in top..bottom {
+        for x in left..right {
+            let c = src.get(x.into(), y.into());
+            let a = u32::from(c.a);
+            red += u32::from(c.r) * a;
+            green += u32::from(c.g) * a;
+            blue += u32::from(c.b) * a;
+            alpha += a;
+        }
     }
-    let mean = |channel: fn(Color) -> u8| {
-        let sum: u32 = corners
-            .iter()
-            .map(|&c| u32::from(channel(c)) * u32::from(c.a))
-            .sum();
-        channel_u8((2 * sum + sa) / (2 * sa))
-    };
+    if alpha == 0 {
+        // Preserve hidden RGB so a uniform transparent background stays sparse.
+        return src.get(left.into(), top.into());
+    }
+    let mean = |sum: u32| channel_u8((sum + alpha / 2) / alpha);
     Color::rgba(
-        mean(|c| c.r),
-        mean(|c| c.g),
-        mean(|c| c.b),
-        channel_u8((sa + 2) >> 2),
+        mean(red),
+        mean(green),
+        mean(blue),
+        channel_u8((alpha + count / 2) / count),
     )
 }
