@@ -445,3 +445,28 @@ fn radial_blur_opens_with_angle_center_and_quality_defaults() {
         assert_eq!(row.value, value);
     }
 }
+
+#[test]
+fn curves_dialog_has_localized_keys_for_every_schema_row_and_option() {
+    let (ui, _state) = app();
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.invoke_open("adjust.curves".into());
+    assert_eq!(dialog.get_title(), "Curves");
+    assert_eq!(dialog.get_curve_label(), "Curve editor");
+    let rows = dialog.get_rows();
+    let mode = rows.row_data(0).unwrap();
+    assert_eq!(mode.kind, EffectParamKind::Choice);
+    assert_eq!(mode.label, "Mode");
+    assert_eq!(mode.options.row_data(0).unwrap(), "Luminosity");
+    assert_eq!(mode.options.row_data(1).unwrap(), "RGB");
+    assert_eq!(rows.row_count(), 5);
+    for (row, label) in rows
+        .iter()
+        .skip(1)
+        .zip(["Luminosity", "Red", "Green", "Blue"])
+    {
+        assert_eq!(row.kind, EffectParamKind::Curve);
+        assert_eq!(row.label, label);
+        assert_eq!(row.points.row_count(), 2);
+    }
+}

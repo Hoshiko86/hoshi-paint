@@ -23,6 +23,7 @@ use canvas_render::{CanvasPixels, bind_rendering, render_canvas};
 mod color_library;
 mod color_wheel;
 mod colors;
+mod curve_editor;
 pub mod documents;
 mod effect_dialog;
 mod error_text;

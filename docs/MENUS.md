@@ -121,7 +121,7 @@ Layout** puts every panel back in its default corner (ADR 0012, #419).
 | Auto-Level | Ctrl+Shift+L | ❌ |
 | Black and White | Ctrl+Shift+G | ✅ |
 | Brightness / Contrast… | Ctrl+Shift+T | ✅ |
-| Curves… | Ctrl+Shift+M | ❌ |
+| Curves… | Ctrl+Shift+M | ✅ |
 | Exposure… | | ❌ |
 | Highlights / Shadows… | | ❌ |
 | Hue / Saturation… | Ctrl+Shift+U | ✅ |

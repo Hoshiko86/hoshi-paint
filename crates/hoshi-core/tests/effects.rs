@@ -3074,3 +3074,15 @@ fn radial_blur_caps_a_full_turn_at_512_samples() {
     });
     assert_eq!(out.get(100, 0), expected);
 }
+
+#[test]
+fn curve_outputs_preserve_identity_and_interpolate_control_points() {
+    for (i, output) in (0..=255).zip(CurvePoints::IDENTITY.outputs()) {
+        assert_eq!(output, f64::from(i));
+    }
+    let outputs = CurvePoints::new(&[(0, 0), (128, 200), (255, 255)])
+        .unwrap()
+        .outputs();
+    assert_eq!(outputs[128], 200.);
+    assert!(outputs.iter().all(|y| (0.0..=255.).contains(y)));
+}

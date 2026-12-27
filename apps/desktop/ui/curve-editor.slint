@@ -1,0 +1,64 @@
+import { CheckBox } from "std-widgets.slint";
+import { DesktopTheme } from "theme.slint";
+import { EffectDialogState } from "state/effect-dialog.slint";
+
+export component CurveEditor inherits VerticalLayout {
+    private property <bool> rgb: EffectDialogState.rows[0].value != 0;
+    spacing: 10px;
+    HorizontalLayout {
+        alignment: center;
+        graph := Rectangle {
+            width: 256px; height: 256px;
+            background: DesktopTheme.field-background;
+            border-color: DesktopTheme.field-border;
+            border-width: 1px;
+            Path {
+                width: parent.width; height: parent.height;
+                viewbox-width: 255; viewbox-height: 255;
+                stroke: DesktopTheme.border; stroke-width: 1px;
+                commands: "M63.75 0 V255 M127.5 0 V255 M191.25 0 V255 M0 63.75 H255 M0 127.5 H255 M0 191.25 H255 M0 255 L255 0";
+            }
+            for i in (root.rgb ? 3 : 1): Path {
+                width: graph.width; height: graph.height;
+                viewbox-width: 255; viewbox-height: 255;
+                stroke: !root.rgb ? DesktopTheme.text : i == 0 ? red : i == 1 ? lime : blue;
+                stroke-width: 2px;
+                fill: transparent;
+                commands: EffectDialogState.rows[root.rgb ? i + 2 : 1].commands;
+            }
+            for point in EffectDialogState.curve-handles: Rectangle {
+                width: 7px; height: 7px;
+                x: point.x * graph.width / 255 - self.width / 2;
+                y: (255 - point.y) * graph.height / 255 - self.height / 2;
+                background: DesktopTheme.handle-fill;
+                border-color: DesktopTheme.handle-stroke; border-width: 1px;
+            }
+            TouchArea {
+                accessible-role: groupbox;
+                accessible-label: EffectDialogState.curve-label;
+                private property <int> input-level: round(self.mouse-x / self.width * 255);
+                private property <int> output-level: round((1 - self.mouse-y / self.height) * 255);
+                pointer-event(event) => {
+                    if event.kind == PointerEventKind.down && (event.button == PointerEventButton.left || event.button == PointerEventButton.right) {
+                        EffectDialogState.curve-press(self.input-level, self.output-level, event.button == PointerEventButton.right);
+                    } else if event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel {
+                        EffectDialogState.curve-release();
+                    }
+                }
+                moved => {
+                    if self.pressed { EffectDialogState.curve-move(self.input-level, self.output-level); }
+                }
+            }
+        }
+    }
+    if root.rgb: HorizontalLayout {
+        alignment: center;
+        spacing: 12px;
+        for i in 3: CheckBox {
+            text: EffectDialogState.rows[i + 2].label;
+            accessible-label: self.text;
+            checked: EffectDialogState.rows[i + 2].ticked;
+            toggled => { EffectDialogState.curve-channel(i, self.checked); }
+        }
+    }
+}
