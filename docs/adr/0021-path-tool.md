@@ -1,6 +1,6 @@
 # 0021. Path tool: a multi-point line you can bend and close (Hoshi extra)
 
-- Status: Proposed
+- Status: Accepted (owner, 2026-12-27): O cycling and slice 6 approved
 - Date: 2026-12-27
 - Deciders: owner (approve), Claude (architect)
 - Related: ADR 0015 (Line/Curve, reused stroker), ADR 0003 (tool IDs),
@@ -201,11 +201,11 @@ SVG import/export.
 
 ## Open questions
 
-1. **Tool letter (owner):** O cycling Line/Curve → Path → Shapes is the
-   proposal. The alternative is a free letter, which Paint.NET may take later.
-2. **Selection from path (owner):** a Make Selection button on the options bar
-   that turns a closed path into a selection with the current combine mode,
-   instead of painting it. Proposed as slice 6.
+1. ~~Tool letter~~ Decided (owner, 2026-12-27): O cycles Line/Curve → Path →
+   Shapes.
+2. ~~Selection from path~~ Decided (owner, 2026-12-27): a Make Selection button
+   on the options bar turns a closed path into a selection with the current
+   combine mode, instead of painting it (slice 6).
 3. **Click-away (owner):** Line/Curve commits on a click outside it; Path
    cannot, since a click adds a point. Enter, Esc, Finish or a tool switch
    commit instead. Confirm this difference.
