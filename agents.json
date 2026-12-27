@@ -1,19 +1,8 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 4,
   "slots": 4,
   "up_next": [
-   {
-    "issue": 1139,
-    "title": "[FX-18] Motion Blur streaks fade smoothly (Gaussian weights)",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1139",
-    "first": true,
-    "state": "files",
-    "waits": "crates/hoshi-core/tests/effects.rs in use by PR 1136",
-    "held_by": [
-     "PR 1136"
-    ]
-   },
    {
     "issue": 1143,
     "title": "[MOVE-3] Shrinking with Move Selected Pixels blends pixels like Image \u2192 Resize (source mips)",
@@ -31,9 +20,9 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1128",
     "first": false,
     "state": "files",
-    "waits": "crates/hoshi-core/tests/effects.rs in use by PR 1136",
+    "waits": "crates/hoshi-core/tests/effects.rs in use by #1139",
     "held_by": [
-     "PR 1136"
+     "#1139"
     ]
    },
    {
@@ -42,9 +31,9 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1138",
     "first": false,
     "state": "files",
-    "waits": "crates/hoshi-core/tests/effects.rs in use by PR 1136",
+    "waits": "crates/hoshi-core/tests/effects.rs in use by #1139",
     "held_by": [
-     "PR 1136"
+     "#1139"
     ]
    },
    {
@@ -76,32 +65,27 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1146",
     "first": false,
     "state": "files",
-    "waits": "crates/hoshi-core/src/effects/adjust.rs, crates/hoshi-core/tests/effects.rs in use by PR 1136",
+    "waits": "crates/hoshi-core/tests/effects.rs in use by #1139",
     "held_by": [
-     "PR 1136"
+     "#1139"
     ]
    }
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 2,
   "merge_line": [
    {
-    "pr": 1136,
-    "title": "[ADJ-10] Hue / Saturation, Sepia, Brightness / Contrast and Black and White round once (no banding)",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1136",
-    "stage": "merging",
-    "waits": "Ready: merges automatically",
-    "auto": true,
-    "opened": "2026-12-27T01:11:30Z",
-    "since": "2026-12-27T01:38:05Z",
+    "pr": 1152,
+    "title": "PARITY: HEIC opening under evaluation for after v0.0.0",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1152",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": false,
+    "opened": "2026-12-27T01:58:38Z",
+    "since": "2026-12-27T01:58:41Z",
     "runner_wait_since": null,
-    "blocks": [
-     1139,
-     1128,
-     1138,
-     1146
-    ]
+    "blocks": []
    },
    {
     "pr": 1130,
@@ -133,9 +117,9 @@
    }
   ]
  },
- "generated": "2026-12-27T01:53:09+00:00",
+ "generated": "2026-12-27T02:01:05+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 2,
+ "agents_working": 1,
  "active": 3,
  "rows": [
   {
@@ -160,8 +144,8 @@
     "deferred": 1,
     "answered_at": "2026-12-27T00:42:33+00:00"
    },
-   "active_seconds": 12893,
-   "elapsed_seconds": 26879,
+   "active_seconds": 12890,
+   "elapsed_seconds": 27355,
    "started": "2026-12-26T18:25:10+00:00",
    "finished": null,
    "run_started": null,
@@ -181,33 +165,33 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 827,
-   "elapsed_seconds": 830,
+   "active_seconds": 1303,
+   "elapsed_seconds": 1306,
    "started": "2026-12-27T01:39:19+00:00",
    "finished": null,
    "run_started": "2026-12-27T01:39:22Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52039270627"
   },
   {
-   "issue": 1122,
-   "title": "[ADJ-10] Hue / Saturation, Sepia, Brightness / Contrast and Black and White round once (no banding)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1122",
-   "pr": 1136,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1136",
-   "phase": "fixing",
-   "label": "Codex is fixing review findings",
-   "agent": true,
+   "issue": 1139,
+   "title": "[FX-18] Motion Blur streaks fade smoothly (Gaussian weights)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1139",
+   "pr": null,
+   "pr_url": null,
+   "phase": "starting",
+   "label": "Starting Codex",
+   "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
-   "fix_rounds": 1,
+   "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 3750,
-   "elapsed_seconds": 3752,
-   "started": "2026-12-27T00:50:37+00:00",
+   "active_seconds": 56,
+   "elapsed_seconds": 58,
+   "started": "2026-12-27T02:00:07+00:00",
    "finished": null,
-   "run_started": "2026-12-27T01:11:32Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52036299046"
+   "run_started": "2026-12-27T02:00:09Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52041415477"
   },
   {
    "issue": 1073,
@@ -632,6 +616,27 @@
    "finished": "2026-12-27T00:50:16+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1134"
+  },
+  {
+   "issue": 1122,
+   "title": "[ADJ-10] Hue / Saturation, Sepia, Brightness / Contrast and Black and White round once (no banding)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1122",
+   "pr": 1136,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1136",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 1,
+   "audit": null,
+   "active_seconds": 4138,
+   "elapsed_seconds": 4140,
+   "started": "2026-12-27T00:50:37+00:00",
+   "finished": "2026-12-27T01:59:37+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1136"
   }
  ]
 }
