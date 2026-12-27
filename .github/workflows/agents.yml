@@ -55,7 +55,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add agents.json agents.html schedule.json schedule.html
+          git add agents.json agents.html schedule.html
+          # schedule.json is skipped when its collector fails; publish the rest anyway.
+          if [ -f schedule.json ]; then git add schedule.json; fi
           git commit -q -m "Agents snapshot" || exit 0
           for attempt in 1 2 3 4; do
             git push origin HEAD:health && exit 0

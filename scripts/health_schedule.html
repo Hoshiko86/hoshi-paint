@@ -94,6 +94,7 @@ function lastRun(job) {
   if (last.status !== "completed") { state = last.status === "queued" ? "Waiting for a runner" : "Running"; cls = "warn"; }
   else if (last.conclusion === "success") { state = last.note || "OK"; cls = "good"; }
   else if (last.conclusion === "cancelled") { state = "Cancelled"; cls = "warn"; }
+  else if (last.conclusion === "partial") { state = last.note || "Partial"; cls = "warn"; }
   else { state = last.conclusion ? last.conclusion[0].toUpperCase() + last.conclusion.slice(1) : ""; cls = "bad"; }
   const time = day ? when.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }) : `${clock(when)} (${ago(when)})`;
   const label = `<span class="state ${cls}">${esc(state)}</span>`;

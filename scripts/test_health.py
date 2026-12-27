@@ -907,12 +907,17 @@ class ScheduleTests(unittest.TestCase):
             health_schedule.next_runs("0 2 1 * *", "UTC", at)
 
     def test_plain_schedules_are_in_central_time(self):
-        d = health_schedule.describe
+        d = lambda cron, tz: health_schedule.describe(cron, tz, NOW)  # noqa: E731
         self.assertEqual(d("*/15 * * * *", "UTC"), "Every 15 minutes")
         self.assertEqual(d("40 * * * *", "UTC"), "Hourly at :40")
         self.assertEqual(d("0 2 * * 0", "UTC"), "Saturdays at 8:00 PM")
         self.assertEqual(d("17 6 * * 1", "UTC"), "Mondays at 12:17 AM")
         self.assertEqual(d("37 17 * * *", "America/Chicago"), "Daily at 5:37 PM")
+        # In summer a UTC cron lands an hour later in Central; a Central one doesn't move.
+        july = dt.datetime(2027, 7, 1, tzinfo=dt.timezone.utc)
+        self.assertEqual(health_schedule.describe("0 2 * * 0", "UTC", july), "Saturdays at 9:00 PM")
+        self.assertEqual(health_schedule.describe("17 6 * * 1", "UTC", july), "Mondays at 1:17 AM")
+        self.assertEqual(health_schedule.describe("37 17 * * *", "America/Chicago", july), "Daily at 5:37 PM")
 
     def test_collect_reads_last_runs_and_skips_skipped(self):
         import base64
@@ -920,9 +925,11 @@ class ScheduleTests(unittest.TestCase):
 
         def get(path, raw=False):
             if "mutants.json" in path:
-                body = json.dumps({"date": "2026-12-19", "score": 83.1}).encode()
+                body = json.dumps({"date": "2026-12-19", "score": 83.1,
+                                   "shards": 19, "expected_shards": 20}).encode()
                 return {"content": base64.b64encode(body).decode()}
             return {"workflow_runs": [
+                {"conclusion": None, "status": "in_progress", "created_at": "2026-12-18T12:00:00Z"},
                 {"conclusion": "skipped", "status": "completed", "created_at": "2026-12-18T11:59:00Z"},
                 {"conclusion": "success", "status": "completed", "run_started_at": "2026-12-18T11:40:00Z",
                  "event": "schedule", "html_url": "https://example.test/run"}]}
@@ -931,9 +938,18 @@ class ScheduleTests(unittest.TestCase):
         page = health_schedule.collect_schedule(gh, NOW)
         jobs = {j["id"]: j for j in page["jobs"]}
         self.assertEqual(jobs["health"]["last"]["at"], "2026-12-18T11:40:00Z")
-        self.assertEqual(jobs["mutants"]["last"]["note"], "Score 83.1%")
+        self.assertEqual(jobs["mutants"]["last"]["note"], "Score 83.1% from 19 of 20 shards")
+        self.assertEqual(jobs["mutants"]["last"]["conclusion"], "partial")
         self.assertIsNone(jobs["parity"]["last"])
         self.assertEqual(jobs["parity"]["next"][0], "2026-12-18T23:37+00:00")
         text = json.dumps(page)
         self.assertNotIn("risk", text.lower())
         self.assertEqual(page["roles"][0]["who"], "Owner")
+
+    def test_workflow_files_parse(self):
+        try:
+            import yaml  # noqa: PLC0415 - in the runner image; skip where it isn't
+        except ImportError:
+            self.skipTest("PyYAML not installed")
+        for path in (health.ROOT / ".github/workflows").glob("*.yml"):
+            yaml.safe_load(path.read_text())

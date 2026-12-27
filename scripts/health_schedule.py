@@ -138,14 +138,18 @@ def next_runs(cron: str, tz: str, after: dt.datetime, count: int = 8) -> list[st
     return out
 
 
-def describe(cron: str, tz: str) -> str:
-    """Plain-language schedule in Central time, e.g. "Daily at 5:37 PM"."""
+def describe(cron: str, tz: str, now: dt.datetime) -> str:
+    """Plain-language schedule in Central time at its next run, e.g. "Daily at 5:37 PM".
+
+    A UTC cron's Central time moves an hour with daylight saving, so the text
+    follows the next occurrence after `now`.
+    """
     minute, hour, _, _, dow = cron.split()
     if minute.startswith("*/") and hour == "*":
         return f"Every {minute[2:]} minutes"
     if hour == "*":
         return f"Hourly at :{int(minute):02d}"
-    first = next_runs(cron, tz, dt.datetime(2026, 1, 5, tzinfo=UTC), 1)[0]
+    first = next_runs(cron, tz, now, 1)[0]
     at = dt.datetime.fromisoformat(first).astimezone(CENTRAL)
     clock = at.strftime("%I:%M %p").lstrip("0")
     if dow == "*":
@@ -158,12 +162,22 @@ def _last_run(gh, job: dict) -> dict | None:
         # health.yml runs hourly; only mutants.json says when tests were last mutated.
         meta = gh.get("repos/{repo}/contents/mutants.json?ref=health")
         data = json.loads(base64.b64decode(meta["content"]))
-        return {"at": data.get("date"), "status": "completed", "conclusion": "success",
-                "note": f"Score {data.get('score')}%", "url": None}
+        shards, expected = data.get("shards"), data.get("expected_shards")
+        partial = bool(shards and expected and shards < expected)
+        note = f"Score {data.get('score')}%"
+        if partial:
+            note += f" from {shards} of {expected} shards"
+        # This is the last published score; a run that published nothing leaves it
+        # here, which the date shows.
+        return {"at": data.get("date"), "status": "completed",
+                "conclusion": "partial" if partial else "success", "note": note, "url": None}
     query = "per_page=10" + (f"&event={job['event']}" if job.get("event") else "")
     runs = gh.get(f"repos/{{repo}}/actions/workflows/{job['workflow']}/runs?{query}")
-    # A skipped run did nothing (its jobs' conditions said no), so it isn't a "last run".
-    for run in [r for r in runs.get("workflow_runs", []) if r.get("conclusion") != "skipped"][:1]:
+    # Only finished runs count: a skipped run did nothing (its jobs' conditions
+    # said no), and the Agents refresh would otherwise always see itself running.
+    done = [r for r in runs.get("workflow_runs", [])
+            if r.get("status") == "completed" and r.get("conclusion") != "skipped"]
+    for run in done[:1]:
         return {"at": run.get("run_started_at") or run.get("created_at"),
                 "status": run.get("status"), "conclusion": run.get("conclusion"),
                 "event": run.get("event"), "url": run.get("html_url")}
@@ -175,7 +189,7 @@ def collect_schedule(gh, now: dt.datetime) -> dict:
     jobs = []
     for job in JOBS:
         row = {key: job[key] for key in ("id", "name", "kind", "owner", "what")}
-        row["schedule"] = describe(job["cron"], job["tz"])
+        row["schedule"] = describe(job["cron"], job["tz"], now)
         row["next"] = next_runs(job["cron"], job["tz"], now)
         row["last"] = None
         if job["kind"] == "github":
