@@ -1,4 +1,4 @@
-use super::{Controller, ControllerError};
+use super::{Controller, ControllerError, ParallelRenderer};
 use hoshi_core::effects::{Effect, Params};
 
 impl Controller {
@@ -11,14 +11,16 @@ impl Controller {
         self.cancel_effect();
         self.pointer_up()?;
         self.finish_edit()?;
-        self.document.begin_effect(effect, params.clone())?;
+        self.document
+            .begin_effect_with(effect, params.clone(), &ParallelRenderer::default())?;
         self.pending_effect = Some((effect, params));
         Ok(())
     }
 
     /// Re-renders the active effect, preserving the previous preview on failure.
     pub fn set_effect_params(&mut self, params: Params) -> Result<(), ControllerError> {
-        self.document.set_effect_params(params.clone())?;
+        self.document
+            .set_effect_params_with(params.clone(), &ParallelRenderer::default())?;
         if let Some((_, pending)) = &mut self.pending_effect {
             *pending = params;
         }

@@ -92,6 +92,78 @@ impl TileBuf {
     }
 }
 
+/// Synchronous rendering strategy for an immutable layer.
+pub trait EffectRenderer {
+    /// Same contract as [`render_tiles`]. `None` renders the whole layer.
+    fn render(
+        &self,
+        effect: &dyn Effect,
+        params: &Params,
+        source: &PixelStore,
+        positions: Option<&[(u32, u32)]>,
+    ) -> Result<PixelStore, EffectError>;
+}
+
+/// Renders tiles sequentially on the calling thread.
+pub struct SerialRenderer;
+
+impl EffectRenderer for SerialRenderer {
+    fn render(
+        &self,
+        effect: &dyn Effect,
+        params: &Params,
+        source: &PixelStore,
+        positions: Option<&[(u32, u32)]>,
+    ) -> Result<PixelStore, EffectError> {
+        render_tiles(effect, params, source, positions)
+    }
+}
+
+type Positions = Vec<(u32, u32)>;
+
+fn position_buffer(count: usize) -> Result<(Positions, MemoryReservation), EffectError> {
+    let bytes = count
+        .checked_mul(size_of::<(u32, u32)>())
+        .ok_or(EffectError::MemoryLimit)?;
+    let reservation = MemoryReservation::new(bytes as u64).map_err(|_| EffectError::MemoryLimit)?;
+    let mut positions = Vec::new();
+    positions
+        .try_reserve_exact(count)
+        .map_err(|_| EffectError::MemoryLimit)?;
+    Ok((positions, reservation))
+}
+
+fn allocated_positions(source: &PixelStore) -> Result<(Positions, MemoryReservation), EffectError> {
+    let (mut positions, reservation) = position_buffer(source.tile_positions().count())?;
+    positions.extend(source.tile_positions());
+    positions.sort_unstable_by_key(|&(x, y)| (y, x));
+    Ok((positions, reservation))
+}
+
+fn canvas_positions(source: &PixelStore) -> impl Iterator<Item = (u32, u32)> {
+    let columns = source.width().div_ceil(TILE_SIZE);
+    (0..source.height().div_ceil(TILE_SIZE)).flat_map(move |y| (0..columns).map(move |x| (x, y)))
+}
+
+/// Returns the row-major tile positions visited by a whole-layer render.
+/// The construction budget is released on return.
+pub fn effect_tile_positions(
+    effect: &dyn Effect,
+    params: &Params,
+    source: &PixelStore,
+) -> Result<Vec<(u32, u32)>, EffectError> {
+    check_values(effect.schema(), &params.0)?;
+    if effect.halo(params) == 0 {
+        return Ok(allocated_positions(source)?.0);
+    }
+    let count = (source.width().div_ceil(TILE_SIZE) as usize)
+        .checked_mul(source.height().div_ceil(TILE_SIZE) as usize)
+        .ok_or(EffectError::MemoryLimit)?;
+    let (mut positions, _reservation) = position_buffer(count)?;
+    positions.extend(canvas_positions(source));
+    Ok(positions)
+}
+
 /// Renders a new layer, validating even parameters built for another schema.
 pub fn render_layer(
     effect: &dyn Effect,
@@ -101,9 +173,10 @@ pub fn render_layer(
     render_tiles(effect, params, source, None)
 }
 
+/// Building block for effect renderers.
 /// Renders the supplied in-canvas tiles in order, or the whole layer for `None`.
 /// Sampling always reads the full source, including neighbors outside the output.
-pub(crate) fn render_tiles(
+pub fn render_tiles(
     effect: &dyn Effect,
     params: &Params,
     source: &PixelStore,
@@ -146,23 +219,13 @@ pub(crate) fn render_tiles(
             }
         }
     } else if halo == 0 {
-        let count = source.tile_positions().count();
-        let _reservation = MemoryReservation::new((count * size_of::<(u32, u32)>()) as u64)
-            .map_err(|_| EffectError::MemoryLimit)?;
-        let mut positions = Vec::new();
-        positions
-            .try_reserve_exact(count)
-            .map_err(|_| EffectError::MemoryLimit)?;
-        positions.extend(source.tile_positions());
-        positions.sort_unstable_by_key(|&(x, y)| (y, x));
+        let (positions, _reservation) = allocated_positions(source)?;
         for position in positions {
             render(position)?;
         }
     } else {
-        for ty in 0..height.div_ceil(TILE_SIZE) {
-            for tx in 0..width.div_ceil(TILE_SIZE) {
-                render((tx, ty))?;
-            }
+        for position in canvas_positions(source) {
+            render(position)?;
         }
     }
     Ok(output)

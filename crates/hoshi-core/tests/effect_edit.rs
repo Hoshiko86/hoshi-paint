@@ -463,3 +463,66 @@ fn transparency_follows_preview_into_an_unallocated_tile() {
         Color::TRANSPARENT
     );
 }
+
+#[test]
+fn absorb_moves_tiles_with_their_identities_and_rejects_invalid_stores_atomically() {
+    use hoshi_core::TILE_SIZE;
+    let width = 3 * TILE_SIZE;
+    let signature = |pixels: &PixelStore, x| {
+        Document::from_pixels(width, 1, 96., pixels.clone())
+            .unwrap()
+            .tile_signature(x, 0)
+            .unwrap()
+    };
+    let mut left = PixelStore::new(width, 1, RED);
+    left.set(0, 0, CYAN).unwrap();
+    let mut right = PixelStore::new(width, 1, RED);
+    right.set(TILE_SIZE, 0, CYAN).unwrap();
+    let ids = [signature(&left, 0), signature(&right, 1)];
+    left.absorb(right).unwrap();
+    assert_eq!(left.get(0, 0), CYAN);
+    assert_eq!(left.get(TILE_SIZE, 0), CYAN);
+    let before = left.clone();
+    let mut overlap = PixelStore::new(width, 1, RED);
+    overlap.set(2 * TILE_SIZE, 0, CYAN).unwrap();
+    overlap.set(TILE_SIZE + 1, 0, CYAN).unwrap();
+    for invalid in [
+        overlap,
+        PixelStore::new(width, 2, RED),
+        PixelStore::new(width, 1, CYAN),
+    ] {
+        assert_eq!(left.absorb(invalid), Err(Error::InvalidDimensions));
+        assert_eq!(left, before);
+        assert_eq!(left.tile_positions().count(), 2);
+        assert_eq!([signature(&left, 0), signature(&left, 1)], ids);
+    }
+}
+
+#[test]
+fn whole_layer_positions_match_sparse_and_halo_renders_in_row_order() {
+    use hoshi_core::{TILE_SIZE, effect_tile_positions, render_tiles};
+    let mut source = PixelStore::new(TILE_SIZE + 2, TILE_SIZE + 2, RED);
+    source.set(TILE_SIZE - 1, TILE_SIZE, CYAN).unwrap();
+    source.set(TILE_SIZE, TILE_SIZE - 1, CYAN).unwrap();
+    let blur = hoshi_core::effects::effects()
+        .iter()
+        .copied()
+        .find(|op| op.history_label() == HistoryLabel::GaussianBlur)
+        .unwrap();
+    for (effect, expected) in [
+        (invert(), vec![(1, 0), (0, 1)]),
+        (blur, vec![(0, 0), (1, 0), (0, 1), (1, 1)]),
+    ] {
+        let params = defaults(effect.schema());
+        let positions = effect_tile_positions(effect, &params, &source).unwrap();
+        assert_eq!(positions, expected);
+        let whole = render_tiles(effect, &params, &source, None).unwrap();
+        let mut allocated: Vec<_> = whole.tile_positions().collect();
+        allocated.sort_by_key(|&(x, y)| (y, x));
+        assert_eq!(allocated, positions);
+        assert_eq!(
+            whole,
+            render_tiles(effect, &params, &source, Some(&positions)).unwrap()
+        );
+    }
+}

@@ -1,18 +1,19 @@
 use std::sync::Arc;
 
 use crate::active_edit::{ActiveEdit, EffectPreview};
-use crate::effects::{Effect, EffectError, Params, render_layer, render_tiles};
+use crate::effects::{Effect, EffectError, EffectRenderer, Params, SerialRenderer};
 use crate::mask::MaskStore;
 use crate::{Document, Error, MemoryReservation, PixelStore};
 
 fn render_preview(
+    renderer: &dyn EffectRenderer,
     effect: &dyn Effect,
     params: &Params,
     source: &PixelStore,
     clip: Option<&MaskStore>,
 ) -> Result<PixelStore, EffectError> {
     let Some(mask) = clip else {
-        return render_layer(effect, params, source);
+        return renderer.render(effect, params, source, None);
     };
     // Selection masks store only tiles with nonzero coverage, in hash order.
     let count = mask.stored_tiles().count();
@@ -24,7 +25,7 @@ fn render_preview(
         .map_err(|_| EffectError::MemoryLimit)?;
     positions.extend(mask.stored_tiles().map(|(position, _)| position));
     positions.sort_unstable_by_key(|&(x, y)| (y, x));
-    render_tiles(effect, params, source, Some(&positions))
+    renderer.render(effect, params, source, Some(&positions))
 }
 
 impl Document {
@@ -33,6 +34,16 @@ impl Document {
         &mut self,
         effect: &'static dyn Effect,
         params: Params,
+    ) -> Result<(), EffectError> {
+        self.begin_effect_with(effect, params, &SerialRenderer)
+    }
+
+    /// Begins a preview using the supplied renderer and current selection.
+    pub fn begin_effect_with(
+        &mut self,
+        effect: &'static dyn Effect,
+        params: Params,
+        renderer: &dyn EffectRenderer,
     ) -> Result<(), EffectError> {
         self.reject_live_edit()?;
         let layer = self.selected_layer();
@@ -56,7 +67,13 @@ impl Document {
             .get(layer)
             .ok_or(Error::InvalidLayer)?;
         let preview_clip = self.build_preview_clip()?;
-        let rendered = render_preview(effect, &params, source.pixels(), preview_clip.as_ref())?;
+        let rendered = render_preview(
+            renderer,
+            effect,
+            &params,
+            source.pixels(),
+            preview_clip.as_ref(),
+        )?;
         self.active = Some(ActiveEdit::Effect(EffectPreview {
             revision: crate::pixels::next_tile_id()?,
             layer,
@@ -71,6 +88,15 @@ impl Document {
 
     /// Re-renders from the original placement, keeping the previous preview on failure.
     pub fn set_effect_params(&mut self, params: Params) -> Result<(), EffectError> {
+        self.set_effect_params_with(params, &SerialRenderer)
+    }
+
+    /// Replaces the active preview only after the supplied renderer succeeds.
+    pub fn set_effect_params_with(
+        &mut self,
+        params: Params,
+        renderer: &dyn EffectRenderer,
+    ) -> Result<(), EffectError> {
         let Some(ActiveEdit::Effect(active)) = &mut self.active else {
             return Err(Error::NoActiveEffect.into());
         };
@@ -82,6 +108,7 @@ impl Document {
             .get(active.layer)
             .ok_or(Error::InvalidLayer)?;
         let rendered = render_preview(
+            renderer,
             active.effect,
             &params,
             source.pixels(),

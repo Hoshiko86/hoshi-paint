@@ -72,6 +72,7 @@ mod lines;
 pub use line_curve::{CurveKind, LineCap, LineCurve};
 mod effect_edit;
 pub mod effects;
+pub use effects::{EffectRenderer, SerialRenderer, effect_tile_positions, render_tiles};
 pub mod rendering;
 pub use rendering::{FillPattern, LineStyle, RenderOptions, Shape, ShapeKind, ShapeStyle};
 
