@@ -155,11 +155,13 @@ pub enum HistoryLabel {
     ZoomBlur,
     /// Applied radial blur.
     RadialBlur,
+    /// Applied square blur.
+    SquareBlur,
 }
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 82] = [
+    pub const ALL: [Self; 83] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -242,6 +244,7 @@ impl HistoryLabel {
         Self::Curves,
         Self::ZoomBlur,
         Self::RadialBlur,
+        Self::SquareBlur,
     ];
 }
 
@@ -545,6 +548,7 @@ mod tests {
             HistoryLabel::Curves => 79,
             HistoryLabel::ZoomBlur => 80,
             HistoryLabel::RadialBlur => 81,
+            HistoryLabel::SquareBlur => 82,
         }
     }
 

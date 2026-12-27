@@ -94,6 +94,7 @@ catalog_keys! {
         menu_select_all => set_menu_select_all / get_menu_select_all,
         menu_sepia => set_menu_sepia / get_menu_sepia,
         menu_sharpen => set_menu_sharpen / get_menu_sharpen,
+        menu_square_blur => set_menu_square_blur / get_menu_square_blur,
         menu_stylize => set_menu_stylize / get_menu_stylize,
         menu_undo => set_menu_undo / get_menu_undo,
         menu_view => set_menu_view / get_menu_view,

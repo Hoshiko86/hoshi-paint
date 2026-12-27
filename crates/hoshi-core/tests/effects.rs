@@ -1017,6 +1017,7 @@ fn direct_blur(
     y: usize,
     radius: usize,
     decode: &[f64; 256],
+    weight: impl Fn(usize, usize, usize) -> i64,
 ) -> [Color; 2] {
     if radius == 0 {
         return [src[y][x]; 2];
@@ -1030,14 +1031,14 @@ fn direct_blur(
         .take(y + radius + 1)
         .skip(y.saturating_sub(radius))
     {
-        let wy = gaussian_weight(sy, y, radius);
+        let wy = weight(sy, y, radius);
         for (sx, c) in row
             .iter()
             .enumerate()
             .take(x + radius + 1)
             .skip(x.saturating_sub(radius))
         {
-            let w = wy * gaussian_weight(sx, x, radius);
+            let w = wy * weight(sx, x, radius);
             spatial += w;
             let wa = w * i64::from(c.a);
             alpha += wa;
@@ -1066,16 +1067,20 @@ fn direct_blur(
     [Color::rgba(r, g, b, a), encoded]
 }
 
-#[test]
-fn gaussian_matches_direct_kernel_across_tiles() {
-    let decode = std::array::from_fn(|v| {
+fn blur_decode_table() -> [f64; 256] {
+    std::array::from_fn(|v| {
         let s = v as f64 / 255.;
         if s <= 0.04045 {
             s / 12.92
         } else {
             ((s + 0.055) / 1.055).powf(2.4)
         }
-    });
+    })
+}
+
+#[test]
+fn gaussian_matches_direct_kernel_across_tiles() {
+    let decode = blur_decode_table();
     let mut seed = 0xa971157du32;
     for (width, height) in [(4, 3), (9, 11), (133, 7), (6, 131), (300, 300)] {
         let mut src = PixelStore::new(width, height, Color::TRANSPARENT);
@@ -1109,7 +1114,14 @@ fn gaussian_matches_direct_kernel_across_tiles() {
                 for x in 0..width {
                     assert_eq!(
                         outputs.each_ref().map(|out| out.get(x, y)),
-                        direct_blur(&rows, x as usize, y as usize, radius as usize, &decode),
+                        direct_blur(
+                            &rows,
+                            x as usize,
+                            y as usize,
+                            radius as usize,
+                            &decode,
+                            gaussian_weight
+                        ),
                         "{width}x{height} at ({x},{y}), radius {radius}"
                     );
                 }
@@ -2668,8 +2680,10 @@ fn zoom_blur_schema_and_identity() {
     assert_eq!(blur.category(), Category::Blur);
     assert!(
         effects::effects()
-            .windows(2)
-            .any(|pair| pair[0].id() == radial_blur().id() && pair[1].id() == blur.id())
+            .windows(3)
+            .any(|group| group[0].id() == radial_blur().id()
+                && group[1].id() == square_blur().id()
+                && group[2].id() == blur.id())
     );
     assert_eq!(defaults(blur.schema()), zoom_params(10, 0., 0.));
     for amount in [-1, 101] {
@@ -2709,13 +2723,14 @@ fn zoom_blur_averages_alternating_columns_on_long_paths() {
     }
 }
 
-fn check_path_blur(
+fn check_blur(
     blur: &'static dyn effects::Effect,
     label: HistoryLabel,
     params: Params,
+    halo: u32,
     expected: [[(u8, u8, u8, u8); 5]; 4],
 ) {
-    assert_eq!(blur.halo(&params), 1);
+    assert_eq!(blur.halo(&params), halo);
     let mut doc = Document::from_pixels(5, 4, 96., median_source()).unwrap();
     let before = doc.undo_len();
     doc.begin_effect(blur, params).unwrap();
@@ -2735,10 +2750,11 @@ fn check_path_blur(
 
 #[test]
 fn zoom_blur_halfway_to_center() {
-    check_path_blur(
+    check_blur(
         zoom_blur(),
         HistoryLabel::ZoomBlur,
         zoom_params(50, 0., 0.),
+        1,
         [
             [
                 (7, 1, 197, 144),
@@ -2774,10 +2790,11 @@ fn zoom_blur_halfway_to_center() {
 
 #[test]
 fn zoom_blur_to_top_left() {
-    check_path_blur(
+    check_blur(
         zoom_blur(),
         HistoryLabel::ZoomBlur,
         zoom_params(100, -1., -1.),
+        1,
         [
             [
                 (0, 0, 200, 255),
@@ -2934,10 +2951,11 @@ fn radial_blur_schema_and_identity() {
 
 #[test]
 fn radial_blur_quarter_turn() {
-    check_path_blur(
+    check_blur(
         radial_blur(),
         HistoryLabel::RadialBlur,
         radial_params(90., 0., 0., 2),
+        1,
         [
             [
                 (10, 2, 196, 125),
@@ -2973,10 +2991,11 @@ fn radial_blur_quarter_turn() {
 
 #[test]
 fn radial_blur_around_transparent_corner() {
-    check_path_blur(
+    check_blur(
         radial_blur(),
         HistoryLabel::RadialBlur,
         radial_params(45., 1., 1., 1),
+        1,
         [
             [
                 (8, 1, 196, 119),
@@ -3085,4 +3104,178 @@ fn curve_outputs_preserve_identity_and_interpolate_control_points() {
         .outputs();
     assert_eq!(outputs[128], 200.);
     assert!(outputs.iter().all(|y| (0.0..=255.).contains(y)));
+}
+
+fn square_blur() -> &'static dyn effects::Effect {
+    effects::effects()
+        .iter()
+        .copied()
+        .find(|e| e.id() == EffectId("blur.square"))
+        .unwrap()
+}
+
+#[test]
+fn square_blur_schema_and_identity() {
+    let blur = square_blur();
+    assert_eq!(blur.category(), Category::Blur);
+    assert_eq!(defaults(blur.schema()), blur_params(2, 0));
+    assert!(matches!(
+        validate(blur.schema(), &[Int(201), Choice(0)]),
+        Err(EffectError::InvalidParameter { param: "radius" })
+    ));
+    let src = median_source();
+    for gamma in [0, 1] {
+        let out = render_layer(blur, &blur_params(0, gamma), &src).unwrap();
+        for y in 0..4 {
+            for x in 0..5 {
+                assert_eq!(out.get(x, y), src.get(x, y));
+            }
+        }
+    }
+}
+
+#[test]
+fn square_blur_linear_light() {
+    check_blur(
+        square_blur(),
+        HistoryLabel::SquareBlur,
+        blur_params(1, 0),
+        1,
+        [
+            [
+                (17, 2, 195, 128),
+                (52, 11, 184, 128),
+                (94, 34, 155, 117),
+                (125, 58, 140, 149),
+                (137, 67, 130, 160),
+            ],
+            [
+                (37, 5, 190, 128),
+                (57, 12, 182, 121),
+                (98, 34, 158, 142),
+                (131, 59, 139, 149),
+                (141, 66, 132, 170),
+            ],
+            [
+                (46, 9, 191, 117),
+                (74, 18, 178, 142),
+                (105, 35, 159, 149),
+                (130, 56, 144, 156),
+                (149, 69, 131, 138),
+            ],
+            [
+                (51, 11, 189, 144),
+                (76, 19, 179, 149),
+                (109, 36, 160, 170),
+                (132, 52, 145, 138),
+                (146, 63, 135, 128),
+            ],
+        ],
+    );
+}
+
+#[test]
+fn square_blur_encoded() {
+    check_blur(
+        square_blur(),
+        HistoryLabel::SquareBlur,
+        blur_params(2, 1),
+        2,
+        [
+            [
+                (45, 10, 181, 121),
+                (72, 23, 167, 138),
+                (91, 36, 157, 140),
+                (110, 44, 147, 144),
+                (127, 54, 138, 149),
+            ],
+            [
+                (54, 13, 181, 138),
+                (75, 24, 169, 148),
+                (89, 33, 161, 140),
+                (110, 42, 149, 136),
+                (125, 50, 141, 144),
+            ],
+            [
+                (54, 13, 181, 138),
+                (75, 24, 169, 148),
+                (89, 33, 161, 140),
+                (110, 42, 149, 136),
+                (125, 50, 141, 144),
+            ],
+            [
+                (66, 17, 177, 142),
+                (84, 26, 167, 144),
+                (98, 36, 159, 140),
+                (114, 43, 150, 144),
+                (126, 50, 143, 156),
+            ],
+        ],
+    );
+}
+
+#[test]
+fn square_blur_matches_direct_kernel_across_tiles() {
+    let src = histogram_tile_source();
+    let rows: Vec<Vec<_>> = (0..300)
+        .map(|y| (0..300).map(|x| src.get(x, y)).collect())
+        .collect();
+    let decode = blur_decode_table();
+    let outputs =
+        [0, 1].map(|gamma| render_layer(square_blur(), &blur_params(7, gamma), &src).unwrap());
+    for y in 0..300 {
+        for x in 0..300 {
+            assert_eq!(
+                outputs.each_ref().map(|out| out.get(x, y)),
+                direct_blur(&rows, x as usize, y as usize, 7, &decode, |_, _, _| 1),
+                "({x}, {y})"
+            );
+        }
+    }
+}
+
+#[test]
+fn square_blur_preserves_hidden_rgb_and_sparse_tiles() {
+    let mut src = PixelStore::new(300, 3, Color::rgba(19, 83, 201, 0));
+    src.set(1, 1, Color::rgba(255, 0, 0, 0)).unwrap();
+    src.set(2, 1, Color::TRANSPARENT).unwrap();
+    for gamma in [0, 1] {
+        let out = render_layer(square_blur(), &blur_params(2, gamma), &src).unwrap();
+        assert_eq!(out.to_vec(), src.to_vec());
+        assert_eq!(out.allocated_bytes(), src.allocated_bytes());
+    }
+}
+
+#[test]
+fn square_blur_srgb_rounds_linear_midpoint_up() {
+    let mut src = PixelStore::new(2, 1, Color::rgba(9, 9, 9, 255));
+    src.set(1, 0, Color::rgba(10, 10, 10, 255)).unwrap();
+    let out = render_layer(square_blur(), &blur_params(1, 0), &src).unwrap();
+    // Both codes are linear, so the exact midpoint is 9.5.
+    assert_eq!(out.to_vec(), vec![Color::rgba(10, 10, 10, 255); 2]);
+}
+
+#[test]
+fn square_blur_max_radius_matches_direct_kernel_at_clipped_edges() {
+    let src = histogram_tile_source();
+    let rows: Vec<Vec<_>> = (0..300)
+        .map(|y| (0..300).map(|x| src.get(x, y)).collect())
+        .collect();
+    let decode = blur_decode_table();
+    let outputs =
+        [0, 1].map(|gamma| render_layer(square_blur(), &blur_params(200, gamma), &src).unwrap());
+    for (x, y) in [
+        (0, 0),
+        (99, 99),
+        (128, 127),
+        (200, 201),
+        (255, 256),
+        (299, 299),
+    ] {
+        assert_eq!(
+            outputs.each_ref().map(|out| out.get(x, y)),
+            direct_blur(&rows, x as usize, y as usize, 200, &decode, |_, _, _| 1),
+            "({x}, {y})"
+        );
+    }
 }

@@ -470,3 +470,26 @@ fn curves_dialog_has_localized_keys_for_every_schema_row_and_option() {
         assert_eq!(row.points.row_count(), 2);
     }
 }
+
+#[test]
+fn square_blur_opens_with_radius_and_gamma_defaults() {
+    let (ui, _state) = app();
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.invoke_open("blur.square".into());
+    assert_eq!(dialog.get_title(), "Square Blur");
+    let rows = dialog.get_rows();
+    assert_eq!(rows.row_count(), 2);
+    let radius = rows.row_data(0).unwrap();
+    assert_eq!(radius.label, "Radius");
+    assert_eq!(radius.kind, EffectParamKind::Integer);
+    assert_eq!(
+        (radius.minimum, radius.maximum, radius.value),
+        (0., 200., 2.)
+    );
+    let gamma = rows.row_data(1).unwrap();
+    assert_eq!(gamma.label, "Gamma");
+    assert_eq!(gamma.kind, EffectParamKind::Choice);
+    assert_eq!(gamma.value, 0.);
+    assert_eq!(gamma.options.row_data(0).unwrap(), "sRGB");
+    assert_eq!(gamma.options.row_data(1).unwrap(), "None");
+}

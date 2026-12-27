@@ -1,6 +1,7 @@
 //! Parameter schemas, adjustments and effects.
 mod adjust;
 mod blur;
+mod blur_box;
 mod blur_paths;
 mod distort;
 mod local_histogram;
@@ -284,6 +285,7 @@ pub fn effects() -> &'static [&'static dyn Effect] {
         &blur::Median,
         &blur::MotionBlur,
         &blur_paths::RadialBlur,
+        &blur_box::SquareBlur,
         &blur_paths::ZoomBlur,
         &distort::Pixelate,
         &noise::AddNoise,

@@ -40,6 +40,7 @@
   "history_median": "History row for applying the Median filter. Use the effect name.",
   "history_motion_blur": "History row for applying motion blur to the layer. Use the effect name.",
   "history_radial_blur": "History row for applying radial blur to the layer. Use the effect name.",
+  "history_square_blur": "History row for applying square blur to the layer. Use the effect name.",
   "history_zoom_blur": "History row for applying zoom blur to the layer. Use the effect name.",
   "history_pixelate": "History row. Use the effect name. Applied the Pixelate effect to the layer.",
   "history_add_noise": "History row for applying Add Noise to the layer. Use the effect name.",
