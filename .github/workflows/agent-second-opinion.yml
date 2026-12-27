@@ -58,6 +58,7 @@ jobs:
       statuses: write
     outputs:
       fixes: ${{ steps.answered.outputs.fixes }}
+      audit_ids: ${{ steps.answered.outputs.audit_ids }}
       comment: ${{ steps.post.outputs.comment }}
       issue: ${{ steps.post.outputs.issue }}
     env:
@@ -419,6 +420,8 @@ jobs:
             if (reviewReady) {
               core.setOutput('fixes', [`Fix these findings from the independent audit (${process.env.AUDIT_URL}), accepted by the architect. Stay within the files this PR already changes.`,
                 ...accepted.map(f => `- ${f.id} (${f.severity}): ${f.summary}\n  Fix: ${f.fix}`)].join('\n'));
+              // The round's ready re-check names these, so it closes only them.
+              core.setOutput('audit_ids', ids.map(id => `${process.env.SHA}:${id}`).join(','));
               await github.rest.issues.createComment({ ...context.repo, issue_number,
                 body: `${marker}\nAccepted audit findings ${ids.join(', ')} go to Codex now; this PR won't merge until a re-check confirms them fixed.` });
             } else {
@@ -507,6 +510,7 @@ jobs:
     with:
       pr: ${{ github.event.pull_request.number }}
       request: ${{ needs.independent-audit.outputs.fixes }}
+      audit_ids: ${{ needs.independent-audit.outputs.audit_ids }}
       round: 1
       final: true
       audit: true
