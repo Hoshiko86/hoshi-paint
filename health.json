@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-27T17:30:23+00:00",
+ "generated": "2026-12-27T19:05:54+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "10b7169",
+ "sha": "6a2f588",
  "metrics": {
   "coverage": {
    "crates": [
@@ -48,12 +48,12 @@
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 728
+     "count": 729
     },
     {
      "kind": "UI (headless)",
      "what": "desktop tests on Slint's testing backend",
-     "count": 496
+     "count": 504
     },
     {
      "kind": "Native smoke",
@@ -66,7 +66,7 @@
      "count": 263
     }
    ],
-   "total": 1734,
+   "total": 1743,
    "ci": {
     "executed": 1409,
     "failures": 0,
@@ -325,12 +325,12 @@
    "done_percent": 37.3,
    "as_of": "2026-12-26",
    "doc_changed": "2026-12-27T02:32:08Z",
-   "merged_since": 28,
+   "merged_since": 29,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 427,
+    "issues": 429,
     "with_questions": 56,
     "percent_clean": 86.9,
     "questions": 68,
@@ -399,10 +399,16 @@
     ]
    },
    "cycle": {
-    "closed": 354,
+    "closed": 355,
     "median_hours": 0.76,
     "p85_hours": 3.94,
     "in_progress": [
+     {
+      "number": 1219,
+      "title": "[SQUAREBLUR] Effects \u2192 Blurs \u2192 Square Blur",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1219",
+      "started": "2026-12-27T18:43:04+00:00"
+     },
      {
       "number": 1145,
       "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
@@ -411,16 +417,6 @@
      }
     ],
     "recent": [
-     {
-      "number": 1105,
-      "title": "[FX-12] Outline effect (Effects \u2192 Stylize)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1105",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-26T15:40:55+00:00",
-      "closed": "2026-12-26T16:15:47+00:00",
-      "cycle_hours": 0.58
-     },
      {
       "number": 1110,
       "title": "[FX-13] Reduce Noise effect (Effects \u2192 Noise)",
@@ -710,6 +706,16 @@
       "started": "2026-12-27T15:39:56+00:00",
       "closed": "2026-12-27T16:58:50+00:00",
       "cycle_hours": 1.31
+     },
+     {
+      "number": 1216,
+      "title": "[CURVES-2] Curves dialog with a curve editor, Adjustments menu and Ctrl+Shift+M",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1216",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-27T17:41:34+00:00",
+      "closed": "2026-12-27T18:27:02+00:00",
+      "cycle_hours": 0.76
      }
     ]
    },
@@ -779,19 +785,19 @@
     ]
    },
    "main": {
-    "runs": 101,
-    "green": 68,
+    "runs": 100,
+    "green": 67,
     "red": 5,
     "red_no_runner": 7,
     "cancelled": 21,
-    "percent": 93.2,
-    "percent_with_no_runner": 85.0,
+    "percent": 93.1,
+    "percent_with_no_runner": 84.8,
     "last": "success"
    },
    "together": {
-    "merges": 227,
+    "merges": 228,
     "unseen": 94,
-    "percent": 41.4,
+    "percent": 41.2,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -886,20 +892,40 @@
   "reviews": {
    "first_pass": {
     "reviewed": 294,
-    "ready_first": 273,
-    "percent": 92.9
+    "ready_first": 274,
+    "percent": 93.2
    },
    "stuck": {
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.22,
-    "merged": 284
+    "merged": 283
    },
    "ok": true
   },
   "auditor": {
    "window_days": 90,
    "audits": [
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1224#issuecomment-8128295893",
+     "result": "evaluated",
+     "commit": "63495dbd91e855ae7f5e7d6abb6d25640b8d6cfd",
+     "tokens": 83551,
+     "date": "2026-12-27T19:13:01Z",
+     "number": 1224,
+     "title": "[SQUAREBLUR] Effects \u2192 Blurs \u2192 Square Blur",
+     "findings": 3
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1218#issuecomment-8127669667",
+     "result": "evaluated",
+     "commit": "70803337c6d2292e3ec5caced333ca3c5a145c04",
+     "tokens": 60905,
+     "date": "2026-12-27T18:41:05Z",
+     "number": 1218,
+     "title": "docs(adr 0002): record ParamKind::Curve",
+     "findings": 0
+    },
     {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1213#issuecomment-8124545198",
      "result": "evaluated",
@@ -1871,21 +1897,21 @@
      "findings": 6
     }
    ],
-   "evaluated": 97,
+   "evaluated": 99,
    "not_evaluated": 0,
    "severity": {
     "high": 59,
-    "medium": 181,
-    "low": 73
+    "medium": 183,
+    "low": 74
    },
    "novelty": {
-    "new_valid": 297,
+    "new_valid": 300,
     "new_invalid": 3,
     "already_known": 13,
     "unclear": 0
    },
    "dispositions": {
-    "accepted": 192,
+    "accepted": 195,
     "resolved": 2,
     "declined": 10,
     "deferred": 109
@@ -3079,9 +3105,54 @@
     {
      "id": "F4",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1213#issuecomment-8124545198"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1224#issuecomment-8128295893"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1224#issuecomment-8128295893"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1224#issuecomment-8128295893"
     }
    ],
    "findings": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1224#issuecomment-8128295893",
+     "number": 1224,
+     "title": "[SQUAREBLUR] Effects \u2192 Blurs \u2192 Square Blur",
+     "date": "2026-12-27T19:13:01Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Square Blur on a fully transparent window returns TRANSPARENT black, erasing hidden RGB and allocating tiles for sparse transparent regions."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1224#issuecomment-8128295893",
+     "number": 1224,
+     "title": "[SQUAREBLUR] Effects \u2192 Blurs \u2192 Square Blur",
+     "date": "2026-12-27T19:13:01Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Square Blur recomputes the vertical sums and the full horizontal window per pixel, so radius 200 on a 2048\u00b2 image costs billions of samples per preview and blocks the UI."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1224#issuecomment-8128295893",
+     "number": 1224,
+     "title": "[SQUAREBLUR] Effects \u2192 Blurs \u2192 Square Blur",
+     "date": "2026-12-27T19:13:01Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "In sRGB mode, averaging two linear-segment grayscale values (9 and 10) gives 9 because of the float round trip, not the half-up 10."
+    },
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1213#issuecomment-8124545198",
@@ -6583,7 +6654,7 @@
     ]
    },
    "updates": {
-    "count": 81,
+    "count": 82,
     "items": [
      "ab_glyph v0.2.32 -> v0.2.33",
      "ahash v0.8.13 -> v0.8.17",
@@ -6850,25 +6921,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 354,
+   "issues_closed": 355,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 426.69,
+     "usd": 433.6,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 205.74
+       "usd": 208.86
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 151.14
+       "usd": 153.85
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 67.38
+       "usd": 68.45
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -6876,7 +6947,7 @@
       },
       {
        "item": "gpt-6.3-astra, input",
-       "usd": 0.68
+       "usd": 0.69
       },
       {
        "item": "gpt-6.2-sol, cached input",
@@ -6899,7 +6970,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 498
+     "runs": 502
     },
     "anthropic": {
      "billing": "subscription",
@@ -6927,7 +6998,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 687,
+     "runs": 690,
      "price_since": "2026-12-21",
      "price_age_days": 6,
      "price_stale": false
@@ -6943,9 +7014,9 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 326,
-     "tokens": 13127890,
-     "usd": 305.93
+     "runs": 328,
+     "tokens": 13285751,
+     "usd": 309.52
     },
     {
      "provider": "openai",
@@ -6953,7 +7024,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 75,
      "tokens": 1739284,
-     "usd": 40.53
+     "usd": 40.52
     },
     {
      "provider": "google",
@@ -6967,9 +7038,9 @@
      "provider": "openai",
      "role": "audit",
      "label": "Auditor: independent audit (OpenAI)",
-     "runs": 97,
-     "tokens": 3442465,
-     "usd": 80.22
+     "runs": 99,
+     "tokens": 3586921,
+     "usd": 83.56
     },
     {
      "provider": "google",
@@ -6983,7 +7054,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 588,
+     "runs": 591,
      "tokens": null,
      "usd": null
     },
@@ -7135,14 +7206,14 @@
     },
     {
      "date": "2026-12-27",
-     "usd": 81.31
+     "usd": 88.22
     }
    ],
    "complete": true,
-   "usd_30d": 511.57,
-   "usd_7d": 369.48,
-   "usd_per_issue": 1.45,
-   "openai_tokens": 18309639,
+   "usd_30d": 518.48,
+   "usd_7d": 376.39,
+   "usd_per_issue": 1.46,
+   "openai_tokens": 18611956,
    "ok": true
   },
   "throughput": {
@@ -7238,12 +7309,12 @@
     },
     {
      "week": "2026-12-21",
-     "codex": 199,
+     "codex": 200,
      "claude": 63,
      "owner": 1,
-     "issues_closed": 200,
+     "issues_closed": 201,
      "questions": 38,
-     "merged": 263,
+     "merged": 264,
      "median_cycle_hours": 0.85,
      "partial": true
     }
@@ -7479,7 +7550,7 @@
     },
     {
      "date": "2026-12-27",
-     "merged": 34
+     "merged": 35
     }
    ],
    "best_weeks": [
@@ -7493,12 +7564,12 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 627,
-    "codex": 414,
+    "merged": 628,
+    "codex": 415,
     "claude": 192,
     "owner": 21,
-    "issues_closed": 424,
-    "per_active_day": 18.4,
+    "issues_closed": 425,
+    "per_active_day": 18.5,
     "active_days": 34,
     "days": 58
    },
