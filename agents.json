@@ -34,6 +34,20 @@
   "codex_running": 0,
   "merge_line": [
    {
+    "pr": 1198,
+    "title": "[CURVES-1] Curves adjustment and curve parameters in core",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1198",
+    "stage": "merging",
+    "waits": "Ready: merges automatically",
+    "auto": true,
+    "opened": "2026-12-27T10:40:32Z",
+    "since": "2026-12-27T11:06:37Z",
+    "runner_wait_since": null,
+    "blocks": [
+     1126
+    ]
+   },
+   {
     "pr": 1159,
     "title": "Audit markers: escape Codex reports; resolved closes only what it names",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1159",
@@ -44,20 +58,6 @@
     "since": "2026-12-27T06:12:23Z",
     "runner_wait_since": null,
     "blocks": []
-   },
-   {
-    "pr": 1198,
-    "title": "[CURVES-1] Curves adjustment and curve parameters in core",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1198",
-    "stage": "ci",
-    "waits": "CI running: core (macos-latest)",
-    "auto": true,
-    "opened": "2026-12-27T10:40:32Z",
-    "since": "2026-12-27T11:05:07Z",
-    "runner_wait_since": null,
-    "blocks": [
-     1126
-    ]
    },
    {
     "pr": 1201,
@@ -76,7 +76,7 @@
     "title": "[MSEL-2] Move Selection tool in the controller",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1202",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (windows-latest) and 1 more",
+    "waits": "CI running: Analyze (rust), core (macos-latest), merge-after-review / gate",
     "auto": true,
     "opened": "2026-12-27T11:05:19Z",
     "since": "2026-12-27T11:05:59Z",
@@ -139,7 +139,7 @@
    }
   ]
  },
- "generated": "2026-12-27T11:14:58+00:00",
+ "generated": "2026-12-27T11:16:06+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 5,
@@ -159,7 +159,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 5811,
-   "elapsed_seconds": 14625,
+   "elapsed_seconds": 14693,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
@@ -179,8 +179,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2066,
-   "elapsed_seconds": 2066,
+   "active_seconds": 2134,
+   "elapsed_seconds": 2134,
    "started": "2026-12-27T10:40:32+00:00",
    "finished": null,
    "run_started": "2026-12-27T11:04:38Z",
@@ -200,8 +200,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2094,
-   "elapsed_seconds": 31521,
+   "active_seconds": 2162,
+   "elapsed_seconds": 31589,
    "started": "2026-12-27T02:29:37+00:00",
    "finished": null,
    "run_started": "2026-12-27T10:59:05Z",
@@ -221,8 +221,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 579,
-   "elapsed_seconds": 579,
+   "active_seconds": 647,
+   "elapsed_seconds": 647,
    "started": "2026-12-27T11:05:19+00:00",
    "finished": null,
    "run_started": "2026-12-27T11:05:22Z",
@@ -242,8 +242,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 305,
-   "elapsed_seconds": 305,
+   "active_seconds": 373,
+   "elapsed_seconds": 373,
    "started": "2026-12-27T11:09:53+00:00",
    "finished": null,
    "run_started": "2026-12-27T11:09:56Z",
