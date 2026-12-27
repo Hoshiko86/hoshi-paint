@@ -425,3 +425,23 @@ fn zoom_blur_opens_with_amount_and_center_defaults() {
         assert_eq!(row.value, value);
     }
 }
+
+#[test]
+fn radial_blur_opens_with_angle_center_and_quality_defaults() {
+    let (ui, _state) = app();
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.invoke_open("blur.radial".into());
+    let rows = dialog.get_rows();
+    assert_eq!(rows.row_count(), 4);
+    for (index, label, kind, value) in [
+        (0, "Angle", EffectParamKind::Decimal, 2.),
+        (1, "Center X", EffectParamKind::Decimal, 0.),
+        (2, "Center Y", EffectParamKind::Decimal, 0.),
+        (3, "Quality", EffectParamKind::Integer, 2.),
+    ] {
+        let row = rows.row_data(index).unwrap();
+        assert_eq!(row.label, label);
+        assert_eq!(row.kind, kind);
+        assert_eq!(row.value, value);
+    }
+}
