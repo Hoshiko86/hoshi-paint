@@ -32,6 +32,18 @@
     "blocks": []
    },
    {
+    "pr": 1218,
+    "title": "docs(adr 0002): record ParamKind::Curve",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1218",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": false,
+    "opened": "2026-12-27T18:40:03Z",
+    "since": "2026-12-27T18:40:07Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
+   {
     "pr": 1180,
     "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1180",
@@ -57,7 +69,7 @@
    }
   ]
  },
- "generated": "2026-12-27T18:27:37+00:00",
+ "generated": "2026-12-27T18:40:18+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -77,7 +89,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 3552,
-   "elapsed_seconds": 40584,
+   "elapsed_seconds": 41345,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
@@ -428,7 +440,7 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2206,
+   "active_seconds": 2204,
    "elapsed_seconds": 2206,
    "started": "2026-12-27T07:55:20+00:00",
    "finished": "2026-12-27T08:32:06+00:00",
