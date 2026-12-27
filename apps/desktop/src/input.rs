@@ -3,8 +3,93 @@
 //! Coordinates are logical pixels. Slint owns focus/capture and reports button
 //! and modifier state; the controller owns every editing decision and transform.
 use crate::{AppWindow, SharedController, update};
-use hoshi_controller::{EditCursor, InputModifiers, PointerButton};
-use slint::ComponentHandle;
+use hoshi_controller::{Controller, ControllerError, EditCursor, InputModifiers, PointerButton};
+use slint::{ComponentHandle, SharedString, Timer};
+use std::{
+    cell::{Cell, RefCell},
+    rc::{Rc, Weak},
+    time::Duration,
+};
+
+struct MoveRefresh {
+    window: slint::Weak<AppWindow>,
+    state: Weak<RefCell<crate::workspace::Workspace>>,
+    pending: Cell<bool>,
+    error: Cell<Option<SharedString>>,
+}
+
+// Full refreshes from other adapters only have the window and a borrowed workspace.
+// Keep a weak window key for each outstanding timer, as in floating_hosts.
+thread_local! {
+    static MOVES: Cell<Vec<Rc<MoveRefresh>>> = const { Cell::new(Vec::new()) };
+}
+
+pub(super) fn cancel_pending_refresh(ui: &AppWindow) {
+    let mut moves = MOVES.take();
+    moves.retain(|entry| {
+        let Some(other) = entry.window.upgrade() else {
+            return false;
+        };
+        if std::ptr::eq(other.window(), ui.window()) {
+            entry.pending.set(false);
+        }
+        entry.pending.get()
+    });
+    MOVES.set(moves);
+}
+
+fn defer_refresh(ui: &AppWindow, state: &SharedController, error: Option<SharedString>) {
+    let mut moves = MOVES.take();
+    if let Some(entry) = moves.iter().find(|entry| {
+        entry
+            .window
+            .upgrade()
+            .is_some_and(|other| std::ptr::eq(other.window(), ui.window()))
+    }) {
+        entry.error.set(error);
+    } else {
+        let entry = Rc::new(MoveRefresh {
+            window: ui.as_weak(),
+            state: Rc::downgrade(state),
+            pending: Cell::new(true),
+            error: Cell::new(error),
+        });
+        moves.push(entry.clone());
+        schedule(entry);
+    }
+    MOVES.set(moves);
+}
+
+fn schedule(entry: Rc<MoveRefresh>) {
+    Timer::single_shot(Duration::ZERO, move || {
+        if !entry.pending.get() {
+            return;
+        }
+        let (Some(ui), Some(controller)) = (entry.window.upgrade(), entry.state.upgrade()) else {
+            return;
+        };
+        let Ok(workspace) = controller.try_borrow() else {
+            schedule(entry);
+            return;
+        };
+        crate::refresh(&ui, &workspace);
+        drop(workspace);
+        // The full refresh writes the document status over any move error.
+        if let Some(message) = entry.error.take() {
+            ui.set_status(message);
+        }
+    });
+}
+
+fn update_move(
+    ui: &slint::Weak<AppWindow>,
+    state: &SharedController,
+    action: impl FnOnce(&mut Controller) -> Result<(), ControllerError>,
+) {
+    crate::update_with_refresh(ui, state, action, |ui, error| {
+        defer_refresh(ui, state, error)
+    });
+}
 
 fn modifiers(shift: bool, alt: bool, control: bool) -> InputModifiers {
     InputModifiers {
@@ -49,10 +134,12 @@ pub(super) fn bind(ui: &AppWindow, controller: SharedController) {
         });
     });
     let (weak, state) = (ui.as_weak(), controller.clone());
-    ui.on_pointer_move(move |x, y| update(&weak, &state, |c| c.pointer_move(x.into(), y.into())));
+    ui.on_pointer_move(move |x, y| {
+        update_move(&weak, &state, |c| c.pointer_move(x.into(), y.into()))
+    });
     let (weak, state) = (ui.as_weak(), controller.clone());
     ui.on_pointer_motion(move |x, y, shift, alt, control| {
-        update(&weak, &state, |c| {
+        update_move(&weak, &state, |c| {
             c.set_input_modifiers(modifiers(shift, alt, control))?;
             c.pointer_move(x.into(), y.into())
         });
