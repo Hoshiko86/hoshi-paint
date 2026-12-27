@@ -4,7 +4,7 @@ use crate::flood::{self, FloodMode, Tolerance, ToleranceAlpha};
 use crate::geometry::{Frame, Point};
 use crate::polygon::PolygonSet;
 use crate::selection::{CombineMode, Selection, SelectionShape};
-use crate::{Document, Error, HistoryLabel};
+use crate::{ActiveEdit, Document, Error, HistoryLabel};
 
 /// Source of the seed and candidate colors for a flood selection.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -330,14 +330,23 @@ impl Document {
         self.selection().is_some()
     }
 
-    /// Returns (left, top, right, bottom) bounds with exclusive right and bottom edges.
-    pub fn selection_bounds(&self) -> Option<(u32, u32, u32, u32)> {
-        self.selection().map(Selection::bounds)
+    fn displayed_selection(&self) -> Option<&Selection> {
+        match &self.active {
+            Some(ActiveEdit::MoveSelection { preview, .. }) => preview.as_deref(),
+            _ => self.selection(),
+        }
     }
 
-    /// Returns the committed outline, including oppositely wound holes.
+    /// Returns (left, top, right, bottom) with exclusive right and bottom edges.
+    /// During a drag this shows the preview, or no bounds if it is empty.
+    pub fn selection_bounds(&self) -> Option<(u32, u32, u32, u32)> {
+        self.displayed_selection().map(Selection::bounds)
+    }
+
+    /// Returns the outline, including oppositely wound holes. During a drag
+    /// this shows the preview, or no contours if it is empty.
     pub fn selection_contours(&self) -> Vec<Vec<Point>> {
-        self.selection()
+        self.displayed_selection()
             .into_iter()
             .flat_map(Selection::contours)
             .map(|contour| contour.iter().map(|&(x, y)| Point::new(x, y)).collect())

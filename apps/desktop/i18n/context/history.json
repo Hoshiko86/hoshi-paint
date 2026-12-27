@@ -47,6 +47,7 @@
   "history_line_curve": "History row for drawing a line or curve. Two short nouns matching the tool name.",
   "history_merge_layer_down": "History row. Short label for the step that combined a layer with the one below.",
   "history_move_pixels": "History row for moving selected content. Short verb phrase matching the tool name.",
+  "history_move_selection": "History row for moving, rotating or scaling the selection outline without moving pixels.",
   "history_oldest": "History row marking the earliest state still available to restore. Short noun phrase.",
   "history_pencil": "History row for a pencil stroke. Use the short tool noun.",
   "history_levels": "History row for the Levels adjustment. Use the adjustment name.",

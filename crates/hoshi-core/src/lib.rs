@@ -47,6 +47,7 @@ mod sampler;
 pub use sampler::CompositeSampler;
 mod selection;
 mod selection_api;
+mod selection_drag;
 mod selection_edit;
 mod shapes;
 mod stroke;
@@ -93,6 +94,14 @@ pub enum Error {
     ActivePixelDrag,
     /// The operation requires a live pixel drag.
     NoActivePixelDrag,
+    /// A live selection drag must be ended or cancelled first.
+    ActiveSelectionDrag,
+    /// The operation requires a live selection drag.
+    NoActiveSelectionDrag,
+    /// Floating pixels must be finished before moving the outline.
+    FloatingPixels,
+    /// The operation requires a nonempty selection.
+    NoSelection,
     /// An effect preview must be committed or cancelled first.
     ActiveEffect,
     /// The operation requires an effect preview.

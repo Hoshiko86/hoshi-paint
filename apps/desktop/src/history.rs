@@ -94,6 +94,7 @@ fn label_key(label: HistoryLabel) -> &'static str {
         HistoryLabel::ImportFromFile => "history_import_from_file",
         HistoryLabel::CropToSelection => "history_crop_to_selection",
         HistoryLabel::MovePixels => "history_move_pixels",
+        HistoryLabel::MoveSelection => "history_move_selection",
         HistoryLabel::FinishPixels => "history_finish_pixels",
         HistoryLabel::MergeLayerDown => "history_merge_layer_down",
     }
