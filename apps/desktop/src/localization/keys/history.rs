@@ -62,6 +62,7 @@ catalog_keys! {
         history_pentagon,
         history_pixelate,
         history_posterize,
+        history_radial_blur,
         history_rectangle,
         history_rectangle_select,
         history_reduce_noise,

@@ -126,3 +126,93 @@ fn path_pixel(
         saturating_u8(alpha.round()),
     )
 }
+
+/// Paint.NET's radial blur sampling is unpublished. Hoshi scales the sample
+/// count with arc length instead of using a fixed count per quality step to
+/// avoid banding on wide arcs far from the center. Comparison with 5.2
+/// output is an owner task.
+pub(super) struct RadialBlur;
+
+impl Effect for RadialBlur {
+    fn id(&self) -> EffectId {
+        EffectId("blur.radial")
+    }
+
+    fn history_label(&self) -> HistoryLabel {
+        HistoryLabel::RadialBlur
+    }
+
+    fn category(&self) -> Category {
+        Category::Blur
+    }
+
+    fn schema(&self) -> &'static [ParamSpec] {
+        &[
+            ParamSpec {
+                id: "angle",
+                kind: ParamKind::Float {
+                    min: 0.,
+                    max: 360.,
+                    default: 2.,
+                    step: 1.,
+                },
+            },
+            ParamSpec {
+                id: "center_x",
+                kind: CENTER,
+            },
+            ParamSpec {
+                id: "center_y",
+                kind: CENTER,
+            },
+            ParamSpec {
+                id: "quality",
+                kind: ParamKind::Int {
+                    min: 1,
+                    max: 5,
+                    default: 2,
+                },
+            },
+        ]
+    }
+
+    fn halo(&self, params: &Params) -> u32 {
+        u32::from(params.float(0).unwrap_or_default() != 0.)
+    }
+
+    fn render(
+        &self,
+        params: &Params,
+        src: &SourceView<'_>,
+        out: &mut TileBuf,
+    ) -> Result<(), EffectError> {
+        let angle = params.float(0).unwrap_or_default();
+        let (width, height) = src.canvas_size();
+        let cx = f64::from(width - 1) / 2. * (1. + params.float(1).unwrap_or_default());
+        let cy = f64::from(height - 1) / 2. * (1. + params.float(2).unwrap_or_default());
+        let quality = f64::from(params.int(3).unwrap_or_default());
+        for (x, y, pixel) in out.pixels_mut() {
+            let original = src.get(i64::from(x), i64::from(y));
+            let (dx, dy) = (f64::from(x) - cx, f64::from(y) - cy);
+            let arc = dx.hypot(dy) * angle.to_radians();
+            let steps = saturating_u32((arc * quality / 2.).ceil()).min(512);
+            if steps == 0 {
+                // Zero angle preserves hidden RGB. A transparent center sample
+                // on a nonzero blur has canonical transparent output.
+                *pixel = if angle != 0. && original.a == 0 {
+                    Color::TRANSPARENT
+                } else {
+                    original
+                };
+                continue;
+            }
+            let points = (0..=steps).map(|i| {
+                let theta = angle * (f64::from(i) / f64::from(steps) - 0.5);
+                let (sin, cos) = theta.to_radians().sin_cos();
+                (cx + dx * cos - dy * sin, cy + dx * sin + dy * cos)
+            });
+            *pixel = path_pixel(src, original, points);
+        }
+        Ok(())
+    }
+}

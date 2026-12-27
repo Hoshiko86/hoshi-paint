@@ -2669,7 +2669,7 @@ fn zoom_blur_schema_and_identity() {
     assert!(
         effects::effects()
             .windows(2)
-            .any(|pair| pair[0].id() == motion_blur().id() && pair[1].id() == blur.id())
+            .any(|pair| pair[0].id() == radial_blur().id() && pair[1].id() == blur.id())
     );
     assert_eq!(defaults(blur.schema()), zoom_params(10, 0., 0.));
     for amount in [-1, 101] {
@@ -2709,18 +2709,19 @@ fn zoom_blur_averages_alternating_columns_on_long_paths() {
     }
 }
 
-fn check_zoom(params: Params, expected: [[(u8, u8, u8, u8); 5]; 4]) {
-    let blur = zoom_blur();
+fn check_path_blur(
+    blur: &'static dyn effects::Effect,
+    label: HistoryLabel,
+    params: Params,
+    expected: [[(u8, u8, u8, u8); 5]; 4],
+) {
     assert_eq!(blur.halo(&params), 1);
     let mut doc = Document::from_pixels(5, 4, 96., median_source()).unwrap();
     let before = doc.undo_len();
     doc.begin_effect(blur, params).unwrap();
     assert!(doc.commit_effect().unwrap());
     assert_eq!(doc.undo_len(), before + 1);
-    assert_eq!(
-        doc.history_step(before + 1).unwrap().label,
-        HistoryLabel::ZoomBlur
-    );
+    assert_eq!(doc.history_step(before + 1).unwrap().label, label);
     for (y, row) in (0..).zip(expected) {
         for (x, (r, g, b, a)) in (0..).zip(row) {
             assert_eq!(
@@ -2734,7 +2735,9 @@ fn check_zoom(params: Params, expected: [[(u8, u8, u8, u8); 5]; 4]) {
 
 #[test]
 fn zoom_blur_halfway_to_center() {
-    check_zoom(
+    check_path_blur(
+        zoom_blur(),
+        HistoryLabel::ZoomBlur,
         zoom_params(50, 0., 0.),
         [
             [
@@ -2771,7 +2774,9 @@ fn zoom_blur_halfway_to_center() {
 
 #[test]
 fn zoom_blur_to_top_left() {
-    check_zoom(
+    check_path_blur(
+        zoom_blur(),
+        HistoryLabel::ZoomBlur,
         zoom_params(100, -1., -1.),
         [
             [
@@ -2807,25 +2812,39 @@ fn zoom_blur_to_top_left() {
 }
 
 fn direct_zoom(src: &PixelStore, x: u32, y: u32, dx: f64, dy: f64) -> Color {
-    use hoshi_core::convert::{saturating_u8, saturating_u32};
+    use hoshi_core::convert::saturating_u32;
 
     let steps = saturating_u32((dx * dx + dy * dy).sqrt().ceil());
     assert!(steps <= 512);
     if steps == 0 {
         return src.get(x, y);
     }
+    direct_path(src, x, y, steps, |i| {
+        let axis = |p: u32, d: f64| f64::from(p) + d * f64::from(i) / f64::from(steps);
+        (axis(x, dx), axis(y, dy))
+    })
+}
+
+fn direct_path(
+    src: &PixelStore,
+    x: u32,
+    y: u32,
+    steps: u32,
+    point: impl Fn(u32) -> (f64, f64),
+) -> Color {
+    use hoshi_core::convert::{saturating_u8, saturating_u32};
     let mut sums = [0.; 4];
     for i in 0..=steps {
-        let axis = |p: u32, d: f64, size: u32| {
-            let pos = f64::from(p) + d * f64::from(i) / f64::from(steps);
+        let (px, py) = point(i);
+        let axis = |pos: f64, size: u32| {
             let pos = pos.clamp(0., f64::from(size - 1));
             let lo = saturating_u32(pos.floor());
             let hi = saturating_u32(pos.ceil());
             [(lo, 1. - pos.fract()), (hi, pos.fract())]
         };
         let mut sample = [0.; 4];
-        for (sy, wy) in axis(y, dy, src.height()) {
-            for (sx, wx) in axis(x, dx, src.width()) {
+        for (sy, wy) in axis(py, src.height()) {
+            for (sx, wx) in axis(px, src.width()) {
                 let c = src.get(sx, sy);
                 let a = f64::from(c.a);
                 for (total, channel) in sample.iter_mut().zip([c.r, c.g, c.b, 255]) {
@@ -2865,4 +2884,163 @@ fn zoom_blur_clamps_outside_samples_on_long_paths() {
     src.set(300, 0, Color::rgba(255, 0, 0, 255)).unwrap();
     let out = render_layer(zoom_blur(), &zoom_params(100, 2., -2.), &src).unwrap();
     assert_eq!(out.get(0, 0), direct_zoom(&src, 0, 0, 450., 0.));
+}
+
+fn radial_blur() -> &'static dyn effects::Effect {
+    effects::effects()
+        .iter()
+        .copied()
+        .find(|e| e.id() == EffectId("blur.radial"))
+        .unwrap()
+}
+
+fn radial_params(angle: f64, x: f64, y: f64, quality: i32) -> Params {
+    validate(
+        radial_blur().schema(),
+        &[Float(angle), Float(x), Float(y), Int(quality)],
+    )
+    .unwrap()
+}
+
+#[test]
+fn radial_blur_schema_and_identity() {
+    let blur = radial_blur();
+    assert_eq!(blur.category(), Category::Blur);
+    assert!(
+        effects::effects()
+            .windows(2)
+            .any(|pair| pair[0].id() == motion_blur().id() && pair[1].id() == blur.id())
+    );
+    assert_eq!(defaults(blur.schema()), radial_params(2., 0., 0., 2));
+    for (angle, quality) in [(360.5, 2), (2., 0), (2., 6)] {
+        assert!(
+            validate(
+                blur.schema(),
+                &[Float(angle), Float(0.), Float(0.), Int(quality)]
+            )
+            .is_err()
+        );
+    }
+    let params = radial_params(0., 0., 0., 2);
+    assert_eq!(blur.halo(&params), 0);
+    let src = median_source();
+    let out = render_layer(blur, &params, &src).unwrap();
+    for y in 0..4 {
+        for x in 0..5 {
+            assert_eq!(out.get(x, y), src.get(x, y));
+        }
+    }
+}
+
+#[test]
+fn radial_blur_quarter_turn() {
+    check_path_blur(
+        radial_blur(),
+        HistoryLabel::RadialBlur,
+        radial_params(90., 0., 0., 2),
+        [
+            [
+                (10, 2, 196, 125),
+                (42, 13, 179, 98),
+                (88, 33, 153, 102),
+                (125, 57, 135, 141),
+                (141, 69, 127, 147),
+            ],
+            [
+                (22, 4, 194, 122),
+                (63, 13, 175, 101),
+                (88, 25, 159, 170),
+                (121, 46, 143, 140),
+                (143, 69, 128, 177),
+            ],
+            [
+                (26, 6, 195, 102),
+                (70, 15, 175, 153),
+                (94, 29, 160, 138),
+                (127, 47, 144, 177),
+                (155, 74, 126, 142),
+            ],
+            [
+                (51, 13, 189, 140),
+                (86, 23, 170, 140),
+                (106, 32, 159, 176),
+                (129, 48, 146, 164),
+                (145, 64, 134, 130),
+            ],
+        ],
+    );
+}
+
+#[test]
+fn radial_blur_around_transparent_corner() {
+    check_path_blur(
+        radial_blur(),
+        HistoryLabel::RadialBlur,
+        radial_params(45., 1., 1., 1),
+        [
+            [
+                (8, 1, 196, 119),
+                (55, 17, 172, 102),
+                (114, 48, 138, 67),
+                (107, 43, 144, 156),
+                (130, 62, 131, 120),
+            ],
+            [
+                (27, 6, 194, 140),
+                (52, 11, 186, 45),
+                (87, 26, 159, 201),
+                (131, 59, 136, 176),
+                (153, 77, 124, 181),
+            ],
+            [
+                (29, 7, 198, 118),
+                (66, 15, 176, 166),
+                (103, 30, 157, 176),
+                (137, 55, 138, 183),
+                (158, 75, 127, 143),
+            ],
+            [
+                (34, 9, 198, 179),
+                (72, 16, 176, 120),
+                (110, 32, 157, 181),
+                (141, 53, 140, 143),
+                (0, 0, 0, 0),
+            ],
+        ],
+    );
+}
+
+#[test]
+fn radial_blur_matches_direct_reference_across_tiles() {
+    use hoshi_core::convert::saturating_u32;
+    let src = histogram_tile_source();
+    let out = render_layer(radial_blur(), &radial_params(30., -0.4, 0.2, 3), &src).unwrap();
+    let (cx, cy) = (149.5 * 0.6, 149.5 * 1.2);
+    for y in 0..300 {
+        for x in 0..300 {
+            let (dx, dy) = (f64::from(x) - cx, f64::from(y) - cy);
+            let radius = (dx * dx + dy * dy).sqrt();
+            let steps = saturating_u32((radius * std::f64::consts::PI / 4.).ceil());
+            let expected = direct_path(&src, x, y, steps, |i| {
+                let theta = (-15. + 30. * f64::from(i) / f64::from(steps)).to_radians();
+                (
+                    cx + dx * theta.cos() - dy * theta.sin(),
+                    cy + dy * theta.cos() + dx * theta.sin(),
+                )
+            });
+            assert_eq!(out.get(x, y), expected, "({x}, {y})");
+        }
+    }
+}
+
+#[test]
+fn radial_blur_caps_a_full_turn_at_513_samples() {
+    let mut src = PixelStore::new(101, 1, Color::rgba(0, 0, 0, 255));
+    src.set(100, 0, Color::rgba(255, 255, 255, 255)).unwrap();
+    let out = render_layer(radial_blur(), &radial_params(360., -1., 0., 5), &src).unwrap();
+    let expected = direct_path(&src, 100, 0, 512, |i| {
+        let theta = (f64::from(i) / 256. - 1.) * std::f64::consts::PI;
+        (100. * theta.cos(), 100. * theta.sin())
+    });
+    assert_eq!(out.get(100, 0), expected);
 }

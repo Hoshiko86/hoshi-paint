@@ -277,6 +277,7 @@ pub fn effects() -> &'static [&'static dyn Effect] {
         &blur::GaussianBlur,
         &blur::Median,
         &blur::MotionBlur,
+        &blur_paths::RadialBlur,
         &blur_paths::ZoomBlur,
         &distort::Pixelate,
         &noise::AddNoise,
