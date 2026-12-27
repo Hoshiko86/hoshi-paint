@@ -1089,3 +1089,168 @@ fn invalid_rounded_rectangle_radius_preserves_document_and_preview() {
         assert_eq!(doc.history_steps(), history);
     }
 }
+
+const POLYGON_KINDS: [ShapeKind; 5] = [
+    ShapeKind::Diamond,
+    ShapeKind::Trapezoid,
+    ShapeKind::Parallelogram,
+    ShapeKind::Triangle,
+    ShapeKind::RightTriangle,
+];
+
+#[test]
+fn polygon_fills_match_pixel_center_inequalities() {
+    for kind in POLYGON_KINDS {
+        let mut shape = Shape::new(kind, 8, 8, 8, 6, ShapeStyle::Fill(RED));
+        shape.rendering.antialias = false;
+        for (i, pixel) in render(shape).into_iter().enumerate() {
+            // Twice the local pixel centers, in a 16 by 12 box.
+            let x = 2 * (i as i32 % 48 - 8) + 1;
+            let y = 2 * (i as i32 / 48 - 8) + 1;
+            let inside = (0..16).contains(&x)
+                && (0..12).contains(&y)
+                && match kind {
+                    ShapeKind::Diamond => 3 * (x - 8).abs() + 4 * (y - 6).abs() <= 24,
+                    ShapeKind::Trapezoid => 3 * (x - 8).abs() <= 12 + y,
+                    ShapeKind::Parallelogram => (12..=48).contains(&(3 * x + y)),
+                    ShapeKind::Triangle => 3 * (x - 8).abs() <= 2 * y,
+                    ShapeKind::RightTriangle => 3 * x <= 4 * y,
+                    _ => unreachable!(),
+                };
+            assert_eq!(
+                pixel,
+                if inside { RED } else { Color::TRANSPARENT },
+                "{kind:?} at {x},{y}"
+            );
+        }
+    }
+}
+
+#[test]
+fn diamond_outline_reaches_all_tips_and_leaves_center_clear() {
+    let pixels = render(Shape::new(
+        ShapeKind::Diamond,
+        0,
+        0,
+        9,
+        9,
+        ShapeStyle::Outline {
+            color: RED,
+            width: 1.,
+        },
+    ));
+    assert_eq!(pixels[4 * 48 + 4].a, 0);
+    for (x, y) in [(4, 0), (8, 4), (4, 8), (0, 4)] {
+        assert!(pixels[y * 48 + x].a > 0);
+    }
+}
+
+#[test]
+fn right_triangle_mirrors_and_preserves_coverage_on_quarter_turn() {
+    let mut shape = Shape::new(
+        ShapeKind::RightTriangle,
+        8,
+        12,
+        32,
+        24,
+        ShapeStyle::Fill(RED),
+    );
+    let original = render(shape);
+    shape.flip_horizontal = true;
+    let mirrored = render(shape);
+    for (row, flipped) in original
+        .as_chunks::<48>()
+        .0
+        .iter()
+        .zip(mirrored.as_chunks::<48>().0)
+    {
+        assert!(row.iter().eq(flipped.iter().rev()));
+    }
+    shape.flip_horizontal = false;
+    shape.rotation_degrees = 90;
+    let coverage = |pixels: &[Color]| pixels.iter().map(|p| u32::from(p.a)).sum::<u32>();
+    let total = coverage(&original);
+    assert!(total.abs_diff(coverage(&render(shape))) * 100 <= total);
+}
+
+#[test]
+fn triangle_dashes_follow_the_solid_inside_band() {
+    let mut shape = Shape::new(
+        ShapeKind::Triangle,
+        0,
+        0,
+        30,
+        20,
+        ShapeStyle::Outline {
+            color: RED,
+            width: 1.,
+        },
+    );
+    shape.rendering.antialias = false;
+    let solid = render(shape);
+    shape.rendering.line_style = LineStyle::Dash;
+    let dashed = render(shape);
+    let mut gaps = 0;
+    for (i, pixel) in solid.iter().enumerate() {
+        // Slopes ±4/3 make the perpendicular distance to the closer side
+        // (3y - 4|x - 15|) / 5. The base runs clockwise from right to left.
+        let x = i as f64 % 48. + 0.5;
+        let y = (i / 48) as f64 + 0.5;
+        let side = (3. * y - 4. * (x - 15.).abs()) / 5.;
+        let base = 20. - y;
+        let distance = side.min(base);
+        assert_eq!(pixel.a != 0, (0.0..=1.).contains(&distance));
+        if dashed[i].a != 0 {
+            assert_eq!(*pixel, RED);
+        } else if pixel.a != 0 {
+            gaps += 1;
+        }
+        if base == 0.5 && side > base {
+            assert_eq!(dashed[i].a != 0, (25. + 30. - x) % 4. < 3.);
+        }
+    }
+    assert!(gaps > 0);
+}
+
+#[test]
+fn wide_polygon_outlines_consume_the_fill() {
+    for kind in POLYGON_KINDS {
+        let mut shape = Shape::new(kind, 8, 8, 24, 16, ShapeStyle::Fill(RED));
+        let filled = render(shape);
+        shape.style = ShapeStyle::Outline {
+            color: RED,
+            width: 8.,
+        };
+        assert_eq!(render(shape), filled, "{kind:?}");
+    }
+}
+
+#[test]
+fn rotated_polygon_pattern_supersamples_even_far_from_the_edges() {
+    let mut shape = Shape::new(ShapeKind::Diamond, 8, 8, 32, 32, ShapeStyle::Fill(RED));
+    shape.rotation_degrees = 45;
+    shape.rendering.fill_pattern = FillPattern::Vertical;
+    shape.rendering.pattern_color = Color::TRANSPARENT;
+    // Local x is 16 + (dx + dy) / sqrt(2). Three of the sixteen samples
+    // cross into column 17, beyond the foreground stripe.
+    assert_eq!(render(shape)[24 * 48 + 24], Color { a: 207, ..RED });
+}
+
+#[test]
+fn polygon_commits_record_one_named_step() {
+    use hoshi_core::HistoryLabel;
+    for (kind, label) in POLYGON_KINDS.into_iter().zip([
+        HistoryLabel::Diamond,
+        HistoryLabel::Trapezoid,
+        HistoryLabel::Parallelogram,
+        HistoryLabel::Triangle,
+        HistoryLabel::RightTriangle,
+    ]) {
+        let mut doc = Document::new(16, 16).unwrap();
+        doc.begin_shape(Shape::new(kind, 0, 0, 16, 16, ShapeStyle::Fill(RED)))
+            .unwrap();
+        doc.commit_shape().unwrap();
+        assert_eq!(doc.undo_len(), 1);
+        assert_eq!(doc.history_steps().last().unwrap().label, label);
+    }
+}

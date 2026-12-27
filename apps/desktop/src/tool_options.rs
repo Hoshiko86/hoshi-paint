@@ -293,6 +293,11 @@ fn shape(value: ShapeKindChoice) -> ShapeKind {
         ShapeKindChoice::Rectangle => ShapeKind::Rectangle,
         ShapeKindChoice::RoundedRectangle => ShapeKind::RoundedRectangle,
         ShapeKindChoice::Ellipse => ShapeKind::Ellipse,
+        ShapeKindChoice::Diamond => ShapeKind::Diamond,
+        ShapeKindChoice::Trapezoid => ShapeKind::Trapezoid,
+        ShapeKindChoice::Parallelogram => ShapeKind::Parallelogram,
+        ShapeKindChoice::Triangle => ShapeKind::Triangle,
+        ShapeKindChoice::RightTriangle => ShapeKind::RightTriangle,
     }
 }
 fn shape_choice(value: ShapeKind) -> ShapeKindChoice {
@@ -300,6 +305,11 @@ fn shape_choice(value: ShapeKind) -> ShapeKindChoice {
         ShapeKind::Rectangle => ShapeKindChoice::Rectangle,
         ShapeKind::RoundedRectangle => ShapeKindChoice::RoundedRectangle,
         ShapeKind::Ellipse => ShapeKindChoice::Ellipse,
+        ShapeKind::Diamond => ShapeKindChoice::Diamond,
+        ShapeKind::Trapezoid => ShapeKindChoice::Trapezoid,
+        ShapeKind::Parallelogram => ShapeKindChoice::Parallelogram,
+        ShapeKind::Triangle => ShapeKindChoice::Triangle,
+        ShapeKind::RightTriangle => ShapeKindChoice::RightTriangle,
     }
 }
 fn sampling(value: PickerSamplingChoice) -> PickerSampling {

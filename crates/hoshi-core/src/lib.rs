@@ -49,6 +49,7 @@ mod selection;
 mod selection_api;
 mod selection_drag;
 mod selection_edit;
+mod shape_outline;
 mod shapes;
 mod stroke;
 pub use memory::{MemoryReservation, configure_memory_budget, memory_budget, memory_usage};

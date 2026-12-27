@@ -81,6 +81,11 @@ impl Document {
             ShapeKind::Rectangle => HistoryLabel::Rectangle,
             ShapeKind::RoundedRectangle => HistoryLabel::RoundedRectangle,
             ShapeKind::Ellipse => HistoryLabel::Ellipse,
+            ShapeKind::Diamond => HistoryLabel::Diamond,
+            ShapeKind::Trapezoid => HistoryLabel::Trapezoid,
+            ShapeKind::Parallelogram => HistoryLabel::Parallelogram,
+            ShapeKind::Triangle => HistoryLabel::Triangle,
+            ShapeKind::RightTriangle => HistoryLabel::RightTriangle,
         };
         let raster = RasterShape::new(shape);
         let source = &self.state.layers[self.state.selected].pixels;
@@ -108,6 +113,7 @@ impl Document {
         ];
         if let Some(color) = solid
             && (color.a == 255 || source.is_uniform())
+            && shape.kind.is_convex()
             && corners
                 .into_iter()
                 .all(|(x, y)| raster.color_at(x, y) == Some(color))

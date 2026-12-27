@@ -202,10 +202,22 @@ export component ToolOptionsBar inherits Rectangle {
     height: 36px;
     background: DesktopTheme.panel-background;
     pure function shape-index(value: ShapeKindChoice) -> int {
-        return value == ShapeKindChoice.rectangle ? 0 : value == ShapeKindChoice.rounded-rectangle ? 1 : 2;
+        return value == ShapeKindChoice.rectangle ? 0 :
+            value == ShapeKindChoice.rounded-rectangle ? 1 :
+            value == ShapeKindChoice.ellipse ? 2 :
+            value == ShapeKindChoice.diamond ? 3 :
+            value == ShapeKindChoice.trapezoid ? 4 :
+            value == ShapeKindChoice.parallelogram ? 5 :
+            value == ShapeKindChoice.triangle ? 6 : 7;
     }
     pure function shape-at(index: int) -> ShapeKindChoice {
-        return index == 0 ? ShapeKindChoice.rectangle : index == 1 ? ShapeKindChoice.rounded-rectangle : ShapeKindChoice.ellipse;
+        return index == 0 ? ShapeKindChoice.rectangle :
+            index == 1 ? ShapeKindChoice.rounded-rectangle :
+            index == 2 ? ShapeKindChoice.ellipse :
+            index == 3 ? ShapeKindChoice.diamond :
+            index == 4 ? ShapeKindChoice.trapezoid :
+            index == 5 ? ShapeKindChoice.parallelogram :
+            index == 6 ? ShapeKindChoice.triangle : ShapeKindChoice.right-triangle;
     }
     pure function sampling-index(value: PickerSamplingChoice) -> int { return value == PickerSamplingChoice.layer ? 0 : value == PickerSamplingChoice.image ? 1 : 2; }
     pure function sampling-at(index: int) -> PickerSamplingChoice { return index == 0 ? PickerSamplingChoice.layer : index == 1 ? PickerSamplingChoice.image : PickerSamplingChoice.screen; }
@@ -388,7 +400,10 @@ export component ToolOptionsBar inherits Rectangle {
         shapes-options := HorizontalLayout {
             x: 6px; y: 2px; width: shapes-scroll.content-width - 12px; height: 32px; spacing: 6px; alignment: start;
             ChoiceField { enabled: root.has-document; label: ToolsText.shape-kind; input-label: ToolsText.shape-kind;
-                choices: [Translations.rectangle, Translations.rounded-rectangle, Translations.ellipse]; selected: root.shape-index(ToolOptionsState.shape-kind);
+                choices: [Translations.rectangle, Translations.rounded-rectangle, Translations.ellipse,
+                    Translations.diamond, Translations.trapezoid, Translations.parallelogram,
+                    Translations.triangle, Translations.right-triangle];
+                selected: root.shape-index(ToolOptionsState.shape-kind);
                 selected-index(index) => { ToolOptionsState.select-shape-kind(root.shape-at(index)); }
                 tooltip: ToolOptionsState.shape-kind == ShapeKindChoice.rounded-rectangle ? Translations.rounded-rectangle-tooltip : "";
             }

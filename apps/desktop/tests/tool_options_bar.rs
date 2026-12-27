@@ -1188,3 +1188,31 @@ fn invalid_selection_dimensions_restore_the_last_valid_value() {
     }
     ui.hide().unwrap();
 }
+
+#[test]
+fn shape_dropdown_selects_all_presets_in_order() {
+    let (ui, state, _) = app();
+    let label = ui.global::<ToolsText>().get_shape_kind();
+    let text = ui.global::<Translations>();
+    for (index, (kind, name)) in [
+        (ShapeKind::Rectangle, text.get_rectangle()),
+        (ShapeKind::RoundedRectangle, text.get_rounded_rectangle()),
+        (ShapeKind::Ellipse, text.get_ellipse()),
+        (ShapeKind::Diamond, text.get_diamond()),
+        (ShapeKind::Trapezoid, text.get_trapezoid()),
+        (ShapeKind::Parallelogram, text.get_parallelogram()),
+        (ShapeKind::Triangle, text.get_triangle()),
+        (ShapeKind::RightTriangle, text.get_right_triangle()),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        choose(&ui, &label, usize::from(index > 0));
+        assert_eq!(state.borrow().shape_kind(), kind);
+        assert_eq!(
+            field(&ui, &label).unwrap().accessible_value().as_deref(),
+            Some(name.as_str())
+        );
+    }
+    ui.hide().unwrap();
+}

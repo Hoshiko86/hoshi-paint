@@ -123,11 +123,21 @@ pub enum HistoryLabel {
     Sharpen,
     /// Transformed the selection outline without moving pixels.
     MoveSelection,
+    /// Drew a diamond.
+    Diamond,
+    /// Drew a trapezoid.
+    Trapezoid,
+    /// Drew a parallelogram.
+    Parallelogram,
+    /// Drew a triangle.
+    Triangle,
+    /// Drew a right triangle.
+    RightTriangle,
 }
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 66] = [
+    pub const ALL: [Self; 71] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -194,6 +204,11 @@ impl HistoryLabel {
         Self::ReduceNoise,
         Self::Sharpen,
         Self::MoveSelection,
+        Self::Diamond,
+        Self::Trapezoid,
+        Self::Parallelogram,
+        Self::Triangle,
+        Self::RightTriangle,
     ];
 }
 
@@ -481,6 +496,11 @@ mod tests {
             HistoryLabel::ReduceNoise => 63,
             HistoryLabel::Sharpen => 64,
             HistoryLabel::MoveSelection => 65,
+            HistoryLabel::Diamond => 66,
+            HistoryLabel::Trapezoid => 67,
+            HistoryLabel::Parallelogram => 68,
+            HistoryLabel::Triangle => 69,
+            HistoryLabel::RightTriangle => 70,
         }
     }
 
