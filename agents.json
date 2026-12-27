@@ -20,6 +20,18 @@
     "blocks": []
    },
    {
+    "pr": 1194,
+    "title": "[ICC-2] Core: documents carry an RGB color profile (Display P3, Adobe RGB) through history and .hoshi (ADR 0005)",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1194",
+    "stage": "ci",
+    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 2 more",
+    "auto": true,
+    "opened": "2026-12-27T10:06:50Z",
+    "since": "2026-12-27T10:28:31Z",
+    "runner_wait_since": "2026-12-27T10:28:46Z",
+    "blocks": []
+   },
+   {
     "pr": 1187,
     "title": "Mutation shards: cap memory and log resources",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1187",
@@ -28,18 +40,6 @@
     "auto": false,
     "opened": "2026-12-27T08:09:45Z",
     "since": "2026-12-27T08:37:20Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
-    "pr": 1194,
-    "title": "[ICC-2] Core: documents carry an RGB color profile (Display P3, Adobe RGB) through history and .hoshi (ADR 0005)",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1194",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
-    "auto": true,
-    "opened": "2026-12-27T10:06:50Z",
-    "since": "2026-12-27T10:28:13Z",
     "runner_wait_since": null,
     "blocks": []
    },
@@ -57,7 +57,7 @@
    }
   ]
  },
- "generated": "2026-12-27T10:28:38+00:00",
+ "generated": "2026-12-27T10:29:36+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 3,
@@ -77,7 +77,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 0,
-   "elapsed_seconds": 28741,
+   "elapsed_seconds": 28799,
    "started": "2026-12-27T02:29:37+00:00",
    "finished": null,
    "run_started": null,
@@ -98,7 +98,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 5811,
-   "elapsed_seconds": 11845,
+   "elapsed_seconds": 11903,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
@@ -118,8 +118,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1308,
-   "elapsed_seconds": 1308,
+   "active_seconds": 1366,
+   "elapsed_seconds": 1366,
    "started": "2026-12-27T10:06:50+00:00",
    "finished": null,
    "run_started": "2026-12-27T10:28:12Z",
