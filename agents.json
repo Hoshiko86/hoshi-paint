@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 1,
   "slots": 4,
   "up_next": [
    {
@@ -12,6 +12,17 @@
     "waits": "crates/hoshi-core/tests/effects.rs in use by PR 1136",
     "held_by": [
      "PR 1136"
+    ]
+   },
+   {
+    "issue": 1143,
+    "title": "[MOVE-3] Shrinking with Move Selected Pixels blends pixels like Image \u2192 Resize (source mips)",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1143",
+    "first": true,
+    "state": "files",
+    "waits": "crates/hoshi-core/tests/floating.rs in use by PR 1130",
+    "held_by": [
+     "PR 1130"
     ]
    },
    {
@@ -42,7 +53,19 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1141",
     "first": false,
     "state": "files",
-    "waits": "crates/hoshi-core/tests/main.rs in use by PR 1130",
+    "waits": "crates/hoshi-core/src/active_edit.rs, crates/hoshi-core/src/lib.rs, crates/hoshi-core/src/selection_api.rs, crates/hoshi-core/tests/main.rs in use by #1144, PR 1130",
+    "held_by": [
+     "#1144",
+     "PR 1130"
+    ]
+   },
+   {
+    "issue": 1145,
+    "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1145",
+    "first": false,
+    "state": "files",
+    "waits": "apps/desktop/i18n/context/errors.json, apps/desktop/i18n/en-US/errors.json, apps/desktop/i18n/es-ES/errors.json in use by PR 1130",
     "held_by": [
      "PR 1130"
     ]
@@ -68,10 +91,10 @@
     "title": "[ADJ-10] Hue / Saturation, Sepia, Brightness / Contrast and Black and White round once (no banding)",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1136",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 3 more",
+    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 2 more",
     "auto": true,
     "opened": "2026-12-27T01:11:30Z",
-    "since": "2026-12-27T01:37:10Z",
+    "since": "2026-12-27T01:37:28Z",
     "runner_wait_since": "2026-12-27T01:37:28Z",
     "blocks": [
      1139,
@@ -79,6 +102,18 @@
      1138,
      1146
     ]
+   },
+   {
+    "pr": 1147,
+    "title": "README: add the project tagline",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1147",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": false,
+    "opened": "2026-12-27T01:39:41Z",
+    "since": "2026-12-27T01:39:44Z",
+    "runner_wait_since": null,
+    "blocks": []
    },
    {
     "pr": 1130,
@@ -91,7 +126,9 @@
     "since": "2026-12-27T01:07:57Z",
     "runner_wait_since": null,
     "blocks": [
-     1141
+     1143,
+     1141,
+     1145
     ]
    },
    {
@@ -102,13 +139,13 @@
     "waits": "Needs you",
     "auto": false,
     "opened": "2026-12-27T01:31:57Z",
-    "since": "2026-12-27T01:38:29Z",
+    "since": "2026-12-27T01:39:27Z",
     "runner_wait_since": null,
     "blocks": []
    }
   ]
  },
- "generated": "2026-12-27T01:38:11+00:00",
+ "generated": "2026-12-27T01:39:05+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
  "active": 2,
@@ -136,7 +173,7 @@
     "answered_at": "2026-12-27T00:42:33+00:00"
    },
    "active_seconds": 12893,
-   "elapsed_seconds": 25981,
+   "elapsed_seconds": 26035,
    "started": "2026-12-26T18:25:10+00:00",
    "finished": null,
    "run_started": null,
@@ -156,8 +193,8 @@
    "attempts": 1,
    "fix_rounds": 1,
    "audit": null,
-   "active_seconds": 2852,
-   "elapsed_seconds": 2854,
+   "active_seconds": 2906,
+   "elapsed_seconds": 2908,
    "started": "2026-12-27T00:50:37+00:00",
    "finished": null,
    "run_started": "2026-12-27T01:11:32Z",
@@ -430,7 +467,7 @@
     "deferred": 1,
     "answered_at": "2026-12-26T14:21:31+00:00"
    },
-   "active_seconds": 6020,
+   "active_seconds": 2136,
    "elapsed_seconds": 6022,
    "started": "2026-12-26T13:41:05+00:00",
    "finished": "2026-12-26T15:21:27+00:00",
