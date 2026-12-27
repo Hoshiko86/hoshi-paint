@@ -429,7 +429,8 @@ fn hue_saturation_keeps_fractional_hue() {
     let mut greens: Vec<_> = (0..=255).map(|g| gradient(g).g).collect();
     assert!(greens.is_sorted());
     greens.dedup();
-    assert!(greens.len() >= 254, "only {} distinct greens", greens.len());
+    // At lightness +1, round(0.99 * g + 2.55) spans 3..=255.
+    assert_eq!(greens.len(), 253, "expected every green value in 3..=255");
 }
 
 #[test]
