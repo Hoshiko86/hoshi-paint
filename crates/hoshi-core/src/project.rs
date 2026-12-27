@@ -5,7 +5,7 @@ use std::io::{Read, Write};
 mod read;
 
 pub(super) const MAGIC: &[u8; 8] = b"HOSHIPNT";
-const VERSION: u32 = 2;
+const VERSION: u32 = 3;
 pub(super) const NAME_LIMIT: usize = 1024;
 
 /// Layer names must be nonblank and fit the format's UTF-8 byte limit.
@@ -57,6 +57,9 @@ pub enum ProjectError {
     InvalidData,
     #[error("unsupported project version {0}")]
     UnsupportedVersion(u32),
+    /// A recognized version uses an unsupported feature.
+    #[error("unsupported project feature")]
+    NewerFeature,
     #[error("document exceeds project limits")]
     InvalidDocument,
     #[error("active shape")]
@@ -143,7 +146,7 @@ impl Document {
         self.checkpoint(before, HistoryLabel::FlattenForSave)?;
         Ok(())
     }
-    /// Stream V2 tile records without allocating an encoded copy of the document.
+    /// Stream V3 tile records without allocating an encoded copy of the document.
     pub fn write_project(&self, output: impl Write) -> Result<(), ProjectError> {
         let finished = self.project_floating_layer()?;
         self.write_project_layers(output, finished.as_ref())
@@ -190,6 +193,8 @@ impl Document {
         ] {
             w.number(value)?;
         }
+        w.bytes(&[0; 3])?; // one u8 each for pixel_format, blend_space and flags
+        w.number(0)?; // document chunks
         for (index, layer) in self.state.layers.iter().enumerate() {
             let pixels = project_pixels(index, layer, finished);
             let name = layer.name.as_bytes();
@@ -199,20 +204,19 @@ impl Document {
             w.number(u32::try_from(name.len()).map_err(|_| ProjectError::InvalidDocument)?)?;
             w.bytes(name)?;
             w.bytes(&[u8::from(layer.visible), layer.opacity])?;
+            w.number(0)?; // layer chunks
             let c = pixels.background();
             w.bytes(&[c.r, c.g, c.b, c.a])?;
-            let count = pixels.tile_positions().count();
-            w.number(u32::try_from(count).map_err(|_| ProjectError::InvalidDocument)?)?;
-            for (tx, ty) in pixels.tile_positions() {
+            let tiles = || {
+                pixels
+                    .shared_tiles()
+                    .filter(|(_, _, tile)| tile.colors().iter().any(|&color| color != c))
+            };
+            w.number(u32::try_from(tiles().count()).map_err(|_| ProjectError::InvalidDocument)?)?;
+            for (tx, ty, tile) in tiles() {
                 w.number(tx)?;
                 w.number(ty)?;
-                let (x0, y0) = (tx * TILE_SIZE, ty * TILE_SIZE);
-                for y in y0..(y0 + TILE_SIZE).min(self.height()) {
-                    for x in x0..(x0 + TILE_SIZE).min(self.width()) {
-                        let c = pixels.get(x, y);
-                        w.bytes(&[c.r, c.g, c.b, c.a])?;
-                    }
-                }
+                w.tile(tile.colors())?;
             }
         }
         let crc = w.crc.finalize();
@@ -228,15 +232,15 @@ impl Document {
             .iter()
             .enumerate()
             .map(|(index, layer)| {
-                16u64
+                18u64
                     + layer.name.len() as u64
                     + project_pixels(index, layer, finished.as_ref())
                         .tile_positions()
                         .count() as u64
-                        * (8 + u64::from(TILE_SIZE) * u64::from(TILE_SIZE) * 4)
+                        * (13 + u64::from(TILE_SIZE) * u64::from(TILE_SIZE) * 4)
             })
             .sum::<u64>()
-            + 36;
+            + 43;
         let _memory = MemoryReservation::new(estimate).map_err(|_| ProjectError::MemoryLimit)?;
         let mut output = Vec::new();
         output
@@ -262,6 +266,43 @@ struct CheckedWriter<W> {
     crc: crc32fast::Hasher,
 }
 impl<W: Write> CheckedWriter<W> {
+    fn tile(&mut self, colors: &[Color]) -> Result<(), ProjectError> {
+        let size = colors.len() * 4;
+        let bound = lz4_flex::block::get_maximum_output_size(size);
+        if let Ok(_memory) = MemoryReservation::new((size + bound) as u64)
+            && let Some((codec, payload)) = Self::encode_tile(colors, bound)
+        {
+            self.bytes(&[codec])?;
+            self.number(u32::try_from(payload.len()).map_err(|_| ProjectError::InvalidDocument)?)?;
+            return self.bytes(&payload);
+        }
+
+        self.bytes(&[0])?;
+        self.number(u32::try_from(size).map_err(|_| ProjectError::InvalidDocument)?)?;
+        for c in colors {
+            self.bytes(&[c.r, c.g, c.b, c.a])?;
+        }
+        Ok(())
+    }
+
+    fn encode_tile(colors: &[Color], bound: usize) -> Option<(u8, Vec<u8>)> {
+        let mut raw = Vec::new();
+        raw.try_reserve(colors.len() * 4).ok()?;
+        let mut compressed = Vec::new();
+        compressed.try_reserve(bound).ok()?;
+        compressed.resize(bound, 0);
+        for c in colors {
+            raw.extend_from_slice(&[c.r, c.g, c.b, c.a]);
+        }
+        let length = lz4_flex::block::compress_into(&raw, &mut compressed).ok()?;
+        if length < raw.len() {
+            compressed.truncate(length);
+            Some((1, compressed))
+        } else {
+            Some((0, raw))
+        }
+    }
+
     fn bytes(&mut self, bytes: &[u8]) -> Result<(), ProjectError> {
         self.inner.write_all(bytes)?;
         self.crc.update(bytes);
@@ -406,7 +447,20 @@ mod tests {
         Arc::make_mut(&mut d.state.layers[0].pixels)
             .set(0, 0, Color::rgba(1, 2, 3, 4))
             .unwrap();
-        let original = d.encode_project().unwrap();
+        let mut original = MAGIC.to_vec();
+        for n in [2u32, 1, 1, 96_000, 0, 1, 1] {
+            original.extend_from_slice(&n.to_le_bytes());
+        }
+        original.extend_from_slice(&[b'A', 1, 255, 255, 255, 255, 255]);
+        for n in [1u32, 0, 0] {
+            original.extend_from_slice(&n.to_le_bytes());
+        }
+        original.extend_from_slice(&[1, 2, 3, 4]);
+        original.extend_from_slice(&crc32fast::hash(&original).to_le_bytes());
+        assert_eq!(
+            Document::decode_project(&original).unwrap().snapshot(),
+            d.snapshot()
+        );
         for end in 0..original.len() {
             assert!(
                 matches!(
@@ -513,6 +567,23 @@ mod tests {
         bytes[end..].copy_from_slice(&crc.to_le_bytes());
     }
     #[test]
+    fn default_only_tile_loads_as_an_empty_layer() {
+        let d = Document::new_with_background(2, 1, 96., Color::rgba(1, 2, 3, 0)).unwrap();
+        let mut bytes = d.encode_project().unwrap();
+        bytes.truncate(bytes.len() - 8); // replace the zero tile count and checksum
+        for n in [1u32, 0, 0] {
+            bytes.extend_from_slice(&n.to_le_bytes());
+        }
+        bytes.push(0);
+        bytes.extend_from_slice(&8u32.to_le_bytes());
+        bytes.extend_from_slice(&[1, 2, 3, 0, 1, 2, 3, 0]);
+        bytes.extend_from_slice(&crc32fast::hash(&bytes).to_le_bytes());
+        let loaded = Document::decode_project(&bytes).unwrap();
+        assert_eq!(loaded.snapshot(), d.snapshot());
+        assert_eq!(loaded.layers()[0].pixels.tile_positions().count(), 0);
+    }
+
+    #[test]
     fn layered_round_trip_preserves_data_and_excludes_history() {
         let mut d = Document::from_rgba(
             2,
@@ -545,7 +616,7 @@ mod tests {
     fn corrupt_or_hostile_projects_are_rejected_before_allocation() {
         let original = Document::new(2, 2).unwrap().encode_project().unwrap();
         let mut bytes = original.clone();
-        bytes[38] ^= 1;
+        bytes[45] ^= 1;
         assert!(matches!(
             Document::decode_project(&bytes).err().unwrap(),
             ProjectError::Checksum
@@ -560,7 +631,7 @@ mod tests {
             Document::decode_project(&bytes).err().unwrap(),
             ProjectError::UnsupportedVersion(99)
         ));
-        for (offset, value) in [(12, u32::MAX), (24, 32), (28, 33), (32, u32::MAX)] {
+        for (offset, value) in [(12, u32::MAX), (24, 32), (28, 33), (39, u32::MAX)] {
             let mut bytes = original.clone();
             bytes[offset..offset + 4].copy_from_slice(&value.to_le_bytes());
             checksum(&mut bytes);
@@ -577,6 +648,49 @@ mod tests {
 #[cfg(test)]
 mod streaming_tests {
     use super::*;
+
+    #[test]
+    fn save_streams_raw_tile_at_memory_limit() {
+        // Isolate the process-wide budget from concurrent tests.
+        const CHILD: &str = "HOSHI_PROJECT_SAVE_BUDGET_TEST";
+        if std::env::var_os(CHILD).is_none() {
+            let output = std::process::Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "project::streaming_tests::save_streams_raw_tile_at_memory_limit",
+                    "--nocapture",
+                ])
+                .env(CHILD, "1")
+                .output()
+                .unwrap();
+            let stdout = String::from_utf8_lossy(&output.stdout);
+            let stderr = String::from_utf8_lossy(&output.stderr);
+            assert!(output.status.success(), "{stdout}\n{stderr}");
+            assert!(stdout.contains("running 1 test"), "{stdout}");
+            return;
+        }
+
+        let make_document = || {
+            let mut d = Document::new(16, 16).unwrap();
+            Arc::make_mut(&mut d.state.layers[0].pixels)
+                .set(0, 0, Color::rgba(1, 2, 3, 4))
+                .unwrap();
+            d
+        };
+        let d = make_document();
+        let budget = memory_budget();
+        configure_memory_budget(memory_usage()).unwrap();
+        let mut bytes = Vec::new();
+        d.write_project(&mut bytes).unwrap();
+        drop(d);
+        let size = 16 * 16 * 4;
+        let codec = bytes.len() - 4 - size - 5; // checksum, payload, codec and length
+        assert_eq!(bytes[codec], 0);
+        let loaded = Document::decode_project(&bytes).unwrap();
+        configure_memory_budget(budget).unwrap();
+        assert_eq!(loaded.snapshot(), make_document().snapshot());
+    }
+
     #[test]
     fn full_dimension_sparse_project_streams_one_changed_tile_and_preserves_far_corner() {
         let mut d = Document::new_with_background(
@@ -592,7 +706,7 @@ mod streaming_tests {
             .unwrap();
         let mut bytes = Vec::new();
         d.write_project(&mut bytes).unwrap();
-        assert_eq!(u32::from_le_bytes(bytes[8..12].try_into().unwrap()), 2);
+        assert_eq!(u32::from_le_bytes(bytes[8..12].try_into().unwrap()), 3);
         assert!(bytes.len() < 70_000);
         let loaded = Document::read_project(std::io::Cursor::new(bytes)).unwrap();
         assert_eq!(loaded.snapshot(), d.snapshot());
@@ -609,7 +723,7 @@ mod streaming_tests {
         );
     }
     #[test]
-    fn legacy_dense_v1_import_preserves_hidden_rgb_and_upgrades_to_v2() {
+    fn legacy_dense_v1_import_preserves_hidden_rgb_and_upgrades_to_v3() {
         let mut bytes = MAGIC.to_vec();
         for n in [1, 2, 1, 96_000, 0, 1, 1] {
             bytes.extend_from_slice(&u32::to_le_bytes(n));
@@ -626,7 +740,7 @@ mod streaming_tests {
         );
         assert_eq!(
             u32::from_le_bytes(loaded.encode_project().unwrap()[8..12].try_into().unwrap()),
-            2
+            3
         );
     }
     #[test]
@@ -636,8 +750,9 @@ mod streaming_tests {
         pixels.set(0, 0, Color::rgba(255, 0, 0, 255)).unwrap();
         pixels.set(128, 0, Color::rgba(0, 0, 255, 255)).unwrap();
         let mut bytes = d.encode_project().unwrap();
-        let first = 32 + 4 + "Background".len() + 2 + 4 + 4;
-        let second = first + 8 + 128 * 128 * 4;
+        let first = 39 + 4 + "Background".len() + 2 + 4 + 4 + 4;
+        let length = u32::from_le_bytes(bytes[first + 9..first + 13].try_into().unwrap());
+        let second = first + 13 + length as usize;
         let coordinates = bytes[first..first + 8].to_vec();
         bytes[second..second + 8].copy_from_slice(&coordinates);
         let end = bytes.len() - 4;

@@ -46,5 +46,6 @@
   "error_project_checksum": "La suma de comprobación del proyecto no coincide; el archivo puede estar dañado.",
   "error_project_invalid_data": "El archivo está truncado o contiene datos de proyecto no válidos.",
   "error_project_invalid_document": "El documento supera los límites admitidos de dimensiones, capas, resolución o nombres de capa.",
+  "error_project_newer_feature": "Este proyecto usa una función que requiere una versión más reciente de Hoshi Paint.",
   "error_project_version": "Esta versión no admite la versión de proyecto {version}."
 }

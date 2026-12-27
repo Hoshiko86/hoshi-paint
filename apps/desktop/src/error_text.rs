@@ -57,6 +57,7 @@ pub(crate) const KEYS: &[&str] = &[
     "error_project_checksum",
     "error_project_invalid_data",
     "error_project_invalid_document",
+    "error_project_newer_feature",
     "error_project_version",
     "palette_error_color",
     "palette_error_folder",
@@ -187,10 +188,15 @@ pub(crate) fn file(text: &Localizer, error: &FileError) -> String {
         FileError::Image(error) => return with_detail(text, "error_file_image", error),
         FileError::PngDecode(error) => return with_detail(text, "error_file_png", error),
         FileError::PngEncode(error) => return with_detail(text, "error_file_png", error),
+        FileError::InvalidProject(
+            error @ (ProjectError::NewerFeature | ProjectError::MemoryLimit),
+        )
+        | FileError::Project(error) => {
+            return project(text, error);
+        }
         FileError::InvalidProject(error) => {
             return with_detail(text, "error_file_invalid_project", &project(text, error));
         }
-        FileError::Project(error) => return project(text, error),
         FileError::InvalidDimensions => {
             return text.format(
                 "error_file_dimensions",
@@ -235,6 +241,7 @@ pub(crate) fn project(text: &Localizer, error: &ProjectError) -> String {
                 &[("version", &version.to_string())],
             );
         }
+        ProjectError::NewerFeature => "error_project_newer_feature",
         ProjectError::InvalidDocument => "error_project_invalid_document",
         ProjectError::ActiveShape => "error_commit_shape_before_save",
         ProjectError::Checksum => "error_project_checksum",
@@ -298,6 +305,35 @@ mod tests {
             super::palette(&spanish, &rollback),
             "El destino de la paleta es de solo lectura. Tampoco se pudo restaurar el archivo de paleta: Elige un archivo, no una carpeta."
         );
+    }
+
+    #[test]
+    fn newer_project_feature_follows_the_selected_locale() {
+        use crate::localization::{Localizer, select_preferred};
+        for (locale, expected) in [
+            (
+                "en-US",
+                "This project uses a feature that needs a newer version of Hoshi Paint.",
+            ),
+            (
+                "es-ES",
+                "Este proyecto usa una función que requiere una versión más reciente de Hoshi Paint.",
+            ),
+        ] {
+            let text = Localizer::new(&select_preferred([locale]));
+            let error = super::FileError::InvalidProject(hoshi_core::ProjectError::NewerFeature);
+            assert_eq!(super::file(&text, &error), expected);
+        }
+    }
+
+    #[test]
+    fn project_memory_limit_has_no_invalid_project_prefix() {
+        use crate::localization::{Localizer, select_preferred};
+        for locale in ["en-US", "es-ES"] {
+            let text = Localizer::new(&select_preferred([locale]));
+            let error = super::FileError::InvalidProject(hoshi_core::ProjectError::MemoryLimit);
+            assert_eq!(super::file(&text, &error), text.text("error_memory_limit"));
+        }
     }
 
     #[test]

@@ -46,5 +46,6 @@
   "error_project_checksum": "Project error. A failed integrity check suggests possible file damage.",
   "error_project_invalid_data": "Project error. Stored data is incomplete or malformed.",
   "error_project_invalid_document": "Project error. Document properties exceed supported limits.",
+  "error_project_newer_feature": "Project error. The file is valid but uses a format feature this build does not support yet.",
   "error_project_version": "Project error. {version} identifies the file format revision."
 }
