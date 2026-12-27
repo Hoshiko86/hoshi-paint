@@ -71,7 +71,7 @@
    }
   ]
  },
- "generated": "2026-12-27T00:19:12+00:00",
+ "generated": "2026-12-27T00:20:44+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 2,
@@ -98,11 +98,11 @@
     "deferred": 1,
     "answered_at": "2026-12-26T22:41:59+00:00"
    },
-   "active_seconds": 11169,
-   "elapsed_seconds": 21242,
+   "active_seconds": 10985,
+   "elapsed_seconds": 21334,
    "started": "2026-12-26T18:25:10+00:00",
    "finished": null,
-   "run_started": "2026-12-27T00:05:00Z",
+   "run_started": "2026-12-27T00:20:42Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52029011460"
   },
   {
@@ -119,33 +119,12 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2272,
-   "elapsed_seconds": 2274,
+   "active_seconds": 2364,
+   "elapsed_seconds": 2366,
    "started": "2026-12-26T23:41:18+00:00",
    "finished": null,
    "run_started": "2026-12-27T00:00:03Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52028438010"
-  },
-  {
-   "issue": 1069,
-   "title": "[FX-3] Repeat the last effect in the controller",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1069",
-   "pr": 1071,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1071",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 0,
-   "elapsed_seconds": 2402,
-   "started": "2026-12-25T23:40:21+00:00",
-   "finished": "2026-12-26T00:20:23+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1071"
   },
   {
    "issue": 1072,
