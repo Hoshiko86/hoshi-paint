@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 4,
+  "slots_used": 2,
   "slots": 4,
   "up_next": [
    {
@@ -9,10 +9,10 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1146",
     "first": false,
     "state": "files",
-    "waits": "apps/desktop/i18n/context/history.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/history.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/tests/effects.rs in use by #1138, PR 1186",
+    "waits": "apps/desktop/i18n/context/history.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/history.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/tests/effects.rs in use by PR 1186, PR 1190",
     "held_by": [
-     "#1138",
-     "PR 1186"
+     "PR 1186",
+     "PR 1190"
     ]
    },
    {
@@ -29,7 +29,7 @@
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
    {
     "pr": 1159,
@@ -48,10 +48,10 @@
     "title": "[SHAPES-1] Diamond, Trapezoid, Parallelogram, Triangle and Right Triangle shapes",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1186",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 2 more",
+    "waits": "CI running: core (macos-latest), core (windows-latest)",
     "auto": true,
     "opened": "2026-12-27T08:09:11Z",
-    "since": "2026-12-27T09:10:24Z",
+    "since": "2026-12-27T09:10:30Z",
     "runner_wait_since": "2026-12-27T09:10:30Z",
     "blocks": [
      1146,
@@ -71,6 +71,20 @@
     "blocks": []
    },
    {
+    "pr": 1190,
+    "title": "[FX-17] Pixelate averages the whole cell instead of its four corners",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1190",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-27T09:19:05Z",
+    "since": "2026-12-27T09:19:10Z",
+    "runner_wait_since": null,
+    "blocks": [
+     1146
+    ]
+   },
+   {
     "pr": 1180,
     "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1180",
@@ -84,10 +98,10 @@
    }
   ]
  },
- "generated": "2026-12-27T09:12:32+00:00",
+ "generated": "2026-12-27T09:19:20+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 3,
+ "active": 4,
  "rows": [
   {
    "issue": 1154,
@@ -104,11 +118,32 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 0,
-   "elapsed_seconds": 24175,
+   "elapsed_seconds": 24583,
    "started": "2026-12-27T02:29:37+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/issues/1154"
+  },
+  {
+   "issue": 1138,
+   "title": "[FX-17] Pixelate averages the whole cell instead of its four corners",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1138",
+   "pr": 1190,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1190",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 15,
+   "elapsed_seconds": 15,
+   "started": "2026-12-27T09:19:05+00:00",
+   "finished": null,
+   "run_started": "2026-12-27T09:19:09Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52087107933"
   },
   {
    "issue": 1145,
@@ -117,19 +152,19 @@
    "pr": 1180,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1180",
    "phase": "ci",
-   "label": "Code scanning is running",
+   "label": "CI is running",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 5224,
-   "elapsed_seconds": 7279,
+   "active_seconds": 5632,
+   "elapsed_seconds": 7687,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": "2026-12-27T09:01:30Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52085087091"
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52085087004"
   },
   {
    "issue": 1173,
@@ -145,8 +180,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 3801,
-   "elapsed_seconds": 3801,
+   "active_seconds": 4209,
+   "elapsed_seconds": 4209,
    "started": "2026-12-27T08:09:11+00:00",
    "finished": null,
    "run_started": "2026-12-27T09:10:06Z",
