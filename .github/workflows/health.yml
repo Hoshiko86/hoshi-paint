@@ -64,12 +64,16 @@ jobs:
           # GitHub shut down 18 of 20 runners mid-test twice on 2026-12-27
           # ("runner has received a shutdown signal"). Print memory and disk
           # every minute so a killed runner leaves a trace in its log, and cap
-          # memory (KiB) so a mutant that allocates without bound fails its
-          # own tests instead of taking the runner down.
+          # each process at 6 GiB of address space (in KiB) so a mutant that
+          # allocates without bound fails its own tests instead of taking the
+          # runner down. 6 GiB leaves room for the budget tests' child
+          # processes to overlap on a 16 GB runner; the suite passes under it.
           ( while sleep 60; do
               echo "resources: $(free -m | awk '/Mem:/{print $3 " of " $2 " MB used"}'), $(df -m / | awk 'NR==2{print $4 " MB disk free"}')"
             done ) &
-          ulimit -v 12000000
+          logger=$!
+          trap 'kill "$logger" 2>/dev/null' EXIT
+          ulimit -v 6291456
           set +e
           cargo mutants --package hoshi-core --package hoshi-controller \
             --shard "${{ matrix.shard }}/20" --sharding round-robin \
