@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [
    {
@@ -9,16 +9,30 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1128",
     "first": false,
     "state": "files",
-    "waits": "crates/hoshi-core/tests/effects.rs in use by #1123",
+    "waits": "crates/hoshi-core/tests/effects.rs in use by PR 1134",
     "held_by": [
-     "#1123"
+     "PR 1134"
     ]
    }
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
+   {
+    "pr": 1134,
+    "title": "[FX-15] Gaussian Blur rounds instead of truncating (alpha and encoded RGB)",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1134",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-27T00:00:00Z",
+    "since": "2026-12-27T00:00:04Z",
+    "runner_wait_since": null,
+    "blocks": [
+     1128
+    ]
+   },
    {
     "pr": 1118,
     "title": "ADRs: effect math rule, .hoshi V3, zoom-out averaging, linear-light option",
@@ -57,32 +71,11 @@
    }
   ]
  },
- "generated": "2026-12-26T23:59:19+00:00",
+ "generated": "2026-12-27T00:00:18+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 2,
+ "agents_working": 1,
  "active": 2,
  "rows": [
-  {
-   "issue": 1123,
-   "title": "[FX-15] Gaussian Blur rounds instead of truncating (alpha and encoded RGB)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1123",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 1079,
-   "elapsed_seconds": 1081,
-   "started": "2026-12-26T23:41:18+00:00",
-   "finished": null,
-   "run_started": "2026-12-26T23:41:20Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52026418925"
-  },
   {
    "issue": 1124,
    "title": "[FMT-1] Save .hoshi version 3: lz4 tiles, room for 16-bit, linear light and extension chunks (ADR 0020)",
@@ -105,12 +98,33 @@
     "deferred": 1,
     "answered_at": "2026-12-26T22:41:59+00:00"
    },
-   "active_seconds": 9976,
-   "elapsed_seconds": 20049,
+   "active_seconds": 10035,
+   "elapsed_seconds": 20108,
    "started": "2026-12-26T18:25:10+00:00",
    "finished": null,
    "run_started": "2026-12-26T23:40:07Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52026276626"
+  },
+  {
+   "issue": 1123,
+   "title": "[FX-15] Gaussian Blur rounds instead of truncating (alpha and encoded RGB)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1123",
+   "pr": 1134,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1134",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 1,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 1138,
+   "elapsed_seconds": 1140,
+   "started": "2026-12-26T23:41:18+00:00",
+   "finished": null,
+   "run_started": "2026-12-27T00:00:03Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52028438010"
   },
   {
    "issue": 1067,
@@ -297,7 +311,7 @@
     "deferred": 3,
     "answered_at": "2026-12-26T06:09:36+00:00"
    },
-   "active_seconds": 2453,
+   "active_seconds": 2450,
    "elapsed_seconds": 2453,
    "started": "2026-12-26T05:40:50+00:00",
    "finished": "2026-12-26T06:21:43+00:00",
