@@ -28,3 +28,4 @@ mod settings;
 mod shape_editing;
 mod styles;
 mod support;
+mod work_budgets;

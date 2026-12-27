@@ -51,6 +51,17 @@ impl Miss {
     }
 }
 
+/// Cumulative tile work since controller creation or the last explicit reset.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct RenderStats {
+    /// Committed document tiles composited on cache misses.
+    pub committed_tiles: u64,
+    /// Live preview tiles composited on cache misses.
+    pub live_tiles: u64,
+    /// Tile mip chains built for minified views.
+    pub mip_builds: u64,
+}
+
 #[derive(Default)]
 pub(super) struct CompositeCache {
     entries: HashMap<Key, Entry>,
@@ -59,19 +70,17 @@ pub(super) struct CompositeCache {
     bytes: u64,
     clock: u64,
     size: (u32, u32),
-    #[cfg(test)]
-    composites: usize,
+    pub(super) stats: RenderStats,
     #[cfg(test)]
     threads: Option<usize>,
-    #[cfg(test)]
-    live_builds: usize,
-    #[cfg(test)]
-    mip_builds: usize,
 }
 
 impl CompositeCache {
     pub(super) fn clear(&mut self) {
-        *self = Self::default();
+        *self = Self {
+            stats: self.stats,
+            ..Self::default()
+        };
     }
 
     pub(super) fn sync_size(&mut self, doc: &Document) {
@@ -152,10 +161,7 @@ impl CompositeCache {
         }
         entry.mips = Some(mips);
         self.bytes += bytes;
-        #[cfg(test)]
-        {
-            self.mip_builds += 1;
-        }
+        self.stats.mip_builds += 1;
         Ok(())
     }
 
@@ -226,12 +232,9 @@ impl CompositeCache {
         self.clock += 1;
         if key.2.is_some() {
             self.live.insert(key);
-        }
-        #[cfg(test)]
-        if key.2.is_some() {
-            self.live_builds += 1;
+            self.stats.live_tiles += 1;
         } else {
-            self.composites += 1;
+            self.stats.committed_tiles += 1;
         }
         self.bytes += size_of_val(pixels.as_slice()) as u64;
         self.recency.insert((self.clock, key));
@@ -387,7 +390,7 @@ mod tests {
                 c.zoom_at(0., 0., zoom).unwrap();
                 c.cached_viewport_into::<PreviewImage>(384, 128, 1.);
                 c.reset_view();
-                c.composite_cache.get_mut().live_builds
+                c.composite_cache.get_mut().stats.live_tiles
             };
             assert_eq!(render(&mut c), 2);
             assert_eq!(render(&mut c), 2);
@@ -404,7 +407,7 @@ mod tests {
         let mut c = Controller::new(300, 200).unwrap();
         c.zoom_at(0., 0., 0.25).unwrap();
         let before = c.cached_viewport_into::<PreviewImage>(75, 50, 1.);
-        assert_eq!(c.composite_cache.get_mut().mip_builds, 6);
+        assert_eq!(c.composite_cache.get_mut().stats.mip_builds, 6);
         c.set_tool(Tool::Brush).unwrap();
         c.set_brush_width(12.).unwrap();
         c.pointer_down(10., 10.).unwrap();
@@ -412,24 +415,24 @@ mod tests {
         c.pointer_up().unwrap();
         let after = c.cached_viewport_into::<PreviewImage>(75, 50, 1.);
         assert!(before.rgba != after.rgba);
-        assert_eq!(c.composite_cache.get_mut().mip_builds, 7);
+        assert_eq!(c.composite_cache.get_mut().stats.mip_builds, 7);
     }
 
     #[test]
     fn unchanged_tiles_are_reused() {
         let mut c = Controller::new(300, 200).unwrap();
         c.cached_document_into::<PreviewImage>();
-        assert_eq!(c.composite_cache.get_mut().composites, 6);
+        assert_eq!(c.composite_cache.get_mut().stats.committed_tiles, 6);
         c.cached_viewport_into::<PreviewImage>(300, 200, 1.);
-        assert_eq!(c.composite_cache.get_mut().composites, 6);
+        assert_eq!(c.composite_cache.get_mut().stats.committed_tiles, 6);
         c.set_tool(Tool::Brush).unwrap();
         c.pointer_down(30., 30.).unwrap();
         c.pointer_move(50., 50.).unwrap();
         c.cached_document_into::<PreviewImage>();
-        assert_eq!(c.composite_cache.get_mut().composites, 6);
+        assert_eq!(c.composite_cache.get_mut().stats.committed_tiles, 6);
         c.pointer_up().unwrap();
         c.cached_document_into::<PreviewImage>();
-        assert_eq!(c.composite_cache.get_mut().composites, 7);
+        assert_eq!(c.composite_cache.get_mut().stats.committed_tiles, 7);
     }
 
     #[test]
@@ -508,14 +511,15 @@ mod tests {
         let cache = c.composite_cache.get_mut();
         cache.threads = Some(1);
         cache.prefetch(&c.document, &tiles);
-        assert_eq!(cache.composites, 4);
+        assert_eq!(cache.stats.committed_tiles, 4);
 
         cache.clear();
+        cache.stats = Default::default();
         cache.threads = Some(4);
         // All 16 narrow pixel buffers fit in 8 KiB, their signatures do not.
         configure_memory_budget(64 * 1024).unwrap();
         cache.prefetch(&c.document, &tiles);
-        assert!((1..4).contains(&cache.composites));
+        assert!((1..4).contains(&cache.stats.committed_tiles));
         assert_eq!(
             c.cached_document_into::<PreviewImage>().rgba,
             c.thumbnail(1, 128 * 16).rgba
@@ -531,7 +535,7 @@ mod tests {
         let mut c = Controller::new(2048, 2048).unwrap();
         c.zoom_at(0., 0., 0.5).unwrap();
         c.cached_viewport_into::<PreviewImage>(1024, 1024, 1.);
-        assert_eq!(c.composite_cache.get_mut().composites, 16 * 16);
+        assert_eq!(c.composite_cache.get_mut().stats.committed_tiles, 16 * 16);
     }
 
     #[test]
