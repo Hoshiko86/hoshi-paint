@@ -1,5 +1,8 @@
 use hoshi_core::{Color, ColorProfile, DisplayTransform, Document, ProfileError, ProjectError};
-use moxcms::{ColorProfile as Icc, DataColorSpace, ProfileClass};
+use moxcms::{
+    ColorProfile as Icc, DataColorSpace, LutMultidimensionalType, LutWarehouse, ProfileClass,
+    ToneReprCurve,
+};
 
 fn parse(profile: Icc) -> ColorProfile {
     ColorProfile::from_icc(&profile.encode().unwrap()).unwrap()
@@ -41,6 +44,46 @@ fn srgb_requires_matching_colorants_and_all_three_curves() {
     input.profile_class = ProfileClass::InputDevice;
     input.blue_trc = Icc::new_adobe_rgb().blue_trc;
     assert!(!parse(input).is_srgb());
+}
+
+#[test]
+fn distinguishable_near_black_values_keep_the_profile() {
+    let mut input = Icc::new_srgb();
+    // At input 10 this changes linear light by less than 0.001 but nearly
+    // two encoded levels. The rest of the curve above the toe is unchanged.
+    let Some(ToneReprCurve::Parametric(params)) = &mut input.red_trc else {
+        panic!("expected parametric sRGB curve");
+    };
+    params[3] = 1. / 16.;
+    let profile = parse(input);
+    assert!(!profile.is_srgb());
+    assert!(
+        Document::default()
+            .with_profile(Some(profile))
+            .profile()
+            .is_some()
+    );
+}
+
+#[test]
+fn transform_tables_override_matching_srgb_curves() {
+    let lut = LutWarehouse::Multidimensional(LutMultidimensionalType {
+        num_input_channels: 3,
+        num_output_channels: 3,
+        grid_points: [0; 16],
+        clut: None,
+        a_curves: vec![],
+        b_curves: vec![ToneReprCurve::Lut(vec![]); 3],
+        m_curves: vec![],
+        matrix: Default::default(),
+        bias: Default::default(),
+    });
+    let mut forward = Icc::new_srgb();
+    forward.lut_a_to_b_perceptual = Some(lut.clone());
+    assert!(!parse(forward).is_srgb());
+    let mut reverse = Icc::new_srgb();
+    reverse.lut_b_to_a_colorimetric = Some(lut);
+    assert!(!parse(reverse).is_srgb());
 }
 
 #[test]
@@ -124,6 +167,21 @@ fn duplicate_corrupt_and_oversized_profile_chunks_are_invalid() {
             Err(ProjectError::InvalidData)
         ));
     }
+}
+
+#[test]
+fn profile_assignment_leaves_undo_and_redo_history_unchanged() {
+    let mut doc = Document::new(1, 1).unwrap();
+    let original = doc.snapshot();
+    assert!(doc.fill_selection(Color::rgba(1, 2, 3, 255)).unwrap());
+    let painted = doc.snapshot();
+    doc = doc.with_profile(Some(parse(Icc::new_display_p3())));
+    assert_eq!(doc.snapshot(), painted);
+    assert!(doc.undo().unwrap());
+    doc = doc.with_profile(Some(parse(Icc::new_display_p3())));
+    assert_eq!(doc.snapshot(), original);
+    assert!(doc.redo().unwrap());
+    assert_eq!(doc.snapshot(), painted);
 }
 
 #[test]

@@ -179,8 +179,11 @@ impl Document {
     }
 
     /// Assigns a newly opened document's profile without changing pixels or history.
+    /// Leaves the document unchanged if undo or redo history exists.
     pub fn with_profile(mut self, profile: Option<ColorProfile>) -> Self {
-        self.state.profile = profile.filter(|p| !p.is_srgb()).map(Arc::new);
+        if self.undo_len() == 0 && self.redo_len() == 0 {
+            self.state.profile = profile.filter(|p| !p.is_srgb()).map(Arc::new);
+        }
         self
     }
 

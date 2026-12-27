@@ -59,10 +59,20 @@ impl ColorProfile {
         &self.bytes
     }
 
-    /// Compares XYZ colorants and each channel's tone curve at all 8-bit inputs.
+    /// Requires a matrix profile with matching colorants and less than half
+    /// an encoded sRGB level of error at every 8-bit input on each channel.
     pub fn is_srgb(&self) -> bool {
         let srgb = Icc::new_srgb();
         let p = &self.parsed;
+        if p.lut_a_to_b_perceptual.is_some()
+            || p.lut_a_to_b_colorimetric.is_some()
+            || p.lut_a_to_b_saturation.is_some()
+            || p.lut_b_to_a_perceptual.is_some()
+            || p.lut_b_to_a_colorimetric.is_some()
+            || p.lut_b_to_a_saturation.is_some()
+        {
+            return false;
+        }
         if p.colorant_matrix()
             .v
             .iter()
@@ -72,7 +82,12 @@ impl ColorProfile {
         {
             return false;
         }
-        let Some(reference) = srgb.red_trc.and_then(|t| t.make_linear_evaluator().ok()) else {
+        let Some(curve) = srgb.red_trc else {
+            return false;
+        };
+        let (Ok(reference), Ok(encode)) =
+            (curve.make_linear_evaluator(), curve.make_gamma_evaluator())
+        else {
             return false;
         };
         [&p.red_trc, &p.green_trc, &p.blue_trc]
@@ -84,7 +99,9 @@ impl ColorProfile {
                 };
                 (0..=255u8).all(|i| {
                     let x = f32::from(i) / 255.;
-                    (actual.evaluate_value(x) - reference.evaluate_value(x)).abs() <= 0.002
+                    let expected = encode.evaluate_value(reference.evaluate_value(x));
+                    let encoded = encode.evaluate_value(actual.evaluate_value(x));
+                    (encoded - expected).abs() < 0.5 / 255.
                 })
             })
     }
