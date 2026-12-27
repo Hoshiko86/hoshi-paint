@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-27T10:42:45+00:00",
+ "generated": "2026-12-27T13:05:48+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "6124c1d",
+ "sha": "1b1038f",
  "metrics": {
   "coverage": {
    "crates": [
@@ -43,17 +43,17 @@
     {
      "kind": "Logic (unit)",
      "what": "core and controller unit tests in src/",
-     "count": 227
+     "count": 233
     },
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 668
+     "count": 703
     },
     {
      "kind": "UI (headless)",
      "what": "desktop tests on Slint's testing backend",
-     "count": 484
+     "count": 491
     },
     {
      "kind": "Native smoke",
@@ -66,7 +66,7 @@
      "count": 263
     }
    ],
-   "total": 1656,
+   "total": 1704,
    "ci": {
     "executed": 1409,
     "failures": 0,
@@ -325,14 +325,14 @@
    "done_percent": 37.3,
    "as_of": "2026-12-26",
    "doc_changed": "2026-12-27T02:32:08Z",
-   "merged_since": 18,
+   "merged_since": 24,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 422,
+    "issues": 425,
     "with_questions": 56,
-    "percent_clean": 86.7,
+    "percent_clean": 86.8,
     "questions": 68,
     "owner_pings": 24,
     "worst": [
@@ -399,39 +399,21 @@
     ]
    },
    "cycle": {
-    "closed": 344,
-    "median_hours": 0.72,
+    "closed": 350,
+    "median_hours": 0.74,
     "p85_hours": 3.96,
     "in_progress": [
      {
-      "number": 1199,
-      "title": "[MSEL-2] Move Selection tool in the controller",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1199",
-      "started": "2026-12-27T10:41:56+00:00"
+      "number": 1205,
+      "title": "[MSEL-3] Move Selection button, M cycle and handles in the desktop app",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1205",
+      "started": "2026-12-27T12:41:10+00:00"
      },
      {
-      "number": 1155,
-      "title": "[PERF-4] Fast tile compositing on every core (byte-identical)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1155",
-      "started": "2026-12-27T10:40:36+00:00"
-     },
-     {
-      "number": 1154,
-      "title": "[PERF-6] Canvas redraws at most once per event-loop turn while the pointer moves",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1154",
-      "started": "2026-12-27T02:29:37+00:00"
-     },
-     {
-      "number": 1149,
-      "title": "[ICC-2] Core: documents carry an RGB color profile (Display P3, Adobe RGB) through history and .hoshi (ADR 0005)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1149",
-      "started": "2026-12-27T09:38:06+00:00"
-     },
-     {
-      "number": 1146,
-      "title": "[CURVES-1] Curves adjustment and curve parameters in core",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1146",
-      "started": "2026-12-27T10:17:33+00:00"
+      "number": 1157,
+      "title": "[PERF-8a] Blocking work-count budgets for the main tools",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1157",
+      "started": "2026-12-27T10:45:57+00:00"
      },
      {
       "number": 1145,
@@ -441,66 +423,6 @@
      }
     ],
     "recent": [
-     {
-      "number": 1073,
-      "title": "[ADJ-6] Hue / Saturation adjustment",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1073",
-      "questions": 1,
-      "owner_pings": 0,
-      "started": "2026-12-26T01:31:48+00:00",
-      "closed": "2026-12-26T02:45:42+00:00",
-      "cycle_hours": 1.23
-     },
-     {
-      "number": 1075,
-      "title": "[FX-5] Adjustments and Effects menus, shortcuts and Repeat (Ctrl+F)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1075",
-      "questions": 1,
-      "owner_pings": 0,
-      "started": "2026-12-26T02:45:58+00:00",
-      "closed": "2026-12-26T03:26:16+00:00",
-      "cycle_hours": 0.67
-     },
-     {
-      "number": 1078,
-      "title": "[ADJ-7] Hue / Saturation menu item and Ctrl+Shift+U",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1078",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-26T03:40:44+00:00",
-      "closed": "2026-12-26T04:13:51+00:00",
-      "cycle_hours": 0.55
-     },
-     {
-      "number": 1079,
-      "title": "[FX-6] Emboss effect (Effects \u2192 Stylize)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1079",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-26T04:14:07+00:00",
-      "closed": "2026-12-26T05:23:10+00:00",
-      "cycle_hours": 1.15
-     },
-     {
-      "number": 1084,
-      "title": "[FX-7] Relief effect (Effects \u2192 Stylize)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1084",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-26T05:40:50+00:00",
-      "closed": "2026-12-26T06:21:47+00:00",
-      "cycle_hours": 0.68
-     },
-     {
-      "number": 1089,
-      "title": "[FX-8] Pixelate effect (Effects \u2192 Distort)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1089",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-26T06:40:55+00:00",
-      "closed": "2026-12-26T07:44:13+00:00",
-      "cycle_hours": 1.05
-     },
      {
       "number": 1091,
       "title": "[ADJ-8] Levels adjustment (Ctrl+L)",
@@ -740,6 +662,66 @@
       "started": "2026-12-27T09:40:59+00:00",
       "closed": "2026-12-27T10:17:13+00:00",
       "cycle_hours": 0.6
+     },
+     {
+      "number": 1149,
+      "title": "[ICC-2] Core: documents carry an RGB color profile (Display P3, Adobe RGB) through history and .hoshi (ADR 0005)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1149",
+      "questions": 1,
+      "owner_pings": 0,
+      "started": "2026-12-27T09:38:06+00:00",
+      "closed": "2026-12-27T10:52:15+00:00",
+      "cycle_hours": 1.24
+     },
+     {
+      "number": 1146,
+      "title": "[CURVES-1] Curves adjustment and curve parameters in core",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1146",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-27T10:17:33+00:00",
+      "closed": "2026-12-27T11:23:01+00:00",
+      "cycle_hours": 1.09
+     },
+     {
+      "number": 1154,
+      "title": "[PERF-6] Canvas redraws at most once per event-loop turn while the pointer moves",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1154",
+      "questions": 1,
+      "owner_pings": 1,
+      "started": "2026-12-27T02:29:37+00:00",
+      "closed": "2026-12-27T11:44:20+00:00",
+      "cycle_hours": 9.25
+     },
+     {
+      "number": 1199,
+      "title": "[MSEL-2] Move Selection tool in the controller",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1199",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-27T10:41:56+00:00",
+      "closed": "2026-12-27T11:50:38+00:00",
+      "cycle_hours": 1.15
+     },
+     {
+      "number": 1155,
+      "title": "[PERF-4] Fast tile compositing on every core (byte-identical)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1155",
+      "questions": 1,
+      "owner_pings": 0,
+      "started": "2026-12-27T10:40:36+00:00",
+      "closed": "2026-12-27T12:06:29+00:00",
+      "cycle_hours": 1.43
+     },
+     {
+      "number": 1126,
+      "title": "[PERF-1] Effects render on every CPU core (ADR 0002 slice 5a)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1126",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-27T12:06:46+00:00",
+      "closed": "2026-12-27T12:43:04+00:00",
+      "cycle_hours": 0.6
      }
     ]
    },
@@ -753,13 +735,13 @@
     "count": 3,
     "percent": 0.3,
     "runner": {
-     "count": 94,
-     "percent": 9.4,
+     "count": 97,
+     "percent": 9.7,
      "by_platform": [
       {
        "platform": "macOS",
-       "count": 94,
-       "delay_minutes": 3670.2
+       "count": 97,
+       "delay_minutes": 3725.2
       }
      ]
     },
@@ -767,8 +749,8 @@
      "count": 1,
      "percent": 0.1
     },
-    "infra_reruns": 95,
-    "reruns": 119,
+    "infra_reruns": 98,
+    "reruns": 122,
     "recent": [
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51187613418",
@@ -809,19 +791,19 @@
     ]
    },
    "main": {
-    "runs": 102,
-    "green": 69,
+    "runs": 101,
+    "green": 68,
     "red": 5,
     "red_no_runner": 7,
     "cancelled": 21,
     "percent": 93.2,
-    "percent_with_no_runner": 85.2,
+    "percent_with_no_runner": 85.0,
     "last": "success"
    },
    "together": {
-    "merges": 217,
-    "unseen": 92,
-    "percent": 42.4,
+    "merges": 223,
+    "unseen": 94,
+    "percent": 42.2,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -873,7 +855,7 @@
     "last_break": "2026-12-21T21:19:05Z",
     "window_days": 30
    },
-   "red_first_try": 244,
+   "red_first_try": 241,
    "minutes": [
     {
      "job": "Linux",
@@ -915,21 +897,31 @@
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 291,
-    "ready_first": 270,
+    "reviewed": 293,
+    "ready_first": 272,
     "percent": 92.8
    },
    "stuck": {
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.22,
-    "merged": 279
+    "merged": 281
    },
    "ok": true
   },
   "auditor": {
    "window_days": 90,
    "audits": [
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1203#issuecomment-8118908513",
+     "result": "evaluated",
+     "commit": "f433265380175272074a9bf359d4f6f55ae4e91f",
+     "tokens": 102926,
+     "date": "2026-12-27T11:11:24Z",
+     "number": 1203,
+     "title": "[PERF-4] Fast tile compositing on every core (byte-identical)",
+     "findings": 3
+    },
     {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1200#issuecomment-8118423827",
      "result": "evaluated",
@@ -1871,21 +1863,21 @@
      "findings": 6
     }
    ],
-   "evaluated": 94,
+   "evaluated": 95,
    "not_evaluated": 0,
    "severity": {
-    "high": 57,
-    "medium": 173,
+    "high": 58,
+    "medium": 175,
     "low": 72
    },
    "novelty": {
-    "new_valid": 286,
+    "new_valid": 289,
     "new_invalid": 3,
     "already_known": 13,
     "unclear": 0
    },
    "dispositions": {
-    "accepted": 185,
+    "accepted": 188,
     "resolved": 2,
     "declined": 10,
     "deferred": 105
@@ -3035,9 +3027,54 @@
     {
      "id": "F5",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1200#issuecomment-8118423827"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1203#issuecomment-8118908513"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1203#issuecomment-8118908513"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1203#issuecomment-8118908513"
     }
    ],
    "findings": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1203#issuecomment-8118908513",
+     "number": 1203,
+     "title": "[PERF-4] Fast tile compositing on every core (byte-identical)",
+     "date": "2026-12-27T11:11:24Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Prefetch reserves every affordable tile up front, so under a tight global budget the first floating-pixel mip allocation fails and that failure is cached, which makes Finish Pixels commit a lower-quality interpolation."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1203#issuecomment-8118908513",
+     "number": 1203,
+     "title": "[PERF-4] Fast tile compositing on every core (byte-identical)",
+     "date": "2026-12-27T11:11:24Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The pending prefetch batch holds one full TileSignature per miss but counts only pixel bytes, so a sparse project with very many layers can queue thousands of tiles whose signatures exceed the budget."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1203#issuecomment-8118908513",
+     "number": 1203,
+     "title": "[PERF-4] Fast tile compositing on every core (byte-identical)",
+     "date": "2026-12-27T11:11:24Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "At 50% zoom under a 64 MiB budget, prefetch fills the 16 MiB cache with base tiles, so building mips for one tile evicts the next tile in sampling order and one frame recomposites about twice as many tiles as it\u2026"
+    },
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1200#issuecomment-8118423827",
@@ -6407,9 +6444,15 @@
   },
   "dependencies": {
    "advisories": {
-    "vulnerabilities": 0,
+    "vulnerabilities": 1,
     "warnings": 12,
-    "items": []
+    "items": [
+     {
+      "id": "RUSTSEC-2026-0724",
+      "crate": "zbus",
+      "title": "A message with an unknown header field can cut a program off from D-Bus"
+     }
+    ]
    },
    "updates": {
     "count": 80,
@@ -6455,12 +6498,12 @@
    "watchers": 0,
    "outside_issues_prs": 0,
    "configured": true,
-   "views_14d": 326,
-   "visitors_14d": 113,
-   "clones_14d": 19127,
-   "cloners_14d": 1378,
-   "views_30d": 349,
-   "days_archived": 23,
+   "views_14d": 346,
+   "visitors_14d": 133,
+   "clones_14d": 21698,
+   "cloners_14d": 1556,
+   "views_30d": 370,
+   "days_archived": 24,
    "daily": [
     {
      "date": "2026-12-03",
@@ -6622,18 +6665,25 @@
      "views_unique": 44,
      "clones": 2812,
      "clones_unique": 448
+    },
+    {
+     "date": "2026-12-26",
+     "views": 21,
+     "views_unique": 21,
+     "clones": 2594,
+     "clones_unique": 468
     }
    ],
    "referrers": [
     {
+     "referrer": "github.com",
+     "count": 12,
+     "uniques": 12
+    },
+    {
      "referrer": "hoshiko86.github.io",
      "count": 3,
      "uniques": 1
-    },
-    {
-     "referrer": "github.com",
-     "count": 2,
-     "uniques": 2
     }
    ],
    "paths": [
@@ -6672,25 +6722,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 344,
+   "issues_closed": 350,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 410.78,
+     "usd": 419.94,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 198.34
+       "usd": 202.35
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 145.09
+       "usd": 148.85
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 64.94
+       "usd": 66.32
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -6698,7 +6748,7 @@
       },
       {
        "item": "gpt-6.3-astra, input",
-       "usd": 0.66
+       "usd": 0.67
       },
       {
        "item": "gpt-6.2-sol, cached input",
@@ -6721,7 +6771,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 483
+     "runs": 492
     },
     "anthropic": {
      "billing": "subscription",
@@ -6749,7 +6799,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 676,
+     "runs": 684,
      "price_since": "2026-12-21",
      "price_age_days": 6,
      "price_stale": false
@@ -6765,17 +6815,17 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 318,
-     "tokens": 12497697,
-     "usd": 297.6
+     "runs": 324,
+     "tokens": 13008117,
+     "usd": 304.45
     },
     {
      "provider": "openai",
      "role": "fix",
      "label": "Codex: fix a PR after review",
-     "runs": 71,
-     "tokens": 1588238,
-     "usd": 37.82
+     "runs": 73,
+     "tokens": 1666879,
+     "usd": 39.01
     },
     {
      "provider": "google",
@@ -6789,9 +6839,9 @@
      "provider": "openai",
      "role": "audit",
      "label": "Auditor: independent audit (OpenAI)",
-     "runs": 94,
-     "tokens": 3164708,
-     "usd": 75.36
+     "runs": 95,
+     "tokens": 3267634,
+     "usd": 76.48
     },
     {
      "provider": "google",
@@ -6805,7 +6855,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 581,
+     "runs": 587,
      "tokens": null,
      "usd": null
     },
@@ -6813,7 +6863,7 @@
      "provider": "anthropic",
      "role": "recheck",
      "label": "Claude: re-check after fixes",
-     "runs": 41,
+     "runs": 43,
      "tokens": null,
      "usd": null
     },
@@ -6957,14 +7007,14 @@
     },
     {
      "date": "2026-12-27",
-     "usd": 65.4
+     "usd": 74.56
     }
    ],
    "complete": true,
-   "usd_30d": 495.66,
-   "usd_7d": 353.57,
+   "usd_30d": 504.82,
+   "usd_7d": 362.73,
    "usd_per_issue": 1.44,
-   "openai_tokens": 17250643,
+   "openai_tokens": 17942630,
    "ok": true
   },
   "throughput": {
@@ -7060,13 +7110,13 @@
     },
     {
      "week": "2026-12-21",
-     "codex": 190,
+     "codex": 195,
      "claude": 63,
      "owner": 1,
-     "issues_closed": 190,
-     "questions": 35,
-     "merged": 254,
-     "median_cycle_hours": 0.82,
+     "issues_closed": 196,
+     "questions": 38,
+     "merged": 259,
+     "median_cycle_hours": 0.84,
      "partial": true
     }
    ],
@@ -7301,7 +7351,7 @@
     },
     {
      "date": "2026-12-27",
-     "merged": 25
+     "merged": 30
     }
    ],
    "best_weeks": [
@@ -7315,12 +7365,12 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 618,
-    "codex": 405,
+    "merged": 623,
+    "codex": 410,
     "claude": 192,
     "owner": 21,
-    "issues_closed": 414,
-    "per_active_day": 18.2,
+    "issues_closed": 420,
+    "per_active_day": 18.3,
     "active_days": 34,
     "days": 58
    },
