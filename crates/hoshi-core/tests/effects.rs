@@ -638,15 +638,16 @@ fn gaussian_schema_and_uniform_layer() {
             Err(EffectError::InvalidParameter { param: "radius" })
         );
     }
-    let c = Color::rgba(3, 100, 235, 255);
-    let source = PixelStore::new(7, 3, c);
-    for gamma in [0, 1] {
-        let params = blur_params(200, gamma);
-        assert_eq!(blur.halo(&params), 200);
-        let out = render_layer(blur, &params, &source).unwrap();
-        for y in 0..3 {
-            for x in 0..7 {
-                assert_eq!(out.get(x, y), c);
+    for c in [Color::rgba(3, 100, 235, 255), Color::rgba(3, 100, 235, 127)] {
+        let source = PixelStore::new(7, 3, c);
+        for gamma in [0, 1] {
+            let params = blur_params(200, gamma);
+            assert_eq!(blur.halo(&params), 200);
+            let out = render_layer(blur, &params, &source).unwrap();
+            for y in 0..3 {
+                for x in 0..7 {
+                    assert_eq!(out.get(x, y), c);
+                }
             }
         }
     }
@@ -659,8 +660,8 @@ fn gaussian_red_impulse() {
     let mut src = PixelStore::new(5, 5, t);
     src.set(2, 2, red(255)).unwrap();
     let out = render_layer(gaussian(), &blur_params(1, 1), &src).unwrap();
-    let side = [t, red(15), red(31), red(15), t];
-    let middle = [t, red(31), red(63), red(31), t];
+    let side = [t, red(16), red(32), red(16), t];
+    let middle = [t, red(32), red(64), red(32), t];
     for (y, expected) in (0..5).zip([[t; 5], side, middle, side, [t; 5]]) {
         assert_eq!([0, 1, 2, 3, 4].map(|x| out.get(x, y)), expected);
     }
@@ -685,8 +686,8 @@ fn gaussian_clips_kernel_at_canvas_edges() {
         row(1),
         [
             c(85, 85, 85, 255),
-            c(181, 145, 145, 223),
-            c(254, 127, 127, 170)
+            c(182, 146, 146, 223),
+            c(255, 127, 127, 170)
         ]
     );
     assert_eq!(
@@ -731,65 +732,94 @@ fn gaussian_samples_beyond_selection_and_commits_only_inside() {
     );
 }
 
-// Evaluate the entire two-dimensional kernel independently for each pixel.
-fn direct_blur(src: &PixelStore, x: u32, y: u32, radius: u32, gamma: usize) -> Color {
-    if radius == 0 {
-        return src.get(x, y);
+#[test]
+fn gaussian_alpha_ramp_preserves_order_and_mean() {
+    let mut src = PixelStore::new(256, 1, Color::TRANSPARENT);
+    for a in 0..=255u8 {
+        src.set(a.into(), 0, Color::rgba(255, 0, 0, a)).unwrap();
     }
-    let weights: Vec<i64> = (0..=2 * radius)
-        .map(|i| 16 * i64::from(1 + i.min(2 * radius - i)))
-        .collect();
-    let (mut wa, mut wc, mut alpha) = (0, 0, 0);
+    for gamma in [0, 1] {
+        let out = render_layer(gaussian(), &blur_params(5, gamma), &src).unwrap();
+        let alpha: Vec<_> = (0..256).map(|x| out.get(x, 0).a).collect();
+        assert_eq!(alpha[0], 2); // Clipped kernel averages to 35/21.
+        assert!(alpha.is_sorted());
+        let mean = alpha.iter().copied().map(f64::from).sum::<f64>() / 256.;
+        assert!((mean - 127.5).abs() < 0.5);
+    }
+}
+
+fn gaussian_weight(sample: usize, center: usize, radius: usize) -> i64 {
+    16 * (radius + 1 - sample.abs_diff(center)) as i64
+}
+
+// Evaluate the full 2D kernel once per pixel for both gamma modes.
+fn direct_blur(
+    src: &[Vec<Color>],
+    x: usize,
+    y: usize,
+    radius: usize,
+    decode: &[f64; 256],
+) -> [Color; 2] {
+    if radius == 0 {
+        return [src[y][x]; 2];
+    }
+    let (mut spatial, mut alpha) = (0, 0);
     let mut rgb = [0i64; 3];
     let mut light = [0.; 3];
-    let mut mass = 0.;
-    for sx in x.saturating_sub(radius)..=(x + radius).min(src.width() - 1) {
-        let wx = weights[(sx + radius - x) as usize];
-        for sy in y.saturating_sub(radius)..=(y + radius).min(src.height() - 1) {
-            let wy = weights[(sy + radius - y) as usize];
-            let c = src.get(sx, sy);
-            let a = i64::from(c.a);
-            wa += wx * wy;
-            let p = wy * (a + (a >> 7));
-            wc += wx * p;
-            alpha += wx * wy * a;
-            let w = (wx * wy * a) as f64;
-            mass += w;
+    for (sy, row) in src
+        .iter()
+        .enumerate()
+        .take(y + radius + 1)
+        .skip(y.saturating_sub(radius))
+    {
+        let wy = gaussian_weight(sy, y, radius);
+        for (sx, c) in row
+            .iter()
+            .enumerate()
+            .take(x + radius + 1)
+            .skip(x.saturating_sub(radius))
+        {
+            let w = wy * gaussian_weight(sx, x, radius);
+            spatial += w;
+            let wa = w * i64::from(c.a);
+            alpha += wa;
             for (i, v) in [c.r, c.g, c.b].into_iter().enumerate() {
-                rgb[i] += wx * (p >> 8) * i64::from(v);
-                let s = f64::from(v) / 255.;
-                light[i] += w * if s <= 0.04045 {
-                    s / 12.92
-                } else {
-                    ((s + 0.055) / 1.055).powf(2.4)
-                };
+                rgb[i] += wa * i64::from(v);
+                light[i] += wa as f64 * decode[usize::from(v)];
             }
         }
     }
-    wc >>= 8;
-    if wa == 0 || wc == 0 {
-        return Color::TRANSPARENT;
+    if alpha == 0 {
+        return [Color::TRANSPARENT; 2];
     }
-    let [r, g, b] = if gamma == 1 {
-        rgb.map(|v| (v / wc) as u8)
-    } else {
-        light.map(|v| {
-            let l = v / mass;
-            let s = if l <= 0.0031308 {
-                12.92 * l
-            } else {
-                1.055 * l.powf(1. / 2.4) - 0.055
-            };
-            (255. * s).round().clamp(0., 255.) as u8
-        })
-    };
-    Color::rgba(r, g, b, (alpha / wa) as u8)
+    let round = |num: i64, den: i64| ((2 * num + den) / (2 * den)) as u8;
+    let a = round(alpha, spatial);
+    let [r, g, b] = rgb.map(|v| round(v, alpha));
+    let encoded = Color::rgba(r, g, b, a);
+    let [r, g, b] = light.map(|v| {
+        let l = v / alpha as f64;
+        let s = if l <= 0.0031308 {
+            12.92 * l
+        } else {
+            1.055 * l.powf(1. / 2.4) - 0.055
+        };
+        (255. * s).round().clamp(0., 255.) as u8
+    });
+    [Color::rgba(r, g, b, a), encoded]
 }
 
 #[test]
 fn gaussian_matches_direct_kernel_across_tiles() {
+    let decode = std::array::from_fn(|v| {
+        let s = v as f64 / 255.;
+        if s <= 0.04045 {
+            s / 12.92
+        } else {
+            ((s + 0.055) / 1.055).powf(2.4)
+        }
+    });
     let mut seed = 0xa971157du32;
-    for (width, height) in [(4, 3), (9, 11), (133, 7), (6, 131)] {
+    for (width, height) in [(4, 3), (9, 11), (133, 7), (6, 131), (300, 300)] {
         let mut src = PixelStore::new(width, height, Color::TRANSPARENT);
         for y in 0..height {
             for x in 0..width {
@@ -803,19 +833,27 @@ fn gaussian_matches_direct_kernel_across_tiles() {
                 src.set(x, y, Color::rgba(r, g, b, alpha)).unwrap();
             }
         }
-        for radius in [0, 1, 2, 5] {
-            for gamma in [0, 1] {
+        let rows: Vec<Vec<_>> = (0..height)
+            .map(|y| (0..width).map(|x| src.get(x, y)).collect())
+            .collect();
+        let radii: &[i32] = if width == 300 {
+            &[1, 7, 40]
+        } else {
+            &[0, 1, 2, 5]
+        };
+        for &radius in radii {
+            let outputs = [0, 1].map(|gamma| {
                 let params = blur_params(radius, gamma);
                 assert_eq!(gaussian().halo(&params), radius as u32);
-                let out = render_layer(gaussian(), &params, &src).unwrap();
-                for y in 0..height {
-                    for x in 0..width {
-                        assert_eq!(
-                            out.get(x, y),
-                            direct_blur(&src, x, y, radius as u32, gamma),
-                            "{width}x{height} at ({x},{y}), radius {radius}, gamma {gamma}"
-                        );
-                    }
+                render_layer(gaussian(), &params, &src).unwrap()
+            });
+            for y in 0..height {
+                for x in 0..width {
+                    assert_eq!(
+                        outputs.each_ref().map(|out| out.get(x, y)),
+                        direct_blur(&rows, x as usize, y as usize, radius as usize, &decode),
+                        "{width}x{height} at ({x},{y}), radius {radius}"
+                    );
                 }
             }
         }
