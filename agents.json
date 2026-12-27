@@ -1,28 +1,17 @@
 {
  "pipeline": {
-  "slots_used": 1,
+  "slots_used": 2,
   "slots": 4,
   "up_next": [
-   {
-    "issue": 1221,
-    "title": "[SURFACEBLUR] Effects \u2192 Blurs \u2192 Surface Blur",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1221",
-    "first": false,
-    "state": "files",
-    "waits": "apps/desktop/i18n/context/dialogs.json, apps/desktop/i18n/context/history.json, apps/desktop/i18n/context/menus.json, apps/desktop/i18n/en-US/dialogs.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/en-US/menus.json, apps/desktop/i18n/es-ES/dialogs.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/i18n/es-ES/menus.json, apps/desktop/src/effect_dialog.rs, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/dialogs.rs, apps/desktop/src/localization/keys/history.rs, apps/desktop/src/localization/keys/menus.rs, apps/desktop/tests/effect_dialog.rs, apps/desktop/ui/main-window.slint, apps/desktop/ui/text/menus.slint, crates/hoshi-core/src/effects/mod.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/tests/effects.rs, crates/hoshi-core/tests/history.rs, docs/MENUS.md in use by #1220",
-    "held_by": [
-     "#1220"
-    ]
-   },
    {
     "issue": 1222,
     "title": "[SKETCHBLUR] Effects \u2192 Blurs \u2192 Sketch Blur",
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1222",
     "first": false,
     "state": "files",
-    "waits": "apps/desktop/i18n/context/dialogs.json, apps/desktop/i18n/context/history.json, apps/desktop/i18n/context/menus.json, apps/desktop/i18n/en-US/dialogs.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/en-US/menus.json, apps/desktop/i18n/es-ES/dialogs.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/i18n/es-ES/menus.json, apps/desktop/src/effect_dialog.rs, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/dialogs.rs, apps/desktop/src/localization/keys/history.rs, apps/desktop/src/localization/keys/menus.rs, apps/desktop/tests/effect_dialog.rs, apps/desktop/ui/main-window.slint, apps/desktop/ui/text/menus.slint, crates/hoshi-core/src/effects/mod.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/tests/effects.rs, crates/hoshi-core/tests/history.rs, docs/MENUS.md in use by #1220",
+    "waits": "apps/desktop/i18n/context/dialogs.json, apps/desktop/i18n/context/history.json, apps/desktop/i18n/context/menus.json, apps/desktop/i18n/en-US/dialogs.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/en-US/menus.json, apps/desktop/i18n/es-ES/dialogs.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/i18n/es-ES/menus.json, apps/desktop/src/effect_dialog.rs, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/dialogs.rs, apps/desktop/src/localization/keys/history.rs, apps/desktop/src/localization/keys/menus.rs, apps/desktop/tests/effect_dialog.rs, apps/desktop/ui/main-window.slint, apps/desktop/ui/text/menus.slint, crates/hoshi-core/src/effects/mod.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/tests/effects.rs, crates/hoshi-core/tests/history.rs, docs/MENUS.md in use by #1221",
     "held_by": [
-     "#1220"
+     "#1221"
     ]
    },
    {
@@ -31,15 +20,15 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1223",
     "first": false,
     "state": "files",
-    "waits": "apps/desktop/i18n/context/dialogs.json, apps/desktop/i18n/context/history.json, apps/desktop/i18n/context/menus.json, apps/desktop/i18n/en-US/dialogs.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/en-US/menus.json, apps/desktop/i18n/es-ES/dialogs.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/i18n/es-ES/menus.json, apps/desktop/src/effect_dialog.rs, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/dialogs.rs, apps/desktop/src/localization/keys/history.rs, apps/desktop/src/localization/keys/menus.rs, apps/desktop/tests/effect_dialog.rs, apps/desktop/ui/main-window.slint, apps/desktop/ui/text/menus.slint, crates/hoshi-core/src/effects/mod.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/tests/effects.rs, crates/hoshi-core/tests/history.rs, docs/MENUS.md in use by #1220",
+    "waits": "apps/desktop/i18n/context/dialogs.json, apps/desktop/i18n/context/history.json, apps/desktop/i18n/context/menus.json, apps/desktop/i18n/en-US/dialogs.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/en-US/menus.json, apps/desktop/i18n/es-ES/dialogs.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/i18n/es-ES/menus.json, apps/desktop/src/effect_dialog.rs, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/dialogs.rs, apps/desktop/src/localization/keys/history.rs, apps/desktop/src/localization/keys/menus.rs, apps/desktop/tests/effect_dialog.rs, apps/desktop/ui/main-window.slint, apps/desktop/ui/text/menus.slint, crates/hoshi-core/src/effects/mod.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/tests/effects.rs, crates/hoshi-core/tests/history.rs, docs/MENUS.md in use by #1221",
     "held_by": [
-     "#1220"
+     "#1221"
     ]
    }
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 1159,
@@ -103,10 +92,10 @@
    }
   ]
  },
- "generated": "2026-12-27T21:15:28+00:00",
+ "generated": "2026-12-27T21:16:28+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 2,
+ "active": 1,
  "rows": [
   {
    "issue": 1145,
@@ -123,32 +112,11 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 2546,
-   "elapsed_seconds": 50655,
+   "elapsed_seconds": 50715,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1180"
-  },
-  {
-   "issue": 1220,
-   "title": "[FRAGMENT] Effects \u2192 Blurs \u2192 Fragment",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1220",
-   "pr": 1225,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1225",
-   "phase": "review",
-   "label": "PR open, waiting for review",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2961,
-   "elapsed_seconds": 2961,
-   "started": "2026-12-27T20:26:07+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1225"
   },
   {
    "issue": 1115,
@@ -774,6 +742,27 @@
    "finished": "2026-12-27T19:53:02+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1224"
+  },
+  {
+   "issue": 1220,
+   "title": "[FRAGMENT] Effects \u2192 Blurs \u2192 Fragment",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1220",
+   "pr": 1225,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1225",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 2991,
+   "elapsed_seconds": 2991,
+   "started": "2026-12-27T20:26:07+00:00",
+   "finished": "2026-12-27T21:15:58+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1225"
   }
  ]
 }
