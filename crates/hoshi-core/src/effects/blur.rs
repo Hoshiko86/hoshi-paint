@@ -396,7 +396,7 @@ fn motion_pixel(src: &SourceView<'_>, x: u32, y: u32, line: &[(f64, f64, f64)]) 
     )
 }
 
-fn bilinear(src: &SourceView<'_>, x: f64, y: f64) -> [f64; 4] {
+pub(super) fn bilinear(src: &SourceView<'_>, x: f64, y: f64) -> [f64; 4] {
     let (x0, y0) = (saturating_i64(x.floor()), saturating_i64(y.floor()));
     let (fx, fy) = (x.fract(), y.fract());
     let mut sample = [0.; 4];

@@ -89,5 +89,6 @@ catalog_keys! {
         history_three_point_star,
         history_trapezoid,
         history_triangle,
+        history_zoom_blur,
     }
 }

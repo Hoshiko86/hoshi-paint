@@ -83,6 +83,7 @@
   "menu_gaussian_blur": "&Gaussian Blur…",
   "menu_median": "M&edian…",
   "menu_motion_blur": "&Motion Blur…",
+  "menu_zoom_blur": "&Zoom Blur…",
   "menu_distort": "&Distort",
   "menu_pixelate": "&Pixelate…",
   "menu_noise": "&Noise",

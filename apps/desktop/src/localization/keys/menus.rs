@@ -95,6 +95,7 @@ catalog_keys! {
         menu_stylize => set_menu_stylize / get_menu_stylize,
         menu_undo => set_menu_undo / get_menu_undo,
         menu_view => set_menu_view / get_menu_view,
+        menu_zoom_blur => set_menu_zoom_blur / get_menu_zoom_blur,
         menu_zoom_in => set_menu_zoom_in / get_menu_zoom_in,
         menu_zoom_out => set_menu_zoom_out / get_menu_zoom_out,
         menu_zoom_selection => set_menu_zoom_selection / get_menu_zoom_selection,
