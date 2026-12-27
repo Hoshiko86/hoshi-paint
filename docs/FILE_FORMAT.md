@@ -66,7 +66,7 @@ The writer omits tiles that match the layer default in every channel.
 
 - Codec 0 stores raw pixels. Length must equal the decoded size.
 - Codec 1 stores one LZ4 block without a size prefix or frame. Length must be
-  at most `lz4_flex::block::get_maximum_output_size(decoded_size)`. Decoding
+  at most `decoded_size + decoded_size / 255 + 16` bytes. Decoding
   must fill exactly the expected buffer. The writer uses this codec only when
   `lz4_flex::block::compress` produces fewer bytes than raw storage.
 - Codecs 2–255 are reserved and give `NewerFeature`.

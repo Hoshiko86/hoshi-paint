@@ -87,6 +87,19 @@ impl TileBuffer {
     }
 }
 
+const fn payload_bound(decoded_size: usize) -> usize {
+    decoded_size + decoded_size / 255 + 16
+}
+
+fn channel(color: &mut Color, index: u32) -> &mut u8 {
+    match index % 4 {
+        0 => &mut color.r,
+        1 => &mut color.g,
+        2 => &mut color.b,
+        _ => &mut color.a,
+    }
+}
+
 struct CheckedReader<R> {
     inner: R,
     crc: crc32fast::Hasher,
@@ -240,13 +253,21 @@ impl<R: Read> CheckedReader<R> {
                     Self::store_row(pixels, x0, y, row)?;
                 }
             }
-            1 if length <= lz4_flex::block::get_maximum_output_size(size) => {
+            1 if length <= payload_bound(size) => {
+                // The compressed block and resident tile never overlap, but
+                // the decoded buffer would coexist with each in turn.
+                let reusable = decoded.as_ref().is_some_and(|b| b.bytes.len() >= size);
+                if !reusable {
+                    *decoded = None;
+                }
+                let needed = length.max(size) + if reusable { 0 } else { size };
+                if memory_budget().saturating_sub(memory_usage()) < needed as u64 {
+                    *decoded = None;
+                    return self.direct_tile(pixels, x0, y0, length);
+                }
                 let buffer = match decoded {
-                    Some(buffer) if buffer.bytes.len() >= size => buffer,
-                    _ => {
-                        *decoded = None;
-                        decoded.insert(TileBuffer::new(size)?)
-                    }
+                    Some(buffer) => buffer,
+                    None => decoded.insert(TileBuffer::new(size)?),
                 };
                 let (raw, _) = buffer.bytes.split_at_mut(size);
                 let mut block = TileBuffer::new(length)?;
@@ -265,6 +286,84 @@ impl<R: Read> CheckedReader<R> {
             _ => return Err(ProjectError::NewerFeature),
         }
         Ok(())
+    }
+
+    // Under memory pressure use the resident tile itself as the LZ4 history.
+    // Each match can overlap its source, even within a single RGBA pixel.
+    fn direct_tile(
+        &mut self,
+        pixels: &mut PixelStore,
+        x0: u32,
+        y0: u32,
+        mut remaining: usize,
+    ) -> Result<(), ProjectError> {
+        let width = (pixels.width() - x0).min(TILE_SIZE);
+        let size = width * (pixels.height() - y0).min(TILE_SIZE) * 4;
+        let position = |i: u32| (x0 + i / 4 % width, y0 + i / 4 / width);
+        let mut written = 0;
+        loop {
+            let token = self.block_byte(&mut remaining)?;
+            let literals = self.run_length(&mut remaining, token >> 4)?;
+            if literals > size - written {
+                return Err(ProjectError::InvalidData);
+            }
+            for _ in 0..literals {
+                let (x, y) = position(written);
+                let mut color = pixels.get(x, y);
+                *channel(&mut color, written) = self.block_byte(&mut remaining)?;
+                pixels
+                    .set(x, y, color)
+                    .map_err(|_| ProjectError::MemoryLimit)?;
+                written += 1;
+            }
+            if remaining == 0 {
+                return if written == size {
+                    Ok(())
+                } else {
+                    Err(ProjectError::InvalidData)
+                };
+            }
+            let offset = u32::from(u16::from_le_bytes([
+                self.block_byte(&mut remaining)?,
+                self.block_byte(&mut remaining)?,
+            ]));
+            let count = 4 + self.run_length(&mut remaining, token & 15)?;
+            if offset == 0 || offset > written || count > size - written {
+                return Err(ProjectError::InvalidData);
+            }
+            for _ in 0..count {
+                let source = written - offset;
+                let (sx, sy) = position(source);
+                let (x, y) = position(written);
+                let mut color = pixels.get(x, y);
+                *channel(&mut color, written) = *channel(&mut pixels.get(sx, sy), source);
+                pixels
+                    .set(x, y, color)
+                    .map_err(|_| ProjectError::MemoryLimit)?;
+                written += 1;
+            }
+        }
+    }
+
+    fn block_byte(&mut self, remaining: &mut usize) -> Result<u8, ProjectError> {
+        *remaining = remaining.checked_sub(1).ok_or(ProjectError::InvalidData)?;
+        let [byte] = self.array()?;
+        Ok(byte)
+    }
+
+    fn run_length(&mut self, remaining: &mut usize, nibble: u8) -> Result<u32, ProjectError> {
+        let mut length = u32::from(nibble);
+        if nibble == 15 {
+            // The tile payload bound keeps the sum below 66,000 * 255.
+            loop {
+                let byte = self.block_byte(remaining)?;
+                length += u32::from(byte);
+                if byte != 255 {
+                    break;
+                }
+            }
+        }
+        Ok(length)
     }
 
     fn store_row(pixels: &mut PixelStore, x0: u32, y: u32, row: &[u8]) -> Result<(), ProjectError> {
@@ -296,5 +395,110 @@ impl<R: Read> CheckedReader<R> {
     fn color(&mut self) -> Result<Color, ProjectError> {
         let c = self.array::<4>()?;
         Ok(Color::rgba(c[0], c[1], c[2], c[3]))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn compressed_payload_limit_is_inclusive() {
+        // A full tile permits 65536 + 257 + 16 bytes. Only an in-range
+        // length should reach the payload, which is deliberately invalid.
+        for (length, consumed) in [(65_809u32, true), (65_810, false)] {
+            let mut bytes = vec![1];
+            bytes.extend(length.to_le_bytes());
+            bytes.resize(5 + length as usize, 0xff);
+            let mut reader = CheckedReader {
+                inner: bytes.as_slice(),
+                crc: crc32fast::Hasher::new(),
+            };
+            let mut pixels = PixelStore::new(128, 128, Color::TRANSPARENT);
+            assert!(matches!(
+                reader.tile(&mut pixels, 0, 0, &mut None),
+                Err(ProjectError::InvalidData)
+            ));
+            assert_eq!(reader.inner.is_empty(), consumed);
+        }
+    }
+
+    #[test]
+    fn direct_decode_checks_matches_and_output_size() {
+        fn decode(block: &[u8]) -> Result<PixelStore, ProjectError> {
+            let mut reader = CheckedReader {
+                inner: block,
+                crc: crc32fast::Hasher::new(),
+            };
+            let mut pixels = PixelStore::new(2, 2, Color::TRANSPARENT);
+            reader.direct_tile(&mut pixels, 0, 0, block.len())?;
+            Ok(pixels)
+        }
+
+        // One literal, ten overlapping copies at distance one, five literals.
+        let pixels = decode(&[0x16, 7, 1, 0, 0x50, 8, 9, 10, 11, 12]).unwrap();
+        assert_eq!(pixels.get(0, 1), Color::rgba(7, 7, 7, 8));
+        assert_eq!(pixels.get(1, 1), Color::rgba(9, 10, 11, 12));
+        for block in [
+            &[0x10, 7, 0, 0][..], // zero offset
+            &[0x10, 7, 2, 0],     // before the tile
+            &[0x1f, 7, 1, 0, 0],  // match exceeds the tile
+            &[0xf0, 2],           // literals exceed the tile
+            &[0xf0, 255],         // truncated length
+            &[0x10, 7],           // incomplete tile
+        ] {
+            assert!(matches!(decode(block), Err(ProjectError::InvalidData)));
+        }
+    }
+
+    #[test]
+    fn reopen_v2_as_v3_at_memory_limit() {
+        // Isolate the shared budget from concurrent tests.
+        const CHILD: &str = "HOSHI_V3_REOPEN_TEST";
+        if std::env::var_os(CHILD).is_none() {
+            let output = std::process::Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "project::read::tests::reopen_v2_as_v3_at_memory_limit",
+                ])
+                .env(CHILD, "1")
+                .output()
+                .unwrap();
+            let stdout = String::from_utf8_lossy(&output.stdout);
+            assert!(
+                output.status.success() && stdout.contains("running 1 test"),
+                "{stdout}"
+            );
+            return;
+        }
+
+        // Coordinate tracking costs enough for the writer to compress each
+        // 128x1 tile, but leaves only the resident pixels during reopen.
+        const COUNT: u32 = 36;
+        let mut v2 = MAGIC.to_vec();
+        for value in [2, COUNT * TILE_SIZE, 1, 96_000, 0, 1, 1] {
+            v2.extend(value.to_le_bytes());
+        }
+        v2.extend([b'L', 1, 255, 0, 0, 0, 0]);
+        v2.extend(COUNT.to_le_bytes());
+        for tx in 0..COUNT {
+            v2.extend(tx.to_le_bytes());
+            v2.extend(0u32.to_le_bytes());
+            v2.extend([1, 2, 3, 255].repeat(TILE_SIZE as usize));
+        }
+        v2.extend(crc32fast::hash(&v2).to_le_bytes());
+        configure_memory_budget(u64::from(COUNT * (TILE_SIZE * 4 + 32))).unwrap();
+        let document = Document::decode_project(&v2).unwrap();
+        let mut v3 = Vec::new();
+        document.write_project(&mut v3).unwrap();
+        drop(document);
+        assert!(v3.len() < v2.len());
+        let reopened = Document::decode_project(&v3).unwrap();
+        for x in 0..COUNT * TILE_SIZE {
+            assert_eq!(
+                reopened.composite_pixel(x, 0, false),
+                Color::rgba(1, 2, 3, 255)
+            );
+        }
     }
 }
