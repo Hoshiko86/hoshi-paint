@@ -34,18 +34,6 @@
     ]
    },
    {
-    "pr": 1118,
-    "title": "ADRs: effect math rule, .hoshi V3, zoom-out averaging, linear-light option",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1118",
-    "stage": "blocked",
-    "waits": "Needs you",
-    "auto": false,
-    "opened": "2026-12-26T18:18:52Z",
-    "since": "2026-12-27T01:31:48Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
     "pr": 1130,
     "title": "[FMT-1] Save .hoshi version 3: lz4 tiles, room for 16-bit, linear light and extension chunks (ADR 0020)",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1130",
@@ -65,13 +53,13 @@
     "waits": "Needs you",
     "auto": false,
     "opened": "2026-12-27T01:31:57Z",
-    "since": "2026-12-27T01:33:05Z",
+    "since": "2026-12-27T01:33:49Z",
     "runner_wait_since": null,
     "blocks": []
    }
   ]
  },
- "generated": "2026-12-27T01:32:49+00:00",
+ "generated": "2026-12-27T01:33:39+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
  "active": 2,
@@ -99,7 +87,7 @@
     "answered_at": "2026-12-27T00:42:33+00:00"
    },
    "active_seconds": 12893,
-   "elapsed_seconds": 25659,
+   "elapsed_seconds": 25709,
    "started": "2026-12-26T18:25:10+00:00",
    "finished": null,
    "run_started": null,
@@ -119,8 +107,8 @@
    "attempts": 1,
    "fix_rounds": 1,
    "audit": null,
-   "active_seconds": 2530,
-   "elapsed_seconds": 2532,
+   "active_seconds": 2580,
+   "elapsed_seconds": 2582,
    "started": "2026-12-27T00:50:37+00:00",
    "finished": null,
    "run_started": "2026-12-27T01:11:32Z",
@@ -335,7 +323,7 @@
     "deferred": 0,
     "answered_at": "2026-12-26T10:17:41+00:00"
    },
-   "active_seconds": 4356,
+   "active_seconds": 4354,
    "elapsed_seconds": 4356,
    "started": "2026-12-26T09:40:44+00:00",
    "finished": "2026-12-26T10:53:20+00:00",
