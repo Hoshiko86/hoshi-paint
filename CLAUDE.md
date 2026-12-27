@@ -122,6 +122,13 @@ Status lives in GitHub issues (`codex-task` label); this list is the plan.
   geometry (#466), core live edit (#485), controller 3a (#498) and 3b
   (#501), desktop 4a (button, O, nubs, Finish; #515) and 4b (options bar;
   #540) done; only blend mode is left (waits on ADR 0004).
+- **Editable text and shape layers (owner, 2026-12-27; Hoshi extra, after
+  v0.0.0):** optional Photoshop-style layers, text first, then shapes, lines
+  and paths; other layers stay pixels and pixel-only actions rasterize the
+  layer as one undoable entry. Needs an ADR first; text needs the Text tool
+  (#567). `.hoshi` v3 holds it later as a critical layer chunk, no bump. Open
+  with the owner: "Undo reopens the last shape" and which objects matter most.
+  See `docs/ROADMAP.md`.
 - **Effects and adjustments (ADR 0002):** done: param schema, `PixelOp`,
   Invert Colors, Black and White, Brightness/Contrast in core (ADJ-1,
   #514). Next: slice 2 (Effect trait + SourceView + layer apply) → preview

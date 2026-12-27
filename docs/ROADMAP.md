@@ -54,6 +54,23 @@ Implemented in the core or desktop app before their planned version:
   palettes ([PALETTES.md](PALETTES.md)), and a localization foundation
   (en-US and es-ES catalogs).
 
+## Planned after v0.0.0: editable text and shape layers
+
+Owner decision, 2026-12-27; a Hoshi extra in the direction of Paint.NET's own
+[roadmap](https://paint.net/roadmap.html), which plans text layers after 6.0.
+
+- Optional **text layers** first, then **shape layers** (shapes, Line/Curve,
+  and the Path tool of ADR 0021), in the style of Photoshop: the objects stay
+  editable after commit, and every other layer stays pixels.
+- Until then, and in v0.0.0, committed shapes are pixels (`V0_0_0.md`).
+- Pixel-only actions on such a layer (brushes, effects and adjustments, a Move
+  Pixels selection that cuts an object, Merge Down, Flatten) turn it into
+  pixels first, as one undoable History entry.
+- `.hoshi` v3 needs no change now: objects travel later as a critical layer
+  chunk (ADR 0020 §3), with the drawn pixels kept in the normal tiles.
+- Text layers need the Text tool (#567) first. An ADR comes before any task is
+  filed; nothing is filed until v0.0.0 ships.
+
 ## Current focus
 
 As of 2026-12-18. Paintbrush and Eraser, the Layers panel and Line/Curve have
