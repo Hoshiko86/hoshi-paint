@@ -143,8 +143,11 @@ impl Controller {
                 let hit = self.hit_handle(x, y).map(|h| h.kind);
                 self.begin_line_drag(point, input, button, hit)?;
             }
-            Tool::MovePixels => {
-                self.end_move_pixels_drag()?;
+            Tool::MovePixels | Tool::MoveSelection => {
+                let Some(target) = self.tool.move_target() else {
+                    return Ok(());
+                };
+                self.prepare_move(target)?;
                 let gesture = if button == PointerButton::Secondary {
                     PixelGesture::Rotate
                 } else {
@@ -154,7 +157,7 @@ impl Controller {
                         _ => PixelGesture::Move,
                     }
                 };
-                self.begin_move_pixels(input, gesture)?;
+                self.begin_move_pixels(target, input, gesture)?;
             }
             Tool::RectangleSelect | Tool::EllipseSelect | Tool::LassoSelect => {
                 self.finish_edit()?;

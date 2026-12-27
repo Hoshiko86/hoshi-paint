@@ -35,6 +35,7 @@ pub(crate) fn tool_key(tool: Tool) -> &'static str {
         Tool::Pencil => ToolId::Pencil,
         Tool::Eraser => ToolId::Eraser,
         Tool::MovePixels => ToolId::MovePixels,
+        Tool::MoveSelection => ToolId::MoveSelection,
         Tool::RectangleSelect => ToolId::RectangleSelect,
         Tool::EllipseSelect => ToolId::EllipseSelect,
         Tool::LassoSelect => ToolId::LassoSelect,
@@ -101,6 +102,12 @@ mod tests {
     fn lasso_has_a_stable_key_and_is_enabled() {
         assert_eq!(tool_key(Tool::LassoSelect), ToolId::LassoSelect.key());
         assert_eq!(tool_for(ToolId::LassoSelect), Some(Tool::LassoSelect));
+    }
+
+    #[test]
+    fn move_selection_has_a_key_but_is_not_enabled() {
+        assert_eq!(tool_key(Tool::MoveSelection), ToolId::MoveSelection.key());
+        assert_eq!(tool_for(ToolId::MoveSelection), None);
     }
 
     #[test]

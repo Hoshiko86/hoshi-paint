@@ -16,6 +16,7 @@ mod layers;
 mod line_curve;
 mod live_preview;
 mod move_pixels;
+mod move_selection;
 mod named_colors;
 mod painting;
 mod palette;

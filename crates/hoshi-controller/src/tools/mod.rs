@@ -62,12 +62,24 @@ pub(crate) mod pan;
 pub(crate) mod select;
 pub(crate) mod shapes;
 
+impl crate::Tool {
+    /// Identifies which document edit receives transform gestures.
+    pub(crate) fn move_target(self) -> Option<move_pixels::MoveTarget> {
+        match self {
+            Self::MovePixels => Some(move_pixels::MoveTarget::Pixels),
+            Self::MoveSelection => Some(move_pixels::MoveTarget::Selection),
+            _ => None,
+        }
+    }
+}
+
 /// Closed dispatch over migrated tools.
 pub(crate) enum ToolState {
     LineCurve(line_curve::LineCurveTool),
     Pan(pan::PanTool),
     Shapes(shapes::ShapeTool),
     Brush(brush::BrushTool),
+    /// Shared gestures for pixels and the selection outline.
     MovePixels(move_pixels::MovePixelsTool),
     Select(select::SelectTool),
 }
