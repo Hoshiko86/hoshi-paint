@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-27T14:50:22+00:00",
+ "generated": "2026-12-27T15:18:31+00:00",
  "timezone": "America/Chicago",
  "jobs": [
   {
@@ -54,21 +54,21 @@
    "what": "Refreshes the live Codex view. Also runs whenever an agent or CI run starts or ends.",
    "schedule": "Every 15 minutes",
    "next": [
-    "2026-12-27T15:00+00:00",
-    "2026-12-27T15:15+00:00",
     "2026-12-27T15:30+00:00",
     "2026-12-27T15:45+00:00",
     "2026-12-27T16:00+00:00",
     "2026-12-27T16:15+00:00",
     "2026-12-27T16:30+00:00",
-    "2026-12-27T16:45+00:00"
+    "2026-12-27T16:45+00:00",
+    "2026-12-27T17:00+00:00",
+    "2026-12-27T17:15+00:00"
    ],
    "last": {
-    "at": "2026-12-27T14:48:37Z",
+    "at": "2026-12-27T14:49:21Z",
     "status": "completed",
-    "conclusion": "cancelled",
+    "conclusion": "success",
     "event": "workflow_run",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52125302635"
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52125390535"
    }
   },
   {
@@ -79,14 +79,14 @@
    "what": "Starts the next queued Codex task when a slot is free. Also runs after every merge and Codex run.",
    "schedule": "Every 15 minutes",
    "next": [
-    "2026-12-27T15:00+00:00",
-    "2026-12-27T15:15+00:00",
     "2026-12-27T15:30+00:00",
     "2026-12-27T15:45+00:00",
     "2026-12-27T16:00+00:00",
     "2026-12-27T16:15+00:00",
     "2026-12-27T16:30+00:00",
-    "2026-12-27T16:45+00:00"
+    "2026-12-27T16:45+00:00",
+    "2026-12-27T17:00+00:00",
+    "2026-12-27T17:15+00:00"
    ],
    "last": {
     "at": "2026-12-27T14:49:15Z",
@@ -143,14 +143,14 @@
    "what": "Restarts the dashboard refresh or the Agents page if GitHub skipped their schedule.",
    "schedule": "Hourly at :05",
    "next": [
-    "2026-12-27T15:05+00:00",
     "2026-12-27T16:05+00:00",
     "2026-12-27T17:05+00:00",
     "2026-12-27T18:05+00:00",
     "2026-12-27T19:05+00:00",
     "2026-12-27T20:05+00:00",
     "2026-12-27T21:05+00:00",
-    "2026-12-27T22:05+00:00"
+    "2026-12-27T22:05+00:00",
+    "2026-12-27T23:05+00:00"
    ],
    "last": null
   },
