@@ -2,8 +2,8 @@ use ParamValue::*;
 use hoshi_core::{
     Color, PixelStore,
     effects::{
-        self, Category, EffectError, EffectId, ParamKind, ParamSpec, ParamValue, Params,
-        SourceView, TileBuf, adjustments, defaults, render_layer, validate,
+        self, Category, CurvePoints, EffectError, EffectId, ParamKind, ParamSpec, ParamValue,
+        Params, SourceView, TileBuf, adjustments, defaults, render_layer, validate,
     },
 };
 use hoshi_core::{Document, HistoryLabel, SelectionArea, SelectionMode};
@@ -71,6 +71,7 @@ fn schema_errors() {
         })
     );
     for (index, value, param) in [
+        (0, Curve(CurvePoints::IDENTITY), "amount"),
         (0, Int(-2), "amount"),
         (0, Int(2), "amount"),
         (1, Float(-0.1), "scale"),
@@ -104,12 +105,13 @@ fn menu_and_transparency() {
             "adjust.levels",
             "adjust.posterize",
             "adjust.sepia",
+            "adjust.curves",
         ]
     );
     for op in ops {
         assert_eq!(op.category(), Category::Adjustment);
         let expected = match op.id().0 {
-            "adjust.hue-saturation" => Color::rgba(1, 2, 3, 0),
+            "adjust.hue-saturation" | "adjust.curves" => Color::rgba(1, 2, 3, 0),
             "adjust.invert-alpha" => Color::rgba(1, 2, 3, 255),
             _ => Color::TRANSPARENT,
         };
@@ -118,6 +120,133 @@ fn menu_and_transparency() {
             expected
         );
     }
+}
+
+fn curve_values(mode: usize) -> [ParamValue; 5] {
+    [
+        Choice(mode),
+        Curve(CurvePoints::new(&[(0, 0), (64, 32), (192, 224), (255, 255)]).unwrap()),
+        Curve(CurvePoints::new(&[(0, 0), (128, 192), (255, 255)]).unwrap()),
+        Curve(CurvePoints::IDENTITY),
+        Curve(CurvePoints::new(&[(0, 255), (255, 0)]).unwrap()),
+    ]
+}
+
+#[test]
+fn curve_points_validate_count_and_order() {
+    let points: Vec<_> = (0..33).map(|x| (x, 255 - x)).collect();
+    for len in [0, 1, 33] {
+        assert!(CurvePoints::new(&points[..len]).is_err());
+    }
+    assert_eq!(
+        CurvePoints::new(&points[..32]).unwrap().points(),
+        &points[..32]
+    );
+    assert!(CurvePoints::new(&[(1, 0), (1, 1)]).is_err());
+    assert!(CurvePoints::new(&[(0, 0), (2, 1), (1, 2)]).is_err());
+    assert_eq!(CurvePoints::IDENTITY.points(), &[(0, 0), (255, 255)]);
+}
+
+#[test]
+fn curves_schema_and_identity() {
+    let op = adjustments()[8];
+    let schema = op.schema();
+    assert_eq!(
+        schema.iter().map(|s| s.id).collect::<Vec<_>>(),
+        ["mode", "luminosity", "red", "green", "blue"]
+    );
+    assert_eq!(
+        schema[0].kind,
+        ParamKind::Choice {
+            options: &["luminosity", "rgb"],
+            default: 0
+        }
+    );
+    let params = defaults(schema);
+    assert_eq!(params.choice(0), Some(0));
+    assert_eq!(params.curve(0), None);
+    for index in 1..=4 {
+        assert_eq!(params.curve(index), Some(CurvePoints::IDENTITY));
+    }
+    let mut values = curve_values(1);
+    values[2..].fill(Curve(CurvePoints::IDENTITY));
+    let rgb = validate(schema, &values).unwrap();
+    for alpha in [0, 128, 255] {
+        let c = Color::rgba(33, 130, 249, alpha);
+        assert_eq!(op.apply(&params, c), c);
+        assert_eq!(op.apply(&rgb, c), c);
+    }
+    values[1] = Int(0);
+    assert_eq!(
+        validate(schema, &values),
+        Err(EffectError::InvalidParameter {
+            param: "luminosity"
+        })
+    );
+}
+
+#[test]
+fn curves_match_rgb_and_unrounded_luminosity() {
+    let op = adjustments()[8];
+    let rgb = validate(op.schema(), &curve_values(1)).unwrap();
+    let luminosity = validate(op.schema(), &curve_values(0)).unwrap();
+    for ((r, g, b, a), (rr, rg, rb), (lr, lg, lb)) in [
+        ((0, 0, 0, 255), (0, 0, 255), (0, 0, 0)),
+        ((255, 255, 255, 255), (255, 255, 0), (255, 255, 255)),
+        ((128, 64, 32, 255), (192, 64, 223), (99, 35, 3)),
+        ((200, 100, 50, 128), (239, 100, 205), (197, 97, 47)),
+        ((10, 240, 130, 0), (18, 240, 125), (31, 255, 151)),
+        ((64, 128, 192, 255), (108, 128, 63), (55, 119, 183)),
+    ] {
+        let c = Color::rgba(r, g, b, a);
+        assert_eq!(op.apply(&rgb, c), Color::rgba(rr, rg, rb, a));
+        assert_eq!(op.apply(&luminosity, c), Color::rgba(lr, lg, lb, a));
+    }
+}
+
+#[test]
+fn curves_extend_flat_and_round_half_up() {
+    let op = adjustments()[8];
+    let line = Curve(CurvePoints::new(&[(20, 0), (120, 50)]).unwrap());
+    let params = validate(op.schema(), &[Choice(1), line, line, line, line]).unwrap();
+    assert_eq!(
+        op.apply(&params, Color::rgba(0, 49, 255, 128)),
+        Color::rgba(0, 15, 50, 128)
+    );
+}
+
+#[test]
+fn curves_clamp_spline_overshoot_before_shifting_channels() {
+    let op = adjustments()[8];
+    let mut values = curve_values(0);
+    values[1] = Curve(CurvePoints::new(&[(0, 255), (160, 255), (255, 0)]).unwrap());
+    let params = validate(op.schema(), &values).unwrap();
+    assert_eq!(
+        op.apply(&params, Color::rgba(150, 90, 50, 255)),
+        Color::rgba(255, 242, 202, 255)
+    );
+}
+
+#[test]
+fn curves_commit_one_history_entry() {
+    let original = Color::rgba(128, 64, 32, 255);
+    let mut doc = Document::from_pixels(1, 1, 96., PixelStore::new(1, 1, original)).unwrap();
+    let op = &adjustments()[8];
+    let before = doc.undo_len();
+    doc.begin_effect(op, validate(op.schema(), &curve_values(0)).unwrap())
+        .unwrap();
+    assert!(doc.commit_effect().unwrap());
+    assert_eq!(doc.undo_len(), before + 1);
+    assert_eq!(
+        doc.history_step(before + 1).unwrap().label,
+        HistoryLabel::Curves
+    );
+    assert_eq!(
+        doc.layers()[0].pixels().get(0, 0),
+        Color::rgba(99, 35, 3, 255)
+    );
+    assert!(doc.undo().unwrap());
+    assert_eq!(doc.layers()[0].pixels().get(0, 0), original);
 }
 
 #[test]
@@ -469,6 +598,7 @@ fn rendered_adjustments_match_individual_pixels() {
             "adjust.levels" => &levels_values([30, 220, 10, 240], 1.7),
             "adjust.posterize" => &[Int(2), Int(64), Int(16)],
             "adjust.sepia" => &[Int(50)],
+            "adjust.curves" => &curve_values(1),
             _ => &[],
         };
         let params = validate(op.schema(), values).unwrap();

@@ -12,6 +12,7 @@ catalog_keys! {
         history_canvas_size,
         history_clone_stamp,
         history_crop_to_selection,
+        history_curves,
         history_cut,
         history_delete_layer,
         history_deselect_all,

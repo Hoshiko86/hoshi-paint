@@ -193,6 +193,7 @@ fn adjustment_history_codes_round_trip() {
         (63, HistoryLabel::ReduceNoise),
         (64, HistoryLabel::Sharpen),
         (65, HistoryLabel::MoveSelection),
+        (79, HistoryLabel::Curves),
     ] {
         assert_eq!(HistoryLabel::ALL[code], label);
         let position = HistoryLabel::ALL.iter().position(|&item| item == label);
