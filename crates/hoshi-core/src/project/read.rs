@@ -1,4 +1,7 @@
 use super::*;
+use crate::pixels::Tile;
+use std::collections::HashMap;
+use std::hash::{DefaultHasher, Hash, Hasher};
 
 impl Document {
     pub fn decode_project(bytes: &[u8]) -> Result<Self, ProjectError> {
@@ -37,8 +40,9 @@ impl Document {
             r.chunks()?;
         }
         let mut layers = Vec::with_capacity(count);
+        let mut tiles = (version == 3).then(TileIndex::default);
         for _ in 0..count {
-            layers.push(r.layer(version, width, height)?);
+            layers.push(r.layer(version, width, height, &mut tiles)?);
         }
         let calculated = r.crc.finalize();
         let mut stored = [0; 4];
@@ -65,6 +69,62 @@ impl Document {
             pixel_resampling: Resampling::Bicubic,
         })
     }
+}
+
+// Cache the digest so growing the map never rehashes the pixel buffers.
+struct TileKey {
+    digest: u64,
+    tile: Arc<Tile>,
+}
+
+impl Hash for TileKey {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.digest.hash(state);
+    }
+}
+
+impl PartialEq for TileKey {
+    fn eq(&self, other: &Self) -> bool {
+        self.digest == other.digest
+            && self.tile.width() == other.tile.width()
+            && self.tile.height() == other.tile.height()
+            && self.tile.colors() == other.tile.colors()
+    }
+}
+impl Eq for TileKey {}
+
+type TileIndex = HashMap<TileKey, MemoryReservation>;
+
+fn deduplicate(
+    tiles: &mut Option<TileIndex>,
+    pixels: &mut PixelStore,
+    tx: u32,
+    ty: u32,
+) -> Result<(), ProjectError> {
+    let (Some(index), Some(tile)) = (tiles.as_mut(), pixels.tile_at(tx, ty)) else {
+        return Ok(());
+    };
+    let mut hash = DefaultHasher::new();
+    for c in tile.colors() {
+        hash.write(&[c.r, c.g, c.b, c.a]);
+    }
+    let key = TileKey {
+        digest: hash.finish(),
+        tile: Arc::clone(tile),
+    };
+    if let Some((stored, _)) = index.get_key_value(&key) {
+        return pixels
+            .share_tile(tx, ty, Arc::clone(&stored.tile))
+            .map_err(|_| ProjectError::InvalidData);
+    }
+    if let Ok(memory) = MemoryReservation::new(64)
+        && index.try_reserve(1).is_ok()
+    {
+        index.insert(key, memory);
+    } else {
+        *tiles = None;
+    }
+    Ok(())
 }
 
 struct TileBuffer {
@@ -157,7 +217,13 @@ impl<R: Read> CheckedReader<R> {
         Ok(())
     }
 
-    fn layer(&mut self, version: u32, width: u32, height: u32) -> Result<Layer, ProjectError> {
+    fn layer(
+        &mut self,
+        version: u32,
+        width: u32,
+        height: u32,
+        tiles: &mut Option<TileIndex>,
+    ) -> Result<Layer, ProjectError> {
         let length = self.number()? as usize;
         if length == 0 || length > NAME_LIMIT {
             return Err(ProjectError::InvalidData);
@@ -179,7 +245,7 @@ impl<R: Read> CheckedReader<R> {
         let pixels = if version == 1 {
             self.dense(width, height)?
         } else {
-            self.sparse(version, width, height)?
+            self.sparse(version, width, height, tiles)?
         };
         Ok(Layer {
             name,
@@ -211,6 +277,7 @@ impl<R: Read> CheckedReader<R> {
         version: u32,
         width: u32,
         height: u32,
+        tiles: &mut Option<TileIndex>,
     ) -> Result<PixelStore, ProjectError> {
         let mut pixels = PixelStore::new(width, height, self.color()?);
         let tile_count = self.number()?;
@@ -232,7 +299,8 @@ impl<R: Read> CheckedReader<R> {
             let (x0, y0) = (tx * TILE_SIZE, ty * TILE_SIZE);
 
             if version == 3 {
-                self.tile(&mut pixels, x0, y0, &mut decoded)?;
+                self.tile(&mut pixels, x0, y0, &mut decoded, tiles)?;
+                deduplicate(tiles, &mut pixels, tx, ty)?;
             } else {
                 for y in y0..(y0 + TILE_SIZE).min(height) {
                     for x in x0..(x0 + TILE_SIZE).min(width) {
@@ -245,6 +313,9 @@ impl<R: Read> CheckedReader<R> {
             // Only all-background records leave no coordinate in the store.
             if index + 1 < tile_count && pixels.tile_id(tx, ty).is_none() {
                 decoded = None;
+                if memory_budget().saturating_sub(memory_usage()) < 32 {
+                    *tiles = None;
+                }
                 let memory = MemoryReservation::new(32).map_err(|_| ProjectError::MemoryLimit)?;
                 defaults
                     .try_reserve(1)
@@ -261,12 +332,19 @@ impl<R: Read> CheckedReader<R> {
         x0: u32,
         y0: u32,
         decoded: &mut Option<TileBuffer>,
+        tiles: &mut Option<TileIndex>,
     ) -> Result<(), ProjectError> {
         let [codec] = self.array()?;
         let length = self.number()? as usize;
         let width = (pixels.width() - x0).min(TILE_SIZE);
         let height = (pixels.height() - y0).min(TILE_SIZE);
         let size = (width * height * 4) as usize;
+        // The optional index must yield to required resident storage.
+        // The decoder can discard its scratch buffer under pressure.
+        let scratch = decoded.as_ref().map_or(0, |b| b.bytes.len());
+        if memory_budget().saturating_sub(memory_usage()) < size.saturating_sub(scratch) as u64 {
+            *tiles = None;
+        }
         let stride = width as usize * 4;
         match codec {
             0 if length == size => {
@@ -442,6 +520,23 @@ mod tests {
     use super::*;
 
     #[test]
+    fn matching_digests_require_equal_colors_and_dimensions() {
+        let key = |width, height, red| {
+            let mut pixels = PixelStore::new(width, height, Color::TRANSPARENT);
+            pixels.set(0, 0, Color::rgba(red, 0, 0, 255)).unwrap();
+            TileKey {
+                digest: 42,
+                tile: Arc::clone(pixels.tile_at(0, 0).unwrap()),
+            }
+        };
+        let mut index = TileIndex::new();
+        index.insert(key(1, 2, 1), MemoryReservation::new(64).unwrap());
+        assert!(index.contains_key(&key(1, 2, 1)));
+        assert!(!index.contains_key(&key(1, 2, 2)));
+        assert!(!index.contains_key(&key(2, 1, 1)));
+    }
+
+    #[test]
     fn compressed_payload_limit_is_inclusive() {
         // A full tile permits 65536 + 257 + 16 bytes. Only an in-range
         // length should reach the payload, which is deliberately invalid.
@@ -455,7 +550,7 @@ mod tests {
             };
             let mut pixels = PixelStore::new(128, 128, Color::TRANSPARENT);
             assert!(matches!(
-                reader.tile(&mut pixels, 0, 0, &mut None),
+                reader.tile(&mut pixels, 0, 0, &mut None, &mut None),
                 Err(ProjectError::InvalidData)
             ));
             assert_eq!(reader.inner.is_empty(), consumed);
@@ -519,7 +614,7 @@ mod tests {
             crc: crc32fast::Hasher::new(),
         };
         assert!(matches!(
-            reader.sparse(2, TILE_SIZE + 1, 1),
+            reader.sparse(2, TILE_SIZE + 1, 1, &mut None),
             Err(ProjectError::InvalidData)
         ));
     }
@@ -558,6 +653,14 @@ mod tests {
         // The first pixel sets the background. Every tile also contains white.
         v1.extend([b'L', 1, 255, 0, 0, 0, 255]);
         v1.resize(v1.len() + BUDGET as usize - 4, 255);
+        // Keep all tiles distinct so sharing cannot mask an exact-budget failure.
+        for y in (0..SIZE).step_by(TILE_SIZE as usize) {
+            for x in (0..SIZE).step_by(TILE_SIZE as usize) {
+                let offset = (y * SIZE + x + 1) * 4;
+                let start = v1.len() - BUDGET as usize + offset as usize;
+                v1[start..start + 4].copy_from_slice(&offset.to_le_bytes());
+            }
+        }
         v1.extend(crc32fast::hash(&v1).to_le_bytes());
         let document = Document::decode_project(&v1).unwrap();
         drop(v1);

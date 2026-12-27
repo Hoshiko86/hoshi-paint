@@ -1,6 +1,6 @@
 use hoshi_core::{
     BrushTip, Color, Document, Hardness, PixelStore, ProjectError, StrokeBlend, StrokeStyle,
-    geometry::Point,
+    configure_memory_budget, geometry::Point, memory_usage,
 };
 use std::time::Instant;
 
@@ -87,10 +87,7 @@ fn number(bytes: &[u8], offset: usize) -> u32 {
     u32::from_le_bytes(bytes[offset..offset + 4].try_into().unwrap())
 }
 
-#[test]
-fn sparse_layers_round_trip_with_both_codecs() {
-    let white = Color::rgba(255, 255, 255, 255);
-    let mut pixels = PixelStore::new(389, 131, white);
+fn noise_tile(pixels: &mut PixelStore) {
     let mut noise = 17491u32;
     for y in 0..128 {
         for x in 0..128 {
@@ -101,6 +98,111 @@ fn sparse_layers_round_trip_with_both_codecs() {
             pixels.set(x, y, Color::rgba(r, g, b, a)).unwrap();
         }
     }
+}
+
+// Budget counters are process-wide, including other tests' live documents.
+fn isolated_budget() -> bool {
+    const CHILD: &str = "HOSHI_TILE_BUDGET_TEST";
+    if std::env::var_os(CHILD).is_some() {
+        return true;
+    }
+    let output = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", std::thread::current().name().unwrap()])
+        .env(CHILD, "1")
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        output.status.success() && stdout.contains("1 passed"),
+        "{stdout}"
+    );
+    false
+}
+
+#[test]
+fn duplicated_layers_reopen_with_one_spare_tile() {
+    if !isolated_budget() {
+        return;
+    }
+    const TILE: u64 = 128 * 128 * 4;
+    let mut pixels = PixelStore::new(256, 128, Color::TRANSPARENT);
+    noise_tile(&mut pixels);
+    let color = Color::rgba(20, 30, 40, 255);
+    pixels.set(180, 64, color).unwrap();
+    let mut doc = Document::from_pixels(256, 128, 96., pixels).unwrap();
+    for _ in 0..4 {
+        doc.duplicate_layer(0, "Copy").unwrap();
+    }
+    let original = memory_usage();
+    let bytes = doc.encode_project().unwrap();
+    assert_eq!(number(&bytes, 8), 3);
+    drop(doc);
+    assert_eq!(memory_usage(), 0);
+
+    // Without sharing, ten resident tiles would exceed this three-tile budget.
+    // Exercise both direct and buffered LZ4 decoding alongside the raw noise tile.
+    for spare in [TILE, 2 * TILE] {
+        configure_memory_budget(original + spare + 128).unwrap();
+        let mut loaded = Document::decode_project(&bytes).unwrap();
+        assert_eq!(memory_usage(), 2 * TILE);
+        assert!(memory_usage().abs_diff(original) <= TILE);
+        configure_memory_budget(1 << 30).unwrap();
+        assert_eq!(loaded.layers().len(), 5);
+        let mut expected = PixelStore::new(256, 128, Color::TRANSPARENT);
+        noise_tile(&mut expected);
+        expected.set(180, 64, color).unwrap();
+        for layer in loaded.layers() {
+            assert_eq!(layer.pixels(), &expected);
+        }
+        loaded.select_layer(1).unwrap();
+        let erase = StrokeStyle {
+            tip: BrushTip::DEFAULT,
+            blend: StrokeBlend::Erase,
+        };
+        loaded.begin_stroke(erase, Point::new(180.5, 64.5)).unwrap();
+        assert!(loaded.commit_stroke().unwrap());
+        assert_ne!(loaded.layers()[1].pixels().get(180, 64), color);
+        assert_eq!(loaded.layers()[0].pixels(), &expected);
+    }
+}
+
+#[test]
+fn layers_differing_by_one_pixel_remain_distinct() {
+    let mut pixels = PixelStore::new(128, 128, Color::TRANSPARENT);
+    pixels.set(0, 0, Color::rgba(1, 2, 3, 255)).unwrap();
+    let mut doc = Document::from_pixels(128, 128, 96., pixels.clone()).unwrap();
+    pixels.set(127, 127, Color::rgba(0, 0, 1, 0)).unwrap();
+    doc.import_layer(&pixels, "Changed").unwrap();
+    let loaded = Document::decode_project(&doc.encode_project().unwrap()).unwrap();
+    assert_ne!(loaded.layers()[0].pixels(), loaded.layers()[1].pixels());
+    assert_eq!(loaded.snapshot(), doc.snapshot());
+}
+
+#[test]
+fn failed_index_reservation_disables_sharing_and_releases_previous_entries() {
+    if !isolated_budget() {
+        return;
+    }
+    let mut pixels = PixelStore::new(1, 1, Color::TRANSPARENT);
+    pixels.set(0, 0, Color::rgba(1, 2, 3, 255)).unwrap();
+    let mut doc = Document::from_pixels(1, 1, 96., pixels.clone()).unwrap();
+    pixels.set(0, 0, Color::rgba(4, 5, 6, 255)).unwrap();
+    doc.import_layer(&pixels, "Second").unwrap();
+    doc.duplicate_layer(1, "Copy").unwrap();
+    let bytes = doc.encode_project().unwrap();
+    drop((doc, pixels));
+    // Two pixels and one index entry fit. The second entry must fail.
+    configure_memory_budget(8 + 64).unwrap();
+    let loaded = Document::decode_project(&bytes).unwrap();
+    assert_eq!(memory_usage(), 12);
+    assert_eq!(loaded.layers()[1].pixels(), loaded.layers()[2].pixels());
+}
+
+#[test]
+fn sparse_layers_round_trip_with_both_codecs() {
+    let white = Color::rgba(255, 255, 255, 255);
+    let mut pixels = PixelStore::new(389, 131, white);
+    noise_tile(&mut pixels);
     pixels.set(130, 10, Color::rgba(0, 10, 90, 255)).unwrap();
     pixels.set(388, 130, Color::rgba(13, 14, 15, 0)).unwrap();
     let mut doc = Document::from_pixels(389, 131, 123.456, pixels).unwrap();
