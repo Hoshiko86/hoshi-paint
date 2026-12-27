@@ -1,20 +1,8 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 3,
   "slots": 4,
-  "up_next": [
-   {
-    "issue": 1146,
-    "title": "[CURVES-1] Curves adjustment and curve parameters in core",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1146",
-    "first": false,
-    "state": "files",
-    "waits": "apps/desktop/i18n/context/history.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/history.rs, crates/hoshi-core/src/history.rs in use by PR 1192",
-    "held_by": [
-     "PR 1192"
-    ]
-   }
-  ],
+  "up_next": [],
   "held": [],
   "main_red": false,
   "codex_running": 0,
@@ -32,32 +20,6 @@
     "blocks": []
    },
    {
-    "pr": 1192,
-    "title": "[SHAPES-2] Pentagon to Octagon and the 3- to 6-point stars",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1192",
-    "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 3 more",
-    "auto": true,
-    "opened": "2026-12-27T10:03:08Z",
-    "since": "2026-12-27T10:03:31Z",
-    "runner_wait_since": null,
-    "blocks": [
-     1146
-    ]
-   },
-   {
-    "pr": 1194,
-    "title": "[ICC-2] Core: documents carry an RGB color profile (Display P3, Adobe RGB) through history and .hoshi (ADR 0005)",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1194",
-    "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 4 more",
-    "auto": true,
-    "opened": "2026-12-27T10:06:50Z",
-    "since": "2026-12-27T10:07:02Z",
-    "runner_wait_since": "2026-12-27T10:07:19Z",
-    "blocks": []
-   },
-   {
     "pr": 1187,
     "title": "Mutation shards: cap memory and log resources",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1187",
@@ -66,6 +28,18 @@
     "auto": false,
     "opened": "2026-12-27T08:09:45Z",
     "since": "2026-12-27T08:37:20Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
+   {
+    "pr": 1194,
+    "title": "[ICC-2] Core: documents carry an RGB color profile (Display P3, Adobe RGB) through history and .hoshi (ADR 0005)",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1194",
+    "stage": "fixes",
+    "waits": "Independent audit: 2 accepted finding(s) to fix",
+    "auto": true,
+    "opened": "2026-12-27T10:06:50Z",
+    "since": "2026-12-27T10:09:41Z",
     "runner_wait_since": null,
     "blocks": []
    },
@@ -83,7 +57,7 @@
    }
   ]
  },
- "generated": "2026-12-27T10:08:07+00:00",
+ "generated": "2026-12-27T10:16:56+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 4,
@@ -103,7 +77,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 0,
-   "elapsed_seconds": 27510,
+   "elapsed_seconds": 28039,
    "started": "2026-12-27T02:29:37+00:00",
    "finished": null,
    "run_started": null,
@@ -124,7 +98,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 5811,
-   "elapsed_seconds": 10614,
+   "elapsed_seconds": 11143,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
@@ -144,8 +118,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 299,
-   "elapsed_seconds": 299,
+   "active_seconds": 828,
+   "elapsed_seconds": 828,
    "started": "2026-12-27T10:03:08+00:00",
    "finished": null,
    "run_started": "2026-12-27T10:03:11Z",
@@ -165,8 +139,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 77,
-   "elapsed_seconds": 77,
+   "active_seconds": 606,
+   "elapsed_seconds": 606,
    "started": "2026-12-27T10:06:50+00:00",
    "finished": null,
    "run_started": "2026-12-27T10:06:54Z",
