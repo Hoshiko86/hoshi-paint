@@ -1,16 +1,8 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 2,
   "slots": 4,
   "up_next": [
-   {
-    "issue": 1222,
-    "title": "[SKETCHBLUR] Effects \u2192 Blurs \u2192 Sketch Blur",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1222",
-    "first": false,
-    "state": "next",
-    "waits": "Starts at the next dispatch"
-   },
    {
     "issue": 1223,
     "title": "[BOKEHBLUR] Effects \u2192 Blurs \u2192 Bokeh Blur",
@@ -25,7 +17,7 @@
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 1159,
@@ -89,10 +81,10 @@
    }
   ]
  },
- "generated": "2026-12-27T22:24:29+00:00",
+ "generated": "2026-12-27T22:25:33+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 2,
+ "active": 1,
  "rows": [
   {
    "issue": 1145,
@@ -109,32 +101,11 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 1249,
-   "elapsed_seconds": 54796,
+   "elapsed_seconds": 54860,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1180"
-  },
-  {
-   "issue": 1221,
-   "title": "[SURFACEBLUR] Effects \u2192 Blurs \u2192 Surface Blur",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1221",
-   "pr": 1226,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1226",
-   "phase": "review",
-   "label": "PR open, waiting for review",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2372,
-   "elapsed_seconds": 2372,
-   "started": "2026-12-27T21:44:57+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1226"
   },
   {
    "issue": 1124,
@@ -752,6 +723,27 @@
    "finished": "2026-12-27T21:15:58+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1225"
+  },
+  {
+   "issue": 1221,
+   "title": "[SURFACEBLUR] Effects \u2192 Blurs \u2192 Surface Blur",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1221",
+   "pr": 1226,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1226",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 2386,
+   "elapsed_seconds": 2386,
+   "started": "2026-12-27T21:44:57+00:00",
+   "finished": "2026-12-27T22:24:43+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1226"
   }
  ]
 }
