@@ -7,7 +7,7 @@ name: Speed trend
 
 on:
   schedule:
-    - cron: "17 9 * * *" # 3:17 AM Central (winter), outside the busy hours
+    - cron: "30 8 * * *" # 2:30 AM Central (winter), outside the busy hours
   workflow_dispatch:
 
 permissions: {}
