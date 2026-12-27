@@ -19,6 +19,8 @@ pub(crate) struct Floating {
     pub(crate) layer: usize,
     pub(crate) source: Arc<PixelStore>,
     mask: Arc<MaskStore>,
+    mips: Arc<sampling::Mips>,
+    footprint: sampling::Footprint,
     pub(crate) origin: Arc<Selection>,
     pub(crate) transform: Affine,
     inverse: Affine,
@@ -129,6 +131,8 @@ impl Floating {
             keep_original,
             pasted: false,
             mask: Arc::new(mask),
+            mips: Arc::default(),
+            footprint: sampling::Footprint::default(),
             whole_canvas,
             moved: None,
             moved_mask: None,
@@ -152,6 +156,7 @@ impl Floating {
         self.integer_translation =
             [a, b, c, d] == [1., 0., 0., 1.] && dx.fract() == 0. && dy.fract() == 0.;
         self.inverse = inverse;
+        self.footprint = sampling::Footprint::new(inverse);
         self.transform = transform;
         self.moved = moved.map(Arc::new);
         self.moved_mask = moved_mask;
@@ -172,6 +177,8 @@ impl Floating {
             layer: self.layer,
             source: Arc::clone(&self.source),
             mask: Arc::clone(&self.mask),
+            mips: Arc::clone(&self.mips),
+            footprint: self.footprint,
             origin: Arc::clone(&self.origin),
             transform: self.transform,
             inverse: self.inverse,
@@ -220,7 +227,7 @@ impl Floating {
                 let padding = if self.integer_translation || resampling == Resampling::Nearest {
                     0.
                 } else {
-                    2.
+                    self.footprint.padding()
                 };
                 for (left, top, right, bottom) in self.source.allocated_rects() {
                     let (left, top, right, bottom) = transformed_rect(

@@ -831,3 +831,193 @@ fn one_pixel_paste_fits_on_maximum_sparse_canvas() {
     );
     assert_eq!(doc.composite_pixel(edge, edge, false), RED);
 }
+
+const BLACK: Color = Color::rgba(0, 0, 0, 255);
+const WHITE: Color = Color::rgba(255, 255, 255, 255);
+
+fn stripes(size: u32) -> Document {
+    let mut pixels = PixelStore::new(size, size, WHITE);
+    for y in 0..size {
+        for x in (0..size).step_by(2) {
+            pixels.set(x, y, BLACK).unwrap();
+        }
+    }
+    Document::from_pixels(size, size, 96., pixels).unwrap()
+}
+
+#[test]
+fn shrinking_stripes_averages_linear_light_at_each_level() {
+    let mut doc = stripes(256);
+    for size in [128, 64] {
+        doc.transform_pixels(Affine::scale(0.5, 0.5), false)
+            .unwrap();
+        for y in 0..size {
+            for x in 0..size {
+                let pixel = doc.composite_pixel(x, y, false);
+                assert_eq!(pixel.a, 255);
+                assert!(
+                    [pixel.r, pixel.g, pixel.b]
+                        .into_iter()
+                        .all(|v| v.abs_diff(188) <= 3),
+                    "{x},{y} {pixel:?}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn one_pixel_diagonal_survives_shrinking_to_twenty_percent() {
+    use hoshi_core::{CurveKind, LineCap, LineCurve, RenderOptions};
+    let mut doc = Document::new_with_background(240, 240, 96., WHITE).unwrap();
+    doc.begin_line(LineCurve::straight(
+        Point::new(0., 0.),
+        Point::new(240., 240.),
+        CurveKind::Straight,
+        [LineCap::Flat; 2],
+        1.,
+        BLACK,
+        RenderOptions::default(),
+    ))
+    .unwrap();
+    doc.commit_line().unwrap();
+    doc.transform_pixels(Affine::scale(0.2, 0.2), false)
+        .unwrap();
+    for y in 0..48 {
+        let darkest = (0..48)
+            .map(|x| doc.composite_pixel(x, y, false).r)
+            .min()
+            .unwrap();
+        assert!(darkest < 230, "row {y}: {darkest}");
+    }
+}
+
+#[test]
+fn nearest_half_scale_and_integer_move_keep_exact_stripes() {
+    let mut doc = stripes(256);
+    doc.move_pixels(2., 0., false).unwrap();
+    for x in 2..256 {
+        assert_eq!(
+            doc.composite_pixel(x, 0, false),
+            if x % 2 == 0 { BLACK } else { WHITE }
+        );
+    }
+    doc.set_pixel_resampling(Resampling::Nearest);
+    doc.transform_pixels(Affine::scale(0.5, 0.5), false)
+        .unwrap();
+    doc.finish_pixels().unwrap();
+    for y in 0..128 {
+        for x in 1..129 {
+            assert_eq!(doc.layers()[0].pixels().get(x, y), WHITE);
+        }
+    }
+}
+
+#[test]
+fn rotated_shrink_commits_the_sparse_preview() {
+    let mut pixels = PixelStore::new(384, 384, CLEAR);
+    for y in 0..128 {
+        pixels.set(127, y, RED).unwrap();
+        pixels.set(125, y, BLUE).unwrap();
+    }
+    let mut doc = Document::from_pixels(384, 384, 96., pixels).unwrap();
+    let center = Point::new(192., 192.);
+    doc.begin_pixel_drag(false).unwrap();
+    doc.update_pixel_drag_transform(
+        Affine::scale_about(center, 0.37, 0.37).then(&Affine::rotate_about(center, 30.)),
+    )
+    .unwrap();
+    let preview = doc.try_composite(true).unwrap();
+    assert!(preview.iter().any(|p| p.a > 0));
+    doc.end_pixel_drag().unwrap();
+    doc.finish_pixels().unwrap();
+    assert_eq!(doc.try_composite(false).unwrap(), preview);
+}
+
+#[test]
+fn quarter_scale_falls_back_when_only_the_output_tile_fits() {
+    const CHILD: &str = "HOSHI_FLOATING_MIP_BUDGET_TEST";
+    if std::env::var_os(CHILD).is_none() {
+        let output = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "floating::quarter_scale_falls_back_when_only_the_output_tile_fits",
+            ])
+            .env(CHILD, "1")
+            .output()
+            .unwrap();
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        assert!(
+            output.status.success() && stdout.contains("1 passed"),
+            "{stdout} {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        return;
+    }
+    let mut doc = stripes(512);
+    doc.transform_pixels(Affine::scale(0.25, 0.25), false)
+        .unwrap();
+    let used = memory_usage();
+    // Reserve one output tile and history scratch, less than the 320 KiB first mip.
+    configure_memory_budget(used + 256 * 1024).unwrap();
+    let preview = doc.composite_pixel(10, 10, false);
+    assert_eq!(preview, Color::rgba(128, 128, 128, 255));
+    assert_eq!(memory_usage(), used);
+    assert!(doc.finish_pixels().unwrap());
+    assert_eq!(doc.layers()[0].pixels().get(10, 10), preview);
+}
+
+#[test]
+fn bilinear_uses_the_larger_inverse_axis_and_blends_levels() {
+    let mut doc = stripes(256);
+    doc.set_pixel_resampling(Resampling::Bilinear);
+    doc.transform_pixels(Affine::scale(4. / 7., 1.), false)
+        .unwrap();
+    // At source x = 0.875 the original gives 96. The first mip gives
+    // 188, with a blend weight of 0.75 for the 1.75-pixel footprint.
+    assert_eq!(
+        doc.composite_pixel(0, 5, false),
+        Color::rgba(165, 165, 165, 255)
+    );
+}
+
+#[test]
+fn mip_ignores_unselected_colors_and_weights_rgb_by_alpha() {
+    let mut pixels = PixelStore::new(8, 8, WHITE);
+    for x in 1..3 {
+        pixels.set(x, 0, RED).unwrap();
+        pixels.set(x, 1, Color::rgba(0, 0, 255, 85)).unwrap();
+    }
+    let mut doc = Document::from_pixels(8, 8, 96., pixels).unwrap();
+    doc.select(
+        SelectionArea::Rectangle {
+            x: 1.,
+            y: 0.,
+            width: 2.,
+            height: 2.,
+        },
+        SelectionMode::Replace,
+    )
+    .unwrap();
+    doc.transform_pixels(
+        Affine::scale(0.5, 0.5).then(&Affine::translate(0.5, 0.)),
+        false,
+    )
+    .unwrap();
+    assert_eq!(
+        doc.composite_pixel(1, 0, false),
+        Color::rgba(225, 0, 137, 170)
+    );
+}
+
+#[test]
+fn bicubic_quarter_turn_and_enlargement_preserve_source_centers() {
+    let mut doc = fixture(false);
+    doc.transform_pixels(Affine::rotate_about(Point::new(3., 3.), 90.), false)
+        .unwrap();
+    assert_eq!(doc.composite_pixel(2, 2, false), RED);
+    assert_eq!(doc.composite_pixel(2, 3, false), BLUE);
+    doc.transform_pixels(Affine::scale(3., 3.), false).unwrap();
+    assert_eq!(doc.composite_pixel(7, 7, false), RED);
+    assert_eq!(doc.composite_pixel(7, 10, false), BLUE);
+}
