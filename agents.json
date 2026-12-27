@@ -57,10 +57,10 @@
    }
   ]
  },
- "generated": "2026-12-27T16:58:35+00:00",
+ "generated": "2026-12-27T16:59:39+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 2,
+ "active": 1,
  "rows": [
   {
    "issue": 1145,
@@ -77,32 +77,11 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 3552,
-   "elapsed_seconds": 35242,
+   "elapsed_seconds": 35306,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1180"
-  },
-  {
-   "issue": 1209,
-   "title": "[RADIALBLUR] Effects \u2192 Blurs \u2192 Radial Blur",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1209",
-   "pr": 1213,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1213",
-   "phase": "review",
-   "label": "PR open, waiting for review",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 3326,
-   "elapsed_seconds": 3326,
-   "started": "2026-12-27T16:03:09+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1213"
   },
   {
    "issue": 1110,
@@ -715,6 +694,27 @@
    "finished": "2026-12-27T14:49:12+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1210"
+  },
+  {
+   "issue": 1209,
+   "title": "[RADIALBLUR] Effects \u2192 Blurs \u2192 Radial Blur",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1209",
+   "pr": 1213,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1213",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 3337,
+   "elapsed_seconds": 3337,
+   "started": "2026-12-27T16:03:09+00:00",
+   "finished": "2026-12-27T16:58:46+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1213"
   }
  ]
 }
