@@ -117,7 +117,7 @@ fn weight(sample: u32, center: u32, radius: u32) -> i64 {
 // At radius 200 each axis sums to 16 * 201². Even the largest RGB
 // numerator (16 * 201²)² * 255² is below 2.8e16, safe to round in i64.
 #[derive(Default)]
-struct Sums {
+pub(super) struct Sums {
     wa: i64,
     alpha: i64,
     rgb: [i64; 3],
@@ -126,7 +126,7 @@ struct Sums {
 }
 
 impl Sums {
-    fn sample(&mut self, c: Color, wy: i64, table: Option<&[f64; 256]>) {
+    pub(super) fn sample(&mut self, c: Color, wy: i64, table: Option<&[f64; 256]>) {
         self.wa += wy;
         if c.a == 0 {
             return;
@@ -147,7 +147,7 @@ impl Sums {
         }
     }
 
-    fn add_column(&mut self, column: &Self, wx: i64) {
+    pub(super) fn add_column(&mut self, column: &Self, wx: i64) {
         self.wa += wx * column.wa;
         self.alpha += wx * column.alpha;
         for (sum, value) in self.rgb.iter_mut().zip(column.rgb) {
@@ -159,7 +159,7 @@ impl Sums {
         }
     }
 
-    fn color(self) -> Color {
+    pub(super) fn color(self) -> Color {
         if self.wa == 0 || self.alpha == 0 {
             return Color::TRANSPARENT;
         }
@@ -173,7 +173,7 @@ impl Sums {
     }
 }
 
-fn decode(channel: usize) -> f64 {
+pub(super) fn decode(channel: usize) -> f64 {
     let v = index_f64(channel) / 255.;
     if v <= 0.04045 {
         v / 12.92
@@ -182,7 +182,7 @@ fn decode(channel: usize) -> f64 {
     }
 }
 
-fn encode(l: f64) -> u8 {
+pub(super) fn encode(l: f64) -> u8 {
     let value = if l <= 0.0031308 {
         l * 12.92
     } else {

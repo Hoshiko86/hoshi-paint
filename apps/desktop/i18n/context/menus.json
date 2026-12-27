@@ -85,6 +85,7 @@
   "menu_median": "Opens the Median filter dialog. Keep one & before the access-key letter.",
   "menu_motion_blur": "Opens the Motion Blur dialog. Keep one & before the access-key letter.",
   "menu_radial_blur": "Opens the Radial Blur dialog. Keep one & before the access-key letter.",
+  "menu_square_blur": "Opens the Square Blur dialog. Keep one & before the access-key letter.",
   "menu_zoom_blur": "Opens the Zoom Blur dialog. Keep one & before the access-key letter.",
   "menu_distort": "Submenu for distortion effects. Keep one & before the access-key letter.",
   "menu_pixelate": "Opens the Pixelate dialog. Keep one & before the access-key letter.",

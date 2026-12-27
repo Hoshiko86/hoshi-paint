@@ -81,6 +81,7 @@ catalog_keys! {
         history_sepia,
         history_sharpen,
         history_six_point_star,
+        history_square_blur,
         history_status,
         history_status_cleanup,
         history_status_commit_first,

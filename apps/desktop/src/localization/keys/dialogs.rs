@@ -87,6 +87,7 @@ catalog_keys! {
         effect_title_relief,
         effect_title_sepia,
         effect_title_sharpen,
+        effect_title_square_blur,
         effect_title_zoom_blur,
         image_error_apply_limits,
         image_error_invalid_choice,
