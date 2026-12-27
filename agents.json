@@ -31,10 +31,10 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1146",
     "first": false,
     "state": "files",
-    "waits": "apps/desktop/i18n/context/history.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/history.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/tests/effects.rs, crates/hoshi-core/tests/history.rs in use by #1141, PR 1164",
+    "waits": "apps/desktop/i18n/context/history.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/history.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/tests/effects.rs, crates/hoshi-core/tests/history.rs in use by PR 1164, PR 1179",
     "held_by": [
-     "#1141",
-     "PR 1164"
+     "PR 1164",
+     "PR 1179"
     ]
    },
    {
@@ -43,10 +43,10 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1149",
     "first": false,
     "state": "files",
-    "waits": "crates/hoshi-core/src/lib.rs, crates/hoshi-core/src/project/read.rs, crates/hoshi-core/tests/main.rs, docs/FILE_FORMAT.md in use by #1141, PR 1175",
+    "waits": "crates/hoshi-core/src/lib.rs, crates/hoshi-core/src/project/read.rs, crates/hoshi-core/tests/main.rs, docs/FILE_FORMAT.md in use by PR 1175, PR 1179",
     "held_by": [
-     "#1141",
-     "PR 1175"
+     "PR 1175",
+     "PR 1179"
     ]
    },
    {
@@ -66,16 +66,16 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1173",
     "first": false,
     "state": "files",
-    "waits": "apps/desktop/i18n/context/history.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/history.rs, apps/desktop/tests/tool_options_bar.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/src/lib.rs, crates/hoshi-core/src/sampler.rs, crates/hoshi-core/tests/main.rs in use by #1141, #1154",
+    "waits": "apps/desktop/i18n/context/history.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/history.rs, apps/desktop/tests/tool_options_bar.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/src/lib.rs, crates/hoshi-core/src/sampler.rs, crates/hoshi-core/tests/main.rs in use by #1154, PR 1179",
     "held_by": [
-     "#1141",
-     "#1154"
+     "#1154",
+     "PR 1179"
     ]
    }
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 3,
+  "codex_running": 2,
   "merge_line": [
    {
     "pr": 1164,
@@ -106,39 +106,67 @@
     "blocks": []
    },
    {
+    "pr": 1175,
+    "title": "[AUDIT] Duplicated layers share tiles in memory but are written and loaded as separate tiles, so a file saved within bud",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1175",
+    "stage": "ci",
+    "waits": "CI running: Analyze (rust), core (macos-latest), core (windows-latest) and 1 more",
+    "auto": true,
+    "opened": "2026-12-27T06:55:21Z",
+    "since": "2026-12-27T07:01:32Z",
+    "runner_wait_since": null,
+    "blocks": [
+     1149
+    ]
+   },
+   {
     "pr": 1178,
     "title": "[MOVE-3] Shrinking with Move Selected Pixels blends pixels like Image \u2192 Resize (source mips)",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1178",
     "stage": "ci",
-    "waits": "CI running: codeql-plan, core (macos-latest), core (ubuntu-latest) and 4 more",
+    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 3 more",
     "auto": true,
     "opened": "2026-12-27T06:57:31Z",
-    "since": "2026-12-27T06:57:34Z",
-    "runner_wait_since": "2026-12-27T06:57:34Z",
+    "since": "2026-12-27T07:00:43Z",
+    "runner_wait_since": null,
     "blocks": [
      1156
     ]
    },
    {
-    "pr": 1175,
-    "title": "[AUDIT] Duplicated layers share tiles in memory but are written and loaded as separate tiles, so a file saved within bud",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1175",
+    "pr": 1179,
+    "title": "[MSEL-1] Move Selection: live outline drag in core",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1179",
     "stage": "review",
     "waits": "Waiting for Claude's review",
     "auto": true,
-    "opened": "2026-12-27T06:55:21Z",
-    "since": "2026-12-27T06:55:25Z",
+    "opened": "2026-12-27T07:09:38Z",
+    "since": "2026-12-27T07:09:42Z",
     "runner_wait_since": null,
     "blocks": [
-     1149
+     1146,
+     1149,
+     1173
     ]
+   },
+   {
+    "pr": 1180,
+    "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1180",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-27T07:11:13Z",
+    "since": "2026-12-27T07:11:16Z",
+    "runner_wait_since": null,
+    "blocks": []
    }
   ]
  },
- "generated": "2026-12-27T07:00:32+00:00",
+ "generated": "2026-12-27T07:11:01+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
- "active": 4,
+ "active": 5,
  "rows": [
   {
    "issue": 1154,
@@ -155,18 +183,18 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 1357,
-   "elapsed_seconds": 16255,
+   "elapsed_seconds": 16884,
    "started": "2026-12-27T02:29:37+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/issues/1154"
   },
   {
-   "issue": 1143,
-   "title": "[MOVE-3] Shrinking with Move Selected Pixels blends pixels like Image \u2192 Resize (source mips)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1143",
-   "pr": 1178,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1178",
+   "issue": 1141,
+   "title": "[MSEL-1] Move Selection: live outline drag in core",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1141",
+   "pr": 1179,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1179",
    "phase": "coding",
    "label": "Codex is implementing",
    "agent": true,
@@ -175,12 +203,12 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 181,
-   "elapsed_seconds": 181,
-   "started": "2026-12-27T06:57:31+00:00",
+   "active_seconds": 83,
+   "elapsed_seconds": 83,
+   "started": "2026-12-27T07:09:38+00:00",
    "finished": null,
-   "run_started": "2026-12-27T06:23:11Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52068403552"
+   "run_started": "2026-12-27T06:23:18Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52068416098"
   },
   {
    "issue": 1139,
@@ -197,7 +225,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 5339,
-   "elapsed_seconds": 18025,
+   "elapsed_seconds": 18654,
    "started": "2026-12-27T02:00:07+00:00",
    "finished": null,
    "run_started": null,
@@ -217,12 +245,33 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 311,
-   "elapsed_seconds": 311,
+   "active_seconds": 940,
+   "elapsed_seconds": 940,
    "started": "2026-12-27T06:55:21+00:00",
    "finished": null,
    "run_started": "2026-12-27T06:55:24Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52071715613"
+  },
+  {
+   "issue": 1143,
+   "title": "[MOVE-3] Shrinking with Move Selected Pixels blends pixels like Image \u2192 Resize (source mips)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1143",
+   "pr": 1178,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1178",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 810,
+   "elapsed_seconds": 810,
+   "started": "2026-12-27T06:57:31+00:00",
+   "finished": null,
+   "run_started": "2026-12-27T06:57:34Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52071917894"
   },
   {
    "issue": 1089,
