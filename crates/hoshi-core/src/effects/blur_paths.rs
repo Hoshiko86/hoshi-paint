@@ -213,3 +213,91 @@ impl Effect for RadialBlur {
         Ok(())
     }
 }
+
+/// Paint.NET documents the controls only. The ranges, defaults and formula
+/// (equal weights around a circle, excluding its center) are Hoshi's choices.
+/// Comparison with Paint.NET 5.2 is an owner reference task.
+pub(super) struct Fragment;
+
+impl Effect for Fragment {
+    fn id(&self) -> EffectId {
+        EffectId("blur.fragment")
+    }
+
+    fn history_label(&self) -> HistoryLabel {
+        HistoryLabel::Fragment
+    }
+
+    fn category(&self) -> Category {
+        Category::Blur
+    }
+
+    fn schema(&self) -> &'static [ParamSpec] {
+        &[
+            ParamSpec {
+                id: "fragment_count",
+                kind: ParamKind::Int {
+                    min: 2,
+                    max: 50,
+                    default: 4,
+                },
+            },
+            ParamSpec {
+                id: "distance",
+                kind: ParamKind::Int {
+                    min: 0,
+                    max: 100,
+                    default: 8,
+                },
+            },
+            ParamSpec {
+                id: "rotation",
+                kind: ParamKind::Float {
+                    min: 0.,
+                    max: 360.,
+                    default: 0.,
+                    step: 1.,
+                },
+            },
+        ]
+    }
+
+    fn halo(&self, params: &Params) -> u32 {
+        params
+            .int(1)
+            .and_then(|d| d.try_into().ok())
+            .unwrap_or_default()
+    }
+
+    fn render(
+        &self,
+        params: &Params,
+        src: &SourceView<'_>,
+        out: &mut TileBuf,
+    ) -> Result<(), EffectError> {
+        let distance = f64::from(self.halo(params));
+        if distance == 0. {
+            for (x, y, pixel) in out.pixels_mut() {
+                *pixel = src.get(i64::from(x), i64::from(y));
+            }
+            return Ok(());
+        }
+        let count = params.int(0).unwrap_or_default();
+        let rotation = params.float(2).unwrap_or_default();
+        let offsets: Vec<_> = (0..count)
+            .map(|k| {
+                let theta = rotation + 360. * f64::from(k) / f64::from(count);
+                let (sin, cos) = theta.to_radians().sin_cos();
+                (distance * cos, -distance * sin)
+            })
+            .collect();
+        for (x, y, pixel) in out.pixels_mut() {
+            let original = src.get(i64::from(x), i64::from(y));
+            let points = offsets
+                .iter()
+                .map(|(dx, dy)| (f64::from(x) + dx, f64::from(y) + dy));
+            *pixel = path_pixel(src, original, points);
+        }
+        Ok(())
+    }
+}

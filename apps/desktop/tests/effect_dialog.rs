@@ -408,6 +408,26 @@ fn sharpen_opens_with_one_integer_amount() {
 }
 
 #[test]
+fn fragment_opens_with_count_distance_and_rotation_defaults() {
+    let (ui, _state) = app();
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.invoke_open("blur.fragment".into());
+    assert_eq!(dialog.get_title(), "Fragment");
+    let rows = dialog.get_rows();
+    assert_eq!(rows.row_count(), 3);
+    for (index, label, kind, value) in [
+        (0, "Fragment Count", EffectParamKind::Integer, 4.),
+        (1, "Distance", EffectParamKind::Integer, 8.),
+        (2, "Rotation", EffectParamKind::Decimal, 0.),
+    ] {
+        let row = rows.row_data(index).unwrap();
+        assert_eq!(row.label, label);
+        assert_eq!(row.kind, kind);
+        assert_eq!(row.value, value);
+    }
+}
+
+#[test]
 fn zoom_blur_opens_with_amount_and_center_defaults() {
     let (ui, _state) = app();
     let dialog = ui.global::<EffectDialogState>();

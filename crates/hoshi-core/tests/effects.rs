@@ -3279,3 +3279,149 @@ fn square_blur_max_radius_matches_direct_kernel_at_clipped_edges() {
         );
     }
 }
+
+fn fragment() -> &'static dyn effects::Effect {
+    effects::effects()
+        .iter()
+        .copied()
+        .find(|e| e.id() == EffectId("blur.fragment"))
+        .unwrap()
+}
+
+fn fragment_params(count: i32, distance: i32, rotation: f64) -> Params {
+    validate(
+        fragment().schema(),
+        &[Int(count), Int(distance), Float(rotation)],
+    )
+    .unwrap()
+}
+
+#[test]
+fn fragment_schema_order_and_identity() {
+    let blur = fragment();
+    assert_eq!(blur.category(), Category::Blur);
+    assert!(
+        effects::effects()
+            .windows(2)
+            .any(|pair| pair[0].id() == blur.id() && pair[1].id() == gaussian().id())
+    );
+    assert_eq!(defaults(blur.schema()), fragment_params(4, 8, 0.));
+    for (count, distance, rotation) in [
+        (1, 8, 0.),
+        (51, 8, 0.),
+        (4, 101, 0.),
+        (4, -1, 0.),
+        (4, 8, -1.),
+        (4, 8, 361.),
+    ] {
+        assert!(validate(blur.schema(), &[Int(count), Int(distance), Float(rotation)]).is_err());
+    }
+    assert_eq!(blur.halo(&fragment_params(50, 100, 360.)), 100);
+    let params = fragment_params(2, 0, 17.);
+    assert_eq!(blur.halo(&params), 0);
+    let src = median_source();
+    let out = render_layer(blur, &params, &src).unwrap();
+    for y in 0..4 {
+        for x in 0..5 {
+            assert_eq!(out.get(x, y), src.get(x, y));
+        }
+    }
+}
+
+#[test]
+fn fragment_four_neighbors_exclude_the_center() {
+    check_blur(
+        fragment(),
+        HistoryLabel::Fragment,
+        fragment_params(4, 1, 0.),
+        1,
+        [
+            [
+                (8, 1, 197, 192),
+                (12, 2, 193, 96),
+                (86, 28, 156, 160),
+                (119, 51, 137, 96),
+                (138, 67, 128, 160),
+            ],
+            [
+                (4, 1, 200, 96),
+                (56, 13, 177, 192),
+                (109, 37, 150, 32),
+                (122, 51, 140, 255),
+                (156, 79, 123, 128),
+            ],
+            [
+                (39, 9, 192, 160),
+                (83, 20, 170, 32),
+                (96, 29, 160, 255),
+                (141, 59, 137, 96),
+                (151, 71, 128, 160),
+            ],
+            [
+                (37, 10, 198, 144),
+                (67, 16, 180, 207),
+                (110, 33, 157, 128),
+                (125, 43, 148, 160),
+                (157, 70, 130, 64),
+            ],
+        ],
+    );
+}
+
+#[test]
+fn fragment_three_rotated_samples() {
+    check_blur(
+        fragment(),
+        HistoryLabel::Fragment,
+        fragment_params(3, 2, 30.),
+        2,
+        [
+            [
+                (4, 1, 198, 96),
+                (51, 16, 177, 232),
+                (55, 22, 172, 133),
+                (114, 45, 146, 138),
+                (149, 74, 125, 87),
+            ],
+            [
+                (18, 5, 199, 181),
+                (50, 18, 175, 169),
+                (73, 24, 168, 197),
+                (110, 44, 149, 95),
+                (129, 62, 130, 44),
+            ],
+            [
+                (45, 12, 187, 190),
+                (57, 17, 178, 102),
+                (109, 43, 153, 184),
+                (144, 66, 132, 150),
+                (128, 57, 137, 153),
+            ],
+            [
+                (46, 12, 191, 123),
+                (116, 41, 151, 89),
+                (116, 41, 152, 162),
+                (115, 44, 151, 153),
+                (145, 65, 133, 81),
+            ],
+        ],
+    );
+}
+
+#[test]
+fn fragment_matches_direct_reference_across_tiles() {
+    let src = histogram_tile_source();
+    let out = render_layer(fragment(), &fragment_params(5, 12, 17.), &src).unwrap();
+    for y in 0..300 {
+        for x in 0..300 {
+            let expected = direct_path(&src, x, y, 4, |i| {
+                let theta = (17. + 72. * f64::from(i)).to_radians();
+                (
+                    f64::from(x) + 12. * theta.cos(),
+                    f64::from(y) - 12. * theta.sin(),
+                )
+            });
+            assert_eq!(out.get(x, y), expected, "({x}, {y})");
+        }
+    }
+}

@@ -33,6 +33,7 @@ catalog_keys! {
         history_flip_layer_vertical,
         history_flip_vertical,
         history_four_point_star,
+        history_fragment,
         history_gaussian_blur,
         history_heptagon,
         history_hexagon,

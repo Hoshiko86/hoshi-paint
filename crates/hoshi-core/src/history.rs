@@ -157,11 +157,13 @@ pub enum HistoryLabel {
     RadialBlur,
     /// Applied square blur.
     SquareBlur,
+    /// Applied the fragment effect.
+    Fragment,
 }
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 83] = [
+    pub const ALL: [Self; 84] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -245,6 +247,7 @@ impl HistoryLabel {
         Self::ZoomBlur,
         Self::RadialBlur,
         Self::SquareBlur,
+        Self::Fragment,
     ];
 }
 
@@ -549,6 +552,7 @@ mod tests {
             HistoryLabel::ZoomBlur => 80,
             HistoryLabel::RadialBlur => 81,
             HistoryLabel::SquareBlur => 82,
+            HistoryLabel::Fragment => 83,
         }
     }
 
