@@ -68,22 +68,36 @@ pub struct Path {          // fields private; checked constructors
   (`AddAnchor`, `MoveAnchor`, `MoveHandle`, `InsertAt { section, t }`,
   `Remove`, `SetKind`, `Close`, `Open`, `Transform(Affine)`, `SetStyle`).
   `Path::apply(&mut self, PathEdit) -> Result<(), PathError>` validates first,
-  so a rejected edit leaves the path unchanged. `InsertAt` splits the section
-  with de Casteljau, so inserting a point never changes the pixels.
+  so a rejected edit leaves the path unchanged.
+- **Inserting keeps the shape** (audit F2). `InsertAt` splits the section with
+  de Casteljau and stores the new anchor as Corner with explicit handles. Any
+  Auto neighbour whose computed handles would change becomes Smooth with its
+  current handles frozen, so no other section moves. The guarantee is
+  geometric, not pixel-exact: the flattener may subdivide the two halves
+  differently, so tests bound the outline change (≤ 0.2 px, twice the
+  flatness) rather than require identical pixels.
 
 **2. Rasterize with the Line/Curve machinery, extracted once.**
 - **Shared stroker:** a behavior-preserving slice moves ADR 0015's
   flattening, segment distance test, dashes and caps into
-  `crates/hoshi-core/src/polyline_stroke.rs`, taking a vertex list. Line/Curve
-  calls it unchanged; its tests stay as they are.
+  `crates/hoshi-core/src/polyline_stroke.rs`. It takes the vertex list **and
+  explicit start and end directions** (audit F4): Line/Curve's caps follow the
+  control points (`line_curve.rs` `caps`), and two curves can flatten to the
+  same vertices with different end tangents. Line/Curve calls it unchanged;
+  its tests stay, plus nearly flat Bézier cases with off-axis handles.
 - **Joins are round** (as Line/Curve today). Miter and bevel are later.
 - **Long paths stay local.** Flattened segments are bucketed into 64 px cells,
   so a pixel tests only the segments near it, not all of them. The vertex
   list and cell index reserve the global memory budget.
-- **Fill** (closed paths): the flattened outline goes through
-  `PolygonSet::polygon` with `NonZero`, the rule Lasso uses, so a loop that
-  crosses itself fills solid. Antialiased edges use the existing
-  supersampling grid. Fill patterns come from `RenderOptions`.
+- **Fill** (closed paths) uses the `NonZero` rule Lasso uses, so a loop that
+  crosses itself fills solid, but **not** `PolygonSet`'s overlay: that
+  allocates unreserved scratch and its output can grow with every crossing
+  (audit F1). Instead each sample takes the winding number of the flattened
+  edges in its cell bucket and row. Memory is the edge list and cell index,
+  both reserved before any pixel work, and a failed reservation rejects the
+  edit, leaving the live preview and the document as they were. Antialiased
+  edges use the existing supersampling grid; fill patterns come from
+  `RenderOptions`.
 - **Caps** apply to open paths only. **Bounds** are the flattened box widened
   by the width and caps; nothing outside them is read or written.
 
@@ -107,6 +121,12 @@ other live edit first.
   handle to move everything; right-drag rotates about the centre (Shift:
   15°); arrows nudge the selected anchor, or the whole path when none is
   selected (Ctrl: 10 px).
+- **Keys while a path is live** (audit F3): Delete and Backspace are Erase
+  Selection and Fill Selection in both shortcut routes (`shortcuts/table/edit.rs`
+  and the Edit menu in `main-window.slint`). While a Path is live, the Path
+  tool takes them first in both routes (Delete with an anchor selected,
+  Backspace while building), so the selection and history are untouched.
+  With no anchor selected, Delete commits the path and then erases, as today.
 - **Keyboard-only (ADR 0017):** Tab and Shift+Tab select the next and
   previous anchor; arrows move it. Hit targets use ADR 0017's tolerance.
 - **Commit:** Enter, Esc (owner rule), Finish, a tool switch, or lost pointer
@@ -150,22 +170,28 @@ SVG import/export.
    behavior-preserving, Line/Curve tests unchanged.
 2. **PATH-2 core geometry and raster.** `Path`, `Anchor`, `AnchorKind`,
    `PathEdit`, `PathError`, Auto handles, de Casteljau insert, cell index,
-   stroke and fill, `color_at` and `bounds`. New `path.rs` (+ `path/`),
+   stroke and winding-number fill with reserved memory, `color_at` and
+   `bounds`. New `path.rs` (+ `path/`),
    `lib.rs`, `tests/path.rs` + `tests/main.rs`. Tests: four Auto anchors equal
    Line/Curve Spline pixels; a straight corner path has exact coverage; a
-   figure-eight fills solid; insert keeps pixels; rejected edits change
+   figure-eight fills solid; insert moves the outline ≤ 0.2 px and leaves
+   other sections alone; rejected edits and a failed reservation change
    nothing; nothing outside `bounds()`.
 3. **PATH-3 core live edit.** `ActiveEdit::Path`, begin/adjust/cancel/commit,
    clipping, `HistoryLabel::Path` (+ desktop history label map and both
    catalogs).
 4. **PATH-4 controller.** 4a: `ToolId::Path` and its exhaustive matches,
-   build, close, Backspace, commit rules, `ToolSettings.path`. 4b: anchor and
+   build, close, Backspace, commit rules, `ToolSettings.path`, and a query
+   saying whether the live path takes Delete or Backspace. 4b: anchor and
    handle drags, section bend, insert, delete, kind cycling, move, rotate,
    nudge, Tab cycling.
 5. **PATH-5 desktop.** 5a: button, O cycling, anchor and handle drawing,
-   Finish, copy. 5b: options bar; `docs/PARITY.md` lists Path as a Hoshi
+   Finish, copy, and the Delete/Backspace precedence in both shortcut routes,
+   tested so selected pixels and history stay unchanged. 5b: options bar; `docs/PARITY.md` lists Path as a Hoshi
    extra.
-6. **PATH-6 selection from a closed path** (open question 2).
+6. **PATH-6 selection from a closed path** (open question 2). It goes through
+   `PolygonSet`, so it first bounds the crossing count and reserves the
+   overlay's scratch and output (audit F1).
 
 ## Parity notes
 
