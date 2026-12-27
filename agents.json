@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 4,
   "slots": 4,
   "up_next": [
    {
@@ -68,11 +68,22 @@
     "held_by": [
      "PR 1164"
     ]
+   },
+   {
+    "issue": 1156,
+    "title": "[PERF-5] Selection masks are written in runs (Move Selected Pixels steps, clipped edits)",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1156",
+    "first": false,
+    "state": "files",
+    "waits": "crates/hoshi-core/tests/floating.rs in use by PR 1130",
+    "held_by": [
+     "PR 1130"
+    ]
    }
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 1159,
@@ -115,16 +126,46 @@
     "blocks": [
      1143,
      1141,
-     1145
+     1145,
+     1156
     ]
    }
   ]
  },
- "generated": "2026-12-27T05:15:59+00:00",
+ "generated": "2026-12-27T05:40:41+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 3,
  "rows": [
+  {
+   "issue": 1124,
+   "title": "[FMT-1] Save .hoshi version 3: lz4 tiles, room for 16-bit, linear light and extension chunks (ADR 0020)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1124",
+   "pr": 1130,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1130",
+   "phase": "owner",
+   "label": "Waiting on you",
+   "agent": false,
+   "questions": 1,
+   "answers": 1,
+   "attempts": 1,
+   "fix_rounds": 3,
+   "audit": {
+    "audits": 3,
+    "findings": 3,
+    "accepted": 2,
+    "resolved": 0,
+    "declined": 0,
+    "deferred": 1,
+    "answered_at": "2026-12-27T00:42:33+00:00"
+   },
+   "active_seconds": 12630,
+   "elapsed_seconds": 40531,
+   "started": "2026-12-26T18:25:10+00:00",
+   "finished": null,
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1130"
+  },
   {
    "issue": 1154,
    "title": "[PERF-6] Canvas redraws at most once per event-loop turn while the pointer moves",
@@ -140,7 +181,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 1357,
-   "elapsed_seconds": 9982,
+   "elapsed_seconds": 11464,
    "started": "2026-12-27T02:29:37+00:00",
    "finished": null,
    "run_started": null,
@@ -161,69 +202,11 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 4823,
-   "elapsed_seconds": 11752,
+   "elapsed_seconds": 13234,
    "started": "2026-12-27T02:00:07+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1164"
-  },
-  {
-   "issue": 1124,
-   "title": "[FMT-1] Save .hoshi version 3: lz4 tiles, room for 16-bit, linear light and extension chunks (ADR 0020)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1124",
-   "pr": 1130,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1130",
-   "phase": "ci",
-   "label": "Code scanning is running",
-   "agent": false,
-   "questions": 1,
-   "answers": 1,
-   "attempts": 1,
-   "fix_rounds": 3,
-   "audit": {
-    "audits": 3,
-    "findings": 3,
-    "accepted": 2,
-    "resolved": 0,
-    "declined": 0,
-    "deferred": 1,
-    "answered_at": "2026-12-27T00:42:33+00:00"
-   },
-   "active_seconds": 12610,
-   "elapsed_seconds": 39049,
-   "started": "2026-12-26T18:25:10+00:00",
-   "finished": null,
-   "run_started": "2026-12-27T05:03:08Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52060278287"
-  },
-  {
-   "issue": 1079,
-   "title": "[FX-6] Emboss effect (Effects \u2192 Stylize)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1079",
-   "pr": 1081,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1081",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 1,
-   "audit": {
-    "audits": 1,
-    "findings": 3,
-    "accepted": 1,
-    "resolved": 0,
-    "declined": 0,
-    "deferred": 2,
-    "answered_at": "2026-12-26T04:39:24+00:00"
-   },
-   "active_seconds": 0,
-   "elapsed_seconds": 4139,
-   "started": "2026-12-26T04:14:07+00:00",
-   "finished": "2026-12-26T05:23:06+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1081"
   },
   {
    "issue": 1084,
@@ -521,7 +504,7 @@
    "attempts": 1,
    "fix_rounds": 2,
    "audit": null,
-   "active_seconds": 3011,
+   "active_seconds": 2064,
    "elapsed_seconds": 6726,
    "started": "2026-12-26T21:48:51+00:00",
    "finished": "2026-12-26T23:40:57+00:00",
