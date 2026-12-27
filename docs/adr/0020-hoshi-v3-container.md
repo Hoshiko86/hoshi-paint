@@ -1,6 +1,6 @@
 # 0020. `.hoshi` version 3: compressed tiles and room to grow
 
-- Status: Proposed
+- Status: Accepted (owner, 2026-12-27, PR 1118)
 - Date: 2026-12-26
 - Deciders: owner (approve), Claude (architect)
 - Related: `docs/FILE_FORMAT.md`, ADR 0004 §5 and slice 7 (blend byte),
