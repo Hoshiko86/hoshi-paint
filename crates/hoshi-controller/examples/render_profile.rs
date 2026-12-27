@@ -1,7 +1,8 @@
 //! CPU rendering baseline for ADR 0013.
 //! Run with `cargo run -p hoshi-controller --example render_profile --release --locked`.
 //! The optional argument sets the number of repetitions per workload. Append --zoom-only
-//! to measure just the cached viewport at four fixed zooms, or --live-only for live edits.
+//! to measure just the cached viewport at four fixed zooms, --live-only for live edits,
+//! or --cold-only to clear the cache before each viewport sample.
 
 use hoshi_controller::{Color, Controller, PreviewImage, ShapeMode, Tool};
 use std::{hint::black_box, time::Instant};
@@ -261,6 +262,18 @@ fn main() {
     let cached = |c: &mut Controller| {
         black_box(c.cached_viewport_into::<PreviewImage>(VIEW_WIDTH, VIEW_HEIGHT, 1.));
     };
+    if std::env::args().any(|arg| arg == "--cold-only") {
+        let mut large = populated_document(LARGE, 8);
+        measure(
+            "cold_viewport_2048x8",
+            samples,
+            &mut large,
+            Controller::release_caches,
+            cached,
+            |_| {},
+        );
+        return;
+    }
     if std::env::args().any(|arg| arg == "--zoom-only") {
         let mut large = populated_document(LARGE, 8);
         for divisor in [1, 2, 4, 16] {

@@ -24,7 +24,7 @@ struct Blob {
     record: StateRecord,
     cached: Weak<Tile>,
 }
-trait ScratchFile: Read + Write + Seek + Send {
+trait ScratchFile: Read + Write + Seek + Send + Sync {
     fn truncate(&mut self, len: u64) -> std::io::Result<()>;
     fn sync(&mut self) -> std::io::Result<()>;
 }

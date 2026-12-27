@@ -367,3 +367,67 @@ fn drag_and_effect_revisions_follow_transforms_and_parameters() {
     doc.cancel_effect();
     assert_eq!(doc.live_tile_revision(0, 0), None);
 }
+
+#[test]
+fn dense_sparse_and_uniform_tiles_match_at_opacity_boundaries() {
+    for (w, h) in [(1, 1), (129, 1), (300, 257)] {
+        for background in [CLEAR, RED] {
+            let pixels = PixelStore::new(w, h, background);
+            let mut doc = Document::from_pixels(w, h, 96., pixels).unwrap();
+            let mut seen = Observations::default();
+            seen.check(&doc);
+            let sparse = doc.add_layer("sparse").unwrap();
+            begin_stroke(&mut doc, 0.5, 0.5, Color::rgba(1, 2, 3, 91));
+            doc.commit_stroke().unwrap();
+            let hidden = doc.duplicate_layer(sparse, "hidden").unwrap();
+            doc.set_layer_properties(hidden, false, 255).unwrap();
+            for opacity in [0, 1, 128, 254, 255] {
+                doc.set_layer_properties(sparse, true, opacity).unwrap();
+                seen.check(&doc);
+            }
+        }
+        let pixels = (0..w * h)
+            .map(|i| Color::rgba(71, i as u8, 94, (i % 255 + 1) as u8))
+            .collect();
+        let mut doc = Document::from_rgba(w, h, 96., pixels).unwrap();
+        let mut seen = Observations::default();
+        doc.set_layer_properties(0, true, 1).unwrap();
+        seen.check(&doc);
+        // Transparent over rounded zero alpha clears otherwise invisible RGB.
+        doc.add_layer("clear").unwrap();
+        seen.check(&doc);
+        for opacity in [0, 128, 254, 255] {
+            doc.set_layer_properties(0, true, opacity).unwrap();
+            seen.check(&doc);
+        }
+    }
+}
+
+#[test]
+fn committed_selection_transforms_match_the_sampler_across_tiles() {
+    use hoshi_core::geometry::Affine;
+    let mut doc = Document::new(300, 257).unwrap();
+    begin_stroke(&mut doc, 126., 126., RED);
+    doc.commit_stroke().unwrap();
+    doc.select(
+        SelectionArea::Rectangle {
+            x: 120.,
+            y: 120.,
+            width: 16.,
+            height: 16.,
+        },
+        SelectionMode::Replace,
+    )
+    .unwrap();
+    let mut seen = Observations::default();
+    for transform in [
+        Affine::translate(3.25, 4.),
+        Affine::scale(1.2, 0.9),
+        Affine::rotate_about(Point::new(128., 128.), 25.),
+    ] {
+        doc.begin_pixel_drag(false).unwrap();
+        doc.update_pixel_drag_transform(transform).unwrap();
+        doc.end_pixel_drag().unwrap();
+        seen.check(&doc);
+    }
+}

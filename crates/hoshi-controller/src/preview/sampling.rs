@@ -363,6 +363,19 @@ pub(super) fn minified<B: PreviewBuffer>(
     let direct = cache.is_none();
     if let Some(cache) = cache.as_mut() {
         cache.sync_size(doc);
+        if z >= 0.125 {
+            let axis_tiles = |axis: &[Sample]| {
+                let mut tiles: Vec<_> = runs(axis).flat_map(|(pair, _)| pair).collect();
+                tiles.dedup();
+                tiles
+            };
+            let columns = axis_tiles(&xs);
+            let visible: Vec<_> = axis_tiles(&ys)
+                .into_iter()
+                .flat_map(|ty| columns.iter().map(move |&tx| (tx, ty)))
+                .collect();
+            cache.prefetch(doc, &visible);
+        }
     }
     for (ty, rows) in runs(&ys) {
         for (tx, cols) in runs(&xs) {
