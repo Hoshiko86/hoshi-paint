@@ -1,7 +1,7 @@
 name: Agents view
 
-# Refreshes agents.json on the `health` branch (the dashboard's Agents page,
-# docs/HEALTH.md) whenever an agent or CI workflow starts or ends, or anyone
+# Refreshes agents.json and schedule.json on the `health` branch (the
+# dashboard's Agents and Schedule pages, docs/HEALTH.md) whenever an agent or CI workflow starts or ends, or anyone
 # comments on an issue or PR, so the page is a minute or two behind at most.
 # workflow_run and issue_comment always run this file from main.
 
@@ -55,7 +55,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add agents.json agents.html
+          git add agents.json agents.html schedule.json schedule.html
           git commit -q -m "Agents snapshot" || exit 0
           for attempt in 1 2 3 4; do
             git push origin HEAD:health && exit 0

@@ -8,6 +8,7 @@ import health
 import health_backfill
 import health_agents
 import health_pipeline
+import health_schedule
 
 NOW = dt.datetime(2026, 12, 18, 12, tzinfo=dt.timezone.utc)
 FLOORS = [
@@ -869,3 +870,70 @@ class MergeLineGapTests(unittest.TestCase):
                                           "the PR's own CI run is waiting for approval"))
         clean = PipelineTests.pr(None, 818, mergeable_state="clean")
         self.assertEqual(health_pipeline.merge_wait(clean, {"a.rs"}, {"state": "success"}, done)[0], "merging")
+
+
+class ScheduleTests(unittest.TestCase):
+    def test_github_crons_match_the_workflow_files(self):
+        import re
+        for job in health_schedule.JOBS:
+            if job["kind"] != "github":
+                continue
+            text = (health.ROOT / ".github/workflows" / job["workflow"]).read_text()
+            crons = re.findall(r"cron:\s*[\"']([^\"']+)[\"']", text)
+            self.assertIn(job["cron"], crons, job["id"])
+
+    def test_every_workflow_cron_is_on_the_page(self):
+        import re
+        listed = {(j["workflow"], j["cron"]) for j in health_schedule.JOBS if j["kind"] == "github"}
+        for path in (health.ROOT / ".github/workflows").glob("*.yml"):
+            for cron in re.findall(r"cron:\s*[\"']([^\"']+)[\"']", path.read_text()):
+                self.assertIn((path.name, cron), listed, f"{path.name} {cron} is missing from health_schedule.JOBS")
+
+    def test_next_runs_follow_central_time_across_dst(self):
+        # 5:37 PM Central is 23:37 UTC in winter and 22:37 UTC in summer.
+        winter = health_schedule.next_runs("37 17 * * *", "America/Chicago", NOW, 2)
+        self.assertEqual(winter, ["2026-12-18T23:37+00:00", "2026-12-19T23:37+00:00"])
+        summer = dt.datetime(2027, 3, 13, 12, tzinfo=dt.timezone.utc)
+        self.assertEqual(health_schedule.next_runs("37 17 * * *", "America/Chicago", summer, 2),
+                         ["2027-03-13T23:37+00:00", "2027-03-14T22:37+00:00"])
+
+    def test_next_runs_steps_and_weekdays(self):
+        at = dt.datetime(2026, 12, 18, 12, 7, tzinfo=dt.timezone.utc)
+        self.assertEqual(health_schedule.next_runs("*/15 * * * *", "UTC", at, 3),
+                         ["2026-12-18T12:15+00:00", "2026-12-18T12:30+00:00", "2026-12-18T12:45+00:00"])
+        # 2026-12-18 is a Friday; the next Sunday 02:00 UTC is 12-20.
+        self.assertEqual(health_schedule.next_runs("0 2 * * 0", "UTC", at, 1), ["2026-12-20T02:00+00:00"])
+        with self.assertRaises(ValueError):
+            health_schedule.next_runs("0 2 1 * *", "UTC", at)
+
+    def test_plain_schedules_are_in_central_time(self):
+        d = health_schedule.describe
+        self.assertEqual(d("*/15 * * * *", "UTC"), "Every 15 minutes")
+        self.assertEqual(d("40 * * * *", "UTC"), "Hourly at :40")
+        self.assertEqual(d("0 2 * * 0", "UTC"), "Saturdays at 8:00 PM")
+        self.assertEqual(d("17 6 * * 1", "UTC"), "Mondays at 12:17 AM")
+        self.assertEqual(d("37 17 * * *", "America/Chicago"), "Daily at 5:37 PM")
+
+    def test_collect_reads_last_runs_and_skips_skipped(self):
+        import base64
+        gh = Mock()
+
+        def get(path, raw=False):
+            if "mutants.json" in path:
+                body = json.dumps({"date": "2026-12-19", "score": 83.1}).encode()
+                return {"content": base64.b64encode(body).decode()}
+            return {"workflow_runs": [
+                {"conclusion": "skipped", "status": "completed", "created_at": "2026-12-18T11:59:00Z"},
+                {"conclusion": "success", "status": "completed", "run_started_at": "2026-12-18T11:40:00Z",
+                 "event": "schedule", "html_url": "https://example.test/run"}]}
+
+        gh.get.side_effect = get
+        page = health_schedule.collect_schedule(gh, NOW)
+        jobs = {j["id"]: j for j in page["jobs"]}
+        self.assertEqual(jobs["health"]["last"]["at"], "2026-12-18T11:40:00Z")
+        self.assertEqual(jobs["mutants"]["last"]["note"], "Score 83.1%")
+        self.assertIsNone(jobs["parity"]["last"])
+        self.assertEqual(jobs["parity"]["next"][0], "2026-12-18T23:37+00:00")
+        text = json.dumps(page)
+        self.assertNotIn("risk", text.lower())
+        self.assertEqual(page["roles"][0]["who"], "Owner")
