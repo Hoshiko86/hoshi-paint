@@ -55,6 +55,13 @@ fn check_profile(data: &[u8]) -> Option<bool> {
         b"RGB " => (),
         _ => return None,
     }
+    // These transforms take precedence over the RGB matrix and tone curves.
+    if tags
+        .keys()
+        .any(|name| matches!(*name, b"A2B0" | b"A2B1" | b"A2B2") || name.starts_with(b"B2A"))
+    {
+        return None;
+    }
     match tags.get(b"wtpt") {
         Some(tag) if matches_xyz(tag, D50) => (),
         Some(tag) if version == 2 && matches_xyz(tag, D65) => (),
@@ -89,14 +96,22 @@ fn linear_srgb(x: f64) -> f64 {
 }
 
 fn matches_curve(tag: &[u8]) -> bool {
-    (0..=32).all(|i| {
-        let x = f64::from(i) / 32.0;
-        sample(tag, i).is_some_and(|y| (y - linear_srgb(x)).abs() <= 2.5 / 255.0)
-    })
+    let mut previous = f64::NEG_INFINITY;
+    for i in 0..=u8::MAX {
+        let x = f64::from(i) / 255.0;
+        let Some(y) = sample(tag, i) else {
+            return false;
+        };
+        if !y.is_finite() || y < previous || (y - linear_srgb(x)).abs() > 2.5 / 255.0 {
+            return false;
+        }
+        previous = y;
+    }
+    true
 }
 
 fn sample(tag: &[u8], step: u8) -> Option<f64> {
-    let x = f64::from(step) / 32.0;
+    let x = f64::from(step) / 255.0;
     let body = tag.get(12..)?;
     match tag.get(..4)? {
         b"curv" => {
@@ -108,10 +123,10 @@ fn sample(tag: &[u8], step: u8) -> Option<f64> {
                 0 => None,
                 1 => Some(x.powf(read(0)? / 256.0)),
                 _ => {
-                    // Keep the position in thirty-seconds until interpolation.
+                    // Keep the position in units of 1/255 until interpolation.
                     let pos = usize::from(step) * (count - 1);
-                    let index = pos / 32;
-                    let fraction = f64::from(u8::try_from(pos % 32).ok()?) / 32.0;
+                    let index = pos / 255;
+                    let fraction = f64::from(u8::try_from(pos % 255).ok()?) / 255.0;
                     let low = read(index)?;
                     let high = read((index + 1).min(count - 1))?;
                     Some((low + (high - low) * fraction) / 65535.0)
@@ -222,17 +237,46 @@ mod tests {
         profile(b"RGB ", &tags)
     }
 
-    #[test]
-    fn accepts_srgb_and_close_gamma_curves() {
+    fn srgb_table(count: u32) -> Vec<u8> {
         let mut table = b"curv\0\0\0\0".to_vec();
-        table.extend(1024u32.to_be_bytes());
-        for i in 0..1024 {
-            let y = linear_srgb(f64::from(i) / 1023.0);
+        table.extend(count.to_be_bytes());
+        for i in 0..count {
+            let y = linear_srgb(f64::from(i) / f64::from(count - 1));
             table.extend(((y * 65535.0).round() as u16).to_be_bytes());
         }
+        table
+    }
+
+    #[test]
+    fn rejects_transforms_overriding_srgb_matrix_and_curves() {
+        for name in [b"A2B0", b"A2B1", b"A2B2", b"B2A0", b"B2A1", b"B2A2"] {
+            let mut data = rgb(SRGB, &srgb_curve(), Some(D50));
+            // Repurpose the optional v4 white point tag, preserving all six RGB tags.
+            let offset = data.windows(4).position(|bytes| bytes == b"wtpt").unwrap();
+            data[offset..offset + 4].copy_from_slice(name);
+            assert!(!is_srgb_equivalent(&data));
+        }
+    }
+
+    #[test]
+    fn rejects_single_level_spike_and_in_tolerance_decrease() {
+        let mut table = srgb_table(256);
+        assert!(is_srgb_equivalent(&rgb(SRGB, &table, None)));
+        let offset = 12 + 2 * 132;
+        table[offset..offset + 2].copy_from_slice(&u16::MAX.to_be_bytes());
+        assert!(!is_srgb_equivalent(&rgb(SRGB, &table, None)));
+
+        // Swapping adjacent levels stays within tolerance but reverses the slope.
+        let mut table = srgb_table(256);
+        table[offset..offset + 4].rotate_left(2);
+        assert!(!is_srgb_equivalent(&rgb(SRGB, &table, None)));
+    }
+
+    #[test]
+    fn accepts_srgb_and_close_gamma_curves() {
         for curve in [
             srgb_curve(),
-            table,
+            srgb_table(1024),
             gamma(2.2),
             para(0, &[2.2]),
             para(1, &[2.2, 1., 0.]),
