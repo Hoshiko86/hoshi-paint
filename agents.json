@@ -59,11 +59,11 @@
     "pr": 1232,
     "title": "[BOKEHBLUR] Effects \u2192 Blurs \u2192 Bokeh Blur",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1232",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
+    "stage": "fixes",
+    "waits": "Independent audit: 1 accepted finding(s) to fix",
     "auto": true,
     "opened": "2026-12-27T23:55:42Z",
-    "since": "2026-12-27T23:55:47Z",
+    "since": "2026-12-27T23:57:39Z",
     "runner_wait_since": null,
     "blocks": [
      1231
@@ -95,7 +95,7 @@
    }
   ]
  },
- "generated": "2026-12-27T23:56:10+00:00",
+ "generated": "2026-12-27T23:57:10+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 2,
@@ -115,7 +115,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 0,
-   "elapsed_seconds": 60297,
+   "elapsed_seconds": 60357,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
@@ -127,20 +127,20 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1223",
    "pr": 1232,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1232",
-   "phase": "review",
-   "label": "Claude is reviewing",
+   "phase": "ci",
+   "label": "Code scanning is running",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 28,
-   "elapsed_seconds": 28,
+   "active_seconds": 88,
+   "elapsed_seconds": 88,
    "started": "2026-12-27T23:55:42+00:00",
    "finished": null,
    "run_started": "2026-12-27T23:55:46Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52191223905"
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52191223836"
   },
   {
    "issue": 1124,
