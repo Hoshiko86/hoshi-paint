@@ -1256,7 +1256,7 @@ fn pixelate_source() -> PixelStore {
 }
 
 #[test]
-fn pixelate_weights_corners_and_clips_partial_cells() {
+fn pixelate_weights_pixels_and_clips_partial_cells() {
     let op = pixelate();
     assert_eq!(op.category(), Category::Distort);
     let params = defaults(op.schema());
@@ -1325,14 +1325,14 @@ fn pixelate_identity_keeps_maximum_blank_canvas_sparse() {
     assert_eq!(out.background(), Color::TRANSPARENT);
 }
 
-fn direct_pixelate(src: &PixelStore, x: u32, y: u32, n: u32) -> Color {
+fn direct_pixelate(src: &PixelStore, left: u32, top: u32, n: u32) -> Color {
     use hoshi_core::convert::saturating_u8;
-    let left = x / n * n;
-    let top = y / n * n;
+    let mut count = 0.;
     let mut alpha = 0.;
     let mut rgb = [0.; 3];
-    for cy in [top, (top + n).min(src.height()) - 1] {
-        for cx in [left, (left + n).min(src.width()) - 1] {
+    for cy in top..(top + n).min(src.height()) {
+        for cx in left..(left + n).min(src.width()) {
+            count += 1.;
             let c = src.get(cx, cy);
             alpha += f64::from(c.a);
             for (sum, channel) in rgb.iter_mut().zip([c.r, c.g, c.b]) {
@@ -1344,7 +1344,7 @@ fn direct_pixelate(src: &PixelStore, x: u32, y: u32, n: u32) -> Color {
         return src.get(left, top);
     }
     let [r, g, b] = rgb.map(|v| saturating_u8((v / alpha).round()));
-    Color::rgba(r, g, b, saturating_u8((alpha / 4.).round()))
+    Color::rgba(r, g, b, saturating_u8((alpha / count).round()))
 }
 
 #[test]
@@ -1358,13 +1358,47 @@ fn pixelate_matches_direct_reference_across_tiles() {
         }
     }
     let op = pixelate();
-    let params = validate(op.schema(), &[Int(100)]).unwrap();
-    assert_eq!(op.halo(&params), 100);
-    let out = render_layer(op, &params, &src).unwrap();
-    for y in 0..300 {
-        for x in 0..300 {
-            assert_eq!(out.get(x, y), direct_pixelate(&src, x, y, 100), "({x},{y})");
+    for n in [2u32, 7, 50, 100] {
+        let params = validate(op.schema(), &[Int(n.try_into().unwrap())]).unwrap();
+        assert_eq!(op.halo(&params), n);
+        let out = render_layer(op, &params, &src).unwrap();
+        for top in (0..src.height()).step_by(n as usize) {
+            for left in (0..src.width()).step_by(n as usize) {
+                let expected = direct_pixelate(&src, left, top, n);
+                for y in top..(top + n).min(src.height()) {
+                    for x in left..(left + n).min(src.width()) {
+                        assert_eq!(out.get(x, y), expected, "n={n} ({x},{y})");
+                    }
+                }
+            }
         }
+    }
+}
+
+#[test]
+fn pixelate_includes_a_single_interior_pixel() {
+    let mut src = PixelStore::new(8, 8, Color::rgba(255, 255, 255, 255));
+    src.set(4, 4, Color::rgba(255, 0, 0, 255)).unwrap();
+    let op = pixelate();
+    let params = validate(op.schema(), &[Int(8)]).unwrap();
+    let out = render_layer(op, &params, &src).unwrap();
+    for y in 0..8 {
+        for x in 0..8 {
+            assert_eq!(out.get(x, y), Color::rgba(255, 251, 251, 255));
+        }
+    }
+}
+
+#[test]
+fn pixelate_preserves_hidden_rgb_only_for_fully_transparent_cells() {
+    let op = pixelate();
+    for hidden in [Color::TRANSPARENT, Color::rgba(240, 100, 33, 0)] {
+        let mut src = PixelStore::new(4, 2, hidden);
+        src.set(1, 1, Color::rgba(10, 20, 30, 254)).unwrap();
+        src.set(3, 1, Color::rgba(1, 2, 3, 0)).unwrap();
+        let out = render_layer(op, &defaults(op.schema()), &src).unwrap();
+        assert_eq!(out.get(0, 0), Color::rgba(10, 20, 30, 64));
+        assert_eq!(out.get(3, 1), hidden);
     }
 }
 
