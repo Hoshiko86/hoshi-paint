@@ -99,7 +99,7 @@ impl Effect for ZoomBlur {
 /// Average equally weighted samples, extending edge pixels beyond the canvas.
 fn path_pixel(
     src: &SourceView<'_>,
-    original: Color,
+    fallback: Color,
     points: impl Iterator<Item = (f64, f64)>,
 ) -> Color {
     let (width, height) = src.canvas_size();
@@ -115,7 +115,7 @@ fn path_pixel(
     }
     let [r, g, b, a] = sum;
     if a == 0. {
-        return original;
+        return fallback;
     }
     let alpha = a / count;
     let channel = |c: f64| saturating_u8((c / count * 255. / alpha).round());
@@ -209,6 +209,106 @@ impl Effect for RadialBlur {
                 (cx + dx * cos - dy * sin, cy + dx * sin + dy * cos)
             });
             *pixel = path_pixel(src, original, points);
+        }
+        Ok(())
+    }
+}
+
+/// Paint.NET documents the controls only. The ranges, defaults and formula
+/// (equal weights around a circle, excluding its center) are Hoshi's choices.
+/// Comparison with Paint.NET 5.2 is an owner reference task.
+pub(super) struct Fragment;
+
+impl Effect for Fragment {
+    fn id(&self) -> EffectId {
+        EffectId("blur.fragment")
+    }
+
+    fn history_label(&self) -> HistoryLabel {
+        HistoryLabel::Fragment
+    }
+
+    fn category(&self) -> Category {
+        Category::Blur
+    }
+
+    fn schema(&self) -> &'static [ParamSpec] {
+        &[
+            ParamSpec {
+                id: "fragment_count",
+                kind: ParamKind::Int {
+                    min: 2,
+                    max: 50,
+                    default: 4,
+                },
+            },
+            ParamSpec {
+                id: "distance",
+                kind: ParamKind::Int {
+                    min: 0,
+                    max: 100,
+                    default: 8,
+                },
+            },
+            ParamSpec {
+                id: "rotation",
+                kind: ParamKind::Float {
+                    min: 0.,
+                    max: 360.,
+                    default: 0.,
+                    step: 1.,
+                },
+            },
+        ]
+    }
+
+    fn halo(&self, params: &Params) -> u32 {
+        params
+            .int(1)
+            .and_then(|d| d.try_into().ok())
+            .unwrap_or_default()
+    }
+
+    fn render(
+        &self,
+        params: &Params,
+        src: &SourceView<'_>,
+        out: &mut TileBuf,
+    ) -> Result<(), EffectError> {
+        let distance = f64::from(self.halo(params));
+        if distance == 0. {
+            for (x, y, pixel) in out.pixels_mut() {
+                *pixel = src.get(i64::from(x), i64::from(y));
+            }
+            return Ok(());
+        }
+        let count = params.int(0).unwrap_or_default();
+        let rotation = params.float(2).unwrap_or_default().rem_euclid(360.);
+        let offsets: Vec<_> = (0..count)
+            .map(|k| {
+                let theta = (rotation + 360. * f64::from(k) / f64::from(count)).rem_euclid(360.);
+                // Keep axis-aligned samples exactly on pixel centers.
+                let (sin, cos) = match theta {
+                    0. => (0., 1.),
+                    90. => (1., 0.),
+                    180. => (0., -1.),
+                    270. => (-1., 0.),
+                    _ => theta.to_radians().sin_cos(),
+                };
+                (distance * cos, -distance * sin)
+            })
+            .collect();
+        for (x, y, pixel) in out.pixels_mut() {
+            let original = src.get(i64::from(x), i64::from(y));
+            let points = offsets
+                .iter()
+                .map(|(dx, dy)| (f64::from(x) + dx, f64::from(y) + dy));
+            let fallback = if original.a == 0 {
+                original
+            } else {
+                Color::TRANSPARENT
+            };
+            *pixel = path_pixel(src, fallback, points);
         }
         Ok(())
     }

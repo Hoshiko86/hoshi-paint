@@ -36,6 +36,7 @@
   "history_flip_layer_horizontal": "Voltear capa horizontalmente",
   "history_flip_layer_vertical": "Voltear capa verticalmente",
   "history_rotate_layer_180": "Girar capa 180°",
+  "history_fragment": "Fragmentar",
   "history_gaussian_blur": "Desenfoque gaussiano",
   "history_median": "Mediana",
   "history_motion_blur": "Desenfoque de movimiento",

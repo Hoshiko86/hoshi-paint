@@ -30,6 +30,7 @@ catalog_keys! {
         menu_flatten => set_menu_flatten / get_menu_flatten,
         menu_flip_horizontal => set_menu_flip_horizontal / get_menu_flip_horizontal,
         menu_flip_vertical => set_menu_flip_vertical / get_menu_flip_vertical,
+        menu_fragment => set_menu_fragment / get_menu_fragment,
         menu_gaussian_blur => set_menu_gaussian_blur / get_menu_gaussian_blur,
         menu_help => set_menu_help / get_menu_help,
         menu_hue_saturation => set_menu_hue_saturation / get_menu_hue_saturation,
