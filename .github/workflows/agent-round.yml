@@ -198,7 +198,13 @@ jobs:
             let body = (comment ||
               `**Re-check (round ${process.env.ROUND}/3):** no verdict was returned. See the [workflow run](${process.env.RUN_URL}).`).slice(0, 60000);
             // Accepted audit findings stay open (agent-merge refuses) until this marker.
-            if (process.env.AUDIT === 'true' && verdict === 'ready') {
+            // Only while the PR still points at the checked commit: a branch replaced
+            // during the re-check must not keep a resolution for a fix it dropped.
+            const { data: live } = await github.rest.pulls.get({ owner, repo, pull_number: issue_number });
+            if (process.env.AUDIT === 'true' && verdict === 'ready' && live.head.sha !== process.env.SHA) {
+              body += `\n\nThe PR moved to \`${live.head.sha.slice(0, 7)}\` during this re-check, so the audit findings stay open.`;
+            }
+            if (process.env.AUDIT === 'true' && verdict === 'ready' && live.head.sha === process.env.SHA) {
               // Names the findings it checked, so it closes only those (a re-run of
               // an old re-check can't close findings a later audit opened).
               const ids = (process.env.AUDIT_IDS || '').split(',').map(x => x.replace(/[^\w-]/g, '')).filter(Boolean);
