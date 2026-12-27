@@ -1,20 +1,8 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 1,
   "slots": 4,
-  "up_next": [
-   {
-    "issue": 1208,
-    "title": "[ZOOMBLUR] Effects \u2192 Blurs \u2192 Zoom Blur",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1208",
-    "first": false,
-    "state": "files",
-    "waits": "apps/desktop/ui/main-window.slint in use by PR 1206",
-    "held_by": [
-     "PR 1206"
-    ]
-   }
-  ],
+  "up_next": [],
   "held": [],
   "main_red": false,
   "codex_running": 0,
@@ -30,20 +18,6 @@
     "since": "2026-12-27T06:12:23Z",
     "runner_wait_since": null,
     "blocks": []
-   },
-   {
-    "pr": 1206,
-    "title": "[MSEL-3] Move Selection button, M cycle and handles in the desktop app",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1206",
-    "stage": "ci",
-    "waits": "CI running: merge-after-review / recheck",
-    "auto": true,
-    "opened": "2026-12-27T13:02:35Z",
-    "since": "2026-12-27T13:45:28Z",
-    "runner_wait_since": null,
-    "blocks": [
-     1208
-    ]
    },
    {
     "pr": 1187,
@@ -83,10 +57,10 @@
    }
   ]
  },
- "generated": "2026-12-27T13:46:44+00:00",
+ "generated": "2026-12-27T13:51:15+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 2,
+ "active": 1,
  "rows": [
   {
    "issue": 1145,
@@ -103,32 +77,11 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 5809,
-   "elapsed_seconds": 23731,
+   "elapsed_seconds": 24002,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1180"
-  },
-  {
-   "issue": 1205,
-   "title": "[MSEL-3] Move Selection button, M cycle and handles in the desktop app",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1205",
-   "pr": 1206,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1206",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2649,
-   "elapsed_seconds": 2649,
-   "started": "2026-12-27T13:02:35+00:00",
-   "finished": null,
-   "run_started": "2026-12-27T13:02:39Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52112545081"
   },
   {
    "issue": 1102,
@@ -736,6 +689,27 @@
    "finished": "2026-12-27T12:43:00+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1204"
+  },
+  {
+   "issue": 1205,
+   "title": "[MSEL-3] Move Selection button, M cycle and handles in the desktop app",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1205",
+   "pr": 1206,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1206",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 2898,
+   "elapsed_seconds": 2898,
+   "started": "2026-12-27T13:02:35+00:00",
+   "finished": "2026-12-27T13:50:53+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1206"
   },
   {
    "issue": 1157,
