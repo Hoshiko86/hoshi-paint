@@ -61,7 +61,6 @@ mod tool_keys;
 mod tool_options;
 mod tools_panel;
 mod view_model;
-pub(crate) use view_model::refresh;
 pub mod workspace;
 
 // Slint emits its own assertions and invariant checks into OUT_DIR.
@@ -102,6 +101,25 @@ pub fn usage_text() -> String {
         .to_owned()
 }
 
+#[cfg(feature = "test-support")]
+thread_local! {
+    static REFRESH_COUNT: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// Counts full refreshes on the current UI thread.
+#[cfg(feature = "test-support")]
+#[doc(hidden)]
+pub fn refresh_count() -> usize {
+    REFRESH_COUNT.get()
+}
+
+fn refresh(ui: &AppWindow, state: &workspace::Workspace) {
+    input::cancel_pending_refresh(ui);
+    #[cfg(feature = "test-support")]
+    REFRESH_COUNT.set(refresh_count() + 1);
+    view_model::refresh(ui, state);
+}
+
 pub fn refresh_workspace(ui: &AppWindow, state: &SharedController) {
     refresh(ui, &state.borrow());
 }
@@ -111,33 +129,37 @@ fn update(
     controller: &SharedController,
     action: impl FnOnce(&mut Controller) -> Result<(), ControllerError>,
 ) {
-    if let Some(ui) = ui.upgrade() {
-        if ui.get_modal_visible() {
-            return;
-        }
-        let (result, message) = {
-            let mut controller = controller.borrow_mut();
-            let result = controller.active_mut().map_or(Ok(()), action);
-            refresh(&ui, &controller);
-            // Errors carry no user copy; the locale catalogs supply it (#86).
-            let message = result
-                .as_ref()
-                .err()
-                .map(|error| error_text::controller(controller.text(), error));
-            (result, message)
-        };
-        if let (Err(error), Some(message)) = (result, message) {
-            if matches!(
-                error,
-                ControllerError::Core(
-                    hoshi_core::Error::HistoryIo | hoshi_core::Error::HistoryCorrupt
-                )
-            ) {
-                ui.set_file_error(message.as_str().into());
-            }
-            ui.set_status(message.into());
-        }
+    update_with_refresh(ui, controller, action, |ui, _| {
+        refresh_workspace(ui, controller)
+    });
+}
+
+fn update_with_refresh(
+    ui: &slint::Weak<AppWindow>,
+    controller: &SharedController,
+    action: impl FnOnce(&mut Controller) -> Result<(), ControllerError>,
+    redraw: impl FnOnce(&AppWindow, Option<slint::SharedString>),
+) {
+    let Some(ui) = ui.upgrade() else { return };
+    if ui.get_modal_visible() {
+        return;
     }
+    let result = controller.borrow_mut().active_mut().map_or(Ok(()), action);
+    let Err(error) = result else {
+        redraw(&ui, None);
+        return;
+    };
+    // Errors carry no user copy; the locale catalogs supply it (#86).
+    let message: slint::SharedString =
+        error_text::controller(controller.borrow().text(), &error).into();
+    redraw(&ui, Some(message.clone()));
+    if matches!(
+        error,
+        ControllerError::Core(hoshi_core::Error::HistoryIo | hoshi_core::Error::HistoryCorrupt)
+    ) {
+        ui.set_file_error(message.clone());
+    }
+    ui.set_status(message);
 }
 
 fn update_workspace(

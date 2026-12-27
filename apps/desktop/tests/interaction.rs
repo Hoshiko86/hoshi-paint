@@ -1,4 +1,4 @@
-use hoshi_desktop::create_app;
+use hoshi_desktop::{ToolOptionsState, create_app, refresh_count};
 use slint::platform::{Key, PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, LogicalPosition, LogicalSize};
 
@@ -266,4 +266,115 @@ fn shortcut(ui: &hoshi_desktop::AppWindow, key: &str, shift: bool) {
             text: modifier.into(),
         });
     }
+}
+
+fn input_window() -> (hoshi_desktop::AppWindow, hoshi_desktop::SharedController) {
+    let app = create_app().unwrap();
+    // Let the initial panel layout refresh history and layers before measuring moves.
+    slint::platform::update_timers_and_animations();
+    app
+}
+
+#[test]
+fn rectangle_moves_update_every_sample_and_refresh_once() {
+    i_slint_backend_testing::init_no_event_loop();
+    let (ui, state) = input_window();
+    ui.invoke_pointer_down(20., 20.);
+    let before = refresh_count();
+    for width in 1..=50 {
+        ui.invoke_pointer_move(20. + width as f32, 60.);
+        let shape = state.borrow().document().active_shape().unwrap();
+        assert_eq!((shape.width, shape.height), (width, 40));
+    }
+    assert_eq!(refresh_count(), before);
+    slint::platform::update_timers_and_animations();
+    assert_eq!(refresh_count(), before + 1);
+    assert_eq!(ui.global::<ToolOptionsState>().get_shape_width_text(), "50");
+    slint::platform::update_timers_and_animations();
+    assert_eq!(refresh_count(), before + 1);
+}
+
+#[test]
+fn brush_motion_matches_every_synchronous_sample() {
+    i_slint_backend_testing::init_no_event_loop();
+    let (ui, state) = input_window();
+    let mut reference = hoshi_controller::Controller::new(512, 512).unwrap();
+    reference.set_tool(hoshi_controller::Tool::Brush).unwrap();
+    ui.invoke_choose_tool("paintbrush".into());
+    reference.pointer_down(20., 20.).unwrap();
+    ui.invoke_pointer_down(20., 20.);
+    let before = refresh_count();
+    for i in 1..=50 {
+        let x = 20. + (i * 6) as f32;
+        let y = if i % 2 == 0 { 20. } else { 50. };
+        ui.invoke_pointer_motion(x, y, false, false, false);
+        reference.pointer_move(x.into(), y.into()).unwrap();
+    }
+    assert_eq!(refresh_count(), before);
+    ui.invoke_pointer_released(320., 20., false, false, false);
+    reference.pointer_move(320., 20.).unwrap();
+    reference.pointer_up().unwrap();
+    assert_eq!(state.borrow().composite(), reference.composite());
+    assert_eq!(state.borrow().document().undo_len(), 1);
+}
+
+#[test]
+fn release_refreshes_final_position_and_cancels_the_move_timer() {
+    i_slint_backend_testing::init_no_event_loop();
+    let (ui, state) = input_window();
+    ui.invoke_pointer_down(20., 20.);
+    let before = refresh_count();
+    ui.invoke_pointer_move(40., 30.);
+    ui.invoke_pointer_move(70., 60.);
+    ui.invoke_pointer_up(100., 90.);
+    let shape = state.borrow().document().active_shape().unwrap();
+    assert_eq!(
+        (shape.x, shape.y, shape.width, shape.height),
+        (20, 20, 80, 70)
+    );
+    assert!(!state.borrow().is_dragging());
+    let options = ui.global::<ToolOptionsState>();
+    assert_eq!(options.get_shape_width_text(), "80");
+    assert_eq!(options.get_shape_height_text(), "70");
+    assert_eq!(refresh_count(), before + 1);
+    slint::platform::update_timers_and_animations();
+    assert_eq!(refresh_count(), before + 1);
+}
+
+#[test]
+fn hover_refresh_retries_when_busy_and_preserves_the_latest_error() {
+    i_slint_backend_testing::init_no_event_loop();
+    let (ui, state) = input_window();
+    let before = refresh_count();
+    let original = ui.get_status();
+    ui.invoke_pointer_motion(20., 30., false, false, false);
+    ui.invoke_pointer_move(f32::NAN, 30.);
+    let error = ui.get_status();
+    assert_ne!(error, original);
+    let busy = state.borrow_mut();
+    slint::platform::update_timers_and_animations();
+    assert_eq!(refresh_count(), before);
+    drop(busy);
+    slint::platform::update_timers_and_animations();
+    assert_eq!(refresh_count(), before + 1);
+    assert_eq!(ui.get_status(), error);
+}
+
+#[test]
+fn synchronous_refresh_only_cancels_moves_in_its_own_window() {
+    i_slint_backend_testing::init_no_event_loop();
+    let (first, state) = input_window();
+    let (second, _other) = input_window();
+    first.invoke_pointer_down(20., 20.);
+    second.invoke_pointer_down(20., 20.);
+    let before = refresh_count();
+    first.invoke_pointer_move(60., 60.);
+    second.invoke_pointer_move(90., 90.);
+    hoshi_desktop::refresh_workspace(&first, &state);
+    assert!(first.get_has_shape());
+    assert!(!second.get_has_shape());
+    assert_eq!(refresh_count(), before + 1);
+    slint::platform::update_timers_and_animations();
+    assert!(second.get_has_shape());
+    assert_eq!(refresh_count(), before + 2);
 }
