@@ -10,7 +10,11 @@ const STATE_MAGIC: &[u8; 8] = b"HSTATE04";
 
 /// Encodes a state with references to its tiles.
 pub(super) fn manifest(state: &State) -> Result<Bytes, Error> {
-    let mut size = 30usize;
+    let profile = state
+        .profile
+        .as_deref()
+        .map_or(&[][..], crate::ColorProfile::icc_bytes);
+    let mut size = 34 + profile.len();
     for layer in &state.layers {
         size = size
             .checked_add(14)
@@ -39,6 +43,8 @@ pub(super) fn manifest(state: &State) -> Result<Bytes, Error> {
     ] {
         raw.number(value)
     }
+    raw.number(u32::try_from(profile.len()).map_err(|_| Error::MemoryLimit)?);
+    raw.data.extend_from_slice(profile);
     for layer in &state.layers {
         raw.number(u32::try_from(layer.name.len()).map_err(|_| Error::MemoryLimit)?);
         raw.data.extend_from_slice(layer.name.as_bytes());
@@ -286,6 +292,7 @@ pub(super) fn parse_manifest(
     mut tile: impl FnMut(u64) -> Result<Arc<Tile>, Error>,
 ) -> Result<State, Error> {
     let (mut c, width, height, resolution, selected, count) = preamble(raw)?;
+    let profile = c.profile()?.map(Arc::new);
     let mut layers = Vec::new();
     layers
         .try_reserve_exact(count)
@@ -308,6 +315,7 @@ pub(super) fn parse_manifest(
     let floating = read_floating(&mut c, (width, height), count, tile)?;
     c.end()?;
     Ok(State {
+        profile,
         width,
         height,
         resolution,
@@ -320,6 +328,7 @@ pub(super) fn parse_manifest(
 /// Collects tile references while validating the manifest structure.
 pub(super) fn manifest_ids(raw: &[u8]) -> Result<Vec<u64>, Error> {
     let (mut c, width, height, _, _, count) = preamble(raw)?;
+    c.profile()?;
     let mut ids = Vec::new();
     for _ in 0..count {
         let (_, _, _, _, count) = layer_header(&mut c, width, height)?;
@@ -417,6 +426,7 @@ mod tests {
         let limit = memory_usage() + u64::try_from(point_bytes - 1).unwrap();
         configure_memory_budget(limit).unwrap();
         let (mut cursor, w, h, ..) = preamble(&raw.data).unwrap();
+        assert!(cursor.profile().unwrap().is_none());
         layer_header(&mut cursor, w, h).unwrap();
         let start = cursor.position;
         assert_eq!(read_selection(&mut cursor, (w, h)), Err(Error::MemoryLimit));

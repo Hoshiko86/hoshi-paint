@@ -1,4 +1,4 @@
-use crate::{Color, Error, MemoryReservation};
+use crate::{Color, ColorProfile, Error, MemoryReservation};
 
 /// A byte buffer charged to the memory budget.
 pub(in crate::history_store) struct Bytes {
@@ -73,6 +73,16 @@ impl<'a> Cursor<'a> {
                 .try_into()
                 .map_err(|_| Error::HistoryCorrupt)?,
         ))
+    }
+    /// Reads a length-prefixed ICC profile, with zero denoting implicit sRGB.
+    pub(super) fn profile(&mut self) -> Result<Option<ColorProfile>, Error> {
+        let len = self.number()? as usize;
+        if len == 0 {
+            return Ok(None);
+        }
+        ColorProfile::from_icc(self.take(len)?)
+            .map(Some)
+            .map_err(|_| Error::HistoryCorrupt)
     }
     pub(super) fn color(&mut self) -> Result<Color, Error> {
         let c = self.take(4)?;

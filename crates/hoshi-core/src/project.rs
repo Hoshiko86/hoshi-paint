@@ -26,6 +26,7 @@ impl DocumentSnapshot {
     pub fn same_storage_as(&self, document: &Document) -> bool {
         let s = &document.state;
         (self.0.width, self.0.height, self.0.resolution) == (s.width, s.height, s.resolution)
+            && self.0.profile == s.profile
             && match (&self.0.floating, &s.floating) {
                 (Some(a), Some(b)) => Arc::ptr_eq(a, b),
                 (None, None) => true,
@@ -44,6 +45,7 @@ impl PartialEq for DocumentSnapshot {
     fn eq(&self, other: &Self) -> bool {
         (self.0.width, self.0.height, self.0.resolution)
             == (other.0.width, other.0.height, other.0.resolution)
+            && self.0.profile == other.0.profile
             && self.0.layers == other.0.layers
             && self.0.floating == other.0.floating
     }
@@ -194,7 +196,13 @@ impl Document {
             w.number(value)?;
         }
         w.bytes(&[0; 3])?; // one u8 each for pixel_format, blend_space and flags
-        w.number(0)?; // document chunks
+        w.number(u32::from(self.profile().is_some()))?;
+        if let Some(profile) = self.profile() {
+            let bytes = profile.icc_bytes();
+            w.bytes(b"ICCP")?;
+            w.number(u32::try_from(bytes.len()).map_err(|_| ProjectError::InvalidDocument)?)?;
+            w.bytes(bytes)?;
+        }
         for (index, layer) in self.state.layers.iter().enumerate() {
             let pixels = project_pixels(index, layer, finished);
             let name = layer.name.as_bytes();
@@ -240,7 +248,8 @@ impl Document {
                         * (13 + u64::from(TILE_SIZE) * u64::from(TILE_SIZE) * 4)
             })
             .sum::<u64>()
-            + 43;
+            + 43
+            + self.profile().map_or(0, |p| 8 + p.icc_bytes().len() as u64);
         let _memory = MemoryReservation::new(estimate).map_err(|_| ProjectError::MemoryLimit)?;
         let mut output = Vec::new();
         output
