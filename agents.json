@@ -2,7 +2,19 @@
  "pipeline": {
   "slots_used": 2,
   "slots": 4,
-  "up_next": [],
+  "up_next": [
+   {
+    "issue": 1231,
+    "title": "[AUTOLEVEL] Adjustments \u2192 Auto-Level with Ctrl+Shift+L",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1231",
+    "first": false,
+    "state": "files",
+    "waits": "apps/desktop/i18n/context/dialogs.json, apps/desktop/i18n/context/history.json, apps/desktop/i18n/context/menus.json, apps/desktop/i18n/en-US/dialogs.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/en-US/menus.json, apps/desktop/i18n/es-ES/dialogs.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/i18n/es-ES/menus.json, apps/desktop/src/effect_dialog.rs, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/dialogs.rs, apps/desktop/src/localization/keys/history.rs, apps/desktop/src/localization/keys/menus.rs, apps/desktop/tests/effect_dialog.rs, apps/desktop/ui/main-window.slint, apps/desktop/ui/text/menus.slint, crates/hoshi-core/src/effects/mod.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/tests/effects.rs, crates/hoshi-core/tests/history.rs, docs/MENUS.md in use by #1223",
+    "held_by": [
+     "#1223"
+    ]
+   }
+  ],
   "held": [],
   "main_red": false,
   "codex_running": 1,
@@ -81,7 +93,7 @@
    }
   ]
  },
- "generated": "2026-12-27T23:39:42+00:00",
+ "generated": "2026-12-27T23:40:38+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -101,7 +113,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 0,
-   "elapsed_seconds": 59309,
+   "elapsed_seconds": 59365,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
