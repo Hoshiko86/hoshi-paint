@@ -6,6 +6,7 @@ use hoshi_controller::{Tool, ToolId};
 pub(crate) fn tool_for(id: ToolId) -> Option<Tool> {
     match id {
         ToolId::MovePixels => Some(Tool::MovePixels),
+        ToolId::MoveSelection => Some(Tool::MoveSelection),
         ToolId::RectangleSelect => Some(Tool::RectangleSelect),
         ToolId::LassoSelect => Some(Tool::LassoSelect),
         ToolId::EllipseSelect => Some(Tool::EllipseSelect),
@@ -105,9 +106,12 @@ mod tests {
     }
 
     #[test]
-    fn move_selection_has_a_key_but_is_not_enabled() {
+    fn move_selection_round_trips() {
         assert_eq!(tool_key(Tool::MoveSelection), ToolId::MoveSelection.key());
-        assert_eq!(tool_for(ToolId::MoveSelection), None);
+        assert_eq!(
+            ToolId::from_key(tool_key(Tool::MoveSelection)).and_then(tool_for),
+            Some(Tool::MoveSelection)
+        );
     }
 
     #[test]
@@ -137,6 +141,7 @@ mod tests {
             if !matches!(
                 id,
                 ToolId::MovePixels
+                    | ToolId::MoveSelection
                     | ToolId::RectangleSelect
                     | ToolId::LassoSelect
                     | ToolId::EllipseSelect

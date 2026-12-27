@@ -126,7 +126,8 @@ export component AppWindow inherits Window {
     // Keep the shortcuts stable while a menu temporarily takes focus.
     private property <bool> canvas-keys;
     private property <bool> move-pixels-active: root.has-document && root.selected-tool == "move-pixels";
-    private property <bool> show-transform-handles: root.move-pixels-active || (root.has-shape && root.selected-tool == "shapes") || (root.has-shape && root.selected-tool == "line-curve");
+    private property <bool> move-selection-active: root.has-document && root.selected-tool == "move-selection";
+    private property <bool> show-transform-handles: root.move-pixels-active || (root.move-selection-active && root.has-selection) || (root.has-shape && root.selected-tool == "shapes") || (root.has-shape && root.selected-tool == "line-curve");
     in property <bool> can-undo;
     in property <bool> can-redo;
     in property <string> selected-tool;
@@ -695,7 +696,7 @@ export component AppWindow inherits Window {
                                 if root.navigation-panning { root.pointer-move(self.mouse-x / 1px, self.mouse-y / 1px); }
                                 else {
                                     root.pointer-motion(self.mouse-x / 1px, self.mouse-y / 1px, event.modifiers.shift, event.modifiers.alt, event.modifiers.control || event.modifiers.meta);
-                                    if root.move-pixels-active { root.hover-canvas(self.mouse-x / 1px, self.mouse-y / 1px); }
+                                    if root.move-pixels-active || root.move-selection-active { root.hover-canvas(self.mouse-x / 1px, self.mouse-y / 1px); }
                                 }
                             } else if event.kind == PointerEventKind.move {
                                 root.hover-canvas(self.mouse-x / 1px, self.mouse-y / 1px);
@@ -704,7 +705,7 @@ export component AppWindow inherits Window {
                                     root.end-pan(self.mouse-x / 1px, self.mouse-y / 1px);
                                 } else {
                                     root.pointer-released(self.mouse-x / 1px, self.mouse-y / 1px, event.modifiers.shift, event.modifiers.alt, event.modifiers.control || event.modifiers.meta);
-                                    if root.move-pixels-active { root.hover-canvas(self.mouse-x / 1px, self.mouse-y / 1px); }
+                                    if root.move-pixels-active || root.move-selection-active { root.hover-canvas(self.mouse-x / 1px, self.mouse-y / 1px); }
                                 }
                                 root.navigation-owner = PointerEventButton.other;
                                 root.navigation-panning = false;

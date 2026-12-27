@@ -30,6 +30,7 @@ catalog_keys! {
         line_style => set_line_style,
         magic_wand => set_magic_wand,
         move_pixels => set_move_pixels,
+        move_selection => set_move_selection,
         paint_bucket => set_paint_bucket,
         pattern_backward_diagonal => set_pattern_backward_diagonal,
         pattern_checkerboard => set_pattern_checkerboard,

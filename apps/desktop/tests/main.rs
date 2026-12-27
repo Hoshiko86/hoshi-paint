@@ -34,6 +34,7 @@ mod lasso_select;
 mod layer_properties;
 mod layers_panel;
 mod move_pixels;
+mod move_selection;
 mod navigation;
 mod palette_store;
 mod panel_chrome;

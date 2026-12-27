@@ -26,9 +26,10 @@ fn button(ui: &impl ComponentHandle, label: &str) -> ElementHandle {
         .unwrap_or_else(|| panic!("missing button {label}"))
 }
 
-fn labels(translations: &ToolsText<'_>) -> [SharedString; 13] {
+fn labels(translations: &ToolsText<'_>) -> [SharedString; 14] {
     [
         translations.get_move_pixels(),
+        translations.get_move_selection(),
         translations.get_rectangle_select(),
         translations.get_lasso_select(),
         translations.get_ellipse_select(),
@@ -167,6 +168,7 @@ fn floating_tools_toggle_and_close_preserve_canvas_space() {
 fn assert_two_column_grid(ui: &impl ComponentHandle, text: &ToolsText<'_>) {
     let [
         pixels,
+        selection,
         select,
         lasso,
         ellipse,
@@ -181,20 +183,20 @@ fn assert_two_column_grid(ui: &impl ComponentHandle, text: &ToolsText<'_>) {
         stamp,
     ] = labels(text).map(|label| button(ui, &label).absolute_position());
     for (left, right) in [
-        (pixels, select),
-        (lasso, ellipse),
-        (wand, line),
-        (shapes, bucket),
-        (brush, eraser),
-        (pencil, picker),
+        (pixels, selection),
+        (select, lasso),
+        (ellipse, wand),
+        (line, shapes),
+        (bucket, brush),
+        (eraser, pencil),
+        (picker, stamp),
     ] {
         assert!((left.y - right.y).abs() < 1. && right.x > left.x);
         assert!((left.x - pixels.x).abs() < 1.);
-        assert!((right.x - select.x).abs() < 1.);
+        assert!((right.x - selection.x).abs() < 1.);
     }
-    assert!(pixels.y < lasso.y && lasso.y < wand.y && wand.y < shapes.y);
-    assert!(shapes.y < brush.y && brush.y < pencil.y);
-    assert!(stamp.y > pencil.y && (stamp.x - pencil.x).abs() < 1.);
+    assert!(pixels.y < select.y && select.y < ellipse.y && ellipse.y < line.y);
+    assert!(line.y < bucket.y && bucket.y < eraser.y && eraser.y < picker.y);
 }
 
 fn assert_tool_buttons_select(
@@ -204,6 +206,7 @@ fn assert_tool_buttons_select(
 ) {
     for (label, tool) in labels(text).iter().zip([
         Tool::MovePixels,
+        Tool::MoveSelection,
         Tool::RectangleSelect,
         Tool::LassoSelect,
         Tool::EllipseSelect,

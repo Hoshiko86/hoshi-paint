@@ -17,15 +17,22 @@ Every row has a fixed height, so switching tools never moves the canvas.
 
 ## Tools panel
 
-The **Tools** panel holds **Move Pixels**, **Rectangle Select**, **Lasso Select**,
-**Ellipse Select**, **Magic Wand**, **Line / Curve**, **Shapes**, **Paint Bucket**,
+The **Tools** panel holds **Move Pixels**, **Move Selection**, **Rectangle Select**,
+**Lasso Select**, **Ellipse Select**, **Magic Wand**, **Line / Curve**, **Shapes**, **Paint Bucket**,
 **Brush**, **Eraser**, **Pencil**, **Color Picker** and **Clone Stamp**. It opens at startup
 with two columns, like Paint.NET's Tools window.
 
-Press M for Move Pixels or P for Pencil. Press S repeatedly in quick succession
+Press M repeatedly in quick succession to cycle between Move Pixels and Move Selection.
+Press P for Pencil. Press S repeatedly in quick succession
 to cycle through Rectangle Select, Lasso Select, Ellipse Select and Magic Wand.
 With Lasso Select, drag a freehand outline. Ctrl-drag adds to the selection and
 Alt-drag subtracts from it.
+
+- **Move Selection** moves only the outline. Pixels never change. Drag inside
+  the selection to move it, or drag a corner or edge handle to resize it.
+  Shift keeps the shape and Alt scales about the center. Right-drag to rotate
+  or hold Shift while rotating to snap to 15° increments. Drag the center dot
+  to move the pivot. Arrow keys nudge the selection 1 px, or 10 px with Ctrl.
 
 Press F for Paint Bucket. With a solid fill, left-click for the primary color
 or right-click for the secondary color. Patterns use both colors. Right-click

@@ -30,6 +30,7 @@ upstream license, including both notices, is bundled in
 Button SVGs retain Lucide's 24px viewport, rounded joins/caps and 2px outline;
 `currentColor` is replaced with Hoshi Paint's dark foreground for static SVG rendering.
 The Move Pixels button uses Lucide’s `move.svg` (ISC).
+The Move Selection button uses Lucide’s `square-dashed-mouse-pointer.svg` (ISC).
 The Rectangle Select button uses Lucide’s `square-dashed.svg` (ISC).
 The Lasso Select button uses Lucide’s `lasso-select.svg` (ISC).
 The Ellipse Select button uses Lucide’s `circle-dashed.svg` (ISC).
