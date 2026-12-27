@@ -39,17 +39,6 @@
     ]
    },
    {
-    "issue": 1156,
-    "title": "[PERF-5] Selection masks are written in runs (Move Selected Pixels steps, clipped edits)",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1156",
-    "first": false,
-    "state": "files",
-    "waits": "crates/hoshi-core/tests/floating.rs in use by PR 1178",
-    "held_by": [
-     "PR 1178"
-    ]
-   },
-   {
     "issue": 1173,
     "title": "[SHAPES-1] Diamond, Trapezoid, Parallelogram, Triangle and Right Triangle shapes",
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1173",
@@ -93,25 +82,11 @@
     ]
    },
    {
-    "pr": 1178,
-    "title": "[MOVE-3] Shrinking with Move Selected Pixels blends pixels like Image \u2192 Resize (source mips)",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1178",
-    "stage": "ci",
-    "waits": "CI running: merge-after-review / recheck",
-    "auto": true,
-    "opened": "2026-12-27T06:57:31Z",
-    "since": "2026-12-27T07:21:41Z",
-    "runner_wait_since": null,
-    "blocks": [
-     1156
-    ]
-   },
-   {
     "pr": 1179,
     "title": "[MSEL-1] Move Selection: live outline drag in core",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1179",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), merge-after-review / gate",
+    "waits": "CI running: core (macos-latest), merge-after-review / gate",
     "auto": true,
     "opened": "2026-12-27T07:09:38Z",
     "since": "2026-12-27T07:14:34Z",
@@ -136,10 +111,10 @@
    }
   ]
  },
- "generated": "2026-12-27T07:25:55+00:00",
+ "generated": "2026-12-27T07:28:53+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
- "active": 5,
+ "active": 4,
  "rows": [
   {
    "issue": 1154,
@@ -156,7 +131,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 1357,
-   "elapsed_seconds": 17778,
+   "elapsed_seconds": 17956,
    "started": "2026-12-27T02:29:37+00:00",
    "finished": null,
    "run_started": null,
@@ -176,8 +151,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 882,
-   "elapsed_seconds": 882,
+   "active_seconds": 1060,
+   "elapsed_seconds": 1060,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": "2026-12-27T07:11:16Z",
@@ -197,33 +172,12 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1834,
-   "elapsed_seconds": 1834,
+   "active_seconds": 2012,
+   "elapsed_seconds": 2012,
    "started": "2026-12-27T06:55:21+00:00",
    "finished": null,
    "run_started": "2026-12-27T06:55:24Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52071715613"
-  },
-  {
-   "issue": 1143,
-   "title": "[MOVE-3] Shrinking with Move Selected Pixels blends pixels like Image \u2192 Resize (source mips)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1143",
-   "pr": 1178,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1178",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 1704,
-   "elapsed_seconds": 1704,
-   "started": "2026-12-27T06:57:31+00:00",
-   "finished": null,
-   "run_started": "2026-12-27T06:57:34Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52071917894"
   },
   {
    "issue": 1141,
@@ -239,8 +193,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 977,
-   "elapsed_seconds": 977,
+   "active_seconds": 1155,
+   "elapsed_seconds": 1155,
    "started": "2026-12-27T07:09:38+00:00",
    "finished": null,
    "run_started": "2026-12-27T07:09:41Z",
@@ -674,6 +628,27 @@
    "finished": "2026-12-27T06:46:55+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1169"
+  },
+  {
+   "issue": 1143,
+   "title": "[MOVE-3] Shrinking with Move Selected Pixels blends pixels like Image \u2192 Resize (source mips)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1143",
+   "pr": 1178,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1178",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 1851,
+   "elapsed_seconds": 1851,
+   "started": "2026-12-27T06:57:31+00:00",
+   "finished": "2026-12-27T07:28:22+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1178"
   }
  ]
 }
