@@ -1095,7 +1095,8 @@ def summarize_findings(answers: dict, audits: dict | None = None) -> dict:
             disposition, issue = finding.get("disposition"), finding.get("issue")
             if disposition:
                 dispositions[disposition] += 1
-            if disposition == "deferred" and not (type(issue) is int and issue > 0):
+            if (disposition == "deferred" and finding.get("owner") is not True
+                    and not (type(issue) is int and issue > 0)):
                 unfiled += 1
             listed.append({
                 "id": key, "audit": url, "number": audit.get("number", audit_target(url)),

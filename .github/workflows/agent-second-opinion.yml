@@ -292,6 +292,12 @@ jobs:
             - declined: the advice is not taken; say why. The risk stays open and is recorded.
             - deferred: right, but later; give an existing issue number, or 0 and an issue
               is filed automatically from your `summary` and `fix`.
+              Set `owner: true` on a deferred finding when whether to fix it at all is the
+              owner's call: a risk the owner may choose to live with rather than a fix that is
+              simply scheduled. No public issue is filed for it; the owner's own sessions
+              pick it up from the `owner-decision` label (owner, 2026-12-27). In the comment,
+              call it "deferred (owner)" and state only the code facts, never a judgement
+              about accepting the risk.
             Also record, once and honestly, whether each finding was new to you (`novelty`):
             - new_valid: you had not identified it, and checking the code shows it is real.
             - new_invalid: you had not identified it, and it is wrong (cite why).
@@ -309,7 +315,7 @@ jobs:
           claude_args: |
             --max-turns 30
             --allowedTools "Read,Glob,Grep"
-            --json-schema '{"type":"object","properties":{"findings":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"severity":{"type":"string","enum":["high","medium","low"]},"disposition":{"type":"string","enum":["accepted","resolved","declined","deferred"]},"issue":{"type":"integer"},"novelty":{"type":"string","enum":["new_valid","new_invalid","already_known","unclear"]},"known_at":{"type":"string"},"summary":{"type":"string"},"fix":{"type":"string"}},"required":["id","severity","disposition","novelty","summary","fix"]}},"comment":{"type":"string"}},"required":["findings","comment"]}'
+            --json-schema '{"type":"object","properties":{"findings":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"severity":{"type":"string","enum":["high","medium","low"]},"disposition":{"type":"string","enum":["accepted","resolved","declined","deferred"]},"issue":{"type":"integer"},"owner":{"type":"boolean"},"novelty":{"type":"string","enum":["new_valid","new_invalid","already_known","unclear"]},"known_at":{"type":"string"},"summary":{"type":"string"},"fix":{"type":"string"}},"required":["id","severity","disposition","novelty","summary","fix"]}},"comment":{"type":"string"}},"required":["findings","comment"]}'
 
       - name: Post the answer
         id: answered
@@ -356,6 +362,8 @@ jobs:
             const known = await github.paginate(github.rest.issues.listForRepo,
               { ...context.repo, labels: 'second-opinion', state: 'all', per_page: 100 });
             for (const f of findings0) {
+              // A finding left to the owner's decision gets no public issue.
+              if (f.disposition === 'deferred' && f.owner === true) { findings.push({ ...f, issue: 0 }); continue; }
               if (f.disposition === 'deferred' && !(f.issue > 0)) {
                 // One issue per PR, commit and finding, even if the audit re-runs.
                 const key = `<!-- audit-finding ${issue_number}:${process.env.SHA}:${String(f.id).replace(/[^\w-]/g, '')} -->`;
@@ -386,7 +394,8 @@ jobs:
             const tally = { commit: process.env.SHA, audit: process.env.AUDIT_URL || null,
               accepted: count('accepted'), resolved: count('resolved'),
               declined: count('declined'), deferred: count('deferred'),
-              deferred_unfiled: findings.filter(f => f.disposition === 'deferred' && !(f.issue > 0)).length,
+              deferred_unfiled: findings.filter(f => f.disposition === 'deferred' && f.owner !== true && !(f.issue > 0)).length,
+              owner_decision: findings.filter(f => f.disposition === 'deferred' && f.owner === true).length,
               novelty: { self_reported: true, new_valid: novel('new_valid'), new_invalid: novel('new_invalid'),
                 already_known: novel('already_known'), unclear: novel('unclear') }, findings };
             let body = `<!-- second-opinion-dispositions ${JSON.stringify(tally)} -->\n${result.comment.replace(/<!--/g, '&lt;!--').trim()}`;
@@ -398,6 +407,12 @@ jobs:
             if (filed.length) body += `\n\nFiled for the deferred findings: ${filed.map(f => `${f.id} → #${f.issue}`).join(', ')}.`;
 
             await github.rest.issues.createComment({ ...context.repo, issue_number, body: body.slice(0, 60000) + claudeRun() });
+            // Findings left to the owner's decision: a neutral label is how the
+            // owner's sessions find them (the dispositions record names them).
+            if (tally.owner_decision) {
+              try { await github.rest.issues.addLabels({ ...context.repo, issue_number, labels: ['owner-decision'] }); }
+              catch (e) { core.warning(`could not label owner-decision findings: ${e.message}`); }
+            }
 
             // Owner, 2026-12-22: on a codex/* PR, accepted findings are fixed before
             // merge. A compact marker in its own comment opens them; agent-merge
