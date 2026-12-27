@@ -259,44 +259,68 @@ impl<'a> CompositeSampler<'a> {
             if !layer.visible {
                 continue;
             }
-            let stored = layer.pixels.get(x, y);
-            let original = self
-                .floating
-                .filter(|floating| floating.layer == index)
-                .map_or(stored, |floating| {
-                    floating.pixel(stored, x, y, self.pixel_resampling)
-                });
-            let stroke = self.stroke.filter(|stroke| index == stroke.layer());
-            let shape = self
-                .active
-                .as_ref()
-                .filter(|_| index == self.state.selected);
-            let line = self.line.as_ref().filter(|_| index == self.state.selected);
-            let effect = self.effect.filter(|active| active.layer == index);
-            let mut color = original;
-            if shape.is_some() || line.is_some() || stroke.is_some() || effect.is_some() {
-                let coverage = self.clip.map_or(255, |mask| mask.get(x, y));
-                if coverage != 0 {
-                    if let Some(preview) = shape
-                        .and_then(|shape| shape.color_at(x, y))
-                        .or_else(|| line.and_then(|line| line.color_at(i64::from(x), i64::from(y))))
-                    {
-                        color = preview.over(color, 255);
-                    }
-                    if let Some(stroke) = stroke {
-                        color = stroke.apply(x, y, color);
-                    }
-                    if let Some(active) = effect {
-                        color = active.rendered.get(x, y);
-                    }
-                    if color != original {
-                        color = clip::clip_color(original, color, coverage);
-                    }
-                }
-            }
+            let color = self.layer_pixel(index, layer.pixels.get(x, y), x, y);
             output = color.over(output, layer.opacity);
         }
         output
+    }
+
+    /// Uses the prepared state, including a finished floating layer during effects.
+    pub(crate) fn layers(&self) -> &[crate::Layer] {
+        &self.state.layers
+    }
+
+    /// Identifies layers whose source pixels need the preview or floating transform.
+    pub(crate) fn needs_sampling(
+        &self,
+        index: usize,
+        x: &std::ops::Range<u32>,
+        y: &std::ops::Range<u32>,
+    ) -> bool {
+        self.floating
+            .is_some_and(|f| f.layer == index && f.affects_tile(x, y))
+            || self.stroke.is_some_and(|s| s.layer() == index)
+            || self.effect.is_some_and(|e| e.layer == index)
+            || (index == self.state.selected && (self.active.is_some() || self.line.is_some()))
+    }
+
+    /// Applies floating pixels and live edits before layer opacity.
+    pub(crate) fn layer_pixel(&self, index: usize, stored: Color, x: u32, y: u32) -> Color {
+        let original = self
+            .floating
+            .filter(|floating| floating.layer == index)
+            .map_or(stored, |floating| {
+                floating.pixel(stored, x, y, self.pixel_resampling)
+            });
+        let stroke = self.stroke.filter(|stroke| index == stroke.layer());
+        let shape = self
+            .active
+            .as_ref()
+            .filter(|_| index == self.state.selected);
+        let line = self.line.as_ref().filter(|_| index == self.state.selected);
+        let effect = self.effect.filter(|active| active.layer == index);
+        let mut color = original;
+        if shape.is_some() || line.is_some() || stroke.is_some() || effect.is_some() {
+            let coverage = self.clip.map_or(255, |mask| mask.get(x, y));
+            if coverage != 0 {
+                if let Some(preview) = shape
+                    .and_then(|shape| shape.color_at(x, y))
+                    .or_else(|| line.and_then(|line| line.color_at(i64::from(x), i64::from(y))))
+                {
+                    color = preview.over(color, 255);
+                }
+                if let Some(stroke) = stroke {
+                    color = stroke.apply(x, y, color);
+                }
+                if let Some(active) = effect {
+                    color = active.rendered.get(x, y);
+                }
+                if color != original {
+                    color = clip::clip_color(original, color, coverage);
+                }
+            }
+        }
+        color
     }
 }
 

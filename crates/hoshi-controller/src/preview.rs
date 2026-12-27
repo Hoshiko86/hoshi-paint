@@ -202,17 +202,28 @@ impl Controller {
         cache.sync_size(doc);
         let pixels = rgba.as_chunks_mut::<4>().0;
         let columns = tile_runs(&xs);
-        for (ty, rows) in tile_runs(&ys) {
+        let row_runs = tile_runs(&ys);
+        let mut visible = Vec::new();
+        // At extreme zoom-out avoid building a whole tile for a few samples.
+        let worthwhile = |tx, ty, count: usize| {
+            let w = TILE_SIZE.min(doc.width() - tx * TILE_SIZE);
+            let h = TILE_SIZE.min(doc.height() - ty * TILE_SIZE);
+            count * 64 >= (w * h) as usize
+        };
+        for (ty, rows) in &row_runs {
+            for (tx, cols) in &columns {
+                if worthwhile(*tx, *ty, rows.len() * cols.len()) {
+                    visible.push((*tx, *ty));
+                }
+            }
+        }
+        cache.prefetch(doc, &visible);
+        for (ty, rows) in row_runs {
             for (tx, cols) in &columns {
                 let stride = TILE_SIZE.min(doc.width() - tx * TILE_SIZE);
-                // At extreme zoom-out avoid building a whole tile for a few samples.
-                let tile = if rows.len() * cols.len() * 64
-                    < (stride * TILE_SIZE.min(doc.height() - ty * TILE_SIZE)) as usize
-                {
-                    None
-                } else {
-                    cache.tile(doc, *tx, ty).ok()
-                };
+                let tile = worthwhile(*tx, ty, rows.len() * cols.len())
+                    .then(|| cache.tile(doc, *tx, ty).ok())
+                    .flatten();
                 for &(row, y) in &rows {
                     for &(col, x) in cols {
                         let Some(out) = pixels.get_mut(row * width as usize + col) else {

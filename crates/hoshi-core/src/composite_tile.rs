@@ -25,6 +25,8 @@ enum TilePixels {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct FloatingSignature {
+    // A transformed selection can span several otherwise identical blank tiles.
+    tile: (u32, u32),
     id: u64,
     layer: usize,
     transform: [u64; 6],
@@ -32,17 +34,24 @@ struct FloatingSignature {
     resampling: Resampling,
 }
 
+impl crate::floating::Floating {
+    /// Uses the same clipped bounds for signature invalidation and sampling.
+    pub(crate) fn affects_tile(&self, x: &Range<u32>, y: &Range<u32>) -> bool {
+        self.affected_bounds().any(|(left, top, right, bottom)| {
+            left < x.end && x.start < right && top < y.end && y.start < bottom
+        })
+    }
+}
+
 impl Document {
     /// Builds a committed tile signature from layer metadata without reading pixels.
     pub fn tile_signature(&self, tx: u32, ty: u32) -> Result<TileSignature, Error> {
         let (x, y) = self.tile_ranges(tx, ty)?;
-        let floating = self.state.floating.as_deref().filter(|floating| {
-            floating
-                .affected_bounds()
-                .any(|(left, top, right, bottom)| {
-                    left < x.end && x.start < right && top < y.end && y.start < bottom
-                })
-        });
+        let floating = self
+            .state
+            .floating
+            .as_deref()
+            .filter(|f| f.affects_tile(&x, &y));
         let mut layers = Vec::new();
         for (index, layer) in self.layers().iter().enumerate() {
             if !layer.visible() {
@@ -59,6 +68,7 @@ impl Document {
                 floating: floating
                     .filter(|floating| floating.layer == index)
                     .map(|floating| FloatingSignature {
+                        tile: (tx, ty),
                         id: floating.id,
                         layer: floating.layer,
                         transform: floating.transform.coefficients().map(f64::to_bits),
@@ -93,9 +103,34 @@ impl Document {
         }
 
         let sampler = self.sampler(live);
-        let coordinates = y.flat_map(|row| x.clone().map(move |col| (col, row)));
-        for (pixel, (col, row)) in out.iter_mut().zip(coordinates) {
-            *pixel = sampler.pixel(col, row);
+        out.fill(Color::TRANSPARENT);
+        let mut rounded_alpha = false;
+        for (index, layer) in sampler.layers().iter().enumerate() {
+            if !layer.visible() {
+                continue;
+            }
+            let opacity = layer.opacity();
+            let pixels = layer.pixels();
+            if sampler.needs_sampling(index, &x, &y) {
+                let coordinates = y
+                    .clone()
+                    .flat_map(|row| x.clone().map(move |col| (col, row)));
+                let source = coordinates
+                    .map(|(col, row)| sampler.layer_pixel(index, pixels.get(col, row), col, row));
+                blend_layer(out, source, opacity);
+            } else if let Some(tile) = pixels.tile_at(tx, ty) {
+                blend_layer(out, tile.colors().iter().copied(), opacity);
+            } else {
+                let bg = pixels.background();
+                match (bg.a, opacity) {
+                    (0, _) if !rounded_alpha => {}
+                    (255, 255) => out.fill(bg),
+                    _ => blend_layer(out, std::iter::repeat(bg), opacity),
+                }
+            }
+            // A nonzero source can round to zero alpha with nonzero RGB.
+            // The next transparent source must still canonicalize those pixels.
+            rounded_alpha = (1..128).contains(&opacity);
         }
         Ok(())
     }
@@ -110,5 +145,19 @@ impl Document {
             x..(x + TILE_SIZE).min(self.width()),
             y..(y + TILE_SIZE).min(self.height()),
         ))
+    }
+}
+
+// Source and destination traverse tightly packed rows, including clipped edges.
+fn blend_layer(out: &mut [Color], source: impl Iterator<Item = Color>, opacity: u8) {
+    // Flat fills often repeat both inputs. Reuse only exact matches, including alpha.
+    let mut previous = (Color::TRANSPARENT, Color::TRANSPARENT);
+    let mut result = Color::TRANSPARENT;
+    for (dst, src) in out.iter_mut().zip(source) {
+        if previous != (src, *dst) {
+            previous = (src, *dst);
+            result = src.over(*dst, opacity);
+        }
+        *dst = result;
     }
 }
