@@ -1,16 +1,8 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 2,
   "slots": 4,
   "up_next": [
-   {
-    "issue": 1220,
-    "title": "[FRAGMENT] Effects \u2192 Blurs \u2192 Fragment",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1220",
-    "first": false,
-    "state": "next",
-    "waits": "Starts at the next dispatch"
-   },
    {
     "issue": 1221,
     "title": "[SURFACEBLUR] Effects \u2192 Blurs \u2192 Surface Blur",
@@ -36,7 +28,7 @@
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 1159,
@@ -100,10 +92,10 @@
    }
   ]
  },
- "generated": "2026-12-27T19:52:50+00:00",
+ "generated": "2026-12-27T19:54:08+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 2,
+ "active": 1,
  "rows": [
   {
    "issue": 1145,
@@ -120,32 +112,11 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 2546,
-   "elapsed_seconds": 45697,
+   "elapsed_seconds": 45775,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1180"
-  },
-  {
-   "issue": 1219,
-   "title": "[SQUAREBLUR] Effects \u2192 Blurs \u2192 Square Blur",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1219",
-   "pr": 1224,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1224",
-   "phase": "review",
-   "label": "PR open, waiting for review",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2487,
-   "elapsed_seconds": 2487,
-   "started": "2026-12-27T19:11:23+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1224"
   },
   {
    "issue": 1115,
@@ -471,7 +442,7 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2204,
+   "active_seconds": 0,
    "elapsed_seconds": 2206,
    "started": "2026-12-27T07:55:20+00:00",
    "finished": "2026-12-27T08:32:06+00:00",
@@ -750,6 +721,27 @@
    "finished": "2026-12-27T18:26:58+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1217"
+  },
+  {
+   "issue": 1219,
+   "title": "[SQUAREBLUR] Effects \u2192 Blurs \u2192 Square Blur",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1219",
+   "pr": 1224,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1224",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 2499,
+   "elapsed_seconds": 2499,
+   "started": "2026-12-27T19:11:23+00:00",
+   "finished": "2026-12-27T19:53:02+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1224"
   }
  ]
 }
