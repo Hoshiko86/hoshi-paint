@@ -3004,7 +3004,7 @@ fn radial_blur_around_transparent_corner() {
                 (72, 16, 176, 120),
                 (110, 32, 157, 181),
                 (141, 53, 140, 143),
-                (0, 0, 0, 0),
+                (181, 89, 120, 0),
             ],
         ],
     );
@@ -3034,11 +3034,41 @@ fn radial_blur_matches_direct_reference_across_tiles() {
 }
 
 #[test]
-fn radial_blur_caps_a_full_turn_at_513_samples() {
+fn radial_blur_full_turn_weights_all_four_directions_equally() {
+    let mut src = PixelStore::new(3, 3, Color::rgba(0, 0, 0, 255));
+    src.set(1, 0, Color::rgba(255, 255, 255, 255)).unwrap();
+    let out = render_layer(radial_blur(), &radial_params(360., 0., 0., 1), &src).unwrap();
+    for (x, y) in [(1, 0), (2, 1), (1, 2), (0, 1)] {
+        assert_eq!(out.get(x, y), Color::rgba(64, 64, 64, 255));
+    }
+}
+
+#[test]
+fn radial_blur_preserves_uniform_hidden_red_through_invert_alpha() {
+    let src = PixelStore::new(3, 3, Color::rgba(255, 0, 0, 0));
+    let mut doc = Document::from_pixels(3, 3, 96., src).unwrap();
+    doc.begin_effect(radial_blur(), radial_params(90., 0., 0., 1))
+        .unwrap();
+    doc.commit_effect().unwrap();
+    let invert = &adjustments()[3];
+    doc.begin_effect(invert, defaults(invert.schema())).unwrap();
+    assert!(doc.commit_effect().unwrap());
+    for y in 0..3 {
+        for x in 0..3 {
+            assert_eq!(
+                doc.layers()[0].pixels().get(x, y),
+                Color::rgba(255, 0, 0, 255)
+            );
+        }
+    }
+}
+
+#[test]
+fn radial_blur_caps_a_full_turn_at_512_samples() {
     let mut src = PixelStore::new(101, 1, Color::rgba(0, 0, 0, 255));
     src.set(100, 0, Color::rgba(255, 255, 255, 255)).unwrap();
     let out = render_layer(radial_blur(), &radial_params(360., -1., 0., 5), &src).unwrap();
-    let expected = direct_path(&src, 100, 0, 512, |i| {
+    let expected = direct_path(&src, 100, 0, 511, |i| {
         let theta = (f64::from(i) / 256. - 1.) * std::f64::consts::PI;
         (100. * theta.cos(), 100. * theta.sin())
     });

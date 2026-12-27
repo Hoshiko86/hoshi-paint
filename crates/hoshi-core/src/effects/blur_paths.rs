@@ -197,16 +197,13 @@ impl Effect for RadialBlur {
             let arc = dx.hypot(dy) * angle.to_radians();
             let steps = saturating_u32((arc * quality / 2.).ceil()).min(512);
             if steps == 0 {
-                // Zero angle preserves hidden RGB. A transparent center sample
-                // on a nonzero blur has canonical transparent output.
-                *pixel = if angle != 0. && original.a == 0 {
-                    Color::TRANSPARENT
-                } else {
-                    original
-                };
+                // Preserve hidden RGB just as path_pixel does at zero alpha.
+                *pixel = original;
                 continue;
             }
-            let points = (0..=steps).map(|i| {
+            // A full turn ends where it starts, so sample that direction once.
+            let samples = if angle >= 360. { steps } else { steps + 1 };
+            let points = (0..samples).map(|i| {
                 let theta = angle * (f64::from(i) / f64::from(steps) - 0.5);
                 let (sin, cos) = theta.to_radians().sin_cos();
                 (cx + dx * cos - dy * sin, cy + dx * sin + dy * cos)
