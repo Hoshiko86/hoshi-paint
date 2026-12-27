@@ -189,7 +189,13 @@ impl CompositeCache {
         Some([row(ys[0])?, row(ys[1])?])
     }
 
-    fn prepare(&mut self, doc: &Document, key: Key, pending: u64) -> Result<Option<Miss>, Error> {
+    fn prepare(
+        &mut self,
+        doc: &Document,
+        key: Key,
+        pending: u64,
+        limit: u64,
+    ) -> Result<Option<Miss>, Error> {
         let Key(tx, ty, _) = key;
         let signature = doc.tile_signature(tx, ty)?;
         if let Some(entry) = self.entries.get(&key) {
@@ -201,7 +207,11 @@ impl CompositeCache {
         let width = TILE_SIZE.min(doc.width() - tx * TILE_SIZE);
         let height = TILE_SIZE.min(doc.height() - ty * TILE_SIZE);
         let len = (width * height) as usize;
-        let reservation = self.reserve((len * size_of::<Color>()) as u64, pending)?;
+        let bytes = (len * size_of::<Color>()) as u64;
+        if pending + bytes > limit {
+            return Err(Error::MemoryLimit);
+        }
+        let reservation = self.reserve(bytes, pending)?;
         Ok(Some(Miss {
             key,
             signature,
@@ -237,16 +247,55 @@ impl CompositeCache {
         );
     }
 
+    fn prefetch_limit(doc: &Document) -> u64 {
+        let budget = hoshi_core::memory_budget();
+        let free = budget.saturating_sub(hoshi_core::memory_usage());
+        // Floating sampling caches allocation failures through Finish Pixels.
+        // Estimate all eight levels at five bytes per sample for a canvas-sized lift.
+        let mut floating = 0;
+        if doc.floating_frame().is_some() {
+            let (mut w, mut h) = (doc.width(), doc.height());
+            for _ in 0..8 {
+                w = w.div_ceil(2);
+                h = h.div_ceil(2);
+                floating += u64::from(w) * u64::from(h) * 5;
+            }
+        }
+        // Leave half the cache for tile mips and lazy neighbors at any zoom.
+        (budget / CACHE_BUDGET_DIVISOR / 2).min(free.saturating_sub(floating) / 2)
+    }
+
     /// Warms unique visible tiles in sampling order. Unreserved tiles stay lazy.
     pub(super) fn prefetch(&mut self, doc: &Document, tiles: &[(u32, u32)]) {
+        let threads = std::thread::available_parallelism()
+            .map_or(1, usize::from)
+            .min(16);
+        #[cfg(test)]
+        let threads = self.threads.unwrap_or(threads);
+        let limit = Self::prefetch_limit(doc);
+        // TileSignature is opaque. Allow 128 bytes per layer for the tile ID,
+        // opacity and optional floating transform, including Vec growth slack.
+        let capacity = doc.layers().len().max(4).next_power_of_two();
+        let signature = size_of::<TileSignature>() as u64 + capacity as u64 * 128;
         let mut misses = Vec::new();
         let mut pending = 0;
         for &(tx, ty) in tiles {
-            if let Ok(Some(miss)) = self.prepare(doc, Key::new(doc, tx, ty), pending) {
-                pending += (miss.len * size_of::<Color>()) as u64;
-                misses.push(miss);
+            if misses.len() >= threads * 4 || pending + signature >= limit {
+                break;
+            }
+            match self.prepare(doc, Key::new(doc, tx, ty), pending + signature, limit) {
+                Ok(Some(miss)) => {
+                    pending += signature + (miss.len * size_of::<Color>()) as u64;
+                    misses.push(miss);
+                }
+                Ok(None) => {}
+                Err(_) => break,
             }
         }
+        self.render_batch(doc, misses, threads);
+    }
+
+    fn render_batch(&mut self, doc: &Document, mut misses: Vec<Miss>, threads: usize) {
         let render = |chunk: &mut [Miss]| {
             for miss in chunk {
                 miss.pixels = miss.render(doc).ok();
@@ -255,11 +304,6 @@ impl CompositeCache {
         if misses.len() < 2 {
             render(&mut misses);
         } else {
-            let threads = std::thread::available_parallelism()
-                .map_or(1, usize::from)
-                .min(16);
-            #[cfg(test)]
-            let threads = self.threads.unwrap_or(threads);
             std::thread::scope(|scope| {
                 let mut remaining = misses.as_mut_slice();
                 for workers in (2..=threads.min(remaining.len())).rev() {
@@ -284,7 +328,7 @@ impl CompositeCache {
     // If even one tile cannot fit, the caller samples directly without scratch space.
     pub(super) fn tile(&mut self, doc: &Document, tx: u32, ty: u32) -> Result<&[Color], Error> {
         let key = Key::new(doc, tx, ty);
-        if let Some(miss) = self.prepare(doc, key, 0)? {
+        if let Some(miss) = self.prepare(doc, key, 0, u64::MAX)? {
             let pixels = miss.render(doc)?;
             self.insert(miss, pixels);
         } else if let Some(entry) = self.entries.get_mut(&key) {
@@ -402,18 +446,97 @@ mod tests {
         );
     }
 
-    #[test]
-    fn tiny_budget() {
+    fn isolated_budget() -> bool {
         // The core budget is process-wide. Keep other tests out of this measurement.
         if std::env::var_os("HOSHI_CACHE_CHILD").is_none() {
             assert!(
                 std::process::Command::new(std::env::current_exe().unwrap())
-                    .args(["--exact", "composite_cache::tests::tiny_budget"])
+                    .args(["--exact", std::thread::current().name().unwrap()])
                     .env("HOSHI_CACHE_CHILD", "1")
                     .status()
                     .unwrap()
                     .success()
             );
+            return false;
+        }
+        true
+    }
+
+    #[test]
+    fn constrained_prefetch_preserves_finished_pixels() {
+        use hoshi_core::{Color, Document, MemoryReservation, PixelStore, geometry::Affine};
+
+        if !isolated_budget() {
+            return;
+        }
+        let finish = |constrained| {
+            let mut pixels = PixelStore::new(512, 512, Color::rgba(255, 255, 255, 255));
+            for y in 0..512 {
+                for x in (0..512).step_by(2) {
+                    pixels.set(x, y, Color::rgba(0, 0, 0, 255)).unwrap();
+                }
+            }
+            let doc = Document::from_pixels(512, 512, 96., pixels).unwrap();
+            let mut c = Controller::from_document(doc);
+            c.document
+                .transform_pixels(Affine::scale(0.25, 0.25), false)
+                .unwrap();
+            // Leave room for the 400 KiB floating pyramid and one base tile.
+            let pressure = MemoryReservation::new(4 * 1024 * 1024).unwrap();
+            if constrained {
+                configure_memory_budget(memory_usage() + 512 * 1024).unwrap();
+            }
+            c.cached_document_into::<PreviewImage>();
+            drop(pressure);
+            assert!(c.finish_moving_pixels().unwrap());
+            c.thumbnail(512, 512).rgba
+        };
+        let expected = finish(false);
+        assert!(finish(true) == expected);
+    }
+
+    #[test]
+    fn prefetch_bounds_sparse_batches_by_workers_and_layer_storage() {
+        if !isolated_budget() {
+            return;
+        }
+        let mut c = Controller::new(1, 128 * 16).unwrap();
+        for _ in 1..16 {
+            c.add_layer("sparse").unwrap();
+        }
+        let tiles: Vec<_> = (0..16).map(|ty| (0, ty)).collect();
+        let cache = c.composite_cache.get_mut();
+        cache.threads = Some(1);
+        cache.prefetch(&c.document, &tiles);
+        assert_eq!(cache.composites, 4);
+
+        cache.clear();
+        cache.threads = Some(4);
+        // All 16 narrow pixel buffers fit in 8 KiB, their signatures do not.
+        configure_memory_budget(64 * 1024).unwrap();
+        cache.prefetch(&c.document, &tiles);
+        assert!((1..4).contains(&cache.composites));
+        assert_eq!(
+            c.cached_document_into::<PreviewImage>().rgba,
+            c.thumbnail(1, 128 * 16).rgba
+        );
+    }
+
+    #[test]
+    fn constrained_half_zoom_composites_each_tile_once() {
+        if !isolated_budget() {
+            return;
+        }
+        configure_memory_budget(64 * 1024 * 1024).unwrap();
+        let mut c = Controller::new(2048, 2048).unwrap();
+        c.zoom_at(0., 0., 0.5).unwrap();
+        c.cached_viewport_into::<PreviewImage>(1024, 1024, 1.);
+        assert_eq!(c.composite_cache.get_mut().composites, 16 * 16);
+    }
+
+    #[test]
+    fn tiny_budget() {
+        if !isolated_budget() {
             return;
         }
         let mut c = Controller::new(384, 128).unwrap();
