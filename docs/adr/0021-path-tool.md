@@ -14,8 +14,8 @@
   (checked 2026-12-27, revision 4 Mar 2026) shows "four control nubs" and has
   no way to add more; its [Tools window][tw] has no path or pen tool. Hoshi's
   `LineCurve` (ADR 0015) is a `Copy` value with `points: [Point; 4]`.
-- **The owner builds images from lines, shapes, selections and fills** rather
-  than freehand strokes. A path with any number of points, where each section
+- **Construction-style drawing needs more points.** A path with any number
+  of points, where each section
   can be straight or bent and the whole can be closed and filled, covers
   outlines that need many Line/Curve and Shapes passes today.
 - **This is a Hoshi extra, scheduled after v0.0.0.** It adds a tool; it
