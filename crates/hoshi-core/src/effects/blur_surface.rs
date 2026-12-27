@@ -1,7 +1,7 @@
 use super::{
     Category, Effect, EffectError, EffectId, ParamKind, ParamSpec, Params, SourceView, TileBuf,
 };
-use crate::convert::saturating_u8;
+use crate::convert::channel_u8;
 use crate::{Color, HistoryLabel};
 
 /// Smooths straight RGB independently over Median's disk, preserving center alpha.
@@ -59,10 +59,14 @@ impl Effect for SurfaceBlur {
         let radius = i64::from(self.halo(params));
         let threshold = params
             .int(1)
+            .and_then(|t| u8::try_from(t).ok())
+            .filter(|&t| t > 0)
             .ok_or(EffectError::InvalidParameter { param: "threshold" })?;
-        let mut weights = [0.; 256];
+        // The common factor 5 * threshold cancels in the weighted average.
+        let scale = 5 * u64::from(threshold);
+        let mut weights = [0; 256];
         for (difference, weight) in (0..=u8::MAX).zip(&mut weights) {
-            *weight = (1. - f64::from(difference) / (2.5 * f64::from(threshold))).max(0.);
+            *weight = scale.saturating_sub(2 * u64::from(difference));
         }
         let cutoff = ((2 * radius + 1).pow(2) + 2) / 4;
         let mut widths = [0; 201];
@@ -78,7 +82,7 @@ impl Effect for SurfaceBlur {
                 *pixel = center;
                 continue;
             }
-            let mut sums = [(0., 0.); 3];
+            let mut sums = [(0_u64, 0_u64); 3];
             for (sy, &half) in (y - radius..=y + radius).zip(&widths) {
                 if !(0..i64::from(height)).contains(&sy) {
                     continue;
@@ -91,16 +95,35 @@ impl Effect for SurfaceBlur {
                         sums.iter_mut().zip(rgb.into_iter().zip(base))
                     {
                         let weight =
-                            f64::from(sample.a) * weights[usize::from(value.abs_diff(origin))];
-                        *sum += weight * f64::from(value);
+                            u64::from(sample.a) * weights[usize::from(value.abs_diff(origin))];
+                        *sum += weight * u64::from(value);
                         *total += weight;
                     }
                 }
             }
             // The center contributes its positive alpha to every denominator.
-            let [r, g, b] = sums.map(|(sum, total)| saturating_u8((sum / total).round()));
+            let [r, g, b] = sums.map(|(sum, total)| channel_u8((sum + total / 2) / total));
             *pixel = Color::rgba(r, g, b, center.a);
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::PixelStore;
+    use crate::effects::{ParamValue::Int, render_layer, validate};
+
+    #[test]
+    fn surface_blur_rounds_half_up_in_both_sample_orders() {
+        let params = validate(SurfaceBlur.schema(), &[Int(1), Int(10)]).unwrap();
+        let gray = |v| Color::rgba(v, v, v, 255);
+        for row in [[28, 7, 9], [9, 7, 28]] {
+            let src = PixelStore::from_vec(3, 1, row.map(gray).to_vec()).unwrap();
+            let out = render_layer(&SurfaceBlur, &params, &src).unwrap();
+            // The exact center average is (28 * 8 + 7 * 50 + 9 * 46) / 104 = 9.5.
+            assert_eq!(out.get(1, 0), gray(10));
+        }
     }
 }
