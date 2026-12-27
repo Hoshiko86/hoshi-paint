@@ -32,6 +32,21 @@
   "codex_running": 0,
   "merge_line": [
    {
+    "pr": 1186,
+    "title": "[SHAPES-1] Diamond, Trapezoid, Parallelogram, Triangle and Right Triangle shapes",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1186",
+    "stage": "merging",
+    "waits": "Ready: merges automatically",
+    "auto": true,
+    "opened": "2026-12-27T08:09:11Z",
+    "since": "2026-12-27T09:11:10Z",
+    "runner_wait_since": null,
+    "blocks": [
+     1146,
+     1149
+    ]
+   },
+   {
     "pr": 1159,
     "title": "Audit markers: escape Codex reports; resolved closes only what it names",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1159",
@@ -44,26 +59,11 @@
     "blocks": []
    },
    {
-    "pr": 1186,
-    "title": "[SHAPES-1] Diamond, Trapezoid, Parallelogram, Triangle and Right Triangle shapes",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1186",
-    "stage": "ci",
-    "waits": "CI running: core (macos-latest)",
-    "auto": true,
-    "opened": "2026-12-27T08:09:11Z",
-    "since": "2026-12-27T09:20:33Z",
-    "runner_wait_since": null,
-    "blocks": [
-     1146,
-     1149
-    ]
-   },
-   {
     "pr": 1190,
     "title": "[FX-17] Pixelate averages the whole cell instead of its four corners",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1190",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 3 more",
+    "waits": "CI running: core (macos-latest), merge-after-review / gate",
     "auto": true,
     "opened": "2026-12-27T09:19:05Z",
     "since": "2026-12-27T09:19:29Z",
@@ -98,7 +98,7 @@
    }
   ]
  },
- "generated": "2026-12-27T09:23:51+00:00",
+ "generated": "2026-12-27T09:31:48+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 4,
@@ -118,7 +118,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 0,
-   "elapsed_seconds": 24854,
+   "elapsed_seconds": 25331,
    "started": "2026-12-27T02:29:37+00:00",
    "finished": null,
    "run_started": null,
@@ -139,7 +139,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 5811,
-   "elapsed_seconds": 7958,
+   "elapsed_seconds": 8435,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
@@ -151,20 +151,20 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1173",
    "pr": 1186,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1186",
-   "phase": "ci",
-   "label": "CI is running",
+   "phase": "review",
+   "label": "PR open, waiting for review",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 4480,
-   "elapsed_seconds": 4480,
+   "active_seconds": 4957,
+   "elapsed_seconds": 4957,
    "started": "2026-12-27T08:09:11+00:00",
    "finished": null,
-   "run_started": "2026-12-27T09:10:06Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52086069396"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1186"
   },
   {
    "issue": 1138,
@@ -180,8 +180,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 286,
-   "elapsed_seconds": 286,
+   "active_seconds": 763,
+   "elapsed_seconds": 763,
    "started": "2026-12-27T09:19:05+00:00",
    "finished": null,
    "run_started": "2026-12-27T09:19:09Z",
