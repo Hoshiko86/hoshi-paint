@@ -341,7 +341,11 @@ jobs:
             };
             let result = {};
             try { result = JSON.parse(process.env.RESULT || '{}'); } catch {}
-            const findings0 = (Array.isArray(result.findings) ? result.findings : []).map(f =>
+            // Finding ids are model text that ends up in bot comments and markers:
+            // keep them to word characters, so one can't carry a hidden marker line.
+            const findings0 = (Array.isArray(result.findings) ? result.findings : [])
+              .map(f => ({ ...f, id: String(f?.id ?? '').replace(/[^\w-]/g, '').slice(0, 20) || 'F0' }))
+              .map(f =>
               // "Already known" without a citation can't be checked, so it counts as unclear.
               f.novelty === 'already_known' && !(f.known_at || '').trim() ? { ...f, novelty: 'unclear' } : f)
               // A whole-repository audit fixes nothing in place: "accepted" there
@@ -416,12 +420,14 @@ jobs:
               context: 'agent-review', description: `Independent audit: ${ids.length} accepted finding(s) to fix` });
             try { await github.rest.issues.removeLabel({ ...context.repo, issue_number, name: 'agent-ready' }); }
             catch (e) { if (e.status !== 404) throw e; }
-            const marker = `<!-- audit-fix-request ${JSON.stringify({ commit: process.env.SHA, findings: ids })} -->`;
+            // Ids restart at F1 in every audit, so keys also name the audit comment.
+            const audit = (/issuecomment-(\d+)/.exec(process.env.AUDIT_URL || '') || [])[1] || '';
+            const marker = `<!-- audit-fix-request ${JSON.stringify(audit ? { commit: process.env.SHA, audit, findings: ids } : { commit: process.env.SHA, findings: ids })} -->`;
             if (reviewReady) {
               core.setOutput('fixes', [`Fix these findings from the independent audit (${process.env.AUDIT_URL}), accepted by the architect. Stay within the files this PR already changes.`,
                 ...accepted.map(f => `- ${f.id} (${f.severity}): ${f.summary}\n  Fix: ${f.fix}`)].join('\n'));
               // The round's ready re-check names these, so it closes only them.
-              core.setOutput('audit_ids', ids.map(id => `${process.env.SHA}:${id}`).join(','));
+              core.setOutput('audit_ids', ids.map(id => audit ? `${process.env.SHA}:${audit}:${id}` : `${process.env.SHA}:${id}`).join(','));
               await github.rest.issues.createComment({ ...context.repo, issue_number,
                 body: `${marker}\nAccepted audit findings ${ids.join(', ')} go to Codex now; this PR won't merge until a re-check confirms them fixed.` });
             } else {

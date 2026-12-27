@@ -121,7 +121,7 @@ jobs:
             // them, whatever commits come in between. Only the bot's own compact
             // markers count; an unreadable one fails closed.
             // A resolved marker closes only what it names (agent-round writes it,
-            // keep in step): its `findings` (commit:id) and requests posted before
+            // keep in step): its `findings` (commit:audit:id, or commit:id before audit ids) and requests posted before
             // its run began (`before`). An old-format one (no `findings`) closed
             // everything; it still does if posted before the new format, and is
             // ignored after, so a re-run of an old round can't close new requests.
@@ -138,7 +138,8 @@ jobs:
                   catch { core.warning(`unreadable audit marker in comment ${c.id}`); bad = true; continue; }
                   if (m[1] === 'request') {
                     const ids = Array.isArray(rec?.findings) && rec.findings.length ? rec.findings : [`comment-${c.id}`];
-                    for (const id of ids) open.set(`${rec?.commit}:${id}`, c.created_at);
+                    const scope = rec?.audit ? `${rec.commit}:${rec.audit}` : `${rec?.commit}`;
+                    for (const id of ids) open.set(`${scope}:${id}`, c.created_at);
                   } else if (Array.isArray(rec?.findings)) {
                     for (const key of rec.findings) open.delete(String(key));
                     const before = Date.parse(rec.before);

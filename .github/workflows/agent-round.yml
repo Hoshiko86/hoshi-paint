@@ -24,7 +24,7 @@ on:
         required: false
         default: false
       audit_ids:
-        description: "The findings this audit round fixes (commit:id, comma-separated): a ready re-check closes only these."
+        description: "The findings this audit round fixes (commit:audit:id, comma-separated): a ready re-check closes only these."
         type: string
         required: false
         default: ''
