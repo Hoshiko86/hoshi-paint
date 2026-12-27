@@ -1,38 +1,12 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 2,
   "slots": 4,
-  "up_next": [
-   {
-    "issue": 1223,
-    "title": "[BOKEHBLUR] Effects \u2192 Blurs \u2192 Bokeh Blur",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1223",
-    "first": false,
-    "state": "files",
-    "waits": "apps/desktop/i18n/context/dialogs.json, apps/desktop/i18n/context/history.json, apps/desktop/i18n/context/menus.json, apps/desktop/i18n/en-US/dialogs.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/en-US/menus.json, apps/desktop/i18n/es-ES/dialogs.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/i18n/es-ES/menus.json, apps/desktop/src/effect_dialog.rs, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/dialogs.rs, apps/desktop/src/localization/keys/history.rs, apps/desktop/src/localization/keys/menus.rs, apps/desktop/tests/effect_dialog.rs, apps/desktop/ui/main-window.slint, apps/desktop/ui/text/menus.slint, crates/hoshi-core/src/effects/mod.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/tests/effects.rs, crates/hoshi-core/tests/history.rs, docs/MENUS.md in use by PR 1228",
-    "held_by": [
-     "PR 1228"
-    ]
-   }
-  ],
+  "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 1,
   "merge_line": [
-   {
-    "pr": 1228,
-    "title": "[SKETCHBLUR] Effects \u2192 Blurs \u2192 Sketch Blur",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1228",
-    "stage": "merging",
-    "waits": "Ready: merges automatically",
-    "auto": true,
-    "opened": "2026-12-27T22:46:01Z",
-    "since": "2026-12-27T23:09:23Z",
-    "runner_wait_since": null,
-    "blocks": [
-     1223
-    ]
-   },
    {
     "pr": 1159,
     "title": "Audit markers: escape Codex reports; resolved closes only what it names",
@@ -95,10 +69,10 @@
    }
   ]
  },
- "generated": "2026-12-27T23:25:15+00:00",
+ "generated": "2026-12-27T23:26:15+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 2,
+ "active": 1,
  "rows": [
   {
    "issue": 1145,
@@ -114,33 +88,12 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1249,
-   "elapsed_seconds": 58442,
+   "active_seconds": 0,
+   "elapsed_seconds": 58502,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1180"
-  },
-  {
-   "issue": 1222,
-   "title": "[SKETCHBLUR] Effects \u2192 Blurs \u2192 Sketch Blur",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1222",
-   "pr": 1228,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1228",
-   "phase": "review",
-   "label": "PR open, waiting for review",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2354,
-   "elapsed_seconds": 2354,
-   "started": "2026-12-27T22:46:01+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1228"
   },
   {
    "issue": 1124,
@@ -458,7 +411,7 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1654,
+   "active_seconds": 0,
    "elapsed_seconds": 5309,
    "started": "2026-12-27T08:09:11+00:00",
    "finished": "2026-12-27T09:37:40+00:00",
@@ -779,6 +732,27 @@
    "finished": "2026-12-27T22:24:43+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1226"
+  },
+  {
+   "issue": 1222,
+   "title": "[SKETCHBLUR] Effects \u2192 Blurs \u2192 Sketch Blur",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1222",
+   "pr": 1228,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1228",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 2388,
+   "elapsed_seconds": 2388,
+   "started": "2026-12-27T22:46:01+00:00",
+   "finished": "2026-12-27T23:25:49+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1228"
   }
  ]
 }
