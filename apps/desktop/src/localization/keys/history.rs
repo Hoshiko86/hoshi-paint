@@ -89,6 +89,7 @@ catalog_keys! {
         history_status_no_image,
         history_status_no_memory,
         history_status_select_step,
+        history_surface_blur,
         history_three_point_star,
         history_trapezoid,
         history_triangle,

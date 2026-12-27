@@ -513,3 +513,22 @@ fn square_blur_opens_with_radius_and_gamma_defaults() {
     assert_eq!(gamma.options.row_data(0).unwrap(), "sRGB");
     assert_eq!(gamma.options.row_data(1).unwrap(), "None");
 }
+
+#[test]
+fn surface_blur_opens_with_radius_and_threshold_defaults() {
+    let (ui, _state) = app();
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.invoke_open("blur.surface".into());
+    assert_eq!(dialog.get_title(), "Surface Blur");
+    let rows = dialog.get_rows();
+    assert_eq!(rows.row_count(), 2);
+    for (index, label, range) in [
+        (0, "Radius", (0., 100., 5.)),
+        (1, "Threshold", (1., 255., 15.)),
+    ] {
+        let row = rows.row_data(index).unwrap();
+        assert_eq!(row.label, label);
+        assert_eq!(row.kind, EffectParamKind::Integer);
+        assert_eq!((row.minimum, row.maximum, row.value), range);
+    }
+}

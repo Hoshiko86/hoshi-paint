@@ -89,6 +89,7 @@ fn label_key(label: HistoryLabel) -> &'static str {
         HistoryLabel::MotionBlur => "history_motion_blur",
         HistoryLabel::RadialBlur => "history_radial_blur",
         HistoryLabel::SquareBlur => "history_square_blur",
+        HistoryLabel::SurfaceBlur => "history_surface_blur",
         HistoryLabel::ZoomBlur => "history_zoom_blur",
         HistoryLabel::HueSaturation => "history_hue_saturation",
         HistoryLabel::Pixelate => "history_pixelate",

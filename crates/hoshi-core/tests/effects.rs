@@ -2680,10 +2680,11 @@ fn zoom_blur_schema_and_identity() {
     assert_eq!(blur.category(), Category::Blur);
     assert!(
         effects::effects()
-            .windows(3)
+            .windows(4)
             .any(|group| group[0].id() == radial_blur().id()
                 && group[1].id() == square_blur().id()
-                && group[2].id() == blur.id())
+                && group[2].id() == surface_blur().id()
+                && group[3].id() == blur.id())
     );
     assert_eq!(defaults(blur.schema()), zoom_params(10, 0., 0.));
     for amount in [-1, 101] {
@@ -3459,6 +3460,161 @@ fn fragment_matches_direct_reference_across_tiles() {
                 )
             });
             assert_eq!(out.get(x, y), expected, "({x}, {y})");
+        }
+    }
+}
+
+fn surface_blur() -> &'static dyn effects::Effect {
+    *effects::effects()
+        .iter()
+        .find(|e| e.id() == EffectId("blur.surface"))
+        .unwrap()
+}
+
+fn surface_params(radius: i32, threshold: i32) -> Params {
+    validate(surface_blur().schema(), &[Int(radius), Int(threshold)]).unwrap()
+}
+
+#[test]
+fn surface_blur_schema_and_identity() {
+    let blur = surface_blur();
+    assert_eq!(blur.category(), Category::Blur);
+    assert_eq!(defaults(blur.schema()), surface_params(5, 15));
+    assert_eq!(blur.halo(&surface_params(100, 255)), 100);
+    for (radius, threshold) in [(-1, 15), (101, 15), (5, 0), (5, 256)] {
+        assert!(validate(blur.schema(), &[Int(radius), Int(threshold)]).is_err());
+    }
+    let src = median_source();
+    let out = render_layer(blur, &surface_params(0, 1), &src).unwrap();
+    for y in 0..4 {
+        for x in 0..5 {
+            assert_eq!(out.get(x, y), src.get(x, y));
+        }
+    }
+}
+
+#[test]
+fn surface_blur_preserves_alpha_and_hidden_rgb() {
+    check_blur(
+        surface_blur(),
+        HistoryLabel::SurfaceBlur,
+        surface_params(1, 15),
+        1,
+        [
+            [
+                (3, 2, 197, 255),
+                (30, 7, 183, 128),
+                (74, 20, 160, 0),
+                (107, 40, 139, 255),
+                (153, 79, 126, 64),
+            ],
+            [
+                (8, 5, 194, 128),
+                (48, 8, 180, 0),
+                (86, 25, 158, 255),
+                (122, 45, 139, 64),
+                (156, 81, 127, 255),
+            ],
+            [
+                (22, 6, 200, 0),
+                (60, 15, 178, 255),
+                (96, 27, 159, 64),
+                (134, 47, 142, 255),
+                (161, 81, 127, 128),
+            ],
+            [
+                (39, 10, 193, 255),
+                (65, 15, 179, 64),
+                (111, 29, 159, 255),
+                (141, 48, 143, 128),
+                (181, 89, 120, 0),
+            ],
+        ],
+    );
+}
+
+#[test]
+fn surface_blur_wider_disk_at_canvas_edges() {
+    check_blur(
+        surface_blur(),
+        HistoryLabel::SurfaceBlur,
+        surface_params(2, 60),
+        2,
+        [
+            [
+                (32, 9, 184, 255),
+                (54, 17, 173, 128),
+                (74, 20, 160, 0),
+                (119, 49, 141, 255),
+                (132, 59, 135, 64),
+            ],
+            [
+                (37, 10, 186, 128),
+                (48, 8, 180, 0),
+                (95, 32, 157, 255),
+                (115, 43, 147, 64),
+                (134, 58, 137, 255),
+            ],
+            [
+                (22, 6, 200, 0),
+                (67, 20, 173, 255),
+                (98, 33, 158, 64),
+                (120, 45, 146, 255),
+                (132, 55, 140, 128),
+            ],
+            [
+                (54, 15, 183, 255),
+                (79, 23, 170, 64),
+                (99, 30, 161, 255),
+                (122, 44, 148, 128),
+                (181, 89, 120, 0),
+            ],
+        ],
+    );
+}
+
+fn direct_surface_blur(src: &PixelStore, x: u32, y: u32, radius: u32, threshold: f64) -> Color {
+    let center = src.get(x, y);
+    if center.a == 0 {
+        return center;
+    }
+    let cutoff = ((2 * radius + 1).pow(2) + 2) / 4;
+    let channel = |get: fn(Color) -> u8| {
+        let mut total = 0.;
+        let mut sum = 0.;
+        for sy in y.saturating_sub(radius)..=(y + radius).min(src.height() - 1) {
+            for sx in x.saturating_sub(radius)..=(x + radius).min(src.width() - 1) {
+                if sx.abs_diff(x).pow(2) + sy.abs_diff(y).pow(2) > cutoff {
+                    continue;
+                }
+                let sample = src.get(sx, sy);
+                let difference = (f64::from(get(sample)) - f64::from(get(center))).abs();
+                let weight = f64::from(sample.a) * (1. - difference / (2.5 * threshold)).max(0.);
+                total += weight;
+                sum += weight * f64::from(get(sample));
+            }
+        }
+        (sum / total).round() as u8
+    };
+    Color::rgba(
+        channel(|p| p.r),
+        channel(|p| p.g),
+        channel(|p| p.b),
+        center.a,
+    )
+}
+
+#[test]
+fn surface_blur_matches_direct_disk_across_tiles() {
+    let src = histogram_tile_source();
+    let out = render_layer(surface_blur(), &surface_params(6, 40), &src).unwrap();
+    for y in 0..300 {
+        for x in 0..300 {
+            assert_eq!(
+                out.get(x, y),
+                direct_surface_blur(&src, x, y, 6, 40.),
+                "({x}, {y})"
+            );
         }
     }
 }
