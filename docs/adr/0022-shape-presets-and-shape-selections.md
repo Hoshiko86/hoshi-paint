@@ -1,8 +1,8 @@
 # 0022. Shape presets made of straight lines, and selections from shapes
 
-- Status: Proposed (owner, 2026-12-27: the presets go into v0.0.0; shape
+- Status: Accepted (owner, 2026-12-27): the presets go into v0.0.0; shape
   selections wait until after v0.0.0, because v0.0.0 adds nothing beyond
-  Paint.NET; §3 is a proposal for then)
+  Paint.NET; §3 stays a proposal whose details need approval then
 - Date: 2026-12-27
 - Deciders: owner (approve), Claude (architect)
 - Related: ADR 0001 (selection model, combine modes), ADR 0003 (tool
