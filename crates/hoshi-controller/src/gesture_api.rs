@@ -49,6 +49,7 @@ impl Controller {
         } else if matches!(
             self.tool,
             Tool::MovePixels
+                | Tool::MoveSelection
                 | Tool::RectangleSelect
                 | Tool::EllipseSelect
                 | Tool::LassoSelect
@@ -108,7 +109,7 @@ impl Controller {
             let _ = self.finish_selection_drag();
             return;
         }
-        if self.tool == Tool::MovePixels {
+        if self.tool.move_target().is_some() {
             if self.move_pixels_gesture().is_some()
                 && let Some(ActiveDrag::Tool {
                     state: ToolState::MovePixels(tool),
@@ -116,7 +117,7 @@ impl Controller {
                 }) = self.drag.take()
             {
                 tool.cancel(&mut self.tool_cx());
-            } else {
+            } else if self.tool == Tool::MovePixels {
                 // Keep the existing infallible Esc entry point. A failed finish
                 // preserves the floating edit so it can be retried with Finish.
                 let _ = self.finish_moving_pixels();

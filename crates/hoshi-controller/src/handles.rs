@@ -1,6 +1,6 @@
 use super::tools::{
     PointerInput,
-    move_pixels::{self, CENTER, PixelGesture},
+    move_pixels::{CENTER, MoveTarget, PixelGesture},
     shapes::ShapeGesture,
 };
 use super::{Controller, ControllerError, EditCursor, HandleKind, HandlePoint, Tool};
@@ -10,8 +10,8 @@ use hoshi_core::{Pressure, Shape};
 
 impl Controller {
     pub fn rotation_pivot(&self) -> Option<Point> {
-        if self.tool == Tool::MovePixels {
-            return Some(self.pixel_pivot(move_pixels::frame(&self.document)));
+        if let Some(target) = self.tool.move_target() {
+            return Some(self.pixel_pivot(target.frame(&self.document)?));
         }
         self.document
             .active_shape()
@@ -56,8 +56,10 @@ impl Controller {
             handles.push(handle);
             return handles;
         }
-        if self.tool == Tool::MovePixels {
-            let frame = move_pixels::frame(&self.document);
+        if let Some(target) = self.tool.move_target() {
+            let Some(frame) = target.frame(&self.document) else {
+                return Vec::new();
+            };
             let mut points = self.resize_handles(|handle| {
                 let (sx, sy) = handle.signs();
                 frame.apply(Point::new((1. + sx) / 2., (1. + sy) / 2.))
@@ -100,8 +102,8 @@ impl Controller {
         !frame.contains(point) && padded.contains(point)
     }
     pub fn hover_cursor(&self, x: f64, y: f64) -> EditCursor {
-        if self.tool == Tool::MovePixels {
-            return self.pixel_hover_cursor(x, y);
+        if let Some(target) = self.tool.move_target() {
+            return self.pixel_hover_cursor(target, x, y);
         }
         if self.tool != Tool::Rectangle {
             return EditCursor::Draw;
@@ -145,13 +147,15 @@ impl Controller {
             EditCursor::Draw
         }
     }
-    fn pixel_hover_cursor(&self, x: f64, y: f64) -> EditCursor {
+    fn pixel_hover_cursor(&self, target: MoveTarget, x: f64, y: f64) -> EditCursor {
         match self.move_pixels_gesture() {
             Some(PixelGesture::Rotate) => return EditCursor::Rotate,
             Some(PixelGesture::Pivot) => return EditCursor::Pivot,
             _ => {}
         }
-        let frame = move_pixels::frame(&self.document);
+        let Some(frame) = target.frame(&self.document) else {
+            return EditCursor::Draw;
+        };
         if let Some(hit) = self.hit_handle(x, y) {
             return match hit.kind {
                 HandleKind::Nub(_) | HandleKind::Move => EditCursor::Move,
@@ -177,8 +181,22 @@ impl Controller {
         EditCursor::Draw
     }
 
-    fn keyboard_move_pixels(
+    fn keyboard_move_selection(&mut self, transform: Affine) -> Result<(), ControllerError> {
+        self.document.begin_selection_drag()?;
+        let result = self
+            .document
+            .update_selection_drag_transform(transform)
+            .and_then(|()| self.document.end_selection_drag());
+        if result.is_err() {
+            self.document.cancel_selection_drag();
+        }
+        result?;
+        Ok(())
+    }
+
+    fn keyboard_move(
         &mut self,
+        target: MoveTarget,
         dx: i32,
         dy: i32,
         secondary_held: bool,
@@ -188,20 +206,27 @@ impl Controller {
             return Ok(());
         }
         let gesture = self.move_pixels_gesture();
-        self.end_move_pixels_drag()?;
+        self.prepare_move(target)?;
+        let Some(frame) = target.frame(&self.document) else {
+            return Ok(());
+        };
         self.document.commit_shape()?;
         let transform = if secondary_held {
             let step = if self.modifiers.shift { 15. } else { 1. };
-            let pivot = self.pixel_pivot(move_pixels::frame(&self.document));
+            let pivot = self.pixel_pivot(frame);
             Affine::rotate_about(pivot, (f64::from(dx) + f64::from(dy)) * step)
         } else {
             let step = if control { 10. } else { 1. };
             Affine::translate(f64::from(dx) * step, f64::from(dy) * step)
         };
-        self.document.transform_pixels(transform, false)?;
+        match target {
+            MoveTarget::Pixels => self.document.transform_pixels(transform, false)?,
+            MoveTarget::Selection => self.keyboard_move_selection(transform)?,
+        }
         self.edit_state.pixel_pivot = self.edit_state.pixel_pivot.map(|p| transform.apply(p));
         if let (Some(gesture), Some((x, y))) = (gesture, self.last_pointer) {
             self.begin_move_pixels(
+                target,
                 PointerInput {
                     x,
                     y,
@@ -220,8 +245,8 @@ impl Controller {
         secondary_held: bool,
         control: bool,
     ) -> Result<(), ControllerError> {
-        if self.tool == Tool::MovePixels {
-            return self.keyboard_move_pixels(dx, dy, secondary_held, control);
+        if let Some(target) = self.tool.move_target() {
+            return self.keyboard_move(target, dx, dy, secondary_held, control);
         }
         if let Some(line) = self.document.active_line() {
             return self.keyboard_line(line, dx, dy, secondary_held, control);

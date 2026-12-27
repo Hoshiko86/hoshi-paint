@@ -5,7 +5,7 @@
 use super::tools::{
     PointerInput, ToolState,
     line_curve::LineCurveTool,
-    move_pixels::{self, MovePixelsTool, PixelGesture},
+    move_pixels::{MovePixelsTool, MoveTarget, PixelGesture},
     select::SelectTool,
     shapes::ShapeGesture,
 };
@@ -137,19 +137,28 @@ impl Controller {
         Ok(false)
     }
 
+    pub(super) fn prepare_move(&mut self, target: MoveTarget) -> Result<(), ControllerError> {
+        if target == MoveTarget::Selection && self.document.has_floating() && self.has_selection() {
+            self.finish_moving_pixels()?;
+        } else {
+            self.end_move_pixels_drag()?;
+        }
+        Ok(())
+    }
+
     pub(super) fn begin_move_pixels(
         &mut self,
+        target: MoveTarget,
         p: PointerInput,
         gesture: PixelGesture,
     ) -> Result<(), ControllerError> {
+        let Some(frame) = target.frame(&self.document) else {
+            return Ok(());
+        };
         if !matches!(gesture, PixelGesture::Pivot) {
             self.document.commit_shape()?;
         }
-        let tool = MovePixelsTool::new(
-            gesture,
-            move_pixels::frame(&self.document),
-            self.edit_state.pixel_pivot,
-        );
+        let tool = MovePixelsTool::new(target, gesture, frame, self.edit_state.pixel_pivot);
         self.begin_tool(ToolState::MovePixels(tool), p, false)
     }
 }

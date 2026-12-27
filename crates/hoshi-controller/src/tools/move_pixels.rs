@@ -1,4 +1,4 @@
-//! Drag-start geometry and document-space transforms for lifted pixels.
+//! Drag-start geometry and document-space transforms for pixels and selection outlines.
 use super::{PointerInput, ToolBehavior, ToolCx};
 use crate::{ControllerError, InputModifiers};
 use hoshi_core::Document;
@@ -6,15 +6,37 @@ use hoshi_core::geometry::{Affine, Point, ResizeHandle};
 
 pub(crate) const CENTER: Point = Point::new(0.5, 0.5);
 
-pub(crate) fn frame(document: &Document) -> Affine {
-    document.floating_frame().unwrap_or_else(|| {
-        let (left, top, right, bottom) =
-            document
-                .selection_bounds()
-                .unwrap_or((0, 0, document.width(), document.height()));
+/// The document edit driven by the shared transform gestures.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum MoveTarget {
+    Pixels,
+    Selection,
+}
+
+impl MoveTarget {
+    /// Returns the target bounds, or no frame for an empty outline.
+    pub(crate) fn frame(self, document: &Document) -> Option<Affine> {
+        match self {
+            Self::Pixels => Some(frame(document)),
+            Self::Selection => selection_frame(document),
+        }
+    }
+}
+
+fn frame(document: &Document) -> Affine {
+    document
+        .floating_frame()
+        .or_else(|| selection_frame(document))
+        .unwrap_or_else(|| Affine::scale(f64::from(document.width()), f64::from(document.height())))
+}
+
+/// Map the unit square onto the outline bounds, captured before starting a drag.
+fn selection_frame(document: &Document) -> Option<Affine> {
+    let (left, top, right, bottom) = document.selection_bounds()?;
+    Some(
         Affine::scale(f64::from(right - left), f64::from(bottom - top))
-            .then(&Affine::translate(f64::from(left), f64::from(top)))
-    })
+            .then(&Affine::translate(f64::from(left), f64::from(top))),
+    )
 }
 
 #[derive(Clone, Copy)]
@@ -26,6 +48,7 @@ pub(crate) enum PixelGesture {
 }
 
 pub(crate) struct MovePixelsTool {
+    target: MoveTarget,
     pub(crate) gesture: PixelGesture,
     frame: Affine,
     anchor: Point,
@@ -34,8 +57,14 @@ pub(crate) struct MovePixelsTool {
 }
 
 impl MovePixelsTool {
-    pub(crate) fn new(gesture: PixelGesture, frame: Affine, pivot: Option<Point>) -> Self {
+    pub(crate) fn new(
+        target: MoveTarget,
+        gesture: PixelGesture,
+        frame: Affine,
+        pivot: Option<Point>,
+    ) -> Self {
         Self {
+            target,
             gesture,
             frame,
             anchor: Point::new(0., 0.),
@@ -46,13 +75,18 @@ impl MovePixelsTool {
 
     pub(crate) fn end(&self, document: &mut Document) -> Result<(), ControllerError> {
         if self.changed {
-            document.end_pixel_drag()?;
+            match self.target {
+                MoveTarget::Pixels => document.end_pixel_drag()?,
+                MoveTarget::Selection => {
+                    document.end_selection_drag()?;
+                }
+            }
         }
         Ok(())
     }
 
-    pub(crate) fn cancel(&self, cx: &mut ToolCx<'_>) {
-        cx.document.cancel_pixel_drag();
+    pub(crate) fn cancel(mut self, cx: &mut ToolCx<'_>) {
+        self.pointer_up(cx);
         *cx.pivot = self.pivot;
     }
 
@@ -131,7 +165,10 @@ impl ToolBehavior for MovePixelsTool {
         let (x, y) = cx.viewport.to_document(p.x, p.y);
         self.anchor = Point::new(x, y);
         if !matches!(self.gesture, PixelGesture::Pivot) {
-            cx.document.begin_pixel_drag(cx.modifiers.control)?;
+            match self.target {
+                MoveTarget::Pixels => cx.document.begin_pixel_drag(cx.modifiers.control)?,
+                MoveTarget::Selection => cx.document.begin_selection_drag()?,
+            }
         }
         Ok(())
     }
@@ -153,7 +190,10 @@ impl ToolBehavior for MovePixelsTool {
             *cx.pivot = Some(original.translated(x - self.anchor.x, y - self.anchor.y));
         } else {
             let transform = self.transform(point, cx.modifiers)?;
-            cx.document.update_pixel_drag_transform(transform)?;
+            match self.target {
+                MoveTarget::Pixels => cx.document.update_pixel_drag_transform(transform)?,
+                MoveTarget::Selection => cx.document.update_selection_drag_transform(transform)?,
+            }
             self.changed = transform != Affine::IDENTITY;
             *cx.pivot = self.pivot.map(|pivot| transform.apply(pivot));
         }
@@ -162,6 +202,9 @@ impl ToolBehavior for MovePixelsTool {
 
     fn pointer_up(&mut self, cx: &mut ToolCx<'_>) {
         // The controller ends the preview fallibly before releasing the tool.
-        cx.document.cancel_pixel_drag();
+        match self.target {
+            MoveTarget::Pixels => cx.document.cancel_pixel_drag(),
+            MoveTarget::Selection => cx.document.cancel_selection_drag(),
+        }
     }
 }

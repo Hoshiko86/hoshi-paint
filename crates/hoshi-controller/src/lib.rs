@@ -116,6 +116,8 @@ pub enum Tool {
     Eraser,
     /// Transform selected pixels or the whole active layer.
     MovePixels,
+    /// Move, rotate or scale the selection outline without moving pixels.
+    MoveSelection,
     /// Select a rectangular region of the canvas.
     RectangleSelect,
     /// Select the ellipse inscribed in the drag bounds.
@@ -241,6 +243,9 @@ impl Controller {
             }
             if self.tool == Tool::MovePixels {
                 self.finish_moving_pixels()?;
+            } else if self.tool == Tool::MoveSelection {
+                self.end_move_pixels_drag()?;
+                self.edit_state.pixel_pivot = None;
             }
             self.clear_gesture();
             self.pick = None;
@@ -320,7 +325,7 @@ impl Controller {
             viewport: &mut self.viewport,
             document: &mut self.document,
             modifiers: self.modifiers,
-            pivot: if self.tool == Tool::MovePixels {
+            pivot: if self.tool.move_target().is_some() {
                 &mut self.edit_state.pixel_pivot
             } else {
                 &mut self.edit_state.pivot
@@ -396,9 +401,10 @@ impl Controller {
     }
 
     fn finish_moving_pixels(&mut self) -> Result<bool, ControllerError> {
+        let generation = self.document.history_generation();
         self.end_move_pixels_drag()?;
         let finished = self.document.has_floating() && self.document.finish_pixels()?;
         self.edit_state.pixel_pivot = None;
-        Ok(finished)
+        Ok(finished || self.document.history_generation() != generation)
     }
 }
