@@ -66,22 +66,6 @@
     "blocks": []
    },
    {
-    "pr": 1224,
-    "title": "[SQUAREBLUR] Effects \u2192 Blurs \u2192 Square Blur",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1224",
-    "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 4 more",
-    "auto": true,
-    "opened": "2026-12-27T19:11:23Z",
-    "since": "2026-12-27T19:11:34Z",
-    "runner_wait_since": "2026-12-27T19:11:50Z",
-    "blocks": [
-     1220,
-     1221,
-     1222
-    ]
-   },
-   {
     "pr": 1187,
     "title": "Mutation shards: cap memory and log resources",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1187",
@@ -92,6 +76,22 @@
     "since": "2026-12-27T08:37:20Z",
     "runner_wait_since": null,
     "blocks": []
+   },
+   {
+    "pr": 1224,
+    "title": "[SQUAREBLUR] Effects \u2192 Blurs \u2192 Square Blur",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1224",
+    "stage": "fixes",
+    "waits": "Independent audit: 3 accepted finding(s) to fix",
+    "auto": true,
+    "opened": "2026-12-27T19:11:23Z",
+    "since": "2026-12-27T19:13:30Z",
+    "runner_wait_since": null,
+    "blocks": [
+     1220,
+     1221,
+     1222
+    ]
    },
    {
     "pr": 1180,
@@ -119,7 +119,7 @@
    }
   ]
  },
- "generated": "2026-12-27T19:12:32+00:00",
+ "generated": "2026-12-27T19:13:43+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 2,
@@ -139,7 +139,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 3552,
-   "elapsed_seconds": 43279,
+   "elapsed_seconds": 43350,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
@@ -159,8 +159,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 69,
-   "elapsed_seconds": 69,
+   "active_seconds": 140,
+   "elapsed_seconds": 140,
    "started": "2026-12-27T19:11:23+00:00",
    "finished": null,
    "run_started": "2026-12-27T19:11:26Z",
