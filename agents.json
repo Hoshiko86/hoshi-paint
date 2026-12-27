@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 4,
+  "slots_used": 2,
   "slots": 4,
   "up_next": [
    {
@@ -20,10 +20,10 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1146",
     "first": false,
     "state": "files",
-    "waits": "apps/desktop/i18n/context/history.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/history.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/tests/effects.rs in use by #1173, PR 1184",
+    "waits": "apps/desktop/i18n/context/history.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/history.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/tests/effects.rs in use by PR 1184, PR 1186",
     "held_by": [
-     "#1173",
-     "PR 1184"
+     "PR 1184",
+     "PR 1186"
     ]
    },
    {
@@ -32,15 +32,15 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1149",
     "first": false,
     "state": "files",
-    "waits": "crates/hoshi-core/src/lib.rs, crates/hoshi-core/tests/main.rs in use by #1173",
+    "waits": "crates/hoshi-core/src/lib.rs, crates/hoshi-core/tests/main.rs in use by PR 1186",
     "held_by": [
-     "#1173"
+     "PR 1186"
     ]
    }
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
    {
     "pr": 1159,
@@ -55,31 +55,58 @@
     "blocks": []
    },
    {
-    "pr": 1184,
-    "title": "[FX-16] Emboss, Relief and Reduce Noise: no hidden-RGB ghosts, flat areas unchanged, full precision",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1184",
-    "stage": "ci",
-    "waits": "CI running: core (macos-latest), merge-after-review / gate",
-    "auto": true,
-    "opened": "2026-12-27T07:41:57Z",
-    "since": "2026-12-27T07:42:59Z",
-    "runner_wait_since": "2026-12-27T07:57:56Z",
-    "blocks": [
-     1138,
-     1146
-    ]
-   },
-   {
     "pr": 1185,
     "title": "[PERF-5] Selection masks are written in runs (Move Selected Pixels steps, clipped edits)",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1185",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (windows-latest), coverage and 1 more",
+    "waits": "CI running: ci-ok, merge-after-review / gate",
     "auto": true,
     "opened": "2026-12-27T07:55:20Z",
-    "since": "2026-12-27T07:55:40Z",
+    "since": "2026-12-27T07:56:23Z",
+    "runner_wait_since": "2026-12-27T08:07:28Z",
+    "blocks": []
+   },
+   {
+    "pr": 1186,
+    "title": "[SHAPES-1] Diamond, Trapezoid, Parallelogram, Triangle and Right Triangle shapes",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1186",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-27T08:09:11Z",
+    "since": "2026-12-27T08:09:14Z",
+    "runner_wait_since": null,
+    "blocks": [
+     1146,
+     1149
+    ]
+   },
+   {
+    "pr": 1187,
+    "title": "Mutation shards: cap memory and log resources",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1187",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": false,
+    "opened": "2026-12-27T08:09:45Z",
+    "since": "2026-12-27T08:09:49Z",
     "runner_wait_since": null,
     "blocks": []
+   },
+   {
+    "pr": 1184,
+    "title": "[FX-16] Emboss, Relief and Reduce Noise: no hidden-RGB ghosts, flat areas unchanged, full precision",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1184",
+    "stage": "ci_failed",
+    "waits": "CI cancelled, needs a re-run: core (macos-latest)",
+    "auto": true,
+    "opened": "2026-12-27T07:41:57Z",
+    "since": "2026-12-27T08:14:31Z",
+    "runner_wait_since": null,
+    "blocks": [
+     1138,
+     1146
+    ]
    },
    {
     "pr": 1180,
@@ -95,10 +122,10 @@
    }
   ]
  },
- "generated": "2026-12-27T08:05:46+00:00",
+ "generated": "2026-12-27T08:26:17+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 4,
+ "active": 5,
  "rows": [
   {
    "issue": 1154,
@@ -115,7 +142,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 1357,
-   "elapsed_seconds": 20169,
+   "elapsed_seconds": 21400,
    "started": "2026-12-27T02:29:37+00:00",
    "finished": null,
    "run_started": null,
@@ -136,11 +163,32 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 3265,
-   "elapsed_seconds": 3273,
+   "elapsed_seconds": 4504,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1180"
+  },
+  {
+   "issue": 1173,
+   "title": "[SHAPES-1] Diamond, Trapezoid, Parallelogram, Triangle and Right Triangle shapes",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1173",
+   "pr": 1186,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1186",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 1026,
+   "elapsed_seconds": 1026,
+   "started": "2026-12-27T08:09:11+00:00",
+   "finished": null,
+   "run_started": "2026-12-27T08:09:14Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52079389783"
   },
   {
    "issue": 1128,
@@ -156,8 +204,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1429,
-   "elapsed_seconds": 1429,
+   "active_seconds": 2660,
+   "elapsed_seconds": 2660,
    "started": "2026-12-27T07:41:57+00:00",
    "finished": null,
    "run_started": "2026-12-27T07:42:00Z",
@@ -177,8 +225,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 626,
-   "elapsed_seconds": 626,
+   "active_seconds": 1857,
+   "elapsed_seconds": 1857,
    "started": "2026-12-27T07:55:20+00:00",
    "finished": null,
    "run_started": "2026-12-27T07:55:22Z",
