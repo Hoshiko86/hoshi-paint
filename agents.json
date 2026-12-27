@@ -44,18 +44,6 @@
     "blocks": []
    },
    {
-    "pr": 1230,
-    "title": "Parity: Move Selection, Curves, six blurs, shape presets",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1230",
-    "stage": "owner_merge",
-    "waits": "Ready: waits for your merge",
-    "auto": false,
-    "opened": "2026-12-27T23:38:30Z",
-    "since": "2026-12-27T23:39:18Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
     "pr": 1187,
     "title": "Mutation shards: cap memory and log resources",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1187",
@@ -93,7 +81,7 @@
    }
   ]
  },
- "generated": "2026-12-27T23:40:38+00:00",
+ "generated": "2026-12-27T23:42:25+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -113,7 +101,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 0,
-   "elapsed_seconds": 59365,
+   "elapsed_seconds": 59472,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
@@ -147,27 +135,6 @@
    "finished": "2026-12-27T06:08:35+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1130"
-  },
-  {
-   "issue": 1116,
-   "title": "[ADJ-9] Hue / Saturation keeps fractional hue (no banding)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1116",
-   "pr": 1131,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1131",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 2,
-   "audit": null,
-   "active_seconds": 0,
-   "elapsed_seconds": 6726,
-   "started": "2026-12-26T21:48:51+00:00",
-   "finished": "2026-12-26T23:40:57+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1131"
   },
   {
    "issue": 1123,
