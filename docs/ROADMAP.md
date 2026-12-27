@@ -24,7 +24,7 @@ target; later scopes can change after usability and technical validation.
 | 0.3.0 | Effect framework + all Adjustments (live preview, cancel, progress, selection clipping, Repeat Ctrl+F) | 0002 | Preview matches apply; cancellation preserves document |
 | 0.4.0 | All built-in Effects categories (Artistic, Blurs, Distort, Noise, Object, Photo, Render, Stylize, Color) | 0002 | Every effect has a deterministic reference test |
 | 0.5.0 | Layers parity: 14 blend modes, FP32 compositing, Layer Properties, merge down, import from file, Rotate / Zoom, `.hoshi` v3 | 0004 | Blend-mode references within tolerance |
-| 0.6.0 | Text tool (fonts, shaping, IME); View parity (rulers, units, grid); remaining file formats and color profiles | 0005 | Representative artwork workflows pass |
+| 0.6.0 | Text tool (fonts, shaping, IME); View parity (rulers, units, grid); remaining file formats and color profiles; open Photoshop `.psd` with Hoshi's own read-only reader (a Hoshi extra) | 0005 | Representative artwork workflows pass |
 | 0.7.0 | Wasm effect plugins (versioned API, limits, sample plugin); performance budgets, autosave/recovery | 0002 | External effect works on all desktop platforms |
 | 0.8.0 | Accessibility, scaling, platform conventions, settings and shortcut parity | — | Platform accessibility and usability review |
 | 0.9.0 | Beta: compatibility, signing, installers, documentation | — | Feature freeze and release checklist pass |
