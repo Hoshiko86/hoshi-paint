@@ -2692,8 +2692,21 @@ fn zoom_blur_schema_and_identity() {
     let hidden = Color::rgba(42, 17, 9, 0);
     let src = PixelStore::new(3, 1, hidden);
     let out = render_layer(blur, &zoom_params(100, 0., 0.), &src).unwrap();
-    assert_eq!(out.get(1, 0), hidden);
-    assert_eq!(out.get(0, 0), Color::TRANSPARENT);
+    for x in 0..3 {
+        assert_eq!(out.get(x, 0), hidden);
+    }
+}
+
+#[test]
+fn zoom_blur_averages_alternating_columns_on_long_paths() {
+    let mut src = PixelStore::new(1025, 1, Color::rgba(0, 0, 0, 255));
+    for x in (0..1025).step_by(2) {
+        src.set(x, 0, Color::rgba(255, 255, 255, 255)).unwrap();
+    }
+    let out = render_layer(zoom_blur(), &zoom_params(100, -1., 0.), &src).unwrap();
+    for x in [512, 1024] {
+        assert_eq!(out.get(x, 0), Color::rgba(128, 128, 128, 255));
+    }
 }
 
 fn check_zoom(params: Params, expected: [[(u8, u8, u8, u8); 5]; 4]) {
@@ -2796,7 +2809,8 @@ fn zoom_blur_to_top_left() {
 fn direct_zoom(src: &PixelStore, x: u32, y: u32, dx: f64, dy: f64) -> Color {
     use hoshi_core::convert::{saturating_u8, saturating_u32};
 
-    let steps = saturating_u32((dx * dx + dy * dy).sqrt().ceil()).min(256);
+    let steps = saturating_u32((dx * dx + dy * dy).sqrt().ceil());
+    assert!(steps <= 512);
     if steps == 0 {
         return src.get(x, y);
     }
@@ -2825,7 +2839,7 @@ fn direct_zoom(src: &PixelStore, x: u32, y: u32, dx: f64, dy: f64) -> Color {
     }
     let [r, g, b, a] = sums.map(|v| v / f64::from(steps + 1));
     if a == 0. {
-        return Color::TRANSPARENT;
+        return src.get(x, y);
     }
     let [r, g, b] = [r, g, b].map(|v| saturating_u8((v * 255. / a).round()));
     Color::rgba(r, g, b, saturating_u8(a.round()))
@@ -2845,9 +2859,8 @@ fn zoom_blur_matches_direct_reference_across_tiles() {
 }
 
 #[test]
-fn zoom_blur_caps_long_paths_and_clamps_outside_samples() {
+fn zoom_blur_clamps_outside_samples_on_long_paths() {
     let mut src = PixelStore::new(301, 1, Color::rgba(0, 0, 0, 255));
-    // The midpoint contributes one green level only with the sample cap.
     src.set(225, 0, Color::rgba(0, 160, 0, 255)).unwrap();
     src.set(300, 0, Color::rgba(255, 0, 0, 255)).unwrap();
     let out = render_layer(zoom_blur(), &zoom_params(100, 2., -2.), &src).unwrap();
