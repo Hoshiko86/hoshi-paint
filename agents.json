@@ -9,9 +9,8 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1126",
     "first": false,
     "state": "files",
-    "waits": "crates/hoshi-controller/src/lib.rs, crates/hoshi-core/src/pixels.rs in use by PR 1202, PR 1203",
+    "waits": "crates/hoshi-core/src/pixels.rs in use by PR 1203",
     "held_by": [
-     "PR 1202",
      "PR 1203"
     ]
    },
@@ -21,9 +20,8 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1157",
     "first": false,
     "state": "files",
-    "waits": "crates/hoshi-controller/src/composite_cache.rs, crates/hoshi-controller/src/lib.rs, crates/hoshi-controller/tests/main.rs in use by PR 1202, PR 1203",
+    "waits": "crates/hoshi-controller/src/composite_cache.rs in use by PR 1203",
     "held_by": [
-     "PR 1202",
      "PR 1203"
     ]
    }
@@ -45,21 +43,6 @@
     "blocks": []
    },
    {
-    "pr": 1202,
-    "title": "[MSEL-2] Move Selection tool in the controller",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1202",
-    "stage": "ci",
-    "waits": "CI running: merge-after-review / recheck",
-    "auto": true,
-    "opened": "2026-12-27T11:05:19Z",
-    "since": "2026-12-27T11:46:16Z",
-    "runner_wait_since": null,
-    "blocks": [
-     1126,
-     1157
-    ]
-   },
-   {
     "pr": 1203,
     "title": "[PERF-4] Fast tile compositing on every core (byte-identical)",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1203",
@@ -67,8 +50,8 @@
     "waits": "CI running: core (macos-latest)",
     "auto": true,
     "opened": "2026-12-27T11:09:53Z",
-    "since": "2026-12-27T11:34:33Z",
-    "runner_wait_since": "2026-12-27T11:34:33Z",
+    "since": "2026-12-27T11:50:06Z",
+    "runner_wait_since": null,
     "blocks": [
      1126,
      1157
@@ -112,7 +95,7 @@
    }
   ]
  },
- "generated": "2026-12-27T11:46:30+00:00",
+ "generated": "2026-12-27T11:50:14+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 3,
@@ -132,7 +115,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 5809,
-   "elapsed_seconds": 16517,
+   "elapsed_seconds": 16741,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
@@ -152,11 +135,11 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2197,
-   "elapsed_seconds": 2197,
+   "active_seconds": 2421,
+   "elapsed_seconds": 2421,
    "started": "2026-12-27T11:09:53+00:00",
    "finished": null,
-   "run_started": "2026-12-27T11:34:06Z",
+   "run_started": "2026-12-27T11:50:01Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52102330164"
   },
   {
@@ -173,8 +156,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2471,
-   "elapsed_seconds": 2471,
+   "active_seconds": 2695,
+   "elapsed_seconds": 2695,
    "started": "2026-12-27T11:05:19+00:00",
    "finished": null,
    "run_started": "2026-12-27T11:05:22Z",
