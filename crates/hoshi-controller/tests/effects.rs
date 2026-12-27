@@ -1,8 +1,8 @@
-use hoshi_controller::{Color, Controller, ControllerError, HistoryLabel, Tool};
+use hoshi_controller::{Color, Controller, ControllerError, HistoryLabel, ParallelRenderer, Tool};
 use hoshi_core::effects::{
     Effect, EffectError, ParamKind, ParamSpec, ParamValue, adjustments, defaults, effects, validate,
 };
-use hoshi_core::{Error, PixelStore};
+use hoshi_core::{EffectRenderer, Error, PixelStore, SerialRenderer};
 
 const RED: Color = Color::rgba(255, 0, 0, 255);
 const CYAN: Color = Color::rgba(0, 255, 255, 255);
@@ -248,4 +248,193 @@ fn repeat_commits_a_live_shape_before_the_effect() {
     assert_eq!(c.history_steps()[3].label, HistoryLabel::InvertColors);
     assert!(c.undo().unwrap());
     assert_eq!(c.document().composite(false), shape);
+}
+
+fn operation(label: HistoryLabel) -> &'static dyn Effect {
+    effects()
+        .iter()
+        .copied()
+        .find(|op| op.history_label() == label)
+        .unwrap()
+}
+
+#[test]
+#[ignore = "release timing for a 4096 x 4096 blur"]
+fn measure_parallel_blur() {
+    use std::time::Instant;
+    let mut source = PixelStore::new(4096, 4096, RED);
+    for y in 0..4096 {
+        for x in (y % 2..4096).step_by(2) {
+            source.set(x, y, CYAN).unwrap();
+        }
+    }
+    let effect = operation(HistoryLabel::GaussianBlur);
+    let params = validate(
+        effect.schema(),
+        &[ParamValue::Int(20), ParamValue::Choice(0)],
+    )
+    .unwrap();
+    let parallel = ParallelRenderer::default();
+    let start = Instant::now();
+    let serial = SerialRenderer
+        .render(effect, &params, &source, None)
+        .unwrap();
+    let elapsed = start.elapsed();
+    let start = Instant::now();
+    let result = parallel.render(effect, &params, &source, None).unwrap();
+    eprintln!(
+        "{} logical CPUs, serial {elapsed:?}, parallel {:?}",
+        std::thread::available_parallelism().unwrap(),
+        start.elapsed()
+    );
+    assert_eq!(serial, result);
+}
+
+fn selected_render(
+    effect: &'static dyn Effect,
+    values: &[ParamValue],
+    renderer: &dyn EffectRenderer,
+) -> (Vec<Color>, Vec<Color>) {
+    use hoshi_core::{Document, SelectionArea, SelectionMode};
+    let mut source = PixelStore::new(700, 500, RED);
+    for (x, y) in [(127, 120), (255, 255), (388, 102), (639, 383), (670, 470)] {
+        source.set(x, y, Color::rgba(10, 90, 200, 128)).unwrap();
+    }
+    let mut doc = Document::from_pixels(700, 500, 96., source).unwrap();
+    doc.select(
+        SelectionArea::Rectangle {
+            x: 31.,
+            y: 57.,
+            width: 649.,
+            height: 426.,
+        },
+        SelectionMode::Replace,
+    )
+    .unwrap();
+    let before = doc.undo_len();
+    let params = validate(effect.schema(), values).unwrap();
+    doc.begin_effect_with(effect, params, renderer).unwrap();
+    let preview = doc.try_composite(true).unwrap();
+    assert!(doc.commit_effect().unwrap());
+    assert_eq!(doc.undo_len(), before + 1);
+    (preview, doc.layers()[0].pixels().try_to_vec().unwrap())
+}
+
+#[test]
+fn selected_effects_match_serial_preview_and_commit_at_every_worker_count() {
+    use ParamValue::{Choice, Float, Int};
+    for (effect, values) in [
+        (
+            operation(HistoryLabel::GaussianBlur),
+            vec![Int(12), Choice(0)],
+        ),
+        (operation(HistoryLabel::Median), vec![Int(5), Int(50)]),
+        (
+            adjustment(HistoryLabel::HueSaturation),
+            vec![Int(-45), Int(150), Int(20)],
+        ),
+        (
+            operation(HistoryLabel::AddNoise),
+            vec![Int(64), Int(100), Float(100.), Int(42)],
+        ),
+    ] {
+        let expected = selected_render(effect, &values, &SerialRenderer);
+        for count in [1, 2, 3, 8] {
+            let renderer = ParallelRenderer::new(std::num::NonZeroUsize::new(count).unwrap());
+            let actual = selected_render(effect, &values, &renderer);
+            assert!(actual == expected, "{:?} with {count} threads", effect.id());
+        }
+    }
+}
+
+#[test]
+fn insufficient_parallel_output_budget_preserves_document_and_history() {
+    use hoshi_core::{Document, TILE_SIZE, configure_memory_budget, memory_usage};
+    // Isolate the process-wide budget from other tests.
+    const CHILD: &str = "HOSHI_PARALLEL_BUDGET_TEST";
+    if std::env::var_os(CHILD).is_none() {
+        let output = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "effects::insufficient_parallel_output_budget_preserves_document_and_history",
+            ])
+            .env(CHILD, "1")
+            .output()
+            .unwrap();
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        assert!(
+            output.status.success() && stdout.contains("1 passed"),
+            "{stdout}"
+        );
+        return;
+    }
+    let mut source = PixelStore::new(700, 500, RED);
+    for x in (0..700).step_by(TILE_SIZE as usize) {
+        source.set(x, 0, CYAN).unwrap();
+    }
+    let mut c = red_image();
+    c.replace_document(Document::from_pixels(700, 500, 96., source).unwrap());
+    let before = c.document().composite(false);
+    let usage = memory_usage();
+    let budget = hoshi_core::memory_budget();
+    configure_memory_budget(usage + 4 * u64::from(TILE_SIZE).pow(2) * 4).unwrap();
+    let effect = adjustment(HistoryLabel::InvertColors);
+    assert_eq!(
+        c.begin_effect(effect, defaults(effect.schema())),
+        Err(ControllerError::Core(Error::MemoryLimit))
+    );
+    assert!(!c.has_effect_preview());
+    assert_eq!(c.history_position(), 0);
+    assert_eq!(c.history_steps().len(), 1);
+    assert_eq!(memory_usage(), usage);
+    configure_memory_budget(budget).unwrap();
+    assert_eq!(c.document().composite(false), before);
+}
+
+#[test]
+fn lowest_failing_chunk_wins_in_supplied_order() {
+    use hoshi_core::TILE_SIZE;
+    use hoshi_core::effects::{Category, EffectId, Params, SourceView, TileBuf};
+
+    struct Fail;
+    impl Effect for Fail {
+        fn id(&self) -> EffectId {
+            EffectId("test.fail")
+        }
+        fn history_label(&self) -> HistoryLabel {
+            HistoryLabel::GaussianBlur
+        }
+        fn category(&self) -> Category {
+            Category::Blur
+        }
+        fn schema(&self) -> &'static [ParamSpec] {
+            &[]
+        }
+        fn halo(&self, _: &Params) -> u32 {
+            1
+        }
+        fn render(
+            &self,
+            _: &Params,
+            src: &SourceView<'_>,
+            _: &mut TileBuf,
+        ) -> Result<(), EffectError> {
+            match src.tile_rect().0 {
+                0 => Err(EffectError::MemoryLimit),
+                TILE_SIZE => Err(EffectError::InvalidParameter { param: "first" }),
+                _ => Ok(()),
+            }
+        }
+    }
+    let renderer = ParallelRenderer::new(std::num::NonZeroUsize::new(3).unwrap());
+    let source = PixelStore::new(3 * TILE_SIZE, 1, RED);
+    assert_eq!(
+        renderer.render(
+            &Fail,
+            &defaults(&[]),
+            &source,
+            Some(&[(2, 0), (1, 0), (0, 0)])
+        ),
+        Err(EffectError::InvalidParameter { param: "first" })
+    );
 }

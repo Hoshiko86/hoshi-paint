@@ -36,6 +36,8 @@ mod layers;
 pub mod named_colors;
 mod painting;
 pub mod palette;
+mod parallel_render;
+pub use parallel_render::ParallelRenderer;
 mod pointer_api;
 mod preview;
 mod rendering;

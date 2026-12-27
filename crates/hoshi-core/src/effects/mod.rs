@@ -8,8 +8,10 @@ mod photo;
 mod render;
 mod stylize;
 use crate::{Color, HistoryLabel};
-pub(crate) use render::render_tiles;
-pub use render::{SourceView, TileBuf, render_layer};
+pub use render::{
+    EffectRenderer, SerialRenderer, SourceView, TileBuf, effect_tile_positions, render_layer,
+    render_tiles,
+};
 
 /// Stable, locale-independent identifier.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

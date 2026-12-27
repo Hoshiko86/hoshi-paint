@@ -136,6 +136,23 @@ impl PixelStore {
         *current = tile;
         Ok(())
     }
+    /// Moves disjoint tiles from a store of equal size and background.
+    /// Any failure leaves this store unchanged.
+    pub fn absorb(&mut self, other: PixelStore) -> Result<(), Error> {
+        if self.width != other.width
+            || self.height != other.height
+            || self.background != other.background
+            || other.tiles.keys().any(|key| self.tiles.contains_key(key))
+        {
+            return Err(Error::InvalidDimensions);
+        }
+        self.tiles
+            .try_reserve(other.tiles.len())
+            .map_err(|_| Error::MemoryLimit)?;
+        self.tiles.extend(other.tiles);
+        Ok(())
+    }
+
     pub fn tile_positions(&self) -> impl Iterator<Item = (u32, u32)> + '_ {
         self.tiles.keys().copied()
     }
