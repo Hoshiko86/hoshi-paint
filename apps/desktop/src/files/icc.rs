@@ -7,6 +7,8 @@ const SRGB: [[f64; 3]; 3] = [
     [0.1431, 0.0606, 0.7141],
 ];
 const D50: [f64; 3] = [0.9642, 1.0, 0.8249];
+// v2 profiles such as the common HP/Photoshop `sRGB IEC61966-2.1` store the D65 media white in `wtpt`; their colorants are still D50-adapted.
+const D65: [f64; 3] = [0.9505, 1.0, 1.0891];
 
 /// Accepts only bounded RGB or gray profiles with sRGB-equivalent tone curves.
 pub(crate) fn is_srgb_equivalent(profile: &[u8]) -> bool {
@@ -55,6 +57,7 @@ fn check_profile(data: &[u8]) -> Option<bool> {
     }
     match tags.get(b"wtpt") {
         Some(tag) if matches_xyz(tag, D50) => (),
+        Some(tag) if version == 2 && matches_xyz(tag, D65) => (),
         None if version == 4 => (),
         _ => return None,
     }
@@ -252,7 +255,8 @@ mod tests {
         for (white, v4, v2) in [
             (None, true, false),
             (Some(D50), true, true),
-            (Some([0.95, 1., 1.09]), false, false),
+            (Some(D65), false, true),
+            (Some([0.9, 1., 0.9]), false, false),
         ] {
             let mut data = rgb(SRGB, &srgb_curve(), white);
             assert_eq!(is_srgb_equivalent(&data), v4);
