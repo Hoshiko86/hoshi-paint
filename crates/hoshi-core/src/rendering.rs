@@ -12,6 +12,16 @@ pub enum ShapeKind {
     /// A rectangle with equal circular arcs at the four corners.
     RoundedRectangle,
     Ellipse,
+    /// Joins the four side midpoints.
+    Diamond,
+    /// Has a centered top edge half the width of the base.
+    Trapezoid,
+    /// Has a top edge shifted right by a quarter of the box width.
+    Parallelogram,
+    /// Has its apex at the top midpoint.
+    Triangle,
+    /// Has its right angle at the bottom left.
+    RightTriangle,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -44,6 +54,22 @@ pub struct Shape {
     pub flip_vertical: bool,
     pub style: ShapeStyle,
     pub rendering: RenderOptions,
+}
+
+impl ShapeKind {
+    /// Whether covered corners imply coverage of the entire enclosed region.
+    pub fn is_convex(self) -> bool {
+        match self {
+            Self::Rectangle
+            | Self::RoundedRectangle
+            | Self::Ellipse
+            | Self::Diamond
+            | Self::Trapezoid
+            | Self::Parallelogram
+            | Self::Triangle
+            | Self::RightTriangle => true,
+        }
+    }
 }
 
 impl Shape {
@@ -96,7 +122,7 @@ impl Shape {
         (self.corner_radius.min(limit) - inset).max(0.0)
     }
 
-    fn contains(self, x: f64, y: f64, inset: f64) -> bool {
+    fn primitive_contains(self, x: f64, y: f64, inset: f64) -> bool {
         let width = f64::from(self.width) - 2.0 * inset;
         let height = f64::from(self.height) - 2.0 * inset;
         if width <= 0.0 || height <= 0.0 {
@@ -121,6 +147,8 @@ impl Shape {
                 let dy = (y - top - height / 2.0) / (height / 2.0);
                 dx * dx + dy * dy <= 1.0
             }
+            // Polygon samples use the prepared local edges instead.
+            _ => false,
         }
     }
 }

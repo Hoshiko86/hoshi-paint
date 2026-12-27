@@ -15,6 +15,7 @@ catalog_keys! {
         history_cut,
         history_delete_layer,
         history_deselect_all,
+        history_diamond,
         history_duplicate_layer,
         history_ellipse,
         history_ellipse_select,
@@ -47,6 +48,7 @@ catalog_keys! {
         history_oldest,
         history_outline,
         history_paint_bucket,
+        history_parallelogram,
         history_paste,
         history_paste_into_new_layer,
         history_paste_selection,
@@ -61,6 +63,7 @@ catalog_keys! {
         history_reorder_layer,
         history_resize,
         history_resolution,
+        history_right_triangle,
         history_rotate_180,
         history_rotate_clockwise,
         history_rotate_counter_clockwise,
@@ -75,5 +78,7 @@ catalog_keys! {
         history_status_no_image,
         history_status_no_memory,
         history_status_select_step,
+        history_trapezoid,
+        history_triangle,
     }
 }

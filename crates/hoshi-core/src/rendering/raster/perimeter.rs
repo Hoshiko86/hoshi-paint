@@ -77,6 +77,8 @@ impl RasterShape {
                     + (self.arc_lengths[index + 1] - self.arc_lengths[index])
                         * (position - index_f64(index))
             }
+            // Polygon samples already have the phase from the winding pass.
+            _ => 0.,
         }
     }
 }

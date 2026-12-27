@@ -1,6 +1,7 @@
 //! Pixel coverage and premultiplied sampling, shared by preview and commit.
 
 mod perimeter;
+mod polygon;
 mod rectangle;
 
 use super::{FillPattern, LineStyle, Shape, ShapeKind, ShapeStyle};
@@ -23,6 +24,7 @@ fn outline_width(style: ShapeStyle) -> Option<f64> {
 pub(crate) struct RasterShape {
     shape: Shape,
     transform: PreparedTransform,
+    polygon: Option<polygon::Polygon>,
     arc_lengths: [f64; ARC_STEPS + 1],
     ellipse_radii: (f64, f64),
 }
@@ -58,6 +60,7 @@ impl RasterShape {
         };
         Self {
             shape,
+            polygon: polygon::Polygon::new(shape),
             transform: Frame::from_shape(shape).prepare(),
             arc_lengths,
             ellipse_radii,
@@ -65,7 +68,7 @@ impl RasterShape {
     }
 
     fn contains(&self, p: Point, inset: f64) -> bool {
-        self.shape.contains(
+        self.shape.primitive_contains(
             p.x + f64::from(self.shape.x) + f64::from(self.shape.width) / 2.,
             p.y + f64::from(self.shape.y) + f64::from(self.shape.height) / 2.,
             inset,
@@ -95,6 +98,7 @@ impl RasterShape {
                 }
             }
             ShapeKind::Ellipse => ((p.x / rx).hypot(p.y / ry) - 1.).abs() * rx.min(ry),
+            _ => return true,
         };
         distance <= std::f64::consts::FRAC_1_SQRT_2 + 1e-9
     }
@@ -113,21 +117,40 @@ impl RasterShape {
         }
     }
     fn sample(&self, p: Point) -> Option<Color> {
+        if let Some(polygon) = &self.polygon {
+            return self.polygon_sample(p, polygon.hit(p));
+        }
         if !self.contains(p, 0.) {
             return None;
         }
+        self.paint(
+            p,
+            |width| self.contains(p, width),
+            |width| self.perimeter_distance(p, width),
+        )
+    }
+
+    fn polygon_sample(&self, p: Point, hit: polygon::Hit) -> Option<Color> {
+        if !hit.inside {
+            return None;
+        }
+        self.paint(p, |width| hit.beyond_outline(width), |_| hit.phase)
+    }
+
+    fn paint(
+        &self,
+        p: Point,
+        interior: impl Fn(f64) -> bool,
+        phase: impl Fn(f64) -> f64,
+    ) -> Option<Color> {
         let stroke = |width| {
             self.shape.rendering.line_style == LineStyle::Solid
-                || self
-                    .shape
-                    .rendering
-                    .line_style
-                    .painted(self.perimeter_distance(p, width), width)
+                || self.shape.rendering.line_style.painted(phase(width), width)
         };
         match self.shape.style {
             ShapeStyle::Fill(color) => Some(self.fill_at(p, color)),
             ShapeStyle::Outline { color, width } => {
-                (!self.contains(p, width) && stroke(width)).then_some(color)
+                (!interior(width) && stroke(width)).then_some(color)
             }
             // The fill stops at the band's inner edge; a dash gap in the band
             // stays transparent, as in Outline mode (Paint.NET parity, #73).
@@ -136,7 +159,7 @@ impl RasterShape {
                 outline,
                 width,
             } => {
-                if self.contains(p, width) {
+                if interior(width) {
                     Some(self.fill_at(p, fill))
                 } else {
                     stroke(width).then_some(outline)
@@ -150,6 +173,16 @@ impl RasterShape {
         let local = self.transform.to_local(point);
         if !self.shape.rendering.antialias {
             return self.sample(local);
+        }
+        if let Some(polygon) = &self.polygon {
+            let hit = polygon.hit(local);
+            let margin = 1. + self.outline_width().unwrap_or(0.);
+            if hit.distance_squared > margin * margin
+                && (!hit.inside || self.shape.rendering.fill_pattern == FillPattern::Solid)
+            {
+                return self.polygon_sample(local, hit);
+            }
+            return self.supersample(x, y);
         }
         let outer_edge = self.near_boundary(local, 0.);
         let inner_edge = self
@@ -180,6 +213,10 @@ impl RasterShape {
             return self.rectangle_color_at(x, y);
         }
 
+        self.supersample(x, y)
+    }
+
+    fn supersample(&self, x: u32, y: u32) -> Option<Color> {
         // A 4×4 grid, averaged in premultiplied encoded RGBA. Unpremultiplication
         // happens once, avoiding dark fringes around translucent colored edges.
         let mut alpha = 0u32;

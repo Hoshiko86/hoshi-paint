@@ -103,9 +103,10 @@ impl Document {
                 }
             };
             let layer = &self.state.layers[self.state.selected];
-            // A filled rectangle/ellipse is convex. Opaque global corners imply
+            // For convex shapes, opaque global corners imply
             // coverage of the entire canvas, including rotated shapes.
             if opaque
+                && shape.kind.is_convex()
                 && (matches!(shape.style, ShapeStyle::Outline { .. })
                     || shape.rendering.fill_pattern == FillPattern::Solid
                     || shape.rendering.pattern_color.a == 255)
