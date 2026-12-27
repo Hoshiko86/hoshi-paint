@@ -138,7 +138,8 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api rate_limit --jq '"core: \(.resources.core.used) of \(.resources.core.limit) used this hour"' >> "$GITHUB_STEP_SUMMARY" || true
+        run: |
+          gh api rate_limit --jq '"API calls used this hour: \(.resources.core.used) of \(.resources.core.limit)"' >> "$GITHUB_STEP_SUMMARY" || true
       - name: Publish to the health branch
         working-directory: site
         run: |
