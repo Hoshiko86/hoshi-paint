@@ -107,7 +107,7 @@
    }
   ]
  },
- "generated": "2026-12-27T21:57:04+00:00",
+ "generated": "2026-12-27T21:58:00+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 2,
@@ -127,7 +127,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 2546,
-   "elapsed_seconds": 53151,
+   "elapsed_seconds": 53207,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
@@ -140,19 +140,19 @@
    "pr": 1226,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1226",
    "phase": "review",
-   "label": "Claude is reviewing",
+   "label": "PR open, waiting for review",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 727,
-   "elapsed_seconds": 727,
+   "active_seconds": 783,
+   "elapsed_seconds": 783,
    "started": "2026-12-27T21:44:57+00:00",
    "finished": null,
-   "run_started": "2026-12-27T21:45:00Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52176105348"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1226"
   },
   {
    "issue": 1124,
