@@ -9,9 +9,9 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1138",
     "first": false,
     "state": "files",
-    "waits": "crates/hoshi-core/tests/effects.rs in use by #1128",
+    "waits": "crates/hoshi-core/tests/effects.rs in use by PR 1184",
     "held_by": [
-     "#1128"
+     "PR 1184"
     ]
    },
    {
@@ -20,9 +20,10 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1146",
     "first": false,
     "state": "files",
-    "waits": "crates/hoshi-core/tests/effects.rs in use by #1128",
+    "waits": "apps/desktop/i18n/context/history.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/history.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/tests/effects.rs in use by #1173, PR 1184",
     "held_by": [
-     "#1128"
+     "#1173",
+     "PR 1184"
     ]
    },
    {
@@ -31,26 +32,16 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1149",
     "first": false,
     "state": "files",
-    "waits": "crates/hoshi-core/src/project/read.rs, docs/FILE_FORMAT.md in use by PR 1175",
+    "waits": "crates/hoshi-core/src/lib.rs, crates/hoshi-core/src/project/read.rs, crates/hoshi-core/tests/main.rs, docs/FILE_FORMAT.md in use by #1173, PR 1175",
     "held_by": [
+     "#1173",
      "PR 1175"
-    ]
-   },
-   {
-    "issue": 1173,
-    "title": "[SHAPES-1] Diamond, Trapezoid, Parallelogram, Triangle and Right Triangle shapes",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1173",
-    "first": false,
-    "state": "files",
-    "waits": "apps/desktop/tests/tool_options_bar.rs in use by #1154",
-    "held_by": [
-     "#1154"
     ]
    }
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 2,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 1175,
@@ -79,6 +70,21 @@
     "blocks": []
    },
    {
+    "pr": 1184,
+    "title": "[FX-16] Emboss, Relief and Reduce Noise: no hidden-RGB ghosts, flat areas unchanged, full precision",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1184",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-27T07:41:57Z",
+    "since": "2026-12-27T07:42:01Z",
+    "runner_wait_since": null,
+    "blocks": [
+     1138,
+     1146
+    ]
+   },
+   {
     "pr": 1180,
     "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1180",
@@ -92,10 +98,10 @@
    }
   ]
  },
- "generated": "2026-12-27T07:37:27+00:00",
+ "generated": "2026-12-27T07:42:11+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
- "active": 3,
+ "active": 4,
  "rows": [
   {
    "issue": 1154,
@@ -112,7 +118,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 1357,
-   "elapsed_seconds": 18470,
+   "elapsed_seconds": 18754,
    "started": "2026-12-27T02:29:37+00:00",
    "finished": null,
    "run_started": null,
@@ -132,8 +138,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1574,
-   "elapsed_seconds": 1574,
+   "active_seconds": 1858,
+   "elapsed_seconds": 1858,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": "2026-12-27T07:11:16Z",
@@ -154,11 +160,32 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 2295,
-   "elapsed_seconds": 2526,
+   "elapsed_seconds": 2810,
    "started": "2026-12-27T06:55:21+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1175"
+  },
+  {
+   "issue": 1128,
+   "title": "[FX-16] Emboss, Relief and Reduce Noise: no hidden-RGB ghosts, flat areas unchanged, full precision",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1128",
+   "pr": 1184,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1184",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 14,
+   "elapsed_seconds": 14,
+   "started": "2026-12-27T07:41:57+00:00",
+   "finished": null,
+   "run_started": "2026-12-27T07:42:00Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52076554383"
   },
   {
    "issue": 1089,
