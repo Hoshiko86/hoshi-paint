@@ -41,6 +41,7 @@
   "history_median": "History row for applying the Median filter. Use the effect name.",
   "history_motion_blur": "History row for applying motion blur to the layer. Use the effect name.",
   "history_radial_blur": "History row for applying radial blur to the layer. Use the effect name.",
+  "history_sketch_blur": "History row for applying sketch blur to the layer. Use the effect name.",
   "history_square_blur": "History row for applying square blur to the layer. Use the effect name.",
   "history_surface_blur": "History row for applying surface blur to the layer. Use the effect name.",
   "history_zoom_blur": "History row for applying zoom blur to the layer. Use the effect name.",

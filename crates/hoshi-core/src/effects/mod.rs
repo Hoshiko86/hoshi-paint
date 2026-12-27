@@ -3,6 +3,7 @@ mod adjust;
 mod blur;
 mod blur_box;
 mod blur_paths;
+mod blur_sketch;
 mod blur_surface;
 mod distort;
 mod local_histogram;
@@ -287,6 +288,7 @@ pub fn effects() -> &'static [&'static dyn Effect] {
         &blur::Median,
         &blur::MotionBlur,
         &blur_paths::RadialBlur,
+        &blur_sketch::SketchBlur,
         &blur_box::SquareBlur,
         &blur_surface::SurfaceBlur,
         &blur_paths::ZoomBlur,

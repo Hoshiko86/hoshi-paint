@@ -95,6 +95,7 @@ catalog_keys! {
         menu_select_all => set_menu_select_all / get_menu_select_all,
         menu_sepia => set_menu_sepia / get_menu_sepia,
         menu_sharpen => set_menu_sharpen / get_menu_sharpen,
+        menu_sketch_blur => set_menu_sketch_blur / get_menu_sketch_blur,
         menu_square_blur => set_menu_square_blur / get_menu_square_blur,
         menu_stylize => set_menu_stylize / get_menu_stylize,
         menu_surface_blur => set_menu_surface_blur / get_menu_surface_blur,

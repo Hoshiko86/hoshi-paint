@@ -161,11 +161,13 @@ pub enum HistoryLabel {
     Fragment,
     /// Applied surface blur.
     SurfaceBlur,
+    /// Applied sketch blur.
+    SketchBlur,
 }
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 85] = [
+    pub const ALL: [Self; 86] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -251,6 +253,7 @@ impl HistoryLabel {
         Self::SquareBlur,
         Self::Fragment,
         Self::SurfaceBlur,
+        Self::SketchBlur,
     ];
 }
 
@@ -557,6 +560,7 @@ mod tests {
             HistoryLabel::SquareBlur => 82,
             HistoryLabel::Fragment => 83,
             HistoryLabel::SurfaceBlur => 84,
+            HistoryLabel::SketchBlur => 85,
         }
     }
 
