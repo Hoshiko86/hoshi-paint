@@ -26,6 +26,7 @@ those documents disagree, the quality gate wins and the ADR must be amended.
 | [0017](0017-accessibility.md) | Accessibility and universal design: seams built in from v0.0.0 | Accepted | Screen readers, keyboard-only use, UI scale, reduced motion, high contrast |
 | [0018](0018-independent-auditor.md) | Independent auditor: an advisory second provider on high-risk changes | Accepted | Outside review of ADRs and persistence changes without copy and paste |
 | [0019](0019-parallel-desktop-files.md) | Parallel-friendly desktop files: catalogs, translations and UI state split by area | Accepted | 3–4 desktop Codex tasks at once instead of 1–2 |
+| [0020](0020-hoshi-v3-container.md) | `.hoshi` version 3: compressed tiles and room to grow | Accepted | Smaller files; blend mode, color profile, linear light and 16-bit without another format bump |
 
 Suggested order of work: 0003 (unblocks DRAW-1 cleanly) → 0001 → 0004 → 0002 →
 0005. 0001 and 0004 both touch `Layer`/`State`/history serialization; land

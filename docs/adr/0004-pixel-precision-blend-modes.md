@@ -4,7 +4,8 @@
   formulas, exact against Paint.NET references, #351) with FP32 half-up
   rounding (#348); slices 2–4 run through ADR 0013 (`composite_tile` #434,
   composite cache #479, #488); slices 5–8 wait on the owner's 3-layer
-  references (#378)
+  references (#378); amended (owner, 2026-12-26): §2a linear-light option
+  specified, §5 file fields move to ADR 0020 chunks
 - Date: 2026-11-12
 - Related: `hoshi-core::Color::over`, `CompositeSampler`, FILE_FORMAT.md,
   LARGE_IMAGES.md, ADR 0002
@@ -56,6 +57,23 @@ pub(crate) fn composite_span(layers: &[LayerView<'_>], y: u32, x: Range<u32>,
 - Layer-internal writes (brush dabs, shape commit) keep the exact integer
   `Color::over` into RGBA8 storage; this ADR changes **only** cross-layer
   compositing, so existing single-layer tests stay bit-exact.
+
+**2a. Linear-light blending is a document option** (amended 2026-12-26:
+the owner wants the engine to improve on Paint.NET where the workflow stays
+the same). `Document` gains `blend_space: BlendSpace { Encoded, Linear }`,
+with `Encoded` as the default. `Encoded` is the §2 behavior and the only one
+the Paint.NET references check.
+- `Linear` decodes each layer sample through a 256-entry sRGB → linear `f32`
+  table (the document profile's curve once ADR 0005 lands), runs the same
+  §3 formulas on linear premultiplied values, and encodes once at the output
+  with a 4096-entry table and round-half-up. Layer storage stays encoded
+  RGBA8. Only cross-layer compositing changes, as in §2.
+- What an artist sees: soft edges and low-opacity layers over saturated
+  colors no longer darken or go muddy where they meet, and Screen, Additive
+  and Multiply behave like light. It is not Paint.NET's look, so it is opt-in.
+- Changing it is one history entry and marks the document dirty. It is
+  saved as the ADR 0020 header's `blend_space` byte.
+- Comes after slice 7. Its UI is an open question (§ Open questions 3).
 
 **3. Blend modes.** `Layer` gains `blend_mode: BlendMode`.
 
@@ -113,9 +131,10 @@ frame — too slow on one core. Therefore:
   slice 4.
 
 **5. Format and history migration.**
-- `.hoshi` **version 3**: after `opacity` each layer stores `u8 blend_mode`.
-  Reader accepts V1/V2 (blend = Normal) and V3; unknown codes → `InvalidData`.
-  Writer always writes V3. FILE_FORMAT.md updated in the same slice.
+- `.hoshi` **version 3** (amended 2026-12-26: the container is ADR 0020): a
+  non-Normal blend mode is the layer's `BLND` chunk (`u8` code). Reader
+  accepts V1/V2 (blend = Normal) and V3; unknown codes → `InvalidData`.
+  FILE_FORMAT.md updated in the same slice.
 - `history_store` layer metadata gains the same byte (scratch only, no compat).
 - `set_layer_properties(layer, visible, opacity)` becomes
   `set_layer_properties(layer, LayerProperties { visible, opacity, blend_mode })`;
@@ -160,10 +179,14 @@ frame — too slow on one core. Therefore:
    **the owner provides the fixtures later** (they need Paint.NET 5.2 on
    Windows). Until then, tolerance-based tests cover the documented properties
    of each mode; the fixtures switch them to ±1 against Paint.NET.
-7. **.hoshi V3** — `core/src/project.rs`, `docs/FILE_FORMAT.md` · 5 · V1/V2/V3
-   read, V3 write, unknown-mode rejection.
-8. **Layer Properties dialog** — desktop layer properties file + `.slint` · 5 ·
+7. **`BLND` chunk** — `core/src/project.rs`, `core/src/project/read.rs`,
+   `docs/FILE_FORMAT.md` · 5, ADR 0020 slice 1 · write and read the layer
+   blend chunk, unknown-mode rejection (amended 2026-12-26).
+8. **Layer Properties dialog** — desktop layer properties file + `.slint` · 5, 7 ·
    blend dropdown with localized labels.
+9. **Linear-light option** — core composite + document property + V3
+   `blend_space`, then a desktop slice for its UI · 7 · §2a; Encoded output
+   unchanged byte for byte (added 2026-12-26).
 
 ## Parity notes
 
@@ -184,6 +207,9 @@ layer folders and new 6.0 blend modes.
    opaque gray pairs exactly, and the full images match within ±1. Half-even
    misses 35–75 pairs in Color Dodge, Reflect and Glow; integer formulas miss
    more. So slice 1 can test against the references directly, ahead of slice 6.
+3. **Where the linear-light switch lives** (§2a). Paint.NET has none. Proposal:
+   a checkable Image menu item, "Linear Light Blending", with an access key
+   and no shortcut. Decide when slice 9 is filed.
 
 [a52]: https://blog.paint.net/2026/05/09/paint-net-5-2-alpha-build-9625/
 [road]: https://paint.net/roadmap.html

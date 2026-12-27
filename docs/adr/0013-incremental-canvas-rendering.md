@@ -2,7 +2,8 @@
 
 - Status: Accepted (owner, 2026-12-02); slices 1 (#407) and 2 (#434) shipped;
   slice 3 shipped: the controller `CompositeCache` (#479) and the desktop
-  switch with its memory cap (#482, PR #488), 2026-12-17
+  switch with its memory cap (#482, PR #488), 2026-12-17; amended (owner,
+  2026-12-26): §6 zoomed-out views average pixels
 - Date: 2026-12-02
 - Deciders: owner (approve), Claude (architect)
 - Related: ADR 0004 (FP32 compositing, its §4 tile cache and slices 3–4),
@@ -81,6 +82,26 @@ a 200-sample stroke, undo). It runs on the owner's reference hardware (#12),
 and the numbers go in `docs/PERFORMANCE.md`. Parallel tile compositing
 (`thread::scope`, ADR 0002 §3) is added only if the measurements need it.
 
+**6. Below 100 % the view averages, never skips** (amended 2026-12-26:
+both paths point-sample today, `sample_preview` in the controller and
+`image-rendering: pixelated` for small images in the desktop, so thin lines
+flicker or vanish when zoomed out). Paint.NET 5.0.4+ draws zoomed-out views
+from gamma-correct mipmaps ([roadmap][road], checked 2026-12-26).
+- The cache keeps **mip levels 1–3** of each composite tile: level *n* is
+  the 2×2 average of level *n − 1*, in premultiplied linear light, stored
+  as encoded RGBA8. A level's key is its source tile's signature, so §2's
+  identity check invalidates it. Levels reserve the cache budget. When they
+  don't fit, the view falls back to point sampling and never fails an edit.
+- At device zoom *z* in [1/8, 1) the view samples level
+  `floor(log2(1 / z))` bilinearly. Tiles inside live-edit bounds (§3) are
+  composited into scratch tiles and run through the same mip filter,
+  uncached, so committing a stroke changes no pixel by more than ±1. Below
+  1/8, where the cache doesn't build whole tiles today, committed and live
+  pixels alike average a 4×4 grid of direct samples per screen pixel. That
+  grid can miss a thin feature: it is the bounded-cost fallback, not exact.
+- Below 100 % both image sizes take the viewport path. At 100 % and above,
+  output is unchanged: pixels stay crisp, as in Paint.NET.
+
 ## Alternatives considered
 
 - **Explicit dirty-rect tracking in core** (edits report changed regions):
@@ -117,3 +138,7 @@ and the numbers go in `docs/PERFORMANCE.md`. Parallel tile compositing
 4. **FP32 span inside `composite_tile`** (ADR 0004 slice 2, after the owner's
    three-layer references).
 5. **Optional:** parallel tile compositing, if slice 3's numbers need it.
+6. **Zoomed-out averaging (§6):** controller mip levels and sampling, and
+   the desktop's choice of path below 100 % (added 2026-12-26).
+
+[road]: https://paint.net/roadmap.html
