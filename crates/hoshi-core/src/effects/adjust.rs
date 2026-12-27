@@ -1,6 +1,6 @@
 //! Formulas from Paint.NET 3.36, the last open-source release.
 //! Comparison with Paint.NET 5.2 output is pending.
-use super::{Color, EffectId, ParamKind, ParamSpec, Params, PixelOp};
+use super::{Color, CurvePoints, EffectId, ParamKind, ParamSpec, Params, PixelOp};
 use crate::HistoryLabel;
 use crate::convert::saturating_u8;
 
@@ -443,10 +443,174 @@ impl PixelOp for Sepia {
     }
 }
 
+#[derive(Clone, Debug, PartialEq)]
+struct Knot {
+    x: f64,
+    y: f64,
+    second: f64,
+}
+
+/// Natural cubic spline with flat extensions beyond the end knots.
+#[derive(Clone, Debug, PartialEq)]
+pub(super) struct Spline(Vec<Knot>);
+
+impl Spline {
+    /// Solves the tridiagonal system with zero second derivatives at both ends.
+    pub(super) fn new(curve: &CurvePoints) -> Self {
+        let points = curve.points();
+        let mut knots: Vec<_> = points
+            .iter()
+            .map(|&(x, y)| Knot {
+                x: x.into(),
+                y: y.into(),
+                second: 0.,
+            })
+            .collect();
+        // Forward elimination stores the reduced upper diagonal in second.
+        let mut rhs = [0.; 32];
+        let (mut upper, mut prev) = (0., 0.);
+        for (([a, b, c], knot), value) in points
+            .array_windows()
+            .zip(knots.iter_mut().skip(1))
+            .zip(&mut rhs)
+        {
+            let left = f64::from(b.0 - a.0);
+            let right = f64::from(c.0 - b.0);
+            let slope_change = (f64::from(c.1) - knot.y) / right - (knot.y - f64::from(a.1)) / left;
+            let pivot = 2. * (left + right) - left * upper;
+            upper = right / pivot;
+            prev = (6. * slope_change - left * prev) / pivot;
+            knot.second = upper;
+            *value = prev;
+        }
+        let mut next = 0.;
+        for (knot, value) in knots
+            .iter_mut()
+            .skip(1)
+            .take(points.len() - 2)
+            .zip(rhs)
+            .rev()
+        {
+            knot.second = value - knot.second * next;
+            next = knot.second;
+        }
+        Self(knots)
+    }
+
+    fn evaluate(&self, x: f64) -> f64 {
+        let (lower, upper) = self.0.split_at(self.0.partition_point(|k| k.x < x));
+        match (lower.last(), upper.first()) {
+            (Some(a), Some(b)) => {
+                let h = b.x - a.x;
+                let t = (x - a.x) / h;
+                let u = 1. - t;
+                let bend = ((u * u * u - u) * a.second + (t * t * t - t) * b.second) * h * h / 6.;
+                // Divide last so straight segments preserve exact half-channel ties.
+                let line = a.y + (b.y - a.y) * (x - a.x) / h;
+                (line + bend).clamp(0., 255.)
+            }
+            (Some(end), None) | (None, Some(end)) => end.y,
+            (None, None) => x,
+        }
+    }
+}
+
+/// Maps luminosity or individual RGB channels while preserving alpha.
+pub(super) struct Curves;
+impl PixelOp for Curves {
+    fn history_label(&self) -> HistoryLabel {
+        HistoryLabel::Curves
+    }
+    fn id(&self) -> EffectId {
+        EffectId("adjust.curves")
+    }
+    fn schema(&self) -> &'static [ParamSpec] {
+        const CURVE: ParamKind = ParamKind::Curve {
+            default: CurvePoints::IDENTITY,
+        };
+        &[
+            ParamSpec {
+                id: "mode",
+                kind: ParamKind::Choice {
+                    options: &["luminosity", "rgb"],
+                    default: 0,
+                },
+            },
+            ParamSpec {
+                id: "luminosity",
+                kind: CURVE,
+            },
+            ParamSpec {
+                id: "red",
+                kind: CURVE,
+            },
+            ParamSpec {
+                id: "green",
+                kind: CURVE,
+            },
+            ParamSpec {
+                id: "blue",
+                kind: CURVE,
+            },
+        ]
+    }
+    fn apply(&self, params: &Params, c: Color) -> Color {
+        let spline = |index| params.1.iter().find(|(i, _)| *i == index).map(|(_, s)| s);
+        if params.choice(0) == Some(1) {
+            let channel = |index, value: u8| {
+                spline(index).map_or(value, |s| round_channel(s.evaluate(value.into())))
+            };
+            return Color::rgba(channel(2, c.r), channel(3, c.g), channel(4, c.b), c.a);
+        }
+        let Some(curve) = spline(1) else { return c };
+        let [r, g, b] = [c.r, c.g, c.b].map(f64::from);
+        let y = (299.0 * r + 587.0 * g + 114.0 * b) / 1000.0;
+        let d = curve.evaluate(y) - y;
+        Color::rgba(
+            round_channel(r + d),
+            round_channel(g + d),
+            round_channel(b + d),
+            c.a,
+        )
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::effects::{ParamValue, validate};
+
+    #[test]
+    fn natural_spline_preserves_fractional_values() {
+        let points = CurvePoints::new(&[(0, 0), (64, 32), (192, 224), (255, 255)]).unwrap();
+        let spline = Spline::new(&points);
+        for (x, y) in [
+            (0., 0.),
+            (32., 9.9762),
+            (64., 32.),
+            (128., 128.1901),
+            (192., 224.),
+            (224., 245.5965),
+            (255., 255.),
+        ] {
+            assert!((spline.evaluate(x) - y).abs() <= 1e-4, "x={x}");
+        }
+    }
+
+    #[test]
+    fn curves_round_gray_half_up_in_luminosity_and_rgb_modes() {
+        let curve = ParamValue::Curve(CurvePoints::new(&[(0, 0), (128, 192)]).unwrap());
+        let gray = Color::rgba(39, 39, 39, 255);
+        for mode in [0, 1] {
+            let values = [ParamValue::Choice(mode), curve, curve, curve, curve];
+            let params = validate(Curves.schema(), &values).unwrap();
+            assert_eq!(
+                Curves.apply(&params, gray),
+                Color::rgba(59, 59, 59, 255),
+                "mode={mode}"
+            );
+        }
+    }
 
     #[test]
     fn zero_sepia_preserves_transparent_white() {

@@ -32,9 +32,43 @@ pub enum Category {
     Stylize,
 }
 
+/// Two to 32 control points in strictly increasing input order.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CurvePoints {
+    data: [(u8, u8); 32],
+    len: usize,
+}
+
+impl CurvePoints {
+    /// Straight line preserving every input.
+    pub const IDENTITY: Self = {
+        let mut data = [(0, 0); 32];
+        data[1] = (255, 255);
+        Self { data, len: 2 }
+    };
+
+    /// Rejects counts outside 2..=32 and duplicate or decreasing inputs.
+    pub fn new(points: &[(u8, u8)]) -> Result<Self, EffectError> {
+        let mut data = [(0, 0); 32];
+        let len = points.len();
+        if !(2..=data.len()).contains(&len) || points.array_windows().any(|[a, b]| a.0 >= b.0) {
+            return Err(EffectError::InvalidParameter { param: "curve" });
+        }
+        data[..len].copy_from_slice(points);
+        Ok(Self { data, len })
+    }
+
+    /// Returns the validated input/output pairs in order.
+    pub fn points(&self) -> &[(u8, u8)] {
+        &self.data[..self.len]
+    }
+}
+
 /// Parameter constraints. Schema authors must supply valid defaults.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum ParamKind {
+    /// Validated curve control points.
+    Curve { default: CurvePoints },
     /// Integer with inclusive bounds.
     Int { min: i32, max: i32, default: i32 },
     /// Finite number with inclusive bounds and a suggested step.
@@ -65,6 +99,8 @@ pub struct ParamSpec {
 /// A supplied value before schema validation.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum ParamValue {
+    /// Validated curve control points.
+    Curve(CurvePoints),
     /// Integer setting.
     Int(i32),
     /// Floating-point setting.
@@ -77,9 +113,30 @@ pub enum ParamValue {
 
 /// Values in schema order.
 #[derive(Clone, Debug, PartialEq)]
-pub struct Params(Vec<ParamValue>);
+pub struct Params(Vec<ParamValue>, Vec<(usize, adjust::Spline)>);
 
 impl Params {
+    fn new(values: Vec<ParamValue>) -> Self {
+        // Solve once per parameter set. Missing splines are identity mappings.
+        let mut splines = Vec::new();
+        for (index, value) in values.iter().enumerate() {
+            if let ParamValue::Curve(points) = value
+                && *points != CurvePoints::IDENTITY
+            {
+                splines.push((index, adjust::Spline::new(points)));
+            }
+        }
+        Self(values, splines)
+    }
+
+    /// Returns the curve, or None for a missing or mismatched entry.
+    pub fn curve(&self, index: usize) -> Option<CurvePoints> {
+        match self.0.get(index) {
+            Some(ParamValue::Curve(points)) => Some(*points),
+            _ => None,
+        }
+    }
+
     /// Returns the int value, or None for a missing or mismatched entry.
     pub fn int(&self, index: usize) -> Option<i32> {
         match self.0.get(index) {
@@ -136,7 +193,7 @@ pub fn validate(
     values: &[ParamValue],
 ) -> Result<Params, EffectError> {
     check_values(schema, values)?;
-    Ok(Params(values.to_vec()))
+    Ok(Params::new(values.to_vec()))
 }
 
 fn check_values(schema: &[ParamSpec], values: &[ParamValue]) -> Result<(), EffectError> {
@@ -152,6 +209,7 @@ fn check_values(schema: &[ParamSpec], values: &[ParamValue]) -> Result<(), Effec
             (ParamKind::Float { min, max, .. }, ParamValue::Float(v)) => {
                 v.is_finite() && (min..=max).contains(&v)
             }
+            (ParamKind::Curve { .. }, ParamValue::Curve(_)) => true,
             (ParamKind::Bool { .. }, ParamValue::Bool(_)) => true,
             (ParamKind::Choice { options, .. }, ParamValue::Choice(i)) => i < options.len(),
             _ => false,
@@ -165,10 +223,11 @@ fn check_values(schema: &[ParamSpec], values: &[ParamValue]) -> Result<(), Effec
 
 /// Builds the defaults declared by a trusted static schema.
 pub fn defaults(schema: &'static [ParamSpec]) -> Params {
-    Params(
+    Params::new(
         schema
             .iter()
             .map(|spec| match spec.kind {
+                ParamKind::Curve { default } => ParamValue::Curve(default),
                 ParamKind::Int { default, .. } => ParamValue::Int(default),
                 ParamKind::Float { default, .. } => ParamValue::Float(default),
                 ParamKind::Bool { default, .. } => ParamValue::Bool(default),
@@ -205,6 +264,7 @@ pub fn adjustments() -> &'static [&'static dyn PixelOp] {
         &adjust::Levels,
         &adjust::Posterize,
         &adjust::Sepia,
+        &adjust::Curves,
     ]
 }
 

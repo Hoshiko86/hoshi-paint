@@ -149,11 +149,13 @@ pub enum HistoryLabel {
     FivePointStar,
     /// Drew a six-point star.
     SixPointStar,
+    /// Applied the curves adjustment.
+    Curves,
 }
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 79] = [
+    pub const ALL: [Self; 80] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -233,6 +235,7 @@ impl HistoryLabel {
         Self::FourPointStar,
         Self::FivePointStar,
         Self::SixPointStar,
+        Self::Curves,
     ];
 }
 
@@ -533,6 +536,7 @@ mod tests {
             HistoryLabel::FourPointStar => 76,
             HistoryLabel::FivePointStar => 77,
             HistoryLabel::SixPointStar => 78,
+            HistoryLabel::Curves => 79,
         }
     }
 

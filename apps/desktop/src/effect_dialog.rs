@@ -13,6 +13,8 @@ use slint::{ComponentHandle, Model, ModelRc, VecModel};
 fn registry() -> impl Iterator<Item = &'static dyn Effect> {
     adjustments()
         .iter()
+        // Curves needs its own editor before it can open in this dialog.
+        .filter(|op| op.id().0 != "adjust.curves")
         .map(|op| op as &dyn Effect)
         .chain(effects().iter().copied())
 }
@@ -126,11 +128,8 @@ fn option_key(param: &str, option: &str) -> &'static str {
     }
 }
 
-fn row(spec: &ParamSpec, text: &Localizer) -> EffectParamRow {
-    let mut row = EffectParamRow {
-        label: text.text(param_key(spec.id)).into(),
-        ..Default::default()
-    };
+fn row(spec: &ParamSpec, text: &Localizer) -> Option<EffectParamRow> {
+    let mut row = EffectParamRow::default();
     match spec.kind {
         ParamKind::Int { min, max, default } => {
             row.kind = EffectParamKind::Integer;
@@ -165,8 +164,10 @@ fn row(spec: &ParamSpec, text: &Localizer) -> EffectParamRow {
             ));
             row.value = unit_f32(index_f64(default));
         }
+        ParamKind::Curve { .. } => return None,
     }
-    row
+    row.label = text.text(param_key(spec.id)).into();
+    Some(row)
 }
 
 fn value(kind: ParamKind, input: f32) -> Option<ParamValue> {
@@ -302,7 +303,7 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
         dialog.set_effect_id(id);
         let rows = schema
             .iter()
-            .map(|spec| row(spec, &words))
+            .filter_map(|spec| row(spec, &words))
             .collect::<Vec<_>>();
         dialog.set_rows(ModelRc::new(VecModel::from(rows)));
         dialog.set_open_dialog(true);
@@ -353,7 +354,7 @@ mod tests {
                 step: 0.25,
             },
         };
-        let control = row(&decimal, &text);
+        let control = row(&decimal, &text).unwrap();
         assert_eq!(control.kind, EffectParamKind::Decimal);
         assert_eq!(
             (
@@ -370,11 +371,25 @@ mod tests {
             id: "gamma",
             kind: ParamKind::Bool { default: true },
         };
-        let control = row(&toggle, &text);
+        let control = row(&toggle, &text).unwrap();
         assert_eq!(control.kind, EffectParamKind::Boolean);
         assert_eq!(control.value, 1.);
         assert_eq!(value(toggle.kind, 0.), Some(ParamValue::Bool(false)));
         assert_eq!(value(toggle.kind, 2.), None);
+    }
+
+    #[test]
+    fn curves_have_no_generic_dialog_or_scalar_control() {
+        let text = Localizer::new(&crate::localization::select_preferred(["en-US"]));
+        let curve = ParamSpec {
+            id: "luminosity",
+            kind: ParamKind::Curve {
+                default: hoshi_core::effects::CurvePoints::IDENTITY,
+            },
+        };
+        assert!(row(&curve, &text).is_none());
+        assert_eq!(value(curve.kind, 0.), None);
+        assert!(registry().all(|effect| effect.id().0 != "adjust.curves"));
     }
 
     #[test]
