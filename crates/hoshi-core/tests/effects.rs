@@ -1502,7 +1502,11 @@ fn motion_blur_defaults_preserve_uniform_color() {
             Err(EffectError::InvalidParameter { param: "distance" })
         );
     }
-    for color in [Color::rgba(19, 135, 241, 255), Color::TRANSPARENT] {
+    for color in [
+        Color::rgba(19, 135, 241, 255),
+        Color::rgba(19, 135, 241, 97),
+        Color::TRANSPARENT,
+    ] {
         let src = PixelStore::new(21, 21, color);
         let out = render_layer(blur, &params, &src).unwrap();
         for y in 0..21 {
@@ -1542,8 +1546,8 @@ fn centered_motion_blur_keeps_edge_samples_in_both_directions() {
     };
     let forward = render(30.);
     let reverse = render(-150.);
-    // The seven samples include the top endpoint, giving 2/7 opacity.
-    assert_eq!(forward.get(3, 1).a, 73);
+    // The top three samples contribute full, 2/3 and 1/3 opacity before weighting.
+    assert_eq!(forward.get(3, 1).a, 47);
     for y in 0..3 {
         for x in 0..7 {
             assert_eq!(forward.get(x, y), reverse.get(x, y), "({x}, {y})");
@@ -1551,11 +1555,18 @@ fn centered_motion_blur_keeps_edge_samples_in_both_directions() {
     }
 }
 
-fn direct_motion(src: &PixelStore, x: u32, y: u32, offsets: &[(f64, f64)]) -> Color {
+fn direct_motion(
+    src: &PixelStore,
+    x: u32,
+    y: u32,
+    offsets: &[(f64, f64)],
+    centered: bool,
+) -> Color {
     use hoshi_core::convert::{saturating_u8, saturating_u32};
     let mut totals = [0.; 4];
-    let mut count = 0.;
-    for &(dx, dy) in offsets {
+    let mut weight_sum = 0.;
+    let intervals = f64::from(u32::try_from(offsets.len() - 1).unwrap());
+    for (i, &(dx, dy)) in (0..).zip(offsets) {
         let (u, v) = (f64::from(x) + dx, f64::from(y) + dy);
         if !(0.0..=f64::from(src.width() - 1)).contains(&u)
             || !(0.0..=f64::from(src.height() - 1)).contains(&v)
@@ -1577,18 +1588,24 @@ fn direct_motion(src: &PixelStore, x: u32, y: u32, offsets: &[(f64, f64)]) -> Co
                 sample[3] += a * (wx * wy);
             }
         }
+        let t = f64::from(i) / intervals;
+        let weight = if centered {
+            (-8. * (t - 0.5).powi(2)).exp()
+        } else {
+            (-2. * t.powi(2)).exp()
+        };
         for i in 0..4 {
-            totals[i] += sample[i];
+            totals[i] += weight * sample[i];
         }
-        count += 1.;
+        weight_sum += weight;
     }
-    if count == 0. {
+    if weight_sum == 0. {
         return src.get(x, y);
     }
     if totals[3] == 0. {
         return Color::TRANSPARENT;
     }
-    let [r, g, b, a] = totals.map(|sum| sum / count);
+    let [r, g, b, a] = totals.map(|sum| sum / weight_sum);
     let [r, g, b] = [r, g, b].map(|c| saturating_u8((c * 255. / a).round()));
     Color::rgba(r, g, b, saturating_u8(a.round()))
 }
@@ -1615,7 +1632,7 @@ fn motion_blur_samples_left_on_the_same_row_and_commits_once() {
     for x in 0..9 {
         assert_eq!(
             doc.layers()[0].pixels().get(x, 1),
-            direct_motion(&src, x, 1, &offsets)
+            direct_motion(&src, x, 1, &offsets, false)
         );
     }
 }
@@ -1636,6 +1653,31 @@ fn vertical_motion_blur_preserves_a_single_column_stripe() {
 }
 
 #[test]
+fn centered_motion_blur_fades_symmetrically_from_a_white_column() {
+    let blur = motion_blur();
+    let params = validate(blur.schema(), &[Float(0.), Int(40), Bool(true)]).unwrap();
+    let mut src = PixelStore::new(81, 3, Color::rgba(0, 0, 0, 255));
+    for y in 0..3 {
+        src.set(40, y, Color::rgba(255, 255, 255, 255)).unwrap();
+    }
+    let out = render_layer(blur, &params, &src).unwrap();
+    let intensity = |d| out.get(40 + d, 1).r;
+    assert!(intensity(0) > intensity(1));
+    assert!(intensity(1) > intensity(10));
+    assert!(intensity(10) > intensity(20));
+    assert_eq!(intensity(21), 0);
+    for d in 0..=40 {
+        assert_eq!(out.get(40 - d, 1), out.get(40 + d, 1));
+        assert!(intensity(d) <= intensity(0));
+        // Samples spaced 2/3 pixel apart alternate between two bilinear
+        // alignments. Compare like alignments on each side of the peak.
+        if d >= 2 {
+            assert!(intensity(d) <= intensity(d - 2), "offset {d}");
+        }
+    }
+}
+
+#[test]
 fn motion_blur_matches_bilinear_reference_across_tiles() {
     let blur = motion_blur();
     let mut src = PixelStore::new(300, 300, Color::TRANSPARENT);
@@ -1650,22 +1692,43 @@ fn motion_blur_matches_bilinear_reference_across_tiles() {
             .unwrap();
         }
     }
-    let out = render_layer(blur, &defaults(blur.schema()), &src).unwrap();
-    let theta = 205_f64.to_radians();
-    let (dx, dy) = (10. * theta.cos(), -10. * theta.sin());
-    let offsets = (0..16)
-        .map(|i| {
-            let t = f64::from(i) / 15.;
-            (t * dx - dx / 2., t * dy - dy / 2.)
-        })
-        .collect::<Vec<_>>();
-    for y in 0..300 {
-        for x in 0..300 {
-            assert_eq!(
-                out.get(x, y),
-                direct_motion(&src, x, y, &offsets),
-                "({x}, {y})"
-            );
+    // Centered -135° uses the same line direction as 45°.
+    for (angle, distance, centered, direction, count) in [
+        (25., 10, true, 205_f64, 16),
+        (0., 40, false, 180., 61),
+        (-135., 200, true, 225., 301),
+    ] {
+        let params = validate(
+            blur.schema(),
+            &[Float(angle), Int(distance), Bool(centered)],
+        )
+        .unwrap();
+        let out = render_layer(blur, &params, &src).unwrap();
+        let theta = direction.to_radians();
+        let dx = f64::from(distance) * theta.cos();
+        let dy = if angle == 0. {
+            0.
+        } else {
+            -f64::from(distance) * theta.sin()
+        };
+        let offsets = (0..count)
+            .map(|i| {
+                let t = f64::from(i) / f64::from(count - 1);
+                if centered {
+                    (t * dx - dx / 2., t * dy - dy / 2.)
+                } else {
+                    (t * dx, t * dy)
+                }
+            })
+            .collect::<Vec<_>>();
+        for y in 0..300 {
+            for x in 0..300 {
+                assert_eq!(
+                    out.get(x, y),
+                    direct_motion(&src, x, y, &offsets, centered),
+                    "{angle}° at ({x}, {y})"
+                );
+            }
         }
     }
 }
