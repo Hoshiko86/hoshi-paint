@@ -13,8 +13,10 @@ impl Document {
     pub fn begin_shape(&mut self, shape: Shape) -> Result<(), Error> {
         shape.validate()?;
         self.reject_active_stroke()?;
+        let revision = crate::pixels::next_tile_id()?;
         let preview_clip = self.prepare_preview()?;
         self.active = Some(ActiveEdit::Shape(ActiveShape {
+            revision,
             shape,
             preview_clip,
         }));
@@ -24,7 +26,10 @@ impl Document {
     pub fn adjust_shape(&mut self, shape: Shape) -> Result<(), Error> {
         shape.validate()?;
         let active = self.active_shape_mut().ok_or(Error::NoActiveShape)?;
-        active.shape = shape;
+        if active.shape != shape {
+            active.revision = crate::pixels::next_tile_id()?;
+            active.shape = shape;
+        }
         Ok(())
     }
 

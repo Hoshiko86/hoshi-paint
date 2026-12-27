@@ -6,18 +6,28 @@ use crate::{Document, Error, HistoryLabel, LineCurve, MemoryReservation, TILE_SI
 impl Document {
     /// Starts a line preview after committing any live shape or line.
     pub fn begin_line(&mut self, line: LineCurve) -> Result<(), Error> {
-        line.bounds().ok_or(Error::InvalidShape)?;
+        let bounds = line.bounds().ok_or(Error::InvalidShape)?;
         self.reject_active_stroke()?;
+        let revision = crate::pixels::next_tile_id()?;
         let preview_clip = self.prepare_preview()?;
-        self.active = Some(ActiveEdit::Line(ActiveLine { line, preview_clip }));
+        self.active = Some(ActiveEdit::Line(ActiveLine {
+            revision,
+            bounds,
+            line,
+            preview_clip,
+        }));
         Ok(())
     }
 
     /// Replaces the live line without changing its selection clip.
     pub fn adjust_line(&mut self, line: LineCurve) -> Result<(), Error> {
         let active = self.active_line_mut().ok_or(Error::NoActiveShape)?;
-        line.bounds().ok_or(Error::InvalidShape)?;
-        active.line = line;
+        let bounds = line.bounds().ok_or(Error::InvalidShape)?;
+        if active.line != line {
+            active.revision = crate::pixels::next_tile_id()?;
+            active.line = line;
+            active.bounds = bounds;
+        }
         Ok(())
     }
 

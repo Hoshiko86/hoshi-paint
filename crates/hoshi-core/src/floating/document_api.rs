@@ -10,6 +10,12 @@ impl Document {
     /// Sets the preview and finish kernel without creating a history entry.
     /// Variants other than Nearest, Bilinear and Bicubic use Bicubic.
     pub fn set_pixel_resampling(&mut self, resampling: Resampling) {
+        if self.pixel_resampling != resampling
+            && let Some(ActiveEdit::MovePixels { revision, .. }) = &mut self.active
+        {
+            // This setter is infallible even if the shared ID space is exhausted.
+            *revision = crate::pixels::next_tile_id().unwrap_or_else(|_| revision.wrapping_add(1));
+        }
         self.pixel_resampling = resampling;
     }
 
@@ -115,6 +121,7 @@ impl Document {
         self.reject_live_edit()?;
         let base = self.pixel_move_base(copy)?;
         self.active = Some(ActiveEdit::MovePixels {
+            revision: crate::pixels::next_tile_id()?,
             preview: Arc::clone(&base),
             base,
         });
@@ -128,11 +135,20 @@ impl Document {
 
     /// Replaces the preview transform relative to the start of the drag.
     pub fn update_pixel_drag_transform(&mut self, transform: Affine) -> Result<(), Error> {
-        let Some(ActiveEdit::MovePixels { base, preview }) = &mut self.active else {
+        let Some(ActiveEdit::MovePixels {
+            base,
+            preview,
+            revision,
+        }) = &mut self.active
+        else {
             return Err(Error::NoActivePixelDrag);
         };
         Floating::placement_inverse(&transform)?;
-        *preview = Arc::new(base.transformed(transform)?);
+        let next = base.transformed(transform)?;
+        if next.transform != preview.transform {
+            *revision = crate::pixels::next_tile_id()?;
+            *preview = Arc::new(next);
+        }
         Ok(())
     }
 

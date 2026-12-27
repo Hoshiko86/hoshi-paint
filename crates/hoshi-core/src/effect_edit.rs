@@ -58,6 +58,7 @@ impl Document {
         let preview_clip = self.build_preview_clip()?;
         let rendered = render_preview(effect, &params, source.pixels(), preview_clip.as_ref())?;
         self.active = Some(ActiveEdit::Effect(EffectPreview {
+            revision: crate::pixels::next_tile_id()?,
             layer,
             effect,
             params,
@@ -80,12 +81,16 @@ impl Document {
             .layers
             .get(active.layer)
             .ok_or(Error::InvalidLayer)?;
-        active.rendered = render_preview(
+        let rendered = render_preview(
             active.effect,
             &params,
             source.pixels(),
             active.preview_clip.as_ref(),
         )?;
+        if active.params != params {
+            active.revision = crate::pixels::next_tile_id()?;
+        }
+        active.rendered = rendered;
         active.params = params;
         Ok(())
     }

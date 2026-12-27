@@ -6,7 +6,7 @@ use crate::floating::Floating;
 use crate::geometry::Frame;
 use crate::mask::MaskStore;
 use crate::painting::ActiveStroke;
-use crate::{Document, Error, LineCurve, Shape};
+use crate::{Document, Error, LineCurve, Shape, TILE_SIZE};
 
 /// The single live preview edit (ADR 0001 §5).
 pub(crate) enum ActiveEdit {
@@ -15,6 +15,7 @@ pub(crate) enum ActiveEdit {
     Stroke(ActiveStroke),
     Effect(EffectPreview),
     MovePixels {
+        revision: u64,
         base: Arc<Floating>,
         preview: Arc<Floating>,
     },
@@ -25,6 +26,7 @@ pub(crate) struct EffectPreview {
     pub(crate) layer: usize,
     pub(crate) effect: &'static dyn Effect,
     pub(crate) params: Params,
+    pub(crate) revision: u64,
     pub(crate) preview_clip: Option<MaskStore>,
     /// Placement staged until the effect and its history entry can commit together.
     pub(crate) finished: Option<Box<crate::State>>,
@@ -34,12 +36,16 @@ pub(crate) struct EffectPreview {
 /// A shape preview and the selection coverage captured when it began.
 pub(crate) struct ActiveShape {
     pub(crate) shape: Shape,
+    pub(crate) revision: u64,
     pub(crate) preview_clip: Option<MaskStore>,
 }
 
 /// A live line with selection coverage fixed at begin time.
 pub(crate) struct ActiveLine {
     pub(crate) line: LineCurve,
+    // Computing bounds flattens the curve. Reuse the result from validation.
+    pub(crate) bounds: (i64, i64, u32, u32),
+    pub(crate) revision: u64,
     pub(crate) preview_clip: Option<MaskStore>,
 }
 
@@ -76,6 +82,24 @@ fn shape_bounds(shape: Shape, width: u32, height: u32) -> Option<Bounds> {
 }
 
 impl Document {
+    /// Identifies the live content of an intersecting tile. Pair with its
+    /// committed signature to validate a cached composite.
+    pub fn live_tile_revision(&self, tx: u32, ty: u32) -> Option<u64> {
+        let (x, y, w, h) = self.live_edit_bounds()?;
+        if !(x / TILE_SIZE..(x + w).div_ceil(TILE_SIZE)).contains(&tx)
+            || !(y / TILE_SIZE..(y + h).div_ceil(TILE_SIZE)).contains(&ty)
+        {
+            return None;
+        }
+        Some(match self.active.as_ref()? {
+            ActiveEdit::Shape(active) => active.revision,
+            ActiveEdit::Line(active) => active.revision,
+            ActiveEdit::Effect(active) => active.revision,
+            ActiveEdit::MovePixels { revision, .. } => *revision,
+            ActiveEdit::Stroke(stroke) => stroke.tile_revision(tx, ty),
+        })
+    }
+
     /// Conservative canvas-clipped bounds as (x, y, width, height) where
     /// `sampler(true)` may differ from `sampler(false)`. Returns `None` when
     /// there is no live edit or its possible changes miss the canvas.
@@ -88,7 +112,7 @@ impl Document {
                 active.preview_clip.as_ref(),
             ),
             ActiveEdit::Line(active) => {
-                let (x, y, w, h) = active.line.bounds()?;
+                let (x, y, w, h) = active.bounds;
                 let clamp = |n: i64, limit: u32| u32::try_from(n.clamp(0, i64::from(limit))).ok();
                 let bounds = (
                     clamp(x, self.width())?,
@@ -99,7 +123,7 @@ impl Document {
                 (bounds, active.preview_clip.as_ref())
             }
             ActiveEdit::Stroke(stroke) => (stroke.covered_bounds()?, stroke.preview_clip()),
-            ActiveEdit::MovePixels { base, preview } => (
+            ActiveEdit::MovePixels { base, preview, .. } => (
                 base.affected_bounds()
                     .chain(preview.affected_bounds())
                     .reduce(union)?,
