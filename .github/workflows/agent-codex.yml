@@ -526,4 +526,6 @@ jobs:
               head = `✅ **${process.env.AGENT}** finished with no changes to push.`;
             }
             await github.rest.issues.createComment({ owner, repo, issue_number,
-              body: `${head}\n\n${report}`.trim() + await codexTokens('reply', 'implement') });
+              // The report is model text: escape HTML comments so it can't carry a
+              // marker (audit-fix-resolved and the like) under the bot's name.
+              body: `${head}\n\n${report.replace(/<!--/g, '&lt;!--')}`.trim() + await codexTokens('reply', 'implement') });

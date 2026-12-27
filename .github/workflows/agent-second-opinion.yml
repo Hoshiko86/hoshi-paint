@@ -401,7 +401,15 @@ jobs:
             // refuses until a ready audit re-check posts `audit-fix-resolved`.
             const accepted = findings.filter(f => f.disposition === 'accepted');
             if (!(process.env.HEAD_REF || '').startsWith('codex/')) return;
-            const safeId = id => String(id).replace(/[^\w-]/g, '').slice(0, 40) || 'F';
+            const safeId = id => String(id).replace(/[^\w-]/g, '').slice(0, 60) || 'F';
+            // Block first, so a failure further on can't leave a Ready status
+            // standing over new accepted findings.
+            if (accepted.length) {
+              await github.rest.repos.createCommitStatus({ ...context.repo, sha: process.env.SHA, state: 'failure',
+                context: 'agent-review', description: 'Independent audit: accepted findings to fix' });
+              try { await github.rest.issues.removeLabel({ ...context.repo, issue_number, name: 'agent-ready' }); }
+              catch (e) { if (e.status !== 404) throw e; }
+            }
             // Accepted findings from earlier audits whose markers are still open go
             // to the same round: its ready re-check closes every open marker, so it
             // must check them all. Each marker carries only its own findings' text;
@@ -428,7 +436,7 @@ jobs:
             // Nothing new and nothing earlier that can be handed on: nothing to do.
             if (!accepted.length && (!older.length || olderUnknown)) return;
             const tag = String(process.env.SHA).slice(0, 7);
-            const own = accepted.map(f => ({ id: `${safeId(f.id)}_${tag}`,
+            const own = accepted.map(f => ({ id: `${safeId(f.id).slice(0, 30)}_${tag}`,
               severity: safeId(f.severity), summary: String(f.summary || ''), fix: String(f.fix || '') }));
             const details = [...older, ...own];
             const allIds = details.map(f => safeId(f.id)).join(', ');
@@ -463,15 +471,17 @@ jobs:
                 ...details.map(f => `- ${safeId(f.id)} (${safeId(f.severity)}): ${f.summary}\n  Fix: ${f.fix}`)].join('\n'));
               core.setOutput('expect_sha', process.env.SHA);
               core.setOutput('audit_ids', details.map(f => safeId(f.id)).join(','));
+              // Nothing new to record: the earlier markers already hold these findings.
+              const rec = own.length ? `${marker}\n` : '';
               await github.rest.issues.createComment({ ...context.repo, issue_number,
-                body: `${marker}\nAccepted audit findings ${allIds} go to Codex now; this PR won't merge until a re-check confirms them fixed.` });
+                body: `${rec}Accepted audit findings ${allIds} go to Codex now; this PR won't merge until a re-check confirms them fixed.` });
             } else {
               const why = headMoved ? `the PR moved past the audited commit (now \`${now.head.sha.slice(0, 7)}\`)`
                 : olderUnknown ? 'an earlier open audit marker has no finding text to hand on'
                 : `Claude's review of this commit ${review ? `came back \`${review.description}\`` : 'had not finished'}`;
               await github.rest.issues.addLabels({ ...context.repo, issue_number, labels: ['needs-owner'] });
               await github.rest.issues.createComment({ ...context.repo, issue_number,
-                body: `${marker}\n@Hoshiko86 accepted audit findings ${allIds} were not sent to Codex because ${why}. Auto-merge stays blocked; this PR needs you.` });
+                body: `${own.length ? `${marker}\n` : ''}@Hoshiko86 accepted audit findings ${allIds} were not sent to Codex because ${why}. Auto-merge stays blocked; this PR needs you.` });
             }
 
   # What the audit cost (owner, 2026-12-25): the Codex CLI prints "tokens used"
