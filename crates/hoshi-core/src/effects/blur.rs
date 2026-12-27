@@ -259,9 +259,10 @@ impl Effect for Median {
     }
 }
 
-/// Uses Paint.NET 3.36's equally weighted line samples with Hoshi's bilinear
-/// interpolation and rounding. Paint.NET 5.1 switched to unpublished Gaussian
-/// weights. Comparison with 5.2 output remains a reference task for the owner.
+/// Keeps Paint.NET 3.36's sample positions but replaces equal weights with
+/// Hoshi's Gaussian (σ = 0.25 of the line centered, 0.5 from the pixel
+/// otherwise). Paint.NET 5.1's exact weights are unpublished (owner decision
+/// 2026-12-27).
 pub(super) struct MotionBlur;
 
 const MAX_DISTANCE: i32 = 200;
@@ -327,7 +328,7 @@ impl Effect for MotionBlur {
             angle
         };
         let count = (1 + distance) * 3 / 2;
-        let mut offsets = [(0., 0.); 301]; // (1 + 200) * 3 / 2 at maximum distance
+        let mut offsets = [(0., 0., 0.); 301]; // (1 + 200) * 3 / 2 at maximum distance
         let line = offsets
             .get_mut(..pixel_index(count)?)
             .ok_or(EffectError::InvalidParameter { param: "distance" })?;
@@ -348,9 +349,11 @@ impl Effect for MotionBlur {
         } else {
             (0., 0.)
         };
+        let (peak, sigma) = if centered { (0.5, 0.25) } else { (0., 0.5) };
         for (i, point) in (0..count).zip(line.iter_mut()) {
             let frac = f64::from(i) / f64::from(count - 1);
-            *point = (sx + frac * dx, sy + frac * dy);
+            let weight = (-0.5 * ((frac - peak) / sigma).powi(2)).exp();
+            *point = (sx + frac * dx, sy + frac * dy, weight);
         }
         for (x, y, pixel) in out.pixels_mut() {
             *pixel = motion_pixel(src, x, y, line);
@@ -359,22 +362,22 @@ impl Effect for MotionBlur {
     }
 }
 
-fn motion_pixel(src: &SourceView<'_>, x: u32, y: u32, line: &[(f64, f64)]) -> Color {
+fn motion_pixel(src: &SourceView<'_>, x: u32, y: u32, line: &[(f64, f64, f64)]) -> Color {
     const EPSILON: f64 = 1e-9;
     let (width, height) = src.canvas_size();
     let (max_x, max_y) = (f64::from(width - 1), f64::from(height - 1));
     let mut sum = [0.; 4];
     let mut kept = 0.;
-    for &(dx, dy) in line {
+    for &(dx, dy, weight) in line {
         let (u, v) = (f64::from(x) + dx, f64::from(y) + dy);
         if u < -EPSILON || v < -EPSILON || u > max_x + EPSILON || v > max_y + EPSILON {
             continue;
         }
         let (u, v) = (u.clamp(0., max_x), v.clamp(0., max_y));
         for (total, sample) in sum.iter_mut().zip(bilinear(src, u, v)) {
-            *total += sample;
+            *total += weight * sample;
         }
-        kept += 1.;
+        kept += weight;
     }
     let [r, g, b, a] = sum;
     if kept == 0. {
@@ -437,5 +440,18 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn shortest_one_sided_motion_blur_favors_the_current_pixel() {
+        use ParamValue::{Bool, Float, Int};
+
+        let blur = super::MotionBlur;
+        let params = validate(blur.schema(), &[Float(0.), Int(1), Bool(false)]).unwrap();
+        let mut source = PixelStore::new(2, 1, Color::TRANSPARENT);
+        source.set(1, 0, Color::rgba(255, 0, 0, 255)).unwrap();
+        let out = render_layer(&blur, &params, &source).unwrap();
+        // Opacities 255, 127.5 and 0 have weights 1, exp(-0.5) and exp(-2).
+        assert_eq!(out.get(1, 0), Color::rgba(255, 0, 0, 191));
     }
 }
