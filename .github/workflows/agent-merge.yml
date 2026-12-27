@@ -124,15 +124,24 @@ jobs:
             // count; an unreadable one fails closed.
             const auditOpen = async () => {
               const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: number, per_page: 100 });
-              let open = false;
+              // A request opens the findings it names (or the whole marker if it
+              // names none); a resolved marker that names findings closes only
+              // those, and one that names none closes everything before it.
+              const open = new Set();
+              let bad = false;
               for (const c of comments) {
                 if (c.user?.login !== 'github-actions[bot]') continue;
                 for (const m of (c.body || '').matchAll(/^<!-- audit-fix-(request|resolved) (.*) -->$/gm)) {
-                  try { JSON.parse(m[2]); open = m[1] === 'request'; }
-                  catch { core.warning(`unreadable audit marker in comment ${c.id}`); open = true; }
+                  let rec;
+                  try { rec = JSON.parse(m[2]); }
+                  catch { core.warning(`unreadable audit marker in comment ${c.id}`); bad = true; continue; }
+                  const ids = Array.isArray(rec?.findings) && rec.findings.length ? rec.findings.map(String) : null;
+                  if (m[1] === 'request') (ids || [`marker-${c.id}`]).forEach(id => open.add(id));
+                  else if (ids) ids.forEach(id => open.delete(id));
+                  else { open.clear(); bad = false; }
                 }
               }
-              return open;
+              return bad || open.size > 0;
             };
 
             // A caller or retry names the commit it judged: never act on another.

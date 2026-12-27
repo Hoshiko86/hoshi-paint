@@ -23,6 +23,11 @@ on:
         type: boolean
         required: false
         default: false
+      audit_ids:
+        description: "Comma-separated ids of the audit findings in the request: a ready re-check closes only these."
+        type: string
+        required: false
+        default: ''
       expect_sha:
         description: "If set, Codex fixes only this PR head commit; a PR that moved since gets no fix."
         type: string
@@ -163,6 +168,7 @@ jobs:
           CLAUDE_RUN: ${{ steps.recheck.outputs.execution_file }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           AUDIT: ${{ inputs.audit }}
+          AUDIT_IDS: ${{ inputs.audit_ids }}
         with:
           script: |
             const { owner, repo } = context.repo;
@@ -193,7 +199,11 @@ jobs:
               `**Re-check (round ${process.env.ROUND}/3):** no verdict was returned. See the [workflow run](${process.env.RUN_URL}).`).slice(0, 60000);
             // Accepted audit findings stay open (agent-merge refuses) until this marker.
             if (process.env.AUDIT === 'true' && verdict === 'ready') {
-              body += `\n<!-- audit-fix-resolved ${JSON.stringify({ commit: process.env.SHA })} -->`;
+              // Names the findings it checked, so it closes only those (a re-run of
+              // an old re-check can't close findings a later audit opened).
+              const ids = (process.env.AUDIT_IDS || '').split(',').map(x => x.replace(/[^\w-]/g, '')).filter(Boolean);
+              const rec = ids.length ? { commit: process.env.SHA, findings: ids } : { commit: process.env.SHA };
+              body += `\n<!-- audit-fix-resolved ${JSON.stringify(rec)} -->`;
             }
             await github.rest.issues.createComment({ owner, repo, issue_number, body: body + claudeRun() });
             // Any verdict but "ready" withdraws an earlier "ready" on this commit:

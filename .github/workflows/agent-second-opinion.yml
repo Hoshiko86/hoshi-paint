@@ -59,6 +59,7 @@ jobs:
     outputs:
       fixes: ${{ steps.answered.outputs.fixes }}
       expect_sha: ${{ steps.answered.outputs.expect_sha }}
+      audit_ids: ${{ steps.answered.outputs.audit_ids }}
       comment: ${{ steps.post.outputs.comment }}
       issue: ${{ steps.post.outputs.issue }}
     env:
@@ -401,7 +402,6 @@ jobs:
             const accepted = findings.filter(f => f.disposition === 'accepted');
             if (!(process.env.HEAD_REF || '').startsWith('codex/')) return;
             const safeId = id => String(id).replace(/[^\w-]/g, '').slice(0, 40) || 'F';
-            const ids = accepted.map(f => safeId(f.id));
             // Accepted findings from earlier audits whose markers are still open go
             // to the same round: its ready re-check closes every open marker, so it
             // must check them all. Each marker carries only its own findings' text;
@@ -412,9 +412,15 @@ jobs:
             for (const c of comments) {
               if (c.user?.login !== 'github-actions[bot]') continue;
               for (const m of (c.body || '').matchAll(/^<!-- audit-fix-(request|resolved) (.*) -->$/gm)) {
-                if (m[1] === 'resolved') { older = []; olderUnknown = false; continue; }
                 let rec = null;
                 try { rec = JSON.parse(m[2]); } catch {}
+                if (m[1] === 'resolved') {
+                  // A resolved marker that names its findings closes only those
+                  // (same rule as agent-merge, keep in step); an older one closes all.
+                  if (Array.isArray(rec?.findings)) older = older.filter(f => !rec.findings.includes(f.id));
+                  else { older = []; olderUnknown = false; }
+                  continue;
+                }
                 if (Array.isArray(rec?.details)) older.push(...rec.details);
                 else olderUnknown = true;
               }
@@ -449,13 +455,14 @@ jobs:
             const { data: now } = await github.rest.pulls.get({ ...context.repo, pull_number: issue_number });
             const headMoved = now.head.sha !== process.env.SHA;
             // `<` and `>` escaped, so finding text can't end the HTML comment early.
-            const json = JSON.stringify({ commit: process.env.SHA, findings: ids, details: own })
+            const json = JSON.stringify({ commit: process.env.SHA, findings: own.map(f => f.id), details: own })
               .replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
             const marker = `<!-- audit-fix-request ${json} -->`;
             if (reviewReady && !olderUnknown && !headMoved) {
               core.setOutput('fixes', [`Fix these findings from the independent audit (${process.env.AUDIT_URL}) and from any earlier audit still open, accepted by the architect. Stay within the files this PR already changes.`,
                 ...details.map(f => `- ${safeId(f.id)} (${safeId(f.severity)}): ${f.summary}\n  Fix: ${f.fix}`)].join('\n'));
               core.setOutput('expect_sha', process.env.SHA);
+              core.setOutput('audit_ids', details.map(f => safeId(f.id)).join(','));
               await github.rest.issues.createComment({ ...context.repo, issue_number,
                 body: `${marker}\nAccepted audit findings ${allIds} go to Codex now; this PR won't merge until a re-check confirms them fixed.` });
             } else {
@@ -548,6 +555,7 @@ jobs:
       pr: ${{ github.event.pull_request.number }}
       request: ${{ needs.independent-audit.outputs.fixes }}
       expect_sha: ${{ needs.independent-audit.outputs.expect_sha }}
+      audit_ids: ${{ needs.independent-audit.outputs.audit_ids }}
       round: 1
       final: true
       audit: true
