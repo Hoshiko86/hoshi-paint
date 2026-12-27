@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-27T05:21:10+00:00",
+ "generated": "2026-12-27T07:42:17+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "4f573da",
  "metrics": {
@@ -9,32 +9,32 @@
      "package": "hoshi-core",
      "path": "crates/hoshi-core/",
      "floor": 96,
-     "lines": 10847,
-     "covered": 10429,
-     "percent": 96.15
+     "lines": 11793,
+     "covered": 11365,
+     "percent": 96.37
     },
     {
      "package": "hoshi-controller",
      "path": "crates/hoshi-controller/",
      "floor": 97,
-     "lines": 4831,
-     "covered": 4741,
-     "percent": 98.14
+     "lines": 4910,
+     "covered": 4821,
+     "percent": 98.19
     },
     {
      "package": "hoshi-desktop",
      "path": "apps/desktop/",
      "floor": 82,
-     "lines": 12006,
-     "covered": 10845,
-     "percent": 90.33
+     "lines": 12028,
+     "covered": 10869,
+     "percent": 90.36
     }
    ],
-   "percent": 93.97,
+   "percent": 94.17,
    "source": {
-    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52047780621",
-    "sha": "a9fc463",
-    "date": "2026-12-27T03:00:46Z"
+    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52071389259",
+    "sha": "578d138",
+    "date": "2026-12-27T06:52:05Z"
    },
    "ok": true
   },
@@ -68,13 +68,13 @@
    ],
    "total": 1575,
    "ci": {
-    "executed": 1382,
+    "executed": 1409,
     "failures": 0,
-    "seconds": 45.5,
+    "seconds": 27.4,
     "source": {
-     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52047780621",
-     "sha": "a9fc463",
-     "date": "2026-12-27T03:00:46Z"
+     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52071389259",
+     "sha": "578d138",
+     "date": "2026-12-27T06:52:05Z"
     }
    },
    "ok": true
@@ -325,14 +325,14 @@
    "done_percent": 37.3,
    "as_of": "2026-12-26",
    "doc_changed": "2026-12-27T02:32:08Z",
-   "merged_since": 4,
+   "merged_since": 13,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 411,
+    "issues": 417,
     "with_questions": 55,
-    "percent_clean": 86.6,
+    "percent_clean": 86.8,
     "questions": 67,
     "owner_pings": 25,
     "worst": [
@@ -399,15 +399,21 @@
     ]
    },
    "cycle": {
-    "closed": 333,
-    "median_hours": 0.7,
-    "p85_hours": 3.68,
+    "closed": 338,
+    "median_hours": 0.71,
+    "p85_hours": 3.83,
     "in_progress": [
      {
-      "number": 1168,
-      "title": "[PERF-7b] Magic Wand outline tracing scans rows, not pixels",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1168",
-      "started": "2026-12-27T03:43:42+00:00"
+      "number": 1173,
+      "title": "[SHAPES-1] Diamond, Trapezoid, Parallelogram, Triangle and Right Triangle shapes",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1173",
+      "started": "2026-12-27T06:14:25+00:00"
+     },
+     {
+      "number": 1165,
+      "title": "[AUDIT] Duplicated layers share tiles in memory but are written and loaded as separate tiles, so a file saved within bud",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1165",
+      "started": "2026-12-26T18:59:36+00:00"
      },
      {
       "number": 1158,
@@ -416,81 +422,31 @@
       "started": "2026-12-27T03:03:16+00:00"
      },
      {
+      "number": 1156,
+      "title": "[PERF-5] Selection masks are written in runs (Move Selected Pixels steps, clipped edits)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1156",
+      "started": "2026-12-27T07:29:04+00:00"
+     },
+     {
       "number": 1154,
       "title": "[PERF-6] Canvas redraws at most once per event-loop turn while the pointer moves",
       "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1154",
       "started": "2026-12-27T02:29:37+00:00"
      },
      {
-      "number": 1139,
-      "title": "[FX-18] Motion Blur streaks fade smoothly (Gaussian weights)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1139",
-      "started": "2026-12-27T02:00:07+00:00"
+      "number": 1145,
+      "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1145",
+      "started": "2026-12-27T06:23:19+00:00"
      },
      {
       "number": 1128,
       "title": "[FX-16] Emboss, Relief and Reduce Noise: no hidden-RGB ghosts, flat areas unchanged, full precision",
       "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1128",
       "started": "2026-12-26T18:18:52+00:00"
-     },
-     {
-      "number": 1124,
-      "title": "[FMT-1] Save .hoshi version 3: lz4 tiles, room for 16-bit, linear light and extension chunks (ADR 0020)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1124",
-      "started": "2026-12-26T18:18:52+00:00"
      }
     ],
     "recent": [
-     {
-      "number": 1039,
-      "title": "[SAVE-3] Close and Exit must not drop a tab whose flat save left it unsaved",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1039",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-25T15:42:31+00:00",
-      "closed": "2026-12-25T18:01:21+00:00",
-      "cycle_hours": 2.31
-     },
-     {
-      "number": 1040,
-      "title": "[SAVE-4] Flat export reuses the staged composite instead of building a second one",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1040",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-25T15:42:31+00:00",
-      "closed": "2026-12-25T19:40:10+00:00",
-      "cycle_hours": 3.96
-     },
-     {
-      "number": 1035,
-      "title": "[ADJ-3] Posterize and Sepia adjustments in the core",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1035",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-25T18:31:31+00:00",
-      "closed": "2026-12-25T19:47:24+00:00",
-      "cycle_hours": 1.26
-     },
-     {
-      "number": 1032,
-      "title": "[ADR19-P11] Move the menu strings into their own Slint global",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1032",
-      "questions": 2,
-      "owner_pings": 1,
-      "started": "2026-12-25T16:56:26+00:00",
-      "closed": "2026-12-25T21:00:12+00:00",
-      "cycle_hours": 4.06
-     },
-     {
-      "number": 1057,
-      "title": "[FX-2] Controller effect API: begin, adjust, apply, cancel",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1057",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-25T20:44:27+00:00",
-      "closed": "2026-12-25T21:20:52+00:00",
-      "cycle_hours": 0.61
-     },
      {
       "number": 1062,
       "title": "[ADR19-P12] Move tool option state into a ToolOptionsState global",
@@ -740,6 +696,56 @@
       "started": "2026-12-27T03:09:57+00:00",
       "closed": "2026-12-27T04:45:26+00:00",
       "cycle_hours": 1.59
+     },
+     {
+      "number": 1124,
+      "title": "[FMT-1] Save .hoshi version 3: lz4 tiles, room for 16-bit, linear light and extension chunks (ADR 0020)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1124",
+      "questions": 1,
+      "owner_pings": 0,
+      "started": "2026-12-26T18:18:52+00:00",
+      "closed": "2026-12-27T06:08:36+00:00",
+      "cycle_hours": 11.83
+     },
+     {
+      "number": 1168,
+      "title": "[PERF-7b] Magic Wand outline tracing scans rows, not pixels",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1168",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-27T03:43:42+00:00",
+      "closed": "2026-12-27T06:46:59+00:00",
+      "cycle_hours": 3.05
+     },
+     {
+      "number": 1139,
+      "title": "[FX-18] Motion Blur streaks fade smoothly (Gaussian weights)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1139",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-27T02:00:07+00:00",
+      "closed": "2026-12-27T07:14:25+00:00",
+      "cycle_hours": 5.24
+     },
+     {
+      "number": 1143,
+      "title": "[MOVE-3] Shrinking with Move Selected Pixels blends pixels like Image \u2192 Resize (source mips)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1143",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-27T06:23:08+00:00",
+      "closed": "2026-12-27T07:28:26+00:00",
+      "cycle_hours": 1.09
+     },
+     {
+      "number": 1141,
+      "title": "[MSEL-1] Move Selection: live outline drag in core",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1141",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-27T06:23:15+00:00",
+      "closed": "2026-12-27T07:36:08+00:00",
+      "cycle_hours": 1.21
      }
     ]
    },
@@ -753,13 +759,13 @@
     "count": 4,
     "percent": 0.4,
     "runner": {
-     "count": 90,
-     "percent": 9.0,
+     "count": 91,
+     "percent": 9.1,
      "by_platform": [
       {
        "platform": "macOS",
-       "count": 90,
-       "delay_minutes": 3539.7
+       "count": 91,
+       "delay_minutes": 3588.6
       }
      ]
     },
@@ -767,7 +773,7 @@
      "count": 1,
      "percent": 0.1
     },
-    "infra_reruns": 91,
+    "infra_reruns": 92,
     "reruns": 115,
     "recent": [
      {
@@ -821,19 +827,19 @@
     ]
    },
    "main": {
-    "runs": 102,
+    "runs": 103,
     "green": 70,
     "red": 5,
     "red_no_runner": 7,
-    "cancelled": 20,
+    "cancelled": 21,
     "percent": 93.3,
     "percent_with_no_runner": 85.4,
     "last": "success"
    },
    "together": {
-    "merges": 203,
-    "unseen": 84,
-    "percent": 41.4,
+    "merges": 212,
+    "unseen": 91,
+    "percent": 42.9,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -885,11 +891,11 @@
     "last_break": "2026-12-21T21:19:05Z",
     "window_days": 30
    },
-   "red_first_try": 256,
+   "red_first_try": 251,
    "minutes": [
     {
      "job": "Linux",
-     "median": 6.42,
+     "median": 6.6,
      "runs": 12
     },
     {
@@ -904,12 +910,12 @@
     },
     {
      "job": "coverage",
-     "median": 7.7,
+     "median": 7.82,
      "runs": 12
     },
     {
      "job": "macOS",
-     "median": 9.87,
+     "median": 9.27,
      "runs": 11
     },
     {
@@ -919,7 +925,7 @@
     },
     {
      "job": "project-sync-tests",
-     "median": 0.1,
+     "median": 0.08,
      "runs": 12
     }
    ],
@@ -928,19 +934,12 @@
   "reviews": {
    "first_pass": {
     "reviewed": 291,
-    "ready_first": 270,
-    "percent": 92.8
+    "ready_first": 269,
+    "percent": 92.4
    },
    "stuck": {
-    "open": [
-     {
-      "number": 1164,
-      "title": "[FX-18] Motion Blur streaks fade smoothly (Gaussian weights)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1164",
-      "hours": 2.5
-     }
-    ],
-    "count": 1,
+    "open": [],
+    "count": 0,
     "median_ready_to_merge_hours": 0.21,
     "merged": 280
    },
@@ -949,6 +948,56 @@
   "auditor": {
    "window_days": 90,
    "audits": [
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1180#issuecomment-8114657535",
+     "result": "evaluated",
+     "commit": "1977bbb51091110e8441c1c66eaf98a02666cac8",
+     "tokens": 71598,
+     "date": "2026-12-27T07:16:43Z",
+     "number": 1180,
+     "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
+     "findings": 3
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1179#issuecomment-8114582564",
+     "result": "evaluated",
+     "commit": "a8d6a8cd33f06eba0cea847fb0682d697d3e1317",
+     "tokens": 92413,
+     "date": "2026-12-27T07:12:14Z",
+     "number": 1179,
+     "title": "[MSEL-1] Move Selection: live outline drag in core",
+     "findings": 4
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1175#issuecomment-8114325979",
+     "result": "evaluated",
+     "commit": "602c782eff453e45ffc5a0361f15219b71b3607b",
+     "tokens": 72951,
+     "date": "2026-12-27T06:57:03Z",
+     "number": 1175,
+     "title": "[AUDIT] Duplicated layers share tiles in memory but are written and loaded as separate tiles, so a file saved within bud",
+     "findings": 2
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1172#issuecomment-8113969991",
+     "result": "evaluated",
+     "commit": "7724681b356c92845ca45c1b3e915e48d8b9be35",
+     "tokens": 83925,
+     "date": "2026-12-27T06:35:23Z",
+     "number": 1172,
+     "title": "ADR 0022: more shape presets in v0.0.0, and selections from shapes",
+     "findings": 5
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1159#issuecomment-8113822099",
+     "result": "evaluated",
+     "commit": "e6c75bfd9386cadb692c81e076b04f0c7af57cae",
+     "tokens": 78012,
+     "date": "2026-12-27T06:26:31Z",
+     "number": 1159,
+     "title": "Audit markers: escape Codex reports; resolved closes only what it names",
+     "findings": 4
+    },
     {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1130#issuecomment-8111074629",
      "result": "evaluated",
@@ -1780,24 +1829,24 @@
      "findings": 6
     }
    ],
-   "evaluated": 83,
+   "evaluated": 88,
    "not_evaluated": 0,
    "severity": {
-    "high": 52,
-    "medium": 155,
-    "low": 60
+    "high": 56,
+    "medium": 166,
+    "low": 63
    },
    "novelty": {
-    "new_valid": 253,
-    "new_invalid": 2,
+    "new_valid": 270,
+    "new_invalid": 3,
     "already_known": 12,
     "unclear": 0
    },
    "dispositions": {
-    "accepted": 164,
+    "accepted": 174,
     "resolved": 2,
-    "declined": 8,
-    "deferred": 93
+    "declined": 10,
+    "deferred": 99
    },
    "deferred_unfiled": 0,
    "new_valid": [
@@ -2812,9 +2861,275 @@
     {
      "id": "F4",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1130#issuecomment-8111074629"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1159#issuecomment-8113822099"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1159#issuecomment-8113822099"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1159#issuecomment-8113822099"
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1159#issuecomment-8113822099"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1172#issuecomment-8113969991"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1172#issuecomment-8113969991"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1172#issuecomment-8113969991"
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1172#issuecomment-8113969991"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1175#issuecomment-8114325979"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1175#issuecomment-8114325979"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1179#issuecomment-8114582564"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1179#issuecomment-8114582564"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1179#issuecomment-8114582564"
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1179#issuecomment-8114582564"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1180#issuecomment-8114657535"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1180#issuecomment-8114657535"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1180#issuecomment-8114657535"
     }
    ],
    "findings": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1180#issuecomment-8114657535",
+     "number": 1180,
+     "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
+     "date": "2026-12-27T07:16:43Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "A profile with sRGB primaries and curves but an authoritative A2B0 lookup transform (e.g. red mapped to blue) is classified as sRGB, so the tagged PNG/JPEG opens unconverted and the transform is dropped on save."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1180#issuecomment-8114657535",
+     "number": 1180,
+     "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
+     "date": "2026-12-27T07:16:43Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "matches_curve samples only 33 positions, so a 256-entry curve with a single wrong entry (e.g. entry 132 set to full) passes while a CMS renders a visibly different color."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1180#issuecomment-8114657535",
+     "number": 1180,
+     "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
+     "date": "2026-12-27T07:16:43Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Requiring a D50 wtpt rejects genuine ICC v2 sRGB profiles (e.g. HP/Java sRGB.pf) whose wtpt is D65 (~0.9505,1,1.089) while primaries are D50-adapted, so common real files are not recognized."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1179#issuecomment-8114582564",
+     "number": 1179,
+     "title": "[MSEL-1] Move Selection: live outline drag in core",
+     "date": "2026-12-27T07:12:14Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1181,
+     "summary": "A near-singular but invertible transform can collapse the previewed outline to zero area; committing and then cropping could create a zero-width document."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1179#issuecomment-8114582564",
+     "number": 1179,
+     "title": "[MSEL-1] Move Selection: live outline drag in core",
+     "date": "2026-12-27T07:12:14Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1182,
+     "summary": "copy_pixels takes bounds from the drag preview (selection_bounds) but builds its mask from the committed selection, so copying mid-drag returns transparent pixels, or a whole-canvas copy when the preview is empty."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1179#issuecomment-8114582564",
+     "number": 1179,
+     "title": "[MSEL-1] Move Selection: live outline drag in core",
+     "date": "2026-12-27T07:12:14Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1183,
+     "summary": "Each drag update clones contours and may run a polygon intersection before any memory reservation, so a complex selection dragged over the canvas edge can exceed the memory budget."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1179#issuecomment-8114582564",
+     "number": 1179,
+     "title": "[MSEL-1] Move Selection: live outline drag in core",
+     "date": "2026-12-27T07:12:14Z",
+     "severity": "low",
+     "disposition": "declined",
+     "issue": null,
+     "summary": "A 180\u00b0 rotation of a symmetric outline changes the contour start vertex, so the ordered comparison in end_selection_drag records a no-op history entry and drops redo."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1175#issuecomment-8114325979",
+     "number": 1175,
+     "title": "[AUDIT] Duplicated layers share tiles in memory but are written and loaded as separate tiles, so a file saved within bud",
+     "date": "2026-12-27T06:57:03Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1176,
+     "summary": "Near the memory limit the reader drops the optional sharing index (read.rs:345), so a file saved with shared tiles can fail to reopen with MemoryLimit under the same budget."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1175#issuecomment-8114325979",
+     "number": 1175,
+     "title": "[AUDIT] Duplicated layers share tiles in memory but are written and loaded as separate tiles, so a file saved within bud",
+     "date": "2026-12-27T06:57:03Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1177,
+     "summary": "Shared duplicate tiles release their pixel reservation but keep their map entries in PixelStore.tiles. A crafted file with thousands of layers of identical tiles can use hundreds of MiB while tracked usage stays near\u2026"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1172#issuecomment-8113969991",
+     "number": 1172,
+     "title": "ADR 0022: more shape presets in v0.0.0, and selections from shapes",
+     "date": "2026-12-27T06:35:23Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The solid full-canvas shortcut (shapes.rs:109) only checks the four canvas corners, so a concave preset like Chevron covering the corners but not a notch would overwrite the whole layer."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1172#issuecomment-8113969991",
+     "number": 1172,
+     "title": "ADR 0022: more shape presets in v0.0.0, and selections from shapes",
+     "date": "2026-12-27T06:35:23Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Turning the live shape into a selection via Controller::select would commit (paint) it first, and a later failure would lose the adjustable shape."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1172#issuecomment-8113969991",
+     "number": 1172,
+     "title": "ADR 0022: more shape presets in v0.0.0, and selections from shapes",
+     "date": "2026-12-27T06:35:23Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Infallible Shape::outline() -> Vec<Point> and combine scratch reserved only for Traced inputs could bypass the memory budget for shape selections."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1172#issuecomment-8113969991",
+     "number": 1172,
+     "title": "ADR 0022: more shape presets in v0.0.0, and selections from shapes",
+     "date": "2026-12-27T06:35:23Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Cycling shape kind with A during a move/resize/rotate drag may revert on the next pointer move because the gesture holds the original kind."
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1172#issuecomment-8113969991",
+     "number": 1172,
+     "title": "ADR 0022: more shape presets in v0.0.0, and selections from shapes",
+     "date": "2026-12-27T06:35:23Z",
+     "severity": "low",
+     "disposition": "declined",
+     "issue": null,
+     "summary": "Auditor says the ADR leaves selection timing and interaction open while the brief fixes them."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1159#issuecomment-8113822099",
+     "number": 1159,
+     "title": "Audit markers: escape Codex reports; resolved closes only what it names",
+     "date": "2026-12-27T06:26:31Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "A resolved marker's `before` timestamp deletes every earlier open request, so a later round that fixes only some findings silently closes unrelated ones."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1159#issuecomment-8113822099",
+     "number": 1159,
+     "title": "Audit markers: escape Codex reports; resolved closes only what it names",
+     "date": "2026-12-27T06:26:31Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Audit markers are last read before the up-to-40-minute scratch re-check, so a request posted during it can be missed and the head merges with an open request."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1159#issuecomment-8113822099",
+     "number": 1159,
+     "title": "Audit markers: escape Codex reports; resolved closes only what it names",
+     "date": "2026-12-27T06:26:31Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The finish report in the PR body can contain phrases like 'fixes #42', which the merge job's keyword scan treats as an issue to close."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1159#issuecomment-8113822099",
+     "number": 1159,
+     "title": "Audit markers: escape Codex reports; resolved closes only what it names",
+     "date": "2026-12-27T06:26:31Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1174,
+     "summary": "scripts/health_agents.py audit_fix_pending treats any later resolution as closing all requests, so the dashboard can disagree with the merge gate."
+    },
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1130#issuecomment-8111074629",
@@ -5759,6 +6074,13 @@
    "count": 4,
    "items": [
     {
+     "number": 1180,
+     "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1180",
+     "kind": "PR",
+     "since": "2026-12-27T07:11:13Z"
+    },
+    {
      "number": 1158,
      "title": "[PERF-8b] Nightly speed trend for the main tools on the dashboard",
      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1158",
@@ -5771,13 +6093,6 @@
      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1154",
      "kind": "issue",
      "since": "2026-12-27T02:03:41Z"
-    },
-    {
-     "number": 1130,
-     "title": "[FMT-1] Save .hoshi version 3: lz4 tiles, room for 16-bit, linear light and extension chunks (ADR 0020)",
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1130",
-     "kind": "PR",
-     "since": "2026-12-26T18:59:36Z"
     },
     {
      "number": 12,
@@ -6064,25 +6379,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 333,
+   "issues_closed": 338,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 371.07,
+     "usd": 388.65,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 179.56
+       "usd": 187.73
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 130.5
+       "usd": 136.88
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 58.67
+       "usd": 61.67
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -6090,7 +6405,7 @@
       },
       {
        "item": "gpt-6.3-astra, input",
-       "usd": 0.59
+       "usd": 0.62
       },
       {
        "item": "gpt-6.2-sol, cached input",
@@ -6113,7 +6428,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 454
+     "runs": 467
     },
     "anthropic": {
      "billing": "subscription",
@@ -6141,7 +6456,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 652,
+     "runs": 663,
      "price_since": "2026-12-21",
      "price_age_days": 6,
      "price_stale": false
@@ -6157,17 +6472,17 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 304,
-     "tokens": 11703953,
-     "usd": 280.87
+     "runs": 311,
+     "tokens": 12109721,
+     "usd": 288.85
     },
     {
      "provider": "openai",
      "role": "fix",
      "label": "Codex: fix a PR after review",
-     "runs": 67,
-     "tokens": 1465071,
-     "usd": 35.16
+     "runs": 68,
+     "tokens": 1491324,
+     "usd": 35.57
     },
     {
      "provider": "google",
@@ -6181,9 +6496,9 @@
      "provider": "openai",
      "role": "audit",
      "label": "Auditor: independent audit (OpenAI)",
-     "runs": 83,
-     "tokens": 2293702,
-     "usd": 55.04
+     "runs": 88,
+     "tokens": 2692601,
+     "usd": 64.23
     },
     {
      "provider": "google",
@@ -6197,7 +6512,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 562,
+     "runs": 572,
      "tokens": null,
      "usd": null
     },
@@ -6205,7 +6520,7 @@
      "provider": "anthropic",
      "role": "recheck",
      "label": "Claude: re-check after fixes",
-     "runs": 38,
+     "runs": 39,
      "tokens": null,
      "usd": null
     },
@@ -6349,14 +6664,14 @@
     },
     {
      "date": "2026-12-27",
-     "usd": 25.69
+     "usd": 43.27
     }
    ],
    "complete": true,
-   "usd_30d": 455.95,
-   "usd_7d": 313.86,
-   "usd_per_issue": 1.37,
-   "openai_tokens": 15462726,
+   "usd_30d": 473.53,
+   "usd_7d": 331.44,
+   "usd_per_issue": 1.4,
+   "openai_tokens": 16293646,
    "ok": true
   },
   "throughput": {
@@ -6452,13 +6767,13 @@
     },
     {
      "week": "2026-12-21",
-     "codex": 178,
-     "claude": 60,
+     "codex": 184,
+     "claude": 63,
      "owner": 1,
-     "issues_closed": 179,
-     "questions": 34,
-     "merged": 239,
-     "median_cycle_hours": 0.79,
+     "issues_closed": 184,
+     "questions": 35,
+     "merged": 248,
+     "median_cycle_hours": 0.81,
      "partial": true
     }
    ],
@@ -6693,7 +7008,7 @@
     },
     {
      "date": "2026-12-27",
-     "merged": 10
+     "merged": 19
     }
    ],
    "best_weeks": [
@@ -6707,12 +7022,12 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 603,
-    "codex": 393,
-    "claude": 189,
+    "merged": 612,
+    "codex": 399,
+    "claude": 192,
     "owner": 21,
-    "issues_closed": 403,
-    "per_active_day": 17.7,
+    "issues_closed": 408,
+    "per_active_day": 18.0,
     "active_days": 34,
     "days": 58
    },
