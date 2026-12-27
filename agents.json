@@ -55,30 +55,18 @@
     "blocks": []
    },
    {
-    "pr": 1185,
-    "title": "[PERF-5] Selection masks are written in runs (Move Selected Pixels steps, clipped edits)",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1185",
+    "pr": 1184,
+    "title": "[FX-16] Emboss, Relief and Reduce Noise: no hidden-RGB ghosts, flat areas unchanged, full precision",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1184",
     "stage": "ci",
-    "waits": "CI running: ci-ok, merge-after-review / gate",
+    "waits": "CI running: core (macos-latest), merge-after-review / gate",
     "auto": true,
-    "opened": "2026-12-27T07:55:20Z",
-    "since": "2026-12-27T07:56:23Z",
-    "runner_wait_since": "2026-12-27T08:07:28Z",
-    "blocks": []
-   },
-   {
-    "pr": 1186,
-    "title": "[SHAPES-1] Diamond, Trapezoid, Parallelogram, Triangle and Right Triangle shapes",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1186",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
-    "auto": true,
-    "opened": "2026-12-27T08:09:11Z",
-    "since": "2026-12-27T08:09:14Z",
+    "opened": "2026-12-27T07:41:57Z",
+    "since": "2026-12-27T07:42:59Z",
     "runner_wait_since": null,
     "blocks": [
-     1146,
-     1149
+     1138,
+     1146
     ]
    },
    {
@@ -89,23 +77,23 @@
     "waits": "Waiting for Claude's review",
     "auto": false,
     "opened": "2026-12-27T08:09:45Z",
-    "since": "2026-12-27T08:09:49Z",
+    "since": "2026-12-27T08:37:20Z",
     "runner_wait_since": null,
     "blocks": []
    },
    {
-    "pr": 1184,
-    "title": "[FX-16] Emboss, Relief and Reduce Noise: no hidden-RGB ghosts, flat areas unchanged, full precision",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1184",
-    "stage": "ci_failed",
-    "waits": "CI cancelled, needs a re-run: core (macos-latest)",
+    "pr": 1186,
+    "title": "[SHAPES-1] Diamond, Trapezoid, Parallelogram, Triangle and Right Triangle shapes",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1186",
+    "stage": "fixes",
+    "waits": "Independent audit: 1 accepted finding(s) to fix",
     "auto": true,
-    "opened": "2026-12-27T07:41:57Z",
-    "since": "2026-12-27T08:14:31Z",
+    "opened": "2026-12-27T08:09:11Z",
+    "since": "2026-12-27T08:39:35Z",
     "runner_wait_since": null,
     "blocks": [
-     1138,
-     1146
+     1146,
+     1149
     ]
    },
    {
@@ -116,16 +104,16 @@
     "waits": "Needs you",
     "auto": true,
     "opened": "2026-12-27T07:11:13Z",
-    "since": "2026-12-27T07:49:59Z",
+    "since": "2026-12-27T08:39:50Z",
     "runner_wait_since": null,
     "blocks": []
    }
   ]
  },
- "generated": "2026-12-27T08:26:17+00:00",
+ "generated": "2026-12-27T08:41:59+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 0,
- "active": 5,
+ "agents_working": 1,
+ "active": 4,
  "rows": [
   {
    "issue": 1154,
@@ -142,7 +130,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 1357,
-   "elapsed_seconds": 21400,
+   "elapsed_seconds": 22342,
    "started": "2026-12-27T02:29:37+00:00",
    "finished": null,
    "run_started": null,
@@ -154,41 +142,20 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1145",
    "pr": 1180,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1180",
-   "phase": "owner",
-   "label": "Waiting on you",
-   "agent": false,
+   "phase": "fixing",
+   "label": "Codex is fixing review findings",
+   "agent": true,
    "questions": 0,
    "answers": 0,
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 3265,
-   "elapsed_seconds": 4504,
+   "active_seconds": 3391,
+   "elapsed_seconds": 5446,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1180"
-  },
-  {
-   "issue": 1173,
-   "title": "[SHAPES-1] Diamond, Trapezoid, Parallelogram, Triangle and Right Triangle shapes",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1173",
-   "pr": 1186,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1186",
-   "phase": "review",
-   "label": "Claude is reviewing",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 1026,
-   "elapsed_seconds": 1026,
-   "started": "2026-12-27T08:09:11+00:00",
-   "finished": null,
-   "run_started": "2026-12-27T08:09:14Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52079389783"
+   "run_started": "2026-12-27T08:39:53Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52082739952"
   },
   {
    "issue": 1128,
@@ -204,19 +171,19 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2660,
-   "elapsed_seconds": 2660,
+   "active_seconds": 3602,
+   "elapsed_seconds": 3602,
    "started": "2026-12-27T07:41:57+00:00",
    "finished": null,
    "run_started": "2026-12-27T07:42:00Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52076554383"
   },
   {
-   "issue": 1156,
-   "title": "[PERF-5] Selection masks are written in runs (Move Selected Pixels steps, clipped edits)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1156",
-   "pr": 1185,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1185",
+   "issue": 1173,
+   "title": "[SHAPES-1] Diamond, Trapezoid, Parallelogram, Triangle and Right Triangle shapes",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1173",
+   "pr": 1186,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1186",
    "phase": "merging",
    "label": "Merging",
    "agent": false,
@@ -225,12 +192,12 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1857,
-   "elapsed_seconds": 1857,
-   "started": "2026-12-27T07:55:20+00:00",
+   "active_seconds": 1968,
+   "elapsed_seconds": 1968,
+   "started": "2026-12-27T08:09:11+00:00",
    "finished": null,
-   "run_started": "2026-12-27T07:55:22Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52077932562"
+   "run_started": "2026-12-27T08:09:14Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52079389783"
   },
   {
    "issue": 1091,
@@ -583,7 +550,7 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 5339,
+   "active_seconds": 2845,
    "elapsed_seconds": 18854,
    "started": "2026-12-27T02:00:07+00:00",
    "finished": "2026-12-27T07:14:21+00:00",
@@ -694,6 +661,27 @@
    "finished": "2026-12-27T07:36:04+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1179"
+  },
+  {
+   "issue": 1156,
+   "title": "[PERF-5] Selection masks are written in runs (Move Selected Pixels steps, clipped edits)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1156",
+   "pr": 1185,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1185",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 2206,
+   "elapsed_seconds": 2206,
+   "started": "2026-12-27T07:55:20+00:00",
+   "finished": "2026-12-27T08:32:06+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1185"
   }
  ]
 }
