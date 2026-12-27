@@ -399,8 +399,33 @@ jobs:
             // merge. A compact marker in its own comment opens them; agent-merge
             // refuses until a ready audit re-check posts `audit-fix-resolved`.
             const accepted = findings.filter(f => f.disposition === 'accepted');
-            if (!accepted.length || !(process.env.HEAD_REF || '').startsWith('codex/')) return;
-            const ids = accepted.map(f => String(f.id).replace(/[^\w-]/g, ''));
+            if (!(process.env.HEAD_REF || '').startsWith('codex/')) return;
+            const safeId = id => String(id).replace(/[^\w-]/g, '').slice(0, 40) || 'F';
+            const ids = accepted.map(f => safeId(f.id));
+            // Accepted findings from earlier audits whose markers are still open go
+            // to the same round: its ready re-check closes every open marker, so it
+            // must check them all. Each marker carries only its own findings' text;
+            // an older marker without it can't be handed on, so the owner gets the PR.
+            const comments = await github.paginate(github.rest.issues.listComments, { ...context.repo, issue_number, per_page: 100 });
+            let older = [];
+            let olderUnknown = false;
+            for (const c of comments) {
+              if (c.user?.login !== 'github-actions[bot]') continue;
+              for (const m of (c.body || '').matchAll(/^<!-- audit-fix-(request|resolved) (.*) -->$/gm)) {
+                if (m[1] === 'resolved') { older = []; olderUnknown = false; continue; }
+                let rec = null;
+                try { rec = JSON.parse(m[2]); } catch {}
+                if (Array.isArray(rec?.details)) older.push(...rec.details);
+                else olderUnknown = true;
+              }
+            }
+            // Nothing new and nothing earlier that can be handed on: nothing to do.
+            if (!accepted.length && (!older.length || olderUnknown)) return;
+            const tag = String(process.env.SHA).slice(0, 7);
+            const own = accepted.map(f => ({ id: `${safeId(f.id)}_${tag}`,
+              severity: safeId(f.severity), summary: String(f.summary || ''), fix: String(f.fix || '') }));
+            const details = [...older, ...own];
+            const allIds = details.map(f => safeId(f.id)).join(', ');
             // Let Claude's own review of this commit finish first: the audit round
             // re-checks only its own fixes, so it may only follow a Ready review.
             const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -417,49 +442,29 @@ jobs:
             const reviewReady = review?.state === 'success' ||
               review?.description === 'Claude: ready; accepted audit findings open';
             await github.rest.repos.createCommitStatus({ ...context.repo, sha: process.env.SHA, state: 'failure',
-              context: 'agent-review', description: `Independent audit: ${ids.length} accepted finding(s) to fix` });
+              context: 'agent-review', description: `Independent audit: ${details.length} accepted finding(s) to fix` });
             try { await github.rest.issues.removeLabel({ ...context.repo, issue_number, name: 'agent-ready' }); }
             catch (e) { if (e.status !== 404) throw e; }
-            // Accepted findings from earlier audits whose markers are still open go
-            // to the same round: its ready re-check closes every open marker, so it
-            // must check them all. Markers carry each finding's text for this; an
-            // older marker without it can't be handed on, so the owner gets the PR.
-            const comments = await github.paginate(github.rest.issues.listComments, { ...context.repo, issue_number, per_page: 100 });
-            let older = [];
-            let olderUnknown = false;
-            for (const c of comments) {
-              if (c.user?.login !== 'github-actions[bot]') continue;
-              for (const m of (c.body || '').matchAll(/^<!-- audit-fix-(request|resolved) (.*) -->$/gm)) {
-                if (m[1] === 'resolved') { older = []; olderUnknown = false; continue; }
-                let rec = null;
-                try { rec = JSON.parse(m[2]); } catch {}
-                if (Array.isArray(rec?.details)) older.push(...rec.details);
-                else olderUnknown = true;
-              }
-            }
-            const tag = String(process.env.SHA).slice(0, 7);
-            const details = [...older, ...accepted.map(f => ({ id: `${f.id}@${tag}`,
-              severity: String(f.severity || ''), summary: String(f.summary || ''), fix: String(f.fix || '') }))];
             // The round fixes the PR head, so the review it follows must be of that head.
             const { data: now } = await github.rest.pulls.get({ ...context.repo, pull_number: issue_number });
             const headMoved = now.head.sha !== process.env.SHA;
             // `<` and `>` escaped, so finding text can't end the HTML comment early.
-            const json = JSON.stringify({ commit: process.env.SHA, findings: ids, details })
+            const json = JSON.stringify({ commit: process.env.SHA, findings: ids, details: own })
               .replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
             const marker = `<!-- audit-fix-request ${json} -->`;
             if (reviewReady && !olderUnknown && !headMoved) {
               core.setOutput('fixes', [`Fix these findings from the independent audit (${process.env.AUDIT_URL}) and from any earlier audit still open, accepted by the architect. Stay within the files this PR already changes.`,
-                ...details.map(f => `- ${f.id} (${f.severity}): ${f.summary}\n  Fix: ${f.fix}`)].join('\n'));
+                ...details.map(f => `- ${safeId(f.id)} (${safeId(f.severity)}): ${f.summary}\n  Fix: ${f.fix}`)].join('\n'));
               core.setOutput('expect_sha', process.env.SHA);
               await github.rest.issues.createComment({ ...context.repo, issue_number,
-                body: `${marker}\nAccepted audit findings ${details.map(f => f.id).join(', ')} go to Codex now; this PR won't merge until a re-check confirms them fixed.` });
+                body: `${marker}\nAccepted audit findings ${allIds} go to Codex now; this PR won't merge until a re-check confirms them fixed.` });
             } else {
               const why = headMoved ? `the PR moved past the audited commit (now \`${now.head.sha.slice(0, 7)}\`)`
                 : olderUnknown ? 'an earlier open audit marker has no finding text to hand on'
                 : `Claude's review of this commit ${review ? `came back \`${review.description}\`` : 'had not finished'}`;
               await github.rest.issues.addLabels({ ...context.repo, issue_number, labels: ['needs-owner'] });
               await github.rest.issues.createComment({ ...context.repo, issue_number,
-                body: `${marker}\n@Hoshiko86 accepted audit findings ${details.map(f => f.id).join(', ')} were not sent to Codex because ${why}. Auto-merge stays blocked; this PR needs you.` });
+                body: `${marker}\n@Hoshiko86 accepted audit findings ${allIds} were not sent to Codex because ${why}. Auto-merge stays blocked; this PR needs you.` });
             }
 
   # What the audit cost (owner, 2026-12-25): the Codex CLI prints "tokens used"
