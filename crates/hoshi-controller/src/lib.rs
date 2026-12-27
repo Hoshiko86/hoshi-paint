@@ -46,6 +46,7 @@ mod shape_api;
 mod tool_id;
 mod tools;
 mod viewport;
+pub use composite_cache::RenderStats;
 use editing::{EditState, Gesture};
 pub use error::ControllerError;
 pub use hoshi_core::convert;
@@ -172,6 +173,20 @@ impl Default for Controller {
 }
 
 impl Controller {
+    /// Returns cumulative tile work without changing the cache.
+    #[cfg(feature = "test-support")]
+    #[doc(hidden)]
+    pub fn render_stats(&self) -> RenderStats {
+        self.composite_cache.borrow().stats
+    }
+
+    /// Zeros the work counters while preserving cached tiles.
+    #[cfg(feature = "test-support")]
+    #[doc(hidden)]
+    pub fn reset_render_stats(&mut self) {
+        self.composite_cache.get_mut().stats = RenderStats::default();
+    }
+
     pub fn new(width: u32, height: u32) -> Result<Self, Error> {
         Ok(Self::from_document(Document::new(width, height)?))
     }
