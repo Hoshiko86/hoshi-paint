@@ -67,6 +67,26 @@ impl Document {
     }
 }
 
+struct TileBuffer {
+    bytes: Vec<u8>,
+    _memory: MemoryReservation,
+}
+
+impl TileBuffer {
+    fn new(size: usize) -> Result<Self, ProjectError> {
+        let memory = MemoryReservation::new(size as u64).map_err(|_| ProjectError::MemoryLimit)?;
+        let mut bytes = Vec::new();
+        bytes
+            .try_reserve_exact(size)
+            .map_err(|_| ProjectError::MemoryLimit)?;
+        bytes.resize(size, 0);
+        Ok(Self {
+            bytes,
+            _memory: memory,
+        })
+    }
+}
+
 struct CheckedReader<R> {
     inner: R,
     crc: crc32fast::Hasher,
@@ -160,8 +180,12 @@ impl<R: Read> CheckedReader<R> {
         if u64::from(tile_count) > u64::from(columns) * u64::from(rows) {
             return Err(ProjectError::InvalidData);
         }
-        let _coordinates = MemoryReservation::new(u64::from(tile_count) * 32)
-            .map_err(|_| ProjectError::MemoryLimit)?;
+        // A lone V3 tile needs no duplicate tracking at the save-time budget.
+        let track = version != 3 || tile_count > 1;
+        let mut decoded = None;
+        let _coordinates =
+            MemoryReservation::new(if track { u64::from(tile_count) * 32 } else { 0 })
+                .map_err(|_| ProjectError::MemoryLimit)?;
         let mut seen = std::collections::HashSet::new();
         for _ in 0..tile_count {
             let (tx, ty) = (self.number()?, self.number()?);
@@ -170,14 +194,16 @@ impl<R: Read> CheckedReader<R> {
             }
             // Do not allocate a huge coordinate table solely because an
             // untrusted header declared many tiles; grow as data arrives.
-            seen.try_reserve(1).map_err(|_| ProjectError::MemoryLimit)?;
-            if !seen.insert((tx, ty)) {
-                return Err(ProjectError::InvalidData);
+            if track {
+                seen.try_reserve(1).map_err(|_| ProjectError::MemoryLimit)?;
+                if !seen.insert((tx, ty)) {
+                    return Err(ProjectError::InvalidData);
+                }
             }
             let (x0, y0) = (tx * TILE_SIZE, ty * TILE_SIZE);
 
             if version == 3 {
-                self.tile(&mut pixels, x0, y0)?;
+                self.tile(&mut pixels, x0, y0, &mut decoded)?;
             } else {
                 for y in y0..(y0 + TILE_SIZE).min(height) {
                     for x in x0..(x0 + TILE_SIZE).min(width) {
@@ -191,40 +217,65 @@ impl<R: Read> CheckedReader<R> {
         Ok(pixels)
     }
 
-    fn tile(&mut self, pixels: &mut PixelStore, x0: u32, y0: u32) -> Result<(), ProjectError> {
+    fn tile(
+        &mut self,
+        pixels: &mut PixelStore,
+        x0: u32,
+        y0: u32,
+        decoded: &mut Option<TileBuffer>,
+    ) -> Result<(), ProjectError> {
         let [codec] = self.array()?;
         let length = self.number()? as usize;
         let width = (pixels.width() - x0).min(TILE_SIZE);
         let height = (pixels.height() - y0).min(TILE_SIZE);
         let size = (width * height * 4) as usize;
-        let _decoded =
-            MemoryReservation::new(size as u64).map_err(|_| ProjectError::MemoryLimit)?;
-        let mut raw = vec![0; size];
+        let stride = width as usize * 4;
         match codec {
-            0 if length == size => self.bytes(&mut raw)?,
+            0 if length == size => {
+                *decoded = None;
+                let mut row = [0; TILE_SIZE as usize * 4];
+                let (row, _) = row.split_at_mut(stride);
+                for y in y0..y0 + height {
+                    self.bytes(row)?;
+                    Self::store_row(pixels, x0, y, row)?;
+                }
+            }
             1 if length <= lz4_flex::block::get_maximum_output_size(size) => {
-                let _encoded =
-                    MemoryReservation::new(length as u64).map_err(|_| ProjectError::MemoryLimit)?;
-                let mut block = vec![0; length];
-                self.bytes(&mut block)?;
-                let filled = lz4_flex::block::decompress_into(&block, &mut raw)
+                let buffer = match decoded {
+                    Some(buffer) if buffer.bytes.len() >= size => buffer,
+                    _ => {
+                        *decoded = None;
+                        decoded.insert(TileBuffer::new(size)?)
+                    }
+                };
+                let (raw, _) = buffer.bytes.split_at_mut(size);
+                let mut block = TileBuffer::new(length)?;
+                self.bytes(&mut block.bytes)?;
+                let filled = lz4_flex::block::decompress_into(&block.bytes, raw)
                     .map_err(|_| ProjectError::InvalidData)?;
                 if filled != size {
                     return Err(ProjectError::InvalidData);
+                }
+                drop(block);
+                for (y, row) in (y0..).zip(raw.chunks_exact(stride)) {
+                    Self::store_row(pixels, x0, y, row)?;
                 }
             }
             0 | 1 => return Err(ProjectError::InvalidData),
             _ => return Err(ProjectError::NewerFeature),
         }
-        let colors = raw.as_chunks::<4>().0;
+        Ok(())
+    }
+
+    fn store_row(pixels: &mut PixelStore, x0: u32, y: u32, row: &[u8]) -> Result<(), ProjectError> {
         let c = pixels.background();
-        if colors.iter().all(|&rgba| rgba == [c.r, c.g, c.b, c.a]) {
-            return Ok(());
-        }
-        for (i, &[r, g, b, a]) in (0..width * height).zip(colors) {
-            pixels
-                .set(x0 + i % width, y0 + i / width, Color::rgba(r, g, b, a))
-                .map_err(|_| ProjectError::MemoryLimit)?;
+        for (x, &[r, g, b, a]) in (x0..).zip(row.as_chunks::<4>().0) {
+            let color = Color::rgba(r, g, b, a);
+            if color != c {
+                pixels
+                    .set(x, y, color)
+                    .map_err(|_| ProjectError::MemoryLimit)?;
+            }
         }
         Ok(())
     }

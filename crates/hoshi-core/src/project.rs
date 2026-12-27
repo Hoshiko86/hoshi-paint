@@ -268,28 +268,39 @@ struct CheckedWriter<W> {
 impl<W: Write> CheckedWriter<W> {
     fn tile(&mut self, colors: &[Color]) -> Result<(), ProjectError> {
         let size = colors.len() * 4;
-        let scratch = size + lz4_flex::block::get_maximum_output_size(size);
-        let Ok(_memory) = MemoryReservation::new(scratch as u64) else {
-            self.bytes(&[0])?;
-            self.number(u32::try_from(size).map_err(|_| ProjectError::InvalidDocument)?)?;
-            for c in colors {
-                self.bytes(&[c.r, c.g, c.b, c.a])?;
-            }
-            return Ok(());
-        };
-        let mut raw = Vec::with_capacity(size);
+        let bound = lz4_flex::block::get_maximum_output_size(size);
+        if let Ok(_memory) = MemoryReservation::new((size + bound) as u64)
+            && let Some((codec, payload)) = Self::encode_tile(colors, bound)
+        {
+            self.bytes(&[codec])?;
+            self.number(u32::try_from(payload.len()).map_err(|_| ProjectError::InvalidDocument)?)?;
+            return self.bytes(&payload);
+        }
+
+        self.bytes(&[0])?;
+        self.number(u32::try_from(size).map_err(|_| ProjectError::InvalidDocument)?)?;
+        for c in colors {
+            self.bytes(&[c.r, c.g, c.b, c.a])?;
+        }
+        Ok(())
+    }
+
+    fn encode_tile(colors: &[Color], bound: usize) -> Option<(u8, Vec<u8>)> {
+        let mut raw = Vec::new();
+        raw.try_reserve(colors.len() * 4).ok()?;
+        let mut compressed = Vec::new();
+        compressed.try_reserve(bound).ok()?;
+        compressed.resize(bound, 0);
         for c in colors {
             raw.extend_from_slice(&[c.r, c.g, c.b, c.a]);
         }
-        let compressed = lz4_flex::block::compress(&raw);
-        let (codec, payload) = if compressed.len() < size {
-            (1, compressed)
+        let length = lz4_flex::block::compress_into(&raw, &mut compressed).ok()?;
+        if length < raw.len() {
+            compressed.truncate(length);
+            Some((1, compressed))
         } else {
-            (0, raw)
-        };
-        self.bytes(&[codec])?;
-        self.number(u32::try_from(payload.len()).map_err(|_| ProjectError::InvalidDocument)?)?;
-        self.bytes(&payload)
+            Some((0, raw))
+        }
     }
 
     fn bytes(&mut self, bytes: &[u8]) -> Result<(), ProjectError> {
@@ -659,22 +670,25 @@ mod streaming_tests {
             return;
         }
 
-        let mut d = Document::new(16, 16).unwrap();
-        Arc::make_mut(&mut d.state.layers[0].pixels)
-            .set(0, 0, Color::rgba(1, 2, 3, 4))
-            .unwrap();
+        let make_document = || {
+            let mut d = Document::new(16, 16).unwrap();
+            Arc::make_mut(&mut d.state.layers[0].pixels)
+                .set(0, 0, Color::rgba(1, 2, 3, 4))
+                .unwrap();
+            d
+        };
+        let d = make_document();
         let budget = memory_budget();
         configure_memory_budget(memory_usage()).unwrap();
         let mut bytes = Vec::new();
         d.write_project(&mut bytes).unwrap();
-        configure_memory_budget(budget).unwrap();
+        drop(d);
         let size = 16 * 16 * 4;
         let codec = bytes.len() - 4 - size - 5; // checksum, payload, codec and length
         assert_eq!(bytes[codec], 0);
-        assert_eq!(
-            Document::decode_project(&bytes).unwrap().snapshot(),
-            d.snapshot()
-        );
+        let loaded = Document::decode_project(&bytes).unwrap();
+        configure_memory_budget(budget).unwrap();
+        assert_eq!(loaded.snapshot(), make_document().snapshot());
     }
 
     #[test]
