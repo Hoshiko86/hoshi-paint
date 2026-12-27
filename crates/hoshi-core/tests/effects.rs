@@ -3233,3 +3233,49 @@ fn square_blur_matches_direct_kernel_across_tiles() {
         }
     }
 }
+
+#[test]
+fn square_blur_preserves_hidden_rgb_and_sparse_tiles() {
+    let mut src = PixelStore::new(300, 3, Color::rgba(19, 83, 201, 0));
+    src.set(1, 1, Color::rgba(255, 0, 0, 0)).unwrap();
+    src.set(2, 1, Color::TRANSPARENT).unwrap();
+    for gamma in [0, 1] {
+        let out = render_layer(square_blur(), &blur_params(2, gamma), &src).unwrap();
+        assert_eq!(out.to_vec(), src.to_vec());
+        assert_eq!(out.allocated_bytes(), src.allocated_bytes());
+    }
+}
+
+#[test]
+fn square_blur_srgb_rounds_linear_midpoint_up() {
+    let mut src = PixelStore::new(2, 1, Color::rgba(9, 9, 9, 255));
+    src.set(1, 0, Color::rgba(10, 10, 10, 255)).unwrap();
+    let out = render_layer(square_blur(), &blur_params(1, 0), &src).unwrap();
+    // Both codes are linear, so the exact midpoint is 9.5.
+    assert_eq!(out.to_vec(), vec![Color::rgba(10, 10, 10, 255); 2]);
+}
+
+#[test]
+fn square_blur_max_radius_matches_direct_kernel_at_clipped_edges() {
+    let src = histogram_tile_source();
+    let rows: Vec<Vec<_>> = (0..300)
+        .map(|y| (0..300).map(|x| src.get(x, y)).collect())
+        .collect();
+    let decode = blur_decode_table();
+    let outputs =
+        [0, 1].map(|gamma| render_layer(square_blur(), &blur_params(200, gamma), &src).unwrap());
+    for (x, y) in [
+        (0, 0),
+        (99, 99),
+        (128, 127),
+        (200, 201),
+        (255, 256),
+        (299, 299),
+    ] {
+        assert_eq!(
+            outputs.each_ref().map(|out| out.get(x, y)),
+            direct_blur(&rows, x as usize, y as usize, 200, &decode, |_, _, _| 1),
+            "({x}, {y})"
+        );
+    }
+}

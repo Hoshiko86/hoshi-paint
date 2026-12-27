@@ -122,7 +122,7 @@ pub(super) struct Sums {
     alpha: i64,
     rgb: [i64; 3],
     linear: [f64; 3],
-    linear_weight: f64,
+    nonlinear_weight: [i64; 3],
 }
 
 impl Sums {
@@ -134,41 +134,56 @@ impl Sums {
         let weight = wy * i64::from(c.a);
         self.alpha += weight;
         let channels = [c.r, c.g, c.b];
+        for (sum, channel) in self.rgb.iter_mut().zip(channels) {
+            *sum += weight * i64::from(channel);
+        }
         if let Some(table) = table {
             let w = signed_f64(weight);
-            self.linear_weight += w;
-            for (sum, channel) in self.linear.iter_mut().zip(channels) {
-                *sum += w * table[usize::from(channel)];
-            }
-        } else {
-            for (sum, channel) in self.rgb.iter_mut().zip(channels) {
-                *sum += weight * i64::from(channel);
+            for (i, channel) in channels.into_iter().enumerate() {
+                self.linear[i] += w * table[usize::from(channel)];
+                if channel > 10 {
+                    self.nonlinear_weight[i] += weight;
+                }
             }
         }
     }
 
+    /// Negative weights remove a departing column from a sliding window.
     pub(super) fn add_column(&mut self, column: &Self, wx: i64) {
         self.wa += wx * column.wa;
         self.alpha += wx * column.alpha;
         for (sum, value) in self.rgb.iter_mut().zip(column.rgb) {
             *sum += wx * value;
         }
-        self.linear_weight += signed_f64(wx) * column.linear_weight;
+        for (sum, value) in self
+            .nonlinear_weight
+            .iter_mut()
+            .zip(column.nonlinear_weight)
+        {
+            *sum += wx * value;
+        }
         for (sum, value) in self.linear.iter_mut().zip(column.linear) {
             *sum += signed_f64(wx) * value;
         }
     }
 
-    pub(super) fn color(self) -> Color {
+    /// Tests the unrounded alpha sum, including faint contributions.
+    pub(super) fn has_alpha(&self) -> bool {
+        self.alpha != 0
+    }
+
+    pub(super) fn color(&self) -> Color {
         if self.wa == 0 || self.alpha == 0 {
             return Color::TRANSPARENT;
         }
-        let [r, g, b] = if self.linear_weight > 0.0 {
-            self.linear.map(|v| encode(v / self.linear_weight))
-        } else {
-            self.rgb
-                .map(|v| channel_u8((v + self.alpha / 2) / self.alpha))
-        };
+        let [r, g, b] = std::array::from_fn(|i| {
+            // In the linear segment the transfer factors cancel exactly.
+            if self.nonlinear_weight[i] == 0 {
+                channel_u8((self.rgb[i] + self.alpha / 2) / self.alpha)
+            } else {
+                encode(self.linear[i] / signed_f64(self.alpha))
+            }
+        });
         Color::rgba(r, g, b, channel_u8((self.alpha + self.wa / 2) / self.wa))
     }
 }

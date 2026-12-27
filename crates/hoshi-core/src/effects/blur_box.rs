@@ -45,7 +45,7 @@ impl Effect for SquareBlur {
 
         let table = (params.choice(1) == Some(0)).then(|| std::array::from_fn(decode));
         let (width, height) = src.canvas_size();
-        let (left, _, right, _) = src.tile_rect();
+        let (left, top, right, _) = src.tile_rect();
         let start = left.saturating_sub(radius);
         let end = right.saturating_add(radius).min(width);
         let count = pixel_index(end - start)?;
@@ -56,30 +56,61 @@ impl Effect for SquareBlur {
             .try_reserve_exact(count)
             .map_err(|_| EffectError::MemoryLimit)?;
 
+        for sx in start..end {
+            let mut column = Sums::default();
+            for sy in top.saturating_sub(radius)..=top.saturating_add(radius).min(height - 1) {
+                column.sample(src.get(sx.into(), sy.into()), 1, table.as_ref());
+            }
+            columns.push(column);
+        }
+
+        let mut total = Sums::default();
         for (x, y, pixel) in out.pixels_mut() {
             if x == left {
-                columns.clear();
-                for sx in start..end {
-                    let mut column = Sums::default();
-                    for sy in y.saturating_sub(radius)..=y.saturating_add(radius).min(height - 1) {
-                        column.sample(src.get(sx.into(), sy.into()), 1, table.as_ref());
-                    }
-                    columns.push(column);
+                if y != top {
+                    slide_columns(&mut columns, src, start, y, radius, table.as_ref());
+                }
+                total = Sums::default();
+                for column in columns.iter().take(pixel_index(left + radius - start + 1)?) {
+                    total.add_column(column, 1);
+                }
+            } else {
+                if let Some(sx) = x.checked_sub(radius + 1)
+                    && let Some(column) = columns.get(pixel_index(sx - start)?)
+                {
+                    total.add_column(column, -1);
+                }
+                if let Some(column) = columns.get(pixel_index(x + radius - start)?) {
+                    total.add_column(column, 1);
                 }
             }
-            // Slide a clipped window over the same vertical sums for this row.
-            let first = x.saturating_sub(radius);
-            let last = x.saturating_add(radius).min(width - 1);
-            let mut total = Sums::default();
-            for column in columns
-                .iter()
-                .skip(pixel_index(first - start)?)
-                .take(pixel_index(last - first + 1)?)
-            {
-                total.add_column(column, 1);
-            }
-            *pixel = total.color();
+            *pixel = if total.has_alpha() {
+                total.color()
+            } else {
+                src.get(x.into(), y.into())
+            };
         }
         Ok(())
+    }
+}
+
+fn slide_columns(
+    columns: &mut [Sums],
+    src: &SourceView<'_>,
+    start: u32,
+    y: u32,
+    radius: u32,
+    table: Option<&[f64; 256]>,
+) {
+    let leaving = y.checked_sub(radius + 1);
+    let entering = y + radius;
+    let (_, height) = src.canvas_size();
+    for (sx, column) in (start..).zip(columns) {
+        if let Some(sy) = leaving {
+            column.sample(src.get(sx.into(), sy.into()), -1, table);
+        }
+        if entering < height {
+            column.sample(src.get(sx.into(), entering.into()), 1, table);
+        }
     }
 }
