@@ -221,6 +221,36 @@ impl Document {
         Ok(())
     }
 
+    /// Reports completion of flood, trace and replace for the release timing test.
+    #[cfg(feature = "test-support")]
+    #[doc(hidden)]
+    pub fn profile_wand(
+        &self,
+        seed: (u32, u32),
+        sampling: FloodSampling,
+        mut checkpoint: impl FnMut(),
+    ) -> Result<(), flood::Error> {
+        let mask = self.flood_region(
+            seed,
+            Tolerance::DEFAULT,
+            FloodMode::Contiguous,
+            ToleranceAlpha::Premultiplied,
+            sampling,
+        )?;
+        checkpoint();
+        let (traced, _reservation) = flood::trace(&mask)?;
+        drop(mask);
+        checkpoint();
+        let _next = Selection::combine(
+            self.selection(),
+            SelectionShape::Traced(&traced),
+            CombineMode::Replace,
+            (self.width(), self.height()),
+        )?;
+        checkpoint();
+        Ok(())
+    }
+
     /// Samples the committed image or active layer, including floating pixels.
     pub(crate) fn flood_region(
         &self,
@@ -241,14 +271,23 @@ impl Document {
             .as_deref()
             .filter(|floating| floating.layer == self.selected_layer());
         let image = self.sampler(false);
-        let sample = |x, y| match sampling {
+        let sample = |y, columns: std::ops::Range<u32>, row: &mut [crate::Color]| match sampling {
             FloodSampling::Layer => {
-                let stored = layer.pixels.get(x, y);
-                floating.map_or(stored, |floating| {
-                    floating.pixel(stored, x, y, self.pixel_resampling)
-                })
+                layer.pixels.read_row(y, columns.clone(), row);
+                if let Some(floating) = floating.filter(|f| {
+                    f.affected_bounds()
+                        .any(|(_, top, _, bottom)| (top..bottom).contains(&y))
+                }) {
+                    for (x, pixel) in columns.zip(row) {
+                        *pixel = floating.pixel(*pixel, x, y, self.pixel_resampling);
+                    }
+                }
             }
-            FloodSampling::Image => image.pixel(x, y),
+            FloodSampling::Image => {
+                for (x, pixel) in columns.zip(row) {
+                    *pixel = image.pixel(x, y);
+                }
+            }
         };
         flood::flood_mask(
             sample,
