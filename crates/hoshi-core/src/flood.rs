@@ -5,7 +5,7 @@ use crate::{
     mask::{MaskStore, TileView},
     polygon::PolygonSet,
 };
-use std::collections::HashSet;
+use std::{collections::HashSet, ops::Range};
 
 /// Which matching pixels belong to the fill.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -81,7 +81,7 @@ pub enum Error {
 
 /// Samples only canvas coordinates, comparing every candidate to the original seed.
 pub(crate) fn flood_mask(
-    sample: impl Fn(u32, u32) -> Color,
+    sample: impl Fn(u32, &mut [Color]),
     width: u32,
     height: u32,
     seed: (u32, u32),
@@ -93,34 +93,57 @@ pub(crate) fn flood_mask(
     if x >= width || y >= height {
         return Err(Error::SeedOutsideCanvas { x, y });
     }
-    if tolerance.0 == 100 {
+    if tolerance.is_full() {
         return Ok(MaskStore::new(width, height, 255));
     }
-    let color = sample(x, y);
-    let matches = |x, y| tolerance.matches(color, sample(x, y), alpha);
+    let mut row = scratch(width, Color::TRANSPARENT)?;
+    sample(y, &mut row);
+    let color = *row.get(x as usize).ok_or(crate::Error::InvalidDimensions)?;
+    let matches = |pixel| tolerance.matches(color, pixel, alpha);
     let mut mask = MaskStore::new(width, height, 0);
     match mode {
         FloodMode::Global => {
-            for y in 0..height {
-                for x in 0..width {
-                    if matches(x, y) {
-                        mask.set_max(x, y, 255)?;
-                    }
+            for next in std::iter::once(y).chain((0..height).filter(|&n| n != y)) {
+                if next != y {
+                    sample(next, &mut row);
                 }
+                discover(&mut mask, next, 0..width, &row, &[], matches, None)?;
             }
         }
         FloodMode::Contiguous => {
+            let mut visited = scratch(width, 0)?;
             let mut pending = Vec::new();
-            discover(&mut mask, x, y, width, &matches, &mut pending)?;
-            while let Some((left, end, row)) = pending.pop() {
-                for next in [row.checked_sub(1), (row + 1 < height).then_some(row + 1)]
+            discover(
+                &mut mask,
+                y,
+                x..x + 1,
+                &row,
+                &visited,
+                matches,
+                Some(&mut pending),
+            )?;
+            while let Some((span, y)) = pending.pop() {
+                for next in [y.checked_sub(1), (y + 1 < height).then_some(y + 1)]
                     .into_iter()
                     .flatten()
                 {
-                    let mut col = left;
-                    while col < end {
-                        col = discover(&mut mask, col, next, width, &matches, &mut pending)?;
+                    mask.get_run(next, 0..width, &mut visited);
+                    if visited
+                        .get(span.start as usize..span.end as usize)
+                        .is_some_and(|s| !s.contains(&0))
+                    {
+                        continue;
                     }
+                    sample(next, &mut row);
+                    discover(
+                        &mut mask,
+                        next,
+                        span.clone(),
+                        &row,
+                        &visited,
+                        matches,
+                        Some(&mut pending),
+                    )?;
                 }
             }
         }
@@ -128,36 +151,49 @@ pub(crate) fn flood_mask(
     Ok(mask)
 }
 
-// Mark a whole run when discovered. The mask doubles as the visited set.
-// Return the next column to inspect on this scanline.
+fn scratch<T: Copy>(width: u32, value: T) -> Result<Vec<T>, crate::Error> {
+    let mut row = Vec::new();
+    row.try_reserve_exact(width as usize)
+        .map_err(|_| crate::Error::MemoryLimit)?;
+    row.resize(width as usize, value);
+    Ok(row)
+}
+
+// Each previously discovered run is maximal, so expansion from an unvisited
+// match cannot cross into a visited run. Only the initial probe needs a check.
 fn discover(
     mask: &mut MaskStore,
-    x: u32,
     y: u32,
-    width: u32,
-    matches: &impl Fn(u32, u32) -> bool,
-    pending: &mut Vec<(u32, u32, u32)>,
-) -> Result<u32, crate::Error> {
-    let available = |x| mask.get(x, y) == 0 && matches(x, y);
-    if !available(x) {
-        return Ok(x + 1);
+    span: Range<u32>,
+    row: &[Color],
+    visited: &[u8],
+    matches: impl Fn(Color) -> bool,
+    mut pending: Option<&mut Vec<(Range<u32>, u32)>>,
+) -> Result<(), crate::Error> {
+    let hit = |x: u32| row.get(x as usize).is_some_and(|&pixel| matches(pixel));
+    let mut x = span.start;
+    while x < span.end {
+        if visited.get(x as usize).is_some_and(|&v| v != 0) || !hit(x) {
+            x += 1;
+            continue;
+        }
+        let mut left = x;
+        while left > 0 && hit(left - 1) {
+            left -= 1;
+        }
+        x += 1;
+        while hit(x) {
+            x += 1;
+        }
+        mask.set_run(y, left..x, 255)?;
+        if let Some(queue) = &mut pending {
+            queue
+                .try_reserve(1)
+                .map_err(|_| crate::Error::MemoryLimit)?;
+            queue.push((left..x, y));
+        }
     }
-    let mut left = x;
-    while left > 0 && available(left - 1) {
-        left -= 1;
-    }
-    let mut end = x + 1;
-    while end < width && available(end) {
-        end += 1;
-    }
-    for col in left..end {
-        mask.set_max(col, y, 255)?;
-    }
-    pending
-        .try_reserve(1)
-        .map_err(|_| crate::Error::MemoryLimit)?;
-    pending.push((left, end, y));
-    Ok(end)
+    Ok(())
 }
 
 // Signed coordinates leave space for a one-pixel border even at u32::MAX.
@@ -288,6 +324,106 @@ mod tests {
 
     const BLACK: Color = Color::rgba(0, 0, 0, 255);
     const WHITE: Color = Color::rgba(255, 255, 255, 255);
+
+    // Adapt the existing pixel fixtures to the scanline interface.
+    fn flood_mask(
+        sample: impl Fn(u32, u32) -> Color,
+        width: u32,
+        height: u32,
+        seed: (u32, u32),
+        tolerance: Tolerance,
+        mode: FloodMode,
+        alpha: ToleranceAlpha,
+    ) -> Result<MaskStore, Error> {
+        super::flood_mask(
+            |y, row| {
+                for (x, pixel) in (0..width).zip(row) {
+                    *pixel = sample(x, y);
+                }
+            },
+            width,
+            height,
+            seed,
+            tolerance,
+            mode,
+            alpha,
+        )
+    }
+
+    #[test]
+    fn scanlines_match_pixel_flood_at_tolerance_and_tile_boundaries() {
+        let width = TILE_SIZE + 7;
+        let height = TILE_SIZE + 1;
+        for (seed, candidates) in [
+            (
+                BLACK,
+                vec![
+                    Color::rgba(127, 0, 0, 255),
+                    Color::rgba(0, 128, 0, 255),
+                    WHITE,
+                    Color::rgba(0, 0, 0, 127),
+                    Color::rgba(0, 0, 51, 255),
+                    Color::rgba(0, 0, 52, 255),
+                ],
+            ),
+            (Color::rgba(0, 0, 0, 64), vec![Color::rgba(255, 0, 0, 64)]),
+            (Color::TRANSPARENT, vec![Color::rgba(1, 0, 0, 0)]),
+        ] {
+            let pixel = |x: u32, y: u32| {
+                if y == TILE_SIZE - 1 || x == 0 {
+                    seed
+                } else if x == TILE_SIZE - 1 || y == 0 {
+                    WHITE
+                } else {
+                    candidates[(x + y) as usize % candidates.len()]
+                }
+            };
+            for percent in [0, 20, 50, 100] {
+                let tolerance = Tolerance::new(percent).unwrap();
+                for alpha in [Premultiplied, Straight] {
+                    for mode in [Global, Contiguous] {
+                        let start = (TILE_SIZE, TILE_SIZE - 1);
+                        let actual =
+                            flood_mask(pixel, width, height, start, tolerance, mode, alpha)
+                                .unwrap();
+                        let mut expected = MaskStore::new(width, height, 0);
+                        let mut stack = vec![start];
+                        if mode == Global {
+                            stack.extend((0..height).flat_map(|y| (0..width).map(move |x| (x, y))));
+                        }
+                        while let Some((x, y)) = stack.pop() {
+                            if x >= width
+                                || y >= height
+                                || expected.get(x, y) != 0
+                                || !tolerance.matches(seed, pixel(x, y), alpha)
+                            {
+                                continue;
+                            }
+                            expected.set_max(x, y, 255).unwrap();
+                            if mode == Contiguous {
+                                stack.extend([
+                                    (x.saturating_sub(1), y),
+                                    (x + 1, y),
+                                    (x, y.saturating_sub(1)),
+                                    (x, y + 1),
+                                ]);
+                            }
+                        }
+                        assert_eq!(actual.covered_bounds(), expected.covered_bounds());
+                        for y in 0..height {
+                            for x in 0..width {
+                                assert_eq!(
+                                    actual.get(x, y),
+                                    expected.get(x, y),
+                                    "{mode:?} {alpha:?} {percent} at {x},{y}"
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     #[test]
     fn checkerboard_and_barrier() {

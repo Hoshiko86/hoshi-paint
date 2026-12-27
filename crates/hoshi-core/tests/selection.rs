@@ -529,3 +529,84 @@ fn polygons_clip_to_the_canvas_and_empty_replace_deselects() {
         }
     }
 }
+
+#[test]
+fn wand_profile_checks_all_three_stages_without_committing_a_selection() {
+    let mut doc = Document::new(16, 16).unwrap();
+    doc.select(rectangle(2., 2., 4., 4.), SelectionMode::Replace)
+        .unwrap();
+    let before = doc.selection_contours();
+    let history = doc.undo_len();
+    let mut checkpoints = 0;
+    doc.profile_wand((0, 0), FloodSampling::Layer, || checkpoints += 1)
+        .unwrap();
+    assert_eq!(checkpoints, 3);
+    assert_eq!(doc.selection_contours(), before);
+    assert_eq!(doc.undo_len(), history);
+    assert_eq!(
+        doc.profile_wand((16, 0), FloodSampling::Image, || checkpoints += 1),
+        Err(FloodError::SeedOutsideCanvas { x: 16, y: 0 })
+    );
+    assert_eq!(checkpoints, 3);
+}
+
+#[test]
+#[ignore = "release profiling only"]
+fn wand_timing() {
+    use std::time::Instant;
+
+    let mut doc = Document::new(2048, 2048).unwrap();
+    for layer in 0..8 {
+        if layer > 0 {
+            doc.add_layer(format!("layer {layer}")).unwrap();
+        }
+        let color = Color::rgba(40 + 25 * layer, 180 - 15 * layer, 160, 160);
+        let offset = i32::from(layer) * 42;
+        for (x, y, width, height) in [
+            (64, 96, 936, 664),
+            (620, 430, 940, 750),
+            (260, 1060, 1120, 600),
+        ] {
+            doc.begin_shape(Shape::new(
+                ShapeKind::Rectangle,
+                x + offset,
+                y + offset,
+                width,
+                height,
+                ShapeStyle::Fill(color),
+            ))
+            .unwrap();
+            assert!(doc.commit_shape().unwrap());
+        }
+        let offset = f64::from(offset);
+        for y in [330., 920.] {
+            doc.begin_stroke(
+                StrokeStyle {
+                    tip: BrushTip::new(56., true).unwrap(),
+                    blend: StrokeBlend::Paint(color),
+                },
+                Point::new(110. + offset, y + offset),
+            )
+            .unwrap();
+            doc.extend_stroke(Point::new(830. + offset, y + offset + 140.))
+                .unwrap();
+            assert!(doc.commit_stroke().unwrap());
+        }
+    }
+
+    for sampling in [FloodSampling::Layer, FloodSampling::Image] {
+        for seed in [(700, 600), (1800, 1900)] {
+            let mut times = Vec::with_capacity(3);
+            let start = Instant::now();
+            doc.profile_wand(seed, sampling, || times.push(start.elapsed()))
+                .unwrap();
+            let flood = times[0];
+            let trace = times[1] - flood;
+            let combine = times[2] - times[1];
+            eprintln!(
+                "{sampling:?} {seed:?} flood {flood:?}, trace {trace:?}, combine {combine:?}, total {:?}",
+                times[2]
+            );
+        }
+    }
+}

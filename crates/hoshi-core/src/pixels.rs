@@ -3,7 +3,7 @@ use crate::convert::coordinate_u32;
 use crate::{Color, Error, MemoryReservation};
 use std::{
     collections::{HashMap, hash_map::Entry},
-    ops::Index,
+    ops::{Index, Range},
     sync::{
         Arc,
         atomic::{AtomicU64, Ordering},
@@ -165,6 +165,28 @@ impl PixelStore {
     pub fn get(&self, x: u32, y: u32) -> Color {
         *self.pixel_ref(x, y)
     }
+    /// Copies an in-canvas row range into an equally sized buffer.
+    pub(crate) fn read_row(&self, y: u32, x: Range<u32>, out: &mut [Color]) {
+        let mut col = x.start;
+        while col < x.end {
+            let count = (x.end - col).min(TILE_SIZE - col % TILE_SIZE);
+            let len = count as usize;
+            let offset = (col - x.start) as usize;
+            let Some(dst) = out.get_mut(offset..offset + len) else {
+                return;
+            };
+            if let Some(tile) = self.tiles.get(&(col / TILE_SIZE, y / TILE_SIZE)) {
+                let start = ((y % TILE_SIZE) * tile.width + col % TILE_SIZE) as usize;
+                if let Some(src) = tile.pixels.get(start..start + len) {
+                    dst.copy_from_slice(src);
+                }
+            } else {
+                dst.fill(self.background);
+            }
+            col += count;
+        }
+    }
+
     fn pixel_ref(&self, x: u32, y: u32) -> &Color {
         assert!(x < self.width && y < self.height);
         self.tiles
@@ -342,6 +364,19 @@ impl<'a> IntoIterator for &'a PixelStore {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn row_matches_individual_reads_across_sparse_and_partial_tiles() {
+        let mut pixels = PixelStore::new(263, 131, Color::rgba(2, 3, 4, 5));
+        for x in [12, 127, 256, 262] {
+            pixels.set(x, 130, Color::rgba(1, 0, 0, 0)).unwrap();
+        }
+        for x in [0..263, 12..261, 128..128, 257..263] {
+            let mut row = vec![Color::TRANSPARENT; x.len()];
+            pixels.read_row(130, x.clone(), &mut row);
+            assert!(row.into_iter().eq(x.map(|col| pixels.get(col, 130))));
+        }
+    }
+
     #[test]
     fn writing_a_shared_tile_keeps_the_other_owner_unchanged() {
         let red = Color::rgba(255, 0, 0, 255);

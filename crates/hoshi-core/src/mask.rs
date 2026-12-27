@@ -1,6 +1,6 @@
 //! Sparse, maximum-combined masks with an implicit value for unstored tiles.
 use crate::{Error, MemoryReservation, TILE_SIZE};
-use std::collections::HashMap;
+use std::{collections::HashMap, ops::Range};
 
 struct MaskTile {
     values: Vec<u8>,
@@ -59,6 +59,8 @@ pub(crate) struct MaskStore {
     height: u32,
     background: u8,
     tiles: HashMap<(u32, u32), MaskTile>,
+    // Tiles are never removed. Consecutive runs can skip reservation checks.
+    reserved_row: Option<(u32, Range<u32>)>,
     bounds: Option<(u32, u32, u32, u32)>,
 }
 
@@ -70,6 +72,7 @@ impl MaskStore {
             height,
             background,
             tiles: HashMap::new(),
+            reserved_row: None,
             bounds: (background != 0 && width != 0 && height != 0).then_some((0, 0, width, height)),
         }
     }
@@ -109,6 +112,66 @@ impl MaskStore {
                 (left.min(x), top.min(y), right.max(x + 1), bottom.max(y + 1))
             }
             None => (x, y, x + 1, y + 1),
+        });
+        Ok(())
+    }
+
+    /// Copies an in-canvas run into an equally sized buffer, including implicit values.
+    pub(crate) fn get_run(&self, y: u32, x: Range<u32>, out: &mut [u8]) {
+        for (col, len) in tile_runs(x.clone()) {
+            let offset = (col - x.start) as usize;
+            let Some(dst) = out.get_mut(offset..offset + len) else {
+                return;
+            };
+            match self.tile(col / TILE_SIZE, y / TILE_SIZE) {
+                TileView::Background(value) => dst.fill(value),
+                TileView::Stored(values) => {
+                    let start = pixel_index(col, y);
+                    if let Some(src) = values.get(start..start + len) {
+                        dst.copy_from_slice(src);
+                    }
+                }
+            }
+        }
+    }
+
+    /// Combines a clipped run by maximum after reserving all missing tiles atomically.
+    pub(crate) fn set_run(&mut self, y: u32, x: Range<u32>, value: u8) -> Result<(), Error> {
+        let x = x.start..x.end.min(self.width);
+        if y >= self.height || x.is_empty() || value <= self.background {
+            return Ok(());
+        }
+        let ty = y / TILE_SIZE;
+        let tiles = x.start / TILE_SIZE..x.end.div_ceil(TILE_SIZE);
+        if !self.reserved_row.as_ref().is_some_and(|(row, span)| {
+            *row == ty && span.start <= tiles.start && span.end >= tiles.end
+        }) {
+            let mut pending = self.reserve_tiles();
+            for tx in tiles.clone() {
+                pending.reserve_pixel(tx * TILE_SIZE, y)?;
+            }
+            pending.commit()?;
+            self.reserved_row = Some((ty, tiles));
+        }
+        for (col, len) in tile_runs(x.clone()) {
+            let start = pixel_index(col, y);
+            if let Some(run) = self
+                .tiles
+                .get_mut(&(col / TILE_SIZE, ty))
+                .and_then(|tile| tile.values.get_mut(start..start + len))
+            {
+                if value == 255 {
+                    run.fill(value);
+                } else {
+                    for pixel in run {
+                        *pixel = (*pixel).max(value);
+                    }
+                }
+            }
+        }
+        self.bounds = Some(match self.bounds {
+            Some((l, t, r, b)) => (l.min(x.start), t.min(y), r.max(x.end), b.max(y + 1)),
+            None => (x.start, y, x.end, y + 1),
         });
         Ok(())
     }
@@ -190,6 +253,18 @@ impl TileReservations<'_> {
     }
 }
 
+fn tile_runs(mut x: Range<u32>) -> impl Iterator<Item = (u32, usize)> {
+    std::iter::from_fn(move || {
+        if x.is_empty() {
+            return None;
+        }
+        let col = x.start;
+        let len = (x.end - col).min(TILE_SIZE - col % TILE_SIZE);
+        x.start += len;
+        Some((col, len as usize))
+    })
+}
+
 fn pixel_index(x: u32, y: u32) -> usize {
     ((y % TILE_SIZE) * TILE_SIZE + x % TILE_SIZE) as usize
 }
@@ -197,6 +272,37 @@ fn pixel_index(x: u32, y: u32) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn runs_match_individual_maxima_and_bounds() {
+        for background in [0, 17, 255] {
+            let mut runs = MaskStore::new(269, 132, background);
+            let mut pixels = MaskStore::new(269, 132, background);
+            for (y, x, value) in [
+                (0, 5..5, 255),
+                (129, 118..258, 90),
+                (129, 8..300, 60),
+                (127, 0..269, 255),
+                (132, 0..269, 255),
+            ] {
+                runs.set_run(y, x.clone(), value).unwrap();
+                for col in x {
+                    pixels.set_max(col, y, value).unwrap();
+                }
+                assert_eq!(runs.covered_bounds(), pixels.covered_bounds());
+                assert_eq!(runs.stored_tile_count(), pixels.stored_tile_count());
+                for row in [0, 127, 129, 131] {
+                    let mut actual = [0; 269];
+                    runs.get_run(row, 0..269, &mut actual);
+                    assert!(
+                        actual
+                            .into_iter()
+                            .eq((0..269).map(|col| pixels.get(col, row)))
+                    );
+                }
+            }
+        }
+    }
 
     #[test]
     fn implicit_background_and_document_edges_need_no_tiles() {
@@ -295,6 +401,14 @@ mod tests {
         assert_eq!(crate::memory_usage(), bytes);
 
         crate::configure_memory_budget(bytes * 2).unwrap();
+        assert_eq!(
+            mask.set_run(0, 0..3 * TILE_SIZE, 255),
+            Err(Error::MemoryLimit)
+        );
+        assert_eq!(mask.get(0, 0), 50);
+        assert_eq!(mask.covered_bounds(), bounds);
+        assert_eq!(mask.stored_tile_count(), 1);
+        assert_eq!(crate::memory_usage(), bytes);
         {
             let mut pending = mask.reserve_tiles();
             pending.reserve_pixel(TILE_SIZE, 0).unwrap();
