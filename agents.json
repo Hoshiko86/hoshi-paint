@@ -1,50 +1,24 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 2,
   "slots": 4,
   "up_next": [
-   {
-    "issue": 1126,
-    "title": "[PERF-1] Effects render on every CPU core (ADR 0002 slice 5a)",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1126",
-    "first": false,
-    "state": "files",
-    "waits": "crates/hoshi-core/src/pixels.rs in use by PR 1203",
-    "held_by": [
-     "PR 1203"
-    ]
-   },
    {
     "issue": 1157,
     "title": "[PERF-8a] Blocking work-count budgets for the main tools",
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1157",
     "first": false,
     "state": "files",
-    "waits": "crates/hoshi-controller/src/composite_cache.rs in use by PR 1203",
+    "waits": "crates/hoshi-controller/src/lib.rs in use by #1126",
     "held_by": [
-     "PR 1203"
+     "#1126"
     ]
    }
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 1,
   "merge_line": [
-   {
-    "pr": 1203,
-    "title": "[PERF-4] Fast tile compositing on every core (byte-identical)",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1203",
-    "stage": "merging",
-    "waits": "Ready: merges automatically",
-    "auto": true,
-    "opened": "2026-12-27T11:09:53Z",
-    "since": "2026-12-27T11:35:29Z",
-    "runner_wait_since": null,
-    "blocks": [
-     1126,
-     1157
-    ]
-   },
    {
     "pr": 1159,
     "title": "Audit markers: escape Codex reports; resolved closes only what it names",
@@ -95,10 +69,10 @@
    }
   ]
  },
- "generated": "2026-12-27T12:01:40+00:00",
+ "generated": "2026-12-27T12:06:46+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 2,
+ "active": 1,
  "rows": [
   {
    "issue": 1145,
@@ -115,32 +89,11 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 5809,
-   "elapsed_seconds": 17427,
+   "elapsed_seconds": 17733,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1180"
-  },
-  {
-   "issue": 1155,
-   "title": "[PERF-4] Fast tile compositing on every core (byte-identical)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1155",
-   "pr": 1203,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1203",
-   "phase": "review",
-   "label": "PR open, waiting for review",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 3107,
-   "elapsed_seconds": 3107,
-   "started": "2026-12-27T11:09:53+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1203"
   },
   {
    "issue": 1099,
@@ -735,6 +688,27 @@
    "finished": "2026-12-27T11:50:33+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1202"
+  },
+  {
+   "issue": 1155,
+   "title": "[PERF-4] Fast tile compositing on every core (byte-identical)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1155",
+   "pr": 1203,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1203",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 3392,
+   "elapsed_seconds": 3392,
+   "started": "2026-12-27T11:09:53+00:00",
+   "finished": "2026-12-27T12:06:25+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1203"
   }
  ]
 }
