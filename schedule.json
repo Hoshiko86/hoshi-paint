@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-27T13:52:43+00:00",
+ "generated": "2026-12-27T14:16:51+00:00",
  "timezone": "America/Chicago",
  "jobs": [
   {
@@ -54,21 +54,21 @@
    "what": "Refreshes the live Codex view. Also runs whenever an agent or CI run starts or ends.",
    "schedule": "Every 15 minutes",
    "next": [
-    "2026-12-27T14:00+00:00",
-    "2026-12-27T14:15+00:00",
     "2026-12-27T14:30+00:00",
     "2026-12-27T14:45+00:00",
     "2026-12-27T15:00+00:00",
     "2026-12-27T15:15+00:00",
     "2026-12-27T15:30+00:00",
-    "2026-12-27T15:45+00:00"
+    "2026-12-27T15:45+00:00",
+    "2026-12-27T16:00+00:00",
+    "2026-12-27T16:15+00:00"
    ],
    "last": {
-    "at": "2026-12-27T13:51:30Z",
+    "at": "2026-12-27T14:16:01Z",
     "status": "completed",
     "conclusion": "cancelled",
     "event": "workflow_run",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52118368401"
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52121325142"
    }
   },
   {
@@ -79,21 +79,21 @@
    "what": "Starts the next queued Codex task when a slot is free. Also runs after every merge and Codex run.",
    "schedule": "Every 15 minutes",
    "next": [
-    "2026-12-27T14:00+00:00",
-    "2026-12-27T14:15+00:00",
     "2026-12-27T14:30+00:00",
     "2026-12-27T14:45+00:00",
     "2026-12-27T15:00+00:00",
     "2026-12-27T15:15+00:00",
     "2026-12-27T15:30+00:00",
-    "2026-12-27T15:45+00:00"
+    "2026-12-27T15:45+00:00",
+    "2026-12-27T16:00+00:00",
+    "2026-12-27T16:15+00:00"
    ],
    "last": {
-    "at": "2026-12-27T13:50:56Z",
+    "at": "2026-12-27T14:16:25Z",
     "status": "completed",
     "conclusion": "success",
-    "event": "workflow_dispatch",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52118301887"
+    "event": "workflow_run",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52121372769"
    }
   },
   {
@@ -143,14 +143,14 @@
    "what": "Restarts the dashboard refresh or the Agents page if GitHub skipped their schedule.",
    "schedule": "Hourly at :05",
    "next": [
-    "2026-12-27T14:05+00:00",
     "2026-12-27T15:05+00:00",
     "2026-12-27T16:05+00:00",
     "2026-12-27T17:05+00:00",
     "2026-12-27T18:05+00:00",
     "2026-12-27T19:05+00:00",
     "2026-12-27T20:05+00:00",
-    "2026-12-27T21:05+00:00"
+    "2026-12-27T21:05+00:00",
+    "2026-12-27T22:05+00:00"
    ],
    "last": null
   },

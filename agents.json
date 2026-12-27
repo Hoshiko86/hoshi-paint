@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 1,
   "slots": 4,
   "up_next": [],
   "held": [],
@@ -32,6 +32,18 @@
     "blocks": []
    },
    {
+    "pr": 1210,
+    "title": "[ZOOMBLUR] Effects \u2192 Blurs \u2192 Zoom Blur",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1210",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-27T14:15:56Z",
+    "since": "2026-12-27T14:16:01Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
+   {
     "pr": 1180,
     "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1180",
@@ -57,10 +69,10 @@
    }
   ]
  },
- "generated": "2026-12-27T13:52:07+00:00",
+ "generated": "2026-12-27T14:16:11+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 2,
  "rows": [
   {
    "issue": 1145,
@@ -77,11 +89,32 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 5809,
-   "elapsed_seconds": 24054,
+   "elapsed_seconds": 25498,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1180"
+  },
+  {
+   "issue": 1208,
+   "title": "[ZOOMBLUR] Effects \u2192 Blurs \u2192 Zoom Blur",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1208",
+   "pr": 1210,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1210",
+   "phase": "starting",
+   "label": "Starting Codex",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 15,
+   "elapsed_seconds": 15,
+   "started": "2026-12-27T14:15:56+00:00",
+   "finished": null,
+   "run_started": "2026-12-27T13:51:27Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52118362764"
   },
   {
    "issue": 1102,
