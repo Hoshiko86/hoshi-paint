@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [
    {
@@ -9,16 +9,30 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1128",
     "first": false,
     "state": "files",
-    "waits": "crates/hoshi-core/tests/effects.rs in use by #1122",
+    "waits": "crates/hoshi-core/tests/effects.rs in use by PR 1136",
     "held_by": [
-     "#1122"
+     "PR 1136"
     ]
    }
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
+   {
+    "pr": 1136,
+    "title": "[ADJ-10] Hue / Saturation, Sepia, Brightness / Contrast and Black and White round once (no banding)",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1136",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-27T01:11:30Z",
+    "since": "2026-12-27T01:11:33Z",
+    "runner_wait_since": null,
+    "blocks": [
+     1128
+    ]
+   },
    {
     "pr": 1118,
     "title": "ADRs: effect math rule, .hoshi V3, zoom-out averaging, linear-light option",
@@ -51,15 +65,15 @@
     "waits": "Needs you",
     "auto": true,
     "opened": "2026-12-26T18:59:36Z",
-    "since": "2026-12-27T00:42:33Z",
+    "since": "2026-12-27T01:07:57Z",
     "runner_wait_since": null,
     "blocks": []
    }
   ]
  },
- "generated": "2026-12-27T00:51:03+00:00",
+ "generated": "2026-12-27T01:11:42+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
+ "agents_working": 0,
  "active": 2,
  "rows": [
   {
@@ -84,8 +98,8 @@
     "deferred": 1,
     "answered_at": "2026-12-27T00:42:33+00:00"
    },
-   "active_seconds": 11877,
-   "elapsed_seconds": 23153,
+   "active_seconds": 12893,
+   "elapsed_seconds": 24392,
    "started": "2026-12-26T18:25:10+00:00",
    "finished": null,
    "run_started": null,
@@ -95,22 +109,22 @@
    "issue": 1122,
    "title": "[ADJ-10] Hue / Saturation, Sepia, Brightness / Contrast and Black and White round once (no banding)",
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1122",
-   "pr": null,
-   "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
+   "pr": 1136,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1136",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 24,
-   "elapsed_seconds": 26,
+   "active_seconds": 1263,
+   "elapsed_seconds": 1265,
    "started": "2026-12-27T00:50:37+00:00",
    "finished": null,
-   "run_started": "2026-12-27T00:50:39Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52034020088"
+   "run_started": "2026-12-27T01:11:32Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52036299046"
   },
   {
    "issue": 1072,
