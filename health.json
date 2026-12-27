@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-27T15:06:03+00:00",
+ "generated": "2026-12-27T17:06:21+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "6bf371e",
+ "sha": "10b7169",
  "metrics": {
   "coverage": {
    "crates": [
@@ -48,12 +48,12 @@
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 721
+     "count": 728
     },
     {
      "kind": "UI (headless)",
      "what": "desktop tests on Slint's testing backend",
-     "count": 495
+     "count": 496
     },
     {
      "kind": "Native smoke",
@@ -66,7 +66,7 @@
      "count": 263
     }
    ],
-   "total": 1726,
+   "total": 1734,
    "ci": {
     "executed": 1409,
     "failures": 0,
@@ -325,12 +325,12 @@
    "done_percent": 37.3,
    "as_of": "2026-12-26",
    "doc_changed": "2026-12-27T02:32:08Z",
-   "merged_since": 27,
+   "merged_since": 28,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 426,
+    "issues": 427,
     "with_questions": 56,
     "percent_clean": 86.9,
     "questions": 68,
@@ -399,8 +399,8 @@
     ]
    },
    "cycle": {
-    "closed": 353,
-    "median_hours": 0.75,
+    "closed": 354,
+    "median_hours": 0.76,
     "p85_hours": 3.94,
     "in_progress": [
      {
@@ -411,16 +411,6 @@
      }
     ],
     "recent": [
-     {
-      "number": 1102,
-      "title": "[FX-11] Median effect (Effects \u2192 Blurs) and a local histogram helper",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1102",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-26T13:41:05+00:00",
-      "closed": "2026-12-26T15:21:32+00:00",
-      "cycle_hours": 1.67
-     },
      {
       "number": 1105,
       "title": "[FX-12] Outline effect (Effects \u2192 Stylize)",
@@ -710,6 +700,16 @@
       "started": "2026-12-27T13:51:25+00:00",
       "closed": "2026-12-27T14:49:16+00:00",
       "cycle_hours": 0.96
+     },
+     {
+      "number": 1209,
+      "title": "[RADIALBLUR] Effects \u2192 Blurs \u2192 Radial Blur",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1209",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-27T15:39:56+00:00",
+      "closed": "2026-12-27T16:58:50+00:00",
+      "cycle_hours": 1.31
      }
     ]
    },
@@ -723,13 +723,13 @@
     "count": 3,
     "percent": 0.3,
     "runner": {
-     "count": 98,
-     "percent": 9.8,
+     "count": 99,
+     "percent": 9.9,
      "by_platform": [
       {
        "platform": "macOS",
-       "count": 98,
-       "delay_minutes": 3751.7
+       "count": 99,
+       "delay_minutes": 3762.5
       }
      ]
     },
@@ -737,8 +737,8 @@
      "count": 1,
      "percent": 0.1
     },
-    "infra_reruns": 99,
-    "reruns": 124,
+    "infra_reruns": 100,
+    "reruns": 125,
     "recent": [
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51187613418",
@@ -789,9 +789,9 @@
     "last": "success"
    },
    "together": {
-    "merges": 226,
+    "merges": 227,
     "unseen": 94,
-    "percent": 41.6,
+    "percent": 41.4,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -843,7 +843,7 @@
     "last_break": "2026-12-21T21:19:05Z",
     "window_days": 30
    },
-   "red_first_try": 240,
+   "red_first_try": 237,
    "minutes": [
     {
      "job": "Linux",
@@ -900,6 +900,16 @@
   "auditor": {
    "window_days": 90,
    "audits": [
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1213#issuecomment-8124545198",
+     "result": "evaluated",
+     "commit": "d0d71ece682e1bb9b8cf5350a323d8a6ccce1a7d",
+     "tokens": 92709,
+     "date": "2026-12-27T16:05:09Z",
+     "number": 1213,
+     "title": "[RADIALBLUR] Effects \u2192 Blurs \u2192 Radial Blur",
+     "findings": 4
+    },
     {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1210#issuecomment-8122407946",
      "result": "evaluated",
@@ -1861,24 +1871,24 @@
      "findings": 6
     }
    ],
-   "evaluated": 96,
+   "evaluated": 97,
    "not_evaluated": 0,
    "severity": {
-    "high": 58,
-    "medium": 178,
+    "high": 59,
+    "medium": 181,
     "low": 73
    },
    "novelty": {
-    "new_valid": 293,
+    "new_valid": 297,
     "new_invalid": 3,
     "already_known": 13,
     "unclear": 0
    },
    "dispositions": {
-    "accepted": 190,
+    "accepted": 192,
     "resolved": 2,
     "declined": 10,
-    "deferred": 107
+    "deferred": 109
    },
    "deferred_unfiled": 0,
    "new_valid": [
@@ -3053,9 +3063,69 @@
     {
      "id": "F4",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1210#issuecomment-8122407946"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1213#issuecomment-8124545198"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1213#issuecomment-8124545198"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1213#issuecomment-8124545198"
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1213#issuecomment-8124545198"
     }
    ],
    "findings": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1213#issuecomment-8124545198",
+     "number": 1213,
+     "title": "[RADIALBLUR] Effects \u2192 Blurs \u2192 Radial Blur",
+     "date": "2026-12-27T16:05:09Z",
+     "severity": "high",
+     "disposition": "deferred",
+     "issue": 1214,
+     "summary": "Radial Blur preview on a huge sparse canvas schedules every tile with up to 512 samples/pixel and blocks the UI with no Cancel until done."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1213#issuecomment-8124545198",
+     "number": 1213,
+     "title": "[RADIALBLUR] Effects \u2192 Blurs \u2192 Radial Blur",
+     "date": "2026-12-27T16:05:09Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1215,
+     "summary": "The 512-step cap undersamples long arcs (large radius, striped image), producing aliasing instead of a smooth average."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1213#issuecomment-8124545198",
+     "number": 1213,
+     "title": "[RADIALBLUR] Effects \u2192 Blurs \u2192 Radial Blur",
+     "date": "2026-12-27T16:05:09Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "At 360\u00b0 the inclusive sample range counts the start/end angle twice, so a full rotation weights one direction double and breaks rotational symmetry."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1213#issuecomment-8124545198",
+     "number": 1213,
+     "title": "[RADIALBLUR] Effects \u2192 Blurs \u2192 Radial Blur",
+     "date": "2026-12-27T16:05:09Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "On a uniformly transparent layer with hidden RGB, only the center pixel is canonicalised while others keep their RGB, so Invert Alpha reveals a black dot, violating the ADR 0002 \u00a72b uniform-layer invariant."
+    },
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1210#issuecomment-8122407946",
@@ -6513,7 +6583,7 @@
     ]
    },
    "updates": {
-    "count": 80,
+    "count": 81,
     "items": [
      "ab_glyph v0.2.32 -> v0.2.33",
      "ahash v0.8.13 -> v0.8.17",
@@ -6540,7 +6610,7 @@
      "i-slint-core-macros v1.18.1 (available: v1.19.1)",
      "i-slint-renderer-skia v1.18.1 (available: v1.19.1)",
      "i-slint-renderer-software v1.18.1 (available: v1.19.1)",
-     "lz4_flex v0.11.7 (available: v1.0.0)",
+     "lz4_flex v0.11.7 (available: v1.0.1)",
      "rfd v0.17.2 (available: v0.18.0)"
     ]
    },
@@ -6780,25 +6850,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 353,
+   "issues_closed": 354,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 423.36,
+     "usd": 426.69,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 204.03
+       "usd": 205.74
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 150.05
+       "usd": 151.14
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 66.86
+       "usd": 67.38
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -6829,7 +6899,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 495
+     "runs": 498
     },
     "anthropic": {
      "billing": "subscription",
@@ -6857,7 +6927,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 686,
+     "runs": 687,
      "price_since": "2026-12-21",
      "price_age_days": 6,
      "price_stale": false
@@ -6873,17 +6943,17 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 325,
-     "tokens": 13071405,
-     "usd": 305.33
+     "runs": 326,
+     "tokens": 13127890,
+     "usd": 305.93
     },
     {
      "provider": "openai",
      "role": "fix",
      "label": "Codex: fix a PR after review",
-     "runs": 74,
-     "tokens": 1703344,
-     "usd": 39.79
+     "runs": 75,
+     "tokens": 1739284,
+     "usd": 40.53
     },
     {
      "provider": "google",
@@ -6897,9 +6967,9 @@
      "provider": "openai",
      "role": "audit",
      "label": "Auditor: independent audit (OpenAI)",
-     "runs": 96,
-     "tokens": 3349756,
-     "usd": 78.25
+     "runs": 97,
+     "tokens": 3442465,
+     "usd": 80.22
     },
     {
      "provider": "google",
@@ -6921,7 +6991,7 @@
      "provider": "anthropic",
      "role": "recheck",
      "label": "Claude: re-check after fixes",
-     "runs": 44,
+     "runs": 45,
      "tokens": null,
      "usd": null
     },
@@ -7065,14 +7135,14 @@
     },
     {
      "date": "2026-12-27",
-     "usd": 77.98
+     "usd": 81.31
     }
    ],
    "complete": true,
-   "usd_30d": 508.24,
-   "usd_7d": 366.15,
-   "usd_per_issue": 1.44,
-   "openai_tokens": 18124505,
+   "usd_30d": 511.57,
+   "usd_7d": 369.48,
+   "usd_per_issue": 1.45,
+   "openai_tokens": 18309639,
    "ok": true
   },
   "throughput": {
@@ -7168,12 +7238,12 @@
     },
     {
      "week": "2026-12-21",
-     "codex": 198,
+     "codex": 199,
      "claude": 63,
      "owner": 1,
-     "issues_closed": 199,
+     "issues_closed": 200,
      "questions": 38,
-     "merged": 262,
+     "merged": 263,
      "median_cycle_hours": 0.85,
      "partial": true
     }
@@ -7409,7 +7479,7 @@
     },
     {
      "date": "2026-12-27",
-     "merged": 33
+     "merged": 34
     }
    ],
    "best_weeks": [
@@ -7423,11 +7493,11 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 626,
-    "codex": 413,
+    "merged": 627,
+    "codex": 414,
     "claude": 192,
     "owner": 21,
-    "issues_closed": 423,
+    "issues_closed": 424,
     "per_active_day": 18.4,
     "active_days": 34,
     "days": 58

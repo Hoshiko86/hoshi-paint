@@ -816,19 +816,19 @@
  {
   "date": "2026-12-27",
   "coverage": 94.17,
-  "tests": 1726,
+  "tests": 1734,
   "mutation_score": 89.0,
   "parity": 48.7,
   "issues_clean": 86.9,
-  "cycle_median_hours": 0.75,
+  "cycle_median_hours": 0.76,
   "flaky_percent": 0.3,
-  "runner_wait_percent": 9.8,
+  "runner_wait_percent": 9.9,
   "main_green": 93.2,
   "first_pass": 92.9,
   "owner_inbox": 4,
-  "spend_7d": 366.15,
+  "spend_7d": 369.48,
   "visitors_14d": 133,
-  "merged_week": 262,
+  "merged_week": 263,
   "stars": 0
  }
 ]
