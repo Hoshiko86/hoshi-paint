@@ -1,11 +1,11 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 2,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 1159,
@@ -57,7 +57,7 @@
    }
   ]
  },
- "generated": "2026-12-27T15:17:57+00:00",
+ "generated": "2026-12-27T15:40:10+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -77,40 +77,11 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 5809,
-   "elapsed_seconds": 29204,
+   "elapsed_seconds": 30537,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1180"
-  },
-  {
-   "issue": 1102,
-   "title": "[FX-11] Median effect (Effects \u2192 Blurs) and a local histogram helper",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1102",
-   "pr": 1103,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1103",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 1,
-   "audit": {
-    "audits": 1,
-    "findings": 2,
-    "accepted": 1,
-    "resolved": 0,
-    "declined": 0,
-    "deferred": 1,
-    "answered_at": "2026-12-26T14:21:31+00:00"
-   },
-   "active_seconds": 0,
-   "elapsed_seconds": 6022,
-   "started": "2026-12-26T13:41:05+00:00",
-   "finished": "2026-12-26T15:21:27+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1103"
   },
   {
    "issue": 1105,
