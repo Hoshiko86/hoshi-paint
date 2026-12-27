@@ -44,6 +44,21 @@
     "blocks": []
    },
    {
+    "pr": 1186,
+    "title": "[SHAPES-1] Diamond, Trapezoid, Parallelogram, Triangle and Right Triangle shapes",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1186",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-27T08:09:11Z",
+    "since": "2026-12-27T09:10:07Z",
+    "runner_wait_since": null,
+    "blocks": [
+     1146,
+     1149
+    ]
+   },
+   {
     "pr": 1187,
     "title": "Mutation shards: cap memory and log resources",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1187",
@@ -54,21 +69,6 @@
     "since": "2026-12-27T08:37:20Z",
     "runner_wait_since": null,
     "blocks": []
-   },
-   {
-    "pr": 1186,
-    "title": "[SHAPES-1] Diamond, Trapezoid, Parallelogram, Triangle and Right Triangle shapes",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1186",
-    "stage": "fixes",
-    "waits": "Independent audit: 1 accepted finding(s) to fix",
-    "auto": true,
-    "opened": "2026-12-27T08:09:11Z",
-    "since": "2026-12-27T08:39:35Z",
-    "runner_wait_since": null,
-    "blocks": [
-     1146,
-     1149
-    ]
    },
    {
     "pr": 1180,
@@ -84,7 +84,7 @@
    }
   ]
  },
- "generated": "2026-12-27T09:05:03+00:00",
+ "generated": "2026-12-27T09:10:17+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 3,
@@ -103,8 +103,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1357,
-   "elapsed_seconds": 23726,
+   "active_seconds": 0,
+   "elapsed_seconds": 24040,
    "started": "2026-12-27T02:29:37+00:00",
    "finished": null,
    "run_started": null,
@@ -117,19 +117,19 @@
    "pr": 1186,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1186",
    "phase": "review",
-   "label": "PR open, waiting for review",
+   "label": "Claude is reviewing",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 3352,
-   "elapsed_seconds": 3352,
+   "active_seconds": 3666,
+   "elapsed_seconds": 3666,
    "started": "2026-12-27T08:09:11+00:00",
    "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1186"
+   "run_started": "2026-12-27T09:10:07Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52086069559"
   },
   {
    "issue": 1145,
@@ -145,8 +145,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 4775,
-   "elapsed_seconds": 6830,
+   "active_seconds": 5089,
+   "elapsed_seconds": 7144,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": "2026-12-27T09:01:30Z",
