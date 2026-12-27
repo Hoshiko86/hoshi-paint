@@ -133,11 +133,27 @@ pub enum HistoryLabel {
     Triangle,
     /// Drew a right triangle.
     RightTriangle,
+    /// Drew a pentagon.
+    Pentagon,
+    /// Drew a hexagon.
+    Hexagon,
+    /// Drew a heptagon.
+    Heptagon,
+    /// Drew an octagon.
+    Octagon,
+    /// Drew a three-point star.
+    ThreePointStar,
+    /// Drew a four-point star.
+    FourPointStar,
+    /// Drew a five-point star.
+    FivePointStar,
+    /// Drew a six-point star.
+    SixPointStar,
 }
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 71] = [
+    pub const ALL: [Self; 79] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -209,6 +225,14 @@ impl HistoryLabel {
         Self::Parallelogram,
         Self::Triangle,
         Self::RightTriangle,
+        Self::Pentagon,
+        Self::Hexagon,
+        Self::Heptagon,
+        Self::Octagon,
+        Self::ThreePointStar,
+        Self::FourPointStar,
+        Self::FivePointStar,
+        Self::SixPointStar,
     ];
 }
 
@@ -501,6 +525,14 @@ mod tests {
             HistoryLabel::Parallelogram => 68,
             HistoryLabel::Triangle => 69,
             HistoryLabel::RightTriangle => 70,
+            HistoryLabel::Pentagon => 71,
+            HistoryLabel::Hexagon => 72,
+            HistoryLabel::Heptagon => 73,
+            HistoryLabel::Octagon => 74,
+            HistoryLabel::ThreePointStar => 75,
+            HistoryLabel::FourPointStar => 76,
+            HistoryLabel::FivePointStar => 77,
+            HistoryLabel::SixPointStar => 78,
         }
     }
 

@@ -86,6 +86,14 @@ impl Document {
             ShapeKind::Parallelogram => HistoryLabel::Parallelogram,
             ShapeKind::Triangle => HistoryLabel::Triangle,
             ShapeKind::RightTriangle => HistoryLabel::RightTriangle,
+            ShapeKind::Pentagon => HistoryLabel::Pentagon,
+            ShapeKind::Hexagon => HistoryLabel::Hexagon,
+            ShapeKind::Heptagon => HistoryLabel::Heptagon,
+            ShapeKind::Octagon => HistoryLabel::Octagon,
+            ShapeKind::ThreePointStar => HistoryLabel::ThreePointStar,
+            ShapeKind::FourPointStar => HistoryLabel::FourPointStar,
+            ShapeKind::FivePointStar => HistoryLabel::FivePointStar,
+            ShapeKind::SixPointStar => HistoryLabel::SixPointStar,
         };
         let raster = RasterShape::new(shape);
         let source = &self.state.layers[self.state.selected].pixels;

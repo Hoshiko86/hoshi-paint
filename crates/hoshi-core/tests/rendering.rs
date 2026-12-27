@@ -1266,18 +1266,103 @@ fn rotated_polygon_pattern_supersamples_even_far_from_the_edges() {
 #[test]
 fn polygon_commits_record_one_named_step() {
     use hoshi_core::HistoryLabel;
-    for (kind, label) in POLYGON_KINDS.into_iter().zip([
-        HistoryLabel::Diamond,
-        HistoryLabel::Trapezoid,
-        HistoryLabel::Parallelogram,
-        HistoryLabel::Triangle,
-        HistoryLabel::RightTriangle,
-    ]) {
+    for (kind, label) in [
+        (ShapeKind::Diamond, HistoryLabel::Diamond),
+        (ShapeKind::Trapezoid, HistoryLabel::Trapezoid),
+        (ShapeKind::Parallelogram, HistoryLabel::Parallelogram),
+        (ShapeKind::Triangle, HistoryLabel::Triangle),
+        (ShapeKind::RightTriangle, HistoryLabel::RightTriangle),
+        (ShapeKind::Pentagon, HistoryLabel::Pentagon),
+        (ShapeKind::Hexagon, HistoryLabel::Hexagon),
+        (ShapeKind::Heptagon, HistoryLabel::Heptagon),
+        (ShapeKind::Octagon, HistoryLabel::Octagon),
+        (ShapeKind::ThreePointStar, HistoryLabel::ThreePointStar),
+        (ShapeKind::FourPointStar, HistoryLabel::FourPointStar),
+        (ShapeKind::FivePointStar, HistoryLabel::FivePointStar),
+        (ShapeKind::SixPointStar, HistoryLabel::SixPointStar),
+    ] {
         let mut doc = Document::new(16, 16).unwrap();
         doc.begin_shape(Shape::new(kind, 0, 0, 16, 16, ShapeStyle::Fill(RED)))
             .unwrap();
         doc.commit_shape().unwrap();
         assert_eq!(doc.undo_len(), 1);
         assert_eq!(doc.history_steps().last().unwrap().label, label);
+    }
+}
+
+#[test]
+fn opaque_star_corners_leave_the_notch_transparent() {
+    // Crop across the two lower arms, with the notch entering the bottom row.
+    let mut doc = Document::new(24, 4).unwrap();
+    let mut shape = Shape::new(
+        ShapeKind::ThreePointStar,
+        -8,
+        -34,
+        40,
+        40,
+        ShapeStyle::Fill(RED),
+    );
+    shape.rendering.antialias = false;
+    doc.begin_shape(shape).unwrap();
+    let preview = doc.composite(true);
+    for i in [0, 23, 3 * 24, 4 * 24 - 1] {
+        assert_eq!(preview[i], RED);
+    }
+    let notch = 3 * 24 + 12;
+    assert_eq!(preview[notch], Color::TRANSPARENT);
+    assert!(doc.has_transparency_fast());
+    doc.commit_shape().unwrap();
+    assert_eq!(doc.composite(false)[notch], Color::TRANSPARENT);
+    assert!(doc.has_transparency_fast());
+}
+
+#[test]
+fn hard_hexagon_fill_matches_pixel_centers() {
+    let mut shape = Shape::new(ShapeKind::Hexagon, 8, 8, 12, 10, ShapeStyle::Fill(RED));
+    shape.rendering.antialias = false;
+    for (i, pixel) in render(shape).into_iter().enumerate() {
+        let x = (i % 48) as f64 + 0.5 - 8.;
+        let y = (i / 48) as f64 + 0.5 - 8.;
+        // Each slanted side cuts three pixels off the width over five rows.
+        let inside = (0.0..=10.).contains(&y) && 5. * (x - 6.).abs() + 3. * (y - 5.).abs() <= 30.;
+        assert_eq!(
+            pixel,
+            if inside { RED } else { Color::TRANSPARENT },
+            "{x},{y}"
+        );
+    }
+}
+
+#[test]
+fn dashed_five_point_star_has_gaps_and_stays_inside() {
+    let mut shape = Shape::new(
+        ShapeKind::FivePointStar,
+        4,
+        4,
+        40,
+        40,
+        ShapeStyle::Fill(RED),
+    );
+    shape.rendering.antialias = false;
+    let filled = render(shape);
+    shape.style = ShapeStyle::Outline {
+        color: RED,
+        width: 2.,
+    };
+    let solid = render(shape);
+    shape.rendering.line_style = LineStyle::Dash;
+    let dashed = render(shape);
+    assert!(dashed.contains(&RED));
+    assert!(
+        solid
+            .iter()
+            .zip(&dashed)
+            .any(|(&s, &d)| s == RED && d == Color::TRANSPARENT)
+    );
+    for (i, pixel) in dashed.iter().enumerate() {
+        if pixel.a != 0 {
+            assert_eq!(solid[i], RED);
+            assert_eq!(filled[i], RED);
+        }
     }
 }
