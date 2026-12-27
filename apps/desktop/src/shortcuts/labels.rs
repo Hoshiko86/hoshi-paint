@@ -83,6 +83,7 @@ mod tests {
                 "Ctrl+Shift+T",
                 "⇧⌘T",
             ),
+            (Command::Effect("adjust.curves"), "Ctrl+Shift+M", "⇧⌘M"),
             (
                 Command::Effect("adjust.hue-saturation"),
                 "Ctrl+Shift+U",

@@ -34,8 +34,11 @@ catalog_keys! {
         save_palette_as_tooltip => set_save_palette_as_tooltip,
     }
     rust {
+        effect_curve_editor,
         effect_option_gamma_none,
         effect_option_gamma_srgb,
+        effect_option_mode_luminosity,
+        effect_option_mode_rgb,
         effect_param_amount,
         effect_param_angle,
         effect_param_blue,
@@ -55,6 +58,8 @@ catalog_keys! {
         effect_param_input_low,
         effect_param_intensity,
         effect_param_lightness,
+        effect_param_luminosity,
+        effect_param_mode,
         effect_param_output_high,
         effect_param_output_low,
         effect_param_percentile,
@@ -67,6 +72,7 @@ catalog_keys! {
         effect_param_thickness,
         effect_title_add_noise,
         effect_title_brightness_contrast,
+        effect_title_curves,
         effect_title_emboss,
         effect_title_gaussian_blur,
         effect_title_hue_saturation,

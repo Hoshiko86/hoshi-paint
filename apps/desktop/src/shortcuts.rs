@@ -588,6 +588,7 @@ mod tests {
                 "menu-brightness-contrast",
                 Command::Effect("adjust.brightness-contrast"),
             ),
+            ("menu-curves", Command::Effect("adjust.curves")),
             (
                 "menu-hue-saturation",
                 Command::Effect("adjust.hue-saturation"),
@@ -918,6 +919,7 @@ mod tests {
                 false,
                 Command::Effect("adjust.brightness-contrast"),
             ),
+            ("M", true, true, false, Command::Effect("adjust.curves")),
             (
                 "U",
                 true,

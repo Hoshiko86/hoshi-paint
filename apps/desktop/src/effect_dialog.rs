@@ -1,7 +1,7 @@
 //! Schema-driven controls for synchronous effect previews.
 use crate::{
-    AppWindow, EffectDialogState, EffectParamKind, EffectParamRow, SharedController, error_text,
-    localization::Localizer, refresh_workspace,
+    AppWindow, EffectDialogState, EffectParamKind, EffectParamRow, SharedController, curve_editor,
+    error_text, localization::Localizer, refresh_workspace,
 };
 use hoshi_controller::{Controller, ControllerError};
 use hoshi_core::convert::{index_f64, saturating_i32, saturating_usize, unit_f32};
@@ -13,8 +13,6 @@ use slint::{ComponentHandle, Model, ModelRc, VecModel};
 fn registry() -> impl Iterator<Item = &'static dyn Effect> {
     adjustments()
         .iter()
-        // Curves needs its own editor before it can open in this dialog.
-        .filter(|op| op.id().0 != "adjust.curves")
         .map(|op| op as &dyn Effect)
         .chain(effects().iter().copied())
 }
@@ -22,6 +20,7 @@ fn registry() -> impl Iterator<Item = &'static dyn Effect> {
 fn title_key(id: &str) -> &'static str {
     match id {
         "adjust.brightness-contrast" => "effect_title_brightness_contrast",
+        "adjust.curves" => "effect_title_curves",
         "adjust.hue-saturation" => "effect_title_hue_saturation",
         "adjust.levels" => "effect_title_levels",
         "adjust.posterize" => "effect_title_posterize",
@@ -46,6 +45,7 @@ fn menu_key(id: &str) -> &'static str {
     match id {
         "adjust.black-and-white" => "menu_black_and_white",
         "adjust.brightness-contrast" => "menu_brightness_contrast",
+        "adjust.curves" => "menu_curves",
         "adjust.hue-saturation" => "menu_hue_saturation",
         "adjust.invert-alpha" => "menu_invert_alpha",
         "adjust.invert-colors" => "menu_invert_colors",
@@ -94,6 +94,8 @@ pub(super) fn refresh_repeat(ui: &AppWindow, active: Option<&Controller>, text: 
 
 fn param_key(id: &str) -> &'static str {
     match id {
+        "mode" => "effect_param_mode",
+        "luminosity" => "effect_param_luminosity",
         "brightness" => "effect_param_brightness",
         "contrast" => "effect_param_contrast",
         "hue" => "effect_param_hue",
@@ -129,13 +131,15 @@ fn param_key(id: &str) -> &'static str {
 
 fn option_key(param: &str, option: &str) -> &'static str {
     match (param, option) {
+        ("mode", "luminosity") => "effect_option_mode_luminosity",
+        ("mode", "rgb") => "effect_option_mode_rgb",
         ("gamma", "srgb") => "effect_option_gamma_srgb",
         ("gamma", "none") => "effect_option_gamma_none",
         _ => "",
     }
 }
 
-fn row(spec: &ParamSpec, text: &Localizer) -> Option<EffectParamRow> {
+fn row(spec: &ParamSpec, text: &Localizer) -> EffectParamRow {
     let mut row = EffectParamRow::default();
     match spec.kind {
         ParamKind::Int { min, max, default } => {
@@ -171,14 +175,20 @@ fn row(spec: &ParamSpec, text: &Localizer) -> Option<EffectParamRow> {
             ));
             row.value = unit_f32(index_f64(default));
         }
-        ParamKind::Curve { .. } => return None,
+        ParamKind::Curve { default } => {
+            row.kind = EffectParamKind::Curve;
+            row.ticked = true;
+            curve_editor::set_points(&mut row, default);
+        }
     }
     row.label = text.text(param_key(spec.id)).into();
-    Some(row)
+    row
 }
 
-fn value(kind: ParamKind, input: f32) -> Option<ParamValue> {
+fn value(kind: ParamKind, row: &EffectParamRow) -> Option<ParamValue> {
+    let input = row.value;
     match kind {
+        ParamKind::Curve { .. } => curve_editor::points(row).map(ParamValue::Curve),
         ParamKind::Int { .. } if input.fract() == 0. => {
             Some(ParamValue::Int(saturating_i32(f64::from(input))))
         }
@@ -227,38 +237,54 @@ fn apply(controller: &mut Controller) -> Result<(), ControllerError> {
 
 fn edit(ui: &AppWindow, state: &SharedController, index: usize, input: f32) {
     let dialog = ui.global::<EffectDialogState>();
-    if !dialog.get_open_dialog() {
+    let mut rows: Vec<_> = dialog.get_rows().iter().collect();
+    let Some(changed) = rows.get_mut(index) else {
         return;
+    };
+    if changed.kind == EffectParamKind::Curve {
+        return;
+    }
+    changed.value = input;
+    if preview(ui, state, &mut rows) {
+        if let Some(row) = rows.into_iter().nth(index) {
+            dialog.get_rows().set_row_data(index, row);
+        }
+        if dialog.get_has_curves() {
+            curve_editor::refresh(&dialog);
+        }
+    }
+}
+
+/// Validates a proposed set of rows and submits one preview before publishing changes.
+pub(super) fn preview(
+    ui: &AppWindow,
+    state: &SharedController,
+    rows: &mut [EffectParamRow],
+) -> bool {
+    let dialog = ui.global::<EffectDialogState>();
+    if !dialog.get_open_dialog() {
+        return false;
     }
     let id = dialog.get_effect_id();
     let Some(effect) = registry().find(|e| e.id().0 == id.as_str()) else {
-        return;
-    };
-    let rows = dialog.get_rows();
-    let Some(mut changed) = rows.row_data(index) else {
-        return;
+        return false;
     };
     let schema = effect.schema();
     let values = schema
         .iter()
-        .enumerate()
-        .map(|(i, spec)| {
-            let raw = if i == index {
-                input
-            } else {
-                rows.row_data(i)?.value
-            };
-            value(spec.kind, raw)
-        })
+        .zip(rows.iter())
+        .map(|(spec, row)| value(spec.kind, row))
         .collect::<Option<Vec<_>>>();
-    let Some(values) = values else { return };
+    let Some(values) = values else { return false };
     let Ok(params) = validate(schema, &values) else {
-        return;
+        return false;
     };
-    changed.value = params.float(index).map_or(input, unit_f32);
-    if run(ui, state, |c| c.set_effect_params(params)) {
-        rows.set_row_data(index, changed);
+    for (index, row) in rows.iter_mut().enumerate() {
+        if let Some(number) = params.float(index) {
+            row.value = unit_f32(number);
+        }
     }
+    run(ui, state, |c| c.set_effect_params(params))
 }
 
 /// Binds the effect entry point and the modal preview lifecycle.
@@ -267,6 +293,7 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
     ui.set_effect_ids(crate::EffectIds {
         black_and_white: "adjust.black-and-white".into(),
         brightness_contrast: "adjust.brightness-contrast".into(),
+        curves: "adjust.curves".into(),
         hue_saturation: "adjust.hue-saturation".into(),
         invert_alpha: "adjust.invert-alpha".into(),
         invert_colors: "adjust.invert-colors".into(),
@@ -286,6 +313,8 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
         outline: "stylize.outline".into(),
         relief: "stylize.relief".into(),
     });
+    curve_editor::bind(ui, state.clone());
+    dialog.set_curve_label(text.text("effect_curve_editor").into());
     let (weak, controller, words) = (ui.as_weak(), state.clone(), text.clone());
     dialog.on_open(move |id| {
         let Some(ui) = weak.upgrade() else { return };
@@ -312,9 +341,11 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
         dialog.set_effect_id(id);
         let rows = schema
             .iter()
-            .filter_map(|spec| row(spec, &words))
+            .map(|spec| row(spec, &words))
             .collect::<Vec<_>>();
+        dialog.set_has_curves(rows.iter().any(|r| r.kind == EffectParamKind::Curve));
         dialog.set_rows(ModelRc::new(VecModel::from(rows)));
+        curve_editor::refresh(&dialog);
         dialog.set_open_dialog(true);
     });
     let (weak, controller) = (ui.as_weak(), state.clone());
@@ -363,7 +394,7 @@ mod tests {
                 step: 0.25,
             },
         };
-        let control = row(&decimal, &text).unwrap();
+        let mut control = row(&decimal, &text);
         assert_eq!(control.kind, EffectParamKind::Decimal);
         assert_eq!(
             (
@@ -374,21 +405,25 @@ mod tests {
             ),
             (0.25, 2., 1., 0.25)
         );
-        assert_eq!(value(decimal.kind, 1.21), Some(ParamValue::Float(1.25)));
-        assert_eq!(value(decimal.kind, 2.1), None);
+        control.value = 1.21;
+        assert_eq!(value(decimal.kind, &control), Some(ParamValue::Float(1.25)));
+        control.value = 2.1;
+        assert_eq!(value(decimal.kind, &control), None);
         let toggle = ParamSpec {
             id: "gamma",
             kind: ParamKind::Bool { default: true },
         };
-        let control = row(&toggle, &text).unwrap();
+        let mut control = row(&toggle, &text);
         assert_eq!(control.kind, EffectParamKind::Boolean);
         assert_eq!(control.value, 1.);
-        assert_eq!(value(toggle.kind, 0.), Some(ParamValue::Bool(false)));
-        assert_eq!(value(toggle.kind, 2.), None);
+        control.value = 0.;
+        assert_eq!(value(toggle.kind, &control), Some(ParamValue::Bool(false)));
+        control.value = 2.;
+        assert_eq!(value(toggle.kind, &control), None);
     }
 
     #[test]
-    fn curves_have_no_generic_dialog_or_scalar_control() {
+    fn curves_round_trip_through_their_own_control() {
         let text = Localizer::new(&crate::localization::select_preferred(["en-US"]));
         let curve = ParamSpec {
             id: "luminosity",
@@ -396,9 +431,15 @@ mod tests {
                 default: hoshi_core::effects::CurvePoints::IDENTITY,
             },
         };
-        assert!(row(&curve, &text).is_none());
-        assert_eq!(value(curve.kind, 0.), None);
-        assert!(registry().all(|effect| effect.id().0 != "adjust.curves"));
+        let control = row(&curve, &text);
+        assert_eq!(control.kind, EffectParamKind::Curve);
+        assert_eq!(
+            value(curve.kind, &control),
+            Some(ParamValue::Curve(
+                hoshi_core::effects::CurvePoints::IDENTITY
+            ))
+        );
+        assert!(registry().any(|effect| effect.id().0 == "adjust.curves"));
     }
 
     #[test]

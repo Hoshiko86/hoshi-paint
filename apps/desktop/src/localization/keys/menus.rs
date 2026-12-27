@@ -16,6 +16,7 @@ catalog_keys! {
         menu_copy_flattened => set_menu_copy_flattened / get_menu_copy_flattened,
         menu_copy_selection => set_menu_copy_selection / get_menu_copy_selection,
         menu_crop_to_selection => set_menu_crop_to_selection / get_menu_crop_to_selection,
+        menu_curves => set_menu_curves / get_menu_curves,
         menu_cut => set_menu_cut / get_menu_cut,
         menu_deselect => set_menu_deselect / get_menu_deselect,
         menu_distort => set_menu_distort / get_menu_distort,

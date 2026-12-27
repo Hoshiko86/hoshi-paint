@@ -13,6 +13,7 @@ mod color_comparison;
 mod color_library;
 mod color_slots;
 mod colors;
+mod curves_dialog;
 mod disk_history;
 mod dock_positions;
 mod docking;

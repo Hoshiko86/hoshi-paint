@@ -3,9 +3,12 @@ import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
 import { EffectDialogState, EffectParamKind, EffectParamRow } from "state/effect-dialog.slint";
 
+import { CurveEditor } from "curve-editor.slint";
+
 component ParamControls inherits HorizontalLayout {
     in property <EffectParamRow> spec;
     callback edit(float);
+    visible: root.spec.kind != EffectParamKind.curve;
     spacing: 8px;
     accessible-role: groupbox;
     accessible-label: root.spec.label;
@@ -89,6 +92,7 @@ export component EffectDialog inherits Rectangle {
                 spec: param;
                 edit(value) => { EffectDialogState.edit-param(index, value); }
             }
+            if EffectDialogState.has-curves: CurveEditor { }
             HorizontalLayout {
                 spacing: 8px;
                 Rectangle { horizontal-stretch: 1; }

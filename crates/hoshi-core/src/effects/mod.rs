@@ -61,6 +61,12 @@ impl CurvePoints {
         Ok(Self { data, len })
     }
 
+    /// Samples the rendering spline at every input level without rounding the outputs.
+    pub fn outputs(&self) -> [f64; 256] {
+        let spline = adjust::Spline::new(self);
+        std::array::from_fn(|i| spline.evaluate(crate::convert::index_f64(i)))
+    }
+
     /// Returns the validated input/output pairs in order.
     pub fn points(&self) -> &[(u8, u8)] {
         &self.data[..self.len]

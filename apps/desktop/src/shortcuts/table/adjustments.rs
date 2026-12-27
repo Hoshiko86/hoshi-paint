@@ -10,6 +10,7 @@ pub(super) const TABLE: &[(Chord, Command)] = &[
         Chord::ctrl_shift('t'),
         Command::Effect("adjust.brightness-contrast"),
     ),
+    (Chord::ctrl_shift('m'), Command::Effect("adjust.curves")),
     (
         Chord::ctrl_shift('u'),
         Command::Effect("adjust.hue-saturation"),

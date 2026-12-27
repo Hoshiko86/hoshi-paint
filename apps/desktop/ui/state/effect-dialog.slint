@@ -1,4 +1,6 @@
-export enum EffectParamKind { integer, decimal, boolean, choice }
+export enum EffectParamKind { integer, decimal, boolean, choice, curve }
+
+export struct CurveHandle { x: int, y: int }
 
 export struct EffectParamRow {
     kind: EffectParamKind,
@@ -8,6 +10,9 @@ export struct EffectParamRow {
     step: float,
     value: float,
     options: [string],
+    points: [CurveHandle],
+    commands: string,
+    ticked: bool,
 }
 
 export global EffectDialogState {
@@ -15,6 +20,14 @@ export global EffectDialogState {
     in-out property <string> effect-id;
     in-out property <string> title;
     in-out property <[EffectParamRow]> rows;
+    in-out property <bool> has-curves;
+    in-out property <string> curve-label;
+    in-out property <[CurveHandle]> curve-handles;
+    in-out property <int> drag-index: -1;
+    callback curve-press(int, int, bool);
+    callback curve-move(int, int);
+    callback curve-release();
+    callback curve-channel(int, bool);
     callback open(string);
     callback edit-param(int, float);
     callback apply();

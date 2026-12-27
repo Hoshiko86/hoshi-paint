@@ -15,7 +15,7 @@ export { PasteCanvasChoice } from "file-prompts.slint";
 import { PasteCanvasChoice, PasteCanvasPrompt, SavePrompt, SaveConfiguration, FileErrorPrompt } from "file-prompts.slint";
 import { EffectDialog } from "effect-dialog.slint";
 import { EffectDialogState } from "state/effect-dialog.slint";
-export { EffectDialogState, EffectParamRow, EffectParamKind } from "state/effect-dialog.slint";
+export { CurveHandle, EffectDialogState, EffectParamRow, EffectParamKind } from "state/effect-dialog.slint";
 import { ImageSettings } from "image-settings.slint";
 import { ImageSettingsState, ImageDialog } from "state/image-settings.slint";
 export { ImageSettingsState } from "state/image-settings.slint";
@@ -50,7 +50,7 @@ export enum ClipboardCommand {
 }
 export enum SelectionCommand { select-all, deselect, invert, erase, fill, crop }
 export struct EffectIds {
-    black-and-white: string, brightness-contrast: string, hue-saturation: string,
+    black-and-white: string, brightness-contrast: string, curves: string, hue-saturation: string,
     invert-alpha: string, invert-colors: string, levels: string, posterize: string, sepia: string, gaussian-blur: string, median: string, motion-blur: string, radial-blur: string, zoom-blur: string, pixelate: string, add-noise: string, reduce-noise: string, sharpen: string, emboss: string, outline: string, relief: string,
 }
 export struct FloatRect { x: length, y: length, width: length, height: length }
@@ -517,6 +517,7 @@ export component AppWindow inherits Window {
             title: MenusText.menu-adjustments;
             MenuItem { title: MenusText.menu-black-and-white; shortcut: @keys(Control + Shift + G); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.black-and-white); } }
             MenuItem { title: MenusText.menu-brightness-contrast; shortcut: @keys(Control + Shift + T); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.brightness-contrast); } }
+            MenuItem { title: MenusText.menu-curves; shortcut: @keys(Control + Shift + M); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.curves); } }
             MenuItem { title: MenusText.menu-hue-saturation; shortcut: @keys(Control + Shift + U); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.hue-saturation); } }
             MenuItem { title: MenusText.menu-invert-alpha; shortcut: @keys(Control + Alt + I); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.invert-alpha); } }
             MenuItem { title: MenusText.menu-invert-colors; shortcut: @keys(Control + Shift + I); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.invert-colors); } }

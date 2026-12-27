@@ -497,7 +497,7 @@ impl Spline {
         Self(knots)
     }
 
-    fn evaluate(&self, x: f64) -> f64 {
+    pub(super) fn evaluate(&self, x: f64) -> f64 {
         let (lower, upper) = self.0.split_at(self.0.partition_point(|k| k.x < x));
         match (lower.last(), upper.first()) {
             (Some(a), Some(b)) => {
