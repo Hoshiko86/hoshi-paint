@@ -20,6 +20,18 @@
     "blocks": []
    },
    {
+    "pr": 1218,
+    "title": "docs(adr 0002): record ParamKind::Curve",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1218",
+    "stage": "owner_merge",
+    "waits": "Ready: waits for your merge",
+    "auto": false,
+    "opened": "2026-12-27T18:40:03Z",
+    "since": "2026-12-27T18:40:57Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
+   {
     "pr": 1187,
     "title": "Mutation shards: cap memory and log resources",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1187",
@@ -28,18 +40,6 @@
     "auto": false,
     "opened": "2026-12-27T08:09:45Z",
     "since": "2026-12-27T08:37:20Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
-    "pr": 1218,
-    "title": "docs(adr 0002): record ParamKind::Curve",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1218",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
-    "auto": false,
-    "opened": "2026-12-27T18:40:03Z",
-    "since": "2026-12-27T18:40:07Z",
     "runner_wait_since": null,
     "blocks": []
    },
@@ -69,7 +69,7 @@
    }
   ]
  },
- "generated": "2026-12-27T18:40:18+00:00",
+ "generated": "2026-12-27T18:41:10+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -89,7 +89,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 3552,
-   "elapsed_seconds": 41345,
+   "elapsed_seconds": 41397,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
