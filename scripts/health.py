@@ -1474,6 +1474,15 @@ def main(argv: list[str] | None = None) -> int:
         shutil.copyfile(Path(__file__).resolve().parent / "health_agents.html",
                         args.out / "agents.html")
         print(f"health: {view['active']} active, {view['agents_working']} agents working")
+        import health_schedule  # noqa: PLC0415 - only this command needs it
+
+        try:
+            schedule = health_schedule.collect_schedule(GitHub(), dt.datetime.now(dt.timezone.utc))
+            (args.out / "schedule.json").write_text(json.dumps(schedule, indent=1) + "\n")
+        except Exception as error:  # noqa: BLE001 - the Agents page must still publish
+            print(f"health: schedule unavailable: {error}", file=sys.stderr)
+        shutil.copyfile(Path(__file__).resolve().parent / "health_schedule.html",
+                        args.out / "schedule.html")
         return 0
     if args.command == "backfill":
         import health_backfill  # noqa: PLC0415 - only this command needs it

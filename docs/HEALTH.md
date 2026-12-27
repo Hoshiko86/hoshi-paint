@@ -4,7 +4,8 @@ One page with the numbers that say how the code and the project are doing:
 <https://hoshiko86.github.io/hoshi-paint/>.
 
 `scripts/health.py` collects them and `.github/workflows/health.yml` runs it
-every 6 hours, committing `health.json`, `history.json` (one point per day,
+every hour (at :40 UTC; one refresh takes about 15 minutes and 1,600 API
+calls, and the run summary records the API budget left), committing `health.json`, `history.json` (one point per day,
 for the trend lines) and the page (`scripts/health_dashboard.html`) to the
 `health` branch, which GitHub Pages serves. A metric that can't be collected
 shows "No data yet" with the reason; the others still publish.
@@ -64,9 +65,21 @@ PR comment, and every 15 minutes, so the page is a minute or two behind
 (plus GitHub Pages' publish time). The page re-checks every 30 seconds and
 ticks its timers live.
 
+## Schedule page
+
+`schedule.html` lists every recurring job (GitHub workflow crons and Claude's
+scheduled tasks) with its time in US Central, who runs it, its last run and
+its next run, then the work that runs on events and who does what in the
+factory. `scripts/health_schedule.py` holds the list and writes
+`schedule.json` with each `agents.yml` refresh. A test fails if a workflow
+cron is missing from the list, so a schedule change must update it. Claude's
+scheduled tasks run outside GitHub, so the page shows their schedule but not
+their last run. Being public, it names the owner only as "Owner" and leaves
+out private jobs.
+
 ## History page
 
-`history.html` covers the whole project, rebuilt from GitHub on every 6-hour
+`history.html` covers the whole project, rebuilt from GitHub on every hourly
 refresh (`metrics.throughput` in `health.json`): PRs merged per week split by
 who did the work (branch `codex/` = Codex, `claude/` = Claude, anything else =
 the owner), merges per day, Codex issues closed per week with their median
