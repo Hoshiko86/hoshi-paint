@@ -602,9 +602,10 @@ fn wand_timing() {
                 .unwrap();
             let flood = times[0];
             let trace = times[1] - flood;
+            eprintln!("{sampling:?} {seed:?} trace {trace:?}");
             let combine = times[2] - times[1];
             eprintln!(
-                "{sampling:?} {seed:?} flood {flood:?}, trace {trace:?}, combine {combine:?}, total {:?}",
+                "{sampling:?} {seed:?} flood {flood:?}, combine {combine:?}, total {:?}",
                 times[2]
             );
         }
