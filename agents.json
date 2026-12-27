@@ -1,11 +1,11 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 2,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 1159,
@@ -57,7 +57,7 @@
    }
   ]
  },
- "generated": "2026-12-27T16:59:39+00:00",
+ "generated": "2026-12-27T17:41:49+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -77,40 +77,11 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 3552,
-   "elapsed_seconds": 35306,
+   "elapsed_seconds": 37836,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1180"
-  },
-  {
-   "issue": 1110,
-   "title": "[FX-13] Reduce Noise effect (Effects \u2192 Noise)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1110",
-   "pr": 1111,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1111",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": {
-    "audits": 1,
-    "findings": 4,
-    "accepted": 0,
-    "resolved": 0,
-    "declined": 1,
-    "deferred": 3,
-    "answered_at": "2026-12-26T17:10:50+00:00"
-   },
-   "active_seconds": 0,
-   "elapsed_seconds": 2432,
-   "started": "2026-12-26T16:40:49+00:00",
-   "finished": "2026-12-26T17:21:21+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1111"
   },
   {
    "issue": 1115,
@@ -436,7 +407,7 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 4603,
+   "active_seconds": 4600,
    "elapsed_seconds": 4603,
    "started": "2026-12-27T07:41:57+00:00",
    "finished": "2026-12-27T08:58:40+00:00",
