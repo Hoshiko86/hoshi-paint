@@ -88,6 +88,14 @@ already do for every shape.
 At most 12 edges per kind, so a per-sample distance test is cheap; no
 spatial index.
 
+- **Convexity guard (audit F1):** two existing shortcuts assume a convex
+  shape: the full-canvas fill in `shapes.rs` and `has_transparency_fast` in
+  `sampler.rs` both treat four opaque canvas corners as full coverage. A
+  Chevron or star can cover all four corners and still leave its notch
+  empty. `ShapeKind::is_convex` gates both shortcuts; Arrow, NotchedArrow,
+  Chevron and the stars return false, and a test checks the flag against
+  every unit outline.
+
 ### 3. Selections from shapes (after v0.0.0; proposal, details not approved)
 
 - **Core:** `Shape::outline(self) -> Vec<Point>` returns the closed outline
@@ -96,7 +104,13 @@ spatial index.
   Ellipse (the flatness ADR 0001 uses). Style and outline width are ignored:
   a selection takes the whole shape. A new `SelectionArea::Shape(Shape)`
   variant builds it, so flattening and memory reservation stay in core, and
-  every combine mode works.
+  every combine mode works. Flattening is fallible and budgeted
+  (`Result`, memory reservation), and combining with an existing selection
+  reserves its overlay scratch like traced inputs do (audit F3).
+- **Atomic conversion (audit F2):** core turns the live shape into a
+  selection in one step: on any failure the live shape and the selection
+  stay as they were, nothing is ever painted, and history records an entry
+  only when the selection changed.
 - **Proposed tool: Shape Select with handles.** A selection tool in the S
   cycle after Ellipse Select, with the same shape list as Shapes (shared
   setting, A / Shift+A cycle it) and a combine-mode choice. Dragging creates
@@ -116,7 +130,10 @@ spatial index.
   order. A grouped picker with icons is a later slice (0.2.0, with Callouts
   and Symbols).
 - A / Shift+A cycle shapes while the Shapes tool is active (ADR 0003
-  table), forward and backward, wrapping. Ctrl+A stays Select All.
+  table), forward and backward, wrapping. Ctrl+A stays Select All. Changing
+  the kind during a move, resize or rotate drag also updates the shape the
+  gesture captured, as corner size already does, so the next pointer move
+  does not revert it (audit F4).
 - Each new kind has its own `HistoryLabel` position and catalog name, like
   Rectangle, Rounded Rectangle and Ellipse.
 
