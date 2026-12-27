@@ -120,6 +120,22 @@ impl PixelStore {
     pub(crate) fn tile_id(&self, tx: u32, ty: u32) -> Option<u64> {
         self.tiles.get(&(tx, ty)).map(|tile| tile.id())
     }
+    /// Borrows the stored tile at grid coordinates, if allocated.
+    pub(crate) fn tile_at(&self, tx: u32, ty: u32) -> Option<&Arc<Tile>> {
+        self.tiles.get(&(tx, ty))
+    }
+    /// Replaces an allocated tile with a shared tile of the same dimensions.
+    pub(crate) fn share_tile(&mut self, tx: u32, ty: u32, tile: Arc<Tile>) -> Result<(), Error> {
+        let current = self
+            .tiles
+            .get_mut(&(tx, ty))
+            .ok_or(Error::InvalidDimensions)?;
+        if current.width != tile.width || current.height != tile.height {
+            return Err(Error::InvalidDimensions);
+        }
+        *current = tile;
+        Ok(())
+    }
     pub fn tile_positions(&self) -> impl Iterator<Item = (u32, u32)> + '_ {
         self.tiles.keys().copied()
     }
