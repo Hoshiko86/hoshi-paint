@@ -134,11 +134,7 @@ impl RasterShape {
         if !hit.inside {
             return None;
         }
-        self.paint(
-            p,
-            |width| hit.distance_squared > width * width,
-            |_| hit.phase,
-        )
+        self.paint(p, |width| hit.beyond_outline(width), |_| hit.phase)
     }
 
     fn paint(

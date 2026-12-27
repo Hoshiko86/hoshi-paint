@@ -19,6 +19,14 @@ pub(super) struct Hit {
     pub(super) phase: f64,
 }
 
+impl Hit {
+    /// Keep samples on the inner outline edge painted despite projection roundoff.
+    pub(super) fn beyond_outline(&self, width: f64) -> bool {
+        const SQUARED_DISTANCE_EPSILON: f64 = 1e-9;
+        self.distance_squared > width * width + SQUARED_DISTANCE_EPSILON
+    }
+}
+
 impl Polygon {
     /// Prepare the closed outline once for a polygon preset.
     pub(super) fn new(shape: Shape) -> Option<Self> {

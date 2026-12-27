@@ -1174,6 +1174,33 @@ fn right_triangle_mirrors_and_preserves_coverage_on_quarter_turn() {
 }
 
 #[test]
+fn hard_triangle_outline_includes_mirrored_half_pixel_centers() {
+    let mut shape = Shape::new(
+        ShapeKind::Triangle,
+        0,
+        0,
+        60,
+        40,
+        ShapeStyle::Outline {
+            color: RED,
+            width: 0.5,
+        },
+    );
+    shape.rendering.antialias = false;
+    let mut doc = Document::new(60, 40).unwrap();
+    doc.begin_shape(shape).unwrap();
+    doc.commit_shape().unwrap();
+    let pixels = doc.composite(false);
+    for (y, row) in pixels.as_chunks::<60>().0.iter().enumerate() {
+        for x in 0..30 {
+            assert_eq!(row[x], row[59 - x], "mirror mismatch at {x},{y}");
+        }
+    }
+    // The center at (29.5, 1.5) lies exactly half a pixel inside the left edge.
+    assert_eq!(pixels[60 + 29], RED);
+}
+
+#[test]
 fn triangle_dashes_follow_the_solid_inside_band() {
     let mut shape = Shape::new(
         ShapeKind::Triangle,
