@@ -14,7 +14,7 @@
   "error_file_16bit": "16-bit PNG channels are not supported yet; convert to 8-bit first.",
   "error_file_channel_depth": "This editor supports 8-bit image channels; higher-depth images require conversion before opening.",
   "error_file_dimensions": "Image dimensions must be 1–{max} pixels on each side.",
-  "error_file_icc": "Embedded ICC profiles are not supported yet. Convert to untagged sRGB before opening; the original file has not been changed.",
+  "error_file_icc": "This image uses a color profile other than sRGB (for example Display P3 or Adobe RGB), which isn't supported yet. The original file has not been changed.",
   "error_file_image": "The image could not be read or written: {detail}",
   "error_file_invalid_image": "The image contains pixel data this editor cannot use.",
   "error_file_invalid_project": "Invalid Hoshi project: {detail}",

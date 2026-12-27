@@ -1,5 +1,6 @@
 //! Streaming desktop codecs and atomic replacement; no encoded-file byte ceiling.
 mod decode;
+mod icc;
 mod save;
 
 pub use decode::load;
@@ -63,10 +64,10 @@ pub enum FileError {
     /// The raster decoder reports more than 8 bits per channel.
     #[error("unsupported channel depth")]
     UnsupportedChannelDepth,
-    /// A raster file (not PNG) embeds an ICC profile.
+    /// A raster file (not PNG) embeds an unsupported ICC profile.
     #[error("embedded icc profile")]
     UnsupportedIccProfile,
-    /// A PNG embeds an ICC profile.
+    /// A PNG embeds an unsupported ICC profile.
     #[error("embedded png icc profile")]
     UnsupportedPngIccProfile,
     /// A PNG uses 16-bit channels.
