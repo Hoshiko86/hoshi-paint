@@ -58,8 +58,12 @@ pub struct Path {          // fields private; checked constructors
 - **Corner:** handles move independently (or are absent). **Smooth:** the two
   handles stay on one line through the anchor; their lengths are free.
   **Auto:** handles are computed, not stored, from the neighbours with ADR
-  0015's Catmull-Rom rule. An open path of four Auto anchors therefore draws
-  the same pixels as a Line/Curve Spline through the same points.
+  0015's Catmull-Rom rule: an interior tangent is half the chord from the
+  previous to the next anchor; at the ends of an open path it is the chord to
+  the neighbour (the mirrored phantom point in `line_curve.rs`); a closed path
+  wraps its neighbours. An open path of four Auto anchors therefore draws the
+  same pixels as a Line/Curve Spline through the same points (tested in
+  slice 2).
 - **Edits are operations, not copies.** `PathEdit` names one change
   (`AddAnchor`, `MoveAnchor`, `MoveHandle`, `InsertAt { section, t }`,
   `Remove`, `SetKind`, `Close`, `Open`, `Transform(Affine)`, `SetStyle`).
