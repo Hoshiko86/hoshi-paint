@@ -69,6 +69,25 @@
     "held_by": [
      "#1139"
     ]
+   },
+   {
+    "issue": 1153,
+    "title": "[PERF-7] Magic Wand fills whole rows instead of one pixel at a time",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1153",
+    "first": false,
+    "state": "files",
+    "waits": "crates/hoshi-core/src/selection_api.rs in use by #1144",
+    "held_by": [
+     "#1144"
+    ]
+   },
+   {
+    "issue": 1154,
+    "title": "[PERF-6] Canvas redraws at most once per event-loop turn while the pointer moves",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1154",
+    "first": false,
+    "state": "slot",
+    "waits": "Waits for a free Codex slot"
    }
   ],
   "held": [],
@@ -84,6 +103,18 @@
     "auto": false,
     "opened": "2026-12-27T01:58:38Z",
     "since": "2026-12-27T01:58:41Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
+   {
+    "pr": 1159,
+    "title": "Audit markers: escape Codex reports; resolved closes only what it names",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1159",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": false,
+    "opened": "2026-12-27T02:04:00Z",
+    "since": "2026-12-27T02:04:04Z",
     "runner_wait_since": null,
     "blocks": []
    },
@@ -105,7 +136,7 @@
    }
   ]
  },
- "generated": "2026-12-27T02:03:22+00:00",
+ "generated": "2026-12-27T02:09:44+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 2,
  "active": 3,
@@ -133,7 +164,7 @@
     "answered_at": "2026-12-27T00:42:33+00:00"
    },
    "active_seconds": 10844,
-   "elapsed_seconds": 27492,
+   "elapsed_seconds": 27874,
    "started": "2026-12-26T18:25:10+00:00",
    "finished": null,
    "run_started": null,
@@ -153,8 +184,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1440,
-   "elapsed_seconds": 1443,
+   "active_seconds": 1822,
+   "elapsed_seconds": 1825,
    "started": "2026-12-27T01:39:19+00:00",
    "finished": null,
    "run_started": "2026-12-27T01:39:22Z",
@@ -174,8 +205,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 193,
-   "elapsed_seconds": 195,
+   "active_seconds": 575,
+   "elapsed_seconds": 577,
    "started": "2026-12-27T02:00:07+00:00",
    "finished": null,
    "run_started": "2026-12-27T02:00:09Z",
@@ -556,7 +587,7 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2146,
+   "active_seconds": 766,
    "elapsed_seconds": 2148,
    "started": "2026-12-26T18:25:14+00:00",
    "finished": "2026-12-26T19:01:02+00:00",
