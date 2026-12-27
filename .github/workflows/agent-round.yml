@@ -23,6 +23,11 @@ on:
         type: boolean
         required: false
         default: false
+      expect_sha:
+        description: "If set, Codex fixes only this PR head commit; a PR that moved since gets no fix."
+        type: string
+        required: false
+        default: ''
     outputs:
       verdict:
         value: ${{ jobs.recheck.outputs.verdict }}
@@ -40,6 +45,7 @@ jobs:
     with:
       pr: ${{ inputs.pr }}
       request: ${{ inputs.request }}
+      expect_sha: ${{ inputs.expect_sha }}
     secrets: inherit
 
   recheck:

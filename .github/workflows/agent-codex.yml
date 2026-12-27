@@ -28,6 +28,11 @@ on:
       request:
         type: string
         required: true
+      expect_sha:
+        description: "If set, fix only when the PR head is still this commit (the one the request judged)."
+        type: string
+        required: false
+        default: ''
     outputs:
       pushed:
         value: ${{ jobs.publish.outputs.pushed }}
@@ -62,6 +67,7 @@ jobs:
     env:
       PR: ${{ inputs.pr || github.event.issue.number }}
       REQUEST: ${{ inputs.request || github.event.comment.body }}
+      EXPECT_SHA: ${{ inputs.expect_sha }}
       # "/gemini-fix" skips Codex and runs Gemini directly.
       FORCE_GEMINI: ${{ inputs.request == '' && startsWith(github.event.comment.body, '/gemini-fix') }}
     steps:
@@ -80,6 +86,11 @@ jobs:
             }
             if (pr.state !== 'open') {
               core.setFailed('The PR is not open.');
+            }
+            // The request judged one commit; fixing a later head would let the
+            // re-check of the fix pass changes nobody reviewed.
+            if (process.env.EXPECT_SHA && pr.head.sha !== process.env.EXPECT_SHA) {
+              core.setFailed(`The PR moved from ${process.env.EXPECT_SHA.slice(0, 7)} to ${pr.head.sha.slice(0, 7)}; not fixing.`);
             }
             core.setOutput('ref', pr.head.ref);
             core.setOutput('base', pr.head.sha);
