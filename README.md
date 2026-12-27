@@ -1,5 +1,7 @@
 # Hoshi Paint
 
+**Not just a clone. It's improved.**
+
 A Rust raster editor inspired by the everyday drawing workflow of Paint.NET.
 Targets: Windows, macOS, Ubuntu Linux, and eventually iOS/iPadOS.
 
