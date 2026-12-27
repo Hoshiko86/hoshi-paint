@@ -55,21 +55,6 @@
     "blocks": []
    },
    {
-    "pr": 1226,
-    "title": "[SURFACEBLUR] Effects \u2192 Blurs \u2192 Surface Blur",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1226",
-    "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 4 more",
-    "auto": true,
-    "opened": "2026-12-27T21:44:57Z",
-    "since": "2026-12-27T21:45:14Z",
-    "runner_wait_since": null,
-    "blocks": [
-     1222,
-     1223
-    ]
-   },
-   {
     "pr": 1187,
     "title": "Mutation shards: cap memory and log resources",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1187",
@@ -80,6 +65,21 @@
     "since": "2026-12-27T08:37:20Z",
     "runner_wait_since": null,
     "blocks": []
+   },
+   {
+    "pr": 1226,
+    "title": "[SURFACEBLUR] Effects \u2192 Blurs \u2192 Surface Blur",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1226",
+    "stage": "fixes",
+    "waits": "Independent audit: 1 accepted finding(s) to fix",
+    "auto": true,
+    "opened": "2026-12-27T21:44:57Z",
+    "since": "2026-12-27T21:47:10Z",
+    "runner_wait_since": null,
+    "blocks": [
+     1222,
+     1223
+    ]
    },
    {
     "pr": 1180,
@@ -107,7 +107,7 @@
    }
   ]
  },
- "generated": "2026-12-27T21:46:06+00:00",
+ "generated": "2026-12-27T21:57:04+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 2,
@@ -127,7 +127,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 2546,
-   "elapsed_seconds": 52493,
+   "elapsed_seconds": 53151,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
@@ -139,49 +139,20 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1221",
    "pr": 1226,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1226",
-   "phase": "merging",
-   "label": "Merging",
+   "phase": "review",
+   "label": "Claude is reviewing",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 69,
-   "elapsed_seconds": 69,
+   "active_seconds": 727,
+   "elapsed_seconds": 727,
    "started": "2026-12-27T21:44:57+00:00",
    "finished": null,
    "run_started": "2026-12-27T21:45:00Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52176105348"
-  },
-  {
-   "issue": 1115,
-   "title": "[FX-14] Sharpen effect and Photo submenu (Effects \u2192 Photo)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1115",
-   "pr": 1117,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1117",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 3,
-   "audit": {
-    "audits": 1,
-    "findings": 5,
-    "accepted": 0,
-    "resolved": 0,
-    "declined": 1,
-    "deferred": 4,
-    "answered_at": "2026-12-26T18:19:20+00:00"
-   },
-   "active_seconds": 0,
-   "elapsed_seconds": 14845,
-   "started": "2026-12-26T17:41:03+00:00",
-   "finished": "2026-12-26T21:48:28+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1117"
   },
   {
    "issue": 1124,
