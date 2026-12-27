@@ -102,6 +102,28 @@ class SpeedTests(unittest.TestCase):
         self.assertIsNone(self.row(summary)["median_7d"])
         self.assertFalse(self.row(summary)["slower"])
 
+    def test_unknown_cpu_is_never_compared(self):
+        day = dt.date(2026, 12, 1)
+        trend = []
+        for i, value in enumerate([100, 100, 100, 200]):
+            trend = health.append_speed(trend, self.result(value, cpu="unknown"), day + dt.timedelta(days=i))
+        row = self.row(health.summarize_speed(trend))
+        self.assertIsNone(row["median_7d"])
+        self.assertFalse(row["slower"])
+
+    def test_threshold_uses_the_unrounded_median(self):
+        # 1.25 × 7.604 = 9.505: 9.504 is within it, though the rounded median (7.6) would flag it.
+        self.assertFalse(self.row(health.summarize_speed(self.trend([7.604] * 3, 9.504)))["slower"])
+        self.assertTrue(self.row(health.summarize_speed(self.trend([7.604] * 3, 9.506)))["slower"])
+
+    def test_sparkline_only_shows_the_same_cpu_model(self):
+        day = dt.date(2026, 12, 1)
+        trend = health.append_speed([], self.result(100), day)
+        trend = health.append_speed(trend, self.result(200, cpu="Other CPU"), day + dt.timedelta(days=1))
+        trend = health.append_speed(trend, self.result(100), day + dt.timedelta(days=2))
+        series = self.row(health.summarize_speed(trend))["series"]
+        self.assertEqual([p["p50"] for p in series], [100, 100])
+
     def test_needs_three_nights_within_seven_days(self):
         self.assertIsNone(self.row(health.summarize_speed(self.trend([100, 100], 200)))["median_7d"])
         old = self.trend([100, 100, 100], 100)

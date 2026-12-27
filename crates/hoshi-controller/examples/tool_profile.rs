@@ -18,9 +18,10 @@ const VIEW_HEIGHT: u32 = 1000;
 const MOVE_PRESS: (f64, f64) = (430., 410.);
 
 /// Workload names, in output order. `scripts/health.py` labels them.
-const WORKLOADS: [&str; 12] = [
+const WORKLOADS: [&str; 13] = [
     "move_pixels_400",
     "move_pixels_all",
+    "move_release_frame",
     "move_finish_frame",
     "undo_frame",
     "wand_click",
@@ -115,8 +116,11 @@ fn select_rect(controller: &mut Controller) {
         .unwrap();
 }
 
-/// One Move Selected Pixels drag: per-step times, then the finish and undo
-/// frames (recorded only when `record_finish`, so they stay one workload).
+/// One Move Selected Pixels drag: per-step times, then (when `record_finish`)
+/// the frames after releasing the drag (pixels stay floating, one MovePixels
+/// history entry), after Finish (rasterizes the placement, `FinishPixels`) and
+/// after undoing that Finish. Both entries are undone afterwards, so every
+/// repetition starts from the same history position.
 fn move_drag(
     controller: &mut Controller,
     results: &mut Results,
@@ -124,6 +128,7 @@ fn move_drag(
     steps: u32,
     record_finish: bool,
 ) {
+    let history = controller.history_position();
     controller.set_tool(Tool::MovePixels).unwrap();
     controller.pointer_down(MOVE_PRESS.0, MOVE_PRESS.1).unwrap();
     for step in 1..=steps {
@@ -137,15 +142,25 @@ fn move_drag(
             }),
         );
     }
-    let finish = time(|| {
+    let release = time(|| {
         controller.pointer_up().unwrap();
         render(controller);
     });
+    let finish = time(|| {
+        assert!(controller.commit().unwrap());
+        render(controller);
+    });
+    assert!(controller.document().floating_bounds().is_none());
     let undo = time(|| {
         assert!(controller.undo().unwrap());
         render(controller);
     });
+    while controller.history_position() > history {
+        assert!(controller.undo().unwrap());
+    }
+    render(controller);
     if record_finish {
+        results.add("move_release_frame", release);
         results.add("move_finish_frame", finish);
         results.add("undo_frame", undo);
     }

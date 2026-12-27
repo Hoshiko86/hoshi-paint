@@ -17,13 +17,18 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  speed:
+  measure:
+    # Only main's code is timed and published: a dispatch from another
+    # branch would run that branch's build scripts and replace main's night.
+    if: github.ref == 'refs/heads/main'
     permissions:
-      contents: write # push the health branch
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - name: Install pinned Rust
         run: rustup show
       - name: Cache Rust builds
@@ -34,8 +39,30 @@ jobs:
         run: cargo build -p hoshi-controller --example tool_profile --release --locked
       - name: Time the tools
         run: |
-          target/release/examples/tool_profile --json > "$RUNNER_TEMP/speed-result.json"
-          cat "$RUNNER_TEMP/speed-result.json"
+          mkdir -p speed
+          target/release/examples/tool_profile --json > speed/result.json
+          cat speed/result.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7, Node 24
+        with:
+          name: speed-result
+          path: speed/result.json
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    # The only job with write access: it runs main's own scripts on the
+    # measured JSON and pushes speed.json, nothing else.
+    needs: measure
+    permissions:
+      contents: write # push the health branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: speed-result
+          path: speed
       - name: Check out the health branch into site/
         run: |
           if git fetch --depth=1 origin health; then
@@ -44,14 +71,18 @@ jobs:
             git worktree add --orphan -b health site
           fi
       - name: Append to the trend
-        run: python3 scripts/health.py speed --out site "$RUNNER_TEMP/speed-result.json" >> "$GITHUB_STEP_SUMMARY"
+        run: python3 scripts/health.py speed --out site speed/result.json >> "$GITHUB_STEP_SUMMARY"
       - name: Publish to the health branch
         working-directory: site
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add speed.json
-          git commit -q -m "Speed trend ${GITHUB_SHA::7}" || exit 0
+          if git diff --cached --quiet; then
+            echo "speed.json unchanged" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git commit -q -m "Speed trend ${GITHUB_SHA::7}"
           # The health and agents workflows push here too; replay on top if needed.
           for attempt in 1 2 3 4; do
             git push origin HEAD:health && exit 0

@@ -271,8 +271,9 @@ def collect_mutants(out: Path) -> dict:
 SPEED_LABELS = {
     "move_pixels_400": "Move Selected Pixels, 400×400, per step",
     "move_pixels_all": "Move Selected Pixels, Select All, per step",
+    "move_release_frame": "Releasing a move drag (next frame)",
     "move_finish_frame": "Finishing a move (next frame)",
-    "undo_frame": "Undo a move (next frame)",
+    "undo_frame": "Undo of Finish (next frame)",
     "wand_click": "Magic Wand click",
     "line_drag": "Line/Curve drag step",
     "rect_drag": "Rectangle drag step",
@@ -301,27 +302,31 @@ def append_speed(trend: list[dict], result: dict, day: dt.date) -> list[dict]:
 def summarize_speed(trend: list[dict]) -> dict:
     """Latest p50 per workload against the median of the previous 7 days.
 
-    Only nights on the same CPU model count towards the median, and a row is
-    flagged slower when its latest p50 is more than 25% above that median
-    with at least three nights to compare."""
+    Only nights on the same, known CPU model count towards the median (and
+    the sparkline), and a row is flagged slower when its latest p50 is more
+    than 25% above the unrounded median with at least three nights to
+    compare."""
     if not trend:
         raise RuntimeError("no speed run yet (nightly Speed trend workflow)")
     latest = trend[-1]
     since = (dt.date.fromisoformat(latest["date"])
              - dt.timedelta(days=SPEED_BASELINE_DAYS)).isoformat()
-    baseline = [p for p in trend[:-1]
-                if p["date"] >= since and p.get("cpu_model") == latest.get("cpu_model")]
+    model = latest.get("cpu_model") or "unknown"
+    same = (lambda p: p.get("cpu_model") == model) if model != "unknown" else (lambda p: False)
+    baseline = [p for p in trend[:-1] if p["date"] >= since and same(p)]
     rows = []
     for key, label in SPEED_LABELS.items():
         value = latest["p50"].get(key)
         if value is None:
             continue
         previous = [p["p50"][key] for p in baseline if key in p["p50"]]
-        typical = median(previous) if len(previous) >= SPEED_MIN_BASELINE else None
-        rows.append({"key": key, "label": label, "p50": round(value, 2), "median_7d": typical,
+        typical = statistics.median(previous) if len(previous) >= SPEED_MIN_BASELINE else None
+        series = [p for p in trend[-30:] if p is latest or same(p)]
+        rows.append({"key": key, "label": label, "p50": round(value, 2),
+                     "median_7d": None if typical is None else round(typical, 2),
                      "nights": len(previous),
                      "slower": typical is not None and value > SPEED_FLAG_RATIO * typical,
-                     "series": [{"date": p["date"], "p50": p["p50"].get(key)} for p in trend[-30:]]})
+                     "series": [{"date": p["date"], "p50": p["p50"].get(key)} for p in series]})
     return {"date": latest["date"], "commit": latest.get("commit", ""),
             "cpu_model": latest.get("cpu_model"), "cpus": latest.get("cpus"),
             "rows": rows, "slower": sum(r["slower"] for r in rows)}
