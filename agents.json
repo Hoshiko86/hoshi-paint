@@ -9,9 +9,10 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1126",
     "first": false,
     "state": "files",
-    "waits": "crates/hoshi-core/src/effects/mod.rs, crates/hoshi-core/src/lib.rs, crates/hoshi-core/src/pixels.rs in use by #1155, PR 1194, PR 1198",
+    "waits": "crates/hoshi-controller/src/lib.rs, crates/hoshi-core/src/effects/mod.rs, crates/hoshi-core/src/lib.rs, crates/hoshi-core/src/pixels.rs in use by #1155, #1199, PR 1194, PR 1198",
     "held_by": [
      "#1155",
+     "#1199",
      "PR 1194",
      "PR 1198"
     ]
@@ -22,15 +23,16 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1157",
     "first": false,
     "state": "files",
-    "waits": "crates/hoshi-controller/src/composite_cache.rs in use by #1155",
+    "waits": "crates/hoshi-controller/src/composite_cache.rs, crates/hoshi-controller/src/lib.rs, crates/hoshi-controller/tests/main.rs in use by #1155, #1199",
     "held_by": [
-     "#1155"
+     "#1155",
+     "#1199"
     ]
    }
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 3,
+  "codex_running": 2,
   "merge_line": [
    {
     "pr": 1159,
@@ -59,6 +61,20 @@
     ]
    },
    {
+    "pr": 1198,
+    "title": "[CURVES-1] Curves adjustment and curve parameters in core",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1198",
+    "stage": "ci",
+    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 4 more",
+    "auto": true,
+    "opened": "2026-12-27T10:40:32Z",
+    "since": "2026-12-27T10:40:52Z",
+    "runner_wait_since": "2026-12-27T10:40:53Z",
+    "blocks": [
+     1126
+    ]
+   },
+   {
     "pr": 1187,
     "title": "Mutation shards: cap memory and log resources",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1187",
@@ -69,20 +85,6 @@
     "since": "2026-12-27T08:37:20Z",
     "runner_wait_since": null,
     "blocks": []
-   },
-   {
-    "pr": 1198,
-    "title": "[CURVES-1] Curves adjustment and curve parameters in core",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1198",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
-    "auto": true,
-    "opened": "2026-12-27T10:40:32Z",
-    "since": "2026-12-27T10:40:36Z",
-    "runner_wait_since": null,
-    "blocks": [
-     1126
-    ]
    },
    {
     "pr": 1180,
@@ -98,10 +100,10 @@
    }
   ]
  },
- "generated": "2026-12-27T10:40:15+00:00",
+ "generated": "2026-12-27T10:41:24+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
- "active": 3,
+ "active": 4,
  "rows": [
   {
    "issue": 1145,
@@ -118,7 +120,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 5811,
-   "elapsed_seconds": 12542,
+   "elapsed_seconds": 12611,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
@@ -138,8 +140,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 11,
-   "elapsed_seconds": 29438,
+   "active_seconds": 80,
+   "elapsed_seconds": 29507,
    "started": "2026-12-27T02:29:37+00:00",
    "finished": null,
    "run_started": "2026-12-27T10:40:05Z",
@@ -159,12 +161,33 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2005,
-   "elapsed_seconds": 2005,
+   "active_seconds": 2074,
+   "elapsed_seconds": 2074,
    "started": "2026-12-27T10:06:50+00:00",
    "finished": null,
    "run_started": "2026-12-27T10:28:12Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52094939396"
+  },
+  {
+   "issue": 1146,
+   "title": "[CURVES-1] Curves adjustment and curve parameters in core",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1146",
+   "pr": 1198,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1198",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 52,
+   "elapsed_seconds": 52,
+   "started": "2026-12-27T10:40:32+00:00",
+   "finished": null,
+   "run_started": "2026-12-27T10:40:34Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52096336468"
   },
   {
    "issue": 1097,
@@ -362,7 +385,7 @@
     "deferred": 1,
     "answered_at": "2026-12-27T00:42:33+00:00"
    },
-   "active_seconds": 3897,
+   "active_seconds": 2182,
    "elapsed_seconds": 42205,
    "started": "2026-12-26T18:25:10+00:00",
    "finished": "2026-12-27T06:08:35+00:00",
@@ -509,7 +532,7 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 3213,
+   "active_seconds": 1490,
    "elapsed_seconds": 3700,
    "started": "2026-12-27T03:43:42+00:00",
    "finished": "2026-12-27T04:45:22+00:00",
