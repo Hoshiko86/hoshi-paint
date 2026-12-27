@@ -298,6 +298,14 @@ fn shape(value: ShapeKindChoice) -> ShapeKind {
         ShapeKindChoice::Parallelogram => ShapeKind::Parallelogram,
         ShapeKindChoice::Triangle => ShapeKind::Triangle,
         ShapeKindChoice::RightTriangle => ShapeKind::RightTriangle,
+        ShapeKindChoice::Pentagon => ShapeKind::Pentagon,
+        ShapeKindChoice::Hexagon => ShapeKind::Hexagon,
+        ShapeKindChoice::Heptagon => ShapeKind::Heptagon,
+        ShapeKindChoice::Octagon => ShapeKind::Octagon,
+        ShapeKindChoice::ThreePointStar => ShapeKind::ThreePointStar,
+        ShapeKindChoice::FourPointStar => ShapeKind::FourPointStar,
+        ShapeKindChoice::FivePointStar => ShapeKind::FivePointStar,
+        ShapeKindChoice::SixPointStar => ShapeKind::SixPointStar,
     }
 }
 fn shape_choice(value: ShapeKind) -> ShapeKindChoice {
@@ -310,6 +318,14 @@ fn shape_choice(value: ShapeKind) -> ShapeKindChoice {
         ShapeKind::Parallelogram => ShapeKindChoice::Parallelogram,
         ShapeKind::Triangle => ShapeKindChoice::Triangle,
         ShapeKind::RightTriangle => ShapeKindChoice::RightTriangle,
+        ShapeKind::Pentagon => ShapeKindChoice::Pentagon,
+        ShapeKind::Hexagon => ShapeKindChoice::Hexagon,
+        ShapeKind::Heptagon => ShapeKindChoice::Heptagon,
+        ShapeKind::Octagon => ShapeKindChoice::Octagon,
+        ShapeKind::ThreePointStar => ShapeKindChoice::ThreePointStar,
+        ShapeKind::FourPointStar => ShapeKindChoice::FourPointStar,
+        ShapeKind::FivePointStar => ShapeKindChoice::FivePointStar,
+        ShapeKind::SixPointStar => ShapeKindChoice::SixPointStar,
     }
 }
 fn sampling(value: PickerSamplingChoice) -> PickerSampling {

@@ -22,6 +22,22 @@ pub enum ShapeKind {
     Triangle,
     /// Has its right angle at the bottom left.
     RightTriangle,
+    /// A five-sided polygon with a vertex at the top.
+    Pentagon,
+    /// A six-sided polygon with a flat top edge.
+    Hexagon,
+    /// A seven-sided polygon with a vertex at the top.
+    Heptagon,
+    /// An eight-sided polygon with a flat top edge.
+    Octagon,
+    /// A three-point star with a point at the top.
+    ThreePointStar,
+    /// A four-point star with a point at the top.
+    FourPointStar,
+    /// A five-point star with a point at the top.
+    FivePointStar,
+    /// A six-point star with a point at the top.
+    SixPointStar,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -67,7 +83,15 @@ impl ShapeKind {
             | Self::Trapezoid
             | Self::Parallelogram
             | Self::Triangle
-            | Self::RightTriangle => true,
+            | Self::RightTriangle
+            | Self::Pentagon
+            | Self::Hexagon
+            | Self::Heptagon
+            | Self::Octagon => true,
+            Self::ThreePointStar
+            | Self::FourPointStar
+            | Self::FivePointStar
+            | Self::SixPointStar => false,
         }
     }
 }

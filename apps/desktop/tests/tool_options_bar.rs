@@ -1203,6 +1203,14 @@ fn shape_dropdown_selects_all_presets_in_order() {
         (ShapeKind::Parallelogram, text.get_parallelogram()),
         (ShapeKind::Triangle, text.get_triangle()),
         (ShapeKind::RightTriangle, text.get_right_triangle()),
+        (ShapeKind::Pentagon, text.get_pentagon()),
+        (ShapeKind::Hexagon, text.get_hexagon()),
+        (ShapeKind::Heptagon, text.get_heptagon()),
+        (ShapeKind::Octagon, text.get_octagon()),
+        (ShapeKind::ThreePointStar, text.get_three_point_star()),
+        (ShapeKind::FourPointStar, text.get_four_point_star()),
+        (ShapeKind::FivePointStar, text.get_five_point_star()),
+        (ShapeKind::SixPointStar, text.get_six_point_star()),
     ]
     .into_iter()
     .enumerate()
