@@ -87,6 +87,18 @@
   "codex_running": 1,
   "merge_line": [
    {
+    "pr": 1147,
+    "title": "README: add the project tagline",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1147",
+    "stage": "owner_merge",
+    "waits": "Ready: waits for your merge",
+    "auto": false,
+    "opened": "2026-12-27T01:39:41Z",
+    "since": "2026-12-27T01:40:44Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
+   {
     "pr": 1136,
     "title": "[ADJ-10] Hue / Saturation, Sepia, Brightness / Contrast and Black and White round once (no banding)",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1136",
@@ -104,14 +116,14 @@
     ]
    },
    {
-    "pr": 1147,
-    "title": "README: add the project tagline",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1147",
+    "pr": 1148,
+    "title": "ADR 0021 (proposed): Path tool, a multi-point line you can bend and close",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1148",
     "stage": "review",
     "waits": "Waiting for Claude's review",
     "auto": false,
-    "opened": "2026-12-27T01:39:41Z",
-    "since": "2026-12-27T01:39:45Z",
+    "opened": "2026-12-27T01:41:04Z",
+    "since": "2026-12-27T01:41:28Z",
     "runner_wait_since": null,
     "blocks": []
    },
@@ -145,9 +157,9 @@
    }
   ]
  },
- "generated": "2026-12-27T01:40:08+00:00",
+ "generated": "2026-12-27T01:40:57+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 2,
+ "agents_working": 1,
  "active": 3,
  "rows": [
   {
@@ -173,7 +185,7 @@
     "answered_at": "2026-12-27T00:42:33+00:00"
    },
    "active_seconds": 12893,
-   "elapsed_seconds": 26098,
+   "elapsed_seconds": 26147,
    "started": "2026-12-26T18:25:10+00:00",
    "finished": null,
    "run_started": null,
@@ -185,16 +197,16 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1144",
    "pr": null,
    "pr_url": null,
-   "phase": "coding",
-   "label": "Codex is implementing",
-   "agent": true,
+   "phase": "answering",
+   "label": "Claude is answering Codex's question",
+   "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 46,
-   "elapsed_seconds": 49,
+   "active_seconds": 95,
+   "elapsed_seconds": 98,
    "started": "2026-12-27T01:39:19+00:00",
    "finished": null,
    "run_started": "2026-12-27T01:39:22Z",
@@ -214,8 +226,8 @@
    "attempts": 1,
    "fix_rounds": 1,
    "audit": null,
-   "active_seconds": 2969,
-   "elapsed_seconds": 2971,
+   "active_seconds": 3018,
+   "elapsed_seconds": 3020,
    "started": "2026-12-27T00:50:37+00:00",
    "finished": null,
    "run_started": "2026-12-27T01:11:32Z",
