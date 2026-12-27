@@ -1,28 +1,17 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 3,
   "slots": 4,
   "up_next": [
-   {
-    "issue": 1138,
-    "title": "[FX-17] Pixelate averages the whole cell instead of its four corners",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1138",
-    "first": false,
-    "state": "files",
-    "waits": "crates/hoshi-core/tests/effects.rs in use by PR 1184",
-    "held_by": [
-     "PR 1184"
-    ]
-   },
    {
     "issue": 1146,
     "title": "[CURVES-1] Curves adjustment and curve parameters in core",
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1146",
     "first": false,
     "state": "files",
-    "waits": "apps/desktop/i18n/context/history.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/history.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/tests/effects.rs in use by PR 1184, PR 1186",
+    "waits": "apps/desktop/i18n/context/history.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/history.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/tests/effects.rs in use by #1138, PR 1186",
     "held_by": [
-     "PR 1184",
+     "#1138",
      "PR 1186"
     ]
    },
@@ -53,21 +42,6 @@
     "since": "2026-12-27T06:12:23Z",
     "runner_wait_since": null,
     "blocks": []
-   },
-   {
-    "pr": 1184,
-    "title": "[FX-16] Emboss, Relief and Reduce Noise: no hidden-RGB ghosts, flat areas unchanged, full precision",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1184",
-    "stage": "ci",
-    "waits": "CI running: merge-after-review / recheck",
-    "auto": true,
-    "opened": "2026-12-27T07:41:57Z",
-    "since": "2026-12-27T08:52:38Z",
-    "runner_wait_since": null,
-    "blocks": [
-     1138,
-     1146
-    ]
    },
    {
     "pr": 1187,
@@ -110,10 +84,10 @@
    }
   ]
  },
- "generated": "2026-12-27T08:56:52+00:00",
+ "generated": "2026-12-27T08:58:59+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
- "active": 4,
+ "active": 3,
  "rows": [
   {
    "issue": 1154,
@@ -130,7 +104,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 1357,
-   "elapsed_seconds": 23235,
+   "elapsed_seconds": 23362,
    "started": "2026-12-27T02:29:37+00:00",
    "finished": null,
    "run_started": null,
@@ -150,8 +124,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 4284,
-   "elapsed_seconds": 6339,
+   "active_seconds": 4411,
+   "elapsed_seconds": 6466,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": "2026-12-27T08:39:53Z",
@@ -171,33 +145,12 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2861,
-   "elapsed_seconds": 2861,
+   "active_seconds": 2988,
+   "elapsed_seconds": 2988,
    "started": "2026-12-27T08:09:11+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1186"
-  },
-  {
-   "issue": 1128,
-   "title": "[FX-16] Emboss, Relief and Reduce Noise: no hidden-RGB ghosts, flat areas unchanged, full precision",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1128",
-   "pr": 1184,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1184",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 4495,
-   "elapsed_seconds": 4495,
-   "started": "2026-12-27T07:41:57+00:00",
-   "finished": null,
-   "run_started": "2026-12-27T07:42:00Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52076554383"
   },
   {
    "issue": 1091,
@@ -661,6 +614,27 @@
    "finished": "2026-12-27T07:36:04+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1179"
+  },
+  {
+   "issue": 1128,
+   "title": "[FX-16] Emboss, Relief and Reduce Noise: no hidden-RGB ghosts, flat areas unchanged, full precision",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1128",
+   "pr": 1184,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1184",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 4603,
+   "elapsed_seconds": 4603,
+   "started": "2026-12-27T07:41:57+00:00",
+   "finished": "2026-12-27T08:58:40+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1184"
   },
   {
    "issue": 1156,
