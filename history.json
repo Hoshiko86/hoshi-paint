@@ -812,5 +812,23 @@
   "visitors_14d": 113,
   "merged_week": 227,
   "stars": 0
+ },
+ {
+  "date": "2026-12-27",
+  "coverage": 93.97,
+  "tests": 1575,
+  "mutation_score": 89.0,
+  "parity": 48.7,
+  "issues_clean": 86.6,
+  "cycle_median_hours": 0.7,
+  "flaky_percent": 0.4,
+  "runner_wait_percent": 9.0,
+  "main_green": 93.3,
+  "first_pass": 92.8,
+  "owner_inbox": 4,
+  "spend_7d": 313.86,
+  "visitors_14d": 113,
+  "merged_week": 239,
+  "stars": 0
  }
 ]
