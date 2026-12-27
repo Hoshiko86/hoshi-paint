@@ -40,7 +40,7 @@
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 2,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 1159,
@@ -70,6 +70,18 @@
     ]
    },
    {
+    "pr": 1185,
+    "title": "[PERF-5] Selection masks are written in runs (Move Selected Pixels steps, clipped edits)",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1185",
+    "stage": "ci",
+    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 3 more",
+    "auto": true,
+    "opened": "2026-12-27T07:55:20Z",
+    "since": "2026-12-27T07:55:40Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
+   {
     "pr": 1180,
     "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1180",
@@ -83,10 +95,10 @@
    }
   ]
  },
- "generated": "2026-12-27T07:51:50+00:00",
+ "generated": "2026-12-27T07:55:52+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 3,
+ "active": 4,
  "rows": [
   {
    "issue": 1154,
@@ -103,7 +115,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 1357,
-   "elapsed_seconds": 19333,
+   "elapsed_seconds": 19575,
    "started": "2026-12-27T02:29:37+00:00",
    "finished": null,
    "run_started": null,
@@ -116,19 +128,19 @@
    "pr": 1180,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1180",
    "phase": "ci",
-   "label": "Code scanning is running",
+   "label": "CI is running",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2437,
-   "elapsed_seconds": 2437,
+   "active_seconds": 2679,
+   "elapsed_seconds": 2679,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": "2026-12-27T07:48:52Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52077260602"
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52077260601"
   },
   {
    "issue": 1128,
@@ -144,12 +156,33 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 593,
-   "elapsed_seconds": 593,
+   "active_seconds": 835,
+   "elapsed_seconds": 835,
    "started": "2026-12-27T07:41:57+00:00",
    "finished": null,
    "run_started": "2026-12-27T07:42:00Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52076554383"
+  },
+  {
+   "issue": 1156,
+   "title": "[PERF-5] Selection masks are written in runs (Move Selected Pixels steps, clipped edits)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1156",
+   "pr": 1185,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1185",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 32,
+   "elapsed_seconds": 32,
+   "started": "2026-12-27T07:55:20+00:00",
+   "finished": null,
+   "run_started": "2026-12-27T07:55:22Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52077932562"
   },
   {
    "issue": 1091,
