@@ -3666,6 +3666,15 @@ fn sketch_blur_schema_and_identity() {
 }
 
 #[test]
+fn sketch_blur_weights_the_median_by_alpha() {
+    let black = Color::rgba(0, 0, 0, 255);
+    let mut src = PixelStore::new(3, 3, Color::rgba(255, 255, 255, 1));
+    src.set(1, 1, black).unwrap();
+    let out = render_layer(sketch_blur(), &sketch_params(1, 50, 10), &src).unwrap();
+    assert_eq!(out.get(1, 1), black);
+}
+
+#[test]
 fn sketch_blur_median_with_eight_candidates() {
     check_blur(
         sketch_blur(),
@@ -3675,31 +3684,31 @@ fn sketch_blur_median_with_eight_candidates() {
         [
             [
                 (0, 0, 200, 255),
-                (111, 45, 140, 128),
-                (59, 11, 180, 0),
+                (37, 5, 180, 128),
+                (74, 20, 160, 0),
                 (111, 45, 140, 255),
-                (122, 48, 140, 64),
+                (111, 45, 140, 64),
             ],
             [
                 (37, 5, 180, 128),
-                (111, 45, 140, 0),
+                (48, 8, 180, 0),
                 (85, 23, 160, 255),
-                (96, 26, 160, 64),
+                (85, 23, 160, 64),
                 (85, 23, 160, 255),
             ],
             [
-                (11, 3, 200, 0),
-                (85, 23, 160, 255),
+                (22, 6, 200, 0),
+                (59, 11, 180, 255),
                 (107, 29, 160, 64),
                 (133, 51, 140, 255),
-                (148, 80, 120, 128),
+                (159, 83, 120, 128),
             ],
             [
                 (33, 9, 200, 255),
                 (70, 14, 180, 64),
                 (107, 29, 160, 255),
                 (133, 51, 140, 128),
-                (133, 51, 140, 0),
+                (181, 89, 120, 0),
             ],
         ],
     );
@@ -3716,30 +3725,30 @@ fn sketch_blur_lower_percentile_with_sixteen_candidates() {
             [
                 (0, 0, 200, 255),
                 (11, 3, 200, 128),
-                (107, 29, 160, 0),
-                (11, 3, 200, 255),
+                (74, 20, 160, 0),
+                (0, 0, 200, 255),
                 (85, 23, 160, 64),
             ],
             [
                 (11, 3, 200, 128),
-                (148, 80, 120, 0),
+                (48, 8, 180, 0),
                 (85, 23, 160, 255),
                 (0, 0, 200, 64),
                 (133, 51, 140, 255),
             ],
             [
-                (70, 14, 180, 0),
+                (22, 6, 200, 0),
                 (11, 3, 200, 255),
                 (96, 26, 160, 64),
                 (107, 29, 160, 255),
                 (107, 29, 160, 128),
             ],
             [
-                (33, 9, 200, 255),
-                (59, 11, 180, 64),
+                (37, 5, 180, 255),
+                (11, 3, 200, 64),
                 (107, 29, 160, 255),
-                (70, 14, 180, 128),
-                (133, 51, 140, 0),
+                (33, 9, 200, 128),
+                (181, 89, 120, 0),
             ],
         ],
     );
@@ -3748,6 +3757,9 @@ fn sketch_blur_lower_percentile_with_sixteen_candidates() {
 fn direct_sketch_blur(src: &PixelStore, x: u32, y: u32) -> Color {
     use std::num::Wrapping;
     let center = src.get(x, y);
+    if center.a == 0 {
+        return center;
+    }
     let mut samples = vec![center];
     let step = Wrapping(0x9e3779b97f4a7c15_u64);
     let seed = Wrapping(u64::from(y) * (1 << 32) + u64::from(x)) * step;
@@ -3778,10 +3790,12 @@ fn direct_sketch_blur(src: &PixelStore, x: u32, y: u32) -> Color {
             i,
         )
     });
-    if ranked.is_empty() {
-        return center;
-    }
-    let (_, c) = ranked[ranked.len() / 2];
+    let weight: usize = ranked.iter().map(|(_, c)| usize::from(c.a)).sum();
+    let c = ranked
+        .into_iter()
+        .flat_map(|(_, c)| std::iter::repeat_n(c, usize::from(c.a)))
+        .nth(weight / 2)
+        .unwrap();
     Color::rgba(c.r, c.g, c.b, center.a)
 }
 

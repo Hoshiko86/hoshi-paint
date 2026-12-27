@@ -3,7 +3,7 @@ use super::{
 };
 use crate::{Color, HistoryLabel};
 
-/// Picks an exact brightness percentile from position-seeded samples in Median's disk.
+/// Picks an alpha-weighted brightness percentile from position-seeded samples in Median's disk.
 /// The ranges, defaults and sampling formula are Hoshi's choices pending the
 /// owner's comparison with Paint.NET 5.2.
 pub(super) struct SketchBlur;
@@ -86,14 +86,12 @@ impl Effect for SketchBlur {
             let (x, y) = (i64::from(x), i64::from(y));
             let center = src.get(x, y);
             *pixel = center;
-            if radius == 0 {
+            if radius == 0 || center.a == 0 {
                 continue;
             }
 
             samples.clear();
-            if center.a > 0 {
-                samples.push(center);
-            }
+            samples.push(center);
             for i in 0..8 * smoothness {
                 let hash = splitmix64(seed ^ i);
                 let (dx, dy) = (offset(hash), offset(hash >> 32));
@@ -109,17 +107,25 @@ impl Effect for SketchBlur {
                     samples.push(sample);
                 }
             }
-            // Stable sorting preserves draw order for equal brightness.
-            samples.sort_by_key(|c| {
-                299 * u32::from(c.r) + 587 * u32::from(c.g) + 114 * u32::from(c.b)
-            });
-            let rank = (percentile * samples.len().saturating_sub(1) + 50) / 100;
-            if let Some(c) = samples.get(rank) {
+            if let Some(c) = weighted_percentile(&mut samples, percentile) {
                 *pixel = Color::rgba(c.r, c.g, c.b, center.a);
             }
         }
         Ok(())
     }
+}
+
+fn weighted_percentile(samples: &mut [Color], percentile: usize) -> Option<Color> {
+    // Stable sorting preserves draw order for equal brightness.
+    samples.sort_by_key(|c| 299 * u32::from(c.r) + 587 * u32::from(c.g) + 114 * u32::from(c.b));
+    // Rank as if each sample appeared once per unit of alpha.
+    let total: usize = samples.iter().map(|c| usize::from(c.a)).sum();
+    let rank = (percentile * total.saturating_sub(1) + 50) / 100;
+    let mut cumulative = 0;
+    samples.iter().copied().find(|c| {
+        cumulative += usize::from(c.a);
+        cumulative > rank
+    })
 }
 
 const STEP: u64 = 0x9e37_79b9_7f4a_7c15;
