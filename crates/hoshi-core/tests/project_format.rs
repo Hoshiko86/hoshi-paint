@@ -340,7 +340,16 @@ fn unsupported_features_are_distinct_from_corruption() {
             "{field}"
         );
     }
-    for tag in [b"ICCP", b"BLND", b"NEXT"] {
+    let icc = chunk(b"ICCP", 0);
+    assert!(matches!(
+        rejected(&v3(&icc, EMPTY, 0, RGBA)),
+        ProjectError::InvalidData
+    ));
+    assert!(matches!(
+        rejected(&v3(EMPTY, &icc, 0, RGBA)),
+        ProjectError::NewerFeature
+    ));
+    for tag in [b"BLND", b"NEXT"] {
         let list = chunk(tag, 0);
         for data in [v3(&list, EMPTY, 0, RGBA), v3(EMPTY, &list, 0, RGBA)] {
             assert!(matches!(rejected(&data), ProjectError::NewerFeature));

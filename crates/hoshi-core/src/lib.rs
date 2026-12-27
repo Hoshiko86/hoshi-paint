@@ -23,6 +23,8 @@ pub use blend::{BlendMode, blend_pixel};
 mod bucket;
 mod clip;
 mod color;
+mod color_profile;
+pub use color_profile::{ColorProfile, DisplayTransform, ProfileError};
 pub mod convert;
 mod copy;
 pub use copy::CopySource;
@@ -131,6 +133,7 @@ impl std::error::Error for Error {}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct State {
+    profile: Option<Arc<ColorProfile>>,
     width: u32,
     height: u32,
     resolution: u32,
@@ -170,10 +173,25 @@ impl Document {
         Ok(Self::with_validated_size(width, height))
     }
 
+    /// Assigned document profile, or implicit sRGB when absent.
+    pub fn profile(&self) -> Option<&ColorProfile> {
+        self.state.profile.as_deref()
+    }
+
+    /// Assigns a newly opened document's profile without changing pixels or history.
+    /// Leaves the document unchanged if undo or redo history exists.
+    pub fn with_profile(mut self, profile: Option<ColorProfile>) -> Self {
+        if self.undo_len() == 0 && self.redo_len() == 0 {
+            self.state.profile = profile.filter(|p| !p.is_srgb()).map(Arc::new);
+        }
+        self
+    }
+
     fn with_validated_size(width: u32, height: u32) -> Self {
         let pixels = PixelStore::new(width, height, Color::TRANSPARENT);
         Self {
             state: State {
+                profile: None,
                 width,
                 height,
                 resolution: 96_000,

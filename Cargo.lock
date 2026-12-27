@@ -1624,6 +1624,7 @@ dependencies = [
  "hoshi-core",
  "i_overlay",
  "lz4_flex",
+ "moxcms",
  "png",
  "tempfile",
  "thiserror 2.0.21",

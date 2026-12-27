@@ -14,6 +14,7 @@ test-support = []
 i_overlay = "9.2.0"
 crc32fast = "1.5"
 tempfile = "3"
+moxcms = "0.8"
 lz4_flex = { version = "0.11", default-features = false, features = ["std"] }
 thiserror = "2"
 

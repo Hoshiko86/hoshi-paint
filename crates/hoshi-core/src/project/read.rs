@@ -33,12 +33,14 @@ impl Document {
         if count == 0 || count > MAX_LAYERS || selected >= count {
             return Err(ProjectError::InvalidDocument);
         }
-        if version == 3 {
+        let profile = if version == 3 {
             if r.array::<3>()? != [0; 3] {
                 return Err(ProjectError::NewerFeature);
             }
-            r.chunks()?;
-        }
+            r.chunks(ChunkList::Document)?
+        } else {
+            None
+        };
         let mut layers = Vec::with_capacity(count);
         let mut tiles = (version == 3).then(TileIndex::default);
         for _ in 0..count {
@@ -56,6 +58,7 @@ impl Document {
         }
         Ok(Self {
             state: State {
+                profile: None,
                 width,
                 height,
                 resolution,
@@ -67,7 +70,8 @@ impl Document {
             active: None,
             history: History::default(),
             pixel_resampling: Resampling::Bicubic,
-        })
+        }
+        .with_profile(profile))
     }
 }
 
@@ -185,12 +189,18 @@ fn decode_block(block: &[u8], raw: &mut [u8]) -> Result<(), ProjectError> {
     Ok(())
 }
 
+enum ChunkList {
+    Document,
+    Layer,
+}
+
 struct CheckedReader<R> {
     inner: R,
     crc: crc32fast::Hasher,
 }
 impl<R: Read> CheckedReader<R> {
-    fn chunks(&mut self) -> Result<(), ProjectError> {
+    fn chunks(&mut self, list: ChunkList) -> Result<Option<ColorProfile>, ProjectError> {
+        let mut profile = None;
         let count = self.number()?;
         if count > 64 {
             return Err(ProjectError::InvalidData);
@@ -203,10 +213,22 @@ impl<R: Read> CheckedReader<R> {
             {
                 return Err(ProjectError::InvalidData);
             }
+            tags.push(tag);
+            if &tag == b"ICCP" && matches!(list, ChunkList::Document) {
+                if remaining > color_profile::MAX_ICC_BYTES {
+                    return Err(ProjectError::InvalidData);
+                }
+                let mut payload = TileBuffer::new(remaining)?;
+                self.bytes(&mut payload.bytes)?;
+                profile = Some(
+                    ColorProfile::from_icc(&payload.bytes)
+                        .map_err(|_| ProjectError::InvalidData)?,
+                );
+                continue;
+            }
             if tag[0].is_ascii_uppercase() {
                 return Err(ProjectError::NewerFeature);
             }
-            tags.push(tag);
             let mut buffer = [0; 8192];
             while remaining > 0 {
                 let take = remaining.min(buffer.len());
@@ -214,7 +236,7 @@ impl<R: Read> CheckedReader<R> {
                 remaining -= take;
             }
         }
-        Ok(())
+        Ok(profile)
     }
 
     fn layer(
@@ -240,7 +262,7 @@ impl<R: Read> CheckedReader<R> {
         }
 
         if version == 3 {
-            self.chunks()?;
+            self.chunks(ChunkList::Layer)?;
         }
         let pixels = if version == 1 {
             self.dense(width, height)?

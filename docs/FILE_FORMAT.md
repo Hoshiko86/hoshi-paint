@@ -42,12 +42,18 @@ a four-byte tag, a u32 payload length of at most 16 MiB and exactly that many
 bytes. Tags must be unique within a list. The same tag may appear in different
 lists. The first byte must be an ASCII letter.
 
-- Uppercase marks a critical chunk. This reader reports `NewerFeature` for all
-  critical tags, including the reserved `ICCP` and `BLND`.
+- Uppercase marks a critical chunk. The document list accepts one `ICCP` chunk.
+  Other critical tags, including `BLND` in either list and `ICCP` in a layer
+  list, give `NewerFeature`.
 - Lowercase marks disposable data. The reader streams the payload through the
   checksum and discards it. Saving again omits it.
 
-The writer emits zero counts. Malformed lists give `InvalidData`.
+The `ICCP` payload contains the original, uncompressed bytes of an RGB display
+or input ICC profile, at most 1 MiB. The profile describes the stored channel
+values. Loading assigns it without converting any pixels. An absent profile
+means sRGB. The writer omits `ICCP` for sRGB and writes empty layer chunk lists.
+Malformed lists, duplicate tags and invalid or unsupported profiles give
+`InvalidData`.
 
 ## Tiles
 
