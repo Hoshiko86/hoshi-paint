@@ -180,6 +180,9 @@ SVG import/export.
 2. **Selection from path (owner):** a Make Selection button on the options bar
    that turns a closed path into a selection with the current combine mode,
    instead of painting it. Proposed as slice 6.
+3. **Click-away (owner):** Line/Curve commits on a click outside it; Path
+   cannot, since a click adds a point. Enter, Esc, Finish or a tool switch
+   commit instead. Confirm this difference.
 
 [lc]: https://www.getpaint.net/doc/latest/LineCurveTool.html
 [tw]: https://www.getpaint.net/doc/latest/ToolsWindow.html
