@@ -24,7 +24,7 @@ target; later scopes can change after usability and technical validation.
 | 0.3.0 | Effect framework + all Adjustments (live preview, cancel, progress, selection clipping, Repeat Ctrl+F) | 0002 | Preview matches apply; cancellation preserves document |
 | 0.4.0 | All built-in Effects categories (Artistic, Blurs, Distort, Noise, Object, Photo, Render, Stylize, Color) | 0002 | Every effect has a deterministic reference test |
 | 0.5.0 | Layers parity: 14 blend modes, FP32 compositing, Layer Properties, merge down, import from file, Rotate / Zoom, `.hoshi` v3 | 0004 | Blend-mode references within tolerance |
-| 0.6.0 | Text tool (fonts, shaping, IME); View parity (rulers, units, grid); remaining file formats and color profiles | 0005 | Representative artwork workflows pass |
+| 0.6.0 | Text tool (fonts, shaping, IME); View parity (rulers, units, grid); remaining file formats and color profiles; open Photoshop `.psd` with Hoshi's own read-only reader (a Hoshi extra) | 0005 | Representative artwork workflows pass |
 | 0.7.0 | Wasm effect plugins (versioned API, limits, sample plugin); performance budgets, autosave/recovery | 0002 | External effect works on all desktop platforms |
 | 0.8.0 | Accessibility, scaling, platform conventions, settings and shortcut parity | — | Platform accessibility and usability review |
 | 0.9.0 | Beta: compatibility, signing, installers, documentation | — | Feature freeze and release checklist pass |
@@ -61,6 +61,23 @@ Beyond Paint.NET, so scheduled after v0.0.0 (owner, 2026-12-27):
 - Path tool: a multi-point line you can bend and close (ADR 0021).
 - Selections shaped like any Shapes preset, resizable and rotatable before
   they are made (ADR 0022 §3, proposal).
+
+## Planned after v0.0.0: editable text and shape layers
+
+Owner decision, 2026-12-27; a Hoshi extra in the direction of Paint.NET's own
+[roadmap](https://paint.net/roadmap.html), which plans text layers after 6.0.
+
+- Optional **text layers** first, then **shape layers** (shapes, Line/Curve,
+  and the Path tool of ADR 0021), in the style of Photoshop: the objects stay
+  editable after commit, and every other layer stays pixels.
+- Until then, and in v0.0.0, committed shapes are pixels (`V0_0_0.md`).
+- Pixel-only actions on such a layer (brushes, effects and adjustments, a Move
+  Pixels selection that cuts an object, Merge Down, Flatten) turn it into
+  pixels first, as one undoable History entry.
+- `.hoshi` v3 needs no change now: objects travel later as a critical layer
+  chunk (ADR 0020 §3), with the drawn pixels kept in the normal tiles.
+- Text layers need the Text tool (#567) first. An ADR comes before any task is
+  filed; nothing is filed until v0.0.0 ships.
 
 ## Current focus
 
