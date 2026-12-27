@@ -43,6 +43,7 @@ catalog_keys! {
         history_median,
         history_motion_blur,
         history_move_pixels,
+        history_move_selection,
         history_oldest,
         history_outline,
         history_paint_bucket,

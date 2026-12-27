@@ -121,11 +121,13 @@ pub enum HistoryLabel {
     ReduceNoise,
     /// Applied the sharpen effect.
     Sharpen,
+    /// Transformed the selection outline without moving pixels.
+    MoveSelection,
 }
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 65] = [
+    pub const ALL: [Self; 66] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -191,6 +193,7 @@ impl HistoryLabel {
         Self::Outline,
         Self::ReduceNoise,
         Self::Sharpen,
+        Self::MoveSelection,
     ];
 }
 
@@ -477,6 +480,7 @@ mod tests {
             HistoryLabel::Outline => 62,
             HistoryLabel::ReduceNoise => 63,
             HistoryLabel::Sharpen => 64,
+            HistoryLabel::MoveSelection => 65,
         }
     }
 

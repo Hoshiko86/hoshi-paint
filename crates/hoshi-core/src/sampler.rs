@@ -38,7 +38,9 @@ impl Document {
                 floating: Some(preview),
                 ..CompositeSampler::new(&self.state, None)
             },
-            None => CompositeSampler::new(&self.state, None),
+            Some(ActiveEdit::MoveSelection { .. }) | None => {
+                CompositeSampler::new(&self.state, None)
+            }
         };
         sampler.pixel_resampling = self.pixel_resampling;
         sampler

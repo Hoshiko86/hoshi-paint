@@ -22,5 +22,6 @@ mod project_format;
 mod rendering;
 mod selection;
 mod selection_clip;
+mod selection_drag;
 mod selection_edit;
 mod strokes;

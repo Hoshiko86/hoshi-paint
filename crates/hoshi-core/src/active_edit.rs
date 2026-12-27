@@ -6,7 +6,7 @@ use crate::floating::Floating;
 use crate::geometry::Frame;
 use crate::mask::MaskStore;
 use crate::painting::ActiveStroke;
-use crate::{Document, Error, LineCurve, Shape, TILE_SIZE};
+use crate::{Document, Error, LineCurve, Selection, Shape, TILE_SIZE};
 
 /// The single live preview edit (ADR 0001 §5).
 pub(crate) enum ActiveEdit {
@@ -14,6 +14,10 @@ pub(crate) enum ActiveEdit {
     Line(ActiveLine),
     Stroke(ActiveStroke),
     Effect(EffectPreview),
+    MoveSelection {
+        base: Arc<Selection>,
+        preview: Option<Arc<Selection>>,
+    },
     MovePixels {
         revision: u64,
         base: Arc<Floating>,
@@ -95,6 +99,7 @@ impl Document {
             ActiveEdit::Shape(active) => active.revision,
             ActiveEdit::Line(active) => active.revision,
             ActiveEdit::Effect(active) => active.revision,
+            ActiveEdit::MoveSelection { .. } => return None,
             ActiveEdit::MovePixels { revision, .. } => *revision,
             ActiveEdit::Stroke(stroke) => stroke.tile_revision(tx, ty),
         })
@@ -123,6 +128,7 @@ impl Document {
                 (bounds, active.preview_clip.as_ref())
             }
             ActiveEdit::Stroke(stroke) => (stroke.covered_bounds()?, stroke.preview_clip()),
+            ActiveEdit::MoveSelection { .. } => return None,
             ActiveEdit::MovePixels { base, preview, .. } => (
                 base.affected_bounds()
                     .chain(preview.affected_bounds())
@@ -203,6 +209,7 @@ impl Document {
             Some(ActiveEdit::Shape(_) | ActiveEdit::Line(_)) => Err(Error::ActiveShape),
             Some(ActiveEdit::Stroke(_)) => Err(Error::ActiveStroke),
             Some(ActiveEdit::Effect(_)) => Err(Error::ActiveEffect),
+            Some(ActiveEdit::MoveSelection { .. }) => Err(Error::ActiveSelectionDrag),
             Some(ActiveEdit::MovePixels { .. }) => Err(Error::ActivePixelDrag),
             None => Ok(()),
         }
