@@ -1009,10 +1009,10 @@ fn emboss_source() -> PixelStore {
 }
 
 #[test]
-fn emboss_uses_hidden_rgb_and_returns_opaque_gray() {
+fn emboss_ignores_hidden_rgb_and_returns_opaque_gray() {
     let params = validate(emboss().schema(), &[Float(30.)]).unwrap();
     let out = render_layer(emboss(), &params, &emboss_source()).unwrap();
-    let expected = [[77, 227, 255], [0, 128, 255], [0, 25, 181]];
+    let expected = [[77, 178, 255], [18, 138, 223], [6, 106, 150]];
     for (y, row) in (0..3).zip(expected) {
         for (x, v) in (0..3).zip(row) {
             assert_eq!(out.get(x, y), Color::rgba(v, v, v, 255));
@@ -1095,17 +1095,93 @@ fn relief() -> &'static dyn effects::Effect {
 }
 
 #[test]
-fn relief_uses_hidden_rgb_and_returns_opaque_color() {
+fn relief_preserves_alpha_and_clears_transparent_pixels() {
     let params = validate(relief().schema(), &[Float(30.)]).unwrap();
     let out = render_layer(relief(), &params, &emboss_source()).unwrap();
     let expected = [
-        [(0, 38, 98), (0, 221, 255), (56, 255, 255)],
-        [(0, 0, 0), (0, 100, 255), (65, 255, 255)],
-        [(0, 0, 0), (0, 0, 22), (39, 162, 255)],
+        [(0, 0, 0, 0), (5, 160, 255, 255), (43, 255, 255, 255)],
+        [(0, 0, 0, 255), (0, 111, 255, 255), (0, 0, 0, 0)],
+        [(0, 0, 0, 255), (0, 0, 0, 0), (34, 126, 207, 255)],
     ];
     for (y, row) in (0..3).zip(expected) {
-        for (x, (r, g, b)) in (0..3).zip(row) {
-            assert_eq!(out.get(x, y), Color::rgba(r, g, b, 255));
+        for (x, (r, g, b, a)) in (0..3).zip(row) {
+            assert_eq!(out.get(x, y), Color::rgba(r, g, b, a));
+        }
+    }
+}
+
+#[test]
+fn emboss_and_relief_ignore_hidden_colors_and_weight_partial_alpha() {
+    let mut src = PixelStore::new(3, 1, Color::TRANSPARENT);
+    src.set(0, 0, Color::rgba(80, 80, 80, 64)).unwrap();
+    src.set(1, 0, Color::rgba(10, 20, 30, 128)).unwrap();
+    for op in [emboss(), relief()] {
+        let params = validate(op.schema(), &[Float(0.)]).unwrap();
+        src.set(2, 0, Color::TRANSPARENT).unwrap();
+        let baseline = render_layer(op, &params, &src).unwrap();
+        if op.id() == relief().id() {
+            assert_eq!(baseline.get(1, 0), Color::rgba(50, 60, 70, 128));
+            assert_eq!(baseline.get(2, 0), Color::TRANSPARENT);
+        } else {
+            assert_eq!(baseline.get(1, 0), Color::rgba(148, 148, 148, 255));
+        }
+        for (r, g, b) in [(255, 255, 255), (255, 0, 0), (0, 200, 73), (12, 39, 251)] {
+            src.set(2, 0, Color::rgba(r, g, b, 0)).unwrap();
+            let out = render_layer(op, &params, &src).unwrap();
+            for x in 0..3 {
+                assert_eq!(out.get(x, 0), baseline.get(x, 0));
+                if op.id() == relief().id() {
+                    assert_eq!(out.get(x, 0).a, src.get(x, 0).a);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn opaque_emboss_and_relief_match_direct_kernels_across_tiles() {
+    let mut src = histogram_tile_source();
+    for y in 0..300 {
+        for x in 0..300 {
+            src.set(
+                x,
+                y,
+                Color {
+                    a: 255,
+                    ..src.get(x, y)
+                },
+            )
+            .unwrap();
+        }
+    }
+    let render = |op: &dyn effects::Effect| {
+        let params = validate(op.schema(), &[Float(0.)]).unwrap();
+        render_layer(op, &params, &src).unwrap()
+    };
+    let gray = render(emboss());
+    let rgb = render(relief());
+    let d = std::f64::consts::FRAC_1_SQRT_2;
+    for y in 0_u32..300 {
+        for x in 0_u32..300 {
+            let mut sum = 0.;
+            let mut channels = [0.; 3];
+            for sy in y.saturating_sub(1)..=(y + 1).min(299) {
+                for sx in x.saturating_sub(1)..=(x + 1).min(299) {
+                    let c = src.get(sx, sy);
+                    let [r, g, b] = [c.r, c.g, c.b].map(f64::from);
+                    let horizontal = f64::from(x) - f64::from(sx);
+                    let w = if sy == y { horizontal } else { horizontal * d };
+                    sum += w * ((19595. * r + 38470. * g + 7471. * b) / 65536.);
+                    let weight = if sx == x && sy == y { 1. } else { w };
+                    for (channel, value) in channels.iter_mut().zip([r, g, b]) {
+                        *channel += weight * value;
+                    }
+                }
+            }
+            let v = ((sum + 128.).clamp(0., 255.) + 0.5).floor() as u8;
+            let [r, g, b] = channels.map(|v| v.round().clamp(0., 255.) as u8);
+            assert_eq!(gray.get(x, y), Color::rgba(v, v, v, 255), "({x}, {y})");
+            assert_eq!(rgb.get(x, y), Color::rgba(r, g, b, 255), "({x}, {y})");
         }
     }
 }
@@ -1152,7 +1228,7 @@ fn relief_commits_one_edit_clipped_to_selection() {
         HistoryLabel::Relief
     );
     let mut expected = emboss_source();
-    expected.set(0, 0, Color::rgba(0, 38, 98, 255)).unwrap();
+    expected.set(0, 0, Color::TRANSPARENT).unwrap();
     for y in 0..3 {
         for x in 0..3 {
             assert_eq!(doc.layers()[0].pixels().get(x, y), expected.get(x, y));
@@ -2146,32 +2222,32 @@ fn reduce_noise_commits_straight_channels_in_one_step() {
     );
     let expected = [
         [
-            (0, 0, 205, 255),
-            (34, 0, 187, 128),
-            (73, 16, 165, 0),
-            (113, 43, 143, 255),
-            (149, 77, 127, 64),
+            (0, 0, 200, 255),
+            (37, 5, 180, 128),
+            (74, 20, 160, 0),
+            (111, 45, 140, 255),
+            (148, 81, 120, 64),
         ],
         [
-            (9, 0, 205, 128),
-            (43, 1, 187, 0),
-            (83, 17, 165, 255),
-            (123, 44, 143, 64),
-            (158, 78, 126, 255),
+            (11, 3, 200, 128),
+            (48, 8, 180, 0),
+            (85, 23, 160, 255),
+            (122, 48, 140, 64),
+            (159, 83, 120, 255),
         ],
         [
-            (21, 3, 205, 0),
-            (55, 4, 187, 255),
-            (95, 20, 165, 64),
-            (134, 47, 143, 255),
-            (170, 82, 126, 128),
+            (22, 6, 200, 0),
+            (59, 11, 180, 255),
+            (96, 26, 160, 64),
+            (133, 51, 140, 255),
+            (170, 86, 120, 128),
         ],
         [
-            (31, 5, 205, 255),
-            (66, 6, 186, 64),
-            (106, 23, 165, 255),
-            (145, 50, 143, 128),
-            (180, 84, 126, 0),
+            (33, 9, 200, 255),
+            (70, 14, 180, 64),
+            (107, 29, 160, 255),
+            (144, 53, 140, 128),
+            (181, 89, 120, 0),
         ],
     ];
     for (y, row) in (0..).zip(expected) {
@@ -2182,33 +2258,82 @@ fn reduce_noise_commits_straight_channels_in_one_step() {
 }
 
 #[test]
-fn reduce_noise_strength_extremes_and_uniform_gray() {
+fn reduce_noise_strength_extremes() {
     let src = median_source();
     let out = render_layer(reduce_noise(), &reduce_noise_params(2, 1.), &src).unwrap();
     let row = [
-        (0, 0, 208, 255),
-        (31, 0, 192, 128),
-        (70, 7, 170, 0),
-        (110, 34, 151, 255),
-        (146, 69, 137, 64),
+        (0, 0, 201, 255),
+        (37, 4, 181, 128),
+        (75, 17, 160, 0),
+        (112, 45, 139, 255),
+        (149, 82, 119, 64),
     ];
     for (x, (r, g, b, a)) in (0..).zip(row) {
         assert_eq!(out.get(x, 0), Color::rgba(r, g, b, a));
     }
     let unchanged = render_layer(reduce_noise(), &reduce_noise_params(2, 0.), &src).unwrap();
-    let gray = PixelStore::new(5, 4, Color::rgba(128, 128, 128, 255));
-    let lighter = render_layer(reduce_noise(), &reduce_noise_params(3, 0.4), &gray).unwrap();
     for y in 0..4 {
         for x in 0..5 {
             assert_eq!(unchanged.get(x, y), src.get(x, y));
-            assert_eq!(lighter.get(x, y), Color::rgba(134, 134, 134, 255));
         }
     }
 }
 
 #[test]
+fn reduce_noise_preserves_uniform_layers() {
+    for color in [
+        Color::rgba(0, 0, 0, 255),
+        Color::rgba(128, 128, 128, 255),
+        Color::rgba(255, 255, 255, 255),
+        Color::rgba(13, 183, 240, 72),
+        Color::rgba(204, 55, 32, 255),
+    ] {
+        let src = PixelStore::new(23, 23, color);
+        for radius in [3, 10] {
+            for strength in [0.4, 1.] {
+                let params = reduce_noise_params(radius, strength);
+                let out = render_layer(reduce_noise(), &params, &src).unwrap();
+                for y in 0..23 {
+                    for x in 0..23 {
+                        assert_eq!(out.get(x, y), color);
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn local_blue_deviation(src: &PixelStore) -> f64 {
+    let mut sum = 0.;
+    let mut squares = 0.;
+    for y in 246..266 {
+        for x in 246..266 {
+            let v = f64::from(src.get(x, y).b);
+            sum += v;
+            squares += v * v;
+        }
+    }
+    (squares / 400. - (sum / 400.).powi(2)).sqrt()
+}
+
+#[test]
 fn reduce_noise_matches_full_histograms_across_tiles() {
-    let src = histogram_tile_source();
+    let mut src = histogram_tile_source();
+    // Average independent bytes for noise concentrated around mid-blue.
+    for y in 0..300 {
+        for x in 0..300 {
+            let c = src.get(x, y);
+            src.set(
+                x,
+                y,
+                Color {
+                    b: c.b.midpoint(c.a),
+                    ..c
+                },
+            )
+            .unwrap();
+        }
+    }
     let out = render_layer(reduce_noise(), &reduce_noise_params(9, 0.4), &src).unwrap();
     for y in 0..300 {
         for x in 0..300 {
@@ -2219,7 +2344,11 @@ fn reduce_noise_matches_full_histograms_across_tiles() {
             let scale = 0.2 * 0.4 * (1. - 0.75 * intensity);
             let channel = |i: usize, value: u8| {
                 let below: u32 = bins[i].iter().take(usize::from(value)).sum();
-                let rank = f64::from(255 * below / area);
+                let equal = bins[i][usize::from(value)];
+                let fraction = f64::from(2 * below + equal) / f64::from(2 * area);
+                let lo = f64::from(direct_rank(&bins[i], 1));
+                let hi = f64::from(direct_rank(&bins[i], area));
+                let rank = lo + (hi - lo) * fraction;
                 let v = f64::from(value);
                 (v + scale * (v - rank)).round().clamp(0., 255.) as u8
             };
@@ -2227,6 +2356,7 @@ fn reduce_noise_matches_full_histograms_across_tiles() {
             assert_eq!(out.get(x, y), expected, "({x}, {y})");
         }
     }
+    assert!(local_blue_deviation(&out) < local_blue_deviation(&src));
 }
 
 fn sharpen() -> &'static dyn effects::Effect {

@@ -182,10 +182,9 @@ fn noise_table_is_ordered_and_spans_zero() {
     assert!(TABLE.last().unwrap() > &0);
 }
 
-/// Paint.NET's negative fraction moves a channel away from its rank, so even
-/// uniform mid-gray gets lighter. Hoshi rounds straight colors while Pinta
-/// truncates premultiplied colors. Opaque results agree apart from rounding.
-/// Checking against Paint.NET 5.2 output remains an owner reference task.
+/// Paint.NET 3.36 maps strict ranks to the full byte range, lightening
+/// flat areas. Hoshi maps tied midranks to the local range in f64 so
+/// uniform colors stay unchanged (owner decision 2026-12-27, ADR 0002 §2b).
 pub(super) struct ReduceNoise;
 
 impl Effect for ReduceNoise {
@@ -239,9 +238,14 @@ impl Effect for ReduceNoise {
             let luma = 0.114 * f64::from(c.b) + 0.587 * f64::from(c.g) + 0.299 * f64::from(c.r);
             let frac = -0.2 * strength * (1. - 0.75 * (luma / 255.));
             let adjust = |channel: &[u32; 256], value: u8| {
-                let n = local_histogram::count_below(channel, value) * 255 / area;
+                let below = f64::from(local_histogram::count_below(channel, value));
+                let equal = f64::from(local_histogram::count_equal(channel, value));
+                let f = (below + equal / 2.) / f64::from(area);
+                let lo = f64::from(local_histogram::lowest(channel));
+                let hi = f64::from(local_histogram::highest(channel));
+                let n = lo + (hi - lo) * f;
                 let v = f64::from(value);
-                saturating_u8((v + (f64::from(n) - v) * frac).round())
+                saturating_u8((v + (n - v) * frac).round())
             };
             Color::rgba(adjust(r, c.r), adjust(g, c.g), adjust(b, c.b), c.a)
         })
