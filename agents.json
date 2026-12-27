@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [
    {
@@ -9,9 +9,9 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1220",
     "first": false,
     "state": "files",
-    "waits": "apps/desktop/i18n/context/dialogs.json, apps/desktop/i18n/context/history.json, apps/desktop/i18n/context/menus.json, apps/desktop/i18n/en-US/dialogs.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/en-US/menus.json, apps/desktop/i18n/es-ES/dialogs.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/i18n/es-ES/menus.json, apps/desktop/src/effect_dialog.rs, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/dialogs.rs, apps/desktop/src/localization/keys/history.rs, apps/desktop/src/localization/keys/menus.rs, apps/desktop/tests/effect_dialog.rs, apps/desktop/ui/main-window.slint, apps/desktop/ui/text/menus.slint, crates/hoshi-core/src/effects/mod.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/tests/effects.rs, crates/hoshi-core/tests/history.rs, docs/MENUS.md in use by #1219",
+    "waits": "apps/desktop/i18n/context/dialogs.json, apps/desktop/i18n/context/history.json, apps/desktop/i18n/context/menus.json, apps/desktop/i18n/en-US/dialogs.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/en-US/menus.json, apps/desktop/i18n/es-ES/dialogs.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/i18n/es-ES/menus.json, apps/desktop/src/effect_dialog.rs, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/dialogs.rs, apps/desktop/src/localization/keys/history.rs, apps/desktop/src/localization/keys/menus.rs, apps/desktop/tests/effect_dialog.rs, apps/desktop/ui/main-window.slint, apps/desktop/ui/text/menus.slint, crates/hoshi-core/src/effects/mod.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/tests/effects.rs, crates/hoshi-core/tests/history.rs, docs/MENUS.md in use by PR 1224",
     "held_by": [
-     "#1219"
+     "PR 1224"
     ]
    },
    {
@@ -20,9 +20,9 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1221",
     "first": false,
     "state": "files",
-    "waits": "apps/desktop/i18n/context/dialogs.json, apps/desktop/i18n/context/history.json, apps/desktop/i18n/context/menus.json, apps/desktop/i18n/en-US/dialogs.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/en-US/menus.json, apps/desktop/i18n/es-ES/dialogs.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/i18n/es-ES/menus.json, apps/desktop/src/effect_dialog.rs, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/dialogs.rs, apps/desktop/src/localization/keys/history.rs, apps/desktop/src/localization/keys/menus.rs, apps/desktop/tests/effect_dialog.rs, apps/desktop/ui/main-window.slint, apps/desktop/ui/text/menus.slint, crates/hoshi-core/src/effects/mod.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/tests/effects.rs, crates/hoshi-core/tests/history.rs, docs/MENUS.md in use by #1219",
+    "waits": "apps/desktop/i18n/context/dialogs.json, apps/desktop/i18n/context/history.json, apps/desktop/i18n/context/menus.json, apps/desktop/i18n/en-US/dialogs.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/en-US/menus.json, apps/desktop/i18n/es-ES/dialogs.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/i18n/es-ES/menus.json, apps/desktop/src/effect_dialog.rs, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/dialogs.rs, apps/desktop/src/localization/keys/history.rs, apps/desktop/src/localization/keys/menus.rs, apps/desktop/tests/effect_dialog.rs, apps/desktop/ui/main-window.slint, apps/desktop/ui/text/menus.slint, crates/hoshi-core/src/effects/mod.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/tests/effects.rs, crates/hoshi-core/tests/history.rs, docs/MENUS.md in use by PR 1224",
     "held_by": [
-     "#1219"
+     "PR 1224"
     ]
    },
    {
@@ -31,15 +31,15 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1222",
     "first": false,
     "state": "files",
-    "waits": "apps/desktop/i18n/context/dialogs.json, apps/desktop/i18n/context/history.json, apps/desktop/i18n/context/menus.json, apps/desktop/i18n/en-US/dialogs.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/en-US/menus.json, apps/desktop/i18n/es-ES/dialogs.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/i18n/es-ES/menus.json, apps/desktop/src/effect_dialog.rs, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/dialogs.rs, apps/desktop/src/localization/keys/history.rs, apps/desktop/src/localization/keys/menus.rs, apps/desktop/tests/effect_dialog.rs, apps/desktop/ui/main-window.slint, apps/desktop/ui/text/menus.slint, crates/hoshi-core/src/effects/mod.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/tests/effects.rs, crates/hoshi-core/tests/history.rs, docs/MENUS.md in use by #1219",
+    "waits": "apps/desktop/i18n/context/dialogs.json, apps/desktop/i18n/context/history.json, apps/desktop/i18n/context/menus.json, apps/desktop/i18n/en-US/dialogs.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/en-US/menus.json, apps/desktop/i18n/es-ES/dialogs.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/i18n/es-ES/menus.json, apps/desktop/src/effect_dialog.rs, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/dialogs.rs, apps/desktop/src/localization/keys/history.rs, apps/desktop/src/localization/keys/menus.rs, apps/desktop/tests/effect_dialog.rs, apps/desktop/ui/main-window.slint, apps/desktop/ui/text/menus.slint, crates/hoshi-core/src/effects/mod.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/tests/effects.rs, crates/hoshi-core/tests/history.rs, docs/MENUS.md in use by PR 1224",
     "held_by": [
-     "#1219"
+     "PR 1224"
     ]
    }
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
    {
     "pr": 1159,
@@ -64,6 +64,22 @@
     "since": "2026-12-27T18:40:57Z",
     "runner_wait_since": null,
     "blocks": []
+   },
+   {
+    "pr": 1224,
+    "title": "[SQUAREBLUR] Effects \u2192 Blurs \u2192 Square Blur",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1224",
+    "stage": "ci",
+    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 4 more",
+    "auto": true,
+    "opened": "2026-12-27T19:11:23Z",
+    "since": "2026-12-27T19:11:34Z",
+    "runner_wait_since": "2026-12-27T19:11:50Z",
+    "blocks": [
+     1220,
+     1221,
+     1222
+    ]
    },
    {
     "pr": 1187,
@@ -103,10 +119,10 @@
    }
   ]
  },
- "generated": "2026-12-27T18:44:10+00:00",
+ "generated": "2026-12-27T19:12:32+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 2,
  "rows": [
   {
    "issue": 1145,
@@ -123,11 +139,32 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 3552,
-   "elapsed_seconds": 41577,
+   "elapsed_seconds": 43279,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1180"
+  },
+  {
+   "issue": 1219,
+   "title": "[SQUAREBLUR] Effects \u2192 Blurs \u2192 Square Blur",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1219",
+   "pr": 1224,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1224",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 69,
+   "elapsed_seconds": 69,
+   "started": "2026-12-27T19:11:23+00:00",
+   "finished": null,
+   "run_started": "2026-12-27T19:11:26Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52157748948"
   },
   {
    "issue": 1115,
@@ -186,27 +223,6 @@
    "finished": "2026-12-27T06:08:35+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1130"
-  },
-  {
-   "issue": 1125,
-   "title": "[VIEW-5] Zoomed-out canvas averages pixels instead of skipping them (ADR 0013 \u00a76)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1125",
-   "pr": 1129,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1129",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 0,
-   "elapsed_seconds": 2148,
-   "started": "2026-12-26T18:25:14+00:00",
-   "finished": "2026-12-26T19:01:02+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1129"
   },
   {
    "issue": 1116,
@@ -453,7 +469,7 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 4600,
+   "active_seconds": 0,
    "elapsed_seconds": 4603,
    "started": "2026-12-27T07:41:57+00:00",
    "finished": "2026-12-27T08:58:40+00:00",
