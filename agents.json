@@ -35,6 +35,20 @@
   "codex_running": 3,
   "merge_line": [
    {
+    "pr": 1194,
+    "title": "[ICC-2] Core: documents carry an RGB color profile (Display P3, Adobe RGB) through history and .hoshi (ADR 0005)",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1194",
+    "stage": "merging",
+    "waits": "Ready: merges automatically",
+    "auto": true,
+    "opened": "2026-12-27T10:06:50Z",
+    "since": "2026-12-27T10:29:21Z",
+    "runner_wait_since": null,
+    "blocks": [
+     1126
+    ]
+   },
+   {
     "pr": 1159,
     "title": "Audit markers: escape Codex reports; resolved closes only what it names",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1159",
@@ -73,20 +87,6 @@
     ]
    },
    {
-    "pr": 1194,
-    "title": "[ICC-2] Core: documents carry an RGB color profile (Display P3, Adobe RGB) through history and .hoshi (ADR 0005)",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1194",
-    "stage": "refused",
-    "waits": "GitHub refuses the merge: required check ci-ok not met",
-    "auto": true,
-    "opened": "2026-12-27T10:06:50Z",
-    "since": "2026-12-27T10:29:21Z",
-    "runner_wait_since": null,
-    "blocks": [
-     1126
-    ]
-   },
-   {
     "pr": 1180,
     "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1180",
@@ -100,7 +100,7 @@
    }
   ]
  },
- "generated": "2026-12-27T10:42:27+00:00",
+ "generated": "2026-12-27T10:43:40+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
  "active": 4,
@@ -120,7 +120,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 5811,
-   "elapsed_seconds": 12674,
+   "elapsed_seconds": 12747,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
@@ -140,8 +140,8 @@
    "attempts": 1,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 143,
-   "elapsed_seconds": 29570,
+   "active_seconds": 216,
+   "elapsed_seconds": 29643,
    "started": "2026-12-27T02:29:37+00:00",
    "finished": null,
    "run_started": "2026-12-27T10:40:05Z",
@@ -153,20 +153,20 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1149",
    "pr": 1194,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1194",
-   "phase": "ci",
-   "label": "CI is running",
+   "phase": "review",
+   "label": "PR open, waiting for review",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2137,
-   "elapsed_seconds": 2137,
+   "active_seconds": 2210,
+   "elapsed_seconds": 2210,
    "started": "2026-12-27T10:06:50+00:00",
    "finished": null,
-   "run_started": "2026-12-27T10:28:12Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52094939396"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1194"
   },
   {
    "issue": 1146,
@@ -182,8 +182,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 115,
-   "elapsed_seconds": 115,
+   "active_seconds": 188,
+   "elapsed_seconds": 188,
    "started": "2026-12-27T10:40:32+00:00",
    "finished": null,
    "run_started": "2026-12-27T10:40:34Z",
@@ -532,7 +532,7 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 245,
+   "active_seconds": 98,
    "elapsed_seconds": 3700,
    "started": "2026-12-27T03:43:42+00:00",
    "finished": "2026-12-27T04:45:22+00:00",
