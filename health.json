@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-27T07:42:17+00:00",
+ "generated": "2026-12-27T10:05:47+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "4f573da",
+ "sha": "d401612",
  "metrics": {
   "coverage": {
    "crates": [
@@ -43,17 +43,17 @@
     {
      "kind": "Logic (unit)",
      "what": "core and controller unit tests in src/",
-     "count": 208
+     "count": 226
     },
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 616
+     "count": 665
     },
     {
      "kind": "UI (headless)",
      "what": "desktop tests on Slint's testing backend",
-     "count": 481
+     "count": 484
     },
     {
      "kind": "Native smoke",
@@ -63,10 +63,10 @@
     {
      "kind": "Tooling",
      "what": "xtask and scripts/ tests",
-     "count": 256
+     "count": 263
     }
    ],
-   "total": 1575,
+   "total": 1652,
    "ci": {
     "executed": 1409,
     "failures": 0,
@@ -325,15 +325,15 @@
    "done_percent": 37.3,
    "as_of": "2026-12-26",
    "doc_changed": "2026-12-27T02:32:08Z",
-   "merged_since": 13,
+   "merged_since": 17,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 417,
-    "with_questions": 55,
-    "percent_clean": 86.8,
-    "questions": 67,
+    "issues": 420,
+    "with_questions": 56,
+    "percent_clean": 86.7,
+    "questions": 68,
     "owner_pings": 25,
     "worst": [
      {
@@ -399,21 +399,15 @@
     ]
    },
    "cycle": {
-    "closed": 338,
-    "median_hours": 0.71,
-    "p85_hours": 3.83,
+    "closed": 343,
+    "median_hours": 0.73,
+    "p85_hours": 3.96,
     "in_progress": [
      {
-      "number": 1173,
-      "title": "[SHAPES-1] Diamond, Trapezoid, Parallelogram, Triangle and Right Triangle shapes",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1173",
-      "started": "2026-12-27T06:14:25+00:00"
-     },
-     {
-      "number": 1165,
-      "title": "[AUDIT] Duplicated layers share tiles in memory but are written and loaded as separate tiles, so a file saved within bud",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1165",
-      "started": "2026-12-26T18:59:36+00:00"
+      "number": 1191,
+      "title": "[SHAPES-2] Pentagon to Octagon and the 3- to 6-point stars",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1191",
+      "started": "2026-12-27T09:40:59+00:00"
      },
      {
       "number": 1158,
@@ -422,81 +416,25 @@
       "started": "2026-12-27T03:03:16+00:00"
      },
      {
-      "number": 1156,
-      "title": "[PERF-5] Selection masks are written in runs (Move Selected Pixels steps, clipped edits)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1156",
-      "started": "2026-12-27T07:29:04+00:00"
-     },
-     {
       "number": 1154,
       "title": "[PERF-6] Canvas redraws at most once per event-loop turn while the pointer moves",
       "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1154",
       "started": "2026-12-27T02:29:37+00:00"
      },
      {
+      "number": 1149,
+      "title": "[ICC-2] Core: documents carry an RGB color profile (Display P3, Adobe RGB) through history and .hoshi (ADR 0005)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1149",
+      "started": "2026-12-27T09:38:06+00:00"
+     },
+     {
       "number": 1145,
       "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
       "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1145",
       "started": "2026-12-27T06:23:19+00:00"
-     },
-     {
-      "number": 1128,
-      "title": "[FX-16] Emboss, Relief and Reduce Noise: no hidden-RGB ghosts, flat areas unchanged, full precision",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1128",
-      "started": "2026-12-26T18:18:52+00:00"
      }
     ],
     "recent": [
-     {
-      "number": 1062,
-      "title": "[ADR19-P12] Move tool option state into a ToolOptionsState global",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1062",
-      "questions": 1,
-      "owner_pings": 0,
-      "started": "2026-12-25T21:40:58+00:00",
-      "closed": "2026-12-25T22:36:05+00:00",
-      "cycle_hours": 0.92
-     },
-     {
-      "number": 1056,
-      "title": "[FX-1] Gaussian Blur effect in the core",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1056",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-25T20:44:24+00:00",
-      "closed": "2026-12-25T23:16:41+00:00",
-      "cycle_hours": 2.54
-     },
-     {
-      "number": 1064,
-      "title": "[ADR19-P13] Move image settings dialog state into an ImageSettingsState global",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1064",
-      "questions": 1,
-      "owner_pings": 0,
-      "started": "2026-12-25T22:42:08+00:00",
-      "closed": "2026-12-25T23:26:36+00:00",
-      "cycle_hours": 0.74
-     },
-     {
-      "number": 1067,
-      "title": "[ADR19-P14] Move Layer Properties dialog state into a LayerPropertiesState global",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1067",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-25T23:26:53+00:00",
-      "closed": "2026-12-26T00:03:31+00:00",
-      "cycle_hours": 0.61
-     },
-     {
-      "number": 1069,
-      "title": "[FX-3] Repeat the last effect in the controller",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1069",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-25T23:40:21+00:00",
-      "closed": "2026-12-26T00:20:27+00:00",
-      "cycle_hours": 0.67
-     },
      {
       "number": 1072,
       "title": "[FX-4] Schema-driven effect dialog with live preview",
@@ -746,6 +684,56 @@
       "started": "2026-12-27T06:23:15+00:00",
       "closed": "2026-12-27T07:36:08+00:00",
       "cycle_hours": 1.21
+     },
+     {
+      "number": 1165,
+      "title": "[AUDIT] Duplicated layers share tiles in memory but are written and loaded as separate tiles, so a file saved within bud",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1165",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-26T18:59:36+00:00",
+      "closed": "2026-12-27T07:44:18+00:00",
+      "cycle_hours": 12.74
+     },
+     {
+      "number": 1156,
+      "title": "[PERF-5] Selection masks are written in runs (Move Selected Pixels steps, clipped edits)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1156",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-27T07:29:04+00:00",
+      "closed": "2026-12-27T08:32:10+00:00",
+      "cycle_hours": 1.05
+     },
+     {
+      "number": 1128,
+      "title": "[FX-16] Emboss, Relief and Reduce Noise: no hidden-RGB ghosts, flat areas unchanged, full precision",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1128",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-26T18:18:52+00:00",
+      "closed": "2026-12-27T08:58:45+00:00",
+      "cycle_hours": 14.66
+     },
+     {
+      "number": 1173,
+      "title": "[SHAPES-1] Diamond, Trapezoid, Parallelogram, Triangle and Right Triangle shapes",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1173",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-27T06:14:25+00:00",
+      "closed": "2026-12-27T09:37:45+00:00",
+      "cycle_hours": 3.39
+     },
+     {
+      "number": 1138,
+      "title": "[FX-17] Pixelate averages the whole cell instead of its four corners",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1138",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-27T08:59:07+00:00",
+      "closed": "2026-12-27T09:50:14+00:00",
+      "cycle_hours": 0.85
      }
     ]
    },
@@ -756,16 +744,16 @@
    "window_days": 30,
    "runs": 1000,
    "flaky": {
-    "count": 4,
-    "percent": 0.4,
+    "count": 3,
+    "percent": 0.3,
     "runner": {
-     "count": 91,
-     "percent": 9.1,
+     "count": 93,
+     "percent": 9.3,
      "by_platform": [
       {
        "platform": "macOS",
-       "count": 91,
-       "delay_minutes": 3588.6
+       "count": 93,
+       "delay_minutes": 3652.1
       }
      ]
     },
@@ -773,8 +761,8 @@
      "count": 1,
      "percent": 0.1
     },
-    "infra_reruns": 92,
-    "reruns": 115,
+    "infra_reruns": 94,
+    "reruns": 117,
     "recent": [
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51187613418",
@@ -811,18 +799,6 @@
         "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/48664847524/job/149575256880"
        }
       ]
-     },
-     {
-      "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/47975791451",
-      "branch": "codex/floating-pixel-transforms-433",
-      "date": "2026-12-08T03:03:42Z",
-      "tests": [
-       {
-        "job": "core (macos-latest)",
-        "step": "Native desktop smoke suite (xtask/src/smoke.rs)",
-        "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/47975791451/job/147172856762"
-       }
-      ]
      }
     ]
    },
@@ -837,9 +813,9 @@
     "last": "success"
    },
    "together": {
-    "merges": 212,
-    "unseen": 91,
-    "percent": 42.9,
+    "merges": 216,
+    "unseen": 92,
+    "percent": 42.6,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -891,7 +867,7 @@
     "last_break": "2026-12-21T21:19:05Z",
     "window_days": 30
    },
-   "red_first_try": 251,
+   "red_first_try": 247,
    "minutes": [
     {
      "job": "Linux",
@@ -934,20 +910,60 @@
   "reviews": {
    "first_pass": {
     "reviewed": 291,
-    "ready_first": 269,
-    "percent": 92.4
+    "ready_first": 270,
+    "percent": 92.8
    },
    "stuck": {
     "open": [],
     "count": 0,
-    "median_ready_to_merge_hours": 0.21,
-    "merged": 280
+    "median_ready_to_merge_hours": 0.22,
+    "merged": 279
    },
    "ok": true
   },
   "auditor": {
    "window_days": 90,
    "audits": [
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1194#issuecomment-8117674798",
+     "result": "evaluated",
+     "commit": "82332d4779890b62f7b3948cb596dc5b0223927e",
+     "tokens": 78015,
+     "date": "2026-12-27T10:09:09Z",
+     "number": 1194,
+     "title": "[ICC-2] Core: documents carry an RGB color profile (Display P3, Adobe RGB) through history and .hoshi (ADR 0005)",
+     "findings": 5
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1192#issuecomment-8117599495",
+     "result": "evaluated",
+     "commit": "44102ac3563b8b85c9c603795520cf931ee39655",
+     "tokens": 104690,
+     "date": "2026-12-27T10:05:01Z",
+     "number": 1192,
+     "title": "[SHAPES-2] Pentagon to Octagon and the 3- to 6-point stars",
+     "findings": 1
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1187#issuecomment-8115996813",
+     "result": "evaluated",
+     "commit": "5905f6734b8d0ff9de4791b28c708055131f72de",
+     "tokens": 39711,
+     "date": "2026-12-27T08:35:00Z",
+     "number": 1187,
+     "title": "Mutation shards: cap memory and log resources",
+     "findings": 2
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1186#issuecomment-8115876106",
+     "result": "evaluated",
+     "commit": "9c748f9d5b78d005bf38cd27435e77a710a558a1",
+     "tokens": 90517,
+     "date": "2026-12-27T08:28:03Z",
+     "number": 1186,
+     "title": "[SHAPES-1] Diamond, Trapezoid, Parallelogram, Triangle and Right Triangle shapes",
+     "findings": 3
+    },
     {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1180#issuecomment-8114657535",
      "result": "evaluated",
@@ -1829,24 +1845,24 @@
      "findings": 6
     }
    ],
-   "evaluated": 88,
+   "evaluated": 92,
    "not_evaluated": 0,
    "severity": {
-    "high": 56,
-    "medium": 166,
-    "low": 63
+    "high": 57,
+    "medium": 171,
+    "low": 68
    },
    "novelty": {
-    "new_valid": 270,
+    "new_valid": 280,
     "new_invalid": 3,
-    "already_known": 12,
+    "already_known": 13,
     "unclear": 0
    },
    "dispositions": {
-    "accepted": 174,
+    "accepted": 179,
     "resolved": 2,
     "declined": 10,
-    "deferred": 99
+    "deferred": 105
    },
    "deferred_unfiled": 0,
    "new_valid": [
@@ -2929,9 +2945,170 @@
     {
      "id": "F3",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1180#issuecomment-8114657535"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1186#issuecomment-8115876106"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1186#issuecomment-8115876106"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1186#issuecomment-8115876106"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1187#issuecomment-8115996813"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1187#issuecomment-8115996813"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1192#issuecomment-8117599495"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1194#issuecomment-8117674798"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1194#issuecomment-8117674798"
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1194#issuecomment-8117674798"
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1194#issuecomment-8117674798"
     }
    ],
    "findings": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1194#issuecomment-8117674798",
+     "number": 1194,
+     "title": "[ICC-2] Core: documents carry an RGB color profile (Display P3, Adobe RGB) through history and .hoshi (ADR 0005)",
+     "date": "2026-12-27T10:09:09Z",
+     "severity": "high",
+     "disposition": "deferred",
+     "issue": 1195,
+     "summary": "A Display P3 project opens, but Save As PNG and layer import ignore the profile, so colors shift on reopen while the document is marked saved."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1194#issuecomment-8117674798",
+     "number": 1194,
+     "title": "[ICC-2] Core: documents carry an RGB color profile (Display P3, Adobe RGB) through history and .hoshi (ADR 0005)",
+     "date": "2026-12-27T10:09:09Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "with_profile is pub and can change a document that already has history, so undo restores the old sRGB state and drops the assignment."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1194#issuecomment-8117674798",
+     "number": 1194,
+     "title": "[ICC-2] Core: documents carry an RGB color profile (Display P3, Adobe RGB) through history and .hoshi (ADR 0005)",
+     "date": "2026-12-27T10:09:09Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The is_srgb tolerance of 0.002 in linear light is about 60% of the linear value at channel 10, so a distinguishable near-black profile is treated as sRGB and its bytes are discarded."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1194#issuecomment-8117674798",
+     "number": 1194,
+     "title": "[ICC-2] Core: documents carry an RGB color profile (Display P3, Adobe RGB) through history and .hoshi (ADR 0005)",
+     "date": "2026-12-27T10:09:09Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1196,
+     "summary": "Every history checkpoint manifest embeds the full profile bytes, so a 1 MiB profile over many small edits consumes about 1 GiB of scratch disk."
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1194#issuecomment-8117674798",
+     "number": 1194,
+     "title": "[ICC-2] Core: documents carry an RGB color profile (Display P3, Adobe RGB) through history and .hoshi (ADR 0005)",
+     "date": "2026-12-27T10:09:09Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1197,
+     "summary": "Changes confined to color_profile.rs skip the automatic independent audit although the module validates native-file and history data."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1192#issuecomment-8117599495",
+     "number": 1192,
+     "title": "[SHAPES-2] Pentagon to Octagon and the 3- to 6-point stars",
+     "date": "2026-12-27T10:05:01Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1193,
+     "summary": "A huge solid four-point star that fully covers a very large canvas with all edges outside it fails the convexity guard, so the commit takes the per-tile path and can exceed the memory budget instead of using the\u2026"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1187#issuecomment-8115996813",
+     "number": 1187,
+     "title": "Mutation shards: cap memory and log resources",
+     "date": "2026-12-27T08:35:00Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "`ulimit -v` caps each process separately, so cargo-mutants running several test binaries and child processes at once can still exhaust runner memory."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1187#issuecomment-8115996813",
+     "number": 1187,
+     "title": "Mutation shards: cap memory and log resources",
+     "date": "2026-12-27T08:35:00Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The background resource logger is never stopped by the step, so it can outlive the mutation command and hold the step's output pipes."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1186#issuecomment-8115876106",
+     "number": 1186,
+     "title": "[SHAPES-1] Diamond, Trapezoid, Parallelogram, Triangle and Right Triangle shapes",
+     "date": "2026-12-27T08:28:03Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1188,
+     "summary": "A one-pixel polygon outline on a huge blank canvas reserves memory for the whole bounding box, since the border-strip optimization covers only Rectangle and RoundedRectangle, so the commit can fail under the budget."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1186#issuecomment-8115876106",
+     "number": 1186,
+     "title": "[SHAPES-1] Diamond, Trapezoid, Parallelogram, Triangle and Right Triangle shapes",
+     "date": "2026-12-27T08:28:03Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Projection rounding makes mirrored pixel centres exactly half a pixel from an edge compare as 0.24999999999999717 vs 0.25000000000000017, so a hard-edged Triangle outline paints asymmetrically."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1186#issuecomment-8115876106",
+     "number": 1186,
+     "title": "[SHAPES-1] Diamond, Trapezoid, Parallelogram, Triangle and Right Triangle shapes",
+     "date": "2026-12-27T08:28:03Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1189,
+     "summary": "Counting boundary samples as inside makes the 4x4 antialiasing grid give alpha 159 instead of 128 on exact 45-degree diagonals, so Shift-constrained triangles get slightly heavy edges."
+    },
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1180#issuecomment-8114657535",
@@ -6379,25 +6556,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 338,
+   "issues_closed": 343,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 388.65,
+     "usd": 399.88,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 187.73
+       "usd": 193.4
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 136.88
+       "usd": 140.84
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 61.67
+       "usd": 63.26
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -6405,7 +6582,7 @@
       },
       {
        "item": "gpt-6.3-astra, input",
-       "usd": 0.62
+       "usd": 0.64
       },
       {
        "item": "gpt-6.2-sol, cached input",
@@ -6428,7 +6605,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 467
+     "runs": 478
     },
     "anthropic": {
      "billing": "subscription",
@@ -6456,7 +6633,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 663,
+     "runs": 672,
      "price_since": "2026-12-21",
      "price_age_days": 6,
      "price_stale": false
@@ -6472,17 +6649,17 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 311,
-     "tokens": 12109721,
-     "usd": 288.85
+     "runs": 316,
+     "tokens": 12376383,
+     "usd": 292.22
     },
     {
      "provider": "openai",
      "role": "fix",
      "label": "Codex: fix a PR after review",
-     "runs": 68,
-     "tokens": 1491324,
-     "usd": 35.57
+     "runs": 70,
+     "tokens": 1554182,
+     "usd": 36.7
     },
     {
      "provider": "google",
@@ -6496,9 +6673,9 @@
      "provider": "openai",
      "role": "audit",
      "label": "Auditor: independent audit (OpenAI)",
-     "runs": 88,
-     "tokens": 2692601,
-     "usd": 64.23
+     "runs": 92,
+     "tokens": 3005534,
+     "usd": 70.96
     },
     {
      "provider": "google",
@@ -6512,7 +6689,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 572,
+     "runs": 579,
      "tokens": null,
      "usd": null
     },
@@ -6520,7 +6697,7 @@
      "provider": "anthropic",
      "role": "recheck",
      "label": "Claude: re-check after fixes",
-     "runs": 39,
+     "runs": 40,
      "tokens": null,
      "usd": null
     },
@@ -6528,7 +6705,7 @@
      "provider": "anthropic",
      "role": "scope",
      "label": "Claude: answer a Codex question",
-     "runs": 50,
+     "runs": 51,
      "tokens": null,
      "usd": null
     },
@@ -6664,14 +6841,14 @@
     },
     {
      "date": "2026-12-27",
-     "usd": 43.27
+     "usd": 54.5
     }
    ],
    "complete": true,
-   "usd_30d": 473.53,
-   "usd_7d": 331.44,
-   "usd_per_issue": 1.4,
-   "openai_tokens": 16293646,
+   "usd_30d": 484.76,
+   "usd_7d": 342.67,
+   "usd_per_issue": 1.41,
+   "openai_tokens": 16936099,
    "ok": true
   },
   "throughput": {
@@ -6767,13 +6944,13 @@
     },
     {
      "week": "2026-12-21",
-     "codex": 184,
+     "codex": 189,
      "claude": 63,
      "owner": 1,
-     "issues_closed": 184,
+     "issues_closed": 189,
      "questions": 35,
-     "merged": 248,
-     "median_cycle_hours": 0.81,
+     "merged": 253,
+     "median_cycle_hours": 0.83,
      "partial": true
     }
    ],
@@ -7008,7 +7185,7 @@
     },
     {
      "date": "2026-12-27",
-     "merged": 19
+     "merged": 24
     }
    ],
    "best_weeks": [
@@ -7022,12 +7199,12 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 612,
-    "codex": 399,
+    "merged": 617,
+    "codex": 404,
     "claude": 192,
     "owner": 21,
-    "issues_closed": 408,
-    "per_active_day": 18.0,
+    "issues_closed": 413,
+    "per_active_day": 18.1,
     "active_days": 34,
     "days": 58
    },
