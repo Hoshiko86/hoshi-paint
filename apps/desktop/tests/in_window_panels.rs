@@ -179,6 +179,7 @@ fn floating_tools_has_two_buttons_per_row() {
     assert!(!app.tools.window().is_visible());
     let [
         pixels,
+        selection,
         select,
         lasso,
         ellipse,
@@ -193,6 +194,7 @@ fn floating_tools_has_two_buttons_per_row() {
         stamp,
     ] = [
         text.get_move_pixels(),
+        text.get_move_selection(),
         text.get_rectangle_select(),
         text.get_lasso_select(),
         text.get_ellipse_select(),
@@ -208,21 +210,21 @@ fn floating_tools_has_two_buttons_per_row() {
     ]
     .map(|label| button(ui, &label).absolute_position());
     for (left, right) in [
-        (pixels, select),
-        (lasso, ellipse),
-        (wand, line),
-        (shapes, bucket),
-        (brush, eraser),
-        (pencil, picker),
+        (pixels, selection),
+        (select, lasso),
+        (ellipse, wand),
+        (line, shapes),
+        (bucket, brush),
+        (eraser, pencil),
+        (picker, stamp),
     ] {
         assert_eq!(left.y, right.y);
         assert!(right.x > left.x);
         assert_eq!(left.x, pixels.x);
-        assert_eq!(right.x, select.x);
+        assert_eq!(right.x, selection.x);
     }
-    assert!(pixels.y < lasso.y && lasso.y < wand.y && wand.y < shapes.y);
-    assert!(shapes.y < brush.y && brush.y < pencil.y);
-    assert!(stamp.y > pencil.y && (stamp.x - pencil.x).abs() < 1.);
+    assert!(pixels.y < select.y && select.y < ellipse.y && ellipse.y < line.y);
+    assert!(line.y < bucket.y && bucket.y < eraser.y && eraser.y < picker.y);
     button(ui, &text.get_eraser()).mock_single_click(PointerEventButton::Left);
     assert_eq!(
         app.controller.borrow().tool(),

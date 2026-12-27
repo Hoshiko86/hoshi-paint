@@ -437,6 +437,7 @@ mod tests {
                 repeated.unwrap().0,
                 match letter {
                     'o' => ToolId::Shapes,
+                    'm' => ToolId::MoveSelection,
                     's' => ToolId::LassoSelect,
                     _ => expected,
                 }

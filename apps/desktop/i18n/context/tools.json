@@ -18,6 +18,7 @@
   "magic_wand": "Tools panel tooltip for selecting pixels that match the clicked color. Short tool name.",
   "paint_bucket": "Tools panel tooltip for filling pixels that match the clicked color. Short tool name.",
   "move_pixels": "Tools panel tooltip for moving selected pixel content. Short verb phrase.",
+  "move_selection": "Tools panel tooltip for moving the selection outline without changing pixels. Short verb phrase.",
   "shape_kind": "Shape options label for the geometric figure selector. Two words.",
   "shape_kind_tooltip": "Unused shape selector tooltip describing shared properties. Rectangle is the tool option name.",
   "cap_arrow": "Line tool cap option. Short label for an open arrowhead.",

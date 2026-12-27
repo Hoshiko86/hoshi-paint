@@ -92,6 +92,7 @@ fn tool_letters_select_from_canvas_and_floating_windows_but_respect_about() {
     // Keep mock time fixed through the forward and reverse repeats.
     for (letter, tool) in [
         ("m", "move-pixels"),
+        ("m", "move-selection"),
         ("s", "rectangle-select"),
         ("s", "lasso-select"),
         ("s", "ellipse-select"),

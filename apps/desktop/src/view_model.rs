@@ -106,8 +106,9 @@ fn refresh_document(ui: &AppWindow, active: Option<&Controller>) {
     ui.set_has_selection(active.is_some_and(Controller::has_selection));
     ui.set_can_undo(has_floating || (active.is_some() && document.undo_len() > 0));
     // A completed pixel drag is a history state, even while its pixels float.
-    let pixel_drag = active.is_some_and(|c| tool == Tool::MovePixels && c.is_dragging());
-    ui.set_can_redo(active.is_some() && document.redo_len() > 0 && !pixel_drag);
+    let move_drag = active
+        .is_some_and(|c| matches!(tool, Tool::MovePixels | Tool::MoveSelection) && c.is_dragging());
+    ui.set_can_redo(active.is_some() && document.redo_len() > 0 && !move_drag);
     let points = active
         .map(Controller::handle_positions)
         .unwrap_or_default()

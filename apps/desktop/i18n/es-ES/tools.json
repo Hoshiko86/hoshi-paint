@@ -18,6 +18,7 @@
   "magic_wand": "Varita mágica",
   "paint_bucket": "Bote de pintura",
   "move_pixels": "Mover píxeles",
+  "move_selection": "Mover selección",
   "shape_kind": "Tipo de forma",
   "shape_kind_tooltip": "Rectángulo. Las demás formas compartirán estas propiedades.",
   "cap_arrow": "Flecha",

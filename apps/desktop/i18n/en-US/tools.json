@@ -18,6 +18,7 @@
   "magic_wand": "Magic Wand",
   "paint_bucket": "Paint Bucket",
   "move_pixels": "Move Pixels",
+  "move_selection": "Move Selection",
   "shape_kind": "Shape kind",
   "shape_kind_tooltip": "Rectangle. Additional shapes will share these properties.",
   "cap_arrow": "Arrow",

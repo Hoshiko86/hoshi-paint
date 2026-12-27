@@ -435,6 +435,7 @@ fn apply_locale_and_hints(translations: Translations<'_>, localizer: &Localizer)
     translations.set_hint_eraser(tool_hint(ToolId::Eraser));
     translations.set_hint_color_picker(tool_hint(ToolId::ColorPicker));
     translations.set_hint_move_pixels(tool_hint(ToolId::MovePixels));
+    translations.set_hint_move_selection(tool_hint(ToolId::MoveSelection));
     translations.set_hint_rectangle_select(tool_hint(ToolId::RectangleSelect));
     translations.set_hint_lasso_select(tool_hint(ToolId::LassoSelect));
     translations.set_hint_ellipse_select(tool_hint(ToolId::EllipseSelect));
@@ -634,6 +635,7 @@ mod tests {
             "hint-layer-properties",
             "hint-layers",
             "hint-move-pixels",
+            "hint-move-selection",
             "hint-rectangle-select",
             "hint-lasso-select",
             "hint-ellipse-select",
