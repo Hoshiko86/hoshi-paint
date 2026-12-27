@@ -5,7 +5,7 @@ use crate::{
     mask::{MaskStore, TileView},
     polygon::PolygonSet,
 };
-use std::{collections::HashSet, ops::Range};
+use std::ops::Range;
 
 /// Which matching pixels belong to the fill.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -215,53 +215,28 @@ fn inside(mask: &MaskStore, x: i64, y: i64) -> bool {
 /// Traces nonzero pixels with opposite winding around holes.
 /// Keep the returned reservation until the traced coordinates are dropped.
 pub(crate) fn trace(mask: &MaskStore) -> Result<(PolygonSet, MemoryReservation), Error> {
-    let Some((left, top, right, bottom)) = mask.covered_bounds() else {
+    let Some(bounds) = mask.covered_bounds() else {
         return Ok((
             PolygonSet::from_canonical_contours(Vec::new())?,
             MemoryReservation::new(0)?,
         ));
     };
-    // Skip unstored zero tiles between distant islands, in deterministic order.
-    let pixels = || {
-        (top / TILE_SIZE..bottom.div_ceil(TILE_SIZE))
-            .flat_map(move |ty| {
-                (left / TILE_SIZE..right.div_ceil(TILE_SIZE)).filter_map(move |tx| {
-                    let tile = mask.tile(tx, ty);
-                    (!matches!(tile, TileView::Background(0))).then_some((
-                        tx * TILE_SIZE,
-                        ty * TILE_SIZE,
-                        tile,
-                    ))
-                })
-            })
-            .flat_map(move |(ox, oy, tile)| {
-                (0..(bottom - oy).min(TILE_SIZE)).flat_map(move |y| {
-                    (0..(right - ox).min(TILE_SIZE)).filter_map(move |x| {
-                        (tile.get(x, y) != 0).then_some((i64::from(ox + x), i64::from(oy + y)))
-                    })
-                })
-            })
-    };
-    let mut edges = 0u64;
-    for (x, y) in pixels() {
-        for (a, b) in [(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)] {
-            if !inside(mask, a, b) {
-                edges = edges.checked_add(1).ok_or(crate::Error::MemoryLimit)?;
-            }
-        }
-    }
+    let mut starts = Vec::new();
+    let edges = scan_rows(mask, bounds, &mut starts)?;
     let reservation =
         MemoryReservation::new(edges.checked_mul(16).ok_or(crate::Error::MemoryLimit)?)?;
-    let mut visited = HashSet::new();
     let mut contours = Vec::new();
-    for (x, y) in pixels() {
-        // Every loop has an eastbound segment. Only its first vertex is a start.
-        if inside(mask, x, y - 1)
-            || (inside(mask, x - 1, y) && !inside(mask, x - 1, y - 1))
-            || visited.contains(&(x, y))
-        {
+    // Clear eastbound starts in place as walks visit them. Only rows with
+    // candidates occupy space, and the remaining rows stay sorted by tile.
+    let mut remaining = starts.as_mut_slice();
+    while let Some(&((_, tx, y), bits)) = remaining.first() {
+        if bits == 0 {
+            remaining = remaining
+                .get_mut(1..)
+                .ok_or(crate::Error::InvalidDimensions)?;
             continue;
         }
+        let x = tx * TILE_SIZE + bits.trailing_zeros();
         // Bound per-island allocations before building millions of tiny paths.
         const MAX_CONTOURS: usize = 65_536;
         if contours.len() >= MAX_CONTOURS {
@@ -270,9 +245,102 @@ pub(crate) fn trace(mask: &MaskStore) -> Result<(PolygonSet, MemoryReservation),
         contours
             .try_reserve(1)
             .map_err(|_| crate::Error::MemoryLimit)?;
-        contours.push(walk(mask, (x, y), &mut visited)?);
+        contours.push(walk(mask, (i64::from(x), i64::from(y)), |(x, y)| {
+            let x = u32::try_from(x).map_err(|_| crate::Error::InvalidDimensions)?;
+            let y = u32::try_from(y).map_err(|_| crate::Error::InvalidDimensions)?;
+            let key = (y / TILE_SIZE, x / TILE_SIZE, y);
+            let (_, flags) = remaining
+                .binary_search_by_key(&key, |&(k, _)| k)
+                .ok()
+                .and_then(|index| remaining.get_mut(index))
+                .ok_or(crate::Error::InvalidDimensions)?;
+            *flags &= !(1u128 << (x % TILE_SIZE));
+            Ok(())
+        })?);
     }
     Ok((PolygonSet::from_canonical_contours(contours)?, reservation))
+}
+
+// A tile-major key (tile y, tile x, pixel y) and its eastbound run starts.
+type StartRow = ((u32, u32, u32), u128);
+
+fn scan_rows(
+    mask: &MaskStore,
+    (left, top, right, bottom): (u32, u32, u32, u32),
+    starts: &mut Vec<StartRow>,
+) -> Result<u64, crate::Error> {
+    let mut edges = 0u64;
+    // Preserve tile-major order, including when a loop spans multiple tiles.
+    for ty in top / TILE_SIZE..bottom.div_ceil(TILE_SIZE) {
+        for tx in left / TILE_SIZE..right.div_ceil(TILE_SIZE) {
+            if matches!(mask.tile(tx, ty), TileView::Background(0)) {
+                continue;
+            }
+            let first = (ty * TILE_SIZE).max(top);
+            let end = (ty * TILE_SIZE).saturating_add(TILE_SIZE).min(bottom);
+            let row = |y| tile_row(mask, tx * TILE_SIZE, right, y);
+            let mut above = if first > top {
+                row(first - 1)?
+            } else {
+                (0, false)
+            };
+            let mut current = row(first)?;
+            for y in first..end {
+                let below = if y + 1 < bottom {
+                    row(y + 1)?
+                } else {
+                    (0, false)
+                };
+                let (bits, left_pixel) = current;
+                // Each horizontal covered run contributes two vertical edges.
+                // Carry the preceding tile's last pixel across the seam.
+                let runs = bits & !((bits << 1) | u128::from(left_pixel));
+                let east = bits & !above.0;
+                let west = bits & !below.0;
+                let count = 2 * runs.count_ones() + east.count_ones() + west.count_ones();
+                edges = edges
+                    .checked_add(u64::from(count))
+                    .ok_or(crate::Error::MemoryLimit)?;
+
+                let preceding = left_pixel && !above.1;
+                let candidates = east & !((east << 1) | u128::from(preceding));
+                if candidates != 0 {
+                    starts
+                        .try_reserve(1)
+                        .map_err(|_| crate::Error::MemoryLimit)?;
+                    starts.push(((ty, tx, y), candidates));
+                }
+                above = current;
+                current = below;
+            }
+        }
+    }
+    Ok(edges)
+}
+
+// Pack a tile row into one word, with bit zero at the left. The extra
+// column supplies the preceding pixel for runs crossing a tile boundary.
+fn tile_row(mask: &MaskStore, x: u32, right: u32, y: u32) -> Result<(u128, bool), crate::Error> {
+    const _: () = assert!(TILE_SIZE == u128::BITS);
+    let mut bytes = [0; TILE_SIZE as usize + 1];
+
+    let columns = x.saturating_sub(1)..x.saturating_add(TILE_SIZE).min(right);
+    let offset = usize::from(x == 0);
+    let dst = bytes
+        .get_mut(offset..offset + columns.len())
+        .ok_or(crate::Error::InvalidDimensions)?;
+    mask.get_run(y, columns, dst);
+    let [left, row @ ..] = bytes;
+    let bits = if row == [255; TILE_SIZE as usize] {
+        u128::MAX
+    } else if row == [0; TILE_SIZE as usize] {
+        0
+    } else {
+        row.iter()
+            .rev()
+            .fold(0, |bits, &byte| (bits << 1) | u128::from(byte != 0))
+    };
+    Ok((bits, left != 0))
 }
 
 // Follow directed edges with the filled pixel on the right. At diagonal
@@ -280,7 +348,7 @@ pub(crate) fn trace(mask: &MaskStore) -> Result<(PolygonSet, MemoryReservation),
 fn walk(
     mask: &MaskStore,
     start: Point,
-    visited: &mut HashSet<Point>,
+    mut visit: impl FnMut(Point) -> Result<(), crate::Error>,
 ) -> Result<Vec<(f64, f64)>, crate::Error> {
     let mut contour = Vec::new();
     let (mut x, mut y) = start;
@@ -303,10 +371,7 @@ fn walk(
             .map_err(|_| crate::Error::MemoryLimit)?;
         contour.push((edge_coordinate(x)?, edge_coordinate(y)?));
         if dx == 1 {
-            visited
-                .try_reserve(1)
-                .map_err(|_| crate::Error::MemoryLimit)?;
-            visited.insert((x, y));
+            visit((x, y))?;
             if (x, y) == start {
                 break;
             }
@@ -681,5 +746,118 @@ mod tests {
             assert_eq!(crate::memory_usage(), 10 * 16);
         }
         assert_eq!(crate::memory_usage(), 0);
+    }
+
+    // Original tile-major pixel scan, independent of row packing and start tracking.
+    fn pixel_trace(mask: &MaskStore) -> Result<(PolygonSet, MemoryReservation), Error> {
+        let Some((left, top, right, bottom)) = mask.covered_bounds() else {
+            return Ok((
+                PolygonSet::from_canonical_contours(Vec::new())?,
+                MemoryReservation::new(0)?,
+            ));
+        };
+        // Skip unstored zero tiles between distant islands, in deterministic order.
+        let pixels = || {
+            (top / TILE_SIZE..bottom.div_ceil(TILE_SIZE))
+                .flat_map(move |ty| {
+                    (left / TILE_SIZE..right.div_ceil(TILE_SIZE)).filter_map(move |tx| {
+                        let tile = mask.tile(tx, ty);
+                        (!matches!(tile, TileView::Background(0))).then_some((
+                            tx * TILE_SIZE,
+                            ty * TILE_SIZE,
+                            tile,
+                        ))
+                    })
+                })
+                .flat_map(move |(ox, oy, tile)| {
+                    (0..(bottom - oy).min(TILE_SIZE)).flat_map(move |y| {
+                        (0..(right - ox).min(TILE_SIZE)).filter_map(move |x| {
+                            (tile.get(x, y) != 0).then_some((i64::from(ox + x), i64::from(oy + y)))
+                        })
+                    })
+                })
+        };
+        let mut edges = 0u64;
+        for (x, y) in pixels() {
+            for (a, b) in [(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)] {
+                if !inside(mask, a, b) {
+                    edges = edges.checked_add(1).ok_or(crate::Error::MemoryLimit)?;
+                }
+            }
+        }
+        let reservation =
+            MemoryReservation::new(edges.checked_mul(16).ok_or(crate::Error::MemoryLimit)?)?;
+        let mut visited = std::collections::HashSet::new();
+        let mut contours = Vec::new();
+        for (x, y) in pixels() {
+            // Every loop has an eastbound segment. Only its first vertex is a start.
+            if inside(mask, x, y - 1)
+                || (inside(mask, x - 1, y) && !inside(mask, x - 1, y - 1))
+                || visited.contains(&(x, y))
+            {
+                continue;
+            }
+            // Bound per-island allocations before building millions of tiny paths.
+            const MAX_CONTOURS: usize = 65_536;
+            if contours.len() >= MAX_CONTOURS {
+                return Err(crate::Error::MemoryLimit.into());
+            }
+            contours
+                .try_reserve(1)
+                .map_err(|_| crate::Error::MemoryLimit)?;
+            contours.push(walk(mask, (x, y), |point| {
+                visited
+                    .try_reserve(1)
+                    .map_err(|_| crate::Error::MemoryLimit)?;
+                visited.insert(point);
+                Ok(())
+            })?);
+        }
+        Ok((PolygonSet::from_canonical_contours(contours)?, reservation))
+    }
+
+    #[test]
+    fn row_trace_matches_pixel_trace_in_contour_and_vertex_order() {
+        fn compare(mask: &MaskStore) {
+            let (expected, _old) = pixel_trace(mask).unwrap();
+            let (actual, _new) = trace(mask).unwrap();
+            assert_eq!(
+                actual.contours().collect::<Vec<_>>(),
+                expected.contours().collect::<Vec<_>>()
+            );
+        }
+        let check = |width, height, covered: &mut dyn FnMut(u32, u32) -> bool| {
+            let mut mask = MaskStore::new(width, height, 0);
+            for y in 0..height {
+                for x in 0..width {
+                    if covered(x, y) {
+                        mask.set_max(x, y, 255).unwrap();
+                    }
+                }
+            }
+            compare(&mask);
+        };
+        for bits in 0u16..512 {
+            check(3, 3, &mut |x, y| bits & (1 << (3 * y + x)) != 0);
+        }
+        compare(&MaskStore::new(1, 1, 255));
+        compare(&MaskStore::new(129, 257, 255));
+        check(129, 257, &mut |x, y| (x + y).is_multiple_of(2));
+        check(257, 257, &mut |x, y| x == y || x + y == 256);
+        check(
+            259,
+            259,
+            &mut |x, y| matches!(x.abs_diff(129).max(y.abs_diff(129)), 50..=60 | 120..=129),
+        );
+        let mut islands = MaskStore::new(16384, 16384, 0);
+        for (x, y) in [(10, 90), (16383, 3), (127, 127), (128, 127), (0, 16383)] {
+            islands.set_max(x, y, 1).unwrap();
+        }
+        compare(&islands);
+        let mut seed = 1168u32;
+        check(300, 300, &mut |_, _| {
+            seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+            seed >> 31 != 0
+        });
     }
 }
