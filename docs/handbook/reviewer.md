@@ -1,7 +1,11 @@
 # Reviewer
 
 Today: Claude, in `agent-claude.yml` (first review) and `agent-round.yml`
-(re-checks). Same model and rules as the architect.
+(re-checks). Same rules as the architect. Model: the action's default
+(Sonnet as of 2026-12-25), except that reviews and re-checks of PRs touching
+saving, history or memory (the auditor's guarded paths) run on Opus
+(Claude Code's `opus` alias, the newest Opus the subscription offers; the
+comment footer records the exact model; owner, 2026-12-25).
 
 ## Job
 
@@ -21,8 +25,8 @@ blocking or follow-up. Nits are fixed in the PR, never filed.
 
 Every Claude result comment ends with a small line naming the model that
 actually ran, its turns and minutes, and the API-equivalent cost from the
-action's run record (hidden marker `<!-- claude-run {...} -->`). No model is
-pinned; the line records what ran.
+action's run record (hidden marker `<!-- claude-run {...} -->`). Apart from the
+Opus pick above no model is pinned; the line records what ran.
 
 Hidden markers such as `audit-fix-resolved` count only when a workflow
 writes them: every bot post of model or auditor text (review, re-check, audit,
