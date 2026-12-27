@@ -564,7 +564,7 @@ impl PixelOp for Curves {
         }
         let Some(curve) = spline(1) else { return c };
         let [r, g, b] = [c.r, c.g, c.b].map(f64::from);
-        let y = 0.299 * r + 0.587 * g + 0.114 * b;
+        let y = (299.0 * r + 587.0 * g + 114.0 * b) / 1000.0;
         let d = curve.evaluate(y) - y;
         Color::rgba(
             round_channel(r + d),
@@ -594,6 +594,21 @@ mod tests {
             (255., 255.),
         ] {
             assert!((spline.evaluate(x) - y).abs() <= 1e-4, "x={x}");
+        }
+    }
+
+    #[test]
+    fn curves_round_gray_half_up_in_luminosity_and_rgb_modes() {
+        let curve = ParamValue::Curve(CurvePoints::new(&[(0, 0), (128, 192)]).unwrap());
+        let gray = Color::rgba(39, 39, 39, 255);
+        for mode in [0, 1] {
+            let values = [ParamValue::Choice(mode), curve, curve, curve, curve];
+            let params = validate(Curves.schema(), &values).unwrap();
+            assert_eq!(
+                Curves.apply(&params, gray),
+                Color::rgba(59, 59, 59, 255),
+                "mode={mode}"
+            );
         }
     }
 
