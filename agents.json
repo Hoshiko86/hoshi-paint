@@ -2,7 +2,49 @@
  "pipeline": {
   "slots_used": 0,
   "slots": 4,
-  "up_next": [],
+  "up_next": [
+   {
+    "issue": 1219,
+    "title": "[SQUAREBLUR] Effects \u2192 Blurs \u2192 Square Blur",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1219",
+    "first": false,
+    "state": "next",
+    "waits": "Starts at the next dispatch"
+   },
+   {
+    "issue": 1220,
+    "title": "[FRAGMENT] Effects \u2192 Blurs \u2192 Fragment",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1220",
+    "first": false,
+    "state": "files",
+    "waits": "apps/desktop/i18n/context/dialogs.json, apps/desktop/i18n/context/history.json, apps/desktop/i18n/context/menus.json, apps/desktop/i18n/en-US/dialogs.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/en-US/menus.json, apps/desktop/i18n/es-ES/dialogs.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/i18n/es-ES/menus.json, apps/desktop/src/effect_dialog.rs, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/dialogs.rs, apps/desktop/src/localization/keys/history.rs, apps/desktop/src/localization/keys/menus.rs, apps/desktop/tests/effect_dialog.rs, apps/desktop/ui/main-window.slint, apps/desktop/ui/text/menus.slint, crates/hoshi-core/src/effects/mod.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/tests/effects.rs, crates/hoshi-core/tests/history.rs, docs/MENUS.md in use by #1219",
+    "held_by": [
+     "#1219"
+    ]
+   },
+   {
+    "issue": 1221,
+    "title": "[SURFACEBLUR] Effects \u2192 Blurs \u2192 Surface Blur",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1221",
+    "first": false,
+    "state": "files",
+    "waits": "apps/desktop/i18n/context/dialogs.json, apps/desktop/i18n/context/history.json, apps/desktop/i18n/context/menus.json, apps/desktop/i18n/en-US/dialogs.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/en-US/menus.json, apps/desktop/i18n/es-ES/dialogs.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/i18n/es-ES/menus.json, apps/desktop/src/effect_dialog.rs, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/dialogs.rs, apps/desktop/src/localization/keys/history.rs, apps/desktop/src/localization/keys/menus.rs, apps/desktop/tests/effect_dialog.rs, apps/desktop/ui/main-window.slint, apps/desktop/ui/text/menus.slint, crates/hoshi-core/src/effects/mod.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/tests/effects.rs, crates/hoshi-core/tests/history.rs, docs/MENUS.md in use by #1219",
+    "held_by": [
+     "#1219"
+    ]
+   },
+   {
+    "issue": 1222,
+    "title": "[SKETCHBLUR] Effects \u2192 Blurs \u2192 Sketch Blur",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1222",
+    "first": false,
+    "state": "files",
+    "waits": "apps/desktop/i18n/context/dialogs.json, apps/desktop/i18n/context/history.json, apps/desktop/i18n/context/menus.json, apps/desktop/i18n/en-US/dialogs.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/en-US/menus.json, apps/desktop/i18n/es-ES/dialogs.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/i18n/es-ES/menus.json, apps/desktop/src/effect_dialog.rs, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/dialogs.rs, apps/desktop/src/localization/keys/history.rs, apps/desktop/src/localization/keys/menus.rs, apps/desktop/tests/effect_dialog.rs, apps/desktop/ui/main-window.slint, apps/desktop/ui/text/menus.slint, crates/hoshi-core/src/effects/mod.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/tests/effects.rs, crates/hoshi-core/tests/history.rs, docs/MENUS.md in use by #1219",
+    "held_by": [
+     "#1219"
+    ]
+   }
+  ],
   "held": [],
   "main_red": false,
   "codex_running": 0,
@@ -69,7 +111,7 @@
    }
   ]
  },
- "generated": "2026-12-27T18:41:10+00:00",
+ "generated": "2026-12-27T18:42:17+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -89,7 +131,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 3552,
-   "elapsed_seconds": 41397,
+   "elapsed_seconds": 41464,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
