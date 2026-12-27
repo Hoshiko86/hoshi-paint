@@ -177,17 +177,139 @@ fn invert_twice() {
     }
 }
 
+fn reference_luma(c: Color) -> f64 {
+    let [r, g, b] = [c.r, c.g, c.b].map(u32::from);
+    f64::from(19595 * r + 38470 * g + 7471 * b) / 65536.0
+}
+
+fn check_adjustment(index: usize, values: &[ParamValue], reference: impl Fn(Color) -> [f64; 3]) {
+    let op = adjustments()[index];
+    let params = validate(op.schema(), values).unwrap();
+    let expected = |c: Color| {
+        let [r, g, b] = reference(c).map(|v| (v.clamp(0.0, 255.0) + 0.5).floor() as u8);
+        Color::rgba(r, g, b, c.a)
+    };
+    let grid = (0..=255).step_by(15);
+    for r in grid.clone() {
+        for g in grid.clone() {
+            for b in grid.clone() {
+                for alpha in [255, 77] {
+                    let c = Color::rgba(r, g, b, alpha);
+                    assert_eq!(op.apply(&params, c), expected(c), "{c:?} {values:?}");
+                }
+            }
+        }
+    }
+    let background = Color::rgba(45, 120, 210, 77);
+    let source = PixelStore::new(262_144, 262_144, background);
+    let output = render_layer(&op, &params, &source).unwrap();
+    assert!(output.is_uniform());
+    assert_eq!(output.background(), expected(background));
+}
+
 #[test]
-fn integer_luma() {
+fn luma_and_sepia_match_reference() {
+    check_adjustment(0, &[], |c| [reference_luma(c); 3]);
+    for strength in [0, 1, 50, 100] {
+        check_adjustment(7, &[Int(strength)], |c| {
+            let y = reference_luma(c);
+            let blend = |src: u8, target: f64| {
+                let v = f64::from(src);
+                v + (target - v) * f64::from(strength) / 100.0
+            };
+            [
+                blend(c.r, 255.0 * (y / 255.0).powf(0.8)),
+                blend(c.g, y),
+                blend(c.b, 255.0 * (y / 255.0).powf(1.2)),
+            ]
+        });
+    }
+}
+
+#[test]
+fn brightness_contrast_matches_reference() {
+    for (brightness, contrast) in [(0, 0), (20, 0), (0, 50), (-30, -40), (10, 100)] {
+        check_adjustment(1, &[Int(brightness), Int(contrast)], |c| {
+            let i = reference_luma(c);
+            let b = f64::from(brightness);
+            let k = f64::from(contrast);
+            let shift = if contrast == 100 {
+                return [if i + b < 128.0 { 0.0 } else { 255.0 }; 3];
+            } else if contrast < 0 {
+                (i - 127.0) * (k + 100.0) / 100.0 + 127.0 - i + b
+            } else if contrast == 0 {
+                b
+            } else {
+                (i - 127.0 + b) * 100.0 / (100.0 - k) + 127.0 - i
+            };
+            [c.r, c.g, c.b].map(|v| f64::from(v) + shift)
+        });
+    }
+}
+
+fn reference_rotation(rgb: [f64; 3], offset: i32) -> [f64; 3] {
+    let [r, g, b] = rgb.map(|v| v / 255.0);
+    let value = r.max(g).max(b);
+    let range = value - r.min(g).min(b);
+    if offset == 0 || range == 0.0 {
+        return rgb;
+    }
+    let (base, difference) = if r == value {
+        (0.0, g - b)
+    } else if g == value {
+        (2.0, b - r)
+    } else {
+        (4.0, r - g)
+    };
+    let degrees = (60.0 * (base + difference / range)).rem_euclid(360.0);
+    let h = (degrees + f64::from(offset)).rem_euclid(360.0) / 60.0;
+    let chroma = value * (range / value);
+    let low = value - chroma;
+    let high = chroma + low;
+    let mid = chroma * (1.0 - (h % 2.0 - 1.0).abs()) + low;
+    match h.floor() as u8 {
+        0 => [high, mid, low],
+        1 => [mid, high, low],
+        2 => [low, high, mid],
+        3 => [low, mid, high],
+        4 => [mid, low, high],
+        _ => [high, low, mid],
+    }
+    .map(|v| v * 255.0)
+}
+
+#[test]
+fn hue_saturation_matches_reference() {
+    for settings @ [hue, saturation, lightness] in [
+        [0, 100, 0],
+        [30, 100, 0],
+        [0, 150, 0],
+        [-90, 60, 40],
+        [0, 100, -100],
+    ] {
+        check_adjustment(2, &settings.map(Int), |c| {
+            let y = reference_luma(c);
+            let rgb = [c.r, c.g, c.b].map(|v| {
+                (y + (f64::from(v) - y) * f64::from(saturation) / 100.0).clamp(0.0, 255.0)
+            });
+            let t = f64::from(lightness.abs()) / 100.0;
+            let target = if lightness > 0 { 255.0 } else { 0.0 };
+            reference_rotation(rgb, hue).map(|v| v * (1.0 - t) + target * t)
+        });
+    }
+}
+
+#[test]
+fn rounded_luma() {
     let op = adjustments()[0];
     let p = validate(op.schema(), &[]).unwrap();
     for (r, g, b, i) in [
         (255, 0, 0, 76),
-        (0, 255, 0, 149),
+        (0, 255, 0, 150),
         (0, 0, 255, 29),
         (255, 255, 255, 255),
         (0, 0, 0, 0),
-        (100, 150, 200, 140),
+        (100, 150, 200, 141),
     ] {
         assert_eq!(
             op.apply(&p, Color::rgba(r, g, b, 53)),
@@ -220,11 +342,10 @@ fn brightness_contrast() {
         (-100, 0, 0, 50, 100),
         (-13, 100, 0, 0, 0),
         (-12, 100, 255, 255, 255),
-        (0, -100, 87, 137, 187),
-        (30, -100, 117, 167, 217),
-        // I = 140. Half contrast gives 6 - 13 + 10, double gives 46 - 13.
+        (0, -100, 86, 136, 186),
+        (30, -100, 116, 166, 216),
         (10, -50, 103, 153, 203),
-        (10, 50, 133, 183, 233),
+        (10, 50, 134, 184, 234),
         (-14, 40, 86, 136, 186),
     ] {
         let p = validate(op.schema(), &[Int(brightness), Int(contrast)]).unwrap();
@@ -263,7 +384,7 @@ fn hue_saturation_pixels() {
         ([-180, 100, 0], 50, 150, 200),
         ([0, 0, 0], 124, 124, 124),
         ([0, 200, 0], 255, 76, 0),
-        ([0, 100, 50], 227, 177, 152),
+        ([0, 100, 50], 228, 178, 153),
         ([0, 100, -50], 100, 50, 25),
     ] {
         assert_eq!(
@@ -296,7 +417,7 @@ fn hue_saturation_keeps_fractional_hue() {
     let lighten = validate(op.schema(), &[Int(0), Int(100), Int(1)]).unwrap();
     let gradient = |g| op.apply(&lighten, Color::rgba(255, g, 0, 255));
     for g in 0..=4 {
-        assert_eq!(gradient(g), Color::rgba(255, g + 2, 2, 255));
+        assert_eq!(gradient(g), Color::rgba(255, g + 3, 3, 255));
     }
 
     let rotate = validate(op.schema(), &[Int(30), Int(100), Int(0)]).unwrap();
@@ -308,7 +429,8 @@ fn hue_saturation_keeps_fractional_hue() {
     let mut greens: Vec<_> = (0..=255).map(|g| gradient(g).g).collect();
     assert!(greens.is_sorted());
     greens.dedup();
-    assert!(greens.len() >= 250, "only {} distinct greens", greens.len());
+    // At lightness +1, round(0.99 * g + 2.55) spans 3..=255.
+    assert_eq!(greens.len(), 253, "expected every green value in 3..=255");
 }
 
 #[test]
@@ -538,10 +660,10 @@ fn sepia_curves_and_blending() {
     let full = defaults(op.schema());
     let zero = validate(op.schema(), &[Int(0)]).unwrap();
     for ((r, g, b), (red, green, blue)) in [
-        ((128, 128, 128), (146, 128, 111)),
-        ((200, 100, 50), (143, 124, 107)),
-        ((10, 20, 30), (30, 18, 10)),
-        ((255, 0, 0), (96, 76, 59)),
+        ((128, 128, 128), (147, 128, 112)),
+        ((200, 100, 50), (143, 124, 108)),
+        ((10, 20, 30), (31, 18, 11)),
+        ((255, 0, 0), (97, 76, 60)),
         ((255, 255, 255), (255, 255, 255)),
         ((0, 0, 0), (0, 0, 0)),
     ] {
@@ -550,7 +672,13 @@ fn sepia_curves_and_blending() {
         assert_eq!(op.apply(&zero, src), src);
     }
     for i in 0..=255 {
-        assert_eq!(op.apply(&full, Color::rgba(i, i, i, 255)).g, i);
+        let pixel = op.apply(&full, Color::rgba(i, i, i, 255));
+        assert_eq!(pixel.g, i);
+        if i > 0 {
+            let v = i - 1;
+            let prev = op.apply(&full, Color::rgba(v, v, v, 255));
+            assert!(pixel.r >= prev.r && pixel.g >= prev.g && pixel.b >= prev.b);
+        }
     }
     let half = validate(op.schema(), &[Int(50)]).unwrap();
     let pixel = op.apply(&half, Color::rgba(200, 100, 50, 71));
@@ -567,7 +695,7 @@ fn adjustments_commit_only_the_selection_in_one_step() {
         ),
         (5, HistoryLabel::Levels, Color::rgba(157, 39, 10, 255)),
         (6, HistoryLabel::Posterize, Color::rgba(204, 102, 51, 255)),
-        (7, HistoryLabel::Sepia, Color::rgba(143, 124, 107, 255)),
+        (7, HistoryLabel::Sepia, Color::rgba(143, 124, 108, 255)),
     ] {
         let original = Color::rgba(200, 100, 50, 255);
         let pixels = PixelStore::new(2, 1, original);
@@ -884,7 +1012,7 @@ fn emboss_source() -> PixelStore {
 fn emboss_uses_hidden_rgb_and_returns_opaque_gray() {
     let params = validate(emboss().schema(), &[Float(30.)]).unwrap();
     let out = render_layer(emboss(), &params, &emboss_source()).unwrap();
-    let expected = [[77, 226, 255], [0, 128, 255], [0, 26, 181]];
+    let expected = [[77, 227, 255], [0, 128, 255], [0, 25, 181]];
     for (y, row) in (0..3).zip(expected) {
         for (x, v) in (0..3).zip(row) {
             assert_eq!(out.get(x, y), Color::rgba(v, v, v, 255));

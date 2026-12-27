@@ -2,12 +2,14 @@
 //! Comparison with Paint.NET 5.2 output is pending.
 use super::{Color, EffectId, ParamKind, ParamSpec, Params, PixelOp};
 use crate::HistoryLabel;
-use crate::convert::{channel_u8, saturating_u8};
-use std::sync::LazyLock;
+use crate::convert::saturating_u8;
 
-fn intensity(c: Color) -> u8 {
-    let weighted = 7471 * u32::from(c.b) + 38470 * u32::from(c.g) + 19595 * u32::from(c.r);
-    channel_u8(weighted >> 16)
+fn luma(c: Color) -> f64 {
+    (19595.0 * f64::from(c.r) + 38470.0 * f64::from(c.g) + 7471.0 * f64::from(c.b)) / 65536.0
+}
+
+fn round_channel(value: f64) -> u8 {
+    saturating_u8((value.clamp(0.0, 255.0) + 0.5).floor())
 }
 
 /// Complements alpha while preserving stored RGB, even for transparent pixels.
@@ -47,7 +49,8 @@ impl PixelOp for InvertColors {
     }
 }
 
-/// Replaces RGB with integer luma.
+/// Replaces RGB with luma.
+/// Unlike Paint.NET 3.36's integer steps, Hoshi keeps full precision and rounds once (ADR 0002 §2b).
 pub(super) struct BlackAndWhite;
 impl PixelOp for BlackAndWhite {
     fn history_label(&self) -> HistoryLabel {
@@ -63,12 +66,13 @@ impl PixelOp for BlackAndWhite {
         if c.a == 0 {
             return Color::TRANSPARENT;
         }
-        let i = intensity(c);
+        let i = round_channel(luma(c));
         Color::rgba(i, i, i, c.a)
     }
 }
 
 /// Shifts RGB by a common luma-dependent offset.
+/// Unlike Paint.NET 3.36's integer steps, Hoshi keeps full precision and rounds once (ADR 0002 §2b).
 pub(super) struct BrightnessContrast;
 impl PixelOp for BrightnessContrast {
     fn history_label(&self) -> HistoryLabel {
@@ -103,24 +107,26 @@ impl PixelOp for BrightnessContrast {
         else {
             return c;
         };
-        let i = i32::from(intensity(c));
+        let i = luma(c);
+        let brightness = f64::from(brightness);
         let shift = match contrast {
             100 => {
-                let v = if i + brightness < 128 { 0 } else { 255 };
+                let v = if i + brightness < 128.0 { 0 } else { 255 };
                 return Color::rgba(v, v, v, c.a);
             }
-            -100..=-1 => (i - 127) * (contrast + 100) / 100 + 127 - i + brightness,
+            -100..=-1 => {
+                (i - 127.0) * (f64::from(contrast) + 100.0) / 100.0 + 127.0 - i + brightness
+            }
             0 => brightness,
-            _ => (i - 127 + brightness) * 100 / (100 - contrast) + 127 - i,
+            _ => (i - 127.0 + brightness) * 100.0 / (100.0 - f64::from(contrast)) + 127.0 - i,
         };
-        let apply = |ch: u8| channel_u8(i32::from(ch) + shift);
+        let apply = |ch: u8| round_channel(f64::from(ch) + shift);
         Color::rgba(apply(c.r), apply(c.g), apply(c.b), c.a)
     }
 }
 
-/// Uses Paint.NET 3.36's saturation step and lightness constants via Pinta.
-/// Unlike 3.36, Hoshi keeps fractional hue in f64 to prevent gradient banding.
-/// Lightness blending uses a divisor of 255 instead of 256 so full white stays 255.
+/// Adjusts saturation around luma, rotates hue in HSV, then blends toward white or black.
+/// Unlike Paint.NET 3.36's integer steps, Hoshi keeps full precision and rounds once (ADR 0002 §2b).
 /// Comparison with Paint.NET 5.2 output is pending owner review.
 pub(super) struct HueSaturation;
 
@@ -172,24 +178,22 @@ impl PixelOp for HueSaturation {
             return Color::TRANSPARENT;
         }
 
-        let i = i32::from(intensity(c));
-        let factor = saturation * 1024 / 100;
-        let saturated =
-            [c.r, c.g, c.b].map(|v| channel_u8((i * 1024 + (i32::from(v) - i) * factor) >> 10));
+        let y = luma(c);
+        let saturated = [c.r, c.g, c.b]
+            .map(|ch| (y + (f64::from(ch) - y) * f64::from(saturation) / 100.0).clamp(0.0, 255.0));
         let rotated = rotate_hue(saturated, hue);
-        let a = lightness.abs() * 255 / 100;
-        let target = if lightness > 0 { 255 } else { 0 };
-        let [r, g, b] =
-            rotated.map(|v| channel_u8((i32::from(v) * (255 - a) + target * a + 127) / 255));
+        let t = f64::from(lightness.abs()) / 100.0;
+        let target = if lightness > 0 { 255.0 } else { 0.0 };
+        let [r, g, b] = rotated.map(|v| round_channel(v * (1.0 - t) + target * t));
         Color::rgba(r, g, b, c.a)
     }
 }
 
-fn rotate_hue(rgb: [u8; 3], offset: i32) -> [u8; 3] {
+fn rotate_hue(rgb: [f64; 3], offset: i32) -> [f64; 3] {
     if offset == 0 {
         return rgb;
     }
-    let [r, g, b] = rgb.map(|v| f64::from(v) / 255.0);
+    let [r, g, b] = rgb.map(|v| v / 255.0);
     let max = r.max(g).max(b);
     let delta = max - r.min(g).min(b);
     if delta == 0.0 {
@@ -217,7 +221,7 @@ fn rotate_hue(rgb: [u8; 3], offset: i32) -> [u8; 3] {
         ..5.0 => [x, 0.0, chroma],
         _ => [chroma, 0.0, x],
     };
-    channels.map(|t| saturating_u8(((t + m) * 255.0).round()))
+    channels.map(|t| (t + m) * 255.0)
 }
 
 /// Maps selected channels through Paint.NET 3.36's Level curve via Pinta.
@@ -397,20 +401,9 @@ impl PixelOp for Posterize {
 
 /// Applies Paint.NET 3.36 gamma curves to luma. The blend below full strength
 /// is Hoshi's choice because the Paint.NET 5.0 blend is unpublished.
+/// Unlike Paint.NET 3.36's integer steps, Hoshi keeps full precision and rounds once (ADR 0002 §2b).
 /// Comparison with Paint.NET 5.2 is pending owner review.
 pub(super) struct Sepia;
-
-static SEPIA_RED: LazyLock<[u8; 256]> = LazyLock::new(|| sepia_table(0.8));
-static SEPIA_BLUE: LazyLock<[u8; 256]> = LazyLock::new(|| sepia_table(1.2));
-
-fn sepia_table(gamma: f32) -> [u8; 256] {
-    let mut table = [255; 256];
-    for (entry, i) in table.iter_mut().zip(0..u8::MAX) {
-        let normalized = f64::from(f32::from(i) / 255.0);
-        *entry = saturating_u8(255.0 * normalized.powf(f64::from(gamma)));
-    }
-    table
-}
 
 impl PixelOp for Sepia {
     fn history_label(&self) -> HistoryLabel {
@@ -436,15 +429,15 @@ impl PixelOp for Sepia {
         if c.a == 0 {
             return Color::TRANSPARENT;
         }
-        let i = intensity(c);
-        let blend = |src: u8, target: u8| {
+        let y = luma(c);
+        let blend = |src: u8, target: f64| {
             let src = f64::from(src);
-            saturating_u8((src + (f64::from(target) - src) * f64::from(strength) / 100.0).round())
+            round_channel(src + (target - src) * f64::from(strength) / 100.0)
         };
         Color::rgba(
-            blend(c.r, SEPIA_RED[usize::from(i)]),
-            blend(c.g, i),
-            blend(c.b, SEPIA_BLUE[usize::from(i)]),
+            blend(c.r, 255.0 * (y / 255.0).powf(0.8)),
+            blend(c.g, y),
+            blend(c.b, 255.0 * (y / 255.0).powf(1.2)),
             c.a,
         )
     }
@@ -463,12 +456,14 @@ mod tests {
     }
 
     #[test]
-    fn sepia_tables_match_reference_curves() {
-        for (table, gamma) in [(&*SEPIA_RED, 0.8_f32), (&*SEPIA_BLUE, 1.2_f32)] {
-            for i in 0..=u8::MAX {
-                let normalized = f64::from(f32::from(i) / 255.0);
-                let expected = saturating_u8(255.0 * normalized.powf(f64::from(gamma)));
-                assert_eq!(table[usize::from(i)], expected, "gamma {gamma}, luma {i}");
+    fn sepia_channels_match_reference_curves() {
+        let full = validate(Sepia.schema(), &[ParamValue::Int(100)]).unwrap();
+        for i in 0..=u8::MAX {
+            let pixel = Sepia.apply(&full, Color::rgba(i, i, i, 255));
+            for (channel, gamma) in [(pixel.r, 0.8), (pixel.b, 1.2)] {
+                let normalized = f64::from(i) / 255.0;
+                let expected = saturating_u8((255.0 * normalized.powf(gamma)).round());
+                assert_eq!(channel, expected, "gamma {gamma}, luma {i}");
             }
         }
     }
