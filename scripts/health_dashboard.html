@@ -249,6 +249,25 @@ function render(report, history) {
         `<li><code>${esc(s.file)}:${esc(s.line)}</code> ${esc(s.change)}</li>`).join("")}</ul>` : ""}</div>`);
   }
 
+  // Tool speed (nightly, advisory)
+  const spd = m.speed;
+  if (!spd) { /* older health.json without the speed metric */ }
+  else if (err(spd)) tiles.push(tile({ label: "Tool speed (nightly)", error: err(spd) }));
+  else {
+    const lead = spd.rows.find((r) => r.key === "move_pixels_400") || spd.rows[0];
+    const compared = spd.rows.some((r) => r.median_7d != null);
+    tiles.push(tile({ label: "Tool speed (nightly)", value: lead ? `${fmt(lead.p50, 0)}<small> ms</small>` : "–",
+      status: spd.slower ? "warning" : compared ? "good" : "info",
+      statusText: spd.slower ? `${spd.slower} slower` : compared ? "Steady" : "Building baseline",
+      sub: `${lead ? esc(lead.label) : ""} · median time of one step on the test image · ${esc(spd.date)}` }));
+    panels.push(`<div class="panel"><h3>Tool speed</h3><table><tr><th>Action</th><th class="num">Last night</th><th class="num">7-day median</th><th>Trend</th></tr>
+      ${spd.rows.map((r) => `<tr><td>${esc(r.label)}${r.slower ? ` ${chip("warning", "Slower")}` : ""}</td><td class="num">${fmt(r.p50, 1)} ms</td>
+      <td class="num">${r.median_7d == null ? "–" : `${fmt(r.median_7d, 1)} ms`}</td><td style="width:120px">${spark(r.series, "p50", " ms")}</td></tr>`).join("")}</table>
+      <p class="muted">Median release-build time per step on a 2048×2048 image with 8 layers (<code>tool_profile</code>), run nightly on a shared GitHub runner
+      (${esc(spd.cpu_model || "unknown CPU")}, ${fmt(spd.cpus, 0)} cores, commit ${esc(spd.commit)}). Shared runners vary by 20–30%, so this is a trend, not a gate:
+      a row is marked slower when last night is more than 25% above its 7-day median on the same CPU model. The blocking guard counts work in tests instead.</p></div>`);
+  }
+
   // 4. Parity
   const pa = m.parity;
   if (err(pa)) tiles.push(tile({ label: "Paint.NET parity", error: err(pa) }));

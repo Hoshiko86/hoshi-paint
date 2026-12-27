@@ -69,6 +69,95 @@ class MutantsTests(unittest.TestCase):
         self.assertEqual(result["sample_missed"][0]["line"], 7)
 
 
+class SpeedTests(unittest.TestCase):
+    CPU = "Test CPU"
+
+    def result(self, move, cpu=None, **extra):
+        rows = {"move_pixels_400": {"p50": move, "p95": move * 1.1, "samples": 45}, **extra}
+        return {"commit": "abcdef123456", "cpus": 4, "cpu_model": cpu or self.CPU, "results": rows}
+
+    def trend(self, nights, latest, cpu=None):
+        day = dt.date(2026, 12, 1)
+        trend = []
+        for i, value in enumerate(nights):
+            trend = health.append_speed(trend, self.result(value), day + dt.timedelta(days=i))
+        return health.append_speed(trend, self.result(latest, cpu), day + dt.timedelta(days=len(nights)))
+
+    def row(self, summary, key="move_pixels_400"):
+        return next(r for r in summary["rows"] if r["key"] == key)
+
+    def test_flags_more_than_a_quarter_slower_on_the_same_cpu(self):
+        summary = health.summarize_speed(self.trend([100, 100, 100], 126))
+        self.assertEqual(self.row(summary)["median_7d"], 100)
+        self.assertTrue(self.row(summary)["slower"])
+        self.assertEqual(summary["slower"], 1)
+
+    def test_within_a_quarter_is_not_flagged(self):
+        summary = health.summarize_speed(self.trend([100, 100, 100], 124))
+        self.assertFalse(self.row(summary)["slower"])
+        self.assertEqual(summary["slower"], 0)
+
+    def test_a_different_cpu_model_is_not_compared(self):
+        summary = health.summarize_speed(self.trend([100, 100, 100], 200, cpu="Other CPU"))
+        self.assertIsNone(self.row(summary)["median_7d"])
+        self.assertFalse(self.row(summary)["slower"])
+
+    def test_needs_three_nights_within_seven_days(self):
+        self.assertIsNone(self.row(health.summarize_speed(self.trend([100, 100], 200)))["median_7d"])
+        old = self.trend([100, 100, 100], 100)
+        # Nights older than 7 days before the latest drop out of the median.
+        late = health.append_speed(old, self.result(200), dt.date(2026, 12, 20))
+        self.assertIsNone(self.row(health.summarize_speed(late))["median_7d"])
+
+    def test_same_day_rerun_replaces_and_old_nights_are_trimmed(self):
+        day = dt.date(2026, 12, 1)
+        trend = health.append_speed([], self.result(100), day)
+        trend = health.append_speed(trend, self.result(90), day)
+        self.assertEqual([p["p50"]["move_pixels_400"] for p in trend], [90])
+        later = health.append_speed(trend, self.result(80), day + dt.timedelta(days=health.SPEED_KEEP_DAYS))
+        self.assertEqual([p["date"] for p in later], [(day + dt.timedelta(days=90)).isoformat()])
+        self.assertEqual(later[0]["commit"], "abcdef1")
+
+    def test_missing_and_unknown_workloads_do_not_crash(self):
+        trend = self.trend([100, 100, 100], 100)
+        trend[-1]["p50"] = {"wand_click": 25, "new_workload": 3}
+        summary = health.summarize_speed(trend)
+        self.assertEqual([r["key"] for r in summary["rows"]], ["wand_click"])
+        self.assertIsNone(summary["rows"][0]["median_7d"])
+
+    def test_dashboard_renders_the_speed_card(self):
+        speed = health.summarize_speed(self.trend([100, 100, 100], 130))
+        script = health.DASHBOARD.read_text().split("<script>")[1].split("</script>")[0]
+        fixture = """
+const panels = {}, tiles = {};
+const document = { querySelector: s => s === "#panels" ? panels : s === "#tiles" ? tiles : {}, addEventListener() {} };
+const speed = JSON.parse(require("fs").readFileSync(0, "utf8"));
+const metrics = new Proxy({speed}, {get: (obj, k) => obj[k] || {ok:false, error:"absent"}});
+const fetch = async url => ({json: () => url === "health.json" ? {metrics} : []});
+setImmediate(() => console.log((tiles.innerHTML || "") + panels.innerHTML));
+"""
+        html = subprocess.check_output(["node", "-e", fixture + script], text=True, input=json.dumps(speed))
+        self.assertEqual(html.count("<h3>Tool speed</h3>"), 1)
+        self.assertIn("Move Selected Pixels, 400×400, per step", html)
+        self.assertIn("1 slower", html)
+        self.assertIn("130 ms", html)
+
+    def test_no_runs_yet_is_reported(self):
+        with self.assertRaises(RuntimeError):
+            health.summarize_speed([])
+
+    def test_speed_command_appends_to_the_site(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            out, result = Path(tmp) / "site", Path(tmp) / "result.json"
+            result.write_text(json.dumps(self.result(120, wand_click={"p50": 25, "p95": 26, "samples": 5})))
+            self.assertEqual(health.main(["speed", "--out", str(out), str(result)]), 0)
+            trend = json.loads((out / "speed.json").read_text())
+            self.assertEqual(trend[-1]["p50"], {"move_pixels_400": 120, "wand_click": 25})
+            self.assertEqual(health.collect_speed(out)["rows"][0]["key"], "move_pixels_400")
+
+
 class ParityTests(unittest.TestCase):
     def test_counts_rows_by_area_and_skips_summary(self):
         markdown = "\n".join([

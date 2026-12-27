@@ -265,6 +265,73 @@ def collect_mutants(out: Path) -> dict:
         raise RuntimeError("no mutation run yet (weekly job, or run the workflow with mutants)")
     return json.loads(path.read_text())
 
+# ------------------------------------------------------------------ speed
+
+# tool_profile workload → the name the Speed card shows, in display order.
+SPEED_LABELS = {
+    "move_pixels_400": "Move Selected Pixels, 400×400, per step",
+    "move_pixels_all": "Move Selected Pixels, Select All, per step",
+    "move_finish_frame": "Finishing a move (next frame)",
+    "undo_frame": "Undo a move (next frame)",
+    "wand_click": "Magic Wand click",
+    "line_drag": "Line/Curve drag step",
+    "rect_drag": "Rectangle drag step",
+    "idle_active_shape": "Frame with an active shape, no change",
+    "color_change_active_shape": "Color change with an active shape",
+    "layer_opacity": "Layer opacity change",
+    "pan_step": "Pan step",
+    "brush_move": "Brush move",
+}
+SPEED_KEEP_DAYS = 90
+SPEED_BASELINE_DAYS = 7
+SPEED_MIN_BASELINE = 3
+SPEED_FLAG_RATIO = 1.25
+
+
+def append_speed(trend: list[dict], result: dict, day: dt.date) -> list[dict]:
+    """Adds one nightly tool_profile result; a re-run the same day replaces it."""
+    point = {"date": day.isoformat(), "commit": result.get("commit", "")[:7],
+             "cpus": result.get("cpus"), "cpu_model": result.get("cpu_model", "unknown"),
+             "p50": {k: v["p50"] for k, v in result.get("results", {}).items() if "p50" in v}}
+    oldest = (day - dt.timedelta(days=SPEED_KEEP_DAYS)).isoformat()
+    kept = [p for p in trend if p.get("date") != point["date"] and p.get("date", "") > oldest]
+    return sorted([*kept, point], key=lambda p: p["date"])
+
+
+def summarize_speed(trend: list[dict]) -> dict:
+    """Latest p50 per workload against the median of the previous 7 days.
+
+    Only nights on the same CPU model count towards the median, and a row is
+    flagged slower when its latest p50 is more than 25% above that median
+    with at least three nights to compare."""
+    if not trend:
+        raise RuntimeError("no speed run yet (nightly Speed trend workflow)")
+    latest = trend[-1]
+    since = (dt.date.fromisoformat(latest["date"])
+             - dt.timedelta(days=SPEED_BASELINE_DAYS)).isoformat()
+    baseline = [p for p in trend[:-1]
+                if p["date"] >= since and p.get("cpu_model") == latest.get("cpu_model")]
+    rows = []
+    for key, label in SPEED_LABELS.items():
+        value = latest["p50"].get(key)
+        if value is None:
+            continue
+        previous = [p["p50"][key] for p in baseline if key in p["p50"]]
+        typical = median(previous) if len(previous) >= SPEED_MIN_BASELINE else None
+        rows.append({"key": key, "label": label, "p50": round(value, 2), "median_7d": typical,
+                     "nights": len(previous),
+                     "slower": typical is not None and value > SPEED_FLAG_RATIO * typical,
+                     "series": [{"date": p["date"], "p50": p["p50"].get(key)} for p in trend[-30:]]})
+    return {"date": latest["date"], "commit": latest.get("commit", ""),
+            "cpu_model": latest.get("cpu_model"), "cpus": latest.get("cpus"),
+            "rows": rows, "slower": sum(r["slower"] for r in rows)}
+
+
+def collect_speed(out: Path) -> dict:
+    path = out / "speed.json"
+    trend = json.loads(path.read_text()) if path.exists() else []
+    return summarize_speed(trend)
+
 
 # ------------------------------------------------------------------ parity
 
@@ -1418,6 +1485,7 @@ def collect(out: Path) -> dict:
         "coverage": guarded("coverage", collect_coverage, gh),
         "test_types": guarded("test types", collect_test_types, gh),
         "mutants": guarded("mutants", collect_mutants, out),
+        "speed": guarded("speed", collect_speed, out),
         "parity": guarded("parity", collect_parity, gh),
         "issues": guarded("issues", collect_issues, gh, now, stories),
         "ci": guarded("ci", collect_ci, gh, now),
@@ -1459,6 +1527,9 @@ def main(argv: list[str] | None = None) -> int:
     mutants_cmd.add_argument("--sha", default="")
     mutants_cmd.add_argument("--expected", type=int, default=0, help="shards the run started")
     mutants_cmd.add_argument("outcomes", type=Path, nargs="+")
+    speed_cmd = sub.add_parser("speed", help="append a tool_profile --json result to OUT/speed.json")
+    speed_cmd.add_argument("--out", type=Path, required=True)
+    speed_cmd.add_argument("result", type=Path)
     args = parser.parse_args(argv)
     if args.command == "collect":
         report = collect(args.out)
@@ -1483,6 +1554,19 @@ def main(argv: list[str] | None = None) -> int:
             print(f"health: schedule unavailable: {error}", file=sys.stderr)
         shutil.copyfile(Path(__file__).resolve().parent / "health_schedule.html",
                         args.out / "schedule.html")
+        return 0
+    if args.command == "speed":
+        path = args.out / "speed.json"
+        trend = json.loads(path.read_text()) if path.exists() else []
+        today = dt.datetime.now(dt.timezone.utc).date()
+        trend = append_speed(trend, json.loads(args.result.read_text()), today)
+        args.out.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(trend, indent=1) + "\n")
+        summary = summarize_speed(trend)
+        print(f"Speed trend: {len(trend)} nights, {summary['slower']} workload(s) flagged slower")
+        for row in summary["rows"]:
+            mark = " (slower)" if row["slower"] else ""
+            print(f"- {row['label']}: {row['p50']} ms{mark}")
         return 0
     if args.command == "backfill":
         import health_backfill  # noqa: PLC0415 - only this command needs it

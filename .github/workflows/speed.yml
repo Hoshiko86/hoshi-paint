@@ -1,0 +1,60 @@
+name: Speed trend
+
+# Nightly release timings of the owner's most used tools
+# (crates/hoshi-controller/examples/tool_profile.rs), appended to speed.json on
+# the `health` branch for the dashboard's Speed card. Advisory only: shared
+# runners vary by 20-30%, so nothing here blocks a merge (docs/HEALTH.md).
+
+on:
+  schedule:
+    - cron: "17 9 * * *" # 3:17 AM Central (winter), outside the busy hours
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: speed-trend
+  cancel-in-progress: false
+
+jobs:
+  speed:
+    permissions:
+      contents: write # push the health branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Install pinned Rust
+        run: rustup show
+      - name: Cache Rust builds
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          key: speed
+      - name: Build the benchmark
+        run: cargo build -p hoshi-controller --example tool_profile --release --locked
+      - name: Time the tools
+        run: |
+          target/release/examples/tool_profile --json > "$RUNNER_TEMP/speed-result.json"
+          cat "$RUNNER_TEMP/speed-result.json"
+      - name: Check out the health branch into site/
+        run: |
+          if git fetch --depth=1 origin health; then
+            git worktree add site FETCH_HEAD
+          else
+            git worktree add --orphan -b health site
+          fi
+      - name: Append to the trend
+        run: python3 scripts/health.py speed --out site "$RUNNER_TEMP/speed-result.json" >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish to the health branch
+        working-directory: site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add speed.json
+          git commit -q -m "Speed trend ${GITHUB_SHA::7}" || exit 0
+          # The health and agents workflows push here too; replay on top if needed.
+          for attempt in 1 2 3 4; do
+            git push origin HEAD:health && exit 0
+            git pull -q --rebase origin health
+          done
+          exit 1
