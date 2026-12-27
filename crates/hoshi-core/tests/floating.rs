@@ -1021,3 +1021,21 @@ fn bicubic_quarter_turn_and_enlargement_preserve_source_centers() {
     assert_eq!(doc.composite_pixel(7, 7, false), RED);
     assert_eq!(doc.composite_pixel(7, 10, false), BLUE);
 }
+
+#[test]
+#[ignore = "release timing for issue #1156"]
+fn select_all_drag_timing() {
+    let mut doc = Document::new_with_background(2048, 2048, 96., RED).unwrap();
+    doc.select_all().unwrap();
+    doc.begin_pixel_drag(false).unwrap();
+    let mut times = Vec::with_capacity(20);
+    for step in 1..=20 {
+        let start = std::time::Instant::now();
+        doc.update_pixel_drag(3.4 * f64::from(step), 2.1 * f64::from(step))
+            .unwrap();
+        times.push(start.elapsed());
+    }
+    eprintln!("step times: {times:?}");
+    times.sort_unstable();
+    eprintln!("p50: {:?}", (times[9] + times[10]) / 2);
+}

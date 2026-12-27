@@ -1,5 +1,5 @@
 use super::{ClipQuality, Selection};
-use crate::convert::{pixel_index, saturating_u8, saturating_u32};
+use crate::convert::{channel_u8, pixel_index, saturating_u32};
 use crate::mask::MaskStore;
 use crate::{Error, MemoryReservation};
 
@@ -38,6 +38,12 @@ impl Selection {
         })?;
         let _scratch =
             MemoryReservation::new(u64::try_from(bytes).map_err(|_| Error::MemoryLimit)?)?;
+        if self.is_integer_rectangle() {
+            for y in top..bottom {
+                mask.set_run(y, left..right, 255)?;
+            }
+            return Ok(mask);
+        }
         let table = self.edge_table(edges)?;
         let mut pending = table.as_slice();
         let mut active = scratch_vec(edges)?;
@@ -55,15 +61,24 @@ impl Selection {
                 );
                 count_spans(&crossings, samples, left, right, &mut counts);
             }
-            for (x, &count) in (left..right).zip(&counts) {
-                if count != 0 {
-                    let total = samples * samples;
-                    let coverage = (u32::from(count) * 255 + total / 2) / total;
-                    mask.set_max(x, y, saturating_u8(f64::from(coverage)))?;
-                }
-            }
+            write_runs(&mut mask, y, left, &counts, samples * samples)?;
         }
         Ok(mask)
+    }
+
+    fn is_integer_rectangle(&self) -> bool {
+        let mut contours = self.contours();
+        let Some(&[a, b, c, d]) = contours.next() else {
+            return false;
+        };
+        // Opposite corners determine the two possible traversal orders.
+        let p = (a.0, c.1);
+        let q = (c.0, a.1);
+        contours.next().is_none()
+            && a.0 != c.0
+            && a.1 != c.1
+            && ((b == p && d == q) || (b == q && d == p))
+            && [a.0, a.1, c.0, c.1].iter().all(|v| v.fract() == 0.)
     }
 
     /// Iterates every closed contour edge in its original traversal direction.
@@ -118,6 +133,41 @@ impl Selection {
     }
 }
 
+fn write_runs(
+    mask: &mut MaskStore,
+    y: u32,
+    mut x: u32,
+    mut counts: &[u8],
+    total: u32,
+) -> Result<(), Error> {
+    while let Some(&count) = counts.first() {
+        // Compare long uniform interiors a block at a time, then find the
+        // exact boundary in the first mixed block or the short tail.
+        let mut rest = counts;
+        while let Some((block, tail)) = rest.split_first_chunk::<32>() {
+            if *block != [count; 32] {
+                break;
+            }
+            rest = tail;
+        }
+        while let Some((&value, tail)) = rest.split_first() {
+            if value != count {
+                break;
+            }
+            rest = tail;
+        }
+        let len = counts.len() - rest.len();
+        let end = x + u32::try_from(len).map_err(|_| Error::MemoryLimit)?;
+        if count != 0 {
+            let coverage = (u32::from(count) * 255 + total / 2) / total;
+            mask.set_run(y, x..end, channel_u8(coverage))?;
+        }
+        counts = rest;
+        x = end;
+    }
+    Ok(())
+}
+
 /// Allocates an empty scratch buffer with a fallible exact reservation.
 fn scratch_vec<T>(capacity: usize) -> Result<Vec<T>, Error> {
     let mut buffer = Vec::new();
@@ -149,16 +199,183 @@ pub(super) fn count_spans(
                     .ceil()
                     .min(f64::from(right) * f64::from(samples)),
             );
-            for sample in first..last {
-                if let Some(count) = pixel_index(sample / samples - left)
-                    .ok()
-                    .and_then(|index| counts.get_mut(index))
+            if first < last {
+                // Add a full sample row across the span, then remove the
+                // uncovered ends. Both corrections can hit the same pixel.
+                let start = pixel_index(first / samples - left);
+                let end = pixel_index(last.div_ceil(samples) - left);
+                if let (Ok(start), Ok(end)) = (start, end)
+                    && let Some(span) = counts.get_mut(start..end)
                 {
-                    *count += 1;
+                    let increment = channel_u8(samples);
+                    for count in &mut *span {
+                        *count += increment;
+                    }
+                    if let Some(count) = span.first_mut() {
+                        *count -= channel_u8(first % samples);
+                    }
+                    if let Some(count) = span.last_mut() {
+                        *count -= channel_u8(last.div_ceil(samples) * samples - last);
+                    }
                 }
             }
         }
         winding += sign;
         start = end;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::geometry::{Affine, Frame, Point};
+    use crate::selection::{CombineMode, SelectionShape};
+
+    // Keep the original per-sample accumulation and per-pixel writes independent
+    // of both the run encoder and its span arithmetic.
+    fn reference(selection: &Selection, quality: ClipQuality) -> MaskStore {
+        let mut mask = MaskStore::new(selection.canvas.0, selection.canvas.1, 0);
+        let (left, top, right, bottom) = selection.bounds;
+        let samples = match quality {
+            ClipQuality::Aliased => 1,
+            ClipQuality::Antialiased => 4,
+        };
+        let total = samples * samples;
+        let table = selection.edge_table(selection.edges().count()).unwrap();
+        let mut pending = table.as_slice();
+        let mut active = Vec::new();
+        let mut crossings = Vec::new();
+        for y in top..bottom {
+            let mut counts = vec![0_u32; (right - left) as usize];
+            for sy in 0..samples {
+                Selection::crossings(
+                    f64::from(y) + (f64::from(sy) + 0.5) / f64::from(samples),
+                    &mut pending,
+                    &mut active,
+                    &mut crossings,
+                );
+                let mut winding = 0;
+                let mut first = left * samples;
+                for &(x, sign) in &crossings {
+                    let last = saturating_u32((x * f64::from(samples) - 0.5).ceil())
+                        .clamp(left * samples, right * samples);
+                    if winding != 0 {
+                        for sample in first..last {
+                            counts[(sample / samples - left) as usize] += 1;
+                        }
+                    }
+                    winding += sign;
+                    first = last;
+                }
+            }
+            for (x, count) in (left..right).zip(counts) {
+                if count != 0 {
+                    mask.set_max(x, y, ((count * 255 + total / 2) / total) as u8)
+                        .unwrap();
+                }
+            }
+        }
+        mask
+    }
+
+    fn check(selection: &Selection) {
+        for quality in [ClipQuality::Aliased, ClipQuality::Antialiased] {
+            let expected = reference(selection, quality);
+            let actual = selection.mask(quality).unwrap();
+            assert_eq!(actual.covered_bounds(), expected.covered_bounds());
+            for y in 0..selection.canvas.1 {
+                for x in 0..selection.canvas.0 {
+                    assert_eq!(
+                        actual.get(x, y),
+                        expected.get(x, y),
+                        "{quality:?} at {x},{y}"
+                    );
+                }
+            }
+        }
+    }
+
+    fn select(shape: SelectionShape<'_>, canvas: (u32, u32)) -> Selection {
+        Selection::combine(None, shape, CombineMode::Replace, canvas)
+            .unwrap()
+            .unwrap()
+    }
+
+    #[test]
+    fn rectangles_and_transforms_match_per_pixel_masks() {
+        for canvas in [(1, 1), (129, 257)] {
+            let all = select(
+                SelectionShape::Rect {
+                    x: 0.,
+                    y: 0.,
+                    width: f64::from(canvas.0),
+                    height: f64::from(canvas.1),
+                },
+                canvas,
+            );
+            assert!(all.is_integer_rectangle());
+            check(&all);
+            for transform in [
+                Affine::translate(0.25, -0.375),
+                Affine::rotate_about(Point::new(0.5, 0.5), 23.),
+                Affine::scale(0.75, 0.625),
+            ] {
+                let moved = all.transformed(&transform).unwrap().unwrap();
+                assert!(!moved.is_integer_rectangle());
+                check(&moved);
+            }
+        }
+        let rect = select(
+            SelectionShape::Rect {
+                x: -3.,
+                y: 12.,
+                width: 100.,
+                height: 300.,
+            },
+            (129, 257),
+        );
+        let moved = rect
+            .transformed(&Affine::translate(5., -2.))
+            .unwrap()
+            .unwrap();
+        assert!(moved.is_integer_rectangle());
+        check(&moved);
+    }
+
+    #[test]
+    fn curved_holed_and_traced_selections_match_per_pixel_masks() {
+        let canvas = (129, 257);
+        check(&select(
+            SelectionShape::Ellipse(Frame {
+                center: Point::new(64., 132.),
+                width: 121.,
+                height: 245.,
+                angle_degrees: 14.,
+                flip_horizontal: false,
+                flip_vertical: false,
+            }),
+            canvas,
+        ));
+        let lasso = select(
+            SelectionShape::Lasso(&[(0., 0.), (134., 12.), (125., 260.), (1., 253.)]),
+            canvas,
+        );
+        let holed = Selection::combine(
+            Some(&lasso),
+            SelectionShape::Lasso(&[(16.2, 24.), (92., 85.), (45., 216.)]),
+            CombineMode::Exclude,
+            canvas,
+        )
+        .unwrap()
+        .unwrap();
+        check(&holed);
+
+        let mut wand = MaskStore::new(canvas.0, canvas.1, 0);
+        for y in 120..257 {
+            wand.set_run(y, if y < 128 { 1..129 } else { 62..68 }, 255)
+                .unwrap();
+        }
+        let (region, _reservation) = crate::flood::trace(&wand).unwrap();
+        check(&select(SelectionShape::Traced(&region), canvas));
     }
 }
