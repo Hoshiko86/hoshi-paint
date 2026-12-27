@@ -100,6 +100,31 @@ fn channel(color: &mut Color, index: u32) -> &mut u8 {
     }
 }
 
+// lz4_flex accepts some nonconforming block endings. Check sequence
+// boundaries without copying literals or expanding matches.
+fn decode_block(block: &[u8], raw: &mut [u8]) -> Result<(), ProjectError> {
+    let mut check = CheckedReader {
+        inner: block,
+        crc: crc32fast::Hasher::new(),
+    };
+    let size = u32::try_from(raw.len()).map_err(|_| ProjectError::InvalidData)?;
+    check.walk_block(block.len(), size, |reader, range, offset| {
+        if offset.is_none() {
+            reader.inner = reader
+                .inner
+                .get(range.len()..)
+                .ok_or(ProjectError::InvalidData)?;
+        }
+        Ok(())
+    })?;
+    let filled =
+        lz4_flex::block::decompress_into(block, raw).map_err(|_| ProjectError::InvalidData)?;
+    if filled != raw.len() {
+        return Err(ProjectError::InvalidData);
+    }
+    Ok(())
+}
+
 struct CheckedReader<R> {
     inner: R,
     crc: crc32fast::Hasher,
@@ -193,25 +218,16 @@ impl<R: Read> CheckedReader<R> {
         if u64::from(tile_count) > u64::from(columns) * u64::from(rows) {
             return Err(ProjectError::InvalidData);
         }
-        // A lone V3 tile needs no duplicate tracking at the save-time budget.
-        let track = version != 3 || tile_count > 1;
         let mut decoded = None;
-        let _coordinates =
-            MemoryReservation::new(if track { u64::from(tile_count) * 32 } else { 0 })
-                .map_err(|_| ProjectError::MemoryLimit)?;
-        let mut seen = std::collections::HashSet::new();
-        for _ in 0..tile_count {
+        let mut defaults = std::collections::HashMap::new();
+        for index in 0..tile_count {
             let (tx, ty) = (self.number()?, self.number()?);
-            if tx >= columns || ty >= rows {
+            if tx >= columns
+                || ty >= rows
+                || pixels.tile_id(tx, ty).is_some()
+                || defaults.contains_key(&(tx, ty))
+            {
                 return Err(ProjectError::InvalidData);
-            }
-            // Do not allocate a huge coordinate table solely because an
-            // untrusted header declared many tiles; grow as data arrives.
-            if track {
-                seen.try_reserve(1).map_err(|_| ProjectError::MemoryLimit)?;
-                if !seen.insert((tx, ty)) {
-                    return Err(ProjectError::InvalidData);
-                }
             }
             let (x0, y0) = (tx * TILE_SIZE, ty * TILE_SIZE);
 
@@ -225,6 +241,15 @@ impl<R: Read> CheckedReader<R> {
                             .map_err(|_| ProjectError::MemoryLimit)?;
                     }
                 }
+            }
+            // Only all-background records leave no coordinate in the store.
+            if index + 1 < tile_count && pixels.tile_id(tx, ty).is_none() {
+                decoded = None;
+                let memory = MemoryReservation::new(32).map_err(|_| ProjectError::MemoryLimit)?;
+                defaults
+                    .try_reserve(1)
+                    .map_err(|_| ProjectError::MemoryLimit)?;
+                defaults.insert((tx, ty), memory);
             }
         }
         Ok(pixels)
@@ -272,11 +297,7 @@ impl<R: Read> CheckedReader<R> {
                 let (raw, _) = buffer.bytes.split_at_mut(size);
                 let mut block = TileBuffer::new(length)?;
                 self.bytes(&mut block.bytes)?;
-                let filled = lz4_flex::block::decompress_into(&block.bytes, raw)
-                    .map_err(|_| ProjectError::InvalidData)?;
-                if filled != size {
-                    return Err(ProjectError::InvalidData);
-                }
+                decode_block(&block.bytes, raw)?;
                 drop(block);
                 for (y, row) in (y0..).zip(raw.chunks_exact(stride)) {
                     Self::store_row(pixels, x0, y, row)?;
@@ -295,27 +316,49 @@ impl<R: Read> CheckedReader<R> {
         pixels: &mut PixelStore,
         x0: u32,
         y0: u32,
-        mut remaining: usize,
+        length: usize,
     ) -> Result<(), ProjectError> {
         let width = (pixels.width() - x0).min(TILE_SIZE);
         let size = width * (pixels.height() - y0).min(TILE_SIZE) * 4;
         let position = |i: u32| (x0 + i / 4 % width, y0 + i / 4 / width);
+        self.walk_block(length, size, |reader, range, offset| {
+            for i in range {
+                let byte = if let Some(distance) = offset {
+                    let source = i - distance;
+                    let (sx, sy) = position(source);
+                    *channel(&mut pixels.get(sx, sy), source)
+                } else {
+                    reader.array::<1>()?[0]
+                };
+                let (x, y) = position(i);
+                let mut color = pixels.get(x, y);
+                *channel(&mut color, i) = byte;
+                pixels
+                    .set(x, y, color)
+                    .map_err(|_| ProjectError::MemoryLimit)?;
+            }
+            Ok(())
+        })
+    }
+
+    // The visitor consumes literal bytes from the reader. Matches provide
+    // a backward distance and consume no additional input.
+    fn walk_block(
+        &mut self,
+        mut remaining: usize,
+        size: u32,
+        mut visit: impl FnMut(&mut Self, std::ops::Range<u32>, Option<u32>) -> Result<(), ProjectError>,
+    ) -> Result<(), ProjectError> {
         let mut written = 0;
         loop {
             let token = self.block_byte(&mut remaining)?;
             let literals = self.run_length(&mut remaining, token >> 4)?;
-            if literals > size - written {
+            if literals > size - written || literals as usize > remaining {
                 return Err(ProjectError::InvalidData);
             }
-            for _ in 0..literals {
-                let (x, y) = position(written);
-                let mut color = pixels.get(x, y);
-                *channel(&mut color, written) = self.block_byte(&mut remaining)?;
-                pixels
-                    .set(x, y, color)
-                    .map_err(|_| ProjectError::MemoryLimit)?;
-                written += 1;
-            }
+            remaining -= literals as usize;
+            visit(self, written..written + literals, None)?;
+            written += literals;
             if remaining == 0 {
                 return if written == size {
                     Ok(())
@@ -323,25 +366,21 @@ impl<R: Read> CheckedReader<R> {
                     Err(ProjectError::InvalidData)
                 };
             }
+            // LZ4 matches must start at least 12 bytes before the output
+            // ends and leave the final five bytes for literals.
+            if size - written < 12 {
+                return Err(ProjectError::InvalidData);
+            }
             let offset = u32::from(u16::from_le_bytes([
                 self.block_byte(&mut remaining)?,
                 self.block_byte(&mut remaining)?,
             ]));
             let count = 4 + self.run_length(&mut remaining, token & 15)?;
-            if offset == 0 || offset > written || count > size - written {
+            if offset == 0 || offset > written || count > size - written - 5 || remaining == 0 {
                 return Err(ProjectError::InvalidData);
             }
-            for _ in 0..count {
-                let source = written - offset;
-                let (sx, sy) = position(source);
-                let (x, y) = position(written);
-                let mut color = pixels.get(x, y);
-                *channel(&mut color, written) = *channel(&mut pixels.get(sx, sy), source);
-                pixels
-                    .set(x, y, color)
-                    .map_err(|_| ProjectError::MemoryLimit)?;
-                written += 1;
-            }
+            visit(self, written..written + count, Some(offset))?;
+            written += count;
         }
     }
 
@@ -424,8 +463,8 @@ mod tests {
     }
 
     #[test]
-    fn direct_decode_checks_matches_and_output_size() {
-        fn decode(block: &[u8]) -> Result<PixelStore, ProjectError> {
+    fn both_decoders_check_matches_and_output_size() {
+        fn direct(block: &[u8]) -> Result<PixelStore, ProjectError> {
             let mut reader = CheckedReader {
                 inner: block,
                 crc: crc32fast::Hasher::new(),
@@ -436,31 +475,61 @@ mod tests {
         }
 
         // One literal, ten overlapping copies at distance one, five literals.
-        let pixels = decode(&[0x16, 7, 1, 0, 0x50, 8, 9, 10, 11, 12]).unwrap();
+        let valid = &[0x16, 7, 1, 0, 0x50, 8, 9, 10, 11, 12];
+        let pixels = direct(valid).unwrap();
         assert_eq!(pixels.get(0, 1), Color::rgba(7, 7, 7, 8));
         assert_eq!(pixels.get(1, 1), Color::rgba(9, 10, 11, 12));
+        let mut raw = [0; 16];
+        decode_block(valid, &mut raw).unwrap();
+        assert_eq!(raw, [7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 8, 9, 10, 11, 12]);
         for block in [
-            &[0x10, 7, 0, 0][..], // zero offset
-            &[0x10, 7, 2, 0],     // before the tile
-            &[0x1f, 7, 1, 0, 0],  // match exceeds the tile
-            &[0xf0, 2],           // literals exceed the tile
-            &[0xf0, 255],         // truncated length
-            &[0x10, 7],           // incomplete tile
+            &[][..],                                           // missing token
+            &[0x10, 7, 0, 0],                                  // zero offset
+            &[0x10, 7, 2, 0],                                  // before the tile
+            &[0x1f, 7, 1, 0, 0],                               // match exceeds the tile
+            &[0xf0, 2],                                        // literals exceed the tile
+            &[0xf0, 255],                                      // truncated length
+            &[0x10, 7],                                        // incomplete tile
+            &[0x16, 7, 1, 0],                                  // missing final sequence
+            &[0x1b, 7, 1, 0],                                  // ends on a match
+            &[0x1b, 7, 1, 0, 0],                               // empty final sequence
+            &[0x17, 7, 1, 0, 0x40, 1, 2, 3, 4],                // only four final literals
+            &[0x52, 1, 2, 3, 4, 5, 1, 0, 0x50, 1, 2, 3, 4, 5], // late match
         ] {
-            assert!(matches!(decode(block), Err(ProjectError::InvalidData)));
+            for result in [direct(block).map(drop), decode_block(block, &mut raw)] {
+                assert!(
+                    matches!(result, Err(ProjectError::InvalidData)),
+                    "{block:?}"
+                );
+            }
         }
     }
 
     #[test]
-    fn reopen_v2_as_v3_at_memory_limit() {
+    fn duplicate_after_default_only_record_is_rejected() {
+        let mut bytes = vec![0; 4];
+        bytes.extend(2u32.to_le_bytes());
+        for color in [[0; 4], [255; 4]] {
+            bytes.extend(1u32.to_le_bytes());
+            bytes.extend(0u32.to_le_bytes());
+            bytes.extend(color);
+        }
+        let mut reader = CheckedReader {
+            inner: bytes.as_slice(),
+            crc: crc32fast::Hasher::new(),
+        };
+        assert!(matches!(
+            reader.sparse(2, TILE_SIZE + 1, 1),
+            Err(ProjectError::InvalidData)
+        ));
+    }
+
+    fn isolated_budget() -> bool {
         // Isolate the shared budget from concurrent tests.
         const CHILD: &str = "HOSHI_V3_REOPEN_TEST";
         if std::env::var_os(CHILD).is_none() {
             let output = std::process::Command::new(std::env::current_exe().unwrap())
-                .args([
-                    "--exact",
-                    "project::read::tests::reopen_v2_as_v3_at_memory_limit",
-                ])
+                .args(["--exact", std::thread::current().name().unwrap()])
                 .env(CHILD, "1")
                 .output()
                 .unwrap();
@@ -469,11 +538,46 @@ mod tests {
                 output.status.success() && stdout.contains("running 1 test"),
                 "{stdout}"
             );
+            return false;
+        }
+        true
+    }
+
+    #[test]
+    fn reopen_v1_as_v3_at_exact_memory_limit() {
+        if !isolated_budget() {
             return;
         }
+        const SIZE: u32 = 4096;
+        const BUDGET: u64 = 64 * 1024 * 1024;
+        configure_memory_budget(BUDGET).unwrap();
+        let mut v1 = MAGIC.to_vec();
+        for value in [1, SIZE, SIZE, 96_000, 0, 1, 1] {
+            v1.extend(value.to_le_bytes());
+        }
+        // The first pixel sets the background. Every tile also contains white.
+        v1.extend([b'L', 1, 255, 0, 0, 0, 255]);
+        v1.resize(v1.len() + BUDGET as usize - 4, 255);
+        v1.extend(crc32fast::hash(&v1).to_le_bytes());
+        let document = Document::decode_project(&v1).unwrap();
+        drop(v1);
+        assert_eq!(memory_usage(), BUDGET);
+        let mut v3 = Vec::new();
+        document.write_project(&mut v3).unwrap();
+        drop(document);
+        let reopened = Document::decode_project(&v3).unwrap();
+        assert_eq!(memory_usage(), BUDGET);
+        let pixel = |i| reopened.composite_pixel(i, i, false);
+        assert_eq!(pixel(0), Color::rgba(0, 0, 0, 255));
+        assert_eq!(pixel(SIZE - 1), Color::rgba(255, 255, 255, 255));
+    }
 
-        // Coordinate tracking costs enough for the writer to compress each
-        // 128x1 tile, but leaves only the resident pixels during reopen.
+    #[test]
+    fn reopen_v2_as_v3_at_memory_limit() {
+        if !isolated_budget() {
+            return;
+        }
+        // Leave enough scratch for the writer to compress each 128x1 tile.
         const COUNT: u32 = 36;
         let mut v2 = MAGIC.to_vec();
         for value in [2, COUNT * TILE_SIZE, 1, 96_000, 0, 1, 1] {
@@ -493,6 +597,7 @@ mod tests {
         document.write_project(&mut v3).unwrap();
         drop(document);
         assert!(v3.len() < v2.len());
+        configure_memory_budget(u64::from(COUNT * TILE_SIZE * 4)).unwrap();
         let reopened = Document::decode_project(&v3).unwrap();
         for x in 0..COUNT * TILE_SIZE {
             assert_eq!(
