@@ -1,7 +1,8 @@
 # 0022. Shape presets made of straight lines, and selections from shapes
 
-- Status: Proposed (owner moved the presets into v0.0.0, 2026-12-27; how
-  shape selections appear is open question 1)
+- Status: Proposed (owner, 2026-12-27: the presets go into v0.0.0; shape
+  selections wait until after v0.0.0, because v0.0.0 adds nothing beyond
+  Paint.NET; §3 is a proposal for then)
 - Date: 2026-12-27
 - Deciders: owner (approve), Claude (architect)
 - Related: ADR 0001 (selection model, combine modes), ADR 0003 (tool
@@ -26,7 +27,8 @@
   so they share one rendering path.
 - **The owner also wants selections shaped like these** (2026-12-27): more
   than Rectangle, Ellipse, Lasso and Magic Wand, for masking. Paint.NET has
-  no shape selection, so this is a Hoshi extra.
+  no shape selection, so this is a Hoshi extra, and the owner scheduled it
+  after v0.0.0 (2026-12-27).
 - **What exists to reuse:** shape editing (nubs, Shift/Alt, move, rotate,
   pivot, flips, numeric bounds) is kind-agnostic (`SHAPE_EDITING.md`); the
   raster has a 4×4 supersampling path for any boundary; `SelectionArea` in
@@ -86,7 +88,7 @@ already do for every shape.
 At most 12 edges per kind, so a per-sample distance test is cheap; no
 spatial index.
 
-### 3. Selections from shapes
+### 3. Selections from shapes (after v0.0.0; proposal, details not approved)
 
 - **Core:** `Shape::outline(self) -> Vec<Point>` returns the closed outline
   in document coordinates: the polygon table for polygon kinds, four corners
@@ -95,11 +97,18 @@ spatial index.
   a selection takes the whole shape. A new `SelectionArea::Shape(Shape)`
   variant builds it, so flattening and memory reservation stay in core, and
   every combine mode works.
-- **Controller:** one entry point turns the live shape into a selection with
-  the current selection combine mode, discards the live shape without
-  painting it, and records one history entry (new `HistoryLabel` position,
-  "Shape Selection").
-- **Desktop:** see open question 1.
+- **Proposed tool: Shape Select with handles.** A selection tool in the S
+  cycle after Ellipse Select, with the same shape list as Shapes (shared
+  setting, A / Shift+A cycle it) and a combine-mode choice. Dragging creates
+  the same live shape that Shapes uses, marked with a "selection" target, so
+  the nubs, Shift/Alt, move, rotate, pivot and numeric bounds all work.
+  While live it shows only its outline, never pixels. Enter, a click
+  outside, or a tool switch turns it into a selection with the combine mode
+  and one history entry (new `HistoryLabel` position, "Shape Select"); the
+  live shape is never painted. The owner's workflow then goes on as usual:
+  Move Selected Pixels, cut, copy.
+- **Alternative or addition:** a Make Selection button on the Shapes options
+  bar (like ADR 0021) takes the same path at almost no extra cost.
 
 ### 4. Picker and keys
 
@@ -140,9 +149,14 @@ spatial index.
 2. **SHAPES-2 polygons and stars** (eight table entries, labels, entries).
 3. **SHAPES-3 arrows** (four).
 4. **SHAPES-4 A / Shift+A** cycling (controller, shortcut table, hints).
-5. **SHAPESEL-1 core and controller:** `Shape::outline`,
-   `SelectionArea::Shape`, the controller entry point, history label.
-6. **SHAPESEL-2 desktop**, per open question 1.
+After v0.0.0, once the owner approves §3's details:
+
+5. **SHAPESEL-1 core and controller live edit:** `Shape::outline`,
+   `SelectionArea::Shape`, the live shape's selection target, history label.
+6. **SHAPESEL-2 controller tool:** S cycle, shared shape choice, combine
+   mode.
+7. **SHAPESEL-3 desktop:** button, options bar, both catalogs.
+8. **SHAPESEL-4 desktop:** live outline drawing with the handles.
 
 ## Parity notes
 
@@ -153,10 +167,8 @@ spatial index.
 
 ## Open questions
 
-1. **How shape selections appear (owner):** (a) a Make Selection button on
-   the Shapes options bar, after drawing and adjusting the shape, like ADR
-   0021; (b) a Shape Select tool in the S cycle after Ellipse Select, using
-   the same shape list, drag-to-select without rotation; (c) both. Claude
-   recommends (a). Timing also open: v0.0.0 or later.
+1. **Shape selections (owner, after v0.0.0):** approve the Shape Select
+   tool with handles in §3, the Make Selection button, or both. Timing is
+   decided: after v0.0.0 (owner, 2026-12-27).
 2. **Proportions:** to compare against Paint.NET's look when the owner has
    a desktop again; changing a table entry is a one-line fix.

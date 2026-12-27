@@ -54,6 +54,14 @@ Implemented in the core or desktop app before their planned version:
   palettes ([PALETTES.md](PALETTES.md)), and a localization foundation
   (en-US and es-ES catalogs).
 
+## Hoshi extras after v0.0.0
+
+Beyond Paint.NET, so scheduled after v0.0.0 (owner, 2026-12-27):
+
+- Path tool: a multi-point line you can bend and close (ADR 0021).
+- Selections shaped like any Shapes preset, resizable and rotatable before
+  they are made (ADR 0022 §3, proposal).
+
 ## Current focus
 
 As of 2026-12-18. Paintbrush and Eraser, the Layers panel and Line/Curve have
