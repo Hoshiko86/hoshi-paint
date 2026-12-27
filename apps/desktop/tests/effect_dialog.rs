@@ -349,6 +349,26 @@ fn median_opens_with_radius_and_percentile_defaults() {
 }
 
 #[test]
+fn sketch_blur_opens_with_schema_defaults() {
+    let (ui, _state) = app();
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.invoke_open("blur.sketch".into());
+    assert_eq!(dialog.get_title(), "Sketch Blur");
+    let rows = dialog.get_rows();
+    assert_eq!(rows.row_count(), 3);
+    for (index, label, value) in [
+        (0, "Radius", 10.),
+        (1, "Percentile", 50.),
+        (2, "Smoothness", 5.),
+    ] {
+        let row = rows.row_data(index).unwrap();
+        assert_eq!(row.label, label);
+        assert_eq!(row.kind, EffectParamKind::Integer);
+        assert_eq!(row.value, value);
+    }
+}
+
+#[test]
 fn outline_opens_with_thickness_and_intensity_defaults() {
     let (ui, _state) = app();
     let dialog = ui.global::<EffectDialogState>();

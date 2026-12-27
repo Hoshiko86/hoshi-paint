@@ -2680,11 +2680,12 @@ fn zoom_blur_schema_and_identity() {
     assert_eq!(blur.category(), Category::Blur);
     assert!(
         effects::effects()
-            .windows(4)
+            .windows(5)
             .any(|group| group[0].id() == radial_blur().id()
-                && group[1].id() == square_blur().id()
-                && group[2].id() == surface_blur().id()
-                && group[3].id() == blur.id())
+                && group[1].id() == sketch_blur().id()
+                && group[2].id() == square_blur().id()
+                && group[3].id() == surface_blur().id()
+                && group[4].id() == blur.id())
     );
     assert_eq!(defaults(blur.schema()), zoom_params(10, 0., 0.));
     for amount in [-1, 101] {
@@ -3615,6 +3616,192 @@ fn surface_blur_matches_direct_disk_across_tiles() {
                 direct_surface_blur(&src, x, y, 6, 40.),
                 "({x}, {y})"
             );
+        }
+    }
+}
+
+fn sketch_blur() -> &'static dyn effects::Effect {
+    effects::effects()
+        .iter()
+        .copied()
+        .find(|e| e.id() == EffectId("blur.sketch"))
+        .unwrap()
+}
+
+fn sketch_params(radius: i32, percentile: i32, smoothness: i32) -> Params {
+    validate(
+        sketch_blur().schema(),
+        &[Int(radius), Int(percentile), Int(smoothness)],
+    )
+    .unwrap()
+}
+
+#[test]
+fn sketch_blur_schema_and_identity() {
+    let blur = sketch_blur();
+    assert_eq!(blur.category(), Category::Blur);
+    assert_eq!(defaults(blur.schema()), sketch_params(10, 50, 5));
+    assert_eq!(blur.halo(&sketch_params(100, 100, 10)), 100);
+    for [r, p, s] in [
+        [0, 50, 0],
+        [2, 50, 11],
+        [2, 101, 1],
+        [2, -1, 1],
+        [-1, 50, 1],
+        [101, 50, 1],
+    ] {
+        assert!(validate(blur.schema(), &[Int(r), Int(p), Int(s)]).is_err());
+    }
+    for (src, radius) in [
+        (median_source(), 0),
+        (PixelStore::new(5, 4, Color::rgba(22, 44, 55, 0)), 3),
+    ] {
+        let out = render_layer(blur, &sketch_params(radius, 0, 10), &src).unwrap();
+        for y in 0..4 {
+            for x in 0..5 {
+                assert_eq!(out.get(x, y), src.get(x, y));
+            }
+        }
+    }
+}
+
+#[test]
+fn sketch_blur_median_with_eight_candidates() {
+    check_blur(
+        sketch_blur(),
+        HistoryLabel::SketchBlur,
+        sketch_params(2, 50, 1),
+        2,
+        [
+            [
+                (0, 0, 200, 255),
+                (111, 45, 140, 128),
+                (59, 11, 180, 0),
+                (111, 45, 140, 255),
+                (122, 48, 140, 64),
+            ],
+            [
+                (37, 5, 180, 128),
+                (111, 45, 140, 0),
+                (85, 23, 160, 255),
+                (96, 26, 160, 64),
+                (85, 23, 160, 255),
+            ],
+            [
+                (11, 3, 200, 0),
+                (85, 23, 160, 255),
+                (107, 29, 160, 64),
+                (133, 51, 140, 255),
+                (148, 80, 120, 128),
+            ],
+            [
+                (33, 9, 200, 255),
+                (70, 14, 180, 64),
+                (107, 29, 160, 255),
+                (133, 51, 140, 128),
+                (133, 51, 140, 0),
+            ],
+        ],
+    );
+}
+
+#[test]
+fn sketch_blur_lower_percentile_with_sixteen_candidates() {
+    check_blur(
+        sketch_blur(),
+        HistoryLabel::SketchBlur,
+        sketch_params(3, 20, 2),
+        3,
+        [
+            [
+                (0, 0, 200, 255),
+                (11, 3, 200, 128),
+                (107, 29, 160, 0),
+                (11, 3, 200, 255),
+                (85, 23, 160, 64),
+            ],
+            [
+                (11, 3, 200, 128),
+                (148, 80, 120, 0),
+                (85, 23, 160, 255),
+                (0, 0, 200, 64),
+                (133, 51, 140, 255),
+            ],
+            [
+                (70, 14, 180, 0),
+                (11, 3, 200, 255),
+                (96, 26, 160, 64),
+                (107, 29, 160, 255),
+                (107, 29, 160, 128),
+            ],
+            [
+                (33, 9, 200, 255),
+                (59, 11, 180, 64),
+                (107, 29, 160, 255),
+                (70, 14, 180, 128),
+                (133, 51, 140, 0),
+            ],
+        ],
+    );
+}
+
+fn direct_sketch_blur(src: &PixelStore, x: u32, y: u32) -> Color {
+    use std::num::Wrapping;
+    let center = src.get(x, y);
+    let mut samples = vec![center];
+    let step = Wrapping(0x9e3779b97f4a7c15_u64);
+    let seed = Wrapping(u64::from(y) * (1 << 32) + u64::from(x)) * step;
+    for i in 0..40 {
+        let mut z = (seed ^ Wrapping(i)) + step;
+        z = (z ^ (z >> 30)) * Wrapping(0xbf58476d1ce4e5b9);
+        z = (z ^ (z >> 27)) * Wrapping(0x94d049bb133111eb);
+        z ^= z >> 31;
+        let dx = (z.0 % 17) as i32 - 8;
+        let dy = ((z.0 >> 32) % 17) as i32 - 8;
+        if f64::from(dx).hypot(f64::from(dy)) > 8.5 {
+            continue;
+        }
+        let sx = x.wrapping_add_signed(dx);
+        let sy = y.wrapping_add_signed(dy);
+        if sx < src.width() && sy < src.height() {
+            samples.push(src.get(sx, sy));
+        }
+    }
+    let mut ranked: Vec<_> = samples
+        .into_iter()
+        .enumerate()
+        .filter(|(_, c)| c.a != 0)
+        .collect();
+    ranked.sort_unstable_by_key(|&(i, c)| {
+        (
+            299 * u32::from(c.r) + 587 * u32::from(c.g) + 114 * u32::from(c.b),
+            i,
+        )
+    });
+    if ranked.is_empty() {
+        return center;
+    }
+    let (_, c) = ranked[ranked.len() / 2];
+    Color::rgba(c.r, c.g, c.b, center.a)
+}
+
+#[test]
+fn sketch_blur_matches_reference_and_individual_tiles_in_reverse_order() {
+    let src = histogram_tile_source();
+    let params = sketch_params(8, 50, 5);
+    let blur = sketch_blur();
+    let whole = render_layer(blur, &params, &src).unwrap();
+    let size = hoshi_core::TILE_SIZE;
+    for ty in (0..300_u32.div_ceil(size)).rev() {
+        for tx in (0..300_u32.div_ceil(size)).rev() {
+            let tile = effects::render_tiles(blur, &params, &src, Some(&[(tx, ty)])).unwrap();
+            for y in ty * size..((ty + 1) * size).min(300) {
+                for x in tx * size..((tx + 1) * size).min(300) {
+                    let expected = direct_sketch_blur(&src, x, y);
+                    assert_eq!(whole.get(x, y), expected, "whole ({x}, {y})");
+                    assert_eq!(tile.get(x, y), expected, "tile ({x}, {y})");
+                }
+            }
         }
     }
 }
