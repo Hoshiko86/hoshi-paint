@@ -83,6 +83,7 @@ fn label_key(label: HistoryLabel) -> &'static str {
         HistoryLabel::Curves => "history_curves",
         HistoryLabel::Posterize => "history_posterize",
         HistoryLabel::Sepia => "history_sepia",
+        HistoryLabel::BokehBlur => "history_bokeh_blur",
         HistoryLabel::Fragment => "history_fragment",
         HistoryLabel::GaussianBlur => "history_gaussian_blur",
         HistoryLabel::Median => "history_median",

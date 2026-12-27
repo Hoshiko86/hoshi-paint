@@ -7,6 +7,7 @@ catalog_keys! {
         menu_adjustments => set_menu_adjustments / get_menu_adjustments,
         menu_black_and_white => set_menu_black_and_white / get_menu_black_and_white,
         menu_blurs => set_menu_blurs / get_menu_blurs,
+        menu_bokeh_blur => set_menu_bokeh_blur / get_menu_bokeh_blur,
         menu_brightness_contrast => set_menu_brightness_contrast / get_menu_brightness_contrast,
         menu_canvas_size => set_menu_canvas_size / get_menu_canvas_size,
         menu_clear_recent => set_menu_clear_recent / get_menu_clear_recent,

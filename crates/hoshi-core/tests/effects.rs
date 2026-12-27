@@ -1006,8 +1006,9 @@ fn gaussian_alpha_ramp_preserves_order_and_mean() {
     }
 }
 
-fn gaussian_weight(sample: usize, center: usize, radius: usize) -> i64 {
-    16 * (radius + 1 - sample.abs_diff(center)) as i64
+fn gaussian_weight(dx: usize, dy: usize, radius: usize) -> i64 {
+    let axis = |distance| 16 * (radius + 1 - distance) as i64;
+    axis(dx) * axis(dy)
 }
 
 // Evaluate the full 2D kernel once per pixel for both gamma modes.
@@ -1031,14 +1032,13 @@ fn direct_blur(
         .take(y + radius + 1)
         .skip(y.saturating_sub(radius))
     {
-        let wy = weight(sy, y, radius);
         for (sx, c) in row
             .iter()
             .enumerate()
             .take(x + radius + 1)
             .skip(x.saturating_sub(radius))
         {
-            let w = wy * weight(sx, x, radius);
+            let w = weight(sx.abs_diff(x), sy.abs_diff(y), radius);
             spatial += w;
             let wa = w * i64::from(c.a);
             alpha += wa;
@@ -3105,6 +3105,137 @@ fn curve_outputs_preserve_identity_and_interpolate_control_points() {
         .outputs();
     assert_eq!(outputs[128], 200.);
     assert!(outputs.iter().all(|y| (0.0..=255.).contains(y)));
+}
+
+fn bokeh_blur() -> &'static dyn effects::Effect {
+    effects::effects()
+        .iter()
+        .copied()
+        .find(|e| e.id() == EffectId("blur.bokeh"))
+        .unwrap()
+}
+
+#[test]
+fn bokeh_blur_schema_and_identity() {
+    let blur = bokeh_blur();
+    assert_eq!(effects::effects()[0].id(), blur.id());
+    assert_eq!(blur.category(), Category::Blur);
+    assert_eq!(defaults(blur.schema()), blur_params(10, 0));
+    assert!(matches!(
+        validate(blur.schema(), &[Int(201), Choice(0)]),
+        Err(EffectError::InvalidParameter { param: "radius" })
+    ));
+    let src = median_source();
+    for gamma in [0, 1] {
+        let out = render_layer(blur, &blur_params(0, gamma), &src).unwrap();
+        for y in 0..4 {
+            for x in 0..5 {
+                assert_eq!(out.get(x, y), src.get(x, y));
+            }
+        }
+    }
+}
+
+#[test]
+fn bokeh_blur_linear_light() {
+    check_blur(
+        bokeh_blur(),
+        HistoryLabel::BokehBlur,
+        blur_params(2, 0),
+        2,
+        [
+            [
+                (54, 11, 183, 128),
+                (75, 24, 174, 128),
+                (102, 43, 162, 152),
+                (126, 57, 143, 133),
+                (132, 60, 138, 160),
+            ],
+            [
+                (54, 12, 185, 128),
+                (85, 27, 172, 149),
+                (109, 45, 160, 142),
+                (119, 50, 150, 140),
+                (132, 59, 139, 133),
+            ],
+            [
+                (66, 15, 182, 151),
+                (86, 27, 174, 140),
+                (109, 44, 161, 138),
+                (121, 51, 149, 136),
+                (129, 55, 143, 157),
+            ],
+            [
+                (71, 17, 182, 128),
+                (93, 30, 170, 151),
+                (106, 39, 164, 133),
+                (121, 51, 151, 157),
+                (138, 61, 140, 144),
+            ],
+        ],
+    );
+}
+
+#[test]
+fn bokeh_blur_encoded() {
+    check_blur(
+        bokeh_blur(),
+        HistoryLabel::BokehBlur,
+        blur_params(1, 1),
+        1,
+        [
+            [
+                (12, 2, 195, 128),
+                (36, 9, 183, 128),
+                (89, 30, 155, 117),
+                (121, 52, 139, 149),
+                (135, 64, 130, 160),
+            ],
+            [
+                (28, 5, 190, 128),
+                (45, 10, 181, 121),
+                (92, 30, 157, 142),
+                (127, 54, 138, 149),
+                (139, 64, 131, 170),
+            ],
+            [
+                (42, 9, 191, 117),
+                (66, 17, 177, 142),
+                (101, 31, 158, 149),
+                (126, 50, 143, 156),
+                (148, 66, 131, 138),
+            ],
+            [
+                (49, 10, 189, 144),
+                (69, 17, 179, 149),
+                (103, 32, 159, 170),
+                (130, 48, 145, 138),
+                (145, 61, 135, 128),
+            ],
+        ],
+    );
+}
+
+#[test]
+fn bokeh_blur_matches_direct_kernel_across_tiles() {
+    let src = histogram_tile_source();
+    let rows: Vec<Vec<_>> = (0..300)
+        .map(|y| (0..300).map(|x| src.get(x, y)).collect())
+        .collect();
+    let decode = blur_decode_table();
+    let outputs =
+        [0, 1].map(|gamma| render_layer(bokeh_blur(), &blur_params(9, gamma), &src).unwrap());
+    for y in 0..300 {
+        for x in 0..300 {
+            assert_eq!(
+                outputs.each_ref().map(|out| out.get(x, y)),
+                direct_blur(&rows, x as usize, y as usize, 9, &decode, |dx, dy, r| {
+                    i64::from(dx * dx + dy * dy <= ((2 * r + 1).pow(2) + 2) / 4)
+                }),
+                "({x}, {y})"
+            );
+        }
+    }
 }
 
 fn square_blur() -> &'static dyn effects::Effect {

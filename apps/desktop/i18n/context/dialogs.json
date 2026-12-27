@@ -27,6 +27,7 @@
   "effect_param_color_saturation": "Controls how colorful the added noise is. Zero gives grayscale noise.",
   "effect_param_coverage": "Percentage of pixels selected at random to receive noise.",
   "effect_param_seed": "Integer that determines the repeatable noise pattern.",
+  "effect_title_bokeh_blur": "Title of the Bokeh Blur dialog.",
   "effect_title_fragment": "Title of the Fragment dialog.",
   "effect_title_gaussian_blur": "Title of the Gaussian Blur dialog.",
   "effect_title_median": "Title of the Median filter dialog.",

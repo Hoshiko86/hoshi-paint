@@ -81,6 +81,7 @@
   "menu_repeat": "Disabled command when no effect has been applied. Match the letter in menu_repeat_effect. Keep one & before the access-key letter.",
   "menu_repeat_effect": "Repeats the last effect. Keep {effect} for its localized name and match the letter in menu_repeat. Keep one & before the access-key letter.",
   "menu_blurs": "Submenu for blur effects. Keep one & before the access-key letter.",
+  "menu_bokeh_blur": "Opens the Bokeh Blur dialog. Keep one & before the access-key letter.",
   "menu_fragment": "Opens the Fragment dialog. Keep one & before the access-key letter.",
   "menu_gaussian_blur": "Opens the Gaussian blur dialog. Keep one & before the access-key letter.",
   "menu_median": "Opens the Median filter dialog. Keep one & before the access-key letter.",
