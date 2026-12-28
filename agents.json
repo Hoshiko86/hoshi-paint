@@ -1,20 +1,11 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 2,
   "slots": 4,
-  "up_next": [
-   {
-    "issue": 1231,
-    "title": "[AUTOLEVEL] Adjustments \u2192 Auto-Level with Ctrl+Shift+L",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1231",
-    "first": false,
-    "state": "next",
-    "waits": "Starts at the next dispatch"
-   }
-  ],
+  "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 1159,
@@ -78,10 +69,10 @@
    }
   ]
  },
- "generated": "2026-12-28T01:16:03+00:00",
+ "generated": "2026-12-28T01:17:01+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 2,
+ "active": 1,
  "rows": [
   {
    "issue": 1145,
@@ -98,32 +89,11 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 0,
-   "elapsed_seconds": 65090,
+   "elapsed_seconds": 65148,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1180"
-  },
-  {
-   "issue": 1223,
-   "title": "[BOKEHBLUR] Effects \u2192 Blurs \u2192 Bokeh Blur",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1223",
-   "pr": 1232,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1232",
-   "phase": "review",
-   "label": "PR open, waiting for review",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 4821,
-   "elapsed_seconds": 4821,
-   "started": "2026-12-27T23:55:42+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1232"
   },
   {
    "issue": 1124,
@@ -483,7 +453,7 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2545,
+   "active_seconds": 2543,
    "elapsed_seconds": 2545,
    "started": "2026-12-27T10:40:32+00:00",
    "finished": "2026-12-27T11:22:57+00:00",
@@ -741,6 +711,27 @@
    "finished": "2026-12-27T23:25:49+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1228"
+  },
+  {
+   "issue": 1223,
+   "title": "[BOKEHBLUR] Effects \u2192 Blurs \u2192 Bokeh Blur",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1223",
+   "pr": 1232,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1232",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 4844,
+   "elapsed_seconds": 4844,
+   "started": "2026-12-27T23:55:42+00:00",
+   "finished": "2026-12-28T01:16:26+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1232"
   }
  ]
 }
