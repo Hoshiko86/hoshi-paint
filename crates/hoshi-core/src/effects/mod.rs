@@ -265,9 +265,63 @@ pub trait PixelOp: Sync {
     fn apply(&self, params: &Params, c: Color) -> Color;
 }
 
+/// The immediate adjustment, also used to repeat the saved stretch.
+pub fn auto_level_effect() -> &'static dyn Effect {
+    &adjust::AutoLevel
+}
+
+/// Paint.NET's formula is unpublished. For comparison with 5.2 in January,
+/// Hoshi stretches straight RGB channels independently between their 0.5%
+/// tails to remove color casts, with no gamma step. Every nontransparent
+/// pixel in the whole layer contributes equally. A selection clips the
+/// result only. A selection-only histogram is a follow-up.
+pub fn auto_level_params(layer: &crate::PixelStore) -> Params {
+    let mut bins = [[0_u64; 256]; 3];
+    let mut n = 0;
+    let mut count = |c: Color, weight: u64| {
+        if c.a != 0 {
+            n += weight;
+            for (histogram, value) in bins.iter_mut().zip([c.r, c.g, c.b]) {
+                histogram[usize::from(value)] += weight;
+            }
+        }
+    };
+    let mut remaining = u64::from(layer.width()) * u64::from(layer.height());
+    for (_, _, tile) in layer.shared_tiles() {
+        remaining -= u64::from(tile.width()) * u64::from(tile.height());
+        for &color in tile.colors() {
+            count(color, 1);
+        }
+    }
+    count(layer.background(), remaining);
+
+    let values = bins.each_ref().map(|histogram| {
+        let levels = (0..256).zip(histogram.iter().copied());
+        let low = tail_endpoint(levels.clone(), n).unwrap_or(0);
+        let high = tail_endpoint(levels.rev(), n).unwrap_or(255);
+        let bounds = if low < high { [low, high] } else { [0, 255] };
+        bounds.map(ParamValue::Int)
+    });
+    let schema = auto_level_effect().schema();
+    validate(schema, values.as_flattened()).unwrap_or_else(|_| defaults(schema))
+}
+
+fn tail_endpoint(levels: impl Iterator<Item = (i32, u64)>, n: u64) -> Option<i32> {
+    let mut cumulative = 0;
+    for (value, frequency) in levels {
+        cumulative += frequency;
+        // Strictly exceed 0.5% without multiplying large counts.
+        if cumulative > n / 200 {
+            return Some(value);
+        }
+    }
+    None
+}
+
 /// Built-in adjustments in Paint.NET menu order.
 pub fn adjustments() -> &'static [&'static dyn PixelOp] {
     &[
+        &adjust::AutoLevel,
         &adjust::BlackAndWhite,
         &adjust::BrightnessContrast,
         &adjust::HueSaturation,

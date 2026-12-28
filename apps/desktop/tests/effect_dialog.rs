@@ -575,3 +575,31 @@ fn surface_blur_opens_with_radius_and_threshold_defaults() {
         assert_eq!((row.minimum, row.maximum, row.value), range);
     }
 }
+
+#[test]
+fn ctrl_shift_l_applies_auto_level_without_a_dialog() {
+    use hoshi_core::{Document, PixelStore};
+    let (ui, state) = app();
+    let mut pixels = PixelStore::new(2, 1, Color::rgba(10, 20, 30, 255));
+    pixels.set(1, 0, Color::rgba(110, 120, 130, 255)).unwrap();
+    state
+        .borrow_mut()
+        .active_mut()
+        .unwrap()
+        .replace_document(Document::from_pixels(2, 1, 96., pixels).unwrap());
+    refresh_workspace(&ui, &state);
+
+    assert!(ui.invoke_shortcut("L".into(), true, true, false, false));
+    assert!(!ui.global::<EffectDialogState>().get_open_dialog());
+    assert!(!ui.get_modal_visible());
+    assert!(!state.borrow().has_effect_preview());
+    assert_eq!(
+        state.borrow().document().composite(false),
+        vec![Color::rgba(0, 0, 0, 255), Color::rgba(255, 255, 255, 255)]
+    );
+    assert_eq!(
+        ui.get_history_rows().row_data(1).unwrap().label,
+        "Auto-Level"
+    );
+    assert_eq!(ui.get_repeat_effect_title(), "Repeat Auto-Level");
+}

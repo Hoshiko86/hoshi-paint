@@ -580,6 +580,7 @@ mod tests {
                 Command::Rotate { clockwise: false },
             ),
             ("menu-flatten", Command::Flatten),
+            ("menu-auto-level", Command::Effect("adjust.auto-level")),
             (
                 "menu-black-and-white",
                 Command::Effect("adjust.black-and-white"),
@@ -941,6 +942,7 @@ mod tests {
                 false,
                 Command::Effect("adjust.invert-colors"),
             ),
+            ("L", true, true, false, Command::Effect("adjust.auto-level")),
             ("l", true, false, false, Command::Effect("adjust.levels")),
             ("P", true, true, false, Command::Effect("adjust.posterize")),
             ("E", true, true, false, Command::Effect("adjust.sepia")),

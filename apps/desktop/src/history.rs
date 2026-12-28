@@ -101,6 +101,7 @@ fn label_key(label: HistoryLabel) -> &'static str {
         HistoryLabel::Emboss => "history_emboss",
         HistoryLabel::Outline => "history_outline",
         HistoryLabel::Relief => "history_relief",
+        HistoryLabel::AutoLevel => "history_auto_level",
         HistoryLabel::BlackAndWhite => "history_black_and_white",
         HistoryLabel::BrightnessContrast => "history_brightness_contrast",
         HistoryLabel::SelectAll => "history_select_all",
