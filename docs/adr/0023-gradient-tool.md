@@ -57,8 +57,12 @@
 - `kind` is `GradientKind`: the seven types.
 - `repeat` is `GradientRepeat`: `None`, `Wrapped` or `Reflected`.
 - `mode` is `GradientMode`: `Color` or `Transparency`.
-- `colors` is `(Color, Color)`, captured from Primary and Secondary when
-  the drag starts. Right-drag stores them swapped.
+- `roles` records which palette slot each end follows: `(Primary,
+  Secondary)` for a left-drag, swapped for a right-drag, and swapped again
+  by a right-click on a nub. `colors` holds the two resolved colors. The
+  roles are stored explicitly, so the ends stay right even when Primary and
+  Secondary are the same color. This follows Line/Curve's
+  `secondary_colors` precedent in the controller.
 - `preview_clip` is the selection coverage, as for shapes and effects.
 
 Draw → adjust → commit, with **one history entry per commit**
@@ -89,12 +93,14 @@ across it:
 - This applies to every type except Conical and Spiral, which are already
   periodic; there Repeat is ignored **(unconfirmed)**.
 
-**3. Color math (ADR 0002 §2b).** `t` and the interpolation stay in f64,
-and each output channel is rounded once, half up.
+**3. Color math (ADR 0002 §2b).** `t`, the interpolation, the compositing
+with the layer pixel and fractional selection coverage all stay in f64.
+Each stored channel is rounded **once**, half up, at the final RGBA8 write.
+The gradient color is never rounded before it is composited.
 
 - **Color mode:**
   - The gradient color is `lerp(c₀, c₁, t)` on **premultiplied** sRGB
-    values, un-premultiplied and rounded once. Interpolating premultiplied
+    values, kept in f64. Interpolating premultiplied
     values keeps a fade to transparent from picking up a dark or tinted
     fringe from the transparent end's hidden RGB.
   - The result is composited over the layer pixel (Normal, source-over),
@@ -138,9 +144,13 @@ has an accessible name, and all text comes from both locales' catalogs.
 - The preview renders through the same tile path as other live edits: each
   tile is independent, so tiles render in parallel and the ADR 0013 tile
   cache invalidates only the tiles that change.
-- A committed gradient writes every tile inside the selection bounds, or
-  the whole canvas, under the `memory.rs` budget. A budget failure leaves
-  the layer unchanged.
+- A committed gradient writes only tiles with nonzero selection coverage
+  (ADR 0001 §3). The sparse mask already lists them. With no selection it
+  writes the whole canvas.
+- The tile count is checked against the `memory.rs` budget before any
+  rendering, and a budget failure leaves the layer unchanged. A regression
+  test covers two small selection islands in opposite corners of a large
+  canvas under a small budget.
 
 ## Alternatives considered
 
@@ -163,7 +173,7 @@ has an accessible name, and all text comes from both locales' catalogs.
   expected for a fill, and it is budgeted.
 - Paint.NET's documented feature set is covered. Multi-stop gradients (#24)
   stay a Hoshi extra for **after v0.0.0**; this design leaves room for
-  them, since `colors` can later become a stop list.
+  them, since `roles` and `colors` can later become a stop list.
 
 ## Implementation slices (to be filed only after approval)
 
@@ -177,8 +187,11 @@ has an accessible name, and all text comes from both locales' catalogs.
    right-click swap, Shift snap, nudge, commit rules and handle positions.
    It depends on GRAD-2.
 4. **GRAD-4, desktop:** the Tools button, the G letter, the options bar,
-   catalogs for both locales, and `docs/TOOL_PANELS.md`. It depends on
-   GRAD-3.
+   catalogs for both locales, and `docs/TOOL_PANELS.md`. A live gradient
+   counts as unsaved work: the tab's dirty state, the Close prompt and
+   Save All treat it like other live previews (`workspace.rs` lists them).
+   Regression tests go alongside the existing close-prompt tests. It
+   depends on GRAD-3.
 5. **GRAD-5, blend mode:** waits on ADR 0004's tool blend modes, as
    Line/Curve does.
 
