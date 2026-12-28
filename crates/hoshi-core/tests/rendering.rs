@@ -1291,6 +1291,12 @@ fn polygon_commits_record_one_named_step() {
         doc.commit_shape().unwrap();
         assert_eq!(doc.undo_len(), 1);
         assert_eq!(doc.history_steps().last().unwrap().label, label);
+        match kind {
+            ShapeKind::NotchedArrow => assert_eq!(doc.composite(false)[8 * 16].a, 0),
+            ShapeKind::Arrow => assert_eq!(doc.composite(false)[8 * 16].a, 255),
+            ShapeKind::PentagonArrow => assert_eq!(doc.composite(false)[0].a, 255),
+            _ => {}
+        }
     }
 }
 
