@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-28T01:42:16+00:00",
+ "generated": "2026-12-28T03:06:15+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "7978909",
  "metrics": {
@@ -726,8 +726,8 @@
    "window_days": 30,
    "runs": 1000,
    "flaky": {
-    "count": 3,
-    "percent": 0.3,
+    "count": 2,
+    "percent": 0.2,
     "runner": {
      "count": 101,
      "percent": 10.1,
@@ -744,7 +744,7 @@
      "percent": 0.1
     },
     "infra_reruns": 102,
-    "reruns": 131,
+    "reruns": 130,
     "recent": [
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51187613418",
@@ -767,18 +767,6 @@
         "job": "coverage",
         "step": "Line coverage with floors (xtask/src/coverage.rs)",
         "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51186485703/job/158094527615"
-       }
-      ]
-     },
-     {
-      "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/48664847524",
-      "branch": "codex/439-rectangle-select",
-      "date": "2026-12-10T22:40:47Z",
-      "tests": [
-       {
-        "job": "core (macos-latest)",
-        "step": "Native desktop smoke suite (xtask/src/smoke.rs)",
-        "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/48664847524/job/149575256880"
        }
       ]
      }
@@ -891,9 +879,9 @@
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 295,
+    "reviewed": 296,
     "ready_first": 276,
-    "percent": 93.6
+    "percent": 93.2
    },
    "stuck": {
     "open": [],
@@ -906,6 +894,16 @@
   "auditor": {
    "window_days": 90,
    "audits": [
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1235#issuecomment-8136993979",
+     "result": "evaluated",
+     "commit": "a0ddc63dcb5511e776f65243757731eac2813d9a",
+     "tokens": 103252,
+     "date": "2026-12-28T02:41:20Z",
+     "number": 1235,
+     "title": "[AUTOLEVEL] Adjustments \u2192 Auto-Level with Ctrl+Shift+L",
+     "findings": 4
+    },
     {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1235#issuecomment-8136088185",
      "result": "evaluated",
@@ -1947,24 +1945,24 @@
      "findings": 6
     }
    ],
-   "evaluated": 104,
+   "evaluated": 105,
    "not_evaluated": 0,
    "severity": {
-    "high": 59,
-    "medium": 190,
-    "low": 80
+    "high": 60,
+    "medium": 191,
+    "low": 82
    },
    "novelty": {
-    "new_valid": 312,
-    "new_invalid": 3,
+    "new_valid": 315,
+    "new_invalid": 4,
     "already_known": 14,
     "unclear": 0
    },
    "dispositions": {
-    "accepted": 202,
+    "accepted": 203,
     "resolved": 2,
-    "declined": 11,
-    "deferred": 114
+    "declined": 12,
+    "deferred": 116
    },
    "deferred_unfiled": 0,
    "new_valid": [
@@ -3215,9 +3213,65 @@
     {
      "id": "F3",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1235#issuecomment-8136088185"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1235#issuecomment-8136993979"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1235#issuecomment-8136993979"
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1235#issuecomment-8136993979"
     }
    ],
    "findings": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1235#issuecomment-8136993979",
+     "number": 1235,
+     "title": "[AUTOLEVEL] Adjustments \u2192 Auto-Level with Ctrl+Shift+L",
+     "date": "2026-12-28T02:41:20Z",
+     "severity": "high",
+     "disposition": "deferred",
+     "issue": 1237,
+     "summary": "Auto-Level calls finish_edit() before rendering, so a failed render after moving floating pixels and undoing leaves the redo branch already truncated."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1235#issuecomment-8136993979",
+     "number": 1235,
+     "title": "[AUTOLEVEL] Adjustments \u2192 Auto-Level with Ctrl+Shift+L",
+     "date": "2026-12-28T02:41:20Z",
+     "severity": "medium",
+     "disposition": "declined",
+     "issue": null,
+     "summary": "Auto-Level turns zero-alpha pixels into transparent black, so a hidden colour is lost before a later Invert Alpha."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1235#issuecomment-8136993979",
+     "number": 1235,
+     "title": "[AUTOLEVEL] Adjustments \u2192 Auto-Level with Ctrl+Shift+L",
+     "date": "2026-12-28T02:41:20Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1238,
+     "summary": "A layer whose computed endpoints are identity (e.g. black and white checkerboard) still renders a full second layer, which can fail near the memory limit for a no-op."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1235#issuecomment-8136993979",
+     "number": 1235,
+     "title": "[AUTOLEVEL] Adjustments \u2192 Auto-Level with Ctrl+Shift+L",
+     "date": "2026-12-28T02:41:20Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "PixelOp::apply with unvalidated Params (e.g. low = i32::MIN) overflows or divides by zero in the stretch closure for direct library callers."
+    },
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1235#issuecomment-8136088185",
@@ -7174,20 +7228,20 @@
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 448.03,
+     "usd": 451.37,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 215.86
+       "usd": 217.91
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 159.09
+       "usd": 160.09
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 70.62
+       "usd": 70.9
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -7195,7 +7249,7 @@
       },
       {
        "item": "gpt-6.3-astra, input",
-       "usd": 0.71
+       "usd": 0.72
       },
       {
        "item": "gpt-6.2-sol, cached input",
@@ -7218,7 +7272,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 518
+     "runs": 520
     },
     "anthropic": {
      "billing": "subscription",
@@ -7246,7 +7300,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 702,
+     "runs": 703,
      "price_since": "2026-12-21",
      "price_age_days": 7,
      "price_stale": false
@@ -7254,7 +7308,7 @@
     "google": {
      "billing": "free tier",
      "usd": 0.0,
-     "runs": 3
+     "runs": 2
     }
    },
    "roles": [
@@ -7264,21 +7318,21 @@
      "label": "Codex: implement an issue",
      "runs": 334,
      "tokens": 13639316,
-     "usd": 312.01
+     "usd": 312.21
     },
     {
      "provider": "openai",
      "role": "fix",
      "label": "Codex: fix a PR after review",
-     "runs": 80,
-     "tokens": 1919960,
-     "usd": 43.92
+     "runs": 81,
+     "tokens": 1949961,
+     "usd": 44.64
     },
     {
      "provider": "google",
      "role": "fix",
      "label": "Gemini: fix a PR (fallback)",
-     "runs": 3,
+     "runs": 2,
      "tokens": null,
      "usd": null
     },
@@ -7286,9 +7340,9 @@
      "provider": "openai",
      "role": "audit",
      "label": "Auditor: independent audit (OpenAI)",
-     "runs": 104,
-     "tokens": 4026176,
-     "usd": 92.1
+     "runs": 105,
+     "tokens": 4129428,
+     "usd": 94.52
     },
     {
      "provider": "google",
@@ -7310,7 +7364,7 @@
      "provider": "anthropic",
      "role": "recheck",
      "label": "Claude: re-check after fixes",
-     "runs": 50,
+     "runs": 51,
      "tokens": null,
      "usd": null
     },
@@ -7454,14 +7508,14 @@
     },
     {
      "date": "2026-12-28",
-     "usd": 1.32
+     "usd": 4.66
     }
    ],
    "complete": true,
-   "usd_30d": 532.91,
-   "usd_7d": 328.19,
-   "usd_per_issue": 1.48,
-   "openai_tokens": 19585452,
+   "usd_30d": 536.25,
+   "usd_7d": 331.53,
+   "usd_per_issue": 1.49,
+   "openai_tokens": 19718705,
    "ok": true
   },
   "throughput": {
