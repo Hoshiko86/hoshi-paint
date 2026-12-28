@@ -4,6 +4,9 @@ use hoshi_core::effects::{Effect, Params, auto_level_effect, auto_level_params};
 impl Controller {
     /// Stretches the active layer once and saves the computed endpoints for repeat.
     pub fn auto_level(&mut self) -> Result<bool, ControllerError> {
+        self.cancel_effect();
+        self.pointer_up()?;
+        self.finish_edit()?;
         let layer = self
             .document
             .layers()

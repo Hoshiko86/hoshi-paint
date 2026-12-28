@@ -499,3 +499,28 @@ fn auto_level_samples_the_whole_layer_but_only_changes_the_selection() {
         vec![gray(50), gray(128), gray(150)]
     );
 }
+
+#[test]
+fn auto_level_samples_the_layer_after_committing_a_live_rectangle() {
+    let mut live = red_image();
+    let mut committed = red_image();
+    for c in [&mut live, &mut committed] {
+        c.set_primary_color(gray(100)).unwrap();
+        c.pointer_down(2., 2.).unwrap();
+        c.pointer_move(10., 10.).unwrap();
+        assert!(c.document().active_shape().is_some());
+        assert_eq!(c.document().undo_len(), 0);
+    }
+
+    committed.pointer_up().unwrap();
+    committed.commit().unwrap();
+    assert!(committed.auto_level().unwrap());
+    assert!(live.auto_level().unwrap());
+    assert_eq!(
+        live.document().composite(false),
+        committed.document().composite(false)
+    );
+    assert_eq!(live.document().undo_len(), 2);
+    assert_eq!(live.history_steps()[1].label, HistoryLabel::Rectangle);
+    assert_eq!(live.history_steps()[2].label, HistoryLabel::AutoLevel);
+}
