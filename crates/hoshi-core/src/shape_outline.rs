@@ -104,6 +104,41 @@ const SIX_POINT_STAR: &[Point] = &[
     Point::new(0.33343444733879296, 0.25015167100818947),
 ];
 
+const ARROW: &[Point] = &[
+    Point::new(0.0, 0.25),
+    Point::new(0.6, 0.25),
+    Point::new(0.6, 0.0),
+    Point::new(1.0, 0.5),
+    Point::new(0.6, 1.0),
+    Point::new(0.6, 0.75),
+    Point::new(0.0, 0.75),
+];
+const NOTCHED_ARROW: &[Point] = &[
+    Point::new(0.0, 0.25),
+    Point::new(0.6, 0.25),
+    Point::new(0.6, 0.0),
+    Point::new(1.0, 0.5),
+    Point::new(0.6, 1.0),
+    Point::new(0.6, 0.75),
+    Point::new(0.0, 0.75),
+    Point::new(0.15, 0.5),
+];
+const PENTAGON_ARROW: &[Point] = &[
+    Point::new(0.0, 0.0),
+    Point::new(0.75, 0.0),
+    Point::new(1.0, 0.5),
+    Point::new(0.75, 1.0),
+    Point::new(0.0, 1.0),
+];
+const CHEVRON_ARROW: &[Point] = &[
+    Point::new(0.0, 0.0),
+    Point::new(0.75, 0.0),
+    Point::new(1.0, 0.5),
+    Point::new(0.75, 1.0),
+    Point::new(0.0, 1.0),
+    Point::new(0.25, 0.5),
+];
+
 /// Clockwise vertices in the unit box, starting at the dash origin.
 pub(crate) fn unit_outline(kind: ShapeKind) -> Option<&'static [Point]> {
     match kind {
@@ -121,6 +156,10 @@ pub(crate) fn unit_outline(kind: ShapeKind) -> Option<&'static [Point]> {
         ShapeKind::FourPointStar => Some(FOUR_POINT_STAR),
         ShapeKind::FivePointStar => Some(FIVE_POINT_STAR),
         ShapeKind::SixPointStar => Some(SIX_POINT_STAR),
+        ShapeKind::Arrow => Some(ARROW),
+        ShapeKind::NotchedArrow => Some(NOTCHED_ARROW),
+        ShapeKind::PentagonArrow => Some(PENTAGON_ARROW),
+        ShapeKind::ChevronArrow => Some(CHEVRON_ARROW),
     }
 }
 
@@ -196,6 +235,10 @@ mod tests {
             ShapeKind::FourPointStar,
             ShapeKind::FivePointStar,
             ShapeKind::SixPointStar,
+            ShapeKind::Arrow,
+            ShapeKind::NotchedArrow,
+            ShapeKind::PentagonArrow,
+            ShapeKind::ChevronArrow,
         ] {
             let Some(points) = unit_outline(kind) else {
                 assert!(kind.is_convex());

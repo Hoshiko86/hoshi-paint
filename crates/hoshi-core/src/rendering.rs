@@ -38,6 +38,14 @@ pub enum ShapeKind {
     FivePointStar,
     /// A six-point star with a point at the top.
     SixPointStar,
+    /// A right-pointing arrow.
+    Arrow,
+    /// A right-pointing arrow with a notched tail.
+    NotchedArrow,
+    /// A right-pointing pentagonal arrow.
+    PentagonArrow,
+    /// A right-pointing chevron arrow.
+    ChevronArrow,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -87,11 +95,15 @@ impl ShapeKind {
             | Self::Pentagon
             | Self::Hexagon
             | Self::Heptagon
-            | Self::Octagon => true,
+            | Self::Octagon
+            | Self::PentagonArrow => true,
             Self::ThreePointStar
             | Self::FourPointStar
             | Self::FivePointStar
-            | Self::SixPointStar => false,
+            | Self::SixPointStar
+            | Self::Arrow
+            | Self::NotchedArrow
+            | Self::ChevronArrow => false,
         }
     }
 }

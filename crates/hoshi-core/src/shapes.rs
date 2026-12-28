@@ -94,6 +94,10 @@ impl Document {
             ShapeKind::FourPointStar => HistoryLabel::FourPointStar,
             ShapeKind::FivePointStar => HistoryLabel::FivePointStar,
             ShapeKind::SixPointStar => HistoryLabel::SixPointStar,
+            ShapeKind::Arrow => HistoryLabel::Arrow,
+            ShapeKind::NotchedArrow => HistoryLabel::NotchedArrow,
+            ShapeKind::PentagonArrow => HistoryLabel::PentagonArrow,
+            ShapeKind::ChevronArrow => HistoryLabel::ChevronArrow,
         };
         let raster = RasterShape::new(shape);
         let source = &self.state.layers[self.state.selected].pixels;
