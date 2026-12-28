@@ -44,6 +44,18 @@
     "blocks": []
    },
    {
+    "pr": 1242,
+    "title": "Parity: Bokeh Blur",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1242",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": false,
+    "opened": "2026-12-28T23:37:56Z",
+    "since": "2026-12-28T23:38:00Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
+   {
     "pr": 1180,
     "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1180",
@@ -105,7 +117,7 @@
    }
   ]
  },
- "generated": "2026-12-28T22:39:51+00:00",
+ "generated": "2026-12-28T23:38:12+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 2,
@@ -125,7 +137,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 7016,
-   "elapsed_seconds": 74719,
+   "elapsed_seconds": 78220,
    "started": "2026-12-28T01:54:32+00:00",
    "finished": null,
    "run_started": null,
@@ -146,32 +158,11 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 2547,
-   "elapsed_seconds": 56642,
+   "elapsed_seconds": 60143,
    "started": "2026-12-28T06:55:49+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1241"
-  },
-  {
-   "issue": 1222,
-   "title": "[SKETCHBLUR] Effects \u2192 Blurs \u2192 Sketch Blur",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1222",
-   "pr": 1228,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1228",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2388,
-   "elapsed_seconds": 2388,
-   "started": "2026-12-27T22:46:01+00:00",
-   "finished": "2026-12-27T23:25:49+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1228"
   },
   {
    "issue": 1223,
