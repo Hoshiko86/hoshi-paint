@@ -44,18 +44,6 @@
     "blocks": []
    },
    {
-    "pr": 1240,
-    "title": "docs(adr 0023): propose the Gradient tool",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1240",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
-    "auto": false,
-    "opened": "2026-12-28T06:31:28Z",
-    "since": "2026-12-28T06:31:35Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
     "pr": 1180,
     "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1180",
@@ -90,10 +78,22 @@
     "since": "2026-12-28T04:11:29Z",
     "runner_wait_since": null,
     "blocks": []
+   },
+   {
+    "pr": 1240,
+    "title": "docs(adr 0023): propose the Gradient tool",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1240",
+    "stage": "blocked",
+    "waits": "Needs you",
+    "auto": false,
+    "opened": "2026-12-28T06:31:28Z",
+    "since": "2026-12-28T06:32:33Z",
+    "runner_wait_since": null,
+    "blocks": []
    }
   ]
  },
- "generated": "2026-12-28T06:31:46+00:00",
+ "generated": "2026-12-28T06:32:41+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 2,
@@ -113,7 +113,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 0,
-   "elapsed_seconds": 84033,
+   "elapsed_seconds": 84088,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
@@ -134,7 +134,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 7016,
-   "elapsed_seconds": 16634,
+   "elapsed_seconds": 16689,
    "started": "2026-12-28T01:54:32+00:00",
    "finished": null,
    "run_started": null,
