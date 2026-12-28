@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 1,
   "slots": 4,
   "up_next": [],
   "held": [],
@@ -81,7 +81,7 @@
    }
   ]
  },
- "generated": "2026-12-28T05:40:03+00:00",
+ "generated": "2026-12-28T06:28:22+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 2,
@@ -101,7 +101,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 0,
-   "elapsed_seconds": 80930,
+   "elapsed_seconds": 83829,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
@@ -122,40 +122,11 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 7016,
-   "elapsed_seconds": 13531,
+   "elapsed_seconds": 16430,
    "started": "2026-12-28T01:54:32+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1235"
-  },
-  {
-   "issue": 1124,
-   "title": "[FMT-1] Save .hoshi version 3: lz4 tiles, room for 16-bit, linear light and extension chunks (ADR 0020)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1124",
-   "pr": 1130,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1130",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 1,
-   "answers": 1,
-   "attempts": 1,
-   "fix_rounds": 3,
-   "audit": {
-    "audits": 3,
-    "findings": 3,
-    "accepted": 2,
-    "resolved": 0,
-    "declined": 0,
-    "deferred": 1,
-    "answered_at": "2026-12-27T00:42:33+00:00"
-   },
-   "active_seconds": 0,
-   "elapsed_seconds": 42205,
-   "started": "2026-12-26T18:25:10+00:00",
-   "finished": "2026-12-27T06:08:35+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1130"
   },
   {
    "issue": 1139,
