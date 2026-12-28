@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-28T10:40:48+00:00",
+ "generated": "2026-12-28T11:19:37+00:00",
  "timezone": "America/Chicago",
  "jobs": [
   {
@@ -20,11 +20,11 @@
     "2026-12-28T18:40+00:00"
    ],
    "last": {
-    "at": "2026-12-28T09:05:38Z",
+    "at": "2026-12-28T10:22:06Z",
     "status": "completed",
     "conclusion": "success",
-    "event": "workflow_dispatch",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52262542552"
+    "event": "schedule",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52274938479"
    }
   },
   {
@@ -54,21 +54,21 @@
    "what": "Refreshes the live Codex view. Also runs whenever an agent or CI run starts or ends.",
    "schedule": "Every 15 minutes",
    "next": [
-    "2026-12-28T10:45+00:00",
-    "2026-12-28T11:00+00:00",
-    "2026-12-28T11:15+00:00",
     "2026-12-28T11:30+00:00",
     "2026-12-28T11:45+00:00",
     "2026-12-28T12:00+00:00",
     "2026-12-28T12:15+00:00",
-    "2026-12-28T12:30+00:00"
+    "2026-12-28T12:30+00:00",
+    "2026-12-28T12:45+00:00",
+    "2026-12-28T13:00+00:00",
+    "2026-12-28T13:15+00:00"
    ],
    "last": {
-    "at": "2026-12-28T09:39:50Z",
+    "at": "2026-12-28T10:39:46Z",
     "status": "completed",
     "conclusion": "success",
     "event": "workflow_dispatch",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52268125954"
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52277738834"
    }
   },
   {
@@ -79,14 +79,14 @@
    "what": "Starts the next queued Codex task when a slot is free. Also runs after every merge and Codex run.",
    "schedule": "Every 15 minutes",
    "next": [
-    "2026-12-28T10:45+00:00",
-    "2026-12-28T11:00+00:00",
-    "2026-12-28T11:15+00:00",
     "2026-12-28T11:30+00:00",
     "2026-12-28T11:45+00:00",
     "2026-12-28T12:00+00:00",
     "2026-12-28T12:15+00:00",
-    "2026-12-28T12:30+00:00"
+    "2026-12-28T12:30+00:00",
+    "2026-12-28T12:45+00:00",
+    "2026-12-28T13:00+00:00",
+    "2026-12-28T13:15+00:00"
    ],
    "last": {
     "at": "2026-12-28T10:39:45Z",
@@ -142,14 +142,14 @@
    "what": "Restarts the dashboard refresh or the Agents page if GitHub skipped their schedule.",
    "schedule": "Hourly at :05",
    "next": [
-    "2026-12-28T11:05+00:00",
     "2026-12-28T12:05+00:00",
     "2026-12-28T13:05+00:00",
     "2026-12-28T14:05+00:00",
     "2026-12-28T15:05+00:00",
     "2026-12-28T16:05+00:00",
     "2026-12-28T17:05+00:00",
-    "2026-12-28T18:05+00:00"
+    "2026-12-28T18:05+00:00",
+    "2026-12-28T19:05+00:00"
    ],
    "last": null
   },
