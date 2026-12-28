@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-28T03:06:15+00:00",
+ "generated": "2026-12-28T05:05:49+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "7978909",
  "metrics": {
@@ -330,7 +330,7 @@
   },
   "issues": {
    "quality": {
-    "issues": 434,
+    "issues": 436,
     "with_questions": 57,
     "percent_clean": 86.9,
     "questions": 69,
@@ -403,6 +403,18 @@
     "median_hours": 0.76,
     "p85_hours": 3.83,
     "in_progress": [
+     {
+      "number": 1238,
+      "title": "[AUTOLEVEL-2] Auto-Level skips the render when nothing would change",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1238",
+      "started": "2026-12-28T01:54:32+00:00"
+     },
+     {
+      "number": 1237,
+      "title": "[FX-FLOAT] Effects keep floating pixels staged until Apply",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1237",
+      "started": "2026-12-28T01:54:32+00:00"
+     },
      {
       "number": 1231,
       "title": "[AUTOLEVEL] Adjustments \u2192 Auto-Level with Ctrl+Shift+L",
@@ -7228,20 +7240,20 @@
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 451.37,
+     "usd": 451.92,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 217.91
+       "usd": 218.17
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 160.09
+       "usd": 160.3
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 70.9
+       "usd": 70.99
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -7272,7 +7284,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 520
+     "runs": 521
     },
     "anthropic": {
      "billing": "subscription",
@@ -7300,7 +7312,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 703,
+     "runs": 701,
      "price_since": "2026-12-21",
      "price_age_days": 7,
      "price_stale": false
@@ -7318,15 +7330,15 @@
      "label": "Codex: implement an issue",
      "runs": 334,
      "tokens": 13639316,
-     "usd": 312.21
+     "usd": 312.15
     },
     {
      "provider": "openai",
      "role": "fix",
      "label": "Codex: fix a PR after review",
-     "runs": 81,
-     "tokens": 1949961,
-     "usd": 44.64
+     "runs": 82,
+     "tokens": 1977824,
+     "usd": 45.26
     },
     {
      "provider": "google",
@@ -7342,7 +7354,7 @@
      "label": "Auditor: independent audit (OpenAI)",
      "runs": 105,
      "tokens": 4129428,
-     "usd": 94.52
+     "usd": 94.51
     },
     {
      "provider": "google",
@@ -7356,7 +7368,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 597,
+     "runs": 595,
      "tokens": null,
      "usd": null
     },
@@ -7508,14 +7520,14 @@
     },
     {
      "date": "2026-12-28",
-     "usd": 4.66
+     "usd": 5.21
     }
    ],
    "complete": true,
-   "usd_30d": 536.25,
-   "usd_7d": 331.53,
+   "usd_30d": 536.8,
+   "usd_7d": 332.08,
    "usd_per_issue": 1.49,
-   "openai_tokens": 19718705,
+   "openai_tokens": 19746568,
    "ok": true
   },
   "throughput": {
