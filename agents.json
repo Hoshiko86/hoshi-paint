@@ -8,11 +8,8 @@
     "title": "[AUTOLEVEL] Adjustments \u2192 Auto-Level with Ctrl+Shift+L",
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1231",
     "first": false,
-    "state": "files",
-    "waits": "apps/desktop/i18n/context/dialogs.json, apps/desktop/i18n/context/history.json, apps/desktop/i18n/context/menus.json, apps/desktop/i18n/en-US/dialogs.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/en-US/menus.json, apps/desktop/i18n/es-ES/dialogs.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/i18n/es-ES/menus.json, apps/desktop/src/effect_dialog.rs, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/dialogs.rs, apps/desktop/src/localization/keys/history.rs, apps/desktop/src/localization/keys/menus.rs, apps/desktop/tests/effect_dialog.rs, apps/desktop/ui/main-window.slint, apps/desktop/ui/text/menus.slint, crates/hoshi-core/src/effects/mod.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/tests/effects.rs, crates/hoshi-core/tests/history.rs, docs/MENUS.md in use by PR 1232",
-    "held_by": [
-     "PR 1232"
-    ]
+    "state": "next",
+    "waits": "Starts at the next dispatch"
    }
   ],
   "held": [],
@@ -42,20 +39,6 @@
     "since": "2026-12-27T18:40:57Z",
     "runner_wait_since": null,
     "blocks": []
-   },
-   {
-    "pr": 1232,
-    "title": "[BOKEHBLUR] Effects \u2192 Blurs \u2192 Bokeh Blur",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1232",
-    "stage": "ci",
-    "waits": "CI running: core (macos-latest)",
-    "auto": true,
-    "opened": "2026-12-27T23:55:42Z",
-    "since": "2026-12-28T00:53:55Z",
-    "runner_wait_since": "2026-12-28T00:53:55Z",
-    "blocks": [
-     1231
-    ]
    },
    {
     "pr": 1187,
@@ -95,7 +78,7 @@
    }
   ]
  },
- "generated": "2026-12-28T00:54:56+00:00",
+ "generated": "2026-12-28T01:16:03+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 2,
@@ -115,7 +98,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 0,
-   "elapsed_seconds": 63823,
+   "elapsed_seconds": 65090,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
@@ -127,20 +110,20 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1223",
    "pr": 1232,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1232",
-   "phase": "ci",
-   "label": "CI is running",
+   "phase": "review",
+   "label": "PR open, waiting for review",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 3554,
-   "elapsed_seconds": 3554,
+   "active_seconds": 4821,
+   "elapsed_seconds": 4821,
    "started": "2026-12-27T23:55:42+00:00",
    "finished": null,
-   "run_started": "2026-12-28T00:53:53Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52194353696"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1232"
   },
   {
    "issue": 1124,
@@ -479,7 +462,7 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2717,
+   "active_seconds": 1439,
    "elapsed_seconds": 2721,
    "started": "2026-12-27T10:06:50+00:00",
    "finished": "2026-12-27T10:52:11+00:00",
