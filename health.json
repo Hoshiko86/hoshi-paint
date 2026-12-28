@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-28T20:05:51+00:00",
+ "generated": "2026-12-28T21:06:21+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "7978909",
  "metrics": {
@@ -907,7 +907,7 @@
       "number": 1241,
       "title": "[SHAPES-3] Arrow, Notched Arrow, Pentagon Arrow and Chevron Arrow shapes",
       "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1241",
-      "hours": 13.2
+      "hours": 14.2
      }
     ],
     "count": 1,
