@@ -36,6 +36,7 @@
   "history_flip_layer_horizontal": "Flip Layer Horizontal",
   "history_flip_layer_vertical": "Flip Layer Vertical",
   "history_rotate_layer_180": "Rotate Layer 180°",
+  "history_bokeh_blur": "Bokeh Blur",
   "history_fragment": "Fragment",
   "history_gaussian_blur": "Gaussian Blur",
   "history_median": "Median",

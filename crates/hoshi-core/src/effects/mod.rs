@@ -283,6 +283,7 @@ pub fn adjustments() -> &'static [&'static dyn PixelOp] {
 /// Non-adjustment effects in menu order.
 pub fn effects() -> &'static [&'static dyn Effect] {
     &[
+        &blur_box::BokehBlur,
         &blur_paths::Fragment,
         &blur::GaussianBlur,
         &blur::Median,

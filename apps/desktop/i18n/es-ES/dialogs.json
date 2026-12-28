@@ -27,6 +27,7 @@
   "effect_param_color_saturation": "Saturación del color",
   "effect_param_coverage": "Cobertura",
   "effect_param_seed": "Semilla de ruido aleatorio",
+  "effect_title_bokeh_blur": "Desenfoque bokeh",
   "effect_title_fragment": "Fragmentar",
   "effect_title_gaussian_blur": "Desenfoque gaussiano",
   "effect_title_median": "Mediana",

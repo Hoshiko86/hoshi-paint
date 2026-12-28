@@ -200,6 +200,7 @@ fn adjustment_history_codes_round_trip() {
         (83, HistoryLabel::Fragment),
         (84, HistoryLabel::SurfaceBlur),
         (85, HistoryLabel::SketchBlur),
+        (86, HistoryLabel::BokehBlur),
     ] {
         assert_eq!(HistoryLabel::ALL[code], label);
         let position = HistoryLabel::ALL.iter().position(|&item| item == label);
