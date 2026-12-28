@@ -51,8 +51,8 @@
     "waits": "CI running: core (macos-latest)",
     "auto": true,
     "opened": "2026-12-27T23:55:42Z",
-    "since": "2026-12-28T00:38:36Z",
-    "runner_wait_since": "2026-12-28T00:38:36Z",
+    "since": "2026-12-28T00:53:55Z",
+    "runner_wait_since": "2026-12-28T00:53:55Z",
     "blocks": [
      1231
     ]
@@ -95,7 +95,7 @@
    }
   ]
  },
- "generated": "2026-12-28T00:39:40+00:00",
+ "generated": "2026-12-28T00:54:00+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 2,
@@ -115,7 +115,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 0,
-   "elapsed_seconds": 62907,
+   "elapsed_seconds": 63767,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
@@ -135,11 +135,11 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2638,
-   "elapsed_seconds": 2638,
+   "active_seconds": 3498,
+   "elapsed_seconds": 3498,
    "started": "2026-12-27T23:55:42+00:00",
    "finished": null,
-   "run_started": "2026-12-28T00:38:35Z",
+   "run_started": "2026-12-28T00:53:53Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52194353696"
   },
   {
@@ -170,27 +170,6 @@
    "finished": "2026-12-27T06:08:35+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1130"
-  },
-  {
-   "issue": 1123,
-   "title": "[FX-15] Gaussian Blur rounds instead of truncating (alpha and encoded RGB)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1123",
-   "pr": 1134,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1134",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 0,
-   "elapsed_seconds": 4138,
-   "started": "2026-12-26T23:41:18+00:00",
-   "finished": "2026-12-27T00:50:16+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1134"
   },
   {
    "issue": 1122,
