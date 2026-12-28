@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-28T10:22:31+00:00",
+ "generated": "2026-12-28T12:06:25+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "7978909",
  "metrics": {
@@ -907,7 +907,7 @@
       "number": 1241,
       "title": "[SHAPES-3] Arrow, Notched Arrow, Pentagon Arrow and Chevron Arrow shapes",
       "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1241",
-      "hours": 3.4
+      "hours": 5.2
      }
     ],
     "count": 1,
@@ -7126,12 +7126,12 @@
    "watchers": 0,
    "outside_issues_prs": 0,
    "configured": true,
-   "views_14d": 346,
-   "visitors_14d": 133,
-   "clones_14d": 21698,
-   "cloners_14d": 1556,
-   "views_30d": 370,
-   "days_archived": 24,
+   "views_14d": 389,
+   "visitors_14d": 163,
+   "clones_14d": 25438,
+   "cloners_14d": 1714,
+   "views_30d": 414,
+   "days_archived": 25,
    "daily": [
     {
      "date": "2026-12-03",
@@ -7300,24 +7300,31 @@
      "views_unique": 21,
      "clones": 2594,
      "clones_unique": 468
+    },
+    {
+     "date": "2026-12-27",
+     "views": 44,
+     "views_unique": 33,
+     "clones": 3747,
+     "clones_unique": 517
     }
    ],
    "referrers": [
     {
      "referrer": "github.com",
-     "count": 12,
-     "uniques": 12
+     "count": 25,
+     "uniques": 25
     },
     {
      "referrer": "hoshiko86.github.io",
-     "count": 3,
+     "count": 4,
      "uniques": 1
     }
    ],
    "paths": [
     {
      "path": "/Hoshiko86/hoshi-paint/pulls",
-     "count": 83,
+     "count": 89,
      "uniques": 1
     },
     {
@@ -7327,8 +7334,8 @@
     },
     {
      "path": "/Hoshiko86/hoshi-paint",
-     "count": 9,
-     "uniques": 4
+     "count": 10,
+     "uniques": 3
     },
     {
      "path": "/Hoshiko86/hoshi-paint/actions/workflows/privacy-rewrite.yml",
@@ -7336,12 +7343,12 @@
      "uniques": 1
     },
     {
-     "path": "/Hoshiko86/hoshi-paint/pull/467",
+     "path": "/Hoshiko86/hoshi-paint/issues",
      "count": 4,
      "uniques": 1
     },
     {
-     "path": "/Hoshiko86/hoshi-paint/pull/506",
+     "path": "/Hoshiko86/hoshi-paint/pull/467",
      "count": 4,
      "uniques": 1
     }
