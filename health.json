@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-28T05:05:49+00:00",
+ "generated": "2026-12-28T07:06:02+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "7978909",
  "metrics": {
@@ -330,9 +330,9 @@
   },
   "issues": {
    "quality": {
-    "issues": 436,
+    "issues": 437,
     "with_questions": 57,
-    "percent_clean": 86.9,
+    "percent_clean": 87.0,
     "questions": 69,
     "owner_pings": 24,
     "worst": [
@@ -403,6 +403,12 @@
     "median_hours": 0.76,
     "p85_hours": 3.83,
     "in_progress": [
+     {
+      "number": 1239,
+      "title": "[SHAPES-3] Arrow, Notched Arrow, Pentagon Arrow and Chevron Arrow shapes",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1239",
+      "started": "2026-12-28T06:28:11+00:00"
+     },
      {
       "number": 1238,
       "title": "[AUTOLEVEL-2] Auto-Level skips the render when nothing would change",
@@ -785,13 +791,13 @@
     ]
    },
    "main": {
-    "runs": 97,
-    "green": 66,
+    "runs": 96,
+    "green": 65,
     "red": 4,
     "red_no_runner": 7,
     "cancelled": 20,
-    "percent": 94.3,
-    "percent_with_no_runner": 85.7,
+    "percent": 94.2,
+    "percent_with_no_runner": 85.5,
     "last": "success"
    },
    "together": {
@@ -891,21 +897,41 @@
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 296,
+    "reviewed": 295,
     "ready_first": 276,
-    "percent": 93.2
+    "percent": 93.6
    },
    "stuck": {
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.23,
-    "merged": 286
+    "merged": 284
    },
    "ok": true
   },
   "auditor": {
    "window_days": 90,
    "audits": [
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1241#issuecomment-8142172455",
+     "result": "evaluated",
+     "commit": "aca39dfce3f573635816641febe43c6e2d4996cd",
+     "tokens": 83945,
+     "date": "2026-12-28T06:57:17Z",
+     "number": 1241,
+     "title": "[SHAPES-3] Arrow, Notched Arrow, Pentagon Arrow and Chevron Arrow shapes",
+     "findings": 1
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1240#issuecomment-8141637410",
+     "result": "evaluated",
+     "commit": "3dc40fe21f62460b52e5806a72f7baea1c3ba0d7",
+     "tokens": 96357,
+     "date": "2026-12-28T06:33:28Z",
+     "number": 1240,
+     "title": "docs(adr 0023): propose the Gradient tool",
+     "findings": 4
+    },
     {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1235#issuecomment-8136993979",
      "result": "evaluated",
@@ -1957,21 +1983,21 @@
      "findings": 6
     }
    ],
-   "evaluated": 105,
+   "evaluated": 107,
    "not_evaluated": 0,
    "severity": {
-    "high": 60,
-    "medium": 191,
-    "low": 82
+    "high": 61,
+    "medium": 194,
+    "low": 83
    },
    "novelty": {
-    "new_valid": 315,
+    "new_valid": 320,
     "new_invalid": 4,
     "already_known": 14,
     "unclear": 0
    },
    "dispositions": {
-    "accepted": 203,
+    "accepted": 208,
     "resolved": 2,
     "declined": 12,
     "deferred": 116
@@ -3237,9 +3263,84 @@
     {
      "id": "F4",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1235#issuecomment-8136993979"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1240#issuecomment-8141637410"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1240#issuecomment-8141637410"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1240#issuecomment-8141637410"
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1240#issuecomment-8141637410"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1241#issuecomment-8142172455"
     }
    ],
    "findings": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1241#issuecomment-8142172455",
+     "number": 1241,
+     "title": "[SHAPES-3] Arrow, Notched Arrow, Pentagon Arrow and Chevron Arrow shapes",
+     "date": "2026-12-28T06:57:17Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Notched Arrow and Pentagon Arrow tests check only history labels, so removing the tail notch or point would still pass."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1240#issuecomment-8141637410",
+     "number": 1240,
+     "title": "docs(adr 0023): propose the Gradient tool",
+     "date": "2026-12-28T06:33:28Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "A live gradient is not counted as unsaved work, so Close can discard it without a prompt and Save All can skip it."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1240#issuecomment-8141637410",
+     "number": 1240,
+     "title": "docs(adr 0023): propose the Gradient tool",
+     "date": "2026-12-28T06:33:28Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The ADR says commit writes every tile inside the selection bounds. Two small selections in opposite corners of a huge canvas would then allocate nearly every tile, against ADR 0001 \u00a73."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1240#issuecomment-8141637410",
+     "number": 1240,
+     "title": "docs(adr 0023): propose the Gradient tool",
+     "date": "2026-12-28T06:33:28Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Rounding the gradient colour to RGBA8 before source-over compositing quantizes twice. White with alpha 0\u21921 over opaque black gives gray 128/alpha 2 instead of 85/alpha 1, which breaks ADR 0002 \u00a72b."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1240#issuecomment-8141637410",
+     "number": 1240,
+     "title": "docs(adr 0023): propose the Gradient tool",
+     "date": "2026-12-28T06:33:28Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "Storing only two resolved colours loses which palette slot each endpoint came from. When Primary and Secondary are equal, a reversed gradient looks like a normal one, and the palette-change live update at line 128 can\u2026"
+    },
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1235#issuecomment-8136993979",
@@ -6907,8 +7008,15 @@
    "ok": true
   },
   "owner": {
-   "count": 5,
+   "count": 6,
    "items": [
+    {
+     "number": 1240,
+     "title": "docs(adr 0023): propose the Gradient tool",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1240",
+     "kind": "PR",
+     "since": "2026-12-28T06:31:28Z"
+    },
     {
      "number": 1235,
      "title": "[AUTOLEVEL] Adjustments \u2192 Auto-Level with Ctrl+Shift+L",
@@ -7240,20 +7348,20 @@
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 451.92,
+     "usd": 455.02,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 218.17
+       "usd": 220.11
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 160.3
+       "usd": 161.17
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 70.99
+       "usd": 71.27
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -7284,7 +7392,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 521
+     "runs": 524
     },
     "anthropic": {
      "billing": "subscription",
@@ -7312,7 +7420,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 701,
+     "runs": 703,
      "price_since": "2026-12-21",
      "price_age_days": 7,
      "price_stale": false
@@ -7328,9 +7436,9 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 334,
-     "tokens": 13639316,
-     "usd": 312.15
+     "runs": 335,
+     "tokens": 13700073,
+     "usd": 311.88
     },
     {
      "provider": "openai",
@@ -7338,7 +7446,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 82,
      "tokens": 1977824,
-     "usd": 45.26
+     "usd": 45.03
     },
     {
      "provider": "google",
@@ -7352,9 +7460,9 @@
      "provider": "openai",
      "role": "audit",
      "label": "Auditor: independent audit (OpenAI)",
-     "runs": 105,
-     "tokens": 4129428,
-     "usd": 94.51
+     "runs": 107,
+     "tokens": 4309730,
+     "usd": 98.11
     },
     {
      "provider": "google",
@@ -7368,7 +7476,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 595,
+     "runs": 597,
      "tokens": null,
      "usd": null
     },
@@ -7520,14 +7628,14 @@
     },
     {
      "date": "2026-12-28",
-     "usd": 5.21
+     "usd": 8.31
     }
    ],
    "complete": true,
-   "usd_30d": 536.8,
-   "usd_7d": 332.08,
-   "usd_per_issue": 1.49,
-   "openai_tokens": 19746568,
+   "usd_30d": 539.9,
+   "usd_7d": 335.18,
+   "usd_per_issue": 1.5,
+   "openai_tokens": 19987627,
    "ok": true
   },
   "throughput": {
