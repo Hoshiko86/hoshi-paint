@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-28T07:06:02+00:00",
+ "generated": "2026-12-28T09:06:07+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "7978909",
  "metrics": {
@@ -791,11 +791,11 @@
     ]
    },
    "main": {
-    "runs": 96,
+    "runs": 95,
     "green": 65,
     "red": 4,
     "red_no_runner": 7,
-    "cancelled": 20,
+    "cancelled": 19,
     "percent": 94.2,
     "percent_with_no_runner": 85.5,
     "last": "success"
@@ -855,7 +855,7 @@
     "last_break": "2026-12-21T21:19:05Z",
     "window_days": 30
    },
-   "red_first_try": 230,
+   "red_first_try": 229,
    "minutes": [
     {
      "job": "Linux",
@@ -902,8 +902,15 @@
     "percent": 93.6
    },
    "stuck": {
-    "open": [],
-    "count": 0,
+    "open": [
+     {
+      "number": 1241,
+      "title": "[SHAPES-3] Arrow, Notched Arrow, Pentagon Arrow and Chevron Arrow shapes",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1241",
+      "hours": 2.2
+     }
+    ],
+    "count": 1,
     "median_ready_to_merge_hours": 0.23,
     "merged": 284
    },
@@ -7348,20 +7355,20 @@
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 455.02,
+     "usd": 456.43,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 220.11
+       "usd": 220.73
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 161.17
+       "usd": 161.77
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 71.27
+       "usd": 71.47
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -7392,7 +7399,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 524
+     "runs": 525
     },
     "anthropic": {
      "billing": "subscription",
@@ -7420,7 +7427,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 703,
+     "runs": 704,
      "price_since": "2026-12-21",
      "price_age_days": 7,
      "price_stale": false
@@ -7438,15 +7445,15 @@
      "label": "Codex: implement an issue",
      "runs": 335,
      "tokens": 13700073,
-     "usd": 311.88
+     "usd": 312.43
     },
     {
      "provider": "openai",
      "role": "fix",
      "label": "Codex: fix a PR after review",
-     "runs": 82,
-     "tokens": 1977824,
-     "usd": 45.03
+     "runs": 83,
+     "tokens": 2004901,
+     "usd": 45.72
     },
     {
      "provider": "google",
@@ -7462,7 +7469,7 @@
      "label": "Auditor: independent audit (OpenAI)",
      "runs": 107,
      "tokens": 4309730,
-     "usd": 98.11
+     "usd": 98.28
     },
     {
      "provider": "google",
@@ -7484,7 +7491,7 @@
      "provider": "anthropic",
      "role": "recheck",
      "label": "Claude: re-check after fixes",
-     "runs": 51,
+     "runs": 52,
      "tokens": null,
      "usd": null
     },
@@ -7628,14 +7635,14 @@
     },
     {
      "date": "2026-12-28",
-     "usd": 8.31
+     "usd": 9.72
     }
    ],
    "complete": true,
-   "usd_30d": 539.9,
-   "usd_7d": 335.18,
+   "usd_30d": 541.31,
+   "usd_7d": 336.59,
    "usd_per_issue": 1.5,
-   "openai_tokens": 19987627,
+   "openai_tokens": 20014704,
    "ok": true
   },
   "throughput": {
