@@ -176,6 +176,26 @@ fn auto_level_stretches_visible_channels_and_preserves_alpha() {
 }
 
 #[test]
+fn auto_level_preserves_channels_with_out_of_range_endpoints() {
+    const WIDE: ParamSpec = ParamSpec {
+        id: "endpoint",
+        kind: ParamKind::Int {
+            min: i32::MIN,
+            max: i32::MAX,
+            default: 0,
+        },
+    };
+    let op = adjustments()[0];
+    for (low, high) in [(i32::MIN, i32::MAX), (i32::MIN, 0), (0, i32::MAX)] {
+        let params = validate(&[WIDE; 6], &[low, high, 0, 100, 0, 255].map(Int)).unwrap();
+        assert_eq!(
+            op.apply(&params, Color::rgba(42, 100, 75, 128)),
+            Color::rgba(42, 255, 75, 128)
+        );
+    }
+}
+
+#[test]
 fn auto_level_uniform_and_empty_layers_are_exact_identities() {
     let op = effects::auto_level_effect();
     for color in [

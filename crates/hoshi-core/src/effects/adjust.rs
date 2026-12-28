@@ -58,7 +58,7 @@ impl PixelOp for AutoLevel {
             return Color::TRANSPARENT;
         }
         let stretch = |v: u8, low: i32, high: i32| {
-            if high <= low {
+            if !(0..=255).contains(&low) || !(0..=255).contains(&high) || high <= low {
                 return v;
             }
             let range = high - low;
