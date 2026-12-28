@@ -179,7 +179,9 @@ has an accessible name, and all text comes from both locales' catalogs.
 
 1. **GRAD-1, core math:** `GradientKind`, `GradientRepeat`, `GradientMode`
    and a pure per-pixel function with exact tests for each type and repeat
-   mode. It depends on nothing.
+   mode. One test pins the single rounding: halfway between white at alpha 0
+   and white at alpha 1, over opaque black, the result is gray 85, not 128.
+   It depends on nothing.
 2. **GRAD-2, core live edit:** `ActiveEdit::Gradient`,
    begin/update/commit/cancel, selection clip, the history label, and the
    budget-failure test. It depends on GRAD-1.
