@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-28T18:40:55+00:00",
+ "generated": "2026-12-28T19:40:23+00:00",
  "timezone": "America/Chicago",
  "jobs": [
   {
@@ -10,21 +10,21 @@
    "what": "Recomputes every number on the health dashboard and the History page.",
    "schedule": "Hourly at :40",
    "next": [
-    "2026-12-28T19:40+00:00",
     "2026-12-28T20:40+00:00",
     "2026-12-28T21:40+00:00",
     "2026-12-28T22:40+00:00",
     "2026-12-28T23:40+00:00",
     "2026-12-29T00:40+00:00",
     "2026-12-29T01:40+00:00",
-    "2026-12-29T02:40+00:00"
+    "2026-12-29T02:40+00:00",
+    "2026-12-29T03:40+00:00"
    ],
    "last": {
-    "at": "2026-12-28T18:05:37Z",
+    "at": "2026-12-28T19:05:34Z",
     "status": "completed",
     "conclusion": "success",
     "event": "workflow_dispatch",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52354206578"
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52364754641"
    }
   },
   {
@@ -54,21 +54,21 @@
    "what": "Refreshes the live Codex view. Also runs whenever an agent or CI run starts or ends.",
    "schedule": "Every 15 minutes",
    "next": [
-    "2026-12-28T18:45+00:00",
-    "2026-12-28T19:00+00:00",
-    "2026-12-28T19:15+00:00",
-    "2026-12-28T19:30+00:00",
     "2026-12-28T19:45+00:00",
     "2026-12-28T20:00+00:00",
     "2026-12-28T20:15+00:00",
-    "2026-12-28T20:30+00:00"
+    "2026-12-28T20:30+00:00",
+    "2026-12-28T20:45+00:00",
+    "2026-12-28T21:00+00:00",
+    "2026-12-28T21:15+00:00",
+    "2026-12-28T21:30+00:00"
    ],
    "last": {
-    "at": "2026-12-28T17:39:39Z",
+    "at": "2026-12-28T18:39:36Z",
     "status": "completed",
     "conclusion": "success",
     "event": "workflow_dispatch",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52349672248"
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52360202339"
    }
   },
   {
@@ -79,21 +79,21 @@
    "what": "Starts the next queued Codex task when a slot is free. Also runs after every merge and Codex run.",
    "schedule": "Every 15 minutes",
    "next": [
-    "2026-12-28T18:45+00:00",
-    "2026-12-28T19:00+00:00",
-    "2026-12-28T19:15+00:00",
-    "2026-12-28T19:30+00:00",
     "2026-12-28T19:45+00:00",
     "2026-12-28T20:00+00:00",
     "2026-12-28T20:15+00:00",
-    "2026-12-28T20:30+00:00"
+    "2026-12-28T20:30+00:00",
+    "2026-12-28T20:45+00:00",
+    "2026-12-28T21:00+00:00",
+    "2026-12-28T21:15+00:00",
+    "2026-12-28T21:30+00:00"
    ],
    "last": {
-    "at": "2026-12-28T18:39:34Z",
+    "at": "2026-12-28T19:39:30Z",
     "status": "completed",
     "conclusion": "success",
     "event": "workflow_dispatch",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52360198193"
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52370684293"
    }
   },
   {
@@ -142,14 +142,14 @@
    "what": "Restarts the dashboard refresh or the Agents page if GitHub skipped their schedule.",
    "schedule": "Hourly at :05",
    "next": [
-    "2026-12-28T19:05+00:00",
     "2026-12-28T20:05+00:00",
     "2026-12-28T21:05+00:00",
     "2026-12-28T22:05+00:00",
     "2026-12-28T23:05+00:00",
     "2026-12-29T00:05+00:00",
     "2026-12-29T01:05+00:00",
-    "2026-12-29T02:05+00:00"
+    "2026-12-29T02:05+00:00",
+    "2026-12-29T03:05+00:00"
    ],
    "last": null
   },
@@ -161,14 +161,14 @@
    "what": "Restarts the Codex queue if it stalls and re-runs CI that never got a Mac.",
    "schedule": "Hourly at :39",
    "next": [
-    "2026-12-28T19:39+00:00",
     "2026-12-28T20:39+00:00",
     "2026-12-28T21:39+00:00",
     "2026-12-28T22:39+00:00",
     "2026-12-28T23:39+00:00",
     "2026-12-29T00:39+00:00",
     "2026-12-29T01:39+00:00",
-    "2026-12-29T02:39+00:00"
+    "2026-12-29T02:39+00:00",
+    "2026-12-29T03:39+00:00"
    ],
    "last": null
   }
