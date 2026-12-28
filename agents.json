@@ -44,18 +44,6 @@
     "blocks": []
    },
    {
-    "pr": 1235,
-    "title": "[AUTOLEVEL] Adjustments \u2192 Auto-Level with Ctrl+Shift+L",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1235",
-    "stage": "fixes",
-    "waits": "Claude: fixes",
-    "auto": true,
-    "opened": "2026-12-28T01:54:32Z",
-    "since": "2026-12-28T01:55:43Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
     "pr": 1180,
     "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1180",
@@ -78,10 +66,22 @@
     "since": "2026-12-27T10:49:06Z",
     "runner_wait_since": null,
     "blocks": []
+   },
+   {
+    "pr": 1235,
+    "title": "[AUTOLEVEL] Adjustments \u2192 Auto-Level with Ctrl+Shift+L",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1235",
+    "stage": "blocked",
+    "waits": "Needs you",
+    "auto": true,
+    "opened": "2026-12-28T01:54:32Z",
+    "since": "2026-12-28T01:56:45Z",
+    "runner_wait_since": null,
+    "blocks": []
    }
   ]
  },
- "generated": "2026-12-28T01:55:46+00:00",
+ "generated": "2026-12-28T02:12:57+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 1,
  "active": 2,
@@ -101,7 +101,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 0,
-   "elapsed_seconds": 67473,
+   "elapsed_seconds": 68504,
    "started": "2026-12-27T07:11:13+00:00",
    "finished": null,
    "run_started": null,
@@ -121,8 +121,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 74,
-   "elapsed_seconds": 74,
+   "active_seconds": 1105,
+   "elapsed_seconds": 1105,
    "started": "2026-12-28T01:54:32+00:00",
    "finished": null,
    "run_started": "2026-12-28T01:54:35Z",
@@ -156,27 +156,6 @@
    "finished": "2026-12-27T06:08:35+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1130"
-  },
-  {
-   "issue": 1122,
-   "title": "[ADJ-10] Hue / Saturation, Sepia, Brightness / Contrast and Black and White round once (no banding)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1122",
-   "pr": 1136,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1136",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 1,
-   "fix_rounds": 1,
-   "audit": null,
-   "active_seconds": 0,
-   "elapsed_seconds": 4140,
-   "started": "2026-12-27T00:50:37+00:00",
-   "finished": "2026-12-27T01:59:37+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1136"
   },
   {
    "issue": 1144,
