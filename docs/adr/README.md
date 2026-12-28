@@ -29,6 +29,7 @@ those documents disagree, the quality gate wins and the ADR must be amended.
 | [0020](0020-hoshi-v3-container.md) | `.hoshi` version 3: compressed tiles and room to grow | Accepted | Smaller files; blend mode, color profile, linear light and 16-bit without another format bump |
 | [0021](0021-path-tool.md) | Path tool: a multi-point line you can bend and close (Hoshi extra) | Accepted | Outlines and closed fills with any number of points, after v0.0.0 |
 | [0022](0022-shape-presets-and-shape-selections.md) | Shape presets made of straight lines, and selections from shapes | Accepted | 17 more Shapes presets in v0.0.0; any shape can become a selection (Hoshi extra) |
+| [0023](0023-gradient-tool.md) | Gradient tool: a two-nub live edit with Paint.NET's seven types | Proposed | Gradient drawing with Color/Transparency modes and repeat modes; multi-stop gradients after v0.0.0 |
 
 Suggested order of work: 0003 (unblocks DRAW-1 cleanly) → 0001 → 0004 → 0002 →
 0005. 0001 and 0004 both touch `Layer`/`State`/history serialization; land

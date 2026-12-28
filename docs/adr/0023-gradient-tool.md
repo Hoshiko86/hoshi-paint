@@ -1,0 +1,214 @@
+# 0023. Gradient tool: a two-nub live edit with Paint.NET's seven types
+
+- Status: Proposed (architect draft, 2026-12-28). Not approved. Whether
+  Gradient joins v0.0.0 is the owner's decision; #24 still says "future".
+- Date: 2026-12-28
+- Deciders: owner (approve), Claude (architect)
+- Related: ADR 0003 (tool framework; `ToolId::Gradient` and the G letter
+  already exist), ADR 0001 §5 (`ActiveEdit`, one live edit, selection clip),
+  ADR 0002 §2b (engine precision rules), ADR 0004 (blend modes), ADR 0011
+  (tool letters), ADR 0013 (tile cache), ADR 0015 (Line/Curve, the closest
+  live-edit precedent), #24 (multi-stop gradients), #51 (TOOL epic),
+  `docs/PARITY.md` (Gradient row, 📋)
+
+## Context
+
+- Gradient is a core Paint.NET tool that Hoshi doesn't have yet.
+  `ToolId::Gradient` and its G letter exist, but there is no button, tool or
+  core support.
+- Paint.NET 5.2's [Gradient tool][gt] (revision 4 Mar 2026, checked
+  2026-12-28) documents:
+  - **Types:** Linear, Linear (Reflected), Diamond, Radial, Conical, Spiral
+    (Clockwise) and Spiral (Anticlockwise).
+  - **Drawing:** drag on the canvas, from the Primary to the Secondary
+    color. Right-drag reverses the colors.
+  - **Nubs:** after release, the gradient can be adjusted by dragging its
+    control nubs. Right-clicking a nub swaps the Primary and Secondary
+    roles.
+  - **Color mode** (the default) affects all color channels and alpha.
+  - **Transparency mode** changes only the active layer's alpha. It fades
+    "from the alpha value of the Primary color to the inverse of the alpha
+    value of the Secondary color".
+  - **Repeat modes:** No Repeat, Repeat Wrapped (hard edges) and Repeat
+    Reflected (mirrored, seamless).
+  - **Blend mode:** the gradient is rendered as if on its own layer with
+    that blend mode.
+- The docs do **not** cover:
+  - the exact math of each type;
+  - the color space used for interpolation;
+  - dithering and antialiasing;
+  - Shift, Ctrl and Alt modifiers;
+  - how a committed gradient ends (Enter, Finish, Esc, tool switch);
+  - whether changing the palette colors updates a live gradient.
+
+  Those are marked **(unconfirmed)** below and listed under Open questions.
+- Line/Curve (ADR 0015) already proved this pattern: draw, adjust nubs,
+  commit, with an `ActiveEdit`, a captured `preview_clip` and one history
+  entry per commit.
+
+[gt]: https://paint.net/doc/latest/GradientTool.html
+
+## Decision
+
+**1. A gradient is its own live edit.** Core gets
+`ActiveEdit::Gradient(ActiveGradient)`:
+
+- `start` and `end` are f64 canvas points.
+- `kind` is `GradientKind`: the seven types.
+- `repeat` is `GradientRepeat`: `None`, `Wrapped` or `Reflected`.
+- `mode` is `GradientMode`: `Color` or `Transparency`.
+- `colors` is `(Color, Color)`, captured from Primary and Secondary when
+  the drag starts. Right-drag stores them swapped.
+- `preview_clip` is the selection coverage, as for shapes and effects.
+
+Draw → adjust → commit, with **one history entry per commit**
+(`HistoryLabel::Gradient`). Cancel restores the layer exactly.
+
+**2. Position along the gradient.** Each pixel center
+`p = (x + 0.5, y + 0.5)` gets a parameter `t`. With `d = end − start`,
+`L = |d|`, and `u` and `v` the coordinates of `p − start` along `d` and
+across it:
+
+- **Linear:** `t = u / L`.
+- **Linear (Reflected):** `t = |u| / L`.
+- **Diamond:** `t = (|u| + |v|) / L` (L1 distance in the rotated frame).
+- **Radial:** `t = |p − start| / L`.
+- **Conical:** `t = |angle(p − start) − angle(d)| / π`, folded into
+  [0, 1]. This is symmetric about the axis **(unconfirmed)**.
+- **Spiral (Clockwise / Anticlockwise):**
+  `t = frac(|p − start| / L ± angle(p − start, d) / 2π)`, with the sign
+  giving the direction **(unconfirmed)**.
+- `L == 0` (a click without a drag) gives no gradient, and nothing is
+  committed.
+
+**Repeat** is applied to `t`:
+
+- `None` clamps it to [0, 1].
+- `Wrapped` takes `frac(t)`.
+- `Reflected` uses a triangle wave, `1 − |1 − (t mod 2)|`.
+- This applies to every type except Conical and Spiral, which are already
+  periodic; there Repeat is ignored **(unconfirmed)**.
+
+**3. Color math (ADR 0002 §2b).** `t` and the interpolation stay in f64,
+and each output channel is rounded once, half up.
+
+- **Color mode:**
+  - The gradient color is `lerp(c₀, c₁, t)` on **premultiplied** sRGB
+    values, un-premultiplied and rounded once. Interpolating premultiplied
+    values keeps a fade to transparent from picking up a dark or tinted
+    fringe from the transparent end's hidden RGB.
+  - The result is composited over the layer pixel (Normal, source-over),
+    as if it were its own layer, which is the documented blend model.
+  - Other blend modes arrive with ADR 0004's tool blend modes, as for
+    Line/Curve.
+- **Transparency mode:**
+  - `g = lerp(a₀, 255 − a₁, t)`, as documented, and the layer's alpha
+    becomes `round(a · g / 255)`. RGB is unchanged.
+  - With the default opaque Primary and Secondary, that fades from opaque
+    to fully transparent.
+  - Hoshi keeps the documented "inverse of the Secondary alpha" rule only
+    if the owner confirms it after review (Open questions).
+- **No dithering in v0.0.0**, which matches the documented feature set.
+  Banding with 8-bit output is a known limit; see Open questions.
+
+**4. Interaction (controller).**
+
+- **Left-drag** from a point not on a nub starts a new gradient from
+  Primary to Secondary, and commits any live one first. **Right-drag**
+  draws from Secondary to Primary.
+- **After release** there are two nubs. Dragging a nub moves that end.
+  **Right-clicking a nub** swaps the two colors.
+- **Shift while dragging** snaps the angle to 15° steps, as Line/Curve and
+  Shapes do **(unconfirmed in Paint.NET's docs)**.
+- **Arrow keys** nudge the whole gradient by 1 px, or 10 px with Ctrl, as
+  Line/Curve does **(unconfirmed)**.
+- **Commit:** Enter, the Finish button, switching tools, or drawing a new
+  gradient. **Esc also commits**, which is Hoshi's standing Paint.NET rule
+  for live edits.
+- **Palette changes** while a gradient is live update its colors in
+  v0.0.0, so picking a color and seeing it applied is one step
+  **(unconfirmed in Paint.NET)**.
+
+**5. Options bar:** type (seven icon buttons), mode (Color/Transparency),
+repeat (three), Finish. Blend mode joins later with ADR 0004. Every control
+has an accessible name, and all text comes from both locales' catalogs.
+
+**6. Rendering.**
+
+- The preview renders through the same tile path as other live edits: each
+  tile is independent, so tiles render in parallel and the ADR 0013 tile
+  cache invalidates only the tiles that change.
+- A committed gradient writes every tile inside the selection bounds, or
+  the whole canvas, under the `memory.rs` budget. A budget failure leaves
+  the layer unchanged.
+
+## Alternatives considered
+
+- **Render the gradient as an effect:** an effect has no nubs or on-canvas
+  adjustment, so it loses Paint.NET's workflow.
+- **Reuse `ActiveShape`:** a shape is a rotated rectangle, and a gradient is
+  two free points with different options. ADR 0015 made the same call for
+  curves.
+- **Interpolate straight sRGB:** that gives dark or tinted fringes when one
+  end is transparent. Premultiplied interpolation avoids them at no extra
+  cost.
+- **Interpolate in linear light:** this is smoother for some color pairs,
+  but it changes the look away from Paint.NET's default. It is an Open
+  question, not the default.
+
+## Consequences
+
+- One new `ActiveEdit` variant, which every exhaustive match must handle.
+- The layer becomes fully allocated within the gradient's bounds. That is
+  expected for a fill, and it is budgeted.
+- Paint.NET's documented feature set is covered. Multi-stop gradients (#24)
+  stay a Hoshi extra for **after v0.0.0**; this design leaves room for
+  them, since `colors` can later become a stop list.
+
+## Implementation slices (to be filed only after approval)
+
+1. **GRAD-1, core math:** `GradientKind`, `GradientRepeat`, `GradientMode`
+   and a pure per-pixel function with exact tests for each type and repeat
+   mode. It depends on nothing.
+2. **GRAD-2, core live edit:** `ActiveEdit::Gradient`,
+   begin/update/commit/cancel, selection clip, the history label, and the
+   budget-failure test. It depends on GRAD-1.
+3. **GRAD-3, controller tool:** `Tool::Gradient`, drag, nubs, right-drag,
+   right-click swap, Shift snap, nudge, commit rules and handle positions.
+   It depends on GRAD-2.
+4. **GRAD-4, desktop:** the Tools button, the G letter, the options bar,
+   catalogs for both locales, and `docs/TOOL_PANELS.md`. It depends on
+   GRAD-3.
+5. **GRAD-5, blend mode:** waits on ADR 0004's tool blend modes, as
+   Line/Curve does.
+
+## Parity notes
+
+- This covers Paint.NET's seven types, both modes, the three repeat modes,
+  right-drag, right-click swap and nub editing. Blend modes follow later
+  (slice 5).
+- **Deliberate difference:** interpolation is premultiplied, so a fade to
+  transparent never darkens. The owner should check this against
+  Paint.NET 5.2.
+- The multi-stop gradient (#24) is a Hoshi extra and stays out of v0.0.0.
+
+## Open questions
+
+1. **v0.0.0:** should the Gradient tool be in v0.0.0? #24 says no today.
+2. **Transparency mode's "inverse of the Secondary alpha":** Paint.NET's
+   docs say the fade goes from Primary's alpha to 255 minus Secondary's
+   alpha. Is that a quirk to drop (fade Primary alpha → Secondary alpha) or
+   behavior to keep? No quirk is copied without the owner's review.
+3. **Conical and Spiral formulas,** and whether Repeat applies to them, need
+   checking against Paint.NET 5.2 output. That is an owner reference task,
+   like the blurs.
+4. **Interpolation space:** keep premultiplied sRGB (proposed), or offer
+   linear light later as a Hoshi extra?
+5. **Antialiasing:** Paint.NET 5.2's toolbar may have an antialiasing toggle
+   for hard edges (Wrapped seams, the Conical seam). The docs don't say.
+   Check in Paint.NET, then decide.
+6. **Dithering** against 8-bit banding: is it out for v0 (proposed, since
+   Paint.NET doesn't document it) or a later extra?
+7. **Modifiers and commit details** marked (unconfirmed): Shift snapping,
+   nudging, Esc, and live palette updates. The owner can confirm them in
+   Paint.NET 5.2 later.
