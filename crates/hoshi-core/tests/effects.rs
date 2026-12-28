@@ -3217,6 +3217,28 @@ fn bokeh_blur_encoded() {
 }
 
 #[test]
+fn bokeh_blur_preserves_hidden_rgb_and_sparse_tiles() {
+    let mut src = PixelStore::new(300, 3, Color::rgba(19, 83, 201, 0));
+    src.set(1, 1, Color::rgba(255, 0, 0, 0)).unwrap();
+    for gamma in [0, 1] {
+        let out = render_layer(bokeh_blur(), &blur_params(2, gamma), &src).unwrap();
+        assert_eq!(out.to_vec(), src.to_vec());
+        assert_eq!(out.allocated_bytes(), src.allocated_bytes());
+    }
+}
+
+#[test]
+fn invert_alpha_reveals_hidden_rgb_after_bokeh_blur() {
+    let src = PixelStore::new(3, 3, Color::rgba(19, 83, 201, 0));
+    let invert = &adjustments()[3];
+    for gamma in [0, 1] {
+        let blurred = render_layer(bokeh_blur(), &blur_params(1, gamma), &src).unwrap();
+        let out = render_layer(invert, &defaults(invert.schema()), &blurred).unwrap();
+        assert_eq!(out.to_vec(), vec![Color::rgba(19, 83, 201, 255); 9]);
+    }
+}
+
+#[test]
 fn bokeh_blur_matches_direct_kernel_across_tiles() {
     let src = histogram_tile_source();
     let rows: Vec<Vec<_>> = (0..300)

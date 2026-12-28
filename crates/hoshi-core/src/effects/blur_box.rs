@@ -221,7 +221,11 @@ impl Effect for BokehBlur {
                     total.add_column(before, -1);
                 }
             }
-            *pixel = total.color();
+            *pixel = if total.has_alpha() {
+                total.color()
+            } else {
+                src.get(x.into(), y.into())
+            };
         }
         Ok(())
     }
