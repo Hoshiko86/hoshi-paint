@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-28T01:06:37+00:00",
+ "generated": "2026-12-28T01:42:16+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "d2c1d27",
+ "sha": "7978909",
  "metrics": {
   "coverage": {
    "crates": [
@@ -48,12 +48,12 @@
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 751
+     "count": 757
     },
     {
      "kind": "UI (headless)",
      "what": "desktop tests on Slint's testing backend",
-     "count": 508
+     "count": 509
     },
     {
      "kind": "Native smoke",
@@ -66,7 +66,7 @@
      "count": 263
     }
    ],
-   "total": 1770,
+   "total": 1777,
    "ci": {
     "executed": 1563,
     "failures": 0,
@@ -325,15 +325,15 @@
    "done_percent": 40.9,
    "as_of": "2026-12-27",
    "doc_changed": "2026-12-27T23:42:09Z",
-   "merged_since": 1,
+   "merged_since": 2,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 433,
-    "with_questions": 56,
-    "percent_clean": 87.1,
-    "questions": 68,
+    "issues": 434,
+    "with_questions": 57,
+    "percent_clean": 86.9,
+    "questions": 69,
     "owner_pings": 24,
     "worst": [
      {
@@ -399,15 +399,15 @@
     ]
    },
    "cycle": {
-    "closed": 359,
+    "closed": 360,
     "median_hours": 0.76,
     "p85_hours": 3.83,
     "in_progress": [
      {
-      "number": 1223,
-      "title": "[BOKEHBLUR] Effects \u2192 Blurs \u2192 Bokeh Blur",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1223",
-      "started": "2026-12-27T23:26:15+00:00"
+      "number": 1231,
+      "title": "[AUTOLEVEL] Adjustments \u2192 Auto-Level with Ctrl+Shift+L",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1231",
+      "started": "2026-12-28T01:16:56+00:00"
      },
      {
       "number": 1145,
@@ -417,16 +417,6 @@
      }
     ],
     "recent": [
-     {
-      "number": 1123,
-      "title": "[FX-15] Gaussian Blur rounds instead of truncating (alpha and encoded RGB)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1123",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-26T23:41:18+00:00",
-      "closed": "2026-12-27T00:50:21+00:00",
-      "cycle_hours": 1.15
-     },
      {
       "number": 1122,
       "title": "[ADJ-10] Hue / Saturation, Sepia, Brightness / Contrast and Black and White round once (no banding)",
@@ -716,6 +706,16 @@
       "started": "2026-12-27T22:25:10+00:00",
       "closed": "2026-12-27T23:25:53+00:00",
       "cycle_hours": 1.01
+     },
+     {
+      "number": 1223,
+      "title": "[BOKEHBLUR] Effects \u2192 Blurs \u2192 Bokeh Blur",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1223",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-27T23:26:15+00:00",
+      "closed": "2026-12-28T01:16:30+00:00",
+      "cycle_hours": 1.84
      }
     ]
    },
@@ -729,13 +729,13 @@
     "count": 3,
     "percent": 0.3,
     "runner": {
-     "count": 100,
-     "percent": 10.0,
+     "count": 101,
+     "percent": 10.1,
      "by_platform": [
       {
        "platform": "macOS",
-       "count": 100,
-       "delay_minutes": 3794.5
+       "count": 101,
+       "delay_minutes": 3831.7
       }
      ]
     },
@@ -743,8 +743,8 @@
      "count": 1,
      "percent": 0.1
     },
-    "infra_reruns": 101,
-    "reruns": 130,
+    "infra_reruns": 102,
+    "reruns": 131,
     "recent": [
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51187613418",
@@ -795,10 +795,10 @@
     "last": "success"
    },
    "together": {
-    "merges": 233,
+    "merges": 234,
     "unseen": 94,
-    "percent": 40.3,
-    "unknown": 1,
+    "percent": 40.2,
+    "unknown": 0,
     "breaks": 2,
     "recent": [
      {
@@ -849,7 +849,7 @@
     "last_break": "2026-12-21T21:19:05Z",
     "window_days": 30
    },
-   "red_first_try": 231,
+   "red_first_try": 230,
    "minutes": [
     {
      "job": "Linux",
@@ -891,21 +891,31 @@
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 296,
-    "ready_first": 277,
+    "reviewed": 295,
+    "ready_first": 276,
     "percent": 93.6
    },
    "stuck": {
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.23,
-    "merged": 287
+    "merged": 286
    },
    "ok": true
   },
   "auditor": {
    "window_days": 90,
    "audits": [
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1235#issuecomment-8136088185",
+     "result": "evaluated",
+     "commit": "b1ac0fefa6a6d67871c33ac09466c7aade135d9b",
+     "tokens": 97854,
+     "date": "2026-12-28T01:56:03Z",
+     "number": 1235,
+     "title": "[AUTOLEVEL] Adjustments \u2192 Auto-Level with Ctrl+Shift+L",
+     "findings": 3
+    },
     {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1232#issuecomment-8133714406",
      "result": "evaluated",
@@ -1937,24 +1947,24 @@
      "findings": 6
     }
    ],
-   "evaluated": 103,
+   "evaluated": 104,
    "not_evaluated": 0,
    "severity": {
     "high": 59,
-    "medium": 189,
-    "low": 78
+    "medium": 190,
+    "low": 80
    },
    "novelty": {
-    "new_valid": 309,
+    "new_valid": 312,
     "new_invalid": 3,
     "already_known": 14,
     "unclear": 0
    },
    "dispositions": {
-    "accepted": 201,
+    "accepted": 202,
     "resolved": 2,
-    "declined": 10,
-    "deferred": 113
+    "declined": 11,
+    "deferred": 114
    },
    "deferred_unfiled": 0,
    "new_valid": [
@@ -3193,9 +3203,54 @@
     {
      "id": "F2",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1232#issuecomment-8133714406"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1235#issuecomment-8136088185"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1235#issuecomment-8136088185"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1235#issuecomment-8136088185"
     }
    ],
    "findings": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1235#issuecomment-8136088185",
+     "number": 1235,
+     "title": "[AUTOLEVEL] Adjustments \u2192 Auto-Level with Ctrl+Shift+L",
+     "date": "2026-12-28T01:56:03Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "auto_level() builds its histogram before begin_effect() runs pointer_up()/finish_edit(), so a pending paste or float is committed after the endpoints were computed from the wrong pixels."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1235#issuecomment-8136088185",
+     "number": 1235,
+     "title": "[AUTOLEVEL] Adjustments \u2192 Auto-Level with Ctrl+Shift+L",
+     "date": "2026-12-28T01:56:03Z",
+     "severity": "low",
+     "disposition": "declined",
+     "issue": null,
+     "summary": "A non-identity Auto-Level maps fully transparent pixels to TRANSPARENT (black RGB), discarding hidden RGB that Invert Alpha could later reveal."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1235#issuecomment-8136088185",
+     "number": 1235,
+     "title": "[AUTOLEVEL] Adjustments \u2192 Auto-Level with Ctrl+Shift+L",
+     "date": "2026-12-28T01:56:03Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1236,
+     "summary": "When all endpoints are identity, Auto-Level still renders a full copy of the layer. Near the memory budget that can fail with an adjustment error even though nothing would change."
+    },
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1232#issuecomment-8133714406",
@@ -6786,8 +6841,15 @@
    "ok": true
   },
   "owner": {
-   "count": 4,
+   "count": 5,
    "items": [
+    {
+     "number": 1235,
+     "title": "[AUTOLEVEL] Adjustments \u2192 Auto-Level with Ctrl+Shift+L",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1235",
+     "kind": "PR",
+     "since": "2026-12-28T01:54:32Z"
+    },
     {
      "number": 1200,
      "title": "Nightly speed trend for the main tools on the dashboard (#1158)",
@@ -7107,25 +7169,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 359,
+   "issues_closed": 360,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 446.71,
+     "usd": 448.03,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 215.56
+       "usd": 215.86
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 158.29
+       "usd": 159.09
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 70.41
+       "usd": 70.62
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -7156,7 +7218,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 516
+     "runs": 518
     },
     "anthropic": {
      "billing": "subscription",
@@ -7184,7 +7246,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 701,
+     "runs": 702,
      "price_since": "2026-12-21",
      "price_age_days": 7,
      "price_stale": false
@@ -7200,9 +7262,9 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 333,
-     "tokens": 13549213,
-     "usd": 312.03
+     "runs": 334,
+     "tokens": 13639316,
+     "usd": 312.01
     },
     {
      "provider": "openai",
@@ -7210,7 +7272,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 80,
      "tokens": 1919960,
-     "usd": 44.22
+     "usd": 43.92
     },
     {
      "provider": "google",
@@ -7224,9 +7286,9 @@
      "provider": "openai",
      "role": "audit",
      "label": "Auditor: independent audit (OpenAI)",
-     "runs": 103,
-     "tokens": 3928322,
-     "usd": 90.47
+     "runs": 104,
+     "tokens": 4026176,
+     "usd": 92.1
     },
     {
      "provider": "google",
@@ -7240,7 +7302,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 596,
+     "runs": 597,
      "tokens": null,
      "usd": null
     },
@@ -7392,14 +7454,14 @@
     },
     {
      "date": "2026-12-28",
-     "usd": 0.0
+     "usd": 1.32
     }
    ],
    "complete": true,
-   "usd_30d": 531.59,
-   "usd_7d": 326.87,
+   "usd_30d": 532.91,
+   "usd_7d": 328.19,
    "usd_per_issue": 1.48,
-   "openai_tokens": 19397495,
+   "openai_tokens": 19585452,
    "ok": true
   },
   "throughput": {
@@ -7509,10 +7571,10 @@
      "codex": 1,
      "claude": 0,
      "owner": 0,
-     "issues_closed": 0,
+     "issues_closed": 1,
      "questions": 0,
      "merged": 1,
-     "median_cycle_hours": null,
+     "median_cycle_hours": 1.84,
      "partial": true
     }
    ],
@@ -7769,7 +7831,7 @@
     "codex": 420,
     "claude": 193,
     "owner": 21,
-    "issues_closed": 429,
+    "issues_closed": 430,
     "per_active_day": 18.1,
     "active_days": 35,
     "days": 59
