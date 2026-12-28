@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-28T14:06:07+00:00",
+ "generated": "2026-12-28T16:06:06+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "7978909",
  "metrics": {
@@ -907,7 +907,7 @@
       "number": 1241,
       "title": "[SHAPES-3] Arrow, Notched Arrow, Pentagon Arrow and Chevron Arrow shapes",
       "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1241",
-      "hours": 7.2
+      "hours": 9.2
      }
     ],
     "count": 1,
@@ -7083,7 +7083,7 @@
     ]
    },
    "updates": {
-    "count": 83,
+    "count": 85,
     "items": [
      "ab_glyph v0.2.32 -> v0.2.33",
      "ahash v0.8.13 -> v0.8.17",
@@ -7434,7 +7434,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 704,
+     "runs": 702,
      "price_since": "2026-12-21",
      "price_age_days": 7,
      "price_stale": false
@@ -7490,7 +7490,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 597,
+     "runs": 595,
      "tokens": null,
      "usd": null
     },
