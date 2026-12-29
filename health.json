@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-29T00:11:28+00:00",
+ "generated": "2026-12-29T02:08:00+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "5beed9d",
+ "sha": "56a9c74",
  "metrics": {
   "coverage": {
    "crates": [
@@ -9,32 +9,32 @@
      "package": "hoshi-core",
      "path": "crates/hoshi-core/",
      "floor": 96,
-     "lines": 13577,
-     "covered": 13295,
-     "percent": 97.92
+     "lines": 13662,
+     "covered": 13371,
+     "percent": 97.87
     },
     {
      "package": "hoshi-controller",
      "path": "crates/hoshi-controller/",
      "floor": 97,
-     "lines": 5247,
-     "covered": 5150,
-     "percent": 98.15
+     "lines": 5261,
+     "covered": 5163,
+     "percent": 98.14
     },
     {
      "package": "hoshi-desktop",
      "path": "apps/desktop/",
      "floor": 82,
-     "lines": 12461,
-     "covered": 11278,
-     "percent": 90.51
+     "lines": 12769,
+     "covered": 11588,
+     "percent": 90.75
     }
    ],
-   "percent": 95.01,
+   "percent": 95.05,
    "source": {
-    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52410118829",
-    "sha": "5beed9d",
-    "date": "2026-12-28T23:39:23Z"
+    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52418727193",
+    "sha": "a469764",
+    "date": "2026-12-29T00:40:00Z"
    },
    "ok": true
   },
@@ -48,12 +48,12 @@
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 757
+     "count": 765
     },
     {
      "kind": "UI (headless)",
      "what": "desktop tests on Slint's testing backend",
-     "count": 509
+     "count": 518
     },
     {
      "kind": "Native smoke",
@@ -63,18 +63,18 @@
     {
      "kind": "Tooling",
      "what": "xtask and scripts/ tests",
-     "count": 263
+     "count": 275
     }
    ],
-   "total": 1777,
+   "total": 1806,
    "ci": {
-    "executed": 1570,
+    "executed": 1587,
     "failures": 0,
-    "seconds": 37.4,
+    "seconds": 59.6,
     "source": {
-     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52410118829",
-     "sha": "5beed9d",
-     "date": "2026-12-28T23:39:23Z"
+     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52418727193",
+     "sha": "a469764",
+     "date": "2026-12-29T00:40:00Z"
     }
    },
    "ok": true
@@ -222,6 +222,198 @@
    ],
    "ok": true
   },
+  "speed": {
+   "date": "2026-12-29",
+   "commit": "be986b6",
+   "cpu_model": "Intel(R) Xeon(R) 6975P-C",
+   "cpus": 4,
+   "rows": [
+    {
+     "key": "move_pixels_400",
+     "label": "Move Selected Pixels, 400\u00d7400, per step",
+     "p50": 15.69,
+     "median_7d": null,
+     "nights": 0,
+     "slower": false,
+     "series": [
+      {
+       "date": "2026-12-29",
+       "p50": 15.688
+      }
+     ]
+    },
+    {
+     "key": "move_pixels_all",
+     "label": "Move Selected Pixels, Select All, per step",
+     "p50": 124.18,
+     "median_7d": null,
+     "nights": 0,
+     "slower": false,
+     "series": [
+      {
+       "date": "2026-12-29",
+       "p50": 124.184
+      }
+     ]
+    },
+    {
+     "key": "move_release_frame",
+     "label": "Releasing a move drag (next frame)",
+     "p50": 23.14,
+     "median_7d": null,
+     "nights": 0,
+     "slower": false,
+     "series": [
+      {
+       "date": "2026-12-29",
+       "p50": 23.135
+      }
+     ]
+    },
+    {
+     "key": "move_finish_frame",
+     "label": "Finishing a move (next frame)",
+     "p50": 36.37,
+     "median_7d": null,
+     "nights": 0,
+     "slower": false,
+     "series": [
+      {
+       "date": "2026-12-29",
+       "p50": 36.374
+      }
+     ]
+    },
+    {
+     "key": "undo_frame",
+     "label": "Undo of Finish (next frame)",
+     "p50": 16.4,
+     "median_7d": null,
+     "nights": 0,
+     "slower": false,
+     "series": [
+      {
+       "date": "2026-12-29",
+       "p50": 16.398
+      }
+     ]
+    },
+    {
+     "key": "wand_click",
+     "label": "Magic Wand click",
+     "p50": 16.45,
+     "median_7d": null,
+     "nights": 0,
+     "slower": false,
+     "series": [
+      {
+       "date": "2026-12-29",
+       "p50": 16.451
+      }
+     ]
+    },
+    {
+     "key": "line_drag",
+     "label": "Line/Curve drag step",
+     "p50": 6.33,
+     "median_7d": null,
+     "nights": 0,
+     "slower": false,
+     "series": [
+      {
+       "date": "2026-12-29",
+       "p50": 6.329
+      }
+     ]
+    },
+    {
+     "key": "rect_drag",
+     "label": "Rectangle drag step",
+     "p50": 6.36,
+     "median_7d": null,
+     "nights": 0,
+     "slower": false,
+     "series": [
+      {
+       "date": "2026-12-29",
+       "p50": 6.362
+      }
+     ]
+    },
+    {
+     "key": "idle_active_shape",
+     "label": "Frame with an active shape, no change",
+     "p50": 4.91,
+     "median_7d": null,
+     "nights": 0,
+     "slower": false,
+     "series": [
+      {
+       "date": "2026-12-29",
+       "p50": 4.907
+      }
+     ]
+    },
+    {
+     "key": "color_change_active_shape",
+     "label": "Color change with an active shape",
+     "p50": 7.0,
+     "median_7d": null,
+     "nights": 0,
+     "slower": false,
+     "series": [
+      {
+       "date": "2026-12-29",
+       "p50": 6.998
+      }
+     ]
+    },
+    {
+     "key": "layer_opacity",
+     "label": "Layer opacity change",
+     "p50": 22.95,
+     "median_7d": null,
+     "nights": 0,
+     "slower": false,
+     "series": [
+      {
+       "date": "2026-12-29",
+       "p50": 22.948
+      }
+     ]
+    },
+    {
+     "key": "pan_step",
+     "label": "Pan step",
+     "p50": 4.94,
+     "median_7d": null,
+     "nights": 0,
+     "slower": false,
+     "series": [
+      {
+       "date": "2026-12-29",
+       "p50": 4.943
+      }
+     ]
+    },
+    {
+     "key": "brush_move",
+     "label": "Brush move",
+     "p50": 5.77,
+     "median_7d": null,
+     "nights": 0,
+     "slower": false,
+     "series": [
+      {
+       "date": "2026-12-29",
+       "p50": 5.766
+      }
+     ]
+    }
+   ],
+   "slower": 0,
+   "ok": true
+  },
   "parity": {
    "areas": [
     {
@@ -325,12 +517,12 @@
    "done_percent": 40.9,
    "as_of": "2026-12-28",
    "doc_changed": "2026-12-28T23:39:20Z",
-   "merged_since": 1,
+   "merged_since": 8,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 437,
+    "issues": 440,
     "with_questions": 57,
     "percent_clean": 87.0,
     "questions": 69,
@@ -399,10 +591,22 @@
     ]
    },
    "cycle": {
-    "closed": 360,
-    "median_hours": 0.76,
-    "p85_hours": 3.83,
+    "closed": 362,
+    "median_hours": 0.77,
+    "p85_hours": 3.96,
     "in_progress": [
+     {
+      "number": 1247,
+      "title": "[OPEN-1] Cap empty tile records when opening a project",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1247",
+      "started": "2026-12-29T01:04:10+00:00"
+     },
+     {
+      "number": 1246,
+      "title": "[MSEL-4] Move Selection skips history when the area is unchanged",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1246",
+      "started": "2026-12-29T01:04:06+00:00"
+     },
      {
       "number": 1239,
       "title": "[SHAPES-3] Arrow, Notched Arrow, Pentagon Arrow and Chevron Arrow shapes",
@@ -422,39 +626,13 @@
       "started": "2026-12-28T01:54:32+00:00"
      },
      {
-      "number": 1231,
-      "title": "[AUTOLEVEL] Adjustments \u2192 Auto-Level with Ctrl+Shift+L",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1231",
-      "started": "2026-12-28T01:16:56+00:00"
-     },
-     {
-      "number": 1145,
-      "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1145",
-      "started": "2026-12-27T06:23:19+00:00"
+      "number": 1093,
+      "title": "[FX-HIDDEN] Adjustments keep the hidden color under fully transparent pixels",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1093",
+      "started": "2026-12-26T09:06:03+00:00"
      }
     ],
     "recent": [
-     {
-      "number": 1122,
-      "title": "[ADJ-10] Hue / Saturation, Sepia, Brightness / Contrast and Black and White round once (no banding)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1122",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-27T00:50:37+00:00",
-      "closed": "2026-12-27T01:59:42+00:00",
-      "cycle_hours": 1.15
-     },
-     {
-      "number": 1144,
-      "title": "[PERF-2] Live edits redraw only the tiles that changed (strokes, shapes, lines, Move Selected Pixels, effect previews)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1144",
-      "questions": 1,
-      "owner_pings": 0,
-      "started": "2026-12-27T01:39:19+00:00",
-      "closed": "2026-12-27T03:09:30+00:00",
-      "cycle_hours": 1.5
-     },
      {
       "number": 1153,
       "title": "[PERF-7] Magic Wand fills whole rows instead of one pixel at a time",
@@ -734,6 +912,26 @@
       "started": "2026-12-27T23:26:15+00:00",
       "closed": "2026-12-28T01:16:30+00:00",
       "cycle_hours": 1.84
+     },
+     {
+      "number": 1231,
+      "title": "[AUTOLEVEL] Adjustments \u2192 Auto-Level with Ctrl+Shift+L",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1231",
+      "questions": 1,
+      "owner_pings": 0,
+      "started": "2026-12-28T01:16:56+00:00",
+      "closed": "2026-12-29T00:38:57+00:00",
+      "cycle_hours": 23.37
+     },
+     {
+      "number": 1145,
+      "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1145",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-27T06:23:19+00:00",
+      "closed": "2026-12-29T00:39:01+00:00",
+      "cycle_hours": 42.26
      }
     ]
    },
@@ -762,7 +960,7 @@
      "percent": 0.1
     },
     "infra_reruns": 102,
-    "reruns": 130,
+    "reruns": 131,
     "recent": [
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51187613418",
@@ -791,19 +989,19 @@
     ]
    },
    "main": {
-    "runs": 95,
+    "runs": 100,
     "green": 66,
     "red": 3,
     "red_no_runner": 7,
-    "cancelled": 19,
+    "cancelled": 24,
     "percent": 95.7,
     "percent_with_no_runner": 86.8,
     "last": "success"
    },
    "together": {
-    "merges": 235,
-    "unseen": 94,
-    "percent": 40.0,
+    "merges": 242,
+    "unseen": 100,
+    "percent": 41.3,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -855,70 +1053,123 @@
     "last_break": "2026-12-21T21:19:05Z",
     "window_days": 30
    },
-   "red_first_try": 228,
+   "red_first_try": 231,
    "minutes": [
     {
      "job": "Linux",
-     "median": 6.6,
-     "runs": 12
+     "median": 6.93,
+     "runs": 8
     },
     {
      "job": "Windows",
-     "median": 12.53,
-     "runs": 12
+     "median": 11.83,
+     "runs": 8
     },
     {
      "job": "ci-ok",
      "median": 0.05,
-     "runs": 11
+     "runs": 8
     },
     {
      "job": "coverage",
-     "median": 8.18,
-     "runs": 12
+     "median": 8.21,
+     "runs": 8
     },
     {
      "job": "macOS",
-     "median": 10.32,
-     "runs": 11
+     "median": 10.09,
+     "runs": 8
     },
     {
      "job": "plan",
      "median": 0.27,
-     "runs": 12
+     "runs": 8
     },
     {
      "job": "project-sync-tests",
-     "median": 0.09,
-     "runs": 12
+     "median": 0.08,
+     "runs": 8
     }
    ],
    "ok": true
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 295,
+    "reviewed": 294,
     "ready_first": 276,
-    "percent": 93.6
+    "percent": 93.9
    },
    "stuck": {
-    "open": [
-     {
-      "number": 1241,
-      "title": "[SHAPES-3] Arrow, Notched Arrow, Pentagon Arrow and Chevron Arrow shapes",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1241",
-      "hours": 17.2
-     }
-    ],
-    "count": 1,
+    "open": [],
+    "count": 0,
     "median_ready_to_merge_hours": 0.23,
-    "merged": 284
+    "merged": 282
    },
    "ok": true
   },
   "auditor": {
    "window_days": 90,
    "audits": [
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1258#issuecomment-8171479603",
+     "result": "evaluated",
+     "commit": "4f5a7a600e9c2adc8f094078ad3ced25df076815",
+     "tokens": null,
+     "date": "2026-12-29T02:16:02Z",
+     "number": 1258,
+     "title": "[OPEN-1] Cap empty tile records when opening a project",
+     "findings": 2
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1249#issuecomment-8171243497",
+     "result": "evaluated",
+     "commit": "dad43adb12a017c9087abd0cee2b682518c0ad9f",
+     "tokens": 56321,
+     "date": "2026-12-29T02:04:58Z",
+     "number": 1249,
+     "title": "Mutation testing: own workflow, 10 runners at a time",
+     "findings": 2
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1249#issuecomment-8171183435",
+     "result": "evaluated",
+     "commit": "5e3718c1005cd4a4952ae8ef7e4e514fc11b8124",
+     "tokens": 50322,
+     "date": "2026-12-29T02:02:10Z",
+     "number": 1249,
+     "title": "Mutation testing: own workflow, 10 runners at a time",
+     "findings": 4
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1243#issuecomment-8170862697",
+     "result": "evaluated",
+     "commit": "14e4a6109e8f5d76556c021bc1d2450c3687ed3f",
+     "tokens": 61821,
+     "date": "2026-12-29T01:46:52Z",
+     "number": 1243,
+     "title": "Auditor: no public issue for a deferral that is the owner's call",
+     "findings": 3
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1249#issuecomment-8170859481",
+     "result": "evaluated",
+     "commit": "b7724de13cd694f56552898ee66e4ead2df0ad50",
+     "tokens": 34783,
+     "date": "2026-12-29T01:46:43Z",
+     "number": 1249,
+     "title": "Mutation testing: own workflow, 10 runners at a time",
+     "findings": 3
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1243#issuecomment-8169418157",
+     "result": "evaluated",
+     "commit": "1f503714546e8e692296870b3665a66b73343a6b",
+     "tokens": 52425,
+     "date": "2026-12-29T00:40:05Z",
+     "number": 1243,
+     "title": "Auditor: no public issue for a deferral that is the owner's call",
+     "findings": 3
+    },
     {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1241#issuecomment-8142172455",
      "result": "evaluated",
@@ -1990,24 +2241,24 @@
      "findings": 6
     }
    ],
-   "evaluated": 107,
+   "evaluated": 113,
    "not_evaluated": 0,
    "severity": {
-    "high": 61,
-    "medium": 194,
-    "low": 83
+    "high": 62,
+    "medium": 202,
+    "low": 91
    },
    "novelty": {
-    "new_valid": 320,
-    "new_invalid": 4,
-    "already_known": 14,
+    "new_valid": 335,
+    "new_invalid": 5,
+    "already_known": 15,
     "unclear": 0
    },
    "dispositions": {
-    "accepted": 208,
+    "accepted": 216,
     "resolved": 2,
-    "declined": 12,
-    "deferred": 116
+    "declined": 13,
+    "deferred": 124
    },
    "deferred_unfiled": 0,
    "new_valid": [
@@ -3290,9 +3541,256 @@
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1241#issuecomment-8142172455"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1243#issuecomment-8169418157"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1243#issuecomment-8169418157"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1243#issuecomment-8169418157"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1249#issuecomment-8170859481"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1249#issuecomment-8170859481"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1243#issuecomment-8170862697"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1243#issuecomment-8170862697"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1243#issuecomment-8170862697"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1249#issuecomment-8171183435"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1249#issuecomment-8171183435"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1249#issuecomment-8171183435"
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1249#issuecomment-8171183435"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1249#issuecomment-8171243497"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1258#issuecomment-8171479603"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1258#issuecomment-8171479603"
     }
    ],
    "findings": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1258#issuecomment-8171479603",
+     "number": 1258,
+     "title": "[OPEN-1] Cap empty tile records when opening a project",
+     "date": "2026-12-29T02:16:02Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1260,
+     "summary": "A V3 file with many identical non-default tiles keeps one coordinate per tile while sharing one pixel buffer, so it dodges the memory budget and forces large synchronous decode and hash work on the UI thread."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1258#issuecomment-8171479603",
+     "number": 1258,
+     "title": "[OPEN-1] Cap empty tile records when opening a project",
+     "date": "2026-12-29T02:16:02Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1261,
+     "summary": "docs/FILE_FORMAT.md does not mention the reader's new limit of 1,024 default-only tile records across all layers, so an independent encoder can write a checksummed V3 file that Hoshi rejects with InvalidData."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1249#issuecomment-8171243497",
+     "number": 1249,
+     "title": "Mutation testing: own workflow, 10 runners at a time",
+     "date": "2026-12-29T02:04:58Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1254,
+     "summary": "If all shards or publication fail, the Schedule page still shows the previous successful score as the last run, with only its date to show staleness."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1249#issuecomment-8171243497",
+     "number": 1249,
+     "title": "Mutation testing: own workflow, 10 runners at a time",
+     "date": "2026-12-29T02:04:58Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1255,
+     "summary": "Manually rerunning an older mutants.yml run after a newer score has published overwrites mutants.json with the older commit's result, dated today."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1249#issuecomment-8171183435",
+     "number": 1249,
+     "title": "Mutation testing: own workflow, 10 runners at a time",
+     "date": "2026-12-29T02:02:10Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "A manual dispatch from a feature branch runs that branch's scripts/health.py with contents: write and can overwrite main's mutants.json on the health branch."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1249#issuecomment-8171183435",
+     "number": 1249,
+     "title": "Mutation testing: own workflow, 10 runners at a time",
+     "date": "2026-12-29T02:02:10Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "`git commit ... || exit 0` hides commit errors, and the push retry loop exits 0 even when all four pushes fail, so nothing is published but the job is green."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1249#issuecomment-8171183435",
+     "number": 1249,
+     "title": "Mutation testing: own workflow, 10 runners at a time",
+     "date": "2026-12-29T02:02:10Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The always() upload sends outcomes.json even from a failed shard, and the aggregator counts files as completed shards, so a failed shard can raise the completed count and skew the score."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1249#issuecomment-8171183435",
+     "number": 1249,
+     "title": "Mutation testing: own workflow, 10 runners at a time",
+     "date": "2026-12-29T02:02:10Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1253,
+     "summary": "The Schedule page derives the mutation run status from the last published score, so a failed weekly run that publishes nothing still shows the previous success."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1243#issuecomment-8170862697",
+     "number": 1243,
+     "title": "Auditor: no public issue for a deferral that is the owner's call",
+     "date": "2026-12-29T01:46:52Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "If all owner-decision label retries and the needs-owner fallback throw, the step aborts before the accepted-finding gate runs, so a codex/* PR with an accepted finding could merge."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1243#issuecomment-8170862697",
+     "number": 1243,
+     "title": "Auditor: no public issue for a deferral that is the owner's call",
+     "date": "2026-12-29T01:46:52Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1251,
+     "summary": "A later Ready verdict in agent-merge.yml removes needs-owner unconditionally, so if the owner-decision label failed and the fallback needs-owner was used, the owner-held finding (which has no issue) loses both discovery\u2026"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1243#issuecomment-8170862697",
+     "number": 1243,
+     "title": "Auditor: no public issue for a deferral that is the owner's call",
+     "date": "2026-12-29T01:46:52Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The dashboard's mixed fixture shows '1 deferred to issues \u00b7 1 held for the owner (1 without an issue)' although neither finding has an issue, and an unfiled ordinary deferral is labelled 'Deferred to an issue'."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1249#issuecomment-8170859481",
+     "number": 1249,
+     "title": "Mutation testing: own workflow, 10 runners at a time",
+     "date": "2026-12-29T01:46:43Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1250,
+     "summary": "Mutation testing still shares the project-health concurrency group and the dashboard job needs mutants, so a longer two-wave run delays dashboard refreshes."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1249#issuecomment-8170859481",
+     "number": 1249,
+     "title": "Mutation testing: own workflow, 10 runners at a time",
+     "date": "2026-12-29T01:46:43Z",
+     "severity": "medium",
+     "disposition": "declined",
+     "issue": null,
+     "summary": "max-parallel 16 leaves 4 of 20 slots free; the auditor wants 10 for more headroom."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1249#issuecomment-8170859481",
+     "number": 1249,
+     "title": "Mutation testing: own workflow, 10 runners at a time",
+     "date": "2026-12-29T01:46:43Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "The public Schedule page still says mutation testing takes about 2.5 hours on 20 runners, which contradicts the new 3-4 hour, 16-at-a-time setting."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1243#issuecomment-8169418157",
+     "number": 1243,
+     "title": "Auditor: no public issue for a deferral that is the owner's call",
+     "date": "2026-12-29T00:40:05Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "If addLabels for owner-decision fails (e.g. 503), the workflow only warns, so an owner-deferred finding has no issue and no label and can go unnoticed."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1243#issuecomment-8169418157",
+     "number": 1243,
+     "title": "Auditor: no public issue for a deferral that is the owner's call",
+     "date": "2026-12-29T00:40:05Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1244,
+     "summary": "The dashboard drops the owner flag when listing findings, so an owner deferral renders as 'Deferred to an issue' / 'deferred to issues' although no issue exists."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1243#issuecomment-8169418157",
+     "number": 1243,
+     "title": "Auditor: no public issue for a deferral that is the owner's call",
+     "date": "2026-12-29T00:40:05Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "summary": "On whole-repository audits the owner-decision label lands on the audit issue, but the docs say the PR gets it, so a PR-only search (is:pr label:owner-decision) misses those."
+    },
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1241#issuecomment-8142172455",
@@ -7015,42 +7513,14 @@
    "ok": true
   },
   "owner": {
-   "count": 6,
+   "count": 2,
    "items": [
     {
-     "number": 1240,
-     "title": "docs(adr 0023): propose the Gradient tool",
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1240",
+     "number": 1249,
+     "title": "Mutation testing: own workflow, 10 runners at a time",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1249",
      "kind": "PR",
-     "since": "2026-12-28T06:31:28Z"
-    },
-    {
-     "number": 1235,
-     "title": "[AUTOLEVEL] Adjustments \u2192 Auto-Level with Ctrl+Shift+L",
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1235",
-     "kind": "PR",
-     "since": "2026-12-28T01:54:32Z"
-    },
-    {
-     "number": 1200,
-     "title": "Nightly speed trend for the main tools on the dashboard (#1158)",
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1200",
-     "kind": "PR",
-     "since": "2026-12-27T10:45:57Z"
-    },
-    {
-     "number": 1180,
-     "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1180",
-     "kind": "PR",
-     "since": "2026-12-27T07:11:13Z"
-    },
-    {
-     "number": 1158,
-     "title": "[PERF-8b] Nightly speed trend for the main tools on the dashboard",
-     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1158",
-     "kind": "issue",
-     "since": "2026-12-27T02:03:43Z"
+     "since": "2026-12-29T01:26:26Z"
     },
     {
      "number": 12,
@@ -7083,7 +7553,7 @@
     ]
    },
    "updates": {
-    "count": 85,
+    "count": 86,
     "items": [
      "ab_glyph v0.2.32 -> v0.2.33",
      "ahash v0.8.13 -> v0.8.17",
@@ -7357,7 +7827,7 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 360,
+   "issues_closed": 362,
    "configured": true,
    "providers": {
     "openai": {
@@ -7406,7 +7876,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 525
+     "runs": 535
     },
     "anthropic": {
      "billing": "subscription",
@@ -7434,7 +7904,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 702,
+     "runs": 711,
      "price_since": "2026-12-21",
      "price_age_days": 8,
      "price_stale": false
@@ -7450,9 +7920,9 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 335,
-     "tokens": 13700073,
-     "usd": 312.43
+     "runs": 339,
+     "tokens": 13844386,
+     "usd": 309.53
     },
     {
      "provider": "openai",
@@ -7460,7 +7930,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 83,
      "tokens": 2004901,
-     "usd": 45.72
+     "usd": 44.83
     },
     {
      "provider": "google",
@@ -7474,9 +7944,9 @@
      "provider": "openai",
      "role": "audit",
      "label": "Auditor: independent audit (OpenAI)",
-     "runs": 107,
-     "tokens": 4309730,
-     "usd": 98.28
+     "runs": 113,
+     "tokens": 4565402,
+     "usd": 102.07
     },
     {
      "provider": "google",
@@ -7490,7 +7960,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 595,
+     "runs": 604,
      "tokens": null,
      "usd": null
     },
@@ -7649,7 +8119,7 @@
    "usd_30d": 541.31,
    "usd_7d": 306.85,
    "usd_per_issue": 1.5,
-   "openai_tokens": 20014704,
+   "openai_tokens": 20414689,
    "ok": true
   },
   "throughput": {
@@ -7756,13 +8226,13 @@
     },
     {
      "week": "2026-12-28",
-     "codex": 1,
-     "claude": 1,
+     "codex": 3,
+     "claude": 6,
      "owner": 0,
-     "issues_closed": 1,
-     "questions": 0,
-     "merged": 2,
-     "median_cycle_hours": 1.84,
+     "issues_closed": 3,
+     "questions": 1,
+     "merged": 9,
+     "median_cycle_hours": 23.37,
      "partial": true
     }
    ],
@@ -8005,7 +8475,7 @@
     },
     {
      "date": "2026-12-29",
-     "merged": 0
+     "merged": 7
     }
    ],
    "best_weeks": [
@@ -8019,13 +8489,13 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 635,
-    "codex": 420,
-    "claude": 194,
+    "merged": 642,
+    "codex": 422,
+    "claude": 199,
     "owner": 21,
-    "issues_closed": 430,
-    "per_active_day": 18.1,
-    "active_days": 35,
+    "issues_closed": 432,
+    "per_active_day": 17.8,
+    "active_days": 36,
     "days": 60
    },
    "ok": true
