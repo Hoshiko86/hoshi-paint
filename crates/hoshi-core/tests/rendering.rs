@@ -1280,6 +1280,10 @@ fn polygon_commits_record_one_named_step() {
         (ShapeKind::FourPointStar, HistoryLabel::FourPointStar),
         (ShapeKind::FivePointStar, HistoryLabel::FivePointStar),
         (ShapeKind::SixPointStar, HistoryLabel::SixPointStar),
+        (ShapeKind::Arrow, HistoryLabel::Arrow),
+        (ShapeKind::NotchedArrow, HistoryLabel::NotchedArrow),
+        (ShapeKind::PentagonArrow, HistoryLabel::PentagonArrow),
+        (ShapeKind::ChevronArrow, HistoryLabel::ChevronArrow),
     ] {
         let mut doc = Document::new(16, 16).unwrap();
         doc.begin_shape(Shape::new(kind, 0, 0, 16, 16, ShapeStyle::Fill(RED)))
@@ -1287,6 +1291,12 @@ fn polygon_commits_record_one_named_step() {
         doc.commit_shape().unwrap();
         assert_eq!(doc.undo_len(), 1);
         assert_eq!(doc.history_steps().last().unwrap().label, label);
+        match kind {
+            ShapeKind::NotchedArrow => assert_eq!(doc.composite(false)[8 * 16].a, 0),
+            ShapeKind::Arrow => assert_eq!(doc.composite(false)[8 * 16].a, 255),
+            ShapeKind::PentagonArrow => assert_eq!(doc.composite(false)[0].a, 255),
+            _ => {}
+        }
     }
 }
 
@@ -1364,5 +1374,65 @@ fn dashed_five_point_star_has_gaps_and_stays_inside() {
             assert_eq!(solid[i], RED);
             assert_eq!(filled[i], RED);
         }
+    }
+}
+
+#[test]
+fn opaque_chevron_corners_leave_the_notch_transparent() {
+    let mut doc = Document::new(50, 60).unwrap();
+    let shape = Shape::new(
+        ShapeKind::ChevronArrow,
+        -15,
+        -20,
+        100,
+        100,
+        ShapeStyle::Fill(RED),
+    );
+    doc.begin_shape(shape).unwrap();
+    let preview = doc.composite(true);
+    for corner in [0, 49, 59 * 50, 60 * 50 - 1] {
+        assert_eq!(preview[corner], RED);
+    }
+    doc.commit_shape().unwrap();
+    assert_eq!(doc.composite(false)[30 * 50], Color::TRANSPARENT);
+    assert!(doc.has_transparency_fast());
+}
+
+#[test]
+fn hard_arrow_fill_matches_pixel_centers() {
+    let mut shape = Shape::new(ShapeKind::Arrow, 14, 19, 20, 10, ShapeStyle::Fill(RED));
+    shape.rendering.antialias = false;
+    for (i, pixel) in render(shape).into_iter().enumerate() {
+        let x = (i % 48) as f64 + 0.5 - 14.;
+        let y = (i / 48) as f64 + 0.5 - 19.;
+        // Include centers on the shaft edges. The head narrows by five
+        // pixels on either side over its eight-pixel length.
+        let shaft = (0.0..=12.).contains(&x) && (2.5..=7.5).contains(&y);
+        let head = x >= 12. && 8. * (y - 5.).abs() <= 5. * (20. - x);
+        assert_eq!(
+            pixel,
+            if shaft || head {
+                RED
+            } else {
+                Color::TRANSPARENT
+            },
+            "{x},{y}"
+        );
+    }
+}
+
+#[test]
+fn horizontally_flipped_arrow_mirrors_every_pixel() {
+    let mut shape = Shape::new(ShapeKind::Arrow, 14, 19, 20, 10, ShapeStyle::Fill(RED));
+    let original = render(shape);
+    shape.flip_horizontal = true;
+    let flipped = render(shape);
+    for (row, mirror) in original
+        .as_chunks::<48>()
+        .0
+        .iter()
+        .zip(flipped.as_chunks::<48>().0)
+    {
+        assert!(row.iter().eq(mirror.iter().rev()));
     }
 }

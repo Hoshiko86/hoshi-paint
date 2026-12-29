@@ -216,7 +216,11 @@ export component ToolOptionsBar inherits Rectangle {
             value == ShapeKindChoice.octagon ? 11 :
             value == ShapeKindChoice.three-point-star ? 12 :
             value == ShapeKindChoice.four-point-star ? 13 :
-            value == ShapeKindChoice.five-point-star ? 14 : 15;
+            value == ShapeKindChoice.five-point-star ? 14 :
+            value == ShapeKindChoice.six-point-star ? 15 :
+            value == ShapeKindChoice.arrow ? 16 :
+            value == ShapeKindChoice.notched-arrow ? 17 :
+            value == ShapeKindChoice.pentagon-arrow ? 18 : 19;
     }
     pure function shape-at(index: int) -> ShapeKindChoice {
         return index == 0 ? ShapeKindChoice.rectangle :
@@ -233,7 +237,11 @@ export component ToolOptionsBar inherits Rectangle {
             index == 11 ? ShapeKindChoice.octagon :
             index == 12 ? ShapeKindChoice.three-point-star :
             index == 13 ? ShapeKindChoice.four-point-star :
-            index == 14 ? ShapeKindChoice.five-point-star : ShapeKindChoice.six-point-star;
+            index == 14 ? ShapeKindChoice.five-point-star :
+            index == 15 ? ShapeKindChoice.six-point-star :
+            index == 16 ? ShapeKindChoice.arrow :
+            index == 17 ? ShapeKindChoice.notched-arrow :
+            index == 18 ? ShapeKindChoice.pentagon-arrow : ShapeKindChoice.chevron-arrow;
     }
     pure function sampling-index(value: PickerSamplingChoice) -> int { return value == PickerSamplingChoice.layer ? 0 : value == PickerSamplingChoice.image ? 1 : 2; }
     pure function sampling-at(index: int) -> PickerSamplingChoice { return index == 0 ? PickerSamplingChoice.layer : index == 1 ? PickerSamplingChoice.image : PickerSamplingChoice.screen; }
@@ -421,7 +429,9 @@ export component ToolOptionsBar inherits Rectangle {
                     Translations.triangle, Translations.right-triangle,
                     Translations.pentagon, Translations.hexagon, Translations.heptagon, Translations.octagon,
                     Translations.three-point-star, Translations.four-point-star,
-                    Translations.five-point-star, Translations.six-point-star];
+                    Translations.five-point-star, Translations.six-point-star,
+                    Translations.arrow, Translations.notched-arrow,
+                    Translations.pentagon-arrow, Translations.chevron-arrow];
                 selected: root.shape-index(ToolOptionsState.shape-kind);
                 selected-index(index) => { ToolOptionsState.select-shape-kind(root.shape-at(index)); }
                 tooltip: ToolOptionsState.shape-kind == ShapeKindChoice.rounded-rectangle ? Translations.rounded-rectangle-tooltip : "";

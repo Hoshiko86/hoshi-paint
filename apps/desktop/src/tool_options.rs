@@ -306,6 +306,10 @@ fn shape(value: ShapeKindChoice) -> ShapeKind {
         ShapeKindChoice::FourPointStar => ShapeKind::FourPointStar,
         ShapeKindChoice::FivePointStar => ShapeKind::FivePointStar,
         ShapeKindChoice::SixPointStar => ShapeKind::SixPointStar,
+        ShapeKindChoice::Arrow => ShapeKind::Arrow,
+        ShapeKindChoice::NotchedArrow => ShapeKind::NotchedArrow,
+        ShapeKindChoice::PentagonArrow => ShapeKind::PentagonArrow,
+        ShapeKindChoice::ChevronArrow => ShapeKind::ChevronArrow,
     }
 }
 fn shape_choice(value: ShapeKind) -> ShapeKindChoice {
@@ -326,6 +330,10 @@ fn shape_choice(value: ShapeKind) -> ShapeKindChoice {
         ShapeKind::FourPointStar => ShapeKindChoice::FourPointStar,
         ShapeKind::FivePointStar => ShapeKindChoice::FivePointStar,
         ShapeKind::SixPointStar => ShapeKindChoice::SixPointStar,
+        ShapeKind::Arrow => ShapeKindChoice::Arrow,
+        ShapeKind::NotchedArrow => ShapeKindChoice::NotchedArrow,
+        ShapeKind::PentagonArrow => ShapeKindChoice::PentagonArrow,
+        ShapeKind::ChevronArrow => ShapeKindChoice::ChevronArrow,
     }
 }
 fn sampling(value: PickerSamplingChoice) -> PickerSampling {

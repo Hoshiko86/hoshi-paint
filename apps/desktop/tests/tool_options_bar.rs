@@ -1211,6 +1211,10 @@ fn shape_dropdown_selects_all_presets_in_order() {
         (ShapeKind::FourPointStar, text.get_four_point_star()),
         (ShapeKind::FivePointStar, text.get_five_point_star()),
         (ShapeKind::SixPointStar, text.get_six_point_star()),
+        (ShapeKind::Arrow, text.get_arrow()),
+        (ShapeKind::NotchedArrow, text.get_notched_arrow()),
+        (ShapeKind::PentagonArrow, text.get_pentagon_arrow()),
+        (ShapeKind::ChevronArrow, text.get_chevron_arrow()),
     ]
     .into_iter()
     .enumerate()
