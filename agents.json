@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 3,
   "slots": 4,
   "up_next": [
    {
@@ -13,19 +13,11 @@
     "held_by": [
      "PR 1259"
     ]
-   },
-   {
-    "issue": 1245,
-    "title": "[FX-NOISE] Reduce Noise weights neighbors by alpha",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1245",
-    "first": false,
-    "state": "next",
-    "waits": "Starts at the next dispatch"
    }
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 2,
   "merge_line": [
    {
     "pr": 1257,
@@ -56,11 +48,11 @@
     "title": "[AUTOLEVEL-2] Auto-Level skips the render when nothing would change",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1259",
     "stage": "ci",
-    "waits": "CI running: merge-after-review / recheck",
+    "waits": "CI running: merge-after-review / merge",
     "auto": true,
     "opened": "2026-12-29T02:14:38Z",
-    "since": "2026-12-29T02:49:17Z",
-    "runner_wait_since": null,
+    "since": "2026-12-29T03:03:46Z",
+    "runner_wait_since": "2026-12-29T03:03:46Z",
     "blocks": [
      1237
     ]
@@ -74,6 +66,18 @@
     "auto": true,
     "opened": "2026-12-28T06:55:49Z",
     "since": "2026-12-29T00:41:04Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
+   {
+    "pr": 1268,
+    "title": "[OPEN-2] Open files in the background with Cancel",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1268",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-29T03:01:38Z",
+    "since": "2026-12-29T03:01:41Z",
     "runner_wait_since": null,
     "blocks": []
    },
@@ -103,11 +107,32 @@
    }
   ]
  },
- "generated": "2026-12-29T03:00:13+00:00",
+ "generated": "2026-12-29T03:05:41+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 0,
- "active": 5,
+ "agents_working": 1,
+ "active": 6,
  "rows": [
+  {
+   "issue": 1248,
+   "title": "[OPEN-2] Open files in the background with Cancel",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1248",
+   "pr": 1268,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1268",
+   "phase": "coding",
+   "label": "Codex is implementing",
+   "agent": true,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 243,
+   "elapsed_seconds": 243,
+   "started": "2026-12-29T03:01:38+00:00",
+   "finished": null,
+   "run_started": "2026-12-29T02:24:42Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52432836067"
+  },
   {
    "issue": 1239,
    "title": "[SHAPES-3] Arrow, Notched Arrow, Pentagon Arrow and Chevron Arrow shapes",
@@ -123,7 +148,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 7236,
-   "elapsed_seconds": 72264,
+   "elapsed_seconds": 72592,
    "started": "2026-12-28T06:55:49+00:00",
    "finished": null,
    "run_started": null,
@@ -144,7 +169,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 2821,
-   "elapsed_seconds": 2895,
+   "elapsed_seconds": 3223,
    "started": "2026-12-29T02:11:58+00:00",
    "finished": null,
    "run_started": null,
@@ -165,7 +190,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 1855,
-   "elapsed_seconds": 2742,
+   "elapsed_seconds": 3070,
    "started": "2026-12-29T02:14:31+00:00",
    "finished": null,
    "run_started": null,
@@ -185,8 +210,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 478,
-   "elapsed_seconds": 478,
+   "active_seconds": 806,
+   "elapsed_seconds": 806,
    "started": "2026-12-29T02:52:15+00:00",
    "finished": null,
    "run_started": "2026-12-29T02:52:18Z",
@@ -206,8 +231,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2735,
-   "elapsed_seconds": 2735,
+   "active_seconds": 3063,
+   "elapsed_seconds": 3063,
    "started": "2026-12-29T02:14:38+00:00",
    "finished": null,
    "run_started": "2026-12-29T02:14:41Z",
