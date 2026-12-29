@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-29T07:05:53+00:00",
+ "generated": "2026-12-29T08:06:18+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "b8be56b",
+ "sha": "e3aa820",
  "metrics": {
   "coverage": {
    "crates": [
@@ -9,9 +9,9 @@
      "package": "hoshi-core",
      "path": "crates/hoshi-core/",
      "floor": 96,
-     "lines": 13842,
-     "covered": 13547,
-     "percent": 97.87
+     "lines": 13858,
+     "covered": 13560,
+     "percent": 97.85
     },
     {
      "package": "hoshi-controller",
@@ -25,16 +25,16 @@
      "package": "hoshi-desktop",
      "path": "apps/desktop/",
      "floor": 82,
-     "lines": 12769,
-     "covered": 11588,
-     "percent": 90.75
+     "lines": 12952,
+     "covered": 11756,
+     "percent": 90.77
     }
    ],
-   "percent": 95.06,
+   "percent": 95.04,
    "source": {
-    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52462693311",
-    "sha": "c955e9a",
-    "date": "2026-12-29T06:14:25Z"
+    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52469846636",
+    "sha": "ca190f4",
+    "date": "2026-12-29T07:06:05Z"
    },
    "ok": true
   },
@@ -43,17 +43,17 @@
     {
      "kind": "Logic (unit)",
      "what": "core and controller unit tests in src/",
-     "count": 235
+     "count": 236
     },
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 796
+     "count": 797
     },
     {
      "kind": "UI (headless)",
      "what": "desktop tests on Slint's testing backend",
-     "count": 518
+     "count": 528
     },
     {
      "kind": "Native smoke",
@@ -66,15 +66,15 @@
      "count": 276
     }
    ],
-   "total": 1839,
+   "total": 1851,
    "ci": {
-    "executed": 1616,
+    "executed": 1626,
     "failures": 0,
-    "seconds": 36.7,
+    "seconds": 58.8,
     "source": {
-     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52462693311",
-     "sha": "c955e9a",
-     "date": "2026-12-29T06:14:25Z"
+     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52469846636",
+     "sha": "ca190f4",
+     "date": "2026-12-29T07:06:05Z"
     }
    },
    "ok": true
@@ -517,14 +517,14 @@
    "done_percent": 40.9,
    "as_of": "2026-12-28",
    "doc_changed": "2026-12-28T23:39:20Z",
-   "merged_since": 22,
+   "merged_since": 23,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 443,
+    "issues": 445,
     "with_questions": 58,
-    "percent_clean": 86.9,
+    "percent_clean": 87.0,
     "questions": 70,
     "owner_pings": 24,
     "worst": [
@@ -591,21 +591,18 @@
     ]
    },
    "cycle": {
-    "closed": 371,
+    "closed": 372,
     "median_hours": 0.8,
     "p85_hours": 4.68,
-    "in_progress": [],
-    "recent": [
+    "in_progress": [
      {
-      "number": 1173,
-      "title": "[SHAPES-1] Diamond, Trapezoid, Parallelogram, Triangle and Right Triangle shapes",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1173",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-27T06:14:25+00:00",
-      "closed": "2026-12-27T09:37:45+00:00",
-      "cycle_hours": 3.39
-     },
+      "number": 1276,
+      "title": "GRAD-2: Gradient live edit in core (begin, adjust, commit, cancel)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1276",
+      "started": "2026-12-29T07:06:24+00:00"
+     }
+    ],
+    "recent": [
      {
       "number": 1138,
       "title": "[FX-17] Pixelate averages the whole cell instead of its four corners",
@@ -895,6 +892,16 @@
       "started": "2026-12-29T02:24:39+00:00",
       "closed": "2026-12-29T07:05:31+00:00",
       "cycle_hours": 4.68
+     },
+     {
+      "number": 1282,
+      "title": "[SHAPES-4] A / Shift+A cycle the shapes; kind changes stick during a drag",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1282",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-29T07:07:49+00:00",
+      "closed": "2026-12-29T07:46:53+00:00",
+      "cycle_hours": 0.65
      }
     ]
    },
@@ -959,12 +966,12 @@
     "cancelled": 25,
     "percent": 95.6,
     "percent_with_no_runner": 86.7,
-    "last": "cancelled"
+    "last": "success"
    },
    "together": {
-    "merges": 256,
+    "merges": 258,
     "unseen": 113,
-    "percent": 44.1,
+    "percent": 43.8,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -1016,16 +1023,16 @@
     "last_break": "2026-12-21T21:19:05Z",
     "window_days": 30
    },
-   "red_first_try": 237,
+   "red_first_try": 236,
    "minutes": [
     {
      "job": "Linux",
-     "median": 6.39,
+     "median": 6.7,
      "runs": 8
     },
     {
      "job": "Windows",
-     "median": 11.61,
+     "median": 12.38,
      "runs": 8
     },
     {
@@ -1035,17 +1042,17 @@
     },
     {
      "job": "coverage",
-     "median": 8.31,
+     "median": 8.82,
      "runs": 8
     },
     {
      "job": "macOS",
-     "median": 9.83,
+     "median": 10.26,
      "runs": 8
     },
     {
      "job": "plan",
-     "median": 0.27,
+     "median": 0.28,
      "runs": 8
     },
     {
@@ -1073,6 +1080,26 @@
   "auditor": {
    "window_days": 90,
    "audits": [
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1289#issuecomment-8178249292",
+     "result": "evaluated",
+     "commit": "0ce3c674face4a0dd0fb4a4c786a65edba1e29c2",
+     "tokens": 110551,
+     "date": "2026-12-29T07:36:01Z",
+     "number": 1289,
+     "title": "GRAD-2: Gradient live edit in core (begin, adjust, commit, cancel)",
+     "findings": 5
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1286#issuecomment-8178138709",
+     "result": "evaluated",
+     "commit": "316945a2c392fed9d02d393cfcf4f85ae73752b6",
+     "tokens": 101768,
+     "date": "2026-12-29T07:31:16Z",
+     "number": 1286,
+     "title": "[SHAPES-4] A / Shift+A cycle the shapes; kind changes stick during a drag",
+     "findings": 2
+    },
     {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1281#issuecomment-8177663970",
      "result": "evaluated",
@@ -2304,24 +2331,24 @@
      "findings": 6
     }
    ],
-   "evaluated": 123,
+   "evaluated": 125,
    "not_evaluated": 0,
    "severity": {
     "high": 68,
-    "medium": 220,
-    "low": 97
+    "medium": 224,
+    "low": 100
    },
    "novelty": {
-    "new_valid": 364,
+    "new_valid": 371,
     "new_invalid": 6,
     "already_known": 15,
     "unclear": 0
    },
    "dispositions": {
-    "accepted": 230,
+    "accepted": 233,
     "resolved": 2,
     "declined": 15,
-    "deferred": 138
+    "deferred": 142
    },
    "deferred_unfiled": 0,
    "owner_held": 0,
@@ -3781,9 +3808,121 @@
     {
      "id": "F4",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1281#issuecomment-8177663970"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1286#issuecomment-8178138709"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1286#issuecomment-8178138709"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1289#issuecomment-8178249292"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1289#issuecomment-8178249292"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1289#issuecomment-8178249292"
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1289#issuecomment-8178249292"
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1289#issuecomment-8178249292"
     }
    ],
    "findings": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1289#issuecomment-8178249292",
+     "number": 1289,
+     "title": "GRAD-2: Gradient live edit in core (begin, adjust, commit, cancel)",
+     "date": "2026-12-29T07:36:01Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1290,
+     "owner": false,
+     "summary": "save_atomic accepts a document with a live gradient, so PNG/JPEG export silently omits the gradient and can replace an existing file with wrong content."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1289#issuecomment-8178249292",
+     "number": 1289,
+     "title": "GRAD-2: Gradient live edit in core (begin, adjust, commit, cancel)",
+     "date": "2026-12-29T07:36:01Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "begin_gradient/adjust_gradient accept NaN/infinite endpoints, so interpolation yields NaN, saturating_u8 gives 0 and commit can erase the selected region."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1289#issuecomment-8178249292",
+     "number": 1289,
+     "title": "GRAD-2: Gradient live edit in core (begin, adjust, commit, cancel)",
+     "date": "2026-12-29T07:36:01Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1291,
+     "owner": false,
+     "summary": "Document::undo and select_layer commit shapes and lines but not a live gradient, so undo returns Ok(false)/errors and layer switching fails with a gradient active."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1289#issuecomment-8178249292",
+     "number": 1289,
+     "title": "GRAD-2: Gradient live edit in core (begin, adjust, commit, cancel)",
+     "date": "2026-12-29T07:36:01Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "Any live gradient disables the opaque-background shortcut in has_transparency_fast, so a huge opaque canvas with a tiny selected gradient scans all pixels."
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1289#issuecomment-8178249292",
+     "number": 1289,
+     "title": "GRAD-2: Gradient live edit in core (begin, adjust, commit, cancel)",
+     "date": "2026-12-29T07:36:01Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "live_tile_revision uses the gradient's bounding box, so two selected islands in opposite corners invalidate all intervening cached tiles on every adjustment."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1286#issuecomment-8178138709",
+     "number": 1286,
+     "title": "[SHAPES-4] A / Shift+A cycle the shapes; kind changes stick during a drag",
+     "date": "2026-12-29T07:31:16Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1287,
+     "owner": false,
+     "summary": "During a shape drag, changing outline width with `]` then cycling the kind makes the next pointer move restore the drag-start width via the gesture snapshot, so the toolbar and the shape disagree."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1286#issuecomment-8178138709",
+     "number": 1286,
+     "title": "[SHAPES-4] A / Shift+A cycle the shapes; kind changes stick during a drag",
+     "date": "2026-12-29T07:31:16Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1288,
+     "owner": false,
+     "summary": "The shape picker tooltip shows only the forward A hint. Shift+A is not discoverable there, and the hint disappears when Rounded Rectangle is selected."
+    },
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1281#issuecomment-8177663970",
@@ -8722,7 +8861,7 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 371,
+   "issues_closed": 372,
    "configured": true,
    "providers": {
     "openai": {
@@ -8771,7 +8910,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 554
+     "runs": 559
     },
     "anthropic": {
      "billing": "subscription",
@@ -8799,7 +8938,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 725,
+     "runs": 728,
      "price_since": "2026-12-21",
      "price_age_days": 8,
      "price_stale": false
@@ -8815,17 +8954,17 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 344,
-     "tokens": 14087824,
-     "usd": 298.47
+     "runs": 346,
+     "tokens": 14232167,
+     "usd": 295.95
     },
     {
      "provider": "openai",
      "role": "fix",
      "label": "Codex: fix a PR after review",
-     "runs": 87,
-     "tokens": 2140913,
-     "usd": 45.36
+     "runs": 88,
+     "tokens": 2189999,
+     "usd": 45.54
     },
     {
      "provider": "google",
@@ -8839,9 +8978,9 @@
      "provider": "openai",
      "role": "audit",
      "label": "Auditor: independent audit (OpenAI)",
-     "runs": 123,
-     "tokens": 5315112,
-     "usd": 112.61
+     "runs": 125,
+     "tokens": 5527431,
+     "usd": 114.94
     },
     {
      "provider": "google",
@@ -8855,7 +8994,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 616,
+     "runs": 618,
      "tokens": null,
      "usd": null
     },
@@ -8863,7 +9002,7 @@
      "provider": "anthropic",
      "role": "recheck",
      "label": "Claude: re-check after fixes",
-     "runs": 53,
+     "runs": 54,
      "tokens": null,
      "usd": null
     },
@@ -9014,7 +9153,7 @@
    "usd_30d": 541.31,
    "usd_7d": 306.85,
    "usd_per_issue": 1.46,
-   "openai_tokens": 21543849,
+   "openai_tokens": 21949597,
    "ok": true
   },
   "throughput": {
@@ -9121,13 +9260,13 @@
     },
     {
      "week": "2026-12-28",
-     "codex": 12,
+     "codex": 14,
      "claude": 11,
      "owner": 0,
-     "issues_closed": 12,
+     "issues_closed": 13,
      "questions": 2,
-     "merged": 23,
-     "median_cycle_hours": 14.03,
+     "merged": 25,
+     "median_cycle_hours": 4.68,
      "partial": true
     }
    ],
@@ -9370,7 +9509,7 @@
     },
     {
      "date": "2026-12-29",
-     "merged": 21
+     "merged": 23
     }
    ],
    "best_weeks": [
@@ -9384,12 +9523,12 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 656,
-    "codex": 431,
+    "merged": 658,
+    "codex": 433,
     "claude": 204,
     "owner": 21,
-    "issues_closed": 441,
-    "per_active_day": 18.2,
+    "issues_closed": 442,
+    "per_active_day": 18.3,
     "active_days": 36,
     "days": 60
    },
