@@ -558,6 +558,16 @@ jobs:
               core.warning(`Could not check for a merge race: ${e.message}`);
             }
             if (verified) {
+              // Another PR may have merged since the check: then main is unchecked again.
+              try {
+                const { data: head } = await github.rest.git.getRef({ owner, repo, ref: 'heads/main' });
+                verified = head.object.sha === merged.sha;
+              } catch (e) {
+                verified = false;
+                core.warning(`Could not re-read main: ${e.message}`);
+              }
+            }
+            if (verified) {
               try {
                 await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: 'codex-dispatch.yml', ref: 'main' });
               } catch (e) {
