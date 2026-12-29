@@ -34,7 +34,9 @@ impl Document {
         let Some(ActiveEdit::MoveSelection { base, preview }) = &self.active else {
             return Err(Error::NoActiveSelectionDrag);
         };
-        let changed = preview.as_ref().is_some_and(|next| next != base);
+        let changed = preview
+            .as_ref()
+            .is_some_and(|next| !next.same_outline(base));
         if changed {
             let before = self.state.clone();
             self.state.selection = preview.clone();
