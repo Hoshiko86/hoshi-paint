@@ -1,4 +1,4 @@
-use hoshi_core::{Color, Document};
+use hoshi_core::{Color, Document, ShapeKind};
 use hoshi_desktop::key_position::simulate_press;
 use hoshi_desktop::{
     AppPanels, AppWindow, ClipboardCommand, EffectDialogState, ImageDialog, LayersText, ToolsText,
@@ -172,6 +172,33 @@ fn shortcuts_reach_the_application_from_an_in_window_floating_panel_button() {
 }
 
 #[test]
+fn shape_shortcuts_require_shapes_and_an_open_document() {
+    let app = app();
+    let ui = &app.ui;
+    let cycle = |reverse| ui.invoke_shortcut("a".into(), false, reverse, false, false);
+    assert!(cycle(false));
+    assert_eq!(
+        app.controller.borrow().shape_kind(),
+        ShapeKind::RoundedRectangle
+    );
+    assert!(cycle(true));
+    assert_eq!(app.controller.borrow().shape_kind(), ShapeKind::Rectangle);
+
+    tap(ui, "b");
+    assert_eq!(ui.get_selected_tool(), "paintbrush");
+    assert!(!cycle(false));
+    assert_eq!(app.controller.borrow().shape_kind(), ShapeKind::Rectangle);
+
+    ui.invoke_choose_tool("shapes".into());
+    let id = app.controller.borrow().active_id().unwrap();
+    app.controller.borrow_mut().close_discard(id).unwrap();
+    refresh_workspace(ui, &app.controller);
+    assert!(!cycle(true));
+    assert_eq!(app.controller.borrow().shape_kind(), ShapeKind::Rectangle);
+    ui.hide().unwrap();
+}
+
+#[test]
 fn layer_name_keeps_text_input_and_escape_does_not_commit() {
     let app = app();
     let ui = &app.ui;
@@ -182,6 +209,8 @@ fn layer_name_keeps_text_input_and_escape_does_not_commit() {
     );
     press(ui, position);
     release(ui, position);
+    assert!(!ui.invoke_shortcut("a".into(), false, false, false, false));
+    assert_eq!(app.controller.borrow().shape_kind(), ShapeKind::Rectangle);
     tap(ui, Key::Escape);
     assert!(app.controller.borrow().document().active_shape().is_some());
     assert_eq!(app.controller.borrow().document().undo_len(), 0);

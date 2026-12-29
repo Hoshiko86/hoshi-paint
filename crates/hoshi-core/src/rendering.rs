@@ -81,6 +81,30 @@ pub struct Shape {
 }
 
 impl ShapeKind {
+    /// All presets in declaration order for the shape picker and keyboard cycling.
+    pub const ALL: [Self; 20] = [
+        Self::Rectangle,
+        Self::RoundedRectangle,
+        Self::Ellipse,
+        Self::Diamond,
+        Self::Trapezoid,
+        Self::Parallelogram,
+        Self::Triangle,
+        Self::RightTriangle,
+        Self::Pentagon,
+        Self::Hexagon,
+        Self::Heptagon,
+        Self::Octagon,
+        Self::ThreePointStar,
+        Self::FourPointStar,
+        Self::FivePointStar,
+        Self::SixPointStar,
+        Self::Arrow,
+        Self::NotchedArrow,
+        Self::PentagonArrow,
+        Self::ChevronArrow,
+    ];
+
     /// Whether covered corners imply coverage of the entire enclosed region.
     pub fn is_convex(self) -> bool {
         match self {
@@ -230,5 +254,36 @@ impl RenderOptions {
             }
         }
         self
+    }
+}
+
+#[test]
+fn shape_presets_include_every_kind_once_in_declaration_order() {
+    assert_eq!(ShapeKind::ALL.len(), 20);
+    for (index, kind) in ShapeKind::ALL.into_iter().enumerate() {
+        let expected = match kind {
+            ShapeKind::Rectangle => 0,
+            ShapeKind::RoundedRectangle => 1,
+            ShapeKind::Ellipse => 2,
+            ShapeKind::Diamond => 3,
+            ShapeKind::Trapezoid => 4,
+            ShapeKind::Parallelogram => 5,
+            ShapeKind::Triangle => 6,
+            ShapeKind::RightTriangle => 7,
+            ShapeKind::Pentagon => 8,
+            ShapeKind::Hexagon => 9,
+            ShapeKind::Heptagon => 10,
+            ShapeKind::Octagon => 11,
+            ShapeKind::ThreePointStar => 12,
+            ShapeKind::FourPointStar => 13,
+            ShapeKind::FivePointStar => 14,
+            ShapeKind::SixPointStar => 15,
+            ShapeKind::Arrow => 16,
+            ShapeKind::NotchedArrow => 17,
+            ShapeKind::PentagonArrow => 18,
+            ShapeKind::ChevronArrow => 19,
+        };
+        assert_eq!(index, expected, "{kind:?}");
+        assert_eq!(index, kind as usize, "{kind:?}");
     }
 }

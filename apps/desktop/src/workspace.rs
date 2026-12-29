@@ -801,6 +801,29 @@ mod tests {
     }
 
     #[test]
+    fn cycling_wraps_and_updates_the_live_shape_without_history() {
+        let mut workspace = Workspace::default();
+        workspace.set_shape_kind(ShapeKind::ChevronArrow).unwrap();
+        let controller = workspace.active_mut().unwrap();
+        controller.pointer_down(40., 40.).unwrap();
+        controller.pointer_move(140., 100.).unwrap();
+        controller.pointer_up().unwrap();
+        let mut expected = controller.document().active_shape().unwrap();
+
+        for (reverse, kind) in [
+            (false, ShapeKind::Rectangle),
+            (true, ShapeKind::ChevronArrow),
+        ] {
+            workspace.cycle_shape_kind(reverse).unwrap();
+            assert_eq!(workspace.shape_kind(), kind);
+            expected.kind = kind;
+            let document = workspace.active().unwrap().document();
+            assert_eq!(document.active_shape(), Some(expected));
+            assert_eq!(document.undo_len(), 0);
+        }
+    }
+
+    #[test]
     fn no_tab_settings_are_stored() {
         let mut workspace = Workspace::default();
         let id = workspace.active_id().unwrap();

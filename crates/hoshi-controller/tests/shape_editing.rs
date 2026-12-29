@@ -526,3 +526,23 @@ fn handle_hit_radius_applies_to_line_nubs_and_bounds_at_zoom() {
         assert_eq!((start.x, end.x), expected_ends);
     }
 }
+
+#[test]
+fn kind_changes_survive_the_next_resize_rotate_and_move_steps() {
+    for handle_kind in [
+        Some(HandleKind::Resize(ResizeHandle::BottomRight)),
+        Some(HandleKind::Rotate),
+        None,
+    ] {
+        let mut c = editable();
+        let (x, y) = handle_kind.map_or((60., 60.), |kind| handle(&c, kind));
+        c.pointer_down(x, y).unwrap();
+        c.set_shape_kind(ShapeKind::Ellipse).unwrap();
+        c.pointer_move(x + 20., y + 10.).unwrap();
+        assert_eq!(
+            c.document().active_shape().unwrap().kind,
+            ShapeKind::Ellipse,
+            "{handle_kind:?}"
+        );
+    }
+}

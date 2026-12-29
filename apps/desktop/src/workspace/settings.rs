@@ -108,6 +108,21 @@ impl Workspace {
         Ok(())
     }
 
+    /// Selects the adjacent shared shape preset, wrapping at either end.
+    pub fn cycle_shape_kind(&mut self, reverse: bool) -> Result<(), WorkspaceError> {
+        let kinds = ShapeKind::ALL;
+        let current = self.shape_kind();
+        let index = kinds
+            .iter()
+            .position(|&kind| kind == current)
+            .ok_or(ControllerError::InvalidInput)?;
+        let step = if reverse { kinds.len() - 1 } else { 1 };
+        let next = kinds
+            .get((index + step) % kinds.len())
+            .ok_or(ControllerError::InvalidInput)?;
+        self.set_shape_kind(*next)
+    }
+
     /// Rejects out-of-range edits before the controller can cap the radius.
     pub fn set_corner_radius(&mut self, radius: f64) -> Result<(), WorkspaceError> {
         if !(0.0..=1000.0).contains(&radius) {

@@ -168,6 +168,10 @@ pub(crate) enum Command {
     SwitchColorSlot,
     SwapColors,
     ResetColors,
+    /// Advances or reverses the preset while Shapes is active.
+    CycleShape {
+        reverse: bool,
+    },
     /// Commits a live edit; with `deselect` (Enter, like Paint.NET) it then
     /// clears the selection.
     Commit {
@@ -848,6 +852,20 @@ mod tests {
             ),
             (
                 "a",
+                false,
+                false,
+                false,
+                Command::CycleShape { reverse: false },
+            ),
+            (
+                "A",
+                false,
+                true,
+                false,
+                Command::CycleShape { reverse: true },
+            ),
+            (
+                "a",
                 true,
                 false,
                 false,
@@ -1029,7 +1047,7 @@ mod tests {
             let chord = Chord::from_event(&key.to_string(), ctrl, shift, alt, false).unwrap();
             assert_eq!(command(chord), None, "{chord:?}");
         }
-        for key in ('a'..='z').filter(|key| !matches!(key, 'c' | 'x' | 'd')) {
+        for key in ('a'..='z').filter(|key| !matches!(key, 'a' | 'c' | 'x' | 'd')) {
             for reverse in [false, true] {
                 let chord = Chord {
                     shift: reverse,

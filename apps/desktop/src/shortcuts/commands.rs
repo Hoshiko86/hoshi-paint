@@ -86,6 +86,16 @@ pub(super) fn run(
         Command::SwitchColorSlot => ui.invoke_select_color_slot(1 - ui.get_color_slot()),
         Command::SwapColors => ui.invoke_swap_colors(),
         Command::ResetColors => ui.invoke_reset_colors(),
+        Command::CycleShape { reverse } => {
+            if !ui.get_has_document()
+                || ToolId::from_key(ui.get_selected_tool().as_str()) != Some(ToolId::Shapes)
+                || text_input_has_focus(ui.window())
+            {
+                return false;
+            }
+            ui.global::<crate::ToolOptionsState>()
+                .invoke_cycle_shape_kind(reverse);
+        }
         Command::TogglePanel(panel) => toggle_panel(ui, panel),
         Command::ResetLayout => layout::reset(ui, None),
         Command::ResetPanel(panel) => layout::reset(ui, Some(panel)),

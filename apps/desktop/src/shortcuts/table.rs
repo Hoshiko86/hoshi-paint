@@ -7,6 +7,7 @@ mod image;
 mod layers;
 mod panels;
 mod scroll;
+mod shapes;
 mod zoom;
 
 use super::{Chord, Command};
@@ -37,6 +38,7 @@ pub(super) const TABLES: &[&[(Chord, Command)]] = &[
     image::TABLE,
     adjustments::TABLE,
     colors::TABLE,
+    shapes::TABLE,
     commit::TABLE,
     layers::TABLE,
     panels::TABLE,
@@ -56,6 +58,7 @@ fn bindings_include_each_area_in_order_then_tool_letters() {
         image::TABLE,
         adjustments::TABLE,
         colors::TABLE,
+        shapes::TABLE,
         commit::TABLE,
         layers::TABLE,
         panels::TABLE,
