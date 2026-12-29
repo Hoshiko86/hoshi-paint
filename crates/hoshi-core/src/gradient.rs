@@ -2,7 +2,7 @@
 
 use std::f64::consts::{PI, TAU};
 
-use crate::{Color, convert::saturating_u8, geometry::Point};
+use crate::{Color, convert::saturating_u8, geometry::Point, gradient_noise::BLUE_NOISE};
 
 /// Geometry used to measure progress from the start point.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -114,11 +114,7 @@ impl Gradient {
             return under;
         };
         let [start, end] = self.colors;
-        let phase = 0.7548776662466927 * f64::from(x) + 0.5698402909980532 * f64::from(y);
-        let write = |value: f64, k: u32| {
-            let d = (phase + f64::from(k) / 4.0).fract();
-            saturating_u8(value + d)
-        };
+        let write = |value: f64, k: u32| saturating_u8(value + threshold(x, y, k));
         if self.mode == GradientMode::Transparency {
             let g = (1.0 - t) * f64::from(start.a) + t * f64::from(255 - end.a);
             let alpha = f64::from(under.a) * (1.0 - coverage + coverage * g / 255.0);
@@ -148,4 +144,17 @@ impl Gradient {
             write(alpha * 255.0, 3),
         )
     }
+}
+
+/// Blue-noise threshold in [0, 1) for channel `k` at a document pixel
+/// (ADR 0023 §3). Each channel reads the table at its own offset.
+pub fn threshold(x: u32, y: u32, k: u32) -> f64 {
+    let column = (x % 64 + 17 * (k % 4)) % 64;
+    let row = (y % 64 + 31 * (k % 4)) % 64;
+    let rank = usize::try_from(row * 64 + column)
+        .ok()
+        .and_then(|index| BLUE_NOISE.get(index))
+        .copied()
+        .unwrap_or(2048);
+    (f64::from(rank) + 0.5) / 4096.0
 }

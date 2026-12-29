@@ -1,4 +1,7 @@
-use hoshi_core::{Color, Gradient, GradientKind, GradientMode, GradientRepeat, geometry::Point};
+use hoshi_core::{
+    Color, Gradient, GradientKind, GradientMode, GradientRepeat, geometry::Point,
+    gradient::threshold,
+};
 
 const BLACK: Color = Color::rgba(0, 0, 0, 255);
 const WHITE: Color = Color::rgba(255, 255, 255, 255);
@@ -140,9 +143,15 @@ fn check_ramp(end: Point, coordinates: impl Fn(u32, u32) -> (u32, u32)) {
     let mut column_bias = vec![[0.0_f64; 3]; 4096];
     for j in 0..64 {
         let row: Vec<_> = (0..4096).map(|i| sample(i, j)).collect();
-        assert!(row.chunk_by(|a, b| a == b).all(|run| run.len() <= 128));
+        assert!(row.chunk_by(|a, b| a == b).all(|run| run.len() <= 160));
+        // Disjoint 64-px window means never step down along the ramp.
+        let sums: Vec<u32> = row
+            .chunks(64)
+            .map(|chunk| chunk.iter().map(|pixel| u32::from(pixel.r)).sum())
+            .collect();
+        assert!(sums.windows(2).all(|pair| pair[0] <= pair[1]));
         let errors: Vec<_> = (0..).zip(row).map(|(i, pixel)| error(i, pixel)).collect();
-        check_windows(&errors, 0.1);
+        check_windows(&errors, 0.25);
         for (column, e) in column_bias.iter_mut().zip(errors) {
             for (mean, value) in column.iter_mut().zip(e) {
                 *mean += value / 64.0;
@@ -150,7 +159,7 @@ fn check_ramp(end: Point, coordinates: impl Fn(u32, u32) -> (u32, u32)) {
         }
     }
     for column in &column_bias {
-        assert!(column.iter().all(|bias| bias.abs() <= 0.1));
+        assert!(column.iter().all(|bias| bias.abs() <= 0.25));
     }
     // Each window of 64 column means covers one 64×64 square.
     check_windows(&column_bias, 0.01);
@@ -158,7 +167,7 @@ fn check_ramp(end: Point, coordinates: impl Fn(u32, u32) -> (u32, u32)) {
         let path: Vec<_> = (0..4096)
             .map(|i| error(i, sample(i, i / divisor)))
             .collect();
-        check_windows(&path, 0.1);
+        check_windows(&path, 0.25);
     }
 }
 
@@ -274,20 +283,29 @@ fn fractional_coverage_scales_source_before_compositing() {
 }
 
 #[test]
-fn each_channel_uses_its_r2_threshold() {
+fn thresholds_are_a_blue_noise_permutation_offset_per_channel() {
+    let mut seen = vec![false; 4096];
+    for y in 0..64 {
+        for x in 0..64 {
+            let d = threshold(x, y, 0);
+            assert!((0.0..1.0).contains(&d));
+            let rank = (d * 4096.0 - 0.5).round();
+            assert_eq!(rank, d * 4096.0 - 0.5, "ranks are whole numbers");
+            let index = hoshi_core::convert::saturating_usize(rank);
+            assert!(!seen[index], "rank {rank} repeats");
+            seen[index] = true;
+        }
+    }
+    assert_eq!(threshold(70, 130, 0), threshold(6, 2, 0), "the table wraps");
+    for k in 0..4 {
+        assert_eq!(threshold(5, 9, k), threshold(5 + 17 * k, 9 + 31 * k, 0));
+    }
     let g = Gradient {
         colors: [WHITE; 2],
         ..LINEAR
     };
     for (x, y) in [(0, 0), (12, 8), (76, 72), (4095, 63)] {
-        let expected = |k: u32| {
-            let d = (0.7548776662466927 * f64::from(x)
-                + 0.5698402909980532 * f64::from(y)
-                + f64::from(k) / 4.0)
-                .fract();
-            assert!((0.0..1.0).contains(&d));
-            if d >= 0.25 { 64 } else { 63 }
-        };
+        let expected = |k: u32| if threshold(x, y, k) >= 0.25 { 64 } else { 63 };
         // Quarter coverage yields 63.75 for RGB over black and alpha over clear.
         assert_eq!(
             g.render_pixel(x, y, BLACK, 0.25),
@@ -297,5 +315,68 @@ fn each_channel_uses_its_r2_threshold() {
             g.render_pixel(x, y, Color::TRANSPARENT, 0.25).a,
             expected(3)
         );
+    }
+}
+
+#[test]
+fn angled_ramp_has_no_bias_or_tint() {
+    let g = Gradient {
+        start: Point::new(0.5, 0.5),
+        end: Point::new(255.5, 447.5),
+        colors: [BLACK, WHITE],
+        ..LINEAR
+    };
+    let (dx, dy) = (255.0, 447.0);
+    let length2 = dx * dx + dy * dy;
+    for by in 0..4 {
+        for bx in 0..4 {
+            let mut sums = [0.0_f64; 3];
+            let mut exact = 0.0;
+            for y in by * 64..by * 64 + 64 {
+                for x in bx * 64..bx * 64 + 64 {
+                    let (px, py) = (f64::from(x), f64::from(y));
+                    let t = ((px * dx + py * dy) / length2).clamp(0.0, 1.0);
+                    exact += 255.0 * t;
+                    let pixel = g.render_pixel(x, y, Color::TRANSPARENT, 1.0);
+                    for (sum, c) in sums.iter_mut().zip([pixel.r, pixel.g, pixel.b]) {
+                        *sum += f64::from(c);
+                    }
+                }
+            }
+            let means = sums.map(|sum| sum / 4096.0);
+            let exact = exact / 4096.0;
+            for mean in means {
+                assert!(
+                    (mean - exact).abs() <= 0.03,
+                    "block {bx},{by}: {means:?} vs {exact}"
+                );
+            }
+            let spread = means.iter().copied().fold(f64::MIN, f64::max)
+                - means.iter().copied().fold(f64::MAX, f64::min);
+            assert!(spread <= 0.03, "block {bx},{by} tint: {means:?}");
+        }
+    }
+}
+
+#[test]
+fn equal_translucent_colors_keep_their_mean_over_black() {
+    let color = Color::rgba(1, 1, 1, 128);
+    let g = Gradient {
+        colors: [color; 2],
+        ..LINEAR
+    };
+    let exact = 128.0 / 255.0;
+    let mut sums = [0.0_f64; 3];
+    for y in 0..64 {
+        for x in 0..64 {
+            let pixel = g.render_pixel(x, y, BLACK, 1.0);
+            assert_eq!(pixel.a, 255);
+            for (sum, c) in sums.iter_mut().zip([pixel.r, pixel.g, pixel.b]) {
+                *sum += f64::from(c);
+            }
+        }
+    }
+    for sum in sums {
+        assert!((sum / 4096.0 - exact).abs() <= 0.01, "{sums:?}");
     }
 }

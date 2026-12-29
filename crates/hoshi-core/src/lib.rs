@@ -39,6 +39,7 @@ mod composite_tile;
 pub use composite_tile::TileSignature;
 pub mod geometry;
 pub mod gradient;
+mod gradient_noise;
 pub use gradient::{Gradient, GradientKind, GradientMode, GradientRepeat};
 mod layer;
 pub use layer::Layer;
