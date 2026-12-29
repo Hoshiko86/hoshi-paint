@@ -181,11 +181,13 @@ pub enum HistoryLabel {
     Exposure,
     /// Adjusted color temperature and tint.
     TemperatureTint,
+    /// Adjusted highlights and shadows using local luminance.
+    HighlightsShadows,
 }
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 95] = [
+    pub const ALL: [Self; 96] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -281,6 +283,7 @@ impl HistoryLabel {
         Self::Gradient,
         Self::Exposure,
         Self::TemperatureTint,
+        Self::HighlightsShadows,
     ];
 }
 
@@ -597,6 +600,7 @@ mod tests {
             HistoryLabel::Gradient => 92,
             HistoryLabel::Exposure => 93,
             HistoryLabel::TemperatureTint => 94,
+            HistoryLabel::HighlightsShadows => 95,
         }
     }
 

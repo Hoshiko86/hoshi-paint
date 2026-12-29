@@ -43,6 +43,7 @@ catalog_keys! {
         history_gradient,
         history_heptagon,
         history_hexagon,
+        history_highlights_shadows,
         history_hue_saturation,
         history_import_from_file,
         history_invert_alpha,

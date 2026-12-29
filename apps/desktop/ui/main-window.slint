@@ -50,7 +50,7 @@ export enum ClipboardCommand {
 }
 export enum SelectionCommand { select-all, deselect, invert, erase, fill, crop }
 export struct EffectIds {
-    auto-level: string, black-and-white: string, brightness-contrast: string, curves: string, exposure: string, hue-saturation: string,
+    auto-level: string, black-and-white: string, brightness-contrast: string, curves: string, exposure: string, highlights-shadows: string, hue-saturation: string,
     invert-alpha: string, invert-colors: string, levels: string, posterize: string, sepia: string, temperature-tint: string, bokeh-blur: string, fragment: string, gaussian-blur: string, median: string, motion-blur: string, radial-blur: string, sketch-blur: string, square-blur: string, surface-blur: string, zoom-blur: string, pixelate: string, add-noise: string, reduce-noise: string, sharpen: string, emboss: string, outline: string, relief: string,
 }
 export struct FloatRect { x: length, y: length, width: length, height: length }
@@ -523,6 +523,7 @@ export component AppWindow inherits Window {
             MenuItem { title: MenusText.menu-brightness-contrast; shortcut: @keys(Control + Shift + T); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.brightness-contrast); } }
             MenuItem { title: MenusText.menu-curves; shortcut: @keys(Control + Shift + M); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.curves); } }
             MenuItem { title: MenusText.menu-exposure; enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.exposure); } }
+            MenuItem { title: MenusText.menu-highlights-shadows; enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.highlights-shadows); } }
             MenuItem { title: MenusText.menu-hue-saturation; shortcut: @keys(Control + Shift + U); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.hue-saturation); } }
             MenuItem { title: MenusText.menu-invert-alpha; shortcut: @keys(Control + Alt + I); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.invert-alpha); } }
             MenuItem { title: MenusText.menu-invert-colors; shortcut: @keys(Control + Shift + I); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.invert-colors); } }

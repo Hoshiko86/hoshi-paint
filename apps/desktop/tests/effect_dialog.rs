@@ -654,3 +654,35 @@ fn ctrl_shift_l_applies_auto_level_without_a_dialog() {
     );
     assert_eq!(ui.get_repeat_effect_title(), "Repeat Auto-Level");
 }
+
+#[test]
+fn highlights_shadows_opens_with_three_sliders_and_applies_one_edit() {
+    let (ui, state) = app();
+    let dark = Color::rgba(40, 40, 40, 255);
+    state.borrow_mut().new_image(4, 4, 96., dark).unwrap();
+    refresh_workspace(&ui, &state);
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.invoke_open("adjust.highlights-shadows".into());
+    assert!(dialog.get_open_dialog());
+    assert_eq!(dialog.get_title(), "Highlights / Shadows");
+    let rows = dialog.get_rows();
+    assert_eq!(rows.row_count(), 3);
+    let expected = [
+        ("Shadows", 0., 0.),
+        ("Highlights", 0., 0.),
+        ("Radius", 1., 30.),
+    ];
+    for (row, (label, min, default)) in rows.iter().zip(expected) {
+        assert_eq!(row.kind, EffectParamKind::Integer);
+        assert_eq!(row.label, label);
+        assert_eq!((row.minimum, row.maximum, row.value), (min, 100., default));
+    }
+    dialog.invoke_edit_param(0, 50.);
+    assert_eq!(state.borrow().document().undo_len(), 0);
+    dialog.invoke_apply();
+    assert_eq!(state.borrow().document().undo_len(), 1);
+    assert_eq!(
+        ui.get_history_rows().row_data(1).unwrap().label,
+        "Highlights / Shadows"
+    );
+}
