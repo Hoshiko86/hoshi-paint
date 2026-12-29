@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-29T06:06:12+00:00",
+ "generated": "2026-12-29T07:05:53+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "77d9f67",
+ "sha": "b8be56b",
  "metrics": {
   "coverage": {
    "crates": [
@@ -9,17 +9,17 @@
      "package": "hoshi-core",
      "path": "crates/hoshi-core/",
      "floor": 96,
-     "lines": 13662,
-     "covered": 13370,
-     "percent": 97.86
+     "lines": 13842,
+     "covered": 13547,
+     "percent": 97.87
     },
     {
      "package": "hoshi-controller",
      "path": "crates/hoshi-controller/",
      "floor": 97,
-     "lines": 5261,
-     "covered": 5163,
-     "percent": 98.14
+     "lines": 5279,
+     "covered": 5180,
+     "percent": 98.12
     },
     {
      "package": "hoshi-desktop",
@@ -30,11 +30,11 @@
      "percent": 90.75
     }
    ],
-   "percent": 95.04,
+   "percent": 95.06,
    "source": {
-    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52432687123",
-    "sha": "06d7f70",
-    "date": "2026-12-29T02:23:33Z"
+    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52462693311",
+    "sha": "c955e9a",
+    "date": "2026-12-29T06:14:25Z"
    },
    "ok": true
   },
@@ -48,7 +48,7 @@
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 793
+     "count": 796
     },
     {
      "kind": "UI (headless)",
@@ -66,156 +66,156 @@
      "count": 276
     }
    ],
-   "total": 1836,
+   "total": 1839,
    "ci": {
-    "executed": 1587,
+    "executed": 1616,
     "failures": 0,
-    "seconds": 48.2,
+    "seconds": 36.7,
     "source": {
-     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52432687123",
-     "sha": "06d7f70",
-     "date": "2026-12-29T02:23:33Z"
+     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52462693311",
+     "sha": "c955e9a",
+     "date": "2026-12-29T06:14:25Z"
     }
    },
    "ok": true
   },
   "mutants": {
-   "caught": 687,
-   "missed": 75,
-   "timeout": 10,
-   "unviable": 37,
-   "score": 89.0,
+   "caught": 8122,
+   "missed": 788,
+   "timeout": 147,
+   "unviable": 492,
+   "score": 89.7,
    "sample_missed": [
     {
      "file": "crates/hoshi-controller/src/lib.rs",
-     "line": 374,
-     "change": "Controller::end_temporary_pan: Ok(())"
+     "line": 180,
+     "change": "Controller::render_stats: Default::default()"
     },
     {
-     "file": "crates/hoshi-controller/src/composite_cache.rs",
-     "line": 81,
-     "change": "CompositeCache::build_mips: +"
-    },
-    {
-     "file": "crates/hoshi-controller/src/handles.rs",
-     "line": 245,
-     "change": "Controller::keyboard_transform: +"
-    },
-    {
-     "file": "crates/hoshi-controller/src/image_api.rs",
-     "line": 98,
-     "change": "Controller::resize_canvas: =="
-    },
-    {
-     "file": "crates/hoshi-controller/src/preview.rs",
-     "line": 210,
-     "change": "Controller::cached_preview: ||"
-    },
-    {
-     "file": "crates/hoshi-controller/src/selection.rs",
-     "line": 16,
-     "change": "validate_area: *"
-    },
-    {
-     "file": "crates/hoshi-controller/src/preview/sampling.rs",
-     "line": 310,
-     "change": "bilinear: *"
-    },
-    {
-     "file": "crates/hoshi-core/src/document_layers.rs",
+     "file": "crates/hoshi-controller/src/palette.rs",
      "line": 170,
-     "change": "Document::delete_layer: +="
+     "change": "parse_paint_net: *"
+    },
+    {
+     "file": "crates/hoshi-controller/src/tools/line_curve.rs",
+     "line": 159,
+     "change": "Controller::begin_line_drag: *"
+    },
+    {
+     "file": "crates/hoshi-controller/src/tools/shapes.rs",
+     "line": 94,
+     "change": "ShapeTool::shape_from_drag: /"
+    },
+    {
+     "file": "crates/hoshi-core/src/bucket.rs",
+     "line": 22,
+     "change": "Document::paint_bucket: &&"
+    },
+    {
+     "file": "crates/hoshi-core/src/floating.rs",
+     "line": 38,
+     "change": "<impl std::fmt::Debug for Floating>::fmt: Ok(Default::default())"
+    },
+    {
+     "file": "crates/hoshi-core/src/flood.rs",
+     "line": 183,
+     "change": "discover: *="
     },
     {
      "file": "crates/hoshi-core/src/composite_tile.rs",
-     "line": 72,
-     "change": "Document::tile_signature: +"
+     "line": 126,
+     "change": "Document::write_tile: false"
+    },
+    {
+     "file": "crates/hoshi-core/src/mask.rs",
+     "line": 27,
+     "change": "MaskTile::set_max: >="
+    },
+    {
+     "file": "crates/hoshi-core/src/painting.rs",
+     "line": 43,
+     "change": "ActiveStroke::layer: 0"
+    },
+    {
+     "file": "crates/hoshi-core/src/painting.rs",
+     "line": 134,
+     "change": "Document::start_stroke: ||"
     },
     {
      "file": "crates/hoshi-core/src/pixels.rs",
-     "line": 292,
+     "line": 367,
      "change": "<impl PartialEq for PixelStore>::eq: /"
     },
     {
-     "file": "crates/hoshi-core/src/sampler.rs",
-     "line": 51,
-     "change": "Document::try_composite: /"
-    },
-    {
-     "file": "crates/hoshi-core/src/sampler.rs",
-     "line": 93,
-     "change": "Document::has_transparency_fast: !="
-    },
-    {
      "file": "crates/hoshi-core/src/selection.rs",
-     "line": 147,
-     "change": "Selection::reserve_wand_overlay: -"
+     "line": 167,
+     "change": "Selection::transformed: <="
     },
     {
      "file": "crates/hoshi-core/src/shapes.rs",
-     "line": 105,
-     "change": "Document::commit_shape_pixels: !="
+     "line": 109,
+     "change": "Document::commit_shape_pixels: false"
     },
     {
      "file": "crates/hoshi-core/src/shapes.rs",
-     "line": 135,
+     "line": 154,
      "change": "Document::commit_shape_pixels: /"
     },
     {
      "file": "crates/hoshi-core/src/shapes.rs",
-     "line": 141,
-     "change": "Document::commit_shape_pixels: /"
+     "line": 192,
+     "change": "Document::commit_shape_pixels: >"
     },
     {
      "file": "crates/hoshi-core/src/shapes.rs",
-     "line": 180,
-     "change": "Document::commit_shape_pixels: ||"
-    },
-    {
-     "file": "crates/hoshi-core/src/shapes.rs",
-     "line": 186,
-     "change": "Document::commit_shape_pixels: /"
-    },
-    {
-     "file": "crates/hoshi-core/src/shapes.rs",
-     "line": 247,
+     "line": 266,
      "change": "outline_strips: /"
-    },
-    {
-     "file": "crates/hoshi-core/src/shapes.rs",
-     "line": 257,
-     "change": "outline_strips: *"
-    },
-    {
-     "file": "crates/hoshi-core/src/history_store.rs",
-     "line": 101,
-     "change": "HistoryStore::archive_many: *"
-    },
-    {
-     "file": "crates/hoshi-core/src/history_store.rs",
-     "line": 309,
-     "change": "HistoryStore::copy_record: +"
     },
     {
      "file": "crates/hoshi-core/src/line_curve.rs",
      "line": 208,
-     "change": "LineCurve::flattened: =="
+     "change": "LineCurve::flattened: -"
     },
     {
-     "file": "crates/hoshi-core/src/line_curve.rs",
-     "line": 305,
-     "change": "pixel_bounds: >="
+     "file": "crates/hoshi-core/src/resampling.rs",
+     "line": 145,
+     "change": "preflight: +"
     },
     {
-     "file": "crates/hoshi-core/src/lines.rs",
-     "line": 50,
-     "change": "Document::commit_line_pixels: +"
+     "file": "crates/hoshi-core/src/project.rs",
+     "line": 107,
+     "change": "Document::from_pixels: &&"
+    },
+    {
+     "file": "crates/hoshi-core/src/project.rs",
+     "line": 248,
+     "change": "Document::encode_project: +"
+    },
+    {
+     "file": "crates/hoshi-core/src/floating/sampling.rs",
+     "line": 49,
+     "change": "Footprint::padding: <"
+    },
+    {
+     "file": "crates/hoshi-core/src/floating/sampling.rs",
+     "line": 98,
+     "change": "Mip::get: &&"
+    },
+    {
+     "file": "crates/hoshi-core/src/floating/sampling.rs",
+     "line": 125,
+     "change": "average: /"
+    },
+    {
+     "file": "crates/hoshi-core/src/stroke/stamp.rs",
+     "line": 72,
+     "change": "CoverageMask::extend_with_pressure: %"
     }
    ],
-   "shards": 2,
+   "shards": 20,
    "expected_shards": 20,
-   "sha": "4f573da",
-   "date": "2026-12-27",
+   "sha": "06d7f70",
+   "date": "2026-12-29",
    "packages": [
     "hoshi-core",
     "hoshi-controller"
@@ -517,7 +517,7 @@
    "done_percent": 40.9,
    "as_of": "2026-12-28",
    "doc_changed": "2026-12-28T23:39:20Z",
-   "merged_since": 18,
+   "merged_since": 22,
    "ok": true
   },
   "issues": {
@@ -591,44 +591,11 @@
     ]
    },
    "cycle": {
-    "closed": 369,
-    "median_hours": 0.79,
-    "p85_hours": 4.12,
-    "in_progress": [
-     {
-      "number": 1248,
-      "title": "[OPEN-2] Open files in the background with Cancel",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1248",
-      "started": "2026-12-29T02:24:39+00:00"
-     },
-     {
-      "number": 1239,
-      "title": "[SHAPES-3] Arrow, Notched Arrow, Pentagon Arrow and Chevron Arrow shapes",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1239",
-      "started": "2026-12-28T06:28:11+00:00"
-     }
-    ],
+    "closed": 371,
+    "median_hours": 0.8,
+    "p85_hours": 4.68,
+    "in_progress": [],
     "recent": [
-     {
-      "number": 1156,
-      "title": "[PERF-5] Selection masks are written in runs (Move Selected Pixels steps, clipped edits)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1156",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-27T07:29:04+00:00",
-      "closed": "2026-12-27T08:32:10+00:00",
-      "cycle_hours": 1.05
-     },
-     {
-      "number": 1128,
-      "title": "[FX-16] Emboss, Relief and Reduce Noise: no hidden-RGB ghosts, flat areas unchanged, full precision",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1128",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-26T18:18:52+00:00",
-      "closed": "2026-12-27T08:58:45+00:00",
-      "cycle_hours": 14.66
-     },
      {
       "number": 1173,
       "title": "[SHAPES-1] Diamond, Trapezoid, Parallelogram, Triangle and Right Triangle shapes",
@@ -908,6 +875,26 @@
       "started": "2026-12-29T02:24:43+00:00",
       "closed": "2026-12-29T05:13:06+00:00",
       "cycle_hours": 2.81
+     },
+     {
+      "number": 1239,
+      "title": "[SHAPES-3] Arrow, Notched Arrow, Pentagon Arrow and Chevron Arrow shapes",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1239",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-28T06:28:11+00:00",
+      "closed": "2026-12-29T07:05:15+00:00",
+      "cycle_hours": 24.62
+     },
+     {
+      "number": 1248,
+      "title": "[OPEN-2] Open files in the background with Cancel",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1248",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-29T02:24:39+00:00",
+      "closed": "2026-12-29T07:05:31+00:00",
+      "cycle_hours": 4.68
      }
     ]
    },
@@ -921,13 +908,13 @@
     "count": 2,
     "percent": 0.2,
     "runner": {
-     "count": 103,
-     "percent": 10.3,
+     "count": 101,
+     "percent": 10.1,
      "by_platform": [
       {
        "platform": "macOS",
-       "count": 103,
-       "delay_minutes": 3795.1
+       "count": 101,
+       "delay_minutes": 3771.0
       }
      ]
     },
@@ -935,8 +922,8 @@
      "count": 1,
      "percent": 0.1
     },
-    "infra_reruns": 104,
-    "reruns": 132,
+    "infra_reruns": 102,
+    "reruns": 130,
     "recent": [
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51187613418",
@@ -965,19 +952,19 @@
     ]
    },
    "main": {
-    "runs": 98,
+    "runs": 100,
     "green": 65,
     "red": 3,
     "red_no_runner": 7,
-    "cancelled": 23,
+    "cancelled": 25,
     "percent": 95.6,
     "percent_with_no_runner": 86.7,
-    "last": "success"
+    "last": "cancelled"
    },
    "together": {
-    "merges": 252,
-    "unseen": 109,
-    "percent": 43.3,
+    "merges": 256,
+    "unseen": 113,
+    "percent": 44.1,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -1029,63 +1016,83 @@
     "last_break": "2026-12-21T21:19:05Z",
     "window_days": 30
    },
-   "red_first_try": 233,
+   "red_first_try": 237,
    "minutes": [
     {
      "job": "Linux",
-     "median": 6.68,
-     "runs": 9
+     "median": 6.39,
+     "runs": 8
     },
     {
      "job": "Windows",
-     "median": 11.47,
-     "runs": 9
+     "median": 11.61,
+     "runs": 8
     },
     {
      "job": "ci-ok",
      "median": 0.07,
-     "runs": 9
+     "runs": 8
     },
     {
      "job": "coverage",
-     "median": 8.22,
-     "runs": 9
+     "median": 8.31,
+     "runs": 8
     },
     {
      "job": "macOS",
-     "median": 10.2,
-     "runs": 9
+     "median": 9.83,
+     "runs": 8
     },
     {
      "job": "plan",
      "median": 0.27,
-     "runs": 9
+     "runs": 8
     },
     {
      "job": "project-sync-tests",
-     "median": 0.08,
-     "runs": 9
+     "median": 0.1,
+     "runs": 8
     }
    ],
    "ok": true
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 294,
-    "ready_first": 275,
+    "reviewed": 293,
+    "ready_first": 274,
     "percent": 93.5
    },
    "stuck": {
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.24,
-    "merged": 285
+    "merged": 286
    },
    "ok": true
   },
   "auditor": {
    "window_days": 90,
    "audits": [
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1281#issuecomment-8177663970",
+     "result": "evaluated",
+     "commit": "ff4f556265717cd64cc02409dc7cf5d276b7798c",
+     "tokens": 60218,
+     "date": "2026-12-29T07:10:29Z",
+     "number": 1281,
+     "title": "Review fix rounds: fix only the commit that was just judged",
+     "findings": 4
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1281#issuecomment-8177608014",
+     "result": "evaluated",
+     "commit": "736c6cbf517abe852f9357841412a15bb0c3f8d4",
+     "tokens": 53036,
+     "date": "2026-12-29T07:08:03Z",
+     "number": 1281,
+     "title": "Review fix rounds: fix only the commit that was just judged",
+     "findings": 3
+    },
     {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1277#issuecomment-8176550423",
      "result": "evaluated",
@@ -2297,24 +2304,24 @@
      "findings": 6
     }
    ],
-   "evaluated": 121,
+   "evaluated": 123,
    "not_evaluated": 0,
    "severity": {
-    "high": 66,
-    "medium": 217,
-    "low": 95
+    "high": 68,
+    "medium": 220,
+    "low": 97
    },
    "novelty": {
-    "new_valid": 357,
+    "new_valid": 364,
     "new_invalid": 6,
     "already_known": 15,
     "unclear": 0
    },
    "dispositions": {
-    "accepted": 227,
+    "accepted": 230,
     "resolved": 2,
-    "declined": 14,
-    "deferred": 135
+    "declined": 15,
+    "deferred": 138
    },
    "deferred_unfiled": 0,
    "owner_held": 0,
@@ -3746,9 +3753,121 @@
     {
      "id": "F2",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1277#issuecomment-8176550423"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1281#issuecomment-8177608014"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1281#issuecomment-8177608014"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1281#issuecomment-8177608014"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1281#issuecomment-8177663970"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1281#issuecomment-8177663970"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1281#issuecomment-8177663970"
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1281#issuecomment-8177663970"
     }
    ],
    "findings": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1281#issuecomment-8177663970",
+     "number": 1281,
+     "title": "Review fix rounds: fix only the commit that was just judged",
+     "date": "2026-12-29T07:10:29Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "The review pins the head commit but still tells Claude to read the live `gh pr diff`, so a push during the review can change what is judged while the SHA guard still matches."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1281#issuecomment-8177663970",
+     "number": 1281,
+     "title": "Review fix rounds: fix only the commit that was just judged",
+     "date": "2026-12-29T07:10:29Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "The 'Checkout main' steps omit `ref`, so on pull_request events they check out the PR merge commit and a PR can change CLAUDE.md, AGENTS.md or agent settings that the privileged reviewer reads."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1281#issuecomment-8177663970",
+     "number": 1281,
+     "title": "Review fix rounds: fix only the commit that was just judged",
+     "date": "2026-12-29T07:10:29Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1284,
+     "owner": false,
+     "summary": "Publication uses a fast-forward-only updateRef, so if the branch is reset to an ancestor of the judged commit while Codex runs, the fix commit restores the removed commits."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1281#issuecomment-8177663970",
+     "number": 1281,
+     "title": "Review fix rounds: fix only the commit that was just judged",
+     "date": "2026-12-29T07:10:29Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1285,
+     "owner": false,
+     "summary": "When the stale-head guard rejects a round, both agents are skipped. The 'Record which agent ran' step then reports that Gemini failed with both models and labels the PR `needs-owner`, which is misleading."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1281#issuecomment-8177608014",
+     "number": 1281,
+     "title": "Review fix rounds: fix only the commit that was just judged",
+     "date": "2026-12-29T07:08:03Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "If `gh api` fails, `echo \"sha=$(\u2026)\"` still succeeds and exports an empty SHA, so `expect_sha` is empty and the head-moved guard in agent-codex.yml is skipped for an automatic fix round."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1281#issuecomment-8177608014",
+     "number": 1281,
+     "title": "Review fix rounds: fix only the commit that was just judged",
+     "date": "2026-12-29T07:08:03Z",
+     "severity": "medium",
+     "disposition": "declined",
+     "issue": null,
+     "owner": false,
+     "summary": "A user with push rights could rewind the branch to an ancestor while Codex runs, and the fix commit would still be a fast-forward from that ancestor, restoring the removed commits."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1281#issuecomment-8177608014",
+     "number": 1281,
+     "title": "Review fix rounds: fix only the commit that was just judged",
+     "date": "2026-12-29T07:08:03Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1283,
+     "owner": false,
+     "summary": "When the head moves during a fix round, the new SHA guard stops the round, but the synchronization gate declines a fresh review if the last verdict was `Fixes queued` or `Still open`, so the PR sits until someone\u2026"
+    },
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1277#issuecomment-8176550423",
@@ -8289,15 +8408,8 @@
    "ok": true
   },
   "owner": {
-   "count": 2,
+   "count": 1,
    "items": [
-    {
-     "number": 1268,
-     "title": "[OPEN-2] Open files in the background with Cancel",
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1268",
-     "kind": "PR",
-     "since": "2026-12-29T03:01:38Z"
-    },
     {
      "number": 12,
      "title": "[PERF-1] Reference hardware, budgets, bounded tile/delta history",
@@ -8372,12 +8484,12 @@
    "watchers": 0,
    "outside_issues_prs": 0,
    "configured": true,
-   "views_14d": 389,
-   "visitors_14d": 163,
-   "clones_14d": 25438,
-   "cloners_14d": 1714,
-   "views_30d": 414,
-   "days_archived": 25,
+   "views_14d": 393,
+   "visitors_14d": 167,
+   "clones_14d": 27458,
+   "cloners_14d": 1991,
+   "views_30d": 418,
+   "days_archived": 26,
    "daily": [
     {
      "date": "2026-12-03",
@@ -8553,13 +8665,20 @@
      "views_unique": 33,
      "clones": 3747,
      "clones_unique": 517
+    },
+    {
+     "date": "2026-12-28",
+     "views": 4,
+     "views_unique": 4,
+     "clones": 2020,
+     "clones_unique": 538
     }
    ],
    "referrers": [
     {
      "referrer": "github.com",
-     "count": 25,
-     "uniques": 25
+     "count": 26,
+     "uniques": 26
     },
     {
      "referrer": "hoshiko86.github.io",
@@ -8603,7 +8722,7 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 369,
+   "issues_closed": 371,
    "configured": true,
    "providers": {
     "openai": {
@@ -8652,7 +8771,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 552
+     "runs": 554
     },
     "anthropic": {
      "billing": "subscription",
@@ -8680,7 +8799,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 724,
+     "runs": 725,
      "price_since": "2026-12-21",
      "price_age_days": 8,
      "price_stale": false
@@ -8698,7 +8817,7 @@
      "label": "Codex: implement an issue",
      "runs": 344,
      "tokens": 14087824,
-     "usd": 300.04
+     "usd": 298.47
     },
     {
      "provider": "openai",
@@ -8706,7 +8825,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 87,
      "tokens": 2140913,
-     "usd": 45.6
+     "usd": 45.36
     },
     {
      "provider": "google",
@@ -8720,9 +8839,9 @@
      "provider": "openai",
      "role": "audit",
      "label": "Auditor: independent audit (OpenAI)",
-     "runs": 121,
-     "tokens": 5201858,
-     "usd": 110.79
+     "runs": 123,
+     "tokens": 5315112,
+     "usd": 112.61
     },
     {
      "provider": "google",
@@ -8736,7 +8855,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 615,
+     "runs": 616,
      "tokens": null,
      "usd": null
     },
@@ -8894,8 +9013,8 @@
    "complete": true,
    "usd_30d": 541.31,
    "usd_7d": 306.85,
-   "usd_per_issue": 1.47,
-   "openai_tokens": 21430595,
+   "usd_per_issue": 1.46,
+   "openai_tokens": 21543849,
    "ok": true
   },
   "throughput": {
@@ -9002,13 +9121,13 @@
     },
     {
      "week": "2026-12-28",
-     "codex": 10,
-     "claude": 9,
+     "codex": 12,
+     "claude": 11,
      "owner": 0,
-     "issues_closed": 10,
+     "issues_closed": 12,
      "questions": 2,
-     "merged": 19,
-     "median_cycle_hours": 13.1,
+     "merged": 23,
+     "median_cycle_hours": 14.03,
      "partial": true
     }
    ],
@@ -9251,7 +9370,7 @@
     },
     {
      "date": "2026-12-29",
-     "merged": 17
+     "merged": 21
     }
    ],
    "best_weeks": [
@@ -9265,12 +9384,12 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 652,
-    "codex": 429,
-    "claude": 202,
+    "merged": 656,
+    "codex": 431,
+    "claude": 204,
     "owner": 21,
-    "issues_closed": 439,
-    "per_active_day": 18.1,
+    "issues_closed": 441,
+    "per_active_day": 18.2,
     "active_days": 36,
     "days": 60
    },
