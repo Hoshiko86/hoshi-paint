@@ -2,39 +2,7 @@
  "pipeline": {
   "slots_used": 4,
   "slots": 4,
-  "up_next": [
-   {
-    "issue": 1237,
-    "title": "[FX-FLOAT] Effects keep floating pixels staged until Apply",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1237",
-    "first": false,
-    "state": "files",
-    "waits": "crates/hoshi-controller/src/effects_api.rs, crates/hoshi-controller/tests/effects.rs, crates/hoshi-core/tests/effect_edit.rs in use by #1093, #1238",
-    "held_by": [
-     "#1093",
-     "#1238"
-    ]
-   },
-   {
-    "issue": 1245,
-    "title": "[FX-NOISE] Reduce Noise weights neighbors by alpha",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1245",
-    "first": false,
-    "state": "files",
-    "waits": "crates/hoshi-core/tests/effects.rs in use by #1093",
-    "held_by": [
-     "#1093"
-    ]
-   },
-   {
-    "issue": 1248,
-    "title": "[OPEN-2] Open files in the background with Cancel",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1248",
-    "first": false,
-    "state": "slot",
-    "waits": "Waits for a free Codex slot"
-   }
-  ],
+  "up_next": [],
   "held": [],
   "main_red": false,
   "codex_running": 4,
@@ -64,6 +32,18 @@
     "blocks": []
    },
    {
+    "pr": 1249,
+    "title": "Mutation testing: own workflow, 10 runners at a time",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1249",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": false,
+    "opened": "2026-12-29T01:26:26Z",
+    "since": "2026-12-29T01:28:17Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
+   {
     "pr": 1240,
     "title": "docs(adr 0023): propose the Gradient tool",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1240",
@@ -71,13 +51,13 @@
     "waits": "Needs you",
     "auto": false,
     "opened": "2026-12-28T06:31:28Z",
-    "since": "2026-12-29T00:45:42Z",
+    "since": "2026-12-29T01:23:31Z",
     "runner_wait_since": null,
     "blocks": []
    }
   ]
  },
- "generated": "2026-12-29T01:19:29+00:00",
+ "generated": "2026-12-29T01:35:43+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -88,16 +68,16 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1239",
    "pr": 1241,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1241",
-   "phase": "review",
-   "label": "Claude is reviewing",
+   "phase": "merging",
+   "label": "Merging",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 4853,
-   "elapsed_seconds": 66220,
+   "active_seconds": 5827,
+   "elapsed_seconds": 67194,
    "started": "2026-12-28T06:55:49+00:00",
    "finished": null,
    "run_started": "2026-12-29T00:41:03Z",
