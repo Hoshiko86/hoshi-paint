@@ -5,7 +5,7 @@ GitHub Pages from the `health` branch. Full description: `docs/HEALTH.md`.
 
 | Piece | Source | Refresh |
 |---|---|---|
-| KPIs (`health.json`, index) | `scripts/health.py`, `scripts/health_dashboard.html` | `health.yml` hourly; Sundays also sharded mutation testing |
+| KPIs (`health.json`, index) | `scripts/health.py`, `scripts/health_dashboard.html` | `health.yml` hourly; mutation score from `mutants.yml` (weekly, sharded) |
 | Agents page (`agents.json`) | `scripts/health_agents.py`, `scripts/health_pipeline.py`, `scripts/health_agents.html` | `agents.yml` on agent/CI runs, comments, every 15 min |
 | History page | `scripts/health_history.html` | with `health.yml` |
 | Schedule page (`schedule.json`) | `scripts/health_schedule.py` (jobs and roles listed by hand), `scripts/health_schedule.html` | with `agents.yml` |
