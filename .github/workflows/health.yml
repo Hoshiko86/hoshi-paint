@@ -61,8 +61,32 @@ jobs:
           CARGO_PROFILE_TEST_DEBUG: "0"
         run: |
           mkdir -p target/mutants
+          # GitHub shut down 18 of 20 runners mid-test twice on 2026-12-27
+          # ("runner has received a shutdown signal"). Print memory and disk
+          # every minute so a killed runner leaves a trace in its log.
+          ( while sleep 60; do
+              echo "resources: $(free -m | awk '/Mem:/{print $3 " of " $2 " MB used"}'), $(df -m / | awk 'NR==2{print $4 " MB disk free"}')"
+            done ) &
+          logger=$!
+          trap 'kill "$logger" 2>/dev/null' EXIT
+          # Cap memory so a mutant that allocates without bound fails its own
+          # tests instead of taking the runner down. The cgroup cap covers the
+          # whole process tree (the budget tests spawn child processes) and
+          # leaves ~3 GB for the runner; if systemd-run can't start it, the
+          # per-process 6 GiB address-space cap (KiB) still applies. Core and
+          # controller tests pass under the 6 GiB cap (checked locally).
+          ulimit -v 6291456
+          cap=(sudo -n --preserve-env systemd-run --quiet --scope
+            -p MemoryMax=13G -p MemorySwapMax=0
+            --uid="$(id -u)" --gid="$(id -g)" env "PATH=$PATH")
+          if "${cap[@]}" cargo mutants --version >/dev/null 2>&1; then
+            echo "memory: cgroup cap 13G on the whole run, plus 6 GiB per process"
+          else
+            echo "memory: no cgroup available; 6 GiB per process only"
+            cap=()
+          fi
           set +e
-          cargo mutants --package hoshi-core --package hoshi-controller \
+          "${cap[@]}" cargo mutants --package hoshi-core --package hoshi-controller \
             --shard "${{ matrix.shard }}/20" --sharding round-robin \
             --timeout-multiplier 3 --output target/mutants
           code=$?
