@@ -18,10 +18,22 @@
     "since": "2026-12-29T07:08:48Z",
     "runner_wait_since": null,
     "blocks": []
+   },
+   {
+    "pr": 1327,
+    "title": "Parity: Gradient, Auto-Level, 5.0 adjustments, arrows, wheel",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1327",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": false,
+    "opened": "2026-12-29T23:38:42Z",
+    "since": "2026-12-29T23:38:50Z",
+    "runner_wait_since": null,
+    "blocks": []
    }
   ]
  },
- "generated": "2026-12-29T22:05:47+00:00",
+ "generated": "2026-12-29T23:39:02+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 0,
@@ -208,7 +220,7 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 7099,
+   "active_seconds": 5229,
    "elapsed_seconds": 14632,
    "started": "2026-12-29T03:01:38+00:00",
    "finished": "2026-12-29T07:05:30+00:00",
