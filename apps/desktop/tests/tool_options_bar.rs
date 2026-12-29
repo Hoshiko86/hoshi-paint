@@ -2,7 +2,8 @@ use hoshi_controller::{
     AfterClick, FillPattern, LineStyle, PickerSampling, SampleSize, SelectSize, ShapeMode, Tool,
 };
 use hoshi_core::{
-    CurveKind, FloodMode, FloodSampling, HistoryLabel, LineCap, Resampling, ShapeKind, Tolerance,
+    CurveKind, FloodMode, FloodSampling, GradientKind, GradientMode, GradientRepeat, HistoryLabel,
+    LineCap, Resampling, ShapeKind, Tolerance,
 };
 use hoshi_desktop::{
     AppWindow, ColorsText, DialogsText, PickerAfterClickChoice, PickerSamplingChoice,
@@ -89,6 +90,98 @@ fn sections_follow_the_tool_without_moving_the_canvas() {
             "{tool}"
         );
         assert_eq!(ui.get_canvas_top(), top, "{tool}");
+    }
+    ui.hide().unwrap();
+}
+
+#[test]
+fn gradient_buttons_follow_the_selected_type_and_gate_repeat() {
+    let (ui, state, _) = app();
+    ui.invoke_choose_tool("gradient".into());
+    ui.window().take_snapshot().unwrap();
+    let labels = ui.global::<ToolsText>();
+    let types = [
+        (labels.get_gradient_linear(), GradientKind::Linear, true),
+        (
+            labels.get_gradient_linear_reflected(),
+            GradientKind::LinearReflected,
+            true,
+        ),
+        (labels.get_gradient_diamond(), GradientKind::Diamond, true),
+        (labels.get_gradient_radial(), GradientKind::Radial, true),
+        (labels.get_gradient_conical(), GradientKind::Conical, false),
+        (
+            labels.get_gradient_spiral_cw(),
+            GradientKind::SpiralClockwise,
+            false,
+        ),
+        (
+            labels.get_gradient_spiral_ccw(),
+            GradientKind::SpiralAnticlockwise,
+            false,
+        ),
+    ];
+    let buttons = ElementHandle::find_by_element_id(&ui, "ToolOptionsBar::gradient-options")
+        .next()
+        .unwrap()
+        .query_descendants()
+        .match_accessible_role(AccessibleRole::Button)
+        .match_predicate(|element| element.accessible_checked().is_some())
+        .find_all();
+    assert_eq!(buttons.len(), types.len());
+    for (button, (label, kind, enabled)) in buttons.iter().zip(&types) {
+        assert_eq!(button.accessible_label().as_ref(), Some(label));
+        button.mock_single_click(PointerEventButton::Left);
+        assert_eq!(state.borrow().settings().gradient.kind, *kind);
+        for (other, (_, expected, _)) in buttons.iter().zip(&types) {
+            assert_eq!(other.accessible_checked(), Some(kind == expected));
+        }
+        assert_eq!(
+            field(&ui, &labels.get_gradient_repeat())
+                .unwrap()
+                .accessible_enabled(),
+            Some(*enabled)
+        );
+    }
+    ui.hide().unwrap();
+}
+
+#[test]
+fn gradient_choices_update_settings_and_disappear_with_the_group() {
+    let (ui, state, _) = app();
+    let labels = ui.global::<ToolsText>();
+    let mode = labels.get_gradient_mode();
+    let repeat = labels.get_gradient_repeat();
+    ui.invoke_choose_tool("gradient".into());
+    ui.window().take_snapshot().unwrap();
+    choose(&ui, &mode, 1);
+    choose(&ui, &repeat, 1);
+    assert_eq!(
+        state.borrow().settings().gradient.repeat,
+        GradientRepeat::Wrapped
+    );
+    choose(&ui, &repeat, 1);
+    let gradient = state.borrow().settings().gradient;
+    assert_eq!(gradient.mode, GradientMode::Transparency);
+    assert_eq!(gradient.repeat, GradientRepeat::Reflected);
+    assert_eq!(
+        field(&ui, &mode).unwrap().accessible_value(),
+        Some(labels.get_gradient_mode_transparency())
+    );
+    assert_eq!(
+        field(&ui, &repeat).unwrap().accessible_value(),
+        Some(labels.get_gradient_repeat_reflected())
+    );
+    for tool in ["pencil", "paint-bucket", "shapes"] {
+        ui.invoke_choose_tool(tool.into());
+        ui.window().take_snapshot().unwrap();
+        assert!(field(&ui, &mode).is_none());
+        assert!(field(&ui, &repeat).is_none());
+        assert!(
+            ElementHandle::find_by_accessible_label(&ui, &labels.get_gradient_radial())
+                .next()
+                .is_none()
+        );
     }
     ui.hide().unwrap();
 }

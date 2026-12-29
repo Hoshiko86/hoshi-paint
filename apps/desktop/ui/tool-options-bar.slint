@@ -5,7 +5,7 @@ import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
 import { DialogsText } from "text/dialogs.slint";
 import { ToolsText } from "text/tools.slint";
-import { ToolOptionsState, ShapeKindChoice, SelectModeChoice, FloodModeChoice, FloodSamplingChoice, PickerSamplingChoice, PickerSizeChoice, PickerAfterClickChoice } from "state/tool-options.slint";
+import { ToolOptionsState, ShapeKindChoice, SelectModeChoice, FloodModeChoice, FloodSamplingChoice, GradientKindChoice, GradientModeChoice, GradientRepeatChoice, PickerSamplingChoice, PickerSizeChoice, PickerAfterClickChoice } from "state/tool-options.slint";
 
 component ChoiceField inherits HorizontalLayout {
     in property <bool> enabled: true;
@@ -19,7 +19,9 @@ component ChoiceField inherits HorizontalLayout {
     callback selected-index(int);
     horizontal-stretch: 0;
     spacing: 4px;
-    changed selected => { choice.current-index = root.selected; }
+    // Re-read the controller value even when a rejected choice left selected unchanged.
+    public function restore-selection() { choice.current-index = root.selected; }
+    changed selected => { root.restore-selection(); }
     Text { text: root.label; color: DesktopTheme.muted-text; vertical-alignment: center; }
     Rectangle {
         width: root.control-width; height: 32px;
@@ -482,6 +484,57 @@ export component ToolOptionsBar inherits Rectangle {
             if ToolOptionsState.select-mode != SelectModeChoice.normal: SelectDimension {
                 enabled: root.has-document; label: ToolsText.select-height; value: root.select-height;
                 committed(value) => { ToolOptionsState.edit-select(ToolOptionsState.select-mode, root.select-width, value); }
+            }
+        }
+    }
+    if root.selected-tool == "gradient": gradient-scroll := ScrollView {
+        width: parent.width - DesktopTheme.compact-button-size - 12px; height: parent.height;
+        vertical-scrollbar-policy: always-off;
+        content-width: max(self.visible-width, gradient-options.preferred-width + 12px);
+        content-height: self.visible-height;
+        gradient-options := HorizontalLayout {
+            x: 6px; y: 2px; width: gradient-scroll.content-width - 12px; height: 32px; spacing: 6px; alignment: start;
+            Text { text: ToolsText.gradient-type; color: DesktopTheme.muted-text; vertical-alignment: center; }
+            for option in [
+                { kind: GradientKindChoice.linear, label: ToolsText.gradient-linear, icon: @image-url("../icons/gradient-linear.svg") },
+                { kind: GradientKindChoice.linear-reflected, label: ToolsText.gradient-linear-reflected, icon: @image-url("../icons/gradient-linear-reflected.svg") },
+                { kind: GradientKindChoice.diamond, label: ToolsText.gradient-diamond, icon: @image-url("../icons/gradient-diamond.svg") },
+                { kind: GradientKindChoice.radial, label: ToolsText.gradient-radial, icon: @image-url("../icons/gradient-radial.svg") },
+                { kind: GradientKindChoice.conical, label: ToolsText.gradient-conical, icon: @image-url("../icons/gradient-conical.svg") },
+                { kind: GradientKindChoice.spiral-clockwise, label: ToolsText.gradient-spiral-cw, icon: @image-url("../icons/gradient-spiral-cw.svg") },
+                { kind: GradientKindChoice.spiral-anticlockwise, label: ToolsText.gradient-spiral-ccw, icon: @image-url("../icons/gradient-spiral-ccw.svg") }
+            ]: IconButton {
+                enabled: root.has-document;
+                icon: option.icon;
+                accessible-label: option.label;
+                checked: ToolOptionsState.gradient-kind == option.kind;
+                clicked => { ToolOptionsState.select-gradient-kind(option.kind); }
+                Tooltip { text: Translations.styled(option.label); }
+            }
+            Separator { }
+            mode := ChoiceField {
+                enabled: root.has-document; label: ToolsText.gradient-mode; input-label: ToolsText.gradient-mode;
+                choices: [ToolsText.gradient-mode-color, ToolsText.gradient-mode-transparency];
+                selected: ToolOptionsState.gradient-mode == GradientModeChoice.color ? 0 : 1;
+                selected-index(index) => {
+                    ToolOptionsState.select-gradient-mode(index == 0 ? GradientModeChoice.color : GradientModeChoice.transparency);
+                    mode.restore-selection();
+                }
+            }
+            Separator { }
+            repeat := ChoiceField {
+                enabled: root.has-document && ToolOptionsState.gradient-kind != GradientKindChoice.conical
+                    && ToolOptionsState.gradient-kind != GradientKindChoice.spiral-clockwise
+                    && ToolOptionsState.gradient-kind != GradientKindChoice.spiral-anticlockwise;
+                label: ToolsText.gradient-repeat; input-label: ToolsText.gradient-repeat;
+                choices: [ToolsText.gradient-repeat-none, ToolsText.gradient-repeat-wrapped, ToolsText.gradient-repeat-reflected];
+                selected: ToolOptionsState.gradient-repeat == GradientRepeatChoice.none ? 0 :
+                    ToolOptionsState.gradient-repeat == GradientRepeatChoice.wrapped ? 1 : 2;
+                selected-index(index) => {
+                    ToolOptionsState.select-gradient-repeat(index == 0 ? GradientRepeatChoice.none :
+                        index == 1 ? GradientRepeatChoice.wrapped : GradientRepeatChoice.reflected);
+                    repeat.restore-selection();
+                }
             }
         }
     }
