@@ -235,11 +235,58 @@ fn sixteen_bit_pngs_are_rejected_in_every_color_type() {
     }
 }
 
+const SRGB: [[f64; 3]; 3] = [
+    [0.4361, 0.2225, 0.0139],
+    [0.3851, 0.7169, 0.0971],
+    [0.1431, 0.0606, 0.7141],
+];
+const P3: [[f64; 3]; 3] = [
+    [0.5151, 0.2412, -0.0011],
+    [0.2919, 0.6922, 0.0419],
+    [0.1572, 0.0666, 0.7841],
+];
+
+fn rgb_profile(primaries: [[f64; 3]; 3]) -> Vec<u8> {
+    // v4, three XYZ tags and three references to one sRGB parametric curve.
+    let mut data = vec![0; 132];
+    data[8] = 4;
+    data[16..24].copy_from_slice(b"RGB XYZ ");
+    data[36..40].copy_from_slice(b"acsp");
+    data[128..132].copy_from_slice(&6u32.to_be_bytes());
+    let mut offset = 132u32 + 6 * 12;
+    for name in [b"rXYZ", b"gXYZ", b"bXYZ"] {
+        data.extend(name);
+        data.extend(offset.to_be_bytes());
+        data.extend(20u32.to_be_bytes());
+        offset += 20;
+    }
+    for name in [b"rTRC", b"gTRC", b"bTRC"] {
+        data.extend(name);
+        data.extend(offset.to_be_bytes());
+        data.extend(32u32.to_be_bytes());
+    }
+    let fixed = |v: f64| ((v * 65536.).round() as i32).to_be_bytes();
+    for xyz in primaries {
+        data.extend(b"XYZ \0\0\0\0");
+        data.extend(xyz.into_iter().flat_map(fixed));
+    }
+    data.extend(b"para\0\0\0\0\0\x03\0\0");
+    let params = [2.4, 1. / 1.055, 0.055 / 1.055, 1. / 12.92, 0.04045];
+    data.extend(params.into_iter().flat_map(fixed));
+    let size = data.len() as u32;
+    data[..4].copy_from_slice(&size.to_be_bytes());
+    data
+}
+
 #[test]
-fn icc_tagged_png_is_rejected_and_an_empty_profile_is_untagged() {
+fn png_preserves_srgb_pixels_and_rejects_other_profiles() {
     let data = noise(2, 2);
-    for profile in [vec![42; 132], Vec::new()] {
-        let empty = profile.is_empty();
+    for (profile, accepted) in [
+        (Vec::new(), true),
+        (rgb_profile(SRGB), true),
+        (rgb_profile(P3), false),
+        (vec![42; 132], false),
+    ] {
         let mut info = png::Info::with_size(2, 2);
         info.color_type = png::ColorType::Rgba;
         info.bit_depth = png::BitDepth::Eight;
@@ -254,7 +301,7 @@ fn icc_tagged_png_is_rejected_and_an_empty_profile_is_untagged() {
             writer.finish().unwrap();
         }
         let result = load_bytes(&bytes);
-        if empty {
+        if accepted {
             let expected: Vec<_> = data
                 .as_chunks::<4>()
                 .0
@@ -266,6 +313,30 @@ fn icc_tagged_png_is_rejected_and_an_empty_profile_is_untagged() {
             assert!(matches!(result, Err(FileError::UnsupportedPngIccProfile)));
         }
     }
+}
+
+#[test]
+fn jpeg_preserves_srgb_pixels_and_rejects_p3() {
+    let mut jpeg = Vec::new();
+    image::codecs::jpeg::JpegEncoder::new(&mut jpeg)
+        .encode(&[23, 120, 219], 1, 1, image::ExtendedColorType::Rgb8)
+        .unwrap();
+    let expected = load_bytes(&jpeg).unwrap().composite(false);
+    let tagged = |profile: Vec<u8>| {
+        let mut bytes = jpeg[..2].to_vec();
+        bytes.extend([0xff, 0xe2]);
+        bytes.extend(((profile.len() + 16) as u16).to_be_bytes());
+        bytes.extend(b"ICC_PROFILE\0\x01\x01");
+        bytes.extend(profile);
+        bytes.extend_from_slice(&jpeg[2..]);
+        bytes
+    };
+    let opened = load_bytes(&tagged(rgb_profile(SRGB))).unwrap();
+    assert_pixels(&opened, &expected, 1, 1, 96.);
+    assert!(matches!(
+        load_bytes(&tagged(rgb_profile(P3))),
+        Err(FileError::UnsupportedIccProfile)
+    ));
 }
 
 #[test]

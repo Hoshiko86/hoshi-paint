@@ -7,6 +7,7 @@ catalog_keys! {
         history_add_layer,
         history_add_noise,
         history_arrow,
+        history_auto_level,
         history_black_and_white,
         history_bokeh_blur,
         history_brightness_contrast,

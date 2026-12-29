@@ -165,6 +165,8 @@ pub enum HistoryLabel {
     SketchBlur,
     /// Applied bokeh blur.
     BokehBlur,
+    /// Stretched the layer channels automatically.
+    AutoLevel,
     /// Drew a right-pointing arrow.
     Arrow,
     /// Drew a right-pointing arrow with a notched tail.
@@ -177,7 +179,7 @@ pub enum HistoryLabel {
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 91] = [
+    pub const ALL: [Self; 92] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -265,6 +267,7 @@ impl HistoryLabel {
         Self::SurfaceBlur,
         Self::SketchBlur,
         Self::BokehBlur,
+        Self::AutoLevel,
         Self::Arrow,
         Self::NotchedArrow,
         Self::PentagonArrow,
@@ -577,10 +580,11 @@ mod tests {
             HistoryLabel::SurfaceBlur => 84,
             HistoryLabel::SketchBlur => 85,
             HistoryLabel::BokehBlur => 86,
-            HistoryLabel::Arrow => 87,
-            HistoryLabel::NotchedArrow => 88,
-            HistoryLabel::PentagonArrow => 89,
-            HistoryLabel::ChevronArrow => 90,
+            HistoryLabel::AutoLevel => 87,
+            HistoryLabel::Arrow => 88,
+            HistoryLabel::NotchedArrow => 89,
+            HistoryLabel::PentagonArrow => 90,
+            HistoryLabel::ChevronArrow => 91,
         }
     }
 

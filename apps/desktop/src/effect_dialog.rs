@@ -19,6 +19,7 @@ fn registry() -> impl Iterator<Item = &'static dyn Effect> {
 
 fn title_key(id: &str) -> &'static str {
     match id {
+        "adjust.auto-level" => "effect_title_auto_level",
         "adjust.brightness-contrast" => "effect_title_brightness_contrast",
         "adjust.curves" => "effect_title_curves",
         "adjust.hue-saturation" => "effect_title_hue_saturation",
@@ -48,6 +49,7 @@ fn title_key(id: &str) -> &'static str {
 
 fn menu_key(id: &str) -> &'static str {
     match id {
+        "adjust.auto-level" => "menu_auto_level",
         "adjust.black-and-white" => "menu_black_and_white",
         "adjust.brightness-contrast" => "menu_brightness_contrast",
         "adjust.curves" => "menu_curves",
@@ -111,8 +113,8 @@ fn param_key(id: &str) -> &'static str {
         "hue" => "effect_param_hue",
         "saturation" => "effect_param_saturation",
         "lightness" => "effect_param_lightness",
-        "input_low" => "effect_param_input_low",
-        "input_high" => "effect_param_input_high",
+        "input_low" | "red_low" | "green_low" | "blue_low" => "effect_param_input_low",
+        "input_high" | "red_high" | "green_high" | "blue_high" => "effect_param_input_high",
         "output_low" => "effect_param_output_low",
         "output_high" => "effect_param_output_high",
         "red" => "effect_param_red",
@@ -305,6 +307,7 @@ pub(super) fn preview(
 pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
     let dialog = ui.global::<EffectDialogState>();
     ui.set_effect_ids(crate::EffectIds {
+        auto_level: "adjust.auto-level".into(),
         black_and_white: "adjust.black-and-white".into(),
         brightness_contrast: "adjust.brightness-contrast".into(),
         curves: "adjust.curves".into(),
@@ -338,6 +341,10 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
     dialog.on_open(move |id| {
         let Some(ui) = weak.upgrade() else { return };
         if ui.get_modal_visible() || !ui.get_has_document() {
+            return;
+        }
+        if id == "adjust.auto-level" {
+            run(&ui, &controller, |c| c.auto_level().map(|_| ()));
             return;
         }
         let Some(effect) = registry().find(|e| e.id().0 == id.as_str()) else {

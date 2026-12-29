@@ -117,20 +117,43 @@ jobs:
             const sha = pr.head.sha;
 
             // Accepted independent-audit findings (owner, 2026-12-22) stay open from
-            // an `audit-fix-request` marker until a later `audit-fix-resolved` one,
-            // whatever commits come in between. Only the bot's own compact markers
-            // count; an unreadable one fails closed.
+            // an `audit-fix-request` marker until an `audit-fix-resolved` one closes
+            // them, whatever commits come in between. Only the bot's own compact
+            // markers count; an unreadable one fails closed.
+            // A resolved marker closes only what it names (agent-round writes it,
+            // keep in step): its `findings` (commit:audit:id, or commit:id before audit ids) and requests posted before
+            // its run began (`before`). An old-format one (no `findings`) closed
+            // everything; it still does if posted before the new format, and is
+            // ignored after, so a re-run of an old round can't close new requests.
+            const LEGACY_RESOLVED_UNTIL = '2026-12-27T02:30:00Z';
             const auditOpen = async () => {
               const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: number, per_page: 100 });
-              let open = false;
+              const open = new Map(); // key -> comment time of its request
+              let bad = false;
               for (const c of comments) {
                 if (c.user?.login !== 'github-actions[bot]') continue;
                 for (const m of (c.body || '').matchAll(/^<!-- audit-fix-(request|resolved) (.*) -->$/gm)) {
-                  try { JSON.parse(m[2]); open = m[1] === 'request'; }
-                  catch { core.warning(`unreadable audit marker in comment ${c.id}`); open = true; }
+                  let rec;
+                  try { rec = JSON.parse(m[2]); }
+                  catch { core.warning(`unreadable audit marker in comment ${c.id}`); bad = true; continue; }
+                  if (m[1] === 'request') {
+                    const ids = Array.isArray(rec?.findings) && rec.findings.length ? rec.findings : [`comment-${c.id}`];
+                    const scope = rec?.audit ? `${rec.commit}:${rec.audit}` : `${rec?.commit}`;
+                    for (const id of ids) open.set(`${scope}:${id}`, c.created_at);
+                  } else if (Array.isArray(rec?.findings)) {
+                    for (const key of rec.findings) open.delete(String(key));
+                    const before = Date.parse(rec.before);
+                    if (Number.isFinite(before)) {
+                      for (const [key, at] of open) if (Date.parse(at) < before) open.delete(key);
+                    }
+                  } else if (c.created_at < LEGACY_RESOLVED_UNTIL) {
+                    open.clear(); bad = false;
+                  } else {
+                    core.warning(`old-format audit-fix-resolved in comment ${c.id} ignored`);
+                  }
                 }
               }
-              return open;
+              return bad || open.size > 0;
             };
 
             // A caller or retry names the commit it judged: never act on another.

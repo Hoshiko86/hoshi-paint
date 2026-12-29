@@ -12,6 +12,7 @@
   "effect_param_hue": "Hue",
   "effect_param_saturation": "Saturation",
   "effect_param_lightness": "Lightness",
+  "effect_title_auto_level": "Auto-Level",
   "effect_title_levels": "Levels",
   "effect_param_input_low": "Input black",
   "effect_param_input_high": "Input white",

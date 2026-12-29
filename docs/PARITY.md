@@ -1,6 +1,6 @@
 # Paint.NET parity inventory
 
-As of **2026-12-27**. Compares Paint.NET **5.2** (released 2026-11-10) with Hoshi
+As of **2026-12-28**. Compares Paint.NET **5.2** (released 2026-11-10) with Hoshi
 Paint at current `main` (the Slint desktop app `apps/desktop`, ADR 0006, + `hoshi-core` + `hoshi-controller`).
 
 Hoshi Paint is *inspired by* Paint.NET's workflow. It is an original
@@ -279,7 +279,7 @@ Doc: [EffectsBlursMenu](https://www.getpaint.net/doc/latest/EffectsBlursMenu.htm
 
 | Feature | Paint.NET notes | Hoshi status | Issue/notes |
 | --- | --- | --- | --- |
-| Bokeh Blur (5.0) | Radius, gamma, quality | ❌ | |
+| Bokeh Blur (5.0) | Radius, gamma, quality | 🟡 | Effects → Blurs; radius and gamma (#1232). No quality setting |
 | Fragment Blur | | ✅ | Effects → Blurs; fragment count, distance, rotation (#1225) |
 | Gaussian Blur | Radius in 0.1 px steps; gamma boost; quality 1–4 | 🟡 | Effects → Blurs with radius and gamma (#1059, #1077). No quality setting |
 | Median Blur (5.1) | Formerly Noise → Median | ✅ | Effects → Blurs; radius and percentile (#1103) |
@@ -519,19 +519,19 @@ Counts are per table row in each area. Hoshi-only extras are not counted.
 | Image menu | 4 | 4 | 0 | 1 | 9 |
 | Layers (incl. blend modes) | 11 | 1 | 2 | 3 | 17 |
 | Adjustments | 8 | 2 | 0 | 4 | 14 |
-| Effects | 14 | 3 | 0 | 33 | 50 |
+| Effects | 14 | 4 | 0 | 32 | 50 |
 | Colors & palettes | 9 | 3 | 0 | 0 | 12 |
 | History | 8 | 0 | 0 | 0 | 8 |
 | File formats | 3 | 10 | 0 | 12 | 25 |
 | Settings, shortcuts, plugins | 3 | 4 | 1 | 9 | 17 |
 | Platform | 4 | 3 | 1 | 4 | 12 |
-| **Total** | **92** | **51** | **9** | **73** | **225** |
+| **Total** | **92** | **52** | **9** | **72** | **225** |
 
-The largest gaps (2026-12-27), in the order planned:
+The largest gaps (2026-12-28), in the order planned:
 1. **Selections in the UI** (#52): Move Selection (#1206), Rectangle (#610, #944), Lasso (#919), Ellipse (#812) and Magic Wand (#851, #853) selection tools, Cut/Copy/Paste and the paste variants (#855, #859, #897, #907, #989), Copy/Paste Selection (#984), Erase/Fill/Crop to Selection (#751), Move Pixels, marching ants and the Edit menu's selection commands have shipped (#469, #453, #484).
 2. **Missing tools**: Text, Gradient (#24), Recolor (tracker #565); Paint Bucket's antialiasing and blend mode, Clone Stamp's pressure and blend mode (both tools shipped, #851, #1001). Line/Curve and Pencil have shipped except their blend modes.
 3. **Layer blend modes on real layers** (ADR 0004 formulas done, #351): FP32 multi-layer compositing via ADR 0013's tile cache, the blend property, `.hoshi` V3; also Rotate / Zoom.
-4. **Adjustments and effects** (ADR 0002): the Adjustments and Effects menus, the live-preview dialog and Repeat have shipped (#1074, #1077), with 9 adjustments including Curves (#1217) and 16 effects including six more blurs (#1210, #1213, #1224–#1226, #1228); next Auto-Level, Bokeh Blur, the 5.0 adjustments, the remaining ~34 effects and a background job runner.
+4. **Adjustments and effects** (ADR 0002): the Adjustments and Effects menus, the live-preview dialog and Repeat have shipped (#1074, #1077), with 9 adjustments including Curves (#1217) and 17 effects including seven more blurs (#1210, #1213, #1224–#1226, #1228, #1232); next Auto-Level, the 5.0 adjustments, the remaining ~33 effects and a background job runner.
 5. **View polish**: Pixel Grid done (#449, View menu only); next Rulers, Units, keyboard scrolling, zoom steps, and a Pixel Grid toolbar toggle.
 6. **Pen pressure** (ADR 0005) and tool blend modes.
 

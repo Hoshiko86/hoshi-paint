@@ -5,6 +5,7 @@ catalog_keys! {
         menu_actual_size => set_menu_actual_size / get_menu_actual_size,
         menu_add_noise => set_menu_add_noise / get_menu_add_noise,
         menu_adjustments => set_menu_adjustments / get_menu_adjustments,
+        menu_auto_level => set_menu_auto_level / get_menu_auto_level,
         menu_black_and_white => set_menu_black_and_white / get_menu_black_and_white,
         menu_blurs => set_menu_blurs / get_menu_blurs,
         menu_bokeh_blur => set_menu_bokeh_blur / get_menu_bokeh_blur,

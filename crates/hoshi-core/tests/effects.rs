@@ -97,6 +97,7 @@ fn menu_and_transparency() {
     assert_eq!(
         ops.iter().map(|op| op.id().0).collect::<Vec<_>>(),
         [
+            "adjust.auto-level",
             "adjust.black-and-white",
             "adjust.brightness-contrast",
             "adjust.hue-saturation",
@@ -111,7 +112,9 @@ fn menu_and_transparency() {
     for op in ops {
         assert_eq!(op.category(), Category::Adjustment);
         let expected = match op.id().0 {
-            "adjust.hue-saturation" | "adjust.curves" => Color::rgba(1, 2, 3, 0),
+            "adjust.auto-level" | "adjust.hue-saturation" | "adjust.curves" => {
+                Color::rgba(1, 2, 3, 0)
+            }
             "adjust.invert-alpha" => Color::rgba(1, 2, 3, 255),
             _ => Color::TRANSPARENT,
         };
@@ -120,6 +123,123 @@ fn menu_and_transparency() {
             expected
         );
     }
+}
+
+#[test]
+fn auto_level_stretches_visible_channels_and_preserves_alpha() {
+    let source = median_source();
+    let params = effects::auto_level_params(&source);
+    let op = effects::auto_level_effect();
+    assert_eq!(
+        params,
+        validate(op.schema(), &[0, 170, 0, 86, 120, 200].map(Int)).unwrap()
+    );
+    let output = render_layer(op, &params, &source).unwrap();
+    let expected = [
+        [
+            (0, 0, 255, 255),
+            (56, 15, 191, 128),
+            (0, 0, 0, 0),
+            (167, 133, 64, 255),
+            (222, 237, 0, 64),
+        ],
+        [
+            (17, 9, 255, 128),
+            (0, 0, 0, 0),
+            (128, 68, 128, 255),
+            (183, 142, 64, 64),
+            (239, 246, 0, 255),
+        ],
+        [
+            (0, 0, 0, 0),
+            (89, 33, 191, 255),
+            (144, 77, 128, 64),
+            (200, 151, 64, 255),
+            (255, 255, 0, 128),
+        ],
+        [
+            (50, 27, 255, 255),
+            (105, 42, 191, 64),
+            (161, 86, 128, 255),
+            (216, 160, 64, 128),
+            (0, 0, 0, 0),
+        ],
+    ];
+    assert_eq!(
+        output.to_vec(),
+        expected
+            .into_iter()
+            .flatten()
+            .map(|(r, g, b, a)| Color::rgba(r, g, b, a))
+            .collect::<Vec<_>>()
+    );
+}
+
+#[test]
+fn auto_level_preserves_channels_with_out_of_range_endpoints() {
+    const WIDE: ParamSpec = ParamSpec {
+        id: "endpoint",
+        kind: ParamKind::Int {
+            min: i32::MIN,
+            max: i32::MAX,
+            default: 0,
+        },
+    };
+    let op = adjustments()[0];
+    for (low, high) in [(i32::MIN, i32::MAX), (i32::MIN, 0), (0, i32::MAX)] {
+        let params = validate(&[WIDE; 6], &[low, high, 0, 100, 0, 255].map(Int)).unwrap();
+        assert_eq!(
+            op.apply(&params, Color::rgba(42, 100, 75, 128)),
+            Color::rgba(42, 255, 75, 128)
+        );
+    }
+}
+
+#[test]
+fn auto_level_uniform_and_empty_layers_are_exact_identities() {
+    let op = effects::auto_level_effect();
+    for color in [
+        Color::rgba(32, 60, 90, 123),
+        Color::TRANSPARENT,
+        Color::rgba(12, 34, 56, 0),
+    ] {
+        let source = PixelStore::new(300, 300, color);
+        let params = effects::auto_level_params(&source);
+        assert_eq!(params, defaults(op.schema()));
+        assert_eq!(
+            render_layer(op, &params, &source).unwrap().to_vec(),
+            source.to_vec()
+        );
+    }
+}
+
+#[test]
+fn auto_level_counts_sparse_background_and_excludes_exact_half_percent_tails() {
+    let mut sparse = PixelStore::new(300, 300, Color::rgba(10, 20, 30, 255));
+    for i in 0..901 {
+        let red = if i < 450 { 250 } else { 150 };
+        sparse
+            .set(i % 100, i / 100, Color::rgba(red, 20, 10, 1))
+            .unwrap();
+    }
+    let mut dense = PixelStore::new(300, 300, Color::TRANSPARENT);
+    for y in 0..300 {
+        for x in 0..300 {
+            dense.set(x, y, sparse.get(x, y)).unwrap();
+        }
+    }
+    assert_eq!(sparse.tile_positions().count(), 1);
+    assert_eq!(dense.tile_positions().count(), 9);
+    let params = effects::auto_level_params(&sparse);
+    assert_eq!(params, effects::auto_level_params(&dense));
+    assert_eq!(
+        params,
+        validate(
+            adjustments()[0].schema(),
+            &[10, 150, 0, 255, 10, 30].map(Int)
+        )
+        .unwrap()
+    );
 }
 
 fn curve_values(mode: usize) -> [ParamValue; 5] {
@@ -149,7 +269,7 @@ fn curve_points_validate_count_and_order() {
 
 #[test]
 fn curves_schema_and_identity() {
-    let op = adjustments()[8];
+    let op = adjustments()[9];
     let schema = op.schema();
     assert_eq!(
         schema.iter().map(|s| s.id).collect::<Vec<_>>(),
@@ -187,7 +307,7 @@ fn curves_schema_and_identity() {
 
 #[test]
 fn curves_match_rgb_and_unrounded_luminosity() {
-    let op = adjustments()[8];
+    let op = adjustments()[9];
     let rgb = validate(op.schema(), &curve_values(1)).unwrap();
     let luminosity = validate(op.schema(), &curve_values(0)).unwrap();
     for ((r, g, b, a), (rr, rg, rb), (lr, lg, lb)) in [
@@ -206,7 +326,7 @@ fn curves_match_rgb_and_unrounded_luminosity() {
 
 #[test]
 fn curves_extend_flat_and_round_half_up() {
-    let op = adjustments()[8];
+    let op = adjustments()[9];
     let line = Curve(CurvePoints::new(&[(20, 0), (120, 50)]).unwrap());
     let params = validate(op.schema(), &[Choice(1), line, line, line, line]).unwrap();
     assert_eq!(
@@ -217,7 +337,7 @@ fn curves_extend_flat_and_round_half_up() {
 
 #[test]
 fn curves_clamp_spline_overshoot_before_shifting_channels() {
-    let op = adjustments()[8];
+    let op = adjustments()[9];
     let mut values = curve_values(0);
     values[1] = Curve(CurvePoints::new(&[(0, 255), (160, 255), (255, 0)]).unwrap());
     let params = validate(op.schema(), &values).unwrap();
@@ -231,7 +351,7 @@ fn curves_clamp_spline_overshoot_before_shifting_channels() {
 fn curves_commit_one_history_entry() {
     let original = Color::rgba(128, 64, 32, 255);
     let mut doc = Document::from_pixels(1, 1, 96., PixelStore::new(1, 1, original)).unwrap();
-    let op = &adjustments()[8];
+    let op = &adjustments()[9];
     let before = doc.undo_len();
     doc.begin_effect(op, validate(op.schema(), &curve_values(0)).unwrap())
         .unwrap();
@@ -251,7 +371,7 @@ fn curves_commit_one_history_entry() {
 
 #[test]
 fn invert_alpha_preserves_stored_rgb_and_is_its_own_inverse() {
-    let op = adjustments()[3];
+    let op = adjustments()[4];
     let params = validate(op.schema(), &[]).unwrap();
     for (alpha, expected) in [(255, 0), (0, 255), (128, 127)] {
         let original = Color::rgba(12, 34, 56, alpha);
@@ -277,7 +397,7 @@ fn invert_alpha_commits_only_the_selection_in_one_history_step() {
     )
     .unwrap();
     let before = doc.undo_len();
-    let op = &adjustments()[3];
+    let op = &adjustments()[4];
     doc.begin_effect(op, defaults(op.schema())).unwrap();
     assert!(doc.commit_effect().unwrap());
     assert_eq!(doc.undo_len(), before + 1);
@@ -294,7 +414,7 @@ fn invert_alpha_commits_only_the_selection_in_one_history_step() {
 
 #[test]
 fn invert_twice() {
-    let op = adjustments()[4];
+    let op = adjustments()[5];
     let p = validate(op.schema(), &[]).unwrap();
     for a in [1, 127, 255] {
         for r in 0..=255u8 {
@@ -338,9 +458,9 @@ fn check_adjustment(index: usize, values: &[ParamValue], reference: impl Fn(Colo
 
 #[test]
 fn luma_and_sepia_match_reference() {
-    check_adjustment(0, &[], |c| [reference_luma(c); 3]);
+    check_adjustment(1, &[], |c| [reference_luma(c); 3]);
     for strength in [0, 1, 50, 100] {
-        check_adjustment(7, &[Int(strength)], |c| {
+        check_adjustment(8, &[Int(strength)], |c| {
             let y = reference_luma(c);
             let blend = |src: u8, target: f64| {
                 let v = f64::from(src);
@@ -358,7 +478,7 @@ fn luma_and_sepia_match_reference() {
 #[test]
 fn brightness_contrast_matches_reference() {
     for (brightness, contrast) in [(0, 0), (20, 0), (0, 50), (-30, -40), (10, 100)] {
-        check_adjustment(1, &[Int(brightness), Int(contrast)], |c| {
+        check_adjustment(2, &[Int(brightness), Int(contrast)], |c| {
             let i = reference_luma(c);
             let b = f64::from(brightness);
             let k = f64::from(contrast);
@@ -416,7 +536,7 @@ fn hue_saturation_matches_reference() {
         [-90, 60, 40],
         [0, 100, -100],
     ] {
-        check_adjustment(2, &settings.map(Int), |c| {
+        check_adjustment(3, &settings.map(Int), |c| {
             let y = reference_luma(c);
             let rgb = [c.r, c.g, c.b].map(|v| {
                 (y + (f64::from(v) - y) * f64::from(saturation) / 100.0).clamp(0.0, 255.0)
@@ -430,7 +550,7 @@ fn hue_saturation_matches_reference() {
 
 #[test]
 fn rounded_luma() {
-    let op = adjustments()[0];
+    let op = adjustments()[1];
     let p = validate(op.schema(), &[]).unwrap();
     for (r, g, b, i) in [
         (255, 0, 0, 76),
@@ -449,7 +569,7 @@ fn rounded_luma() {
 
 #[test]
 fn neutral_grid() {
-    let op = adjustments()[1];
+    let op = adjustments()[2];
     let p = defaults(op.schema());
     assert_eq!(p, validate(op.schema(), &[Int(0), Int(0)]).unwrap());
     for r in (0..=255).step_by(17) {
@@ -464,7 +584,7 @@ fn neutral_grid() {
 
 #[test]
 fn brightness_contrast() {
-    let op = adjustments()[1];
+    let op = adjustments()[2];
     let c = Color::rgba(100, 150, 200, 83);
     for (brightness, contrast, r, g, b) in [
         (100, 0, 200, 250, 255),
@@ -484,7 +604,7 @@ fn brightness_contrast() {
 
 #[test]
 fn hue_saturation_defaults_preserve_stored_rgba() {
-    let op = adjustments()[2];
+    let op = adjustments()[3];
     let params = defaults(op.schema());
     for alpha in [0, 128, 255] {
         let original = Color::rgba(12, 34, 56, alpha);
@@ -494,7 +614,7 @@ fn hue_saturation_defaults_preserve_stored_rgba() {
 
 #[test]
 fn hue_saturation_pixels() {
-    let op = adjustments()[2];
+    let op = adjustments()[3];
     let original = Color::rgba(200, 100, 50, 255);
     let neutral = defaults(op.schema());
     assert_eq!(
@@ -542,7 +662,7 @@ fn hue_saturation_pixels() {
 
 #[test]
 fn hue_saturation_keeps_fractional_hue() {
-    let op = adjustments()[2];
+    let op = adjustments()[3];
     let lighten = validate(op.schema(), &[Int(0), Int(100), Int(1)]).unwrap();
     let gradient = |g| op.apply(&lighten, Color::rgba(255, g, 0, 255));
     for g in 0..=4 {
@@ -564,7 +684,7 @@ fn hue_saturation_keeps_fractional_hue() {
 
 #[test]
 fn hue_saturation_rejects_out_of_range_parameters() {
-    let schema = adjustments()[2].schema();
+    let schema = adjustments()[3].schema();
     for (values, param) in [
         ([181, 100, 0], "hue"),
         ([0, -1, 0], "saturation"),
@@ -593,6 +713,7 @@ fn rendered_adjustments_match_individual_pixels() {
         assert_eq!(effect.id(), op.id());
         assert_eq!(effect.category(), op.category());
         let values: &[ParamValue] = match op.id().0 {
+            "adjust.auto-level" => &[Int(50), Int(170), Int(90), Int(90), Int(255), Int(0)],
             "adjust.brightness-contrast" => &[Int(17), Int(-30)],
             "adjust.hue-saturation" => &[Int(-45), Int(150), Int(20)],
             "adjust.levels" => &levels_values([30, 220, 10, 240], 1.7),
@@ -616,7 +737,7 @@ fn rendered_adjustments_match_individual_pixels() {
 #[test]
 fn huge_adjusted_layer_stays_sparse() {
     let mut source = PixelStore::new(262_144, 262_144, Color::TRANSPARENT);
-    let op = adjustments()[4];
+    let op = adjustments()[5];
     let params = defaults(op.schema());
     let empty = render_layer(&op, &params, &source).unwrap();
     assert!(empty.is_uniform());
@@ -704,7 +825,7 @@ fn levels_values([lo, hi, olo, ohi]: [i32; 4], gamma: f64) -> [ParamValue; 8] {
 
 #[test]
 fn levels_curves_and_identity() {
-    let op = adjustments()[5];
+    let op = adjustments()[6];
     let identity = defaults(op.schema());
     for v in 0..=255 {
         let c = Color::rgba(v, v, v, 127);
@@ -730,7 +851,7 @@ fn levels_curves_and_identity() {
 
 #[test]
 fn levels_channel_mask_transparency_and_range_order() {
-    let op = adjustments()[5];
+    let op = adjustments()[6];
     let c = Color::rgba(128, 100, 64, 77);
     let mut values = levels_values([0, 255, 0, 255], 2.);
     values[6] = Bool(false);
@@ -751,7 +872,7 @@ fn levels_channel_mask_transparency_and_range_order() {
 
 #[test]
 fn posterize_tables_and_independent_channels() {
-    let op = adjustments()[6];
+    let op = adjustments()[7];
     let params = defaults(op.schema());
     for (v, expected) in [
         (0, 0),
@@ -786,7 +907,7 @@ fn posterize_tables_and_independent_channels() {
 
 #[test]
 fn sepia_curves_and_blending() {
-    let op = adjustments()[7];
+    let op = adjustments()[8];
     let full = defaults(op.schema());
     let zero = validate(op.schema(), &[Int(0)]).unwrap();
     for ((r, g, b), (red, green, blue)) in [
@@ -819,13 +940,13 @@ fn sepia_curves_and_blending() {
 fn adjustments_commit_only_the_selection_in_one_step() {
     for (index, label, expected) in [
         (
-            2,
+            3,
             HistoryLabel::HueSaturation,
             Color::rgba(50, 150, 200, 255),
         ),
-        (5, HistoryLabel::Levels, Color::rgba(157, 39, 10, 255)),
-        (6, HistoryLabel::Posterize, Color::rgba(204, 102, 51, 255)),
-        (7, HistoryLabel::Sepia, Color::rgba(143, 124, 108, 255)),
+        (6, HistoryLabel::Levels, Color::rgba(157, 39, 10, 255)),
+        (7, HistoryLabel::Posterize, Color::rgba(204, 102, 51, 255)),
+        (8, HistoryLabel::Sepia, Color::rgba(143, 124, 108, 255)),
     ] {
         let original = Color::rgba(200, 100, 50, 255);
         let pixels = PixelStore::new(2, 1, original);
@@ -3070,7 +3191,7 @@ fn radial_blur_preserves_uniform_hidden_red_through_invert_alpha() {
     doc.begin_effect(radial_blur(), radial_params(90., 0., 0., 1))
         .unwrap();
     doc.commit_effect().unwrap();
-    let invert = &adjustments()[3];
+    let invert = &adjustments()[4];
     doc.begin_effect(invert, defaults(invert.schema())).unwrap();
     assert!(doc.commit_effect().unwrap());
     for y in 0..3 {
@@ -3230,7 +3351,7 @@ fn bokeh_blur_preserves_hidden_rgb_and_sparse_tiles() {
 #[test]
 fn invert_alpha_reveals_hidden_rgb_after_bokeh_blur() {
     let src = PixelStore::new(3, 3, Color::rgba(19, 83, 201, 0));
-    let invert = &adjustments()[3];
+    let invert = &adjustments()[4];
     for gamma in [0, 1] {
         let blurred = render_layer(bokeh_blur(), &blur_params(1, gamma), &src).unwrap();
         let out = render_layer(invert, &defaults(invert.schema()), &blurred).unwrap();

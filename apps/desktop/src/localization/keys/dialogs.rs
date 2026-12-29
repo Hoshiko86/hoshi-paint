@@ -75,6 +75,7 @@ catalog_keys! {
         effect_param_thickness,
         effect_param_threshold,
         effect_title_add_noise,
+        effect_title_auto_level,
         effect_title_bokeh_blur,
         effect_title_brightness_contrast,
         effect_title_curves,

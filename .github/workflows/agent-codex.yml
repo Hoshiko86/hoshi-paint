@@ -500,6 +500,9 @@ jobs:
             }
             let report = '';
             try { report = fs.readFileSync(process.env.REPORT, 'utf8').slice(0, 60000); } catch {}
+            // The report is model text posted under the bot's name: escape HTML
+            // comments so it can't carry a hidden marker (audit-fix-resolved etc.).
+            report = report.replace(/<!--/g, '&lt;!--');
             const failed = process.env.IMPLEMENT !== 'success' ||
               (process.env.PUBLISH !== 'success' && process.env.PUBLISH !== 'skipped');
             let head;
