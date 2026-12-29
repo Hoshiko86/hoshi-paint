@@ -12,11 +12,11 @@
     "title": "ADJ-12: Temperature / Tint adjustment",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1305",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 4 more",
+    "waits": "CI running: core (macos-latest), merge-after-review / gate",
     "auto": true,
     "opened": "2026-12-29T11:08:47Z",
-    "since": "2026-12-29T11:08:58Z",
-    "runner_wait_since": "2026-12-29T11:09:13Z",
+    "since": "2026-12-29T11:09:45Z",
+    "runner_wait_since": "2026-12-29T11:24:39Z",
     "blocks": []
    },
    {
@@ -33,7 +33,7 @@
    }
   ]
  },
- "generated": "2026-12-29T11:09:49+00:00",
+ "generated": "2026-12-29T11:24:38+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -52,8 +52,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 62,
-   "elapsed_seconds": 62,
+   "active_seconds": 951,
+   "elapsed_seconds": 951,
    "started": "2026-12-29T11:08:47+00:00",
    "finished": null,
    "run_started": "2026-12-29T11:08:51Z",
@@ -241,7 +241,7 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 9859,
+   "active_seconds": 9856,
    "elapsed_seconds": 14632,
    "started": "2026-12-29T03:01:38+00:00",
    "finished": "2026-12-29T07:05:30+00:00",
