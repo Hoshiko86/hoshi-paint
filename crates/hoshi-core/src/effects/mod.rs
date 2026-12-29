@@ -11,6 +11,7 @@ mod noise;
 mod photo;
 mod render;
 mod stylize;
+mod tone;
 use crate::{Color, HistoryLabel};
 pub use render::{
     EffectRenderer, SerialRenderer, SourceView, TileBuf, effect_tile_positions, render_layer,
@@ -336,7 +337,7 @@ pub fn adjustments() -> &'static [&'static dyn PixelOp] {
     ]
 }
 
-/// Non-adjustment effects in menu order.
+/// Spatial effects, including adjustments that require neighboring pixels.
 pub fn effects() -> &'static [&'static dyn Effect] {
     &[
         &blur_box::BokehBlur,
@@ -356,6 +357,7 @@ pub fn effects() -> &'static [&'static dyn Effect] {
         &stylize::Emboss,
         &stylize::Outline,
         &stylize::Relief,
+        &tone::HighlightsShadows,
     ]
 }
 

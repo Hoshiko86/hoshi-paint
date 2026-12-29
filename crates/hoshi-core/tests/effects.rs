@@ -4242,3 +4242,123 @@ fn sketch_blur_matches_reference_and_individual_tiles_in_reverse_order() {
         }
     }
 }
+
+fn highlights_shadows(
+    shadows: i32,
+    highlights: i32,
+    radius: i32,
+) -> (&'static dyn effects::Effect, Params) {
+    let effect = effects::effects()
+        .iter()
+        .copied()
+        .find(|e| e.id() == EffectId("adjust.highlights-shadows"))
+        .unwrap();
+    let params = validate(
+        effect.schema(),
+        &[Int(shadows), Int(highlights), Int(radius)],
+    )
+    .unwrap();
+    (effect, params)
+}
+
+#[test]
+fn highlights_shadows_identity_schedules_only_allocated_tiles() {
+    use hoshi_core::{MAX_DIMENSION, TILE_SIZE, effect_tile_positions};
+
+    let (effect, params) = highlights_shadows(0, 0, 30);
+    let mut src = PixelStore::new(MAX_DIMENSION, MAX_DIMENSION, Color::TRANSPARENT);
+    let positions = effect_tile_positions(effect, &params, &src).unwrap();
+    assert!(positions.is_empty());
+
+    src.set(TILE_SIZE, 0, Color::rgba(0, 0, 0, 255)).unwrap();
+    let positions = effect_tile_positions(effect, &params, &src).unwrap();
+    assert_eq!(positions, [(1, 0)]);
+}
+
+#[test]
+fn highlights_shadows_identity_and_alpha() {
+    let hidden = Color::rgba(10, 20, 30, 0);
+    let mut src = PixelStore::new(3, 1, Color::rgba(40, 40, 40, 255));
+    src.set(1, 0, Color::rgba(200, 100, 50, 77)).unwrap();
+    src.set(2, 0, hidden).unwrap();
+    for radius in [1, 30, 100] {
+        let (effect, params) = highlights_shadows(0, 0, radius);
+        assert_eq!(effect.category(), Category::Adjustment);
+        assert_eq!(effect.history_label(), HistoryLabel::HighlightsShadows);
+        let out = render_layer(effect, &params, &src).unwrap();
+        for x in 0..3 {
+            assert_eq!(out.get(x, 0), src.get(x, 0));
+        }
+    }
+    let (effect, params) = highlights_shadows(90, 60, 100);
+    let out = render_layer(effect, &params, &src).unwrap();
+    assert_eq!(out.get(1, 0).a, 77);
+    assert_eq!(out.get(2, 0), hidden);
+}
+
+#[test]
+fn highlights_shadows_uniform_grays_and_transparent_neighbor() {
+    // With M = Y, independent sRGB calculations give 79.930 and 160.063.
+    for (gray, shadows, highlights, expected) in [(40, 100, 0, 80), (220, 0, 100, 160)] {
+        let (effect, params) = highlights_shadows(shadows, highlights, 30);
+        let mut src = PixelStore::new(4, 3, Color::rgba(gray, gray, gray, 255));
+        let out = render_layer(effect, &params, &src).unwrap();
+        for y in 0..3 {
+            for x in 0..4 {
+                assert_eq!(
+                    out.get(x, y),
+                    Color::rgba(expected, expected, expected, 255)
+                );
+            }
+        }
+        src.set(3, 0, Color::rgba(255, 255, 255, 0)).unwrap();
+        let with_neighbor = render_layer(effect, &params, &src).unwrap();
+        assert_eq!(with_neighbor.get(2, 0), out.get(2, 0));
+    }
+}
+
+#[test]
+fn highlights_shadows_target_opposite_halves() {
+    let mut src = PixelStore::new(20, 1, Color::rgba(40, 40, 40, 255));
+    for x in 10..20 {
+        src.set(x, 0, Color::rgba(220, 220, 220, 255)).unwrap();
+    }
+    for (shadows, highlights) in [(100, 0), (0, 100)] {
+        let (effect, params) = highlights_shadows(shadows, highlights, 3);
+        let out = render_layer(effect, &params, &src).unwrap();
+        let change = |x| i32::from(out.get(x, 0).r) - i32::from(src.get(x, 0).r);
+        let dark: i32 = (0..10).map(change).sum();
+        let light: i32 = (10..20).map(change).sum();
+        if shadows == 100 {
+            assert!(dark > 2 * light && light > 0);
+        } else {
+            assert!(light < dark && dark <= 0);
+        }
+    }
+}
+
+#[test]
+fn highlights_shadows_use_the_full_neighborhood_across_tiles() {
+    let n = hoshi_core::TILE_SIZE;
+    let mut src = PixelStore::new(n + 1, n + 1, Color::rgba(40, 50, 100, 255));
+    for i in 0..n {
+        src.set(n, i, Color::rgba(220, 100, 80, 77)).unwrap();
+        src.set(i, n, Color::rgba(200, 150, 240, 188)).unwrap();
+    }
+    src.set(n, n, Color::rgba(10, 20, 30, 0)).unwrap();
+    let (effect, params) = highlights_shadows(80, 60, 3);
+    assert_eq!(effect.halo(&params), 3);
+    let whole = render_layer(effect, &params, &src).unwrap();
+    // Direct 7x7 Gaussian sums at the seam, extending the last row and column.
+    assert_eq!(whole.get(n - 1, n - 1), Color::rgba(62, 76, 146, 255));
+    assert_eq!(whole.get(n, n - 1), Color::rgba(255, 141, 114, 77));
+    assert_eq!(whole.get(n - 1, n), Color::rgba(253, 191, 255, 188));
+    for (tx, ty) in [(1, 1), (0, 1), (1, 0), (0, 0)] {
+        let tile = effects::render_tiles(effect, &params, &src, Some(&[(tx, ty)])).unwrap();
+        for y in ty * n..((ty + 1) * n).min(n + 1) {
+            for x in tx * n..((tx + 1) * n).min(n + 1) {
+                assert_eq!(tile.get(x, y), whole.get(x, y));
+            }
+        }
+    }
+}
