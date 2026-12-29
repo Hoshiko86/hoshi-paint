@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-29T12:06:21+00:00",
+ "generated": "2026-12-29T13:03:46+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "a52640e",
+ "sha": "fde2ea9",
  "metrics": {
   "coverage": {
    "crates": [
@@ -53,7 +53,7 @@
     {
      "kind": "UI (headless)",
      "what": "desktop tests on Slint's testing backend",
-     "count": 530
+     "count": 532
     },
     {
      "kind": "Native smoke",
@@ -66,7 +66,7 @@
      "count": 276
     }
    ],
-   "total": 1880,
+   "total": 1882,
    "ci": {
     "executed": 1626,
     "failures": 0,
@@ -517,7 +517,7 @@
    "done_percent": 40.9,
    "as_of": "2026-12-28",
    "doc_changed": "2026-12-28T23:39:20Z",
-   "merged_since": 27,
+   "merged_since": 28,
    "ok": true
   },
   "issues": {
@@ -591,28 +591,11 @@
     ]
    },
    "cycle": {
-    "closed": 376,
-    "median_hours": 0.81,
+    "closed": 377,
+    "median_hours": 0.82,
     "p85_hours": 4.68,
-    "in_progress": [
-     {
-      "number": 1308,
-      "title": "GRAD-4a: Gradient tool button, G key and unsaved-work state in the desktop",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1308",
-      "started": "2026-12-29T11:43:43+00:00"
-     }
-    ],
+    "in_progress": [],
     "recent": [
-     {
-      "number": 1154,
-      "title": "[PERF-6] Canvas redraws at most once per event-loop turn while the pointer moves",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1154",
-      "questions": 1,
-      "owner_pings": 1,
-      "started": "2026-12-27T02:29:37+00:00",
-      "closed": "2026-12-27T11:44:20+00:00",
-      "cycle_hours": 9.25
-     },
      {
       "number": 1199,
       "title": "[MSEL-2] Move Selection tool in the controller",
@@ -902,6 +885,16 @@
       "started": "2026-12-29T10:40:31+00:00",
       "closed": "2026-12-29T11:43:25+00:00",
       "cycle_hours": 1.05
+     },
+     {
+      "number": 1308,
+      "title": "GRAD-4a: Gradient tool button, G key and unsaved-work state in the desktop",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1308",
+      "questions": 1,
+      "owner_pings": 0,
+      "started": "2026-12-29T11:43:43+00:00",
+      "closed": "2026-12-29T12:45:38+00:00",
+      "cycle_hours": 1.03
      }
     ]
    },
@@ -915,13 +908,13 @@
     "count": 2,
     "percent": 0.2,
     "runner": {
-     "count": 103,
-     "percent": 10.3,
+     "count": 104,
+     "percent": 10.4,
      "by_platform": [
       {
        "platform": "macOS",
-       "count": 103,
-       "delay_minutes": 3800.2
+       "count": 104,
+       "delay_minutes": 3812.6
       }
      ]
     },
@@ -929,8 +922,8 @@
      "count": 1,
      "percent": 0.1
     },
-    "infra_reruns": 104,
-    "reruns": 132,
+    "infra_reruns": 105,
+    "reruns": 133,
     "recent": [
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51187613418",
@@ -959,19 +952,19 @@
     ]
    },
    "main": {
-    "runs": 100,
-    "green": 65,
+    "runs": 99,
+    "green": 64,
     "red": 3,
     "red_no_runner": 7,
     "cancelled": 25,
-    "percent": 95.6,
-    "percent_with_no_runner": 86.7,
+    "percent": 95.5,
+    "percent_with_no_runner": 86.5,
     "last": "success"
    },
    "together": {
-    "merges": 261,
+    "merges": 262,
     "unseen": 113,
-    "percent": 43.3,
+    "percent": 43.1,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -1065,15 +1058,15 @@
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 294,
-    "ready_first": 275,
-    "percent": 93.5
+    "reviewed": 295,
+    "ready_first": 276,
+    "percent": 93.6
    },
    "stuck": {
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.24,
-    "merged": 287
+    "merged": 288
    },
    "ok": true
   },
@@ -1084,7 +1077,7 @@
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1309#issuecomment-8185231727",
      "result": "evaluated",
      "commit": "b7535630a66e434ee2d9010a771c03b15e2cbb92",
-     "tokens": null,
+     "tokens": 124131,
      "date": "2026-12-29T12:19:00Z",
      "number": 1309,
      "title": "GRAD-4a: Gradient tool button, G key and unsaved-work state in the desktop",
@@ -9181,25 +9174,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 376,
+   "issues_closed": 377,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 474.4,
+     "usd": 481.95,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 229.74
+       "usd": 233.56
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 168.1
+       "usd": 170.49
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 74.07
+       "usd": 75.4
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -9207,7 +9200,7 @@
       },
       {
        "item": "gpt-6.3-astra, input",
-       "usd": 0.75
+       "usd": 0.76
       },
       {
        "item": "gpt-6.2-sol, cached input",
@@ -9276,7 +9269,7 @@
      "label": "Codex: implement an issue",
      "runs": 353,
      "tokens": 14585391,
-     "usd": 303.82
+     "usd": 308.65
     },
     {
      "provider": "openai",
@@ -9284,7 +9277,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 89,
      "tokens": 2226548,
-     "usd": 46.38
+     "usd": 47.12
     },
     {
      "provider": "google",
@@ -9300,7 +9293,7 @@
      "label": "Auditor: independent audit (OpenAI)",
      "runs": 129,
      "tokens": 5962599,
-     "usd": 124.2
+     "usd": 126.18
     },
     {
      "provider": "google",
@@ -9466,13 +9459,13 @@
     },
     {
      "date": "2026-12-29",
-     "usd": 17.97
+     "usd": 25.52
     }
    ],
    "complete": true,
-   "usd_30d": 559.28,
-   "usd_7d": 324.82,
-   "usd_per_issue": 1.49,
+   "usd_30d": 566.83,
+   "usd_7d": 332.37,
+   "usd_per_issue": 1.5,
    "openai_tokens": 22774538,
    "ok": true
   },
@@ -9580,13 +9573,13 @@
     },
     {
      "week": "2026-12-28",
-     "codex": 17,
+     "codex": 18,
      "claude": 11,
      "owner": 0,
-     "issues_closed": 17,
-     "questions": 4,
-     "merged": 28,
-     "median_cycle_hours": 2.81,
+     "issues_closed": 18,
+     "questions": 5,
+     "merged": 29,
+     "median_cycle_hours": 2.64,
      "partial": true
     }
    ],
@@ -9829,7 +9822,7 @@
     },
     {
      "date": "2026-12-29",
-     "merged": 26
+     "merged": 27
     }
    ],
    "best_weeks": [
@@ -9843,11 +9836,11 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 661,
-    "codex": 436,
+    "merged": 662,
+    "codex": 437,
     "claude": 204,
     "owner": 21,
-    "issues_closed": 446,
+    "issues_closed": 447,
     "per_active_day": 18.4,
     "active_days": 36,
     "days": 60
