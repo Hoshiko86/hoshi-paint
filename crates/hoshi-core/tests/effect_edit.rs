@@ -537,3 +537,24 @@ fn whole_layer_positions_match_sparse_and_halo_renders_in_row_order() {
         );
     }
 }
+
+#[test]
+fn effect_source_matches_finish_without_changing_the_floating_edit() {
+    let mut doc = document();
+    rectangle(&mut doc, 3.);
+    doc.fill_selection(CYAN).unwrap();
+    doc.move_pixels(5., 0., false).unwrap();
+    let history = doc.history_steps();
+    let position = doc.undo_len();
+    let bounds = doc.floating_bounds();
+    let original = doc.composite(false);
+
+    let source = doc.effect_source().unwrap();
+    assert!(doc.has_floating());
+    assert_eq!(doc.floating_bounds(), bounds);
+    assert_eq!(doc.composite(false), original);
+    assert_eq!(doc.history_steps(), history);
+    assert_eq!(doc.undo_len(), position);
+    assert!(doc.finish_pixels().unwrap());
+    assert_eq!(&source, doc.layers()[doc.selected_layer()].pixels());
+}

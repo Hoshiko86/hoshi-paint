@@ -1,4 +1,4 @@
-use super::{Controller, ControllerError, ParallelRenderer};
+use super::{Controller, ControllerError, EditState, ParallelRenderer};
 use hoshi_core::effects::{Effect, Params, auto_level_effect, auto_level_params, defaults};
 
 impl Controller {
@@ -6,13 +6,8 @@ impl Controller {
     pub fn auto_level(&mut self) -> Result<bool, ControllerError> {
         self.cancel_effect();
         self.pointer_up()?;
-        self.finish_edit()?;
-        let layer = self
-            .document
-            .layers()
-            .get(self.document.selected_layer())
-            .ok_or(hoshi_core::Error::InvalidLayer)?;
-        let params = auto_level_params(layer.pixels());
+        self.finish_edit_keep_floating()?;
+        let params = auto_level_params(&self.document.effect_source()?);
         let effect = auto_level_effect();
         // The schema defaults leave all three channels at 0..=255.
         if params == defaults(effect.schema()) {
@@ -24,7 +19,7 @@ impl Controller {
             .inspect_err(|_| self.cancel_effect())
     }
 
-    /// Finishes live edits and replaces any existing preview with a synchronous render.
+    /// Finishes other live edits and previews the effect over the staged pixel placement.
     pub fn begin_effect(
         &mut self,
         effect: &'static dyn Effect,
@@ -32,7 +27,7 @@ impl Controller {
     ) -> Result<(), ControllerError> {
         self.cancel_effect();
         self.pointer_up()?;
-        self.finish_edit()?;
+        self.finish_edit_keep_floating()?;
         self.document
             .begin_effect_with(effect, params.clone(), &ParallelRenderer::default())?;
         self.pending_effect = Some((effect, params));
@@ -49,9 +44,12 @@ impl Controller {
         Ok(())
     }
 
-    /// Commits one history entry if the effect changed pixels and reports whether it did.
+    /// Commits the staged placement and effect if pixels changed, reporting whether they did.
     pub fn apply_effect(&mut self) -> Result<bool, ControllerError> {
         let changed = self.document.commit_effect()?;
+        if !self.document.has_floating() {
+            self.edit_state = EditState::default();
+        }
         self.last_effect = self.pending_effect.take();
         Ok(changed)
     }

@@ -104,6 +104,23 @@ impl Controller {
         Ok(changed)
     }
 
+    /// Commits other live edits while preserving the floating placement and its pivot.
+    pub(super) fn finish_edit_keep_floating(&mut self) -> Result<bool, ControllerError> {
+        let stroke_changed = self.finish_stroke()?;
+        let selection_changed = self.finish_selection_drag()?;
+        self.clear_gesture();
+        self.pick = None;
+        let changed = self.document.commit_line()?
+            || self.document.commit_shape()?
+            || stroke_changed
+            || selection_changed;
+        self.edit_state = EditState {
+            pixel_pivot: self.edit_state.pixel_pivot,
+            ..EditState::default()
+        };
+        Ok(changed)
+    }
+
     pub fn cancel(&mut self) {
         if self.rectangle_select_gesture().is_some() {
             let _ = self.finish_selection_drag();
