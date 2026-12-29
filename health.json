@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-29T17:05:55+00:00",
+ "generated": "2026-12-29T18:06:07+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "a787f42",
  "metrics": {
@@ -522,7 +522,7 @@
   },
   "issues": {
    "quality": {
-    "issues": 451,
+    "issues": 452,
     "with_questions": 60,
     "percent_clean": 86.7,
     "questions": 73,
@@ -594,7 +594,14 @@
     "closed": 379,
     "median_hours": 0.82,
     "p85_hours": 4.68,
-    "in_progress": [],
+    "in_progress": [
+     {
+      "number": 1318,
+      "title": "ADJ-13: Highlights / Shadows adjustment",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1318",
+      "started": "2026-12-29T17:40:39+00:00"
+     }
+    ],
     "recent": [
      {
       "number": 1126,
@@ -1066,13 +1073,23 @@
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.24,
-    "merged": 289
+    "merged": 288
    },
    "ok": true
   },
   "auditor": {
    "window_days": 90,
    "audits": [
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1319#issuecomment-8195333513",
+     "result": "evaluated",
+     "commit": "4d4364bd3d7cbb31771eff6f12dc3b902382cac4",
+     "tokens": 97594,
+     "date": "2026-12-29T18:17:07Z",
+     "number": 1319,
+     "title": "ADJ-13: Highlights / Shadows adjustment",
+     "findings": 5
+    },
     {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1309#issuecomment-8185231727",
      "result": "evaluated",
@@ -2364,24 +2381,24 @@
      "findings": 6
     }
    ],
-   "evaluated": 129,
+   "evaluated": 130,
    "not_evaluated": 0,
    "severity": {
     "high": 69,
-    "medium": 233,
-    "low": 108
+    "medium": 237,
+    "low": 109
    },
    "novelty": {
-    "new_valid": 387,
+    "new_valid": 391,
     "new_invalid": 6,
-    "already_known": 17,
+    "already_known": 18,
     "unclear": 0
    },
    "dispositions": {
-    "accepted": 235,
+    "accepted": 236,
     "resolved": 2,
     "declined": 15,
-    "deferred": 158
+    "deferred": 162
    },
    "deferred_unfiled": 0,
    "owner_held": 0,
@@ -3933,9 +3950,85 @@
     {
      "id": "F5",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1309#issuecomment-8185231727"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1319#issuecomment-8195333513"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1319#issuecomment-8195333513"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1319#issuecomment-8195333513"
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1319#issuecomment-8195333513"
     }
    ],
    "findings": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1319#issuecomment-8195333513",
+     "number": 1319,
+     "title": "ADJ-13: Highlights / Shadows adjustment",
+     "date": "2026-12-29T18:17:07Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1320,
+     "owner": false,
+     "summary": "The gain 2^(-2*h*m^2) is applied to a mask m that, on uniform areas, equals the pixel's own luminance. At Highlights 100 this makes gray 200 -> 162, 220 -> 160 and white -> 137, so tone ordering reverses."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1319#issuecomment-8195333513",
+     "number": 1319,
+     "title": "ADJ-13: Highlights / Shadows adjustment",
+     "date": "2026-12-29T18:17:07Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "halo() always returns the radius (default 30), even when Shadows and Highlights are both 0. effect_tile_positions then schedules every canvas tile, so a maximum-size blank document is walked synchronously when the\u2026"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1319#issuecomment-8195333513",
+     "number": 1319,
+     "title": "ADJ-13: Highlights / Shadows adjustment",
+     "date": "2026-12-29T18:17:07Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1321,
+     "owner": false,
+     "summary": "For spatial effects, render_tiles (render.rs:196-210) keeps the implicit background, so a nonzero adjustment materializes every tile of a uniform layer. A 16384^2 dark layer costs about 1 GiB."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1319#issuecomment-8195333513",
+     "number": 1319,
+     "title": "ADJ-13: Highlights / Shadows adjustment",
+     "date": "2026-12-29T18:17:07Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1322,
+     "owner": false,
+     "summary": "tone.rs decodes and encodes with fixed sRGB, but ADR 0002 says effects work in the document profile. The V3 reader keeps non-sRGB ICC pixels unconverted, so luminance and exposure are computed in the wrong space for\u2026"
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1319#issuecomment-8195333513",
+     "number": 1319,
+     "title": "ADJ-13: Highlights / Shadows adjustment",
+     "date": "2026-12-29T18:17:07Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1323,
+     "owner": false,
+     "summary": "tone.rs:79 and :104 call platform exp()/exp2(), which are not guaranteed bit-identical across OSes. ADR 0002 \u00a75 asks for deterministic math, though no discrepancy has been shown."
+    },
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1309#issuecomment-8185231727",
@@ -9179,20 +9272,20 @@
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 500.21,
+     "usd": 504.23,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 243.96
+       "usd": 245.78
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 176.22
+       "usd": 177.9
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 77.51
+       "usd": 78.04
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -9200,7 +9293,7 @@
       },
       {
        "item": "gpt-6.3-astra, input",
-       "usd": 0.77
+       "usd": 0.78
       },
       {
        "item": "gpt-6.2-sol, cached input",
@@ -9223,7 +9316,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 573
+     "runs": 575
     },
     "anthropic": {
      "billing": "subscription",
@@ -9251,7 +9344,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 737,
+     "runs": 738,
      "price_since": "2026-12-21",
      "price_age_days": 8,
      "price_stale": false
@@ -9267,9 +9360,9 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 355,
-     "tokens": 14725361,
-     "usd": 321.45
+     "runs": 356,
+     "tokens": 14796683,
+     "usd": 323.22
     },
     {
      "provider": "openai",
@@ -9277,7 +9370,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 89,
      "tokens": 2226548,
-     "usd": 48.6
+     "usd": 48.64
     },
     {
      "provider": "google",
@@ -9291,9 +9384,9 @@
      "provider": "openai",
      "role": "audit",
      "label": "Auditor: independent audit (OpenAI)",
-     "runs": 129,
-     "tokens": 5962599,
-     "usd": 130.16
+     "runs": 130,
+     "tokens": 6060193,
+     "usd": 132.38
     },
     {
      "provider": "google",
@@ -9307,7 +9400,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 624,
+     "runs": 625,
      "tokens": null,
      "usd": null
     },
@@ -9459,14 +9552,14 @@
     },
     {
      "date": "2026-12-29",
-     "usd": 43.78
+     "usd": 47.8
     }
    ],
    "complete": true,
-   "usd_30d": 585.09,
-   "usd_7d": 350.63,
-   "usd_per_issue": 1.54,
-   "openai_tokens": 22914508,
+   "usd_30d": 589.11,
+   "usd_7d": 354.65,
+   "usd_per_issue": 1.55,
+   "openai_tokens": 23083424,
    "ok": true
   },
   "throughput": {
