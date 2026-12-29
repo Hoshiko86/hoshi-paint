@@ -29,10 +29,19 @@ impl Controller {
     /// and selected color. Interrupted strokes, lines and gradients commit. Shape gestures discard
     /// their preview. Pixel drags commit and selection drags are discarded.
     pub fn cancel_pointer(&mut self) -> Result<(), ControllerError> {
-        if matches!(self.tool, Tool::LineCurve | Tool::Gradient) {
+        let result = if matches!(
+            self.drag,
+            Some(ActiveDrag::Tool {
+                state: ToolState::Pan(_),
+                temporary: true,
+            })
+        ) {
+            // Temporary panning leaves the preview's tool selected.
+            self.clear_gesture();
+            Ok(())
+        } else if matches!(self.tool, Tool::LineCurve | Tool::Gradient) {
             return self.finish_edit().map(|_| ());
-        }
-        let result = if self.move_pixels_gesture().is_some() {
+        } else if self.move_pixels_gesture().is_some() {
             let result = self.end_move_pixels_drag();
             if result.is_err() {
                 self.cancel();

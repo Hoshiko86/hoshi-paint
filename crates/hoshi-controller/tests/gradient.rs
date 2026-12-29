@@ -175,6 +175,36 @@ fn arrows_translate_both_ends_even_with_secondary_held() {
 }
 
 #[test]
+fn nudge_during_nub_drag_survives_the_next_pointer_move() {
+    for (grab, start, end) in [(6., 7., 60.), (58., 4., 63.)] {
+        let mut c = controller();
+        draw(&mut c, PointerButton::Primary);
+        c.pointer_down(grab, 16.).unwrap();
+        c.keyboard_transform(0, 1, false, true).unwrap();
+        c.pointer_move(grab + 3., 16.).unwrap();
+        c.pointer_up().unwrap();
+        assert_eq!(live(&c).start, Point::new(start, 26.));
+        assert_eq!(live(&c).end, Point::new(end, 26.));
+    }
+}
+
+#[test]
+fn losing_capture_during_temporary_pan_preserves_gradient_nubs_and_history() {
+    let mut c = controller();
+    draw(&mut c, PointerButton::Primary);
+    let original = live(&c);
+    c.begin_temporary_pan(20., 10.).unwrap();
+    c.pointer_move(25., 15.).unwrap();
+    let nubs = c.handle_positions();
+    assert_eq!(nubs.len(), 2);
+    c.cancel_pointer().unwrap();
+    c.pointer_move(30., 20.).unwrap();
+    assert_eq!(c.handle_positions(), nubs);
+    assert_eq!(live(&c), original);
+    assert_eq!(c.document().undo_len(), 0);
+}
+
+#[test]
 fn finish_escape_and_tool_change_commit_once() {
     for finish in ["commit", "escape", "switch", "interrupt"] {
         let mut c = controller();

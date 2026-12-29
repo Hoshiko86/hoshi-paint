@@ -1,9 +1,10 @@
 use super::tools::{
-    PointerInput,
+    PointerInput, ToolState,
+    gradient::GradientTool,
     move_pixels::{CENTER, MoveTarget, PixelGesture},
     shapes::ShapeGesture,
 };
-use super::{Controller, ControllerError, EditCursor, HandleKind, HandlePoint, Tool};
+use super::{ActiveDrag, Controller, ControllerError, EditCursor, HandleKind, HandlePoint, Tool};
 use crate::convert;
 use hoshi_core::geometry::{Affine, Frame, Point, ResizeHandle};
 use hoshi_core::{Pressure, Shape};
@@ -264,6 +265,19 @@ impl Controller {
             gradient.start = gradient.start.translated(x, y);
             gradient.end = gradient.end.translated(x, y);
             self.document.adjust_gradient(gradient)?;
+            if let Some(ActiveDrag::Tool {
+                state: ToolState::Gradient(drag),
+                ..
+            }) = &mut self.drag
+                && let Some((x, y)) = self.last_pointer
+            {
+                let (x, y) = self.viewport.to_document(x, y);
+                let (endpoint, offset) = match drag {
+                    GradientTool::Start(offset) => (gradient.start, offset),
+                    GradientTool::End(offset) => (gradient.end, offset),
+                };
+                *offset = Point::new(endpoint.x - x, endpoint.y - y);
+            }
             return Ok(());
         }
         let Some(shape) = self.document.active_shape() else {
