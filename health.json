@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-29T20:58:04+00:00",
+ "generated": "2026-12-29T22:06:01+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "5b1ade1",
  "metrics": {
@@ -9279,20 +9279,20 @@
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 508.65,
+     "usd": 509.61,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 248.14
+       "usd": 248.43
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 179.27
+       "usd": 179.85
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 78.71
+       "usd": 78.8
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -9300,7 +9300,7 @@
       },
       {
        "item": "gpt-6.3-astra, input",
-       "usd": 0.78
+       "usd": 0.79
       },
       {
        "item": "gpt-6.2-sol, cached input",
@@ -9369,7 +9369,7 @@
      "label": "Codex: implement an issue",
      "runs": 358,
      "tokens": 14886823,
-     "usd": 326.34
+     "usd": 326.96
     },
     {
      "provider": "openai",
@@ -9377,7 +9377,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 90,
      "tokens": 2256090,
-     "usd": 49.46
+     "usd": 49.55
     },
     {
      "provider": "google",
@@ -9393,7 +9393,7 @@
      "label": "Auditor: independent audit (OpenAI)",
      "runs": 130,
      "tokens": 6060193,
-     "usd": 132.85
+     "usd": 133.1
     },
     {
      "provider": "google",
@@ -9559,12 +9559,12 @@
     },
     {
      "date": "2026-12-29",
-     "usd": 52.22
+     "usd": 53.18
     }
    ],
    "complete": true,
-   "usd_30d": 593.53,
-   "usd_7d": 359.07,
+   "usd_30d": 594.49,
+   "usd_7d": 360.03,
    "usd_per_issue": 1.56,
    "openai_tokens": 23203106,
    "ok": true
