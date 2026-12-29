@@ -1,11 +1,11 @@
 {
  "pipeline": {
-  "slots_used": 4,
+  "slots_used": 2,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 2,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 1281,
@@ -18,14 +18,47 @@
     "since": "2026-12-29T07:08:48Z",
     "runner_wait_since": null,
     "blocks": []
+   },
+   {
+    "pr": 1286,
+    "title": "[SHAPES-4] A / Shift+A cycle the shapes; kind changes stick during a drag",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1286",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-29T07:29:21Z",
+    "since": "2026-12-29T07:29:25Z",
+    "runner_wait_since": null,
+    "blocks": []
    }
   ]
  },
- "generated": "2026-12-29T07:24:22+00:00",
+ "generated": "2026-12-29T07:29:37+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 0,
+ "active": 1,
  "rows": [
+  {
+   "issue": 1282,
+   "title": "[SHAPES-4] A / Shift+A cycle the shapes; kind changes stick during a drag",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1282",
+   "pr": 1286,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1286",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 16,
+   "elapsed_seconds": 16,
+   "started": "2026-12-29T07:29:21+00:00",
+   "finished": null,
+   "run_started": "2026-12-29T07:29:24Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52473186760"
+  },
   {
    "issue": 1145,
    "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
