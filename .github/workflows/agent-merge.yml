@@ -125,7 +125,8 @@ jobs:
             // its run began (`before`). An old-format one (no `findings`) closed
             // everything; it still does if posted before the new format, and is
             // ignored after, so a re-run of an old round can't close new requests.
-            const LEGACY_RESOLVED_UNTIL = '2026-12-27T02:30:00Z';
+            // The new format reached main when #1159 merged, so that is the cutoff.
+            const LEGACY_RESOLVED_UNTIL = '2026-12-29T00:38:26Z';
             const auditOpen = async () => {
               const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: number, per_page: 100 });
               const open = new Map(); // key -> comment time of its request
