@@ -123,11 +123,15 @@ The gradient color is never rounded before it is composited.
 - **Smooth output (owner, 2026-12-26, confirmed for v0.0.0 on
   2026-12-29):** instead of rounding half up, each channel is written as
   `floor(v + d(x, y))`, where `v` is the exact value on 0..=255 and `d` is
-  a fixed 64×64 ordered-dither threshold in [0, 1).
-  - `d` is the 64×64 Bayer matrix, `d = (index + 0.5) / 4096`, indexed by
-    **document** coordinates `(x mod 64, y mod 64)`. Channel `k` (R, G, B,
-    A = 0..3) reads it at `(x + 17k, y + 31k)` so the channels don't
-    share one pattern.
+  a fixed ordered-dither threshold in [0, 1).
+  - `d = frac(0.7548776662466927·x + 0.5698402909980532·y + k/4)` for
+    channel `k` (R, G, B, A = 0..3), with `x, y` the integer **document**
+    pixel coordinates. This is the R2 low-discrepancy lattice.
+  - It replaced a 64×64 Bayer matrix during GRAD-1 (2026-12-29): a Bayer
+    matrix is balanced over 2D blocks, but a single row is biased by up to
+    0.28 of a level, so a long horizontal ramp failed the smoothness test.
+    R2 stays within 0.1 along rows, columns and diagonals and within 0.01
+    over 64×64 blocks, with runs of equal pixels under 128.
   - It is exact where `v` is a whole number, so solid areas, two equal
     colors and each end's own color stay exact. It is mean-preserving, so
     a slow ramp shows fine grain instead of steps.
@@ -199,10 +203,11 @@ has an accessible name, and all text comes from both locales' catalogs.
 
 1. **GRAD-1, core math:** `GradientKind`, `GradientRepeat`, `GradientMode`
    and a pure per-pixel function with exact tests for each type and repeat
-   mode, plus the dithered write. Tests (from #24): a 4096-px Linear ramp
-   from (0,0,0,255) to (8,8,8,255) has the mean of every 64-px window within
-   0.05 of the exact value, monotonic window means, and no run of equal
-   pixels longer than 128; two equal colors give exact output everywhere;
+   mode, plus the dithered write. Tests (from #24, tolerances set in
+   GRAD-1): a 4096×64 Linear ramp from (0,0,0,255) to (8,8,8,255) keeps
+   every 64-px window mean within 0.1 of the exact value along rows,
+   columns and diagonals and every 64×64 window within 0.01, with no run of
+   equal pixels longer than 128; two equal colors give exact output everywhere;
    both ends equal their colors exactly; rendering tiles in two orders
    gives identical bytes; a fade from (255,0,0,255) to (0,0,0,0) keeps
    every visible pixel's straight red at 254 or 255.
