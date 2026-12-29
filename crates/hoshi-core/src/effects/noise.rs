@@ -233,21 +233,29 @@ impl Effect for ReduceNoise {
         out: &mut TileBuf,
     ) -> Result<(), EffectError> {
         let strength = params.float(1).unwrap_or(0.4);
-        local_histogram::render_at(src, out, self.halo(params), |x, y, area, [r, g, b, _]| {
-            let c = src.get(x, y);
-            let luma = 0.114 * f64::from(c.b) + 0.587 * f64::from(c.g) + 0.299 * f64::from(c.r);
-            let frac = -0.2 * strength * (1. - 0.75 * (luma / 255.));
-            let adjust = |channel: &[u32; 256], value: u8| {
-                let below = f64::from(local_histogram::count_below(channel, value));
-                let equal = f64::from(local_histogram::count_equal(channel, value));
-                let f = (below + equal / 2.) / f64::from(area);
-                let lo = f64::from(local_histogram::lowest(channel));
-                let hi = f64::from(local_histogram::highest(channel));
-                let n = lo + (hi - lo) * f;
-                let v = f64::from(value);
-                saturating_u8((v + (n - v) * frac).round())
-            };
-            Color::rgba(adjust(r, c.r), adjust(g, c.g), adjust(b, c.b), c.a)
-        })
+        local_histogram::render_alpha_weighted_at(
+            src,
+            out,
+            self.halo(params),
+            |x, y, total_weight, [r, g, b, _]| {
+                let c = src.get(x, y);
+                if c.a == 0 || total_weight == 0 {
+                    return c;
+                }
+                let luma = 0.114 * f64::from(c.b) + 0.587 * f64::from(c.g) + 0.299 * f64::from(c.r);
+                let frac = -0.2 * strength * (1. - 0.75 * (luma / 255.));
+                let adjust = |channel: &[u32; 256], value: u8| {
+                    let below = f64::from(local_histogram::count_below(channel, value));
+                    let equal = f64::from(local_histogram::count_equal(channel, value));
+                    let f = (below + equal / 2.) / f64::from(total_weight);
+                    let lo = f64::from(local_histogram::lowest(channel));
+                    let hi = f64::from(local_histogram::highest(channel));
+                    let n = lo + (hi - lo) * f;
+                    let v = f64::from(value);
+                    saturating_u8((v + (n - v) * frac).round())
+                };
+                Color::rgba(adjust(r, c.r), adjust(g, c.g), adjust(b, c.b), c.a)
+            },
+        )
     }
 }

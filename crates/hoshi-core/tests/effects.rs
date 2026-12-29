@@ -2283,22 +2283,33 @@ fn median_extreme_percentiles_at_canvas_edge() {
 }
 
 fn direct_histograms(src: &PixelStore, x: u32, y: u32, radius: u32) -> (u32, [[u32; 256]; 4]) {
+    direct_weighted_histograms(src, x, y, radius, |_| 1)
+}
+
+fn direct_weighted_histograms(
+    src: &PixelStore,
+    x: u32,
+    y: u32,
+    radius: u32,
+    weight: impl Fn(Color) -> u32,
+) -> (u32, [[u32; 256]; 4]) {
     let mut bins = [[0_u32; 256]; 4];
-    let mut area = 0_u32;
+    let mut total = 0_u32;
     let cutoff = ((2 * radius + 1).pow(2) + 2) / 4;
     for sy in y.saturating_sub(radius)..=(y + radius).min(src.height() - 1) {
         for sx in x.saturating_sub(radius)..=(x + radius).min(src.width() - 1) {
             if sx.abs_diff(x).pow(2) + sy.abs_diff(y).pow(2) <= cutoff {
                 let c = src.get(sx, sy);
-                bins[0][usize::from(c.r)] += 1;
-                bins[1][usize::from(c.g)] += 1;
-                bins[2][usize::from(c.b)] += 1;
-                bins[3][usize::from(c.a)] += 1;
-                area += 1;
+                let w = weight(c);
+                bins[0][usize::from(c.r)] += w;
+                bins[1][usize::from(c.g)] += w;
+                bins[2][usize::from(c.b)] += w;
+                bins[3][usize::from(c.a)] += w;
+                total += w;
             }
         }
     }
-    (area, bins)
+    (total, bins)
 }
 
 fn direct_rank(channel: &[u32; 256], rank: u32) -> u8 {
@@ -2538,31 +2549,31 @@ fn reduce_noise_commits_straight_channels_in_one_step() {
     );
     let expected = [
         [
-            (0, 0, 200, 255),
-            (37, 5, 180, 128),
+            (0, 0, 201, 255),
+            (36, 4, 180, 128),
             (74, 20, 160, 0),
             (111, 45, 140, 255),
-            (148, 81, 120, 64),
+            (149, 81, 120, 64),
         ],
         [
-            (11, 3, 200, 128),
+            (10, 3, 200, 128),
             (48, 8, 180, 0),
-            (85, 23, 160, 255),
+            (86, 23, 160, 255),
             (122, 48, 140, 64),
             (159, 83, 120, 255),
         ],
         [
             (22, 6, 200, 0),
-            (59, 11, 180, 255),
+            (60, 11, 180, 255),
             (96, 26, 160, 64),
             (133, 51, 140, 255),
             (170, 86, 120, 128),
         ],
         [
-            (33, 9, 200, 255),
-            (70, 14, 180, 64),
+            (32, 9, 200, 255),
+            (69, 14, 180, 64),
             (107, 29, 160, 255),
-            (144, 53, 140, 128),
+            (143, 53, 140, 128),
             (181, 89, 120, 0),
         ],
     ];
@@ -2579,9 +2590,9 @@ fn reduce_noise_strength_extremes() {
     let out = render_layer(reduce_noise(), &reduce_noise_params(2, 1.), &src).unwrap();
     let row = [
         (0, 0, 201, 255),
-        (37, 4, 181, 128),
-        (75, 17, 160, 0),
-        (112, 45, 139, 255),
+        (37, 3, 181, 128),
+        (74, 20, 160, 0),
+        (114, 46, 138, 255),
         (149, 82, 119, 64),
     ];
     for (x, (r, g, b, a)) in (0..).zip(row) {
@@ -2592,6 +2603,42 @@ fn reduce_noise_strength_extremes() {
         for x in 0..5 {
             assert_eq!(unchanged.get(x, y), src.get(x, y));
         }
+    }
+}
+
+#[test]
+fn reduce_noise_ignores_hidden_rgb_at_visible_edges() {
+    let visible = Color::rgba(100, 80, 60, 255);
+    for red in [0, 255] {
+        let mut src = PixelStore::new(3, 1, Color::rgba(red, 0, 0, 0));
+        src.set(1, 0, visible).unwrap();
+        let out = render_layer(reduce_noise(), &reduce_noise_params(1, 1.), &src).unwrap();
+        assert_eq!(out.get(1, 0), visible);
+    }
+}
+
+#[test]
+fn reduce_noise_preserves_hidden_rgb_with_and_without_visible_neighbors() {
+    let hidden = Color::rgba(80, 120, 160, 0);
+    let mut src = PixelStore::new(3, 1, hidden);
+    src.set(0, 0, Color::rgba(255, 255, 255, 255)).unwrap();
+    let out = render_layer(reduce_noise(), &reduce_noise_params(1, 1.), &src).unwrap();
+    assert_eq!(out.get(1, 0), hidden);
+    assert_eq!(out.get(2, 0), hidden);
+}
+
+#[test]
+fn reduce_noise_weights_partial_alpha_in_the_rank() {
+    let mut src = PixelStore::new(3, 1, Color::rgba(255, 255, 255, 255));
+    src.set(1, 0, Color::rgba(128, 128, 128, 255)).unwrap();
+    // With half-transparent black the center rank falls from 0.5 to (128 + 255/2) / 638.
+    for (alpha, expected) in [(255, 128), (128, 131)] {
+        src.set(0, 0, Color::rgba(0, 0, 0, alpha)).unwrap();
+        let out = render_layer(reduce_noise(), &reduce_noise_params(1, 1.), &src).unwrap();
+        assert_eq!(
+            out.get(1, 0),
+            Color::rgba(expected, expected, expected, 255)
+        );
     }
 }
 
@@ -2654,16 +2701,21 @@ fn reduce_noise_matches_full_histograms_across_tiles() {
     for y in 0..300 {
         for x in 0..300 {
             let c = src.get(x, y);
-            let (area, bins) = direct_histograms(&src, x, y, 9);
+            if c.a == 0 {
+                assert_eq!(out.get(x, y), c);
+                continue;
+            }
+            let (total, bins) =
+                direct_weighted_histograms(&src, x, y, 9, |pixel| u32::from(pixel.a));
             let [r, g, b] = [c.r, c.g, c.b].map(f64::from);
             let intensity = (0.114 * b + 0.587 * g + 0.299 * r) / 255.;
             let scale = 0.2 * 0.4 * (1. - 0.75 * intensity);
             let channel = |i: usize, value: u8| {
                 let below: u32 = bins[i].iter().take(usize::from(value)).sum();
                 let equal = bins[i][usize::from(value)];
-                let fraction = f64::from(2 * below + equal) / f64::from(2 * area);
+                let fraction = f64::from(2 * below + equal) / f64::from(2 * total);
                 let lo = f64::from(direct_rank(&bins[i], 1));
-                let hi = f64::from(direct_rank(&bins[i], area));
+                let hi = f64::from(direct_rank(&bins[i], total));
                 let rank = lo + (hi - lo) * fraction;
                 let v = f64::from(value);
                 (v + scale * (v - rank)).round().clamp(0., 255.) as u8
