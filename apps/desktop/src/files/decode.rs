@@ -19,12 +19,17 @@ struct InputFile<'a> {
     length: u64,
     position: u64,
 }
+fn check_cancelled(cancel: &AtomicBool) -> std::io::Result<()> {
+    if cancel.load(Ordering::Relaxed) {
+        // Interrupted would cause read_exact to retry forever.
+        return Err(std::io::Error::other("open cancelled"));
+    }
+    Ok(())
+}
+
 impl Read for InputFile<'_> {
     fn read(&mut self, output: &mut [u8]) -> std::io::Result<usize> {
-        if self.cancel.load(Ordering::Relaxed) {
-            // Interrupted would cause read_exact to retry forever.
-            return Err(std::io::Error::other("open cancelled"));
-        }
+        check_cancelled(self.cancel)?;
         let remaining = self.length.saturating_sub(self.position);
         let count = usize::try_from(remaining)
             .unwrap_or(usize::MAX)
@@ -151,18 +156,24 @@ pub(crate) fn load_cancellable(
     let (width, height) = rgba.dimensions();
     let mut background = Color::TRANSPARENT;
     let mut balance = 0;
-    for p in rgba.pixels() {
-        background_vote(
-            &mut background,
-            &mut balance,
-            Color::rgba(p[0], p[1], p[2], p[3]),
-        );
+    for row in rgba.rows() {
+        check_cancelled(cancel)?;
+        for p in row {
+            background_vote(
+                &mut background,
+                &mut balance,
+                Color::rgba(p[0], p[1], p[2], p[3]),
+            );
+        }
     }
     let mut pixels = PixelStore::new(width, height, background);
-    for (x, y, p) in rgba.enumerate_pixels() {
-        pixels
-            .set(x, y, Color::rgba(p[0], p[1], p[2], p[3]))
-            .map_err(|_| FileError::MemoryLimit)?;
+    for (_, row) in rgba.enumerate_rows() {
+        check_cancelled(cancel)?;
+        for (x, y, p) in row {
+            pixels
+                .set(x, y, Color::rgba(p[0], p[1], p[2], p[3]))
+                .map_err(|_| FileError::MemoryLimit)?;
+        }
     }
     Document::from_pixels(width, height, resolution, pixels)
         .map(|document| document.with_layer_name(layer_name))

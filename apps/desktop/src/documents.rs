@@ -67,12 +67,15 @@ struct Flow {
     exit_layout: Option<(crate::layout::Layout, crate::FloatRect)>,
     save: Option<SaveRequest>,
 }
+#[derive(Default)]
 struct OpenBatch {
     paths: std::vec::IntoIter<PathBuf>,
     failures: Vec<String>,
 }
 
 struct Opening {
+    cancel: Arc<AtomicBool>,
+    pending: Option<Vec<PathBuf>>,
     batch: OpenBatch,
     original: PathBuf,
     absolute: PathBuf,
@@ -81,7 +84,6 @@ struct Opening {
 }
 
 struct Manager {
-    cancel_open: Arc<AtomicBool>,
     opening: RefCell<Option<Opening>>,
     state: SharedController,
     flow: RefCell<Flow>,
@@ -179,14 +181,15 @@ impl Manager {
         refresh_app(ui, &self.state.borrow());
     }
     fn open(self: &Rc<Self>, ui: &AppWindow, paths: Vec<PathBuf>) {
-        // A cancelled worker may still be decoding after its timer is gone.
-        if self.opening.borrow().is_some()
-            || Arc::strong_count(&self.cancel_open) > 1
-            || !self.prepare(ui)
-        {
+        if let Some(job) = self.opening.borrow_mut().as_mut() {
+            if job.cancel.load(Ordering::Relaxed) {
+                job.pending = Some(paths);
+            }
             return;
         }
-        self.cancel_open.store(false, Ordering::Relaxed);
+        if !self.prepare(ui) {
+            return;
+        }
         self.next_open(
             ui,
             OpenBatch {
@@ -221,7 +224,8 @@ impl Manager {
         let name = original.file_name().unwrap_or_default().to_string_lossy();
         let title = self.text.format("opening_file", &[("name", &name)]);
         let (sender, receiver) = mpsc::channel();
-        let flag = Arc::clone(&self.cancel_open);
+        let cancel = Arc::new(AtomicBool::new(false));
+        let flag = Arc::clone(&cancel);
         // The worker owns its inputs while the UI retains the path for the tab.
         let path = absolute.clone();
         let layer = self.text.text("layer_background").to_owned();
@@ -245,6 +249,8 @@ impl Manager {
             },
         );
         self.opening.replace(Some(Opening {
+            cancel,
+            pending: None,
             batch,
             original,
             absolute,
@@ -261,6 +267,15 @@ impl Manager {
         match job.receiver.try_recv() {
             Err(mpsc::TryRecvError::Empty) => {
                 self.opening.replace(Some(job));
+                return;
+            }
+            result if job.cancel.load(Ordering::Relaxed) => {
+                job.timer.stop();
+                // Release any decoded document before the next job reserves memory.
+                drop(result);
+                if let Some(paths) = job.pending {
+                    self.open(ui, paths);
+                }
                 return;
             }
             Err(mpsc::TryRecvError::Disconnected) => job.batch.failures.push(format!(
@@ -417,7 +432,6 @@ pub(super) fn bind(
         state: state.clone(),
         flow: RefCell::new(Flow::default()),
         opening: RefCell::default(),
-        cancel_open: Arc::default(),
         dialogs: dialogs.unwrap_or_else(|| Rc::new(NativeDialogs { text: text.clone() })),
         text,
     });
@@ -435,14 +449,18 @@ pub(super) fn bind(
     });
     let (main, m) = (ui.as_weak(), manager.clone());
     ui.on_cancel_open(move || {
-        if let Some(ui) = main.upgrade()
-            && let Some(job) = m.opening.take()
-        {
-            m.cancel_open.store(true, Ordering::Relaxed);
-            job.timer.stop();
-            drop(job.receiver);
-            m.end_open(&ui, job.batch);
-        }
+        let Some(ui) = main.upgrade() else {
+            return;
+        };
+        let batch = {
+            let mut opening = m.opening.borrow_mut();
+            let Some(job) = opening.as_mut() else {
+                return;
+            };
+            job.cancel.store(true, Ordering::Relaxed);
+            std::mem::take(&mut job.batch)
+        };
+        m.end_open(&ui, batch);
     });
     let (main, m) = (ui.as_weak(), manager.clone());
     ui.on_open_document(move |path| {
@@ -595,7 +613,6 @@ mod tests {
             state,
             flow: RefCell::new(Flow::default()),
             opening: RefCell::default(),
-            cancel_open: Arc::default(),
             dialogs: Rc::new(NativeDialogs { text: text.clone() }),
             text,
         };
@@ -661,7 +678,6 @@ mod tests {
             state: state.clone(),
             flow: RefCell::new(Flow::default()),
             opening: RefCell::default(),
-            cancel_open: Arc::default(),
             dialogs: Rc::new(NativeDialogs { text: text.clone() }),
             text,
         };

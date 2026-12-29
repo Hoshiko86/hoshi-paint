@@ -627,9 +627,13 @@ fn cancelling_import_leaves_the_document_unchanged() {
 
 /// Advances Slint timers while allowing the decoder thread to run.
 pub(super) fn wait_for_open(ui: &hoshi_desktop::AppWindow) {
+    poll_open_while(|| ui.get_opening_visible());
+}
+
+fn poll_open_while(waiting: impl Fn() -> bool) {
     use std::time::{Duration, Instant};
     let start = Instant::now();
-    while ui.get_opening_visible() {
+    while waiting() {
         assert!(start.elapsed() < Duration::from_secs(10), "open timed out");
         std::thread::sleep(Duration::from_millis(1));
         i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(50));
@@ -661,29 +665,41 @@ fn open_png_is_modal_until_polled_and_ignores_another_request() {
 }
 
 #[test]
-fn cancel_open_discards_the_pending_result_and_remaining_files() {
+fn cancel_open_discards_the_batch_then_opens_only_the_latest_request() {
     i_slint_backend_testing::init_no_event_loop();
     let dialogs = Rc::new(Dialogs::default());
     let (ui, state) = create_app_with_dialogs(dialogs.clone()).unwrap();
     let dir = tempfile::tempdir().unwrap();
     let png = import_png(dir.path(), 12, 7);
     let before = state.borrow().tabs().len();
-    ui.invoke_open_document(png.to_string_lossy().as_ref().into());
-    assert!(ui.get_opening_visible());
-    ui.invoke_cancel_open();
-    assert!(!ui.get_modal_visible());
+    let cancelled = dir.path().join("cancelled.png");
+    std::fs::copy(&png, &cancelled).unwrap();
     dialogs
         .open
         .borrow_mut()
-        .push_back(Some(vec![png, dir.path().join("missing.png")]));
+        .push_back(Some(vec![cancelled, dir.path().join("missing.png")]));
     ui.invoke_file_action(hoshi_desktop::FileAction::Open);
     assert!(ui.get_opening_visible());
     ui.invoke_cancel_open();
-    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+    assert!(!ui.get_modal_visible());
+
+    // Withhold the poll so the cancelled job stays in flight across both
+    // requests regardless of when the decoder sends its result.
+    ui.invoke_open_document("superseded.png".into());
+    ui.invoke_open_document(png.to_string_lossy().as_ref().into());
     assert!(!ui.get_opening_visible());
+    assert_eq!(state.borrow().tabs().len(), before);
+
+    poll_open_while(|| state.borrow().tabs().len() == before && ui.get_file_error().is_empty());
+    wait_for_open(&ui);
     assert!(!ui.get_modal_visible());
     assert!(ui.get_file_error().is_empty());
-    assert_eq!(state.borrow().tabs().len(), before);
+    let workspace = state.borrow();
+    assert_eq!(workspace.tabs().len(), before + 1);
+    assert_eq!(
+        workspace.recent().front(),
+        Some(&png.canonicalize().unwrap())
+    );
 }
 
 #[test]
