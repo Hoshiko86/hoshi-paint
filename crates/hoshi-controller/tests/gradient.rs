@@ -1,0 +1,251 @@
+use hoshi_controller::{
+    Controller, ControllerError, HandleKind, HandlePoint, HistoryLabel, InputModifiers, NubIndex,
+    PointerButton, Tool,
+};
+use hoshi_core::{
+    Color, Gradient, GradientKind, GradientMode, GradientRepeat, PixelStore, SelectionArea,
+    SelectionMode, geometry::Point,
+};
+
+fn controller() -> Controller {
+    let mut c = Controller::new(64, 32).unwrap();
+    c.set_tool(Tool::Gradient).unwrap();
+    c
+}
+
+fn draw(c: &mut Controller, button: PointerButton) {
+    c.pointer_down_with_button(4., 16., button).unwrap();
+    c.pointer_move(60., 16.).unwrap();
+    c.pointer_up().unwrap();
+}
+
+fn live(c: &Controller) -> Gradient {
+    c.document().active_gradient().unwrap()
+}
+
+#[test]
+fn button_orders_colors_and_release_leaves_two_viewport_nubs() {
+    for button in [PointerButton::Primary, PointerButton::Secondary] {
+        let mut c = controller();
+        draw(&mut c, button);
+        let colors = match button {
+            PointerButton::Primary => [c.primary_color(), c.secondary_color()],
+            PointerButton::Secondary => [c.secondary_color(), c.primary_color()],
+        };
+        assert_eq!(
+            live(&c),
+            Gradient {
+                start: Point::new(4., 16.),
+                end: Point::new(60., 16.),
+                kind: GradientKind::Linear,
+                repeat: GradientRepeat::None,
+                mode: GradientMode::Color,
+                colors,
+            }
+        );
+        assert_eq!(c.document().undo_len(), 0);
+        for zoom in [1., 2.] {
+            c.zoom_at(0., 0., zoom).unwrap();
+            assert_eq!(
+                c.handle_positions(),
+                [
+                    HandlePoint {
+                        x: 4. * zoom,
+                        y: 16. * zoom,
+                        kind: HandleKind::Nub(NubIndex::Start)
+                    },
+                    HandlePoint {
+                        x: 60. * zoom,
+                        y: 16. * zoom,
+                        kind: HandleKind::Nub(NubIndex::End)
+                    },
+                ]
+            );
+        }
+    }
+}
+
+#[test]
+fn off_canvas_click_cancels_on_release() {
+    let mut c = controller();
+    c.pointer_down(-5., 16.).unwrap();
+    assert_eq!(live(&c).start, Point::new(-5., 16.));
+    assert_eq!(live(&c).end, live(&c).start);
+    c.pointer_up().unwrap();
+    assert!(c.document().active_gradient().is_none());
+    assert!(c.handle_positions().is_empty());
+    assert_eq!(c.document().undo_len(), 0);
+}
+
+fn swap(c: &mut Controller) {
+    c.pointer_down_with_button(4., 16., PointerButton::Secondary)
+        .unwrap();
+    assert!(!c.is_dragging());
+    c.pointer_up().unwrap();
+}
+
+#[test]
+fn drag_one_nub_and_swap_twice_without_starting_a_drag() {
+    let mut c = controller();
+    draw(&mut c, PointerButton::Primary);
+    let original = live(&c);
+    c.pointer_down(60., 16.).unwrap();
+    c.pointer_move(45., 12.).unwrap();
+    c.pointer_up().unwrap();
+    let moved = Gradient {
+        end: Point::new(45., 12.),
+        ..original
+    };
+    assert_eq!(live(&c), moved);
+    swap(&mut c);
+    assert_eq!(live(&c).colors, [c.secondary_color(), c.primary_color()]);
+    swap(&mut c);
+    assert_eq!(live(&c), moved);
+    assert_eq!(c.document().undo_len(), 0);
+}
+
+#[test]
+fn equal_colors_retain_roles_across_swap_and_live_style_changes() {
+    for button in [PointerButton::Primary, PointerButton::Secondary] {
+        let mut c = controller();
+        c.set_secondary_color(c.primary_color()).unwrap();
+        draw(&mut c, button);
+        let original = live(&c);
+        swap(&mut c);
+        let mut settings = c.settings();
+        settings.gradient.kind = GradientKind::Radial;
+        settings.gradient.repeat = GradientRepeat::Wrapped;
+        settings.gradient.mode = GradientMode::Transparency;
+        c.set_settings(settings).unwrap();
+        let ink = Color::rgba(20, 80, 90, 100);
+        c.set_primary_color(ink).unwrap();
+        let colors = match button {
+            PointerButton::Primary => [c.secondary_color(), ink],
+            PointerButton::Secondary => [ink, c.secondary_color()],
+        };
+        assert_eq!(
+            live(&c),
+            Gradient {
+                colors,
+                kind: GradientKind::Radial,
+                repeat: GradientRepeat::Wrapped,
+                mode: GradientMode::Transparency,
+                ..original
+            }
+        );
+    }
+}
+
+#[test]
+fn shift_preserves_length_about_the_fixed_endpoint() {
+    let mut c = controller();
+    c.set_input_modifiers(InputModifiers {
+        shift: true,
+        ..Default::default()
+    })
+    .unwrap();
+    c.pointer_down(0., 0.).unwrap();
+    for (y, angle) in [(1., 0.), (9., 45.)] {
+        c.pointer_move(10., y).unwrap();
+        let p = live(&c).end;
+        assert!((p.y.atan2(p.x).to_degrees() - angle).abs() < 1e-9);
+        assert!((p.x.hypot(p.y) - 10_f64.hypot(y)).abs() < 1e-9);
+    }
+    c.pointer_up().unwrap();
+    let end = live(&c).end;
+    c.pointer_down(0., 0.).unwrap();
+    c.pointer_move(end.x + 10., end.y + 1.).unwrap();
+    c.pointer_up().unwrap();
+    assert_eq!(live(&c).end, end);
+    let start = live(&c).start;
+    assert!((start.x - end.x - 10_f64.hypot(1.)).abs() < 1e-9);
+    assert!((start.y - end.y).abs() < 1e-9);
+}
+
+#[test]
+fn arrows_translate_both_ends_even_with_secondary_held() {
+    let mut c = controller();
+    draw(&mut c, PointerButton::Primary);
+    c.keyboard_transform(-1, 0, false, false).unwrap();
+    assert_eq!(live(&c).start, Point::new(3., 16.));
+    assert_eq!(live(&c).end, Point::new(59., 16.));
+    c.keyboard_transform(0, 1, true, true).unwrap();
+    assert_eq!(live(&c).start, Point::new(3., 26.));
+    assert_eq!(live(&c).end, Point::new(59., 26.));
+}
+
+#[test]
+fn finish_escape_and_tool_change_commit_once() {
+    for finish in ["commit", "escape", "switch", "interrupt"] {
+        let mut c = controller();
+        draw(&mut c, PointerButton::Primary);
+        match finish {
+            "commit" => {
+                assert!(c.commit().unwrap());
+                assert!(!c.commit().unwrap());
+            }
+            "escape" => c.cancel(),
+            "switch" => c.set_tool(Tool::Pencil).unwrap(),
+            _ => {
+                c.pointer_down(60., 16.).unwrap();
+                c.pointer_move(55., 20.).unwrap();
+                c.cancel_pointer().unwrap();
+            }
+        }
+        assert!(c.document().active_gradient().is_none());
+        assert_eq!(c.document().undo_len(), 1);
+        assert_eq!(c.history_steps()[1].label, HistoryLabel::Gradient);
+    }
+}
+
+#[test]
+fn click_away_commits_before_starting_another_gradient() {
+    let mut c = controller();
+    draw(&mut c, PointerButton::Primary);
+    c.pointer_down(32., 0.).unwrap();
+    assert_eq!(c.document().undo_len(), 1);
+    assert_eq!(live(&c).start, Point::new(32., 0.));
+    c.pointer_move(32., 32.).unwrap();
+    c.pointer_up().unwrap();
+    assert!(c.commit().unwrap());
+    assert_eq!(c.document().undo_len(), 2);
+    assert_eq!(c.history_steps()[2].label, HistoryLabel::Gradient);
+}
+
+#[test]
+fn staged_export_refuses_a_live_gradient() {
+    let mut c = controller();
+    draw(&mut c, PointerButton::Primary);
+    let pixels = PixelStore::new(64, 32, Color::TRANSPARENT);
+    assert!(matches!(
+        c.flatten_for_export_with(pixels),
+        Err(ControllerError::InvalidInput)
+    ));
+    assert!(c.document().active_gradient().is_some());
+}
+
+#[test]
+fn near_nub_drag_and_swap_preserve_the_selection_clip() {
+    let mut c = controller();
+    c.select(
+        SelectionArea::Rectangle {
+            x: 10.,
+            y: 5.,
+            width: 30.,
+            height: 20.,
+        },
+        SelectionMode::Replace,
+    )
+    .unwrap();
+    draw(&mut c, PointerButton::Primary);
+    c.pointer_down(61., 16.).unwrap();
+    c.pointer_move(51., 16.).unwrap();
+    c.pointer_up().unwrap();
+    assert_eq!(live(&c).end, Point::new(50., 16.));
+    swap(&mut c);
+    assert!(c.commit().unwrap());
+    let pixels = c.document().layers()[0].pixels();
+    assert_eq!(pixels.get(9, 16), Color::TRANSPARENT);
+    assert_ne!(pixels.get(20, 16), Color::TRANSPARENT);
+    assert_eq!(pixels.get(40, 16), Color::TRANSPARENT);
+}

@@ -29,6 +29,7 @@ pub(crate) fn tool_key(tool: Tool) -> &'static str {
     match tool {
         Tool::Rectangle => ToolId::Shapes,
         Tool::LineCurve => ToolId::LineCurve,
+        Tool::Gradient => ToolId::Gradient,
         Tool::Pan => ToolId::Pan,
         Tool::Eyedropper => ToolId::ColorPicker,
         Tool::Brush => ToolId::Paintbrush,

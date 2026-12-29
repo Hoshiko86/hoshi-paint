@@ -2,8 +2,9 @@
 use super::color_picker::PickerSettings;
 use crate::ControllerError;
 use hoshi_core::{
-    Color, CurveKind, Error, FillPattern, FloodMode, FloodSampling, Hardness, LineCap, LineStyle,
-    Resampling, Spacing, TipShape, Tolerance, ToleranceAlpha,
+    Color, CurveKind, Error, FillPattern, FloodMode, FloodSampling, GradientKind, GradientMode,
+    GradientRepeat, Hardness, LineCap, LineStyle, Resampling, Spacing, TipShape, Tolerance,
+    ToleranceAlpha,
 };
 
 /// Drawing style retained for the next shape as well as the active preview.
@@ -90,6 +91,27 @@ pub struct LineSettings {
     /// End endpoint treatment.
     pub end_cap: LineCap,
 }
+/// Geometry, extension and compositing for two-color gradients.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct GradientSettings {
+    /// Spatial mapping along the drag axis.
+    pub kind: GradientKind,
+    /// Behavior beyond the two endpoints.
+    pub repeat: GradientRepeat,
+    /// How the gradient affects the underlying pixels.
+    pub mode: GradientMode,
+}
+
+impl Default for GradientSettings {
+    fn default() -> Self {
+        Self {
+            kind: GradientKind::Linear,
+            repeat: GradientRepeat::None,
+            mode: GradientMode::Color,
+        }
+    }
+}
+
 /// Options for flood matching and bucket painting.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FloodSettings {
@@ -182,6 +204,8 @@ pub struct ToolSettings {
     pub shape: ShapeSettings,
     /// Line and curve options.
     pub line: LineSettings,
+    /// Two-color gradient options.
+    pub gradient: GradientSettings,
     /// Rectangle and ellipse selection options.
     pub select: SelectSettings,
     /// Flood tool options.
@@ -202,6 +226,7 @@ impl Default for ToolSettings {
                 line_style: LineStyle::Solid,
             },
             line: LineSettings::default(),
+            gradient: GradientSettings::default(),
             select: SelectSettings::default(),
             flood: FloodSettings::default(),
             picker: PickerSettings::default(),

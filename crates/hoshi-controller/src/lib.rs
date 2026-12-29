@@ -57,8 +57,8 @@ pub use tool_id::ToolId;
 pub use tools::color_picker::{AfterClick, PickerSampling, PickerSettings, SampleSize};
 pub use tools::line_curve::NubIndex;
 pub use tools::settings::{
-    BrushSettings, BrushWidth, ColorSlot, ColorState, FloodSettings, LineSettings, SelectSettings,
-    SelectSize, ShapeMode, ShapeSettings, ToolSettings,
+    BrushSettings, BrushWidth, ColorSlot, ColorState, FloodSettings, GradientSettings,
+    LineSettings, SelectSettings, SelectSize, ShapeMode, ShapeSettings, ToolSettings,
 };
 use tools::{
     PointerInput, ToolCx, ToolState,
@@ -81,7 +81,7 @@ const MAX_VIEW_OFFSET: f64 = 1_000_000_000.0;
 /// The editing operation represented by a control point.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HandleKind {
-    /// Move one line control point.
+    /// Move a line control point or gradient endpoint.
     Nub(NubIndex),
     /// Translate the whole line.
     Move,
@@ -107,6 +107,8 @@ pub enum Tool {
     Rectangle,
     /// Draw an editable four-point stroke.
     LineCurve,
+    /// Draw an editable two-color gradient.
+    Gradient,
     Pan,
     Eyedropper,
     /// Paint a circular brush stroke.
@@ -250,12 +252,13 @@ impl Controller {
         self.drag.is_some()
     }
 
-    /// Tool changes commit lines and preserve the editable shape. Starting a new rectangle outside
-    /// its bounds commits it; sampling a color updates its current style.
+    /// Tool changes commit lines and gradients and preserve the editable shape.
+    /// Starting a new rectangle outside its bounds commits it. Sampling a color
+    /// updates its current style.
     pub fn set_tool(&mut self, tool: Tool) -> Result<(), ControllerError> {
         self.finish_stroke()?;
         if tool != self.tool {
-            if self.document.active_line().is_some() {
+            if self.document.active_line().is_some() || self.document.active_gradient().is_some() {
                 self.finish_edit()?;
             }
             if self.tool == Tool::MovePixels {

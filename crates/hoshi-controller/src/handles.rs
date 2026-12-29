@@ -40,9 +40,16 @@ impl Controller {
             .collect()
     }
 
+    /// Gradients have start and end nubs only.
     /// Lines have four ordered nubs followed by Move. Frames have resize handles
     /// in `ResizeHandle::ALL` order, then rotate (shapes only) and pivot.
     pub fn handle_positions(&self) -> Vec<HandlePoint> {
+        if let Some(gradient) = self.document.active_gradient() {
+            return vec![
+                self.handle_at(gradient.start, HandleKind::Nub(crate::NubIndex::Start)),
+                self.handle_at(gradient.end, HandleKind::Nub(crate::NubIndex::End)),
+            ];
+        }
         if let Some(line) = self.document.active_line() {
             use crate::NubIndex::*;
             let mut handles: Vec<_> = line
@@ -250,6 +257,14 @@ impl Controller {
         }
         if let Some(line) = self.document.active_line() {
             return self.keyboard_line(line, dx, dy, secondary_held, control);
+        }
+        if let Some(mut gradient) = self.document.active_gradient() {
+            let step = if control { 10. } else { 1. };
+            let (x, y) = (f64::from(dx) * step, f64::from(dy) * step);
+            gradient.start = gradient.start.translated(x, y);
+            gradient.end = gradient.end.translated(x, y);
+            self.document.adjust_gradient(gradient)?;
+            return Ok(());
         }
         let Some(shape) = self.document.active_shape() else {
             return Ok(());

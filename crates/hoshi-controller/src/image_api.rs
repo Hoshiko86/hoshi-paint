@@ -32,6 +32,7 @@ impl Controller {
         if self.is_dragging()
             || self.document.active_shape().is_some()
             || self.document.active_line().is_some()
+            || self.document.active_gradient().is_some()
             || self.document.has_active_stroke()
             || self.has_floating()
         {

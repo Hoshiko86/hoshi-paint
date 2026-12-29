@@ -56,6 +56,7 @@ pub(crate) trait ToolBehavior {
 }
 
 pub(crate) mod brush;
+pub(crate) mod gradient;
 pub(crate) mod line_curve;
 pub(crate) mod move_pixels;
 pub(crate) mod pan;
@@ -75,6 +76,7 @@ impl crate::Tool {
 
 /// Closed dispatch over migrated tools.
 pub(crate) enum ToolState {
+    Gradient(gradient::GradientTool),
     LineCurve(line_curve::LineCurveTool),
     Pan(pan::PanTool),
     Shapes(shapes::ShapeTool),
@@ -92,6 +94,7 @@ impl ToolState {
         p: PointerInput,
     ) -> Result<(), ControllerError> {
         match self {
+            Self::Gradient(tool) => tool.pointer_down(cx, p),
             Self::LineCurve(tool) => tool.pointer_down(cx, p),
             Self::Pan(tool) => tool.pointer_down(cx, p),
             Self::Shapes(tool) => tool.pointer_down(cx, p),
@@ -108,6 +111,7 @@ impl ToolState {
         p: PointerInput,
     ) -> Result<(), ControllerError> {
         match self {
+            Self::Gradient(tool) => tool.pointer_move(cx, p),
             Self::LineCurve(tool) => tool.pointer_move(cx, p),
             Self::Pan(tool) => tool.pointer_move(cx, p),
             Self::Shapes(tool) => tool.pointer_move(cx, p),
@@ -120,6 +124,7 @@ impl ToolState {
     /// Releases tool-local input; fallible document commits stay in the controller.
     pub(crate) fn pointer_up(&mut self, cx: &mut ToolCx<'_>) {
         match self {
+            Self::Gradient(tool) => tool.pointer_up(cx),
             Self::LineCurve(tool) => tool.pointer_up(cx),
             Self::Pan(tool) => tool.pointer_up(cx),
             Self::Shapes(tool) => tool.pointer_up(cx),
