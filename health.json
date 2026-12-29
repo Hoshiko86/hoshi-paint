@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-29T13:03:46+00:00",
+ "generated": "2026-12-29T14:06:02+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "fde2ea9",
  "metrics": {
@@ -522,9 +522,9 @@
   },
   "issues": {
    "quality": {
-    "issues": 449,
+    "issues": 451,
     "with_questions": 60,
-    "percent_clean": 86.6,
+    "percent_clean": 86.7,
     "questions": 73,
     "owner_pings": 25,
     "worst": [
@@ -594,7 +594,20 @@
     "closed": 377,
     "median_hours": 0.82,
     "p85_hours": 4.68,
-    "in_progress": [],
+    "in_progress": [
+     {
+      "number": 1315,
+      "title": "GRAD-4b: Gradient options bar (type, mode, repeat)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1315",
+      "started": "2026-12-29T13:40:24+00:00"
+     },
+     {
+      "number": 1275,
+      "title": "[A11Y] File prompts focus a visible button (Opening prompt's Cancel has no focus outline)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1275",
+      "started": "2026-12-29T03:01:38+00:00"
+     }
+    ],
     "recent": [
      {
       "number": 1199,
@@ -965,7 +978,7 @@
     "merges": 262,
     "unseen": 113,
     "percent": 43.1,
-    "unknown": 0,
+    "unknown": 1,
     "breaks": 2,
     "recent": [
      {
@@ -1058,15 +1071,15 @@
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 295,
-    "ready_first": 276,
+    "reviewed": 296,
+    "ready_first": 277,
     "percent": 93.6
    },
    "stuck": {
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.24,
-    "merged": 288
+    "merged": 289
    },
    "ok": true
   },
@@ -9179,20 +9192,20 @@
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 481.95,
+     "usd": 490.04,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 233.56
+       "usd": 238.13
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 170.49
+       "usd": 173.07
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 75.4
+       "usd": 76.33
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -9223,7 +9236,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 571
+     "runs": 572
     },
     "anthropic": {
      "billing": "subscription",
@@ -9251,7 +9264,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 735,
+     "runs": 736,
      "price_since": "2026-12-21",
      "price_age_days": 8,
      "price_stale": false
@@ -9267,9 +9280,9 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 353,
-     "tokens": 14585391,
-     "usd": 308.65
+     "runs": 354,
+     "tokens": 14659469,
+     "usd": 314.41
     },
     {
      "provider": "openai",
@@ -9277,7 +9290,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 89,
      "tokens": 2226548,
-     "usd": 47.12
+     "usd": 47.75
     },
     {
      "provider": "google",
@@ -9293,7 +9306,7 @@
      "label": "Auditor: independent audit (OpenAI)",
      "runs": 129,
      "tokens": 5962599,
-     "usd": 126.18
+     "usd": 127.88
     },
     {
      "provider": "google",
@@ -9307,7 +9320,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 622,
+     "runs": 623,
      "tokens": null,
      "usd": null
     },
@@ -9459,14 +9472,14 @@
     },
     {
      "date": "2026-12-29",
-     "usd": 25.52
+     "usd": 33.61
     }
    ],
    "complete": true,
-   "usd_30d": 566.83,
-   "usd_7d": 332.37,
-   "usd_per_issue": 1.5,
-   "openai_tokens": 22774538,
+   "usd_30d": 574.92,
+   "usd_7d": 340.46,
+   "usd_per_issue": 1.52,
+   "openai_tokens": 22848616,
    "ok": true
   },
   "throughput": {
@@ -9573,12 +9586,12 @@
     },
     {
      "week": "2026-12-28",
-     "codex": 18,
+     "codex": 19,
      "claude": 11,
      "owner": 0,
      "issues_closed": 18,
      "questions": 5,
-     "merged": 29,
+     "merged": 30,
      "median_cycle_hours": 2.64,
      "partial": true
     }
@@ -9822,7 +9835,7 @@
     },
     {
      "date": "2026-12-29",
-     "merged": 27
+     "merged": 28
     }
    ],
    "best_weeks": [
@@ -9836,8 +9849,8 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 662,
-    "codex": 437,
+    "merged": 663,
+    "codex": 438,
     "claude": 204,
     "owner": 21,
     "issues_closed": 447,
