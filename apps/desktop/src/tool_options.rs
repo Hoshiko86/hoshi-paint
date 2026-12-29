@@ -1,14 +1,18 @@
 //! Bind the context bar to shared tool settings.
 use crate::{
-    AppWindow, FloodModeChoice, FloodSamplingChoice, PickerAfterClickChoice, PickerSamplingChoice,
-    PickerSizeChoice, SelectModeChoice, ShapeKindChoice, SharedController, ToolOptionsState,
-    shape_rendering::FILLS, update_workspace, workspace::Workspace,
+    AppWindow, FloodModeChoice, FloodSamplingChoice, GradientKindChoice, GradientModeChoice,
+    GradientRepeatChoice, PickerAfterClickChoice, PickerSamplingChoice, PickerSizeChoice,
+    SelectModeChoice, ShapeKindChoice, SharedController, ToolOptionsState, shape_rendering::FILLS,
+    update_workspace, workspace::Workspace,
 };
 use hoshi_controller::{
-    AfterClick, ControllerError, FillPattern, FloodSettings, PickerSampling, PickerSettings,
-    SampleSize, SelectSettings, SelectSize, ToolSettings,
+    AfterClick, ControllerError, FillPattern, FloodSettings, GradientSettings, PickerSampling,
+    PickerSettings, SampleSize, SelectSettings, SelectSize, ToolSettings,
 };
-use hoshi_core::{FloodMode, FloodSampling, Resampling, ShapeKind, Tolerance};
+use hoshi_core::{
+    FloodMode, FloodSampling, GradientKind, GradientMode, GradientRepeat, Resampling, ShapeKind,
+    Tolerance,
+};
 use slint::ComponentHandle;
 
 // Match the Resize Image dialog and the Move Pixels choice list.
@@ -69,6 +73,7 @@ pub(super) fn refresh(ui: &AppWindow, state: &Workspace) {
     if let Some(percent) = (0..=100).find(|&n| Tolerance::new(n).ok() == Some(flood.tolerance)) {
         options.set_flood_tolerance(i32::from(percent));
     }
+    refresh_gradient(&options, settings.gradient);
     let picker = settings.picker;
     options.set_picker_sampling(if ui.get_picker_screen_sampling() {
         PickerSamplingChoice::Screen
@@ -144,6 +149,7 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController) {
     });
     bind_select(ui, state.clone());
     bind_flood(ui, state.clone());
+    bind_gradient(ui, state.clone());
     bind_brush(ui, state.clone());
     let weak = ui.as_weak();
     options.on_select_picker_after_click(move |value| {
@@ -251,6 +257,88 @@ fn bind_flood(ui: &AppWindow, state: SharedController) {
             let percent = u8::try_from(value).map_err(|_| ControllerError::InvalidInput)?;
             settings.flood.tolerance = Tolerance::new(percent).map_err(ControllerError::from)?;
             w.set_settings(settings)
+        });
+    });
+}
+
+fn refresh_gradient(options: &ToolOptionsState<'_>, gradient: GradientSettings) {
+    options.set_gradient_kind(match gradient.kind {
+        GradientKind::Linear => GradientKindChoice::Linear,
+        GradientKind::LinearReflected => GradientKindChoice::LinearReflected,
+        GradientKind::Diamond => GradientKindChoice::Diamond,
+        GradientKind::Radial => GradientKindChoice::Radial,
+        GradientKind::Conical => GradientKindChoice::Conical,
+        GradientKind::SpiralClockwise => GradientKindChoice::SpiralClockwise,
+        GradientKind::SpiralAnticlockwise => GradientKindChoice::SpiralAnticlockwise,
+    });
+    options.set_gradient_mode(match gradient.mode {
+        GradientMode::Color => GradientModeChoice::Color,
+        GradientMode::Transparency => GradientModeChoice::Transparency,
+    });
+    options.set_gradient_repeat(match gradient.repeat {
+        GradientRepeat::None => GradientRepeatChoice::None,
+        GradientRepeat::Wrapped => GradientRepeatChoice::Wrapped,
+        GradientRepeat::Reflected => GradientRepeatChoice::Reflected,
+    });
+}
+
+fn bind_gradient(ui: &AppWindow, state: SharedController) {
+    let options = ui.global::<ToolOptionsState>();
+    let (weak, controller) = (ui.as_weak(), state.clone());
+    options.on_select_gradient_kind(move |value| {
+        update_workspace(&weak, &controller, |w| {
+            let settings = w.settings();
+            let kind = match value {
+                GradientKindChoice::Linear => GradientKind::Linear,
+                GradientKindChoice::LinearReflected => GradientKind::LinearReflected,
+                GradientKindChoice::Diamond => GradientKind::Diamond,
+                GradientKindChoice::Radial => GradientKind::Radial,
+                GradientKindChoice::Conical => GradientKind::Conical,
+                GradientKindChoice::SpiralClockwise => GradientKind::SpiralClockwise,
+                GradientKindChoice::SpiralAnticlockwise => GradientKind::SpiralAnticlockwise,
+            };
+            w.set_settings(ToolSettings {
+                gradient: GradientSettings {
+                    kind,
+                    ..settings.gradient
+                },
+                ..settings
+            })
+        });
+    });
+    let (weak, controller) = (ui.as_weak(), state.clone());
+    options.on_select_gradient_mode(move |value| {
+        update_workspace(&weak, &controller, |w| {
+            let settings = w.settings();
+            let mode = match value {
+                GradientModeChoice::Color => GradientMode::Color,
+                GradientModeChoice::Transparency => GradientMode::Transparency,
+            };
+            w.set_settings(ToolSettings {
+                gradient: GradientSettings {
+                    mode,
+                    ..settings.gradient
+                },
+                ..settings
+            })
+        });
+    });
+    let (weak, controller) = (ui.as_weak(), state);
+    options.on_select_gradient_repeat(move |value| {
+        update_workspace(&weak, &controller, |w| {
+            let settings = w.settings();
+            let repeat = match value {
+                GradientRepeatChoice::None => GradientRepeat::None,
+                GradientRepeatChoice::Wrapped => GradientRepeat::Wrapped,
+                GradientRepeatChoice::Reflected => GradientRepeat::Reflected,
+            };
+            w.set_settings(ToolSettings {
+                gradient: GradientSettings {
+                    repeat,
+                    ..settings.gradient
+                },
+                ..settings
+            })
         });
     });
 }

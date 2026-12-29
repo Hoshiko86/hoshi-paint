@@ -38,7 +38,7 @@ Press F for Paint Bucket. With a solid fill, left-click for the primary color
 or right-click for the secondary color. Patterns use both colors. Right-click
 to reverse them.
 
-Press G for Gradient. Drag on the canvas to preview a linear gradient from
+Press G for Gradient. Drag on the canvas to preview a gradient from
 the primary color to the secondary color. Click **Finish shape** to apply it.
 
 Press L for Clone Stamp. Ctrl-click to set the source, then drag elsewhere
@@ -73,6 +73,13 @@ Missing features aren't shown as disabled placeholders.
   1:1 and accepts decimals. **Fixed Size** uses whole pixels and starts at
   100 × 100. Each fixed mode remembers its last valid width and height when
   you switch modes or tools.
+- **Gradient** starts with the Linear type. The seven type buttons are Linear,
+  Linear (Reflected), Diamond, Radial, Conical, Spiral (Clockwise) and Spiral
+  (Anticlockwise). **Mode** applies either Color or Transparency. **Repeat**
+  can hold the endpoint values (None), restart the transition (Wrapped) or
+  reverse it on each pass (Reflected). Conical and both spirals disable Repeat.
+  Changing an option updates the preview in place. **Finish shape** applies
+  the gradient in one undo step.
 - **Magic Wand and Paint Bucket** share three settings. **Flood mode** matches
   connected pixels by default (**Contiguous**). Choose **Global** to include
   disconnected matches. **Sampling** reads the active **Layer** by default or

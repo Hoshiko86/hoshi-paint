@@ -1,4 +1,5 @@
-use hoshi_desktop::{AppWindow, SharedController, Translations, create_app};
+use hoshi_core::GradientKind;
+use hoshi_desktop::{AppWindow, SharedController, ToolsText, Translations, create_app};
 use i_slint_backend_testing::{
     AccessibleRole, ElementHandle, TestingBackend, TestingBackendOptions,
 };
@@ -48,6 +49,17 @@ fn live_gradient() -> (AppWindow, SharedController) {
 #[test]
 fn finish_commits_the_live_gradient_in_one_history_entry() {
     let (ui, state) = live_gradient();
+    let before = state.borrow().document().active_gradient().unwrap();
+    let diamond = ui.global::<ToolsText>().get_gradient_diamond();
+    ElementHandle::find_by_accessible_label(&ui, &diamond)
+        .find(|element| element.accessible_role() == Some(AccessibleRole::Button))
+        .unwrap()
+        .mock_single_click(PointerEventButton::Left);
+    let after = state.borrow().document().active_gradient().unwrap();
+    assert_eq!(after.kind, GradientKind::Diamond);
+    assert_eq!((after.start, after.end), (before.start, before.end));
+    assert_eq!(state.borrow().document().undo_len(), 0);
+
     let label = ui.global::<Translations>().get_finish_shape();
     let finish = ElementHandle::find_by_accessible_label(&ui, &label)
         .find(|element| element.accessible_role() == Some(AccessibleRole::Button))

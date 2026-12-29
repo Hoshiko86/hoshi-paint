@@ -6,6 +6,11 @@ export enum ShapeKindChoice {
 export enum SelectModeChoice { normal, fixed-ratio, fixed-size }
 export enum FloodModeChoice { contiguous, global }
 export enum FloodSamplingChoice { layer, image }
+export enum GradientKindChoice {
+    linear, linear-reflected, diamond, radial, conical, spiral-clockwise, spiral-anticlockwise
+}
+export enum GradientModeChoice { color, transparency }
+export enum GradientRepeatChoice { none, wrapped, reflected }
 export enum PickerSamplingChoice { layer, image, screen }
 export enum PickerSizeChoice { single, square3, square5, square11, square31, square51 }
 export enum PickerAfterClickChoice { do-not-switch, previous-tool, switch-to-pencil }
@@ -54,6 +59,13 @@ export global ToolOptionsState {
     callback select-flood-mode(FloodModeChoice);
     callback select-flood-sampling(FloodSamplingChoice);
     callback edit-flood-tolerance(int);
+
+    in property <GradientKindChoice> gradient-kind;
+    in property <GradientModeChoice> gradient-mode;
+    in property <GradientRepeatChoice> gradient-repeat;
+    callback select-gradient-kind(GradientKindChoice);
+    callback select-gradient-mode(GradientModeChoice);
+    callback select-gradient-repeat(GradientRepeatChoice);
 
     in property <PickerSamplingChoice> picker-sampling;
     in property <PickerSizeChoice> picker-size;
