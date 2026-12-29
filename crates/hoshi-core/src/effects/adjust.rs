@@ -55,7 +55,7 @@ impl PixelOp for AutoLevel {
             return c;
         }
         if c.a == 0 {
-            return Color::TRANSPARENT;
+            return c;
         }
         let stretch = |v: u8, low: i32, high: i32| {
             if !(0..=255).contains(&low) || !(0..=255).contains(&high) || high <= low {
@@ -105,7 +105,7 @@ impl PixelOp for InvertColors {
     }
     fn apply(&self, _: &Params, c: Color) -> Color {
         if c.a == 0 {
-            return Color::TRANSPARENT;
+            return c;
         }
         Color::rgba(255 - c.r, 255 - c.g, 255 - c.b, c.a)
     }
@@ -126,7 +126,7 @@ impl PixelOp for BlackAndWhite {
     }
     fn apply(&self, _: &Params, c: Color) -> Color {
         if c.a == 0 {
-            return Color::TRANSPARENT;
+            return c;
         }
         let i = round_channel(luma(c));
         Color::rgba(i, i, i, c.a)
@@ -162,7 +162,7 @@ impl PixelOp for BrightnessContrast {
     }
     fn apply(&self, params: &Params, c: Color) -> Color {
         if c.a == 0 {
-            return Color::TRANSPARENT;
+            return c;
         }
         let (Some(brightness @ -100..=100), Some(contrast @ -100..=100)) =
             (params.int(0), params.int(1))
@@ -237,7 +237,7 @@ impl PixelOp for HueSaturation {
             return c;
         }
         if c.a == 0 {
-            return Color::TRANSPARENT;
+            return c;
         }
 
         let y = luma(c);
@@ -370,7 +370,7 @@ impl PixelOp for Levels {
             return c;
         }
         if c.a == 0 {
-            return Color::TRANSPARENT;
+            return c;
         }
         let [lo, hi, olo, ohi] = [lo, hi, olo, ohi].map(f64::from);
         let map = |channel: u8, enabled: bool| {
@@ -446,7 +446,7 @@ impl PixelOp for Posterize {
     }
     fn apply(&self, params: &Params, c: Color) -> Color {
         if c.a == 0 {
-            return Color::TRANSPARENT;
+            return c;
         }
         let table = |index| params.int(index).and_then(posterize_table);
         let (Some(red), Some(green), Some(blue)) = (table(0), table(1), table(2)) else {
@@ -489,7 +489,7 @@ impl PixelOp for Sepia {
             return c;
         };
         if c.a == 0 {
-            return Color::TRANSPARENT;
+            return c;
         }
         let y = luma(c);
         let blend = |src: u8, target: f64| {
@@ -617,6 +617,9 @@ impl PixelOp for Curves {
         ]
     }
     fn apply(&self, params: &Params, c: Color) -> Color {
+        if c.a == 0 {
+            return c;
+        }
         let spline = |index| params.1.iter().find(|(i, _)| *i == index).map(|(_, s)| s);
         if params.choice(0) == Some(1) {
             let channel = |index, value: u8| {

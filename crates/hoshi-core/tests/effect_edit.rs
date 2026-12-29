@@ -63,6 +63,17 @@ fn unselected_commit_matches_render_and_undo_restores_bytes() {
 }
 
 #[test]
+fn invert_colors_on_fully_transparent_layer_adds_no_history() {
+    let hidden = Color::rgba(10, 80, 45, 0);
+    let mut doc = Document::from_pixels(12, 12, 96., PixelStore::new(12, 12, hidden)).unwrap();
+    let history = doc.history_steps();
+    begin(&mut doc).unwrap();
+    assert!(!doc.commit_effect().unwrap());
+    assert_eq!(doc.history_steps(), history);
+    assert_eq!(doc.layers()[0].pixels().background(), hidden);
+}
+
+#[test]
 fn rectangle_clips_only_the_preview_and_then_the_commit() {
     let mut doc = document();
     rectangle(&mut doc, 5.);
