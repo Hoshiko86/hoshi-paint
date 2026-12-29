@@ -18,6 +18,7 @@ catalog_keys! {
         flood_global => set_flood_global,
         flood_mode => set_flood_mode,
         flood_tolerance => set_flood_tolerance,
+        gradient => set_gradient,
         hint_clone_stamp => set_hint_clone_stamp,
         hint_pencil => set_hint_pencil,
         lasso_select => set_lasso_select,

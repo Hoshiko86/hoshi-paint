@@ -425,6 +425,7 @@ mod tests {
             ('m', ToolId::MovePixels),
             ('s', ToolId::RectangleSelect),
             ('f', ToolId::PaintBucket),
+            ('g', ToolId::Gradient),
             ('b', ToolId::Paintbrush),
             ('e', ToolId::Eraser),
             ('p', ToolId::Pencil),
@@ -447,7 +448,7 @@ mod tests {
                 }
             );
         }
-        for letter in ['z', 'g', 'r', 't'] {
+        for letter in ['z', 'r', 't'] {
             let group = implemented_group(letter);
             assert!(cycle_tool(&group, None, None, letter, false, now).is_none());
         }

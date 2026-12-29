@@ -12,6 +12,7 @@ pub(crate) fn tool_for(id: ToolId) -> Option<Tool> {
         ToolId::EllipseSelect => Some(Tool::EllipseSelect),
         ToolId::MagicWand => Some(Tool::MagicWand),
         ToolId::PaintBucket => Some(Tool::PaintBucket),
+        ToolId::Gradient => Some(Tool::Gradient),
         ToolId::LineCurve => Some(Tool::LineCurve),
         ToolId::Shapes => Some(Tool::Rectangle),
         ToolId::Pan => Some(Tool::Pan),
@@ -67,6 +68,7 @@ mod tests {
             tools,
             [
                 ToolId::PaintBucket,
+                ToolId::Gradient,
                 ToolId::Paintbrush,
                 ToolId::Eraser,
                 ToolId::Pencil,
@@ -124,6 +126,7 @@ mod tests {
             Tool::EllipseSelect,
             Tool::MagicWand,
             Tool::PaintBucket,
+            Tool::Gradient,
             Tool::LineCurve,
             Tool::Rectangle,
             Tool::Pan,
@@ -148,6 +151,7 @@ mod tests {
                     | ToolId::EllipseSelect
                     | ToolId::MagicWand
                     | ToolId::PaintBucket
+                    | ToolId::Gradient
                     | ToolId::LineCurve
                     | ToolId::Shapes
                     | ToolId::Pan

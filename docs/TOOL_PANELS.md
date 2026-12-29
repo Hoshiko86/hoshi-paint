@@ -19,7 +19,7 @@ Every row has a fixed height, so switching tools never moves the canvas.
 
 The **Tools** panel holds **Move Pixels**, **Move Selection**, **Rectangle Select**,
 **Lasso Select**, **Ellipse Select**, **Magic Wand**, **Line / Curve**, **Shapes**, **Paint Bucket**,
-**Brush**, **Eraser**, **Pencil**, **Color Picker** and **Clone Stamp**. It opens at startup
+**Gradient**, **Brush**, **Eraser**, **Pencil**, **Color Picker** and **Clone Stamp**. It opens at startup
 with two columns, like Paint.NET's Tools window.
 
 Press M repeatedly in quick succession to cycle between Move Pixels and Move Selection.
@@ -37,6 +37,9 @@ Alt-drag subtracts from it.
 Press F for Paint Bucket. With a solid fill, left-click for the primary color
 or right-click for the secondary color. Patterns use both colors. Right-click
 to reverse them.
+
+Press G for Gradient. Drag on the canvas to preview a linear gradient from
+the primary color to the secondary color. Click **Finish shape** to apply it.
 
 Press L for Clone Stamp. Ctrl-click to set the source, then drag elsewhere
 to copy pixels from that area.

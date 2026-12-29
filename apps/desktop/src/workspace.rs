@@ -96,6 +96,7 @@ impl DocumentTab {
         cache.1
             || document.active_shape().is_some()
             || document.active_line().is_some()
+            || document.active_gradient().is_some()
             || document.has_effect_preview()
     }
     pub fn generation(&self) -> u32 {

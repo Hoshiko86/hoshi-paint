@@ -22,6 +22,7 @@ mod drawing_tools;
 mod effect_dialog;
 mod ellipse_select;
 mod flood_tools;
+mod gradient_tool;
 mod handles;
 mod history_panel;
 mod hostile_png;
