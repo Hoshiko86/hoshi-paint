@@ -35,6 +35,24 @@ display latency. The existing CI lint job compiles the controller example
 through Clippy's `--all-targets`. The smoke table dispatches only native
 desktop examples, so it has no entry for this benchmark.
 
+## Tool timings and the nightly trend
+
+`tool_profile` times the owner's most used actions, one step at a time, on
+the same 2048×2048 × 8-layer document, with a cached 1600×1000 view:
+
+```sh
+cargo run -p hoshi-controller --example tool_profile --release --locked
+```
+
+Add `-- --json` for the result `scripts/health.py speed` stores. It refuses
+to run in a debug build, and it takes well under a minute. The `Speed trend`
+workflow runs it every night on a shared GitHub runner, and the dashboard's
+Tool speed card shows each action against its 7-night median. Those numbers
+are advisory, because shared runners vary by 20–30 % from run to run. When
+comparing a change, build `main` and the branch one after the other on the
+same machine and run each twice; numbers from different runs or machines
+aren't comparable.
+
 ## Results
 
 Each cell reports p50 / p95 in milliseconds. Reference hardware measurements
