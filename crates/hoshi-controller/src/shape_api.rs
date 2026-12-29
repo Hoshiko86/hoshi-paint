@@ -77,6 +77,12 @@ impl Controller {
             shape.style = self.drawing_style();
             shape.rendering = self.drawing_render_options();
             self.document.adjust_shape(shape)?;
+        } else if let Some(gradient) = self.document.active_gradient() {
+            self.document.adjust_gradient(self.gradient_template(
+                gradient.start,
+                gradient.end,
+                self.edit_state.secondary_colors,
+            ))?;
         } else if self.tool == Tool::LineCurve {
             self.refresh_line_style()?;
         }

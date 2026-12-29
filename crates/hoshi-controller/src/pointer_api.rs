@@ -139,6 +139,7 @@ impl Controller {
             }
         }
         match self.tool {
+            Tool::Gradient => self.begin_gradient_drag(point, input, button)?,
             Tool::LineCurve => {
                 let hit = self.hit_handle(x, y).map(|h| h.kind);
                 self.begin_line_drag(point, input, button, hit)?;

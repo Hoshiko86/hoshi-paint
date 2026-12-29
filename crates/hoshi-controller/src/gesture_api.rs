@@ -5,7 +5,7 @@ use super::{
 
 impl Controller {
     /// Release or capture loss commits strokes, pixel drags and selection drags.
-    /// Shapes and lines remain editable.
+    /// Shapes, lines and nonempty gradients remain editable.
     pub fn pointer_up(&mut self) -> Result<(), ControllerError> {
         let sampled = matches!(self.legacy_gesture(), Some(Gesture::Sample))
             && self.pick.as_ref().is_some_and(ColorPick::sampled);
@@ -26,13 +26,22 @@ impl Controller {
 
     /// Cancels pointer input without leaving an active drag.
     /// Interrupting sampling or viewport panning preserves the editable shape
-    /// and selected color. Interrupted strokes and lines commit; shape gestures discard
+    /// and selected color. Interrupted strokes, lines and gradients commit. Shape gestures discard
     /// their preview. Pixel drags commit and selection drags are discarded.
     pub fn cancel_pointer(&mut self) -> Result<(), ControllerError> {
-        if self.tool == Tool::LineCurve {
+        let result = if matches!(
+            self.drag,
+            Some(ActiveDrag::Tool {
+                state: ToolState::Pan(_),
+                temporary: true,
+            })
+        ) {
+            // Temporary panning leaves the preview's tool selected.
+            self.clear_gesture();
+            Ok(())
+        } else if matches!(self.tool, Tool::LineCurve | Tool::Gradient) {
             return self.finish_edit().map(|_| ());
-        }
-        let result = if self.move_pixels_gesture().is_some() {
+        } else if self.move_pixels_gesture().is_some() {
             let result = self.end_move_pixels_drag();
             if result.is_err() {
                 self.cancel();
@@ -96,6 +105,7 @@ impl Controller {
         self.clear_gesture();
         self.pick = None;
         let changed = self.document.commit_line()?
+            || self.document.commit_gradient()?
             || self.document.commit_shape()?
             || stroke_changed
             || pixels_finished
@@ -111,6 +121,7 @@ impl Controller {
         self.clear_gesture();
         self.pick = None;
         let changed = self.document.commit_line()?
+            || self.document.commit_gradient()?
             || self.document.commit_shape()?
             || stroke_changed
             || selection_changed;
@@ -122,6 +133,11 @@ impl Controller {
     }
 
     pub fn cancel(&mut self) {
+        if self.document.active_gradient().is_some() {
+            // Esc finishes gradients. A failed commit leaves the preview available for retry.
+            let _ = self.finish_edit();
+            return;
+        }
         if self.rectangle_select_gesture().is_some() {
             let _ = self.finish_selection_drag();
             return;

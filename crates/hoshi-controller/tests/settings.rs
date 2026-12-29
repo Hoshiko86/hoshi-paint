@@ -28,6 +28,7 @@ fn custom_settings() -> ToolSettings {
         .unwrap(),
         picker: hoshi_controller::PickerSettings::default(),
         line: hoshi_controller::LineSettings::default(),
+        gradient: hoshi_controller::GradientSettings::default(),
         pixel_resampling: hoshi_controller::Resampling::Nearest,
         shape: ShapeSettings {
             mode: ShapeMode::Both,

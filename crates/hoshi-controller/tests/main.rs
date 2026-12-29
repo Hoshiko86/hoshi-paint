@@ -9,6 +9,7 @@ mod canvas;
 mod color;
 mod effects;
 mod eyedropper;
+mod gradient;
 mod history;
 mod input;
 mod large_preview;
