@@ -9,9 +9,8 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1237",
     "first": false,
     "state": "files",
-    "waits": "crates/hoshi-controller/src/effects_api.rs, crates/hoshi-controller/tests/effects.rs, crates/hoshi-core/tests/effect_edit.rs in use by PR 1256, PR 1259",
+    "waits": "crates/hoshi-controller/src/effects_api.rs, crates/hoshi-controller/tests/effects.rs in use by PR 1259",
     "held_by": [
-     "PR 1256",
      "PR 1259"
     ]
    },
@@ -20,32 +19,14 @@
     "title": "[FX-NOISE] Reduce Noise weights neighbors by alpha",
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1245",
     "first": false,
-    "state": "files",
-    "waits": "crates/hoshi-core/tests/effects.rs in use by PR 1256",
-    "held_by": [
-     "PR 1256"
-    ]
+    "state": "slot",
+    "waits": "Waits for a free Codex slot"
    }
   ],
   "held": [],
   "main_red": false,
   "codex_running": 2,
   "merge_line": [
-   {
-    "pr": 1256,
-    "title": "[FX-HIDDEN] Adjustments keep the hidden color under fully transparent pixels",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1256",
-    "stage": "ci",
-    "waits": "CI running: merge-after-review / recheck",
-    "auto": true,
-    "opened": "2026-12-29T02:09:04Z",
-    "since": "2026-12-29T02:39:27Z",
-    "runner_wait_since": null,
-    "blocks": [
-     1237,
-     1245
-    ]
-   },
    {
     "pr": 1257,
     "title": "[MSEL-4] Move Selection skips history when the area is unchanged",
@@ -54,8 +35,8 @@
     "waits": "CI running: merge-after-review / recheck",
     "auto": true,
     "opened": "2026-12-29T02:11:58Z",
-    "since": "2026-12-29T02:39:43Z",
-    "runner_wait_since": "2026-12-29T02:39:43Z",
+    "since": "2026-12-29T02:42:15Z",
+    "runner_wait_since": null,
     "blocks": []
    },
    {
@@ -75,11 +56,11 @@
     "title": "[AUTOLEVEL-2] Auto-Level skips the render when nothing would change",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1259",
     "stage": "ci",
-    "waits": "CI running: core (macos-latest), merge-after-review / gate",
+    "waits": "CI running: ci-ok, merge-after-review / gate",
     "auto": true,
     "opened": "2026-12-29T02:14:38Z",
     "since": "2026-12-29T02:16:54Z",
-    "runner_wait_since": null,
+    "runner_wait_since": "2026-12-29T02:41:17Z",
     "blocks": [
      1237
     ]
@@ -104,16 +85,16 @@
     "waits": "Needs you",
     "auto": false,
     "opened": "2026-12-29T02:23:17Z",
-    "since": "2026-12-29T02:37:35Z",
+    "since": "2026-12-29T02:41:58Z",
     "runner_wait_since": null,
     "blocks": []
    }
   ]
  },
- "generated": "2026-12-29T02:39:49+00:00",
+ "generated": "2026-12-29T02:42:56+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 5,
+ "active": 4,
  "rows": [
   {
    "issue": 1239,
@@ -130,32 +111,11 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 7236,
-   "elapsed_seconds": 71040,
+   "elapsed_seconds": 71227,
    "started": "2026-12-28T06:55:49+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1241"
-  },
-  {
-   "issue": 1093,
-   "title": "[FX-HIDDEN] Adjustments keep the hidden color under fully transparent pixels",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1093",
-   "pr": 1256,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1256",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 1845,
-   "elapsed_seconds": 1845,
-   "started": "2026-12-29T02:09:04+00:00",
-   "finished": null,
-   "run_started": "2026-12-29T02:09:07Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52430784209"
   },
   {
    "issue": 1246,
@@ -171,8 +131,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1671,
-   "elapsed_seconds": 1671,
+   "active_seconds": 1858,
+   "elapsed_seconds": 1858,
    "started": "2026-12-29T02:11:58+00:00",
    "finished": null,
    "run_started": "2026-12-29T02:12:01Z",
@@ -192,8 +152,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1518,
-   "elapsed_seconds": 1518,
+   "active_seconds": 1705,
+   "elapsed_seconds": 1705,
    "started": "2026-12-29T02:14:31+00:00",
    "finished": null,
    "run_started": "2026-12-29T02:14:34Z",
@@ -213,8 +173,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1511,
-   "elapsed_seconds": 1511,
+   "active_seconds": 1698,
+   "elapsed_seconds": 1698,
    "started": "2026-12-29T02:14:38+00:00",
    "finished": null,
    "run_started": "2026-12-29T02:14:41Z",
@@ -261,6 +221,27 @@
    "finished": "2026-12-29T00:38:56+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1235"
+  },
+  {
+   "issue": 1093,
+   "title": "[FX-HIDDEN] Adjustments keep the hidden color under fully transparent pixels",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1093",
+   "pr": 1256,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1256",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 2013,
+   "elapsed_seconds": 2013,
+   "started": "2026-12-29T02:09:04+00:00",
+   "finished": "2026-12-29T02:42:37+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1256"
   }
  ]
 }
