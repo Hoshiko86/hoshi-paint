@@ -32,6 +32,18 @@
     "blocks": []
    },
    {
+    "pr": 1256,
+    "title": "[FX-HIDDEN] Adjustments keep the hidden color under fully transparent pixels",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1256",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-29T02:09:04Z",
+    "since": "2026-12-29T02:09:08Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
+   {
     "pr": 1249,
     "title": "Mutation testing: own workflow, 10 runners at a time",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1249",
@@ -39,17 +51,38 @@
     "waits": "Needs you",
     "auto": false,
     "opened": "2026-12-29T01:26:26Z",
-    "since": "2026-12-29T02:02:55Z",
+    "since": "2026-12-29T02:05:39Z",
     "runner_wait_since": null,
     "blocks": []
    }
   ]
  },
- "generated": "2026-12-29T02:03:43+00:00",
+ "generated": "2026-12-29T02:09:19+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 2,
  "rows": [
+  {
+   "issue": 1093,
+   "title": "[FX-HIDDEN] Adjustments keep the hidden color under fully transparent pixels",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1093",
+   "pr": 1256,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1256",
+   "phase": "starting",
+   "label": "Starting Codex",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 15,
+   "elapsed_seconds": 15,
+   "started": "2026-12-29T02:09:04+00:00",
+   "finished": null,
+   "run_started": "2026-12-29T01:04:03Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52422017736"
+  },
   {
    "issue": 1239,
    "title": "[SHAPES-3] Arrow, Notched Arrow, Pentagon Arrow and Chevron Arrow shapes",
@@ -65,7 +98,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 7236,
-   "elapsed_seconds": 68874,
+   "elapsed_seconds": 69210,
    "started": "2026-12-28T06:55:49+00:00",
    "finished": null,
    "run_started": null,
