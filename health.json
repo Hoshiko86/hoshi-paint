@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-29T14:06:02+00:00",
+ "generated": "2026-12-29T15:06:04+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "fde2ea9",
+ "sha": "a787f42",
  "metrics": {
   "coverage": {
    "crates": [
@@ -53,7 +53,7 @@
     {
      "kind": "UI (headless)",
      "what": "desktop tests on Slint's testing backend",
-     "count": 532
+     "count": 539
     },
     {
      "kind": "Native smoke",
@@ -66,7 +66,7 @@
      "count": 276
     }
    ],
-   "total": 1882,
+   "total": 1889,
    "ci": {
     "executed": 1626,
     "failures": 0,
@@ -517,7 +517,7 @@
    "done_percent": 40.9,
    "as_of": "2026-12-28",
    "doc_changed": "2026-12-28T23:39:20Z",
-   "merged_since": 28,
+   "merged_since": 30,
    "ok": true
   },
   "issues": {
@@ -591,44 +591,11 @@
     ]
    },
    "cycle": {
-    "closed": 377,
+    "closed": 379,
     "median_hours": 0.82,
     "p85_hours": 4.68,
-    "in_progress": [
-     {
-      "number": 1315,
-      "title": "GRAD-4b: Gradient options bar (type, mode, repeat)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1315",
-      "started": "2026-12-29T13:40:24+00:00"
-     },
-     {
-      "number": 1275,
-      "title": "[A11Y] File prompts focus a visible button (Opening prompt's Cancel has no focus outline)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1275",
-      "started": "2026-12-29T03:01:38+00:00"
-     }
-    ],
+    "in_progress": [],
     "recent": [
-     {
-      "number": 1199,
-      "title": "[MSEL-2] Move Selection tool in the controller",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1199",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-27T10:41:56+00:00",
-      "closed": "2026-12-27T11:50:38+00:00",
-      "cycle_hours": 1.15
-     },
-     {
-      "number": 1155,
-      "title": "[PERF-4] Fast tile compositing on every core (byte-identical)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1155",
-      "questions": 1,
-      "owner_pings": 0,
-      "started": "2026-12-27T10:40:36+00:00",
-      "closed": "2026-12-27T12:06:29+00:00",
-      "cycle_hours": 1.43
-     },
      {
       "number": 1126,
       "title": "[PERF-1] Effects render on every CPU core (ADR 0002 slice 5a)",
@@ -908,6 +875,26 @@
       "started": "2026-12-29T11:43:43+00:00",
       "closed": "2026-12-29T12:45:38+00:00",
       "cycle_hours": 1.03
+     },
+     {
+      "number": 1315,
+      "title": "GRAD-4b: Gradient options bar (type, mode, repeat)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1315",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-29T13:40:24+00:00",
+      "closed": "2026-12-29T14:15:43+00:00",
+      "cycle_hours": 0.59
+     },
+     {
+      "number": 1275,
+      "title": "[A11Y] File prompts focus a visible button (Opening prompt's Cancel has no focus outline)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1275",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-29T03:01:38+00:00",
+      "closed": "2026-12-29T14:54:32+00:00",
+      "cycle_hours": 11.88
      }
     ]
    },
@@ -936,7 +923,7 @@
      "percent": 0.1
     },
     "infra_reruns": 105,
-    "reruns": 133,
+    "reruns": 134,
     "recent": [
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51187613418",
@@ -965,20 +952,20 @@
     ]
    },
    "main": {
-    "runs": 99,
-    "green": 64,
+    "runs": 97,
+    "green": 62,
     "red": 3,
     "red_no_runner": 7,
     "cancelled": 25,
-    "percent": 95.5,
-    "percent_with_no_runner": 86.5,
+    "percent": 95.4,
+    "percent_with_no_runner": 86.1,
     "last": "success"
    },
    "together": {
-    "merges": 262,
+    "merges": 264,
     "unseen": 113,
-    "percent": 43.1,
-    "unknown": 1,
+    "percent": 42.8,
+    "unknown": 0,
     "breaks": 2,
     "recent": [
      {
@@ -1029,7 +1016,7 @@
     "last_break": "2026-12-21T21:19:05Z",
     "window_days": 30
    },
-   "red_first_try": 234,
+   "red_first_try": 235,
    "minutes": [
     {
      "job": "Linux",
@@ -9187,25 +9174,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 377,
+   "issues_closed": 379,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 490.04,
+     "usd": 495.69,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 238.13
+       "usd": 241.43
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 173.07
+       "usd": 174.81
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 76.33
+       "usd": 76.95
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -9213,7 +9200,7 @@
       },
       {
        "item": "gpt-6.3-astra, input",
-       "usd": 0.76
+       "usd": 0.77
       },
       {
        "item": "gpt-6.2-sol, cached input",
@@ -9236,7 +9223,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 572
+     "runs": 573
     },
     "anthropic": {
      "billing": "subscription",
@@ -9264,7 +9251,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 736,
+     "runs": 737,
      "price_since": "2026-12-21",
      "price_age_days": 8,
      "price_stale": false
@@ -9280,9 +9267,9 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 354,
-     "tokens": 14659469,
-     "usd": 314.41
+     "runs": 355,
+     "tokens": 14725361,
+     "usd": 318.54
     },
     {
      "provider": "openai",
@@ -9290,7 +9277,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 89,
      "tokens": 2226548,
-     "usd": 47.75
+     "usd": 48.17
     },
     {
      "provider": "google",
@@ -9306,7 +9293,7 @@
      "label": "Auditor: independent audit (OpenAI)",
      "runs": 129,
      "tokens": 5962599,
-     "usd": 127.88
+     "usd": 128.98
     },
     {
      "provider": "google",
@@ -9320,7 +9307,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 623,
+     "runs": 624,
      "tokens": null,
      "usd": null
     },
@@ -9472,14 +9459,14 @@
     },
     {
      "date": "2026-12-29",
-     "usd": 33.61
+     "usd": 39.26
     }
    ],
    "complete": true,
-   "usd_30d": 574.92,
-   "usd_7d": 340.46,
-   "usd_per_issue": 1.52,
-   "openai_tokens": 22848616,
+   "usd_30d": 580.57,
+   "usd_7d": 346.11,
+   "usd_per_issue": 1.53,
+   "openai_tokens": 22914508,
    "ok": true
   },
   "throughput": {
@@ -9586,12 +9573,12 @@
     },
     {
      "week": "2026-12-28",
-     "codex": 19,
+     "codex": 20,
      "claude": 11,
      "owner": 0,
-     "issues_closed": 18,
+     "issues_closed": 20,
      "questions": 5,
-     "merged": 30,
+     "merged": 31,
      "median_cycle_hours": 2.64,
      "partial": true
     }
@@ -9835,7 +9822,7 @@
     },
     {
      "date": "2026-12-29",
-     "merged": 28
+     "merged": 29
     }
    ],
    "best_weeks": [
@@ -9849,11 +9836,11 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 663,
-    "codex": 438,
+    "merged": 664,
+    "codex": 439,
     "claude": 204,
     "owner": 21,
-    "issues_closed": 447,
+    "issues_closed": 449,
     "per_active_day": 18.4,
     "active_days": 36,
     "days": 60
