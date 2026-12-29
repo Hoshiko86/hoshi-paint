@@ -679,6 +679,59 @@ impl PixelOp for Exposure {
     }
 }
 
+/// Warms or cools linear RGB and shifts green toward or away from magenta.
+/// The gain formula and both ±100 ranges are Hoshi choices pending comparison
+/// with Paint.NET 5.2.
+pub(super) struct TemperatureTint;
+
+impl PixelOp for TemperatureTint {
+    fn history_label(&self) -> HistoryLabel {
+        HistoryLabel::TemperatureTint
+    }
+
+    fn id(&self) -> EffectId {
+        EffectId("adjust.temperature-tint")
+    }
+
+    fn schema(&self) -> &'static [ParamSpec] {
+        const RANGE: ParamKind = ParamKind::Int {
+            min: -100,
+            max: 100,
+            default: 0,
+        };
+        &[
+            ParamSpec {
+                id: "temperature",
+                kind: RANGE,
+            },
+            ParamSpec {
+                id: "tint",
+                kind: RANGE,
+            },
+        ]
+    }
+
+    fn apply(&self, params: &Params, c: Color) -> Color {
+        use super::blur::{decode, encode};
+        let (Some(temperature), Some(tint)) = (params.int(0), params.int(1)) else {
+            return c;
+        };
+        if c.a == 0 || (temperature == 0 && tint == 0) {
+            return c;
+        }
+        let t = f64::from(temperature) / 100.0;
+        let m = f64::from(tint) / 100.0;
+        let scale =
+            |v: u8, stops: f64| encode((decode(usize::from(v)) * stops.exp2()).clamp(0.0, 1.0));
+        Color::rgba(
+            scale(c.r, 0.5 * t),
+            scale(c.g, -0.5 * m),
+            scale(c.b, -0.5 * t),
+            c.a,
+        )
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -332,6 +332,7 @@ pub fn adjustments() -> &'static [&'static dyn PixelOp] {
         &adjust::Sepia,
         &adjust::Curves,
         &adjust::Exposure,
+        &adjust::TemperatureTint,
     ]
 }
 

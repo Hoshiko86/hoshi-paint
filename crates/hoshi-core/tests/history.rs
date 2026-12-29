@@ -204,6 +204,7 @@ fn adjustment_history_codes_round_trip() {
         (87, HistoryLabel::AutoLevel),
         (92, HistoryLabel::Gradient),
         (93, HistoryLabel::Exposure),
+        (94, HistoryLabel::TemperatureTint),
     ] {
         assert_eq!(HistoryLabel::ALL[code], label);
         let position = HistoryLabel::ALL.iter().position(|&item| item == label);

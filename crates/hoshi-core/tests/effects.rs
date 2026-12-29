@@ -108,6 +108,7 @@ fn menu_and_transparency() {
             "adjust.sepia",
             "adjust.curves",
             "adjust.exposure",
+            "adjust.temperature-tint",
         ]
     );
     let hidden = Color::rgba(1, 2, 3, 0);
@@ -119,6 +120,38 @@ fn menu_and_transparency() {
         };
         assert_eq!(op.apply(&defaults(op.schema()), hidden), expected);
     }
+}
+
+#[test]
+fn zero_temperature_and_tint_preserve_every_pixel() {
+    let op = adjustments()[11];
+    let params = validate(op.schema(), &[Int(0), Int(0)]).unwrap();
+    let mut source = PixelStore::new(2, 2, Color::rgba(128, 64, 0, 255));
+    source.set(1, 0, Color::rgba(200, 100, 50, 77)).unwrap();
+    source.set(0, 1, Color::rgba(10, 20, 30, 0)).unwrap();
+    let output = render_layer(&op, &params, &source).unwrap();
+    for y in 0..source.height() {
+        for x in 0..source.width() {
+            assert_eq!(output.get(x, y), source.get(x, y));
+        }
+    }
+}
+
+#[test]
+fn temperature_and_tint_scale_linear_channels_and_preserve_alpha() {
+    let op = adjustments()[11];
+    let apply = |temperature, tint, pixel| {
+        let params = validate(op.schema(), &[Int(temperature), Int(tint)]).unwrap();
+        op.apply(&params, pixel)
+    };
+    let gray = Color::rgba(128, 128, 128, 255);
+    assert_eq!(apply(100, 0, gray), Color::rgba(150, 128, 109, 255));
+    assert_eq!(apply(-100, 0, gray), Color::rgba(109, 128, 150, 255));
+    assert_eq!(apply(0, 100, gray), Color::rgba(128, 109, 128, 255));
+    assert_eq!(apply(0, -100, gray), Color::rgba(128, 150, 128, 255));
+    assert_eq!(apply(100, 100, Color::rgba(200, 100, 50, 77)).a, 77);
+    let hidden = Color::rgba(10, 20, 30, 0);
+    assert_eq!(apply(100, -100, hidden), hidden);
 }
 
 #[test]
@@ -765,6 +798,7 @@ fn adjustment_params(op: &dyn effects::PixelOp) -> Params {
         "adjust.sepia" => &[Int(50)],
         "adjust.curves" => &curve_values(1),
         "adjust.exposure" => &[Float(0.75)],
+        "adjust.temperature-tint" => &[Int(35), Int(-60)],
         _ => &[],
     };
     validate(op.schema(), values).unwrap()

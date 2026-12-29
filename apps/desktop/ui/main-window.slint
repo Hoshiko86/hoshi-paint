@@ -51,7 +51,7 @@ export enum ClipboardCommand {
 export enum SelectionCommand { select-all, deselect, invert, erase, fill, crop }
 export struct EffectIds {
     auto-level: string, black-and-white: string, brightness-contrast: string, curves: string, exposure: string, hue-saturation: string,
-    invert-alpha: string, invert-colors: string, levels: string, posterize: string, sepia: string, bokeh-blur: string, fragment: string, gaussian-blur: string, median: string, motion-blur: string, radial-blur: string, sketch-blur: string, square-blur: string, surface-blur: string, zoom-blur: string, pixelate: string, add-noise: string, reduce-noise: string, sharpen: string, emboss: string, outline: string, relief: string,
+    invert-alpha: string, invert-colors: string, levels: string, posterize: string, sepia: string, temperature-tint: string, bokeh-blur: string, fragment: string, gaussian-blur: string, median: string, motion-blur: string, radial-blur: string, sketch-blur: string, square-blur: string, surface-blur: string, zoom-blur: string, pixelate: string, add-noise: string, reduce-noise: string, sharpen: string, emboss: string, outline: string, relief: string,
 }
 export struct FloatRect { x: length, y: length, width: length, height: length }
 
@@ -529,6 +529,7 @@ export component AppWindow inherits Window {
             MenuItem { title: MenusText.menu-levels; shortcut: @keys(Control + L); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.levels); } }
             MenuItem { title: MenusText.menu-posterize; shortcut: @keys(Control + Shift + P); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.posterize); } }
             MenuItem { title: MenusText.menu-sepia; shortcut: @keys(Control + Shift + E); enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.sepia); } }
+            MenuItem { title: MenusText.menu-temperature-tint; enabled: root.has-document && !root.modal-visible; activated => { EffectDialogState.open(root.effect-ids.temperature-tint); } }
         }
         Menu {
             title: MenusText.menu-effects;
