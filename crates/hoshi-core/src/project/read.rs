@@ -3,6 +3,9 @@ use crate::pixels::Tile;
 use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
+/// The writer never emits default-only tiles, but older files may contain a few.
+const MAX_DEFAULT_TILE_RECORDS: u32 = 1_024;
+
 impl Document {
     pub fn decode_project(bytes: &[u8]) -> Result<Self, ProjectError> {
         Self::read_project(std::io::Cursor::new(bytes))
@@ -43,8 +46,9 @@ impl Document {
         };
         let mut layers = Vec::with_capacity(count);
         let mut tiles = (version == 3).then(TileIndex::default);
+        let mut default_records = 0;
         for _ in 0..count {
-            layers.push(r.layer(version, width, height, &mut tiles)?);
+            layers.push(r.layer(version, width, height, &mut tiles, &mut default_records)?);
         }
         let calculated = r.crc.finalize();
         let mut stored = [0; 4];
@@ -245,6 +249,7 @@ impl<R: Read> CheckedReader<R> {
         width: u32,
         height: u32,
         tiles: &mut Option<TileIndex>,
+        default_records: &mut u32,
     ) -> Result<Layer, ProjectError> {
         let length = self.number()? as usize;
         if length == 0 || length > NAME_LIMIT {
@@ -267,7 +272,7 @@ impl<R: Read> CheckedReader<R> {
         let pixels = if version == 1 {
             self.dense(width, height)?
         } else {
-            self.sparse(version, width, height, tiles)?
+            self.sparse(version, width, height, tiles, default_records)?
         };
         Ok(Layer {
             name,
@@ -300,6 +305,7 @@ impl<R: Read> CheckedReader<R> {
         width: u32,
         height: u32,
         tiles: &mut Option<TileIndex>,
+        default_records: &mut u32,
     ) -> Result<PixelStore, ProjectError> {
         let mut pixels = PixelStore::new(width, height, self.color()?);
         let tile_count = self.number()?;
@@ -333,7 +339,16 @@ impl<R: Read> CheckedReader<R> {
                 }
             }
             // Only all-background records leave no coordinate in the store.
-            if index + 1 < tile_count && pixels.tile_id(tx, ty).is_none() {
+            if pixels.tile_id(tx, ty).is_none() {
+                if version == 3 {
+                    *default_records += 1;
+                    if *default_records > MAX_DEFAULT_TILE_RECORDS {
+                        return Err(ProjectError::InvalidData);
+                    }
+                }
+                if index + 1 == tile_count {
+                    break;
+                }
                 decoded = None;
                 if memory_budget().saturating_sub(memory_usage()) < 32 {
                     *tiles = None;
@@ -636,7 +651,7 @@ mod tests {
             crc: crc32fast::Hasher::new(),
         };
         assert!(matches!(
-            reader.sparse(2, TILE_SIZE + 1, 1, &mut None),
+            reader.sparse(2, TILE_SIZE + 1, 1, &mut None, &mut 0),
             Err(ProjectError::InvalidData)
         ));
     }

@@ -1,6 +1,6 @@
 use hoshi_core::{
     BrushTip, Color, Document, Hardness, PixelStore, ProjectError, StrokeBlend, StrokeStyle,
-    configure_memory_budget, geometry::Point, memory_usage,
+    TILE_SIZE, configure_memory_budget, geometry::Point, memory_usage,
 };
 use std::time::Instant;
 
@@ -307,6 +307,52 @@ fn v3(document: &[u8], layer: &[u8], codec: u8, payload: &[u8]) -> Vec<u8> {
     data.extend_from_slice(&(payload.len() as u32).to_le_bytes());
     data.extend_from_slice(payload);
     checksum(data)
+}
+
+fn default_tile_project(counts: &[u32]) -> Vec<u8> {
+    // A single row keeps each raw tile just one pixel high.
+    let mut data = b"HOSHIPNT".to_vec();
+    for value in [3, 1_025 * TILE_SIZE, 1, 96_000, 0, counts.len() as u32] {
+        data.extend(value.to_le_bytes());
+    }
+    data.extend([0; 7]); // feature flags and empty document chunk list
+    let tile = RGBA.repeat(TILE_SIZE as usize);
+    for &count in counts {
+        data.extend_from_slice(LAYER);
+        data.extend_from_slice(EMPTY);
+        data.extend_from_slice(RGBA);
+        data.extend(count.to_le_bytes());
+        for tx in 0..count {
+            data.extend(tx.to_le_bytes());
+            data.extend(0u32.to_le_bytes());
+            data.push(0);
+            data.extend((4 * TILE_SIZE).to_le_bytes());
+            data.extend_from_slice(&tile);
+        }
+    }
+    checksum(data)
+}
+
+#[test]
+fn default_tile_limit_is_inclusive() {
+    let doc = Document::decode_project(&default_tile_project(&[1_024])).unwrap();
+    assert_eq!(doc.layers()[0].pixels().tile_positions().count(), 0);
+}
+
+#[test]
+fn excess_default_tiles_across_the_file_release_memory() {
+    if !isolated_budget() {
+        return;
+    }
+    for counts in [&[1_025][..], &[1_024, 1]] {
+        let data = default_tile_project(counts);
+        let before = memory_usage();
+        assert!(matches!(
+            Document::decode_project(&data),
+            Err(ProjectError::InvalidData)
+        ));
+        assert_eq!(memory_usage(), before);
+    }
 }
 
 fn rejected(data: &[u8]) -> ProjectError {
