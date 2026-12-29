@@ -8,18 +8,6 @@
   "codex_running": 0,
   "merge_line": [
    {
-    "pr": 1289,
-    "title": "GRAD-2: Gradient live edit in core (begin, adjust, commit, cancel)",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1289",
-    "stage": "merging",
-    "waits": "Ready: merges automatically",
-    "auto": true,
-    "opened": "2026-12-29T07:34:10Z",
-    "since": "2026-12-29T07:59:10Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
     "pr": 1281,
     "title": "Review fix rounds: fix only the commit that was just judged",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1281",
@@ -33,32 +21,11 @@
    }
   ]
  },
- "generated": "2026-12-29T08:12:44+00:00",
+ "generated": "2026-12-29T08:18:20+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
-  {
-   "issue": 1276,
-   "title": "GRAD-2: Gradient live edit in core (begin, adjust, commit, cancel)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1276",
-   "pr": 1289,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1289",
-   "phase": "review",
-   "label": "PR open, waiting for review",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2314,
-   "elapsed_seconds": 2314,
-   "started": "2026-12-29T07:34:10+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1289"
-  },
   {
    "issue": 1145,
    "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
@@ -310,6 +277,27 @@
    "finished": "2026-12-29T07:46:49+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1286"
+  },
+  {
+   "issue": 1276,
+   "title": "GRAD-2: Gradient live edit in core (begin, adjust, commit, cancel)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1276",
+   "pr": 1289,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1289",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 2626,
+   "elapsed_seconds": 2626,
+   "started": "2026-12-29T07:34:10+00:00",
+   "finished": "2026-12-29T08:17:56+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1289"
   }
  ]
 }
