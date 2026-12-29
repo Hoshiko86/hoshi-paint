@@ -12,11 +12,11 @@
     "title": "GRAD-3: Gradient tool in the controller (drag, nubs, swap, snap, nudge, commit)",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1294",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest)",
+    "waits": "CI running: core (macos-latest)",
     "auto": true,
     "opened": "2026-12-29T09:59:24Z",
-    "since": "2026-12-29T10:30:58Z",
-    "runner_wait_since": "2026-12-29T10:30:58Z",
+    "since": "2026-12-29T10:46:27Z",
+    "runner_wait_since": null,
     "blocks": []
    },
    {
@@ -33,7 +33,7 @@
    }
   ]
  },
- "generated": "2026-12-29T10:41:32+00:00",
+ "generated": "2026-12-29T10:46:24+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -45,19 +45,19 @@
    "pr": 1294,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1294",
    "phase": "ci",
-   "label": "Code scanning is running",
+   "label": "CI is running",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2528,
-   "elapsed_seconds": 2528,
+   "active_seconds": 2820,
+   "elapsed_seconds": 2820,
    "started": "2026-12-29T09:59:24+00:00",
    "finished": null,
-   "run_started": "2026-12-29T10:30:40Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52501474983"
+   "run_started": "2026-12-29T10:46:22Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52501475040"
   },
   {
    "issue": 1145,
