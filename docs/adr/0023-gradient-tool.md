@@ -212,8 +212,9 @@ has an accessible name, and all text comes from both locales' catalogs.
    mode, plus the dithered write. Tests (from #24, tolerances set in
    GRAD-1): a 4096×64 Linear ramp from (0,0,0,255) to (8,8,8,255) keeps
    every 64-px window mean within 0.25 of the exact value along rows,
-   columns and diagonals and every 64×64 window within 0.01, with no run of
-   equal pixels longer than 160; an angled opaque black-to-white ramp keeps
+   columns and diagonals and every 64×64 window within 0.01, with
+   disjoint 64-px window means along each row never decreasing and no run
+   of equal pixels longer than 160; an angled opaque black-to-white ramp keeps
    each 64×64 block's channel means within 0.03 of exact and of each
    other; two equal translucent colors over opaque black keep the 64×64
    mean within 0.01; two equal opaque colors give exact output everywhere;
