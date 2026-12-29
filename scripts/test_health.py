@@ -407,6 +407,16 @@ class AuditorTests(unittest.TestCase):
         self.assertEqual(metric["novelty"], dict(new_valid=1, new_invalid=1, already_known=1, unclear=1))
         self.assertEqual(metric["new_valid"], [{"id": "A", "audit": self.url}])
 
+    def test_owner_decision_deferral_is_not_unfiled(self):
+        findings = [dict(id="A", severity="high", disposition="deferred", owner=True, novelty="new_valid"),
+                    dict(id="B", severity="low", disposition="deferred", novelty="new_valid")]
+        metric = self.collect([self.marker(1, "audit", result="evaluated"),
+                               self.marker(2, "dispositions", audit=self.url, findings=findings)])
+        self.assertEqual(metric["dispositions"]["deferred"], 2)
+        self.assertEqual(metric["deferred_unfiled"], 1)
+        self.assertEqual(metric["owner_held"], 1)
+        self.assertEqual([f["owner"] for f in metric["findings"]], [True, False])
+
     def test_findings_list_has_titles_summaries_and_outcomes(self):
         gh = Mock(spec=health.GitHub)
         gh.get.return_value = {"title": "[PASTE-3] Paste into New Layer"}
