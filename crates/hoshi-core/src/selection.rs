@@ -82,7 +82,39 @@ impl PartialEq for Selection {
 
 impl Eq for Selection {}
 
+fn same_contour(a: &[(f64, f64)], b: &[(f64, f64)]) -> bool {
+    a.len() == b.len()
+        && b.iter().enumerate().any(|(start, point)| {
+            if Some(point) != a.first() {
+                return false;
+            }
+            let (prefix, suffix) = b.split_at(start);
+            a.iter().eq(suffix.iter().chain(prefix))
+        })
+}
+
 impl Selection {
+    /// Compares exact outlines on the same canvas, ignoring contour order and start vertices.
+    pub(crate) fn same_outline(&self, other: &Self) -> bool {
+        if self.canvas != other.canvas || self.bounds != other.bounds {
+            return false;
+        }
+        if self == other {
+            return true;
+        }
+        let mut unmatched: Vec<_> = other.contours().collect();
+        for contour in self.contours() {
+            let Some(index) = unmatched
+                .iter()
+                .position(|candidate| same_contour(contour, candidate))
+            else {
+                return false;
+            };
+            unmatched.swap_remove(index);
+        }
+        unmatched.is_empty()
+    }
+
     /// Returns a new selection without mutating the borrowed previous value on failure.
     pub(crate) fn combine(
         prev: Option<&Selection>,
@@ -272,6 +304,29 @@ mod tests {
         Selection::combine(None, shape, CombineMode::Replace, CANVAS)
             .unwrap()
             .unwrap()
+    }
+
+    #[test]
+    fn same_outline_ignores_start_vertices_and_contour_order_but_preserves_winding() {
+        let outline = |contours| {
+            let geometry = PolygonSet::from_canonical_contours(contours).unwrap();
+            Selection::from_geometry(geometry, CANVAS).unwrap().unwrap()
+        };
+        let a = [(1., 1.), (4., 1.), (1., 4.)];
+        let b = [(6., 6.), (9., 6.), (6., 9.)];
+        let original = outline(vec![a.to_vec(), b.to_vec()]);
+        let mut shifted = a;
+        shifted.rotate_left(1);
+        let rotated = outline(vec![shifted.to_vec(), b.to_vec()]);
+        assert_ne!(original, rotated);
+        assert!(original.same_outline(&rotated));
+        assert!(original.same_outline(&outline(vec![b.to_vec(), a.to_vec()])));
+
+        let mut reversed = a;
+        reversed.reverse();
+        assert!(!original.same_outline(&outline(vec![reversed.to_vec(), b.to_vec()])));
+        let moved = b.map(|(x, y)| (x - 0.25, y));
+        assert!(!original.same_outline(&outline(vec![a.to_vec(), moved.to_vec()])));
     }
 
     fn ellipse() -> Frame {

@@ -31,7 +31,9 @@ fn selected() -> Document {
 fn transforms_only_the_outline_in_one_undo_step() {
     let pivot = Point::new(10., 8.);
     for transform in [
+        Affine::translate(1., 0.),
         Affine::translate(3., 5.),
+        Affine::rotate_about(pivot, 90.),
         Affine::rotate_about(pivot, 30.),
         Affine::scale_about(pivot, 2., 1.5),
     ] {
@@ -77,6 +79,25 @@ fn transforms_only_the_outline_in_one_undo_step() {
         assert!(doc.redo().unwrap());
         assert_eq!(doc.selection_contours(), expected);
     }
+}
+
+#[test]
+fn half_turn_about_rectangle_center_keeps_undo_depth_and_redo() {
+    let mut doc = selected();
+    let original = doc.selection_contours();
+    doc.deselect_all().unwrap();
+    assert!(doc.undo().unwrap());
+    let before = doc.undo_len();
+
+    doc.begin_selection_drag().unwrap();
+    doc.update_selection_drag_transform(Affine::rotate_about(Point::new(10., 8.), 180.))
+        .unwrap();
+    assert!(!doc.end_selection_drag().unwrap());
+    assert!(!doc.has_selection_drag());
+    assert_eq!(doc.selection_contours(), original);
+    assert_eq!(doc.undo_len(), before);
+    assert!(doc.redo().unwrap());
+    assert!(!doc.has_selection());
 }
 
 #[test]
