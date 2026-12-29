@@ -1,23 +1,11 @@
 {
  "pipeline": {
-  "slots_used": 1,
+  "slots_used": 2,
   "slots": 4,
-  "up_next": [
-   {
-    "issue": 1275,
-    "title": "[A11Y] File prompts focus a visible button (Opening prompt's Cancel has no focus outline)",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1275",
-    "first": false,
-    "state": "files",
-    "waits": "xtask/a11y-baseline.txt in use by #1315",
-    "held_by": [
-     "#1315"
-    ]
-   }
-  ],
+  "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 1281,
@@ -33,32 +21,11 @@
    }
   ]
  },
- "generated": "2026-12-29T14:15:17+00:00",
+ "generated": "2026-12-29T14:16:20+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
-  {
-   "issue": 1315,
-   "title": "GRAD-4b: Gradient options bar (type, mode, repeat)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1315",
-   "pr": 1316,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1316",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 900,
-   "elapsed_seconds": 900,
-   "started": "2026-12-29T14:00:17+00:00",
-   "finished": null,
-   "run_started": "2026-12-29T14:00:22Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52536328992"
-  },
   {
    "issue": 1145,
    "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
@@ -415,6 +382,27 @@
    "finished": "2026-12-29T12:45:33+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1309"
+  },
+  {
+   "issue": 1315,
+   "title": "GRAD-4b: Gradient options bar (type, mode, repeat)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1315",
+   "pr": 1316,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1316",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 920,
+   "elapsed_seconds": 920,
+   "started": "2026-12-29T14:00:17+00:00",
+   "finished": "2026-12-29T14:15:37+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1316"
   }
  ]
 }
