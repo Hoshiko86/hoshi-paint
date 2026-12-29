@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       mutants:
-        description: Also run mutation testing (about 2.5 hours across 20 runners)
+        description: Also run mutation testing (about 3-4 hours; 20 shards, 16 at a time)
         type: boolean
         default: false
       backfill_days:
@@ -36,6 +36,10 @@ jobs:
       contents: read
     strategy:
       fail-fast: false
+      # The free plan runs 20 Linux jobs at once. Leave 4 free so CI, reviews
+      # and the Agents page keep moving while mutation testing runs (all 20 at
+      # once held every other workflow for ~35 min+ on 2026-12-29).
+      max-parallel: 16
       # 20 = the free plan's concurrent Linux job limit. Round-robin spreads
       # slow and fast mutants evenly: the default slices ran 36-240+ minutes
       # (2026-12-20, two shards hit the timeout).
