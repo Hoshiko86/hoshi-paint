@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-29T18:06:07+00:00",
+ "generated": "2026-12-29T19:05:48+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "a787f42",
+ "sha": "31fbea1",
  "metrics": {
   "coverage": {
    "crates": [
@@ -48,12 +48,12 @@
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 824
+     "count": 829
     },
     {
      "kind": "UI (headless)",
      "what": "desktop tests on Slint's testing backend",
-     "count": 539
+     "count": 540
     },
     {
      "kind": "Native smoke",
@@ -66,7 +66,7 @@
      "count": 276
     }
    ],
-   "total": 1889,
+   "total": 1895,
    "ci": {
     "executed": 1626,
     "failures": 0,
@@ -517,7 +517,7 @@
    "done_percent": 40.9,
    "as_of": "2026-12-28",
    "doc_changed": "2026-12-28T23:39:20Z",
-   "merged_since": 30,
+   "merged_since": 31,
    "ok": true
   },
   "issues": {
@@ -591,28 +591,11 @@
     ]
    },
    "cycle": {
-    "closed": 379,
+    "closed": 380,
     "median_hours": 0.82,
     "p85_hours": 4.68,
-    "in_progress": [
-     {
-      "number": 1318,
-      "title": "ADJ-13: Highlights / Shadows adjustment",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1318",
-      "started": "2026-12-29T17:40:39+00:00"
-     }
-    ],
+    "in_progress": [],
     "recent": [
-     {
-      "number": 1126,
-      "title": "[PERF-1] Effects render on every CPU core (ADR 0002 slice 5a)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1126",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-27T12:06:46+00:00",
-      "closed": "2026-12-27T12:43:04+00:00",
-      "cycle_hours": 0.6
-     },
      {
       "number": 1157,
       "title": "[PERF-8a] Blocking work-count budgets for the main tools",
@@ -902,6 +885,16 @@
       "started": "2026-12-29T03:01:38+00:00",
       "closed": "2026-12-29T14:54:32+00:00",
       "cycle_hours": 11.88
+     },
+     {
+      "number": 1318,
+      "title": "ADJ-13: Highlights / Shadows adjustment",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1318",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-29T17:40:39+00:00",
+      "closed": "2026-12-29T18:56:23+00:00",
+      "cycle_hours": 1.26
      }
     ]
    },
@@ -915,13 +908,13 @@
     "count": 2,
     "percent": 0.2,
     "runner": {
-     "count": 104,
-     "percent": 10.4,
+     "count": 105,
+     "percent": 10.5,
      "by_platform": [
       {
        "platform": "macOS",
-       "count": 104,
-       "delay_minutes": 3812.6
+       "count": 105,
+       "delay_minutes": 4010.7
       }
      ]
     },
@@ -929,8 +922,8 @@
      "count": 1,
      "percent": 0.1
     },
-    "infra_reruns": 105,
-    "reruns": 135,
+    "infra_reruns": 106,
+    "reruns": 136,
     "recent": [
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51187613418",
@@ -959,19 +952,19 @@
     ]
    },
    "main": {
-    "runs": 97,
-    "green": 62,
+    "runs": 96,
+    "green": 61,
     "red": 3,
     "red_no_runner": 7,
     "cancelled": 25,
-    "percent": 95.4,
-    "percent_with_no_runner": 86.1,
+    "percent": 95.3,
+    "percent_with_no_runner": 85.9,
     "last": "success"
    },
    "together": {
-    "merges": 264,
+    "merges": 265,
     "unseen": 113,
-    "percent": 42.8,
+    "percent": 42.6,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -1073,7 +1066,7 @@
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.24,
-    "merged": 288
+    "merged": 289
    },
    "ok": true
   },
@@ -9267,25 +9260,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 379,
+   "issues_closed": 380,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 504.23,
+     "usd": 506.54,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 245.78
+       "usd": 247.17
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 177.9
+       "usd": 178.46
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 78.04
+       "usd": 78.39
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -9316,7 +9309,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 575
+     "runs": 576
     },
     "anthropic": {
      "billing": "subscription",
@@ -9344,7 +9337,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 738,
+     "runs": 739,
      "price_since": "2026-12-21",
      "price_age_days": 8,
      "price_stale": false
@@ -9362,15 +9355,15 @@
      "label": "Codex: implement an issue",
      "runs": 356,
      "tokens": 14796683,
-     "usd": 323.22
+     "usd": 324.28
     },
     {
      "provider": "openai",
      "role": "fix",
      "label": "Codex: fix a PR after review",
-     "runs": 89,
-     "tokens": 2226548,
-     "usd": 48.64
+     "runs": 90,
+     "tokens": 2256090,
+     "usd": 49.44
     },
     {
      "provider": "google",
@@ -9386,7 +9379,7 @@
      "label": "Auditor: independent audit (OpenAI)",
      "runs": 130,
      "tokens": 6060193,
-     "usd": 132.38
+     "usd": 132.81
     },
     {
      "provider": "google",
@@ -9408,7 +9401,7 @@
      "provider": "anthropic",
      "role": "recheck",
      "label": "Claude: re-check after fixes",
-     "runs": 55,
+     "runs": 56,
      "tokens": null,
      "usd": null
     },
@@ -9552,14 +9545,14 @@
     },
     {
      "date": "2026-12-29",
-     "usd": 47.8
+     "usd": 50.11
     }
    ],
    "complete": true,
-   "usd_30d": 589.11,
-   "usd_7d": 354.65,
-   "usd_per_issue": 1.55,
-   "openai_tokens": 23083424,
+   "usd_30d": 591.42,
+   "usd_7d": 356.96,
+   "usd_per_issue": 1.56,
+   "openai_tokens": 23112966,
    "ok": true
   },
   "throughput": {
@@ -9666,13 +9659,13 @@
     },
     {
      "week": "2026-12-28",
-     "codex": 20,
+     "codex": 21,
      "claude": 11,
      "owner": 0,
-     "issues_closed": 20,
+     "issues_closed": 21,
      "questions": 5,
-     "merged": 31,
-     "median_cycle_hours": 2.64,
+     "merged": 32,
+     "median_cycle_hours": 2.47,
      "partial": true
     }
    ],
@@ -9915,7 +9908,7 @@
     },
     {
      "date": "2026-12-29",
-     "merged": 29
+     "merged": 30
     }
    ],
    "best_weeks": [
@@ -9929,12 +9922,12 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 664,
-    "codex": 439,
+    "merged": 665,
+    "codex": 440,
     "claude": 204,
     "owner": 21,
-    "issues_closed": 449,
-    "per_active_day": 18.4,
+    "issues_closed": 450,
+    "per_active_day": 18.5,
     "active_days": 36,
     "days": 60
    },
