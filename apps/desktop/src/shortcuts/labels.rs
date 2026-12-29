@@ -73,6 +73,8 @@ mod tests {
     #[test]
     fn labels_format_the_first_table_binding_on_each_platform() {
         let bindings = [
+            (Command::CycleShape { reverse: false }, "A", "A"),
+            (Command::CycleShape { reverse: true }, "Shift+A", "⇧A"),
             (
                 Command::Effect("adjust.black-and-white"),
                 "Ctrl+Shift+G",

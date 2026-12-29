@@ -2,7 +2,7 @@
 use super::{ControllerError, PointerInput, ToolBehavior, ToolCx};
 use crate::convert;
 use hoshi_core::{
-    Shape,
+    Shape, ShapeKind,
     geometry::{Frame, Point, ResizeConstraints, ResizeHandle},
 };
 
@@ -40,15 +40,26 @@ pub(crate) struct ShapeTool {
 }
 
 impl ShapeTool {
-    /// Keep the next pointer move from restoring the radius captured at drag start.
-    pub(crate) fn set_corner_radius(&mut self, radius: f64) {
+    fn original_shape(&mut self) -> Option<&mut Shape> {
         match &mut self.gesture {
             ShapeGesture::Move { original, .. }
             | ShapeGesture::Resize { original, .. }
-            | ShapeGesture::Rotate { original, .. } => {
-                original.corner_radius = radius;
-            }
-            ShapeGesture::CreateShape { .. } | ShapeGesture::Pivot { .. } => {}
+            | ShapeGesture::Rotate { original, .. } => Some(original),
+            ShapeGesture::CreateShape { .. } | ShapeGesture::Pivot { .. } => None,
+        }
+    }
+
+    /// Keep the next pointer move from restoring the kind captured at drag start.
+    pub(crate) fn set_kind(&mut self, kind: ShapeKind) {
+        if let Some(original) = self.original_shape() {
+            original.kind = kind;
+        }
+    }
+
+    /// Keep the next pointer move from restoring the radius captured at drag start.
+    pub(crate) fn set_corner_radius(&mut self, radius: f64) {
+        if let Some(original) = self.original_shape() {
+            original.corner_radius = radius;
         }
     }
 

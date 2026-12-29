@@ -92,6 +92,7 @@
   "lock_ratio_tooltip": "Mantiene el ancho y el alto en proporción al introducir una dimensión. Se redondea a píxeles enteros del lienzo.",
   "bounds_heading": "LÍMITES",
   "more_options": "Más opciones",
+  "shape_label": "Forma",
   "rounded_rectangle": "Rectángulo redondeado",
   "rounded_rectangle_tooltip": "Dibuja un rectángulo con esquinas redondeadas.",
   "corner_size": "Tamaño de esquina (px)",

@@ -434,7 +434,9 @@ export component ToolOptionsBar inherits Rectangle {
                     Translations.pentagon-arrow, Translations.chevron-arrow];
                 selected: root.shape-index(ToolOptionsState.shape-kind);
                 selected-index(index) => { ToolOptionsState.select-shape-kind(root.shape-at(index)); }
-                tooltip: ToolOptionsState.shape-kind == ShapeKindChoice.rounded-rectangle ? Translations.rounded-rectangle-tooltip : "";
+                tooltip: ToolOptionsState.shape-kind == ShapeKindChoice.rounded-rectangle
+                    ? Translations.rounded-rectangle-tooltip
+                    : Translations.hinted(Translations.shape-label, Translations.hint-cycle-shape);
             }
             if ToolOptionsState.shape-kind == ShapeKindChoice.rounded-rectangle: CornerSizeField {
                 enabled: root.has-document; value: ToolOptionsState.corner-radius;

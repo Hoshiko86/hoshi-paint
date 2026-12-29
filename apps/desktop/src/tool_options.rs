@@ -87,6 +87,10 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController) {
         update_workspace(&weak, &controller, |w| w.set_shape_kind(shape(value)));
     });
     let (weak, controller) = (ui.as_weak(), state.clone());
+    options.on_cycle_shape_kind(move |reverse| {
+        update_workspace(&weak, &controller, |w| w.cycle_shape_kind(reverse));
+    });
+    let (weak, controller) = (ui.as_weak(), state.clone());
     options.on_edit_corner_radius(move |text| {
         update_workspace(&weak, &controller, |w| {
             let radius = text

@@ -92,6 +92,7 @@
   "lock_ratio_tooltip": "Keep width and height in proportion when entering a dimension. Rounded to whole canvas pixels.",
   "bounds_heading": "BOUNDS",
   "more_options": "More options",
+  "shape_label": "Shape",
   "rounded_rectangle": "Rounded Rectangle",
   "rounded_rectangle_tooltip": "Draw a rectangle with rounded corners.",
   "corner_size": "Corner Size (px)",

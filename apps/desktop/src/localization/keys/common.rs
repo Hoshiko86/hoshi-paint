@@ -142,6 +142,7 @@ catalog_keys! {
         rounded_rectangle_tooltip => set_rounded_rectangle_tooltip,
         save => set_save,
         secondary_color => set_secondary_color,
+        shape_label => set_shape_label,
         show_all_96 => set_show_all_96,
         show_first_32 => set_show_first_32,
         six_point_star => set_six_point_star,

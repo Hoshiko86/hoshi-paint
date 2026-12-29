@@ -92,6 +92,7 @@
   "lock_ratio_tooltip": "Shape bounds tooltip explaining automatic adjustment and rounding of the other dimension.",
   "bounds_heading": "Heading above numeric shape position and size controls. One short noun.",
   "more_options": "Tool options button tooltip opening additional controls. Two words.",
+  "shape_label": "Short name for the shape preset dropdown tooltip. The keyboard shortcut is added automatically.",
   "rounded_rectangle": "Shape selector option for a rectangle with rounded corners. Short noun phrase.",
   "rounded_rectangle_tooltip": "Tooltip for the selected rounded rectangle. Describe the shape in one sentence.",
   "corner_size": "Rounded rectangle corner radius field. Short label with pixel abbreviation in parentheses.",

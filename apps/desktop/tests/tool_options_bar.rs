@@ -1228,3 +1228,28 @@ fn shape_dropdown_selects_all_presets_in_order() {
     }
     ui.hide().unwrap();
 }
+
+#[test]
+fn shape_shortcut_refreshes_the_dropdown_and_corner_field() {
+    let (ui, state, _) = app();
+    let label = ui.global::<ToolsText>().get_shape_kind();
+    let text = ui.global::<Translations>();
+    assert_eq!(text.get_hint_cycle_shape(), "A");
+    for (kind, name) in [
+        (ShapeKind::RoundedRectangle, text.get_rounded_rectangle()),
+        (ShapeKind::Ellipse, text.get_ellipse()),
+    ] {
+        key(&ui, "a".into());
+        ui.window().take_snapshot().unwrap();
+        assert_eq!(state.borrow().shape_kind(), kind);
+        assert_eq!(
+            field(&ui, &label).unwrap().accessible_value().as_deref(),
+            Some(name.as_str())
+        );
+        assert_eq!(
+            field(&ui, &text.get_corner_size()).is_some(),
+            kind == ShapeKind::RoundedRectangle
+        );
+    }
+    ui.hide().unwrap();
+}

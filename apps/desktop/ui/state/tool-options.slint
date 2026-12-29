@@ -36,6 +36,7 @@ export global ToolOptionsState {
     in property <ShapeKindChoice> shape-kind;
     in property <float> corner-radius;
     callback select-shape-kind(ShapeKindChoice);
+    callback cycle-shape-kind(bool);
     callback edit-corner-radius(string);
 
     in property <SelectModeChoice> select-mode;
