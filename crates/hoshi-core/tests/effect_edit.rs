@@ -124,7 +124,7 @@ fn selection_between_samples_has_no_coverage() {
 #[test]
 fn updates_render_from_source_and_cancel_discards_the_preview() {
     let mut doc = document();
-    let brightness: &dyn Effect = &adjustments()[1];
+    let brightness: &dyn Effect = &adjustments()[2];
     let params = |value| validate(brightness.schema(), &[Int(value), Int(0)]).unwrap();
     let missing = Err(EffectError::Core(Error::NoActiveEffect));
     assert_eq!(doc.set_effect_params(params(10)), missing);
@@ -203,7 +203,7 @@ fn live_edits_exclude_each_other_and_block_history_navigation() {
 #[test]
 fn uniform_grayscale_needs_no_tiles() {
     let mut doc = document();
-    let grayscale: &dyn Effect = &adjustments()[0];
+    let grayscale: &dyn Effect = &adjustments()[1];
     doc.begin_effect(grayscale, defaults(grayscale.schema()))
         .unwrap();
     assert!(doc.commit_effect().unwrap());
@@ -334,7 +334,7 @@ fn failed_begin_preserves_floating_pixels_and_success_renders_their_placement() 
     doc.move_pixels(5., 0., false).unwrap();
     let history = doc.history_steps();
     let original = doc.try_composite(false).unwrap();
-    let wrong = defaults(adjustments()[1].schema());
+    let wrong = defaults(adjustments()[2].schema());
     assert!(matches!(
         doc.begin_effect(invert(), wrong),
         Err(EffectError::ParameterCount { .. })

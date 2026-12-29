@@ -12,6 +12,7 @@
   "effect_param_hue": "Hue control label in the Hue / Saturation dialog.",
   "effect_param_saturation": "Saturation control label in the Hue / Saturation dialog.",
   "effect_param_lightness": "Lightness control label in the Hue / Saturation dialog.",
+  "effect_title_auto_level": "Name of the automatic levels adjustment. It applies immediately without a dialog.",
   "effect_title_levels": "Title of the Levels dialog.",
   "effect_param_input_low": "Input black point in the Levels dialog.",
   "effect_param_input_high": "Input white point in the Levels dialog.",

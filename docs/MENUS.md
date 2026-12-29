@@ -118,7 +118,7 @@ Layout** puts every panel back in its default corner (ADR 0012, #419).
 
 | Command | Shortcut | Hoshi |
 | --- | --- | --- |
-| Auto-Level | Ctrl+Shift+L | ❌ |
+| Auto-Level | Ctrl+Shift+L | ✅ |
 | Black and White | Ctrl+Shift+G | ✅ |
 | Brightness / Contrast… | Ctrl+Shift+T | ✅ |
 | Curves… | Ctrl+Shift+M | ✅ |

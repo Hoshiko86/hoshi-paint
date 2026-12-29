@@ -68,6 +68,7 @@
   "menu_rotate_180": "Image command to turn the artwork by half a revolution. Keep to one short line. Menu item; keep one & before the access-key letter.",
   "menu_flatten": "Image command to combine layers into one. Keep to one short line. Menu item; keep one & before the access-key letter.",
   "menu_adjustments": "Menu bar heading for image adjustments. Keep one & before the access-key letter.",
+  "menu_auto_level": "Automatically stretches each color channel without opening a dialog. Keep one & before the access-key letter.",
   "menu_black_and_white": "Converts the layer to grayscale. Keep one & before the access-key letter.",
   "menu_brightness_contrast": "Opens the brightness and contrast dialog. Keep one & before the access-key letter.",
   "menu_curves": "Opens the Curves dialog. Keep one & before the access-key letter.",

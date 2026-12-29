@@ -12,6 +12,7 @@
   "effect_param_hue": "Tono",
   "effect_param_saturation": "Saturación",
   "effect_param_lightness": "Luminosidad",
+  "effect_title_auto_level": "Nivelación automática",
   "effect_title_levels": "Niveles",
   "effect_param_input_low": "Entrada: negro",
   "effect_param_input_high": "Entrada: blanco",

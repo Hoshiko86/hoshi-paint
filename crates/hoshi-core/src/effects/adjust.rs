@@ -12,6 +12,68 @@ fn round_channel(value: f64) -> u8 {
     saturating_u8((value.clamp(0.0, 255.0) + 0.5).floor())
 }
 
+/// Stretches each straight RGB channel between its computed endpoints.
+pub(super) struct AutoLevel;
+
+impl PixelOp for AutoLevel {
+    fn history_label(&self) -> HistoryLabel {
+        HistoryLabel::AutoLevel
+    }
+
+    fn id(&self) -> EffectId {
+        EffectId("adjust.auto-level")
+    }
+
+    fn schema(&self) -> &'static [ParamSpec] {
+        const fn endpoint(id: &'static str, default: i32) -> ParamSpec {
+            ParamSpec {
+                id,
+                kind: ParamKind::Int {
+                    min: 0,
+                    max: 255,
+                    default,
+                },
+            }
+        }
+        const SCHEMA: &[ParamSpec] = &[
+            endpoint("red_low", 0),
+            endpoint("red_high", 255),
+            endpoint("green_low", 0),
+            endpoint("green_high", 255),
+            endpoint("blue_low", 0),
+            endpoint("blue_high", 255),
+        ];
+        SCHEMA
+    }
+
+    fn apply(&self, params: &Params, c: Color) -> Color {
+        use super::ParamValue::Int;
+        let &[Int(rl), Int(rh), Int(gl), Int(gh), Int(bl), Int(bh)] = params.0.as_slice() else {
+            return c;
+        };
+        if [rl, rh, gl, gh, bl, bh] == [0, 255, 0, 255, 0, 255] {
+            return c;
+        }
+        if c.a == 0 {
+            return Color::TRANSPARENT;
+        }
+        let stretch = |v: u8, low: i32, high: i32| {
+            if !(0..=255).contains(&low) || !(0..=255).contains(&high) || high <= low {
+                return v;
+            }
+            let range = high - low;
+            let scaled = 2 * (i32::from(v) - low) * 255 + range;
+            crate::convert::channel_u8(scaled.div_euclid(2 * range))
+        };
+        Color::rgba(
+            stretch(c.r, rl, rh),
+            stretch(c.g, gl, gh),
+            stretch(c.b, bl, bh),
+            c.a,
+        )
+    }
+}
+
 /// Complements alpha while preserving stored RGB, even for transparent pixels.
 pub(super) struct InvertAlpha;
 impl PixelOp for InvertAlpha {

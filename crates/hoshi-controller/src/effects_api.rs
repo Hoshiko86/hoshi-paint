@@ -1,7 +1,23 @@
 use super::{Controller, ControllerError, ParallelRenderer};
-use hoshi_core::effects::{Effect, Params};
+use hoshi_core::effects::{Effect, Params, auto_level_effect, auto_level_params};
 
 impl Controller {
+    /// Stretches the active layer once and saves the computed endpoints for repeat.
+    pub fn auto_level(&mut self) -> Result<bool, ControllerError> {
+        self.cancel_effect();
+        self.pointer_up()?;
+        self.finish_edit()?;
+        let layer = self
+            .document
+            .layers()
+            .get(self.document.selected_layer())
+            .ok_or(hoshi_core::Error::InvalidLayer)?;
+        let params = auto_level_params(layer.pixels());
+        self.begin_effect(auto_level_effect(), params)
+            .and_then(|()| self.apply_effect())
+            .inspect_err(|_| self.cancel_effect())
+    }
+
     /// Finishes live edits and replaces any existing preview with a synchronous render.
     pub fn begin_effect(
         &mut self,

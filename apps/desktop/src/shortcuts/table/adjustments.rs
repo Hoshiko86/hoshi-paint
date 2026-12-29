@@ -2,6 +2,7 @@ use super::{Chord, Command};
 
 /// Adjustments and the shared Repeat command in menu order.
 pub(super) const TABLE: &[(Chord, Command)] = &[
+    (Chord::ctrl_shift('l'), Command::Effect("adjust.auto-level")),
     (
         Chord::ctrl_shift('g'),
         Command::Effect("adjust.black-and-white"),

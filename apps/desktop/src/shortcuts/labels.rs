@@ -95,6 +95,7 @@ mod tests {
                 "Ctrl+Shift+I",
                 "⇧⌘I",
             ),
+            (Command::Effect("adjust.auto-level"), "Ctrl+Shift+L", "⇧⌘L"),
             (Command::Effect("adjust.levels"), "Ctrl+L", "⌘L"),
             (Command::Effect("adjust.posterize"), "Ctrl+Shift+P", "⇧⌘P"),
             (Command::Effect("adjust.sepia"), "Ctrl+Shift+E", "⇧⌘E"),
