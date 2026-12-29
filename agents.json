@@ -1,11 +1,11 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 2,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 1281,
@@ -21,7 +21,7 @@
    }
   ]
  },
- "generated": "2026-12-29T16:05:51+00:00",
+ "generated": "2026-12-29T17:40:51+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 0,
@@ -187,7 +187,7 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 7574,
+   "active_seconds": 5455,
    "elapsed_seconds": 8446,
    "started": "2026-12-29T02:52:15+00:00",
    "finished": "2026-12-29T05:13:01+00:00",
