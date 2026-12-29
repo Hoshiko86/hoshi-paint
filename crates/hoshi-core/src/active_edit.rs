@@ -4,7 +4,7 @@ use crate::convert::saturating_u32;
 use crate::effects::{Effect, Params};
 use crate::floating::Floating;
 use crate::geometry::Frame;
-use crate::mask::MaskStore;
+use crate::mask::{MaskStore, TileView};
 use crate::painting::ActiveStroke;
 use crate::{Document, Error, Gradient, LineCurve, Selection, Shape, TILE_SIZE};
 
@@ -103,11 +103,20 @@ impl Document {
         {
             return None;
         }
+        // Selection masks allocate tiles only for nonzero coverage.
+        let clipped_revision = |clip: Option<&MaskStore>, revision| {
+            clip.is_none_or(|mask| !matches!(mask.tile(tx, ty), TileView::Background(0)))
+                .then_some(revision)
+        };
         Some(match self.active.as_ref()? {
             ActiveEdit::Shape(active) => active.revision,
             ActiveEdit::Line(active) => active.revision,
-            ActiveEdit::Gradient(active) => active.revision,
-            ActiveEdit::Effect(active) => active.revision,
+            ActiveEdit::Gradient(active) => {
+                clipped_revision(active.preview_clip.as_ref(), active.revision)?
+            }
+            ActiveEdit::Effect(active) => {
+                clipped_revision(active.preview_clip.as_ref(), active.revision)?
+            }
             ActiveEdit::MoveSelection { .. } => return None,
             ActiveEdit::MovePixels { revision, .. } => *revision,
             ActiveEdit::Stroke(stroke) => stroke.tile_revision(tx, ty),

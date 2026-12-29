@@ -158,7 +158,14 @@ impl Document {
             background = pixels.background().over(background, layer.opacity);
             tiles.extend(pixels.tile_positions());
         }
-        if background.a == 255 && sampler.gradient.is_none() {
+        let gradient_clip = sampler
+            .gradient
+            .and_then(|active| active.preview_clip.as_ref());
+        if background.a == 255 && (sampler.gradient.is_none() || gradient_clip.is_some()) {
+            // A clipped gradient can lower implicit background alpha only inside its mask.
+            if let Some(mask) = gradient_clip {
+                tiles.extend(mask.stored_tiles().map(|(position, _)| position));
+            }
             for (tx, ty) in tiles {
                 for y in ty * TILE_SIZE..((ty + 1) * TILE_SIZE).min(self.height()) {
                     for x in tx * TILE_SIZE..((tx + 1) * TILE_SIZE).min(self.width()) {

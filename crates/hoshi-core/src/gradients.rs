@@ -64,10 +64,20 @@ impl ActiveGradient {
     }
 }
 
+fn validate_endpoints(gradient: &Gradient) -> Result<(), Error> {
+    for point in [gradient.start, gradient.end] {
+        if !point.x.is_finite() || !point.y.is_finite() {
+            return Err(Error::InvalidShape);
+        }
+    }
+    Ok(())
+}
+
 impl Document {
     /// Starts a gradient preview, including a zero-length drag on press.
     pub fn begin_gradient(&mut self, gradient: Gradient) -> Result<(), Error> {
         self.reject_active_stroke()?;
+        validate_endpoints(&gradient)?;
         let revision = crate::pixels::next_tile_id()?;
         let preview_clip = self.prepare_preview()?;
         self.active = Some(ActiveEdit::Gradient(ActiveGradient {
@@ -83,6 +93,7 @@ impl Document {
         let Some(ActiveEdit::Gradient(active)) = &mut self.active else {
             return Err(Error::NoActiveShape);
         };
+        validate_endpoints(&gradient)?;
         if active.gradient != gradient {
             active.revision = crate::pixels::next_tile_id()?;
             active.gradient = gradient;

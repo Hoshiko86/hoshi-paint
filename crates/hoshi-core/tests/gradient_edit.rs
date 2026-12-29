@@ -296,3 +296,82 @@ fn sparse_commit_reserves_only_two_corner_tiles_and_can_retry() {
     assert_eq!(positions, [(0, 0), (last, last)]);
     assert_eq!(doc.undo_len(), steps + 1);
 }
+
+#[test]
+fn nonfinite_endpoints_leave_the_previous_preview_untouched() {
+    let mut doc = Document::new_with_background(16, 16, 96., INK).unwrap();
+    doc.begin_gradient(GRADIENT).unwrap();
+    let revision = doc.live_tile_revision(0, 0).unwrap();
+    let preview = doc.composite(true);
+    for value in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        for point in [Point::new(value, 0.), Point::new(0., value)] {
+            for invalid in [
+                Gradient {
+                    start: point,
+                    ..GRADIENT
+                },
+                Gradient {
+                    end: point,
+                    ..GRADIENT
+                },
+            ] {
+                assert_eq!(doc.begin_gradient(invalid), Err(Error::InvalidShape));
+                assert_eq!(doc.adjust_gradient(invalid), Err(Error::InvalidShape));
+                assert_eq!(doc.active_gradient(), Some(GRADIENT));
+                assert_eq!(doc.live_tile_revision(0, 0), Some(revision));
+                assert_eq!(doc.undo_len(), 0);
+            }
+        }
+    }
+    assert!(doc.commit_gradient().unwrap());
+    assert_eq!(doc.composite(false), preview);
+}
+
+#[test]
+fn tiny_gradient_on_large_opaque_canvas_checks_selected_tiles() {
+    let mut doc = Document::new_with_background(30_000, 30_000, 96., INK).unwrap();
+    doc.select(rectangle(15_000., 15_000.), SelectionMode::Replace)
+        .unwrap();
+    doc.begin_gradient(Gradient {
+        colors: [INK, Color::rgba(255, 0, 0, 255)],
+        ..GRADIENT
+    })
+    .unwrap();
+    assert!(!doc.has_transparency_fast());
+    doc.adjust_gradient(Gradient {
+        mode: GradientMode::Transparency,
+        ..GRADIENT
+    })
+    .unwrap();
+    assert!(doc.has_transparency_fast());
+}
+
+#[test]
+fn gradient_and_effect_revisions_skip_tiles_between_selection_islands() {
+    use hoshi_core::effects::{adjustments, defaults};
+
+    let mut doc = Document::new(3 * TILE_SIZE, 3 * TILE_SIZE).unwrap();
+    let corner = f64::from(3 * TILE_SIZE - 8);
+    doc.select(rectangle(0., 0.), SelectionMode::Replace)
+        .unwrap();
+    doc.select(rectangle(corner, corner), SelectionMode::Add)
+        .unwrap();
+    let check = |doc: &Document| {
+        let revision = doc.live_tile_revision(0, 0).unwrap();
+        assert_eq!(doc.live_tile_revision(1, 1), None);
+        assert_eq!(doc.live_tile_revision(2, 2), Some(revision));
+        revision
+    };
+    doc.begin_gradient(GRADIENT).unwrap();
+    let before = check(&doc);
+    doc.adjust_gradient(Gradient {
+        colors: [INK; 2],
+        ..GRADIENT
+    })
+    .unwrap();
+    assert_ne!(check(&doc), before);
+    doc.cancel_gradient();
+    let effect = &adjustments()[4];
+    doc.begin_effect(effect, defaults(effect.schema())).unwrap();
+    check(&doc);
+}
