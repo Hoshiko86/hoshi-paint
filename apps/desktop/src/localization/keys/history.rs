@@ -39,6 +39,7 @@ catalog_keys! {
         history_four_point_star,
         history_fragment,
         history_gaussian_blur,
+        history_gradient,
         history_heptagon,
         history_hexagon,
         history_hue_saturation,

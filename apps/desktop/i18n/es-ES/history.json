@@ -70,6 +70,7 @@
   "history_paste_selection": "Pegar selección",
   "history_import_from_file": "Importar desde archivo",
   "history_layer_properties": "Propiedades de capa",
+  "history_gradient": "Degradado",
   "history_line_curve": "Línea/curva",
   "history_merge_layer_down": "Combinar con la capa inferior",
   "history_move_pixels": "Mover píxeles",

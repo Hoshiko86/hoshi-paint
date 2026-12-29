@@ -58,6 +58,7 @@ fn label_key(label: HistoryLabel) -> &'static str {
         HistoryLabel::NotchedArrow => "history_notched_arrow",
         HistoryLabel::PentagonArrow => "history_pentagon_arrow",
         HistoryLabel::ChevronArrow => "history_chevron_arrow",
+        HistoryLabel::Gradient => "history_gradient",
         HistoryLabel::LineCurve => "history_line_curve",
         HistoryLabel::Brush => "history_brush",
         HistoryLabel::Pencil => "history_pencil",

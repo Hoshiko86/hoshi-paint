@@ -16,6 +16,7 @@ mod failure_paths;
 mod floating;
 mod geometry;
 mod gradient;
+mod gradient_edit;
 mod history;
 mod line_curve;
 mod line_edit;

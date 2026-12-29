@@ -24,6 +24,10 @@ impl Document {
                 clip: shape.preview_clip.as_ref(),
                 ..CompositeSampler::new(&self.state, Some(shape.shape))
             },
+            Some(ActiveEdit::Gradient(active)) => CompositeSampler {
+                gradient: Some(active),
+                ..CompositeSampler::new(&self.state, None)
+            },
             Some(ActiveEdit::Line(active)) => CompositeSampler {
                 line: active.line.prepare(),
                 clip: active.preview_clip.as_ref(),
@@ -154,7 +158,7 @@ impl Document {
             background = pixels.background().over(background, layer.opacity);
             tiles.extend(pixels.tile_positions());
         }
-        if background.a == 255 {
+        if background.a == 255 && sampler.gradient.is_none() {
             for (tx, ty) in tiles {
                 for y in ty * TILE_SIZE..((ty + 1) * TILE_SIZE).min(self.height()) {
                     for x in tx * TILE_SIZE..((tx + 1) * TILE_SIZE).min(self.width()) {
@@ -172,6 +176,7 @@ impl Document {
                 if !tiles.contains(&(tx, ty))
                     && sampler.active.is_none()
                     && sampler.line.is_none()
+                    && sampler.gradient.is_none()
                     && sampler.floating.is_none()
                 {
                     return true;
@@ -232,6 +237,7 @@ pub struct CompositeSampler<'a> {
     floating: Option<&'a Floating>,
     pixel_resampling: Resampling,
     active: Option<RasterShape>,
+    gradient: Option<&'a crate::active_edit::ActiveGradient>,
     line: Option<crate::line_curve::PreparedLine<'a>>,
     effect: Option<&'a crate::active_edit::EffectPreview>,
     stroke: Option<&'a painting::ActiveStroke>,
@@ -245,6 +251,7 @@ impl<'a> CompositeSampler<'a> {
             pixel_resampling: Resampling::Bicubic,
             active: preview.map(RasterShape::new),
             line: None,
+            gradient: None,
             effect: None,
             stroke: None,
             clip: None,
@@ -281,7 +288,8 @@ impl<'a> CompositeSampler<'a> {
             .is_some_and(|f| f.layer == index && f.affects_tile(x, y))
             || self.stroke.is_some_and(|s| s.layer() == index)
             || self.effect.is_some_and(|e| e.layer == index)
-            || (index == self.state.selected && (self.active.is_some() || self.line.is_some()))
+            || (index == self.state.selected
+                && (self.active.is_some() || self.line.is_some() || self.gradient.is_some()))
     }
 
     /// Applies floating pixels and live edits before layer opacity.
@@ -292,6 +300,11 @@ impl<'a> CompositeSampler<'a> {
             .map_or(stored, |floating| {
                 floating.pixel(stored, x, y, self.pixel_resampling)
             });
+        if index == self.state.selected
+            && let Some(active) = self.gradient
+        {
+            return active.render_pixel(x, y, original);
+        }
         let stroke = self.stroke.filter(|stroke| index == stroke.layer());
         let shape = self
             .active

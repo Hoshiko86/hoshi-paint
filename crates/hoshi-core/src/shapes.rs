@@ -39,9 +39,15 @@ impl Document {
         }
     }
 
-    // Replacing an active shape or line can reuse its mask because the selection
+    // Replacing a drawing preview can reuse its mask because the selection
     // stays fixed throughout a live edit.
     pub(crate) fn prepare_preview(&mut self) -> Result<Option<MaskStore>, Error> {
+        if self.active_gradient().is_some() {
+            self.commit_gradient_pixels()?;
+            if let Some(ActiveEdit::Gradient(active)) = self.active.take() {
+                return Ok(active.preview_clip);
+            }
+        }
         if self.active_line_preview().is_some() {
             self.commit_line_pixels()?;
             let clip = self
