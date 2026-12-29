@@ -114,9 +114,10 @@ impl Gradient {
             return under;
         };
         let [start, end] = self.colors;
+        let phase = 0.7548776662466927 * f64::from(x) + 0.5698402909980532 * f64::from(y);
         let write = |value: f64, k: u32| {
-            let index = bayer(x.wrapping_add(17 * k), y.wrapping_add(31 * k));
-            saturating_u8(value + (f64::from(index) + 0.5) / 4096.0)
+            let d = (phase + f64::from(k) / 4.0).fract();
+            saturating_u8(value + d)
         };
         if self.mode == GradientMode::Transparency {
             let g = (1.0 - t) * f64::from(start.a) + t * f64::from(255 - end.a);
@@ -147,14 +148,4 @@ impl Gradient {
             write(alpha * 255.0, 3),
         )
     }
-}
-
-/// Returns the ordered-dither index in 0..4096, tiled every 64 pixels.
-pub fn bayer(x: u32, y: u32) -> u32 {
-    let mut index = 0;
-    for i in 0..6 {
-        let pair = (((x ^ y) >> i) & 1) * 2 + ((y >> i) & 1);
-        index = (index << 2) | pair;
-    }
-    index
 }

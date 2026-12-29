@@ -1,6 +1,4 @@
-use hoshi_core::{
-    Color, Gradient, GradientKind, GradientMode, GradientRepeat, geometry::Point, gradient::bayer,
-};
+use hoshi_core::{Color, Gradient, GradientKind, GradientMode, GradientRepeat, geometry::Point};
 
 const BLACK: Color = Color::rgba(0, 0, 0, 255);
 const WHITE: Color = Color::rgba(255, 255, 255, 255);
@@ -96,47 +94,78 @@ fn no_drag_zero_coverage_and_zero_alpha_preserve_hidden_rgb() {
 }
 
 #[test]
-fn bayer_tile_is_a_permutation() {
-    assert_eq!(
-        [bayer(0, 0), bayer(1, 0), bayer(0, 1), bayer(1, 1)],
-        [0, 2048, 3072, 1024]
-    );
-    let mut indices: Vec<_> = (0..64)
-        .flat_map(|y| (0..64).map(move |x| bayer(x, y)))
-        .collect();
-    indices.sort_unstable();
-    assert!(indices.into_iter().eq(0..4096));
+fn whole_channels_are_exact_for_every_dither_offset() {
+    // For an interior integer n, truncating n + d gives n exactly iff 0 <= d < 1.
+    let color = Color::rgba(32, 64, 128, 127);
+    let g = Gradient {
+        colors: [color; 2],
+        ..LINEAR
+    };
+    for y in 0..64 {
+        for x in 0..4096 {
+            assert_eq!(g.render_pixel(x, y, Color::TRANSPARENT, 1.0), color);
+        }
+    }
+}
+
+fn check_windows(errors: &[[f64; 3]], tolerance: f64) {
+    for (start, window) in errors.windows(64).enumerate() {
+        for k in 0..3 {
+            let bias = window.iter().map(|error| error[k]).sum::<f64>() / 64.0;
+            assert!(
+                bias.abs() <= tolerance,
+                "window {start}, channel {k}, bias {bias}"
+            );
+        }
+    }
+}
+
+fn check_ramp(end: Point, coordinates: impl Fn(u32, u32) -> (u32, u32)) {
+    let g = Gradient {
+        start: Point::new(0.0, 0.0),
+        end,
+        colors: [BLACK, Color::rgba(8, 8, 8, 255)],
+        ..LINEAR
+    };
+    let sample = |i, j| {
+        let (x, y) = coordinates(i, j);
+        g.render_pixel(x, y, Color::TRANSPARENT, 1.0)
+    };
+    let error = |i: u32, pixel: Color| {
+        let exact = (f64::from(i) + 0.5) / 512.0;
+        [pixel.r, pixel.g, pixel.b].map(|c| f64::from(c) - exact)
+    };
+
+    // Work in ramp coordinates so the long axis is always i.
+    let mut column_bias = vec![[0.0_f64; 3]; 4096];
+    for j in 0..64 {
+        let row: Vec<_> = (0..4096).map(|i| sample(i, j)).collect();
+        assert!(row.chunk_by(|a, b| a == b).all(|run| run.len() <= 128));
+        let errors: Vec<_> = (0..).zip(row).map(|(i, pixel)| error(i, pixel)).collect();
+        check_windows(&errors, 0.1);
+        for (column, e) in column_bias.iter_mut().zip(errors) {
+            for (mean, value) in column.iter_mut().zip(e) {
+                *mean += value / 64.0;
+            }
+        }
+    }
+    for column in &column_bias {
+        assert!(column.iter().all(|bias| bias.abs() <= 0.1));
+    }
+    // Each window of 64 column means covers one 64×64 square.
+    check_windows(&column_bias, 0.01);
+    for divisor in [1, 8] {
+        let path: Vec<_> = (0..4096)
+            .map(|i| error(i, sample(i, i / divisor)))
+            .collect();
+        check_windows(&path, 0.1);
+    }
 }
 
 #[test]
 fn slow_ramp_preserves_window_means_and_breaks_up_bands() {
-    let g = Gradient {
-        start: Point::new(0.0, 0.0),
-        end: Point::new(4096.0, 0.0),
-        colors: [BLACK, Color::rgba(8, 8, 8, 255)],
-        ..LINEAR
-    };
-    // Follow a shallow diagonal to sample both axes of the Bayer tile.
-    // The linear projection still advances by exactly one pixel per sample.
-    let ramp: Vec<_> = (0..4096)
-        .map(|x| g.render_pixel(x, x / 8, Color::TRANSPARENT, 1.0))
-        .collect();
-    assert!(ramp.chunk_by(|a, b| a == b).all(|run| run.len() <= 128));
-    let mut previous = [0.0; 3];
-    for (x, window) in (0..).zip(ramp.windows(64)) {
-        let exact = (f64::from(x) + 32.0) / 512.0;
-        let mut means = [0.0; 3];
-        for pixel in window {
-            for (mean, channel) in means.iter_mut().zip([pixel.r, pixel.g, pixel.b]) {
-                *mean += f64::from(channel) / 64.0;
-            }
-        }
-        for (mean, last) in means.into_iter().zip(previous) {
-            assert!((mean - exact).abs() <= 0.05);
-            assert!(mean >= last);
-        }
-        previous = means;
-    }
+    check_ramp(Point::new(4096.0, 0.0), |i, j| (i, j));
+    check_ramp(Point::new(0.0, 4096.0), |i, j| (j, i));
 }
 
 #[test]
@@ -245,18 +274,28 @@ fn fractional_coverage_scales_source_before_compositing() {
 }
 
 #[test]
-fn each_channel_uses_its_shifted_bayer_threshold() {
+fn each_channel_uses_its_r2_threshold() {
     let g = Gradient {
         colors: [WHITE; 2],
         ..LINEAR
     };
-    // At (12, 8) the four indices are 144, 1899, 354 and 1641.
-    // Only green and alpha round 63.75 up to 64.
-    for (x, y) in [(12, 8), (76, 72)] {
+    for (x, y) in [(0, 0), (12, 8), (76, 72), (4095, 63)] {
+        let expected = |k: u32| {
+            let d = (0.7548776662466927 * f64::from(x)
+                + 0.5698402909980532 * f64::from(y)
+                + f64::from(k) / 4.0)
+                .fract();
+            assert!((0.0..1.0).contains(&d));
+            if d >= 0.25 { 64 } else { 63 }
+        };
+        // Quarter coverage yields 63.75 for RGB over black and alpha over clear.
         assert_eq!(
             g.render_pixel(x, y, BLACK, 0.25),
-            Color::rgba(63, 64, 63, 255)
+            Color::rgba(expected(0), expected(1), expected(2), 255)
         );
-        assert_eq!(g.render_pixel(x, y, Color::TRANSPARENT, 0.25).a, 64);
+        assert_eq!(
+            g.render_pixel(x, y, Color::TRANSPARENT, 0.25).a,
+            expected(3)
+        );
     }
 }
