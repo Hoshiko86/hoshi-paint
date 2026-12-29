@@ -8,11 +8,8 @@
     "title": "[FX-FLOAT] Effects keep floating pixels staged until Apply",
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1237",
     "first": false,
-    "state": "files",
-    "waits": "crates/hoshi-controller/src/effects_api.rs, crates/hoshi-controller/tests/effects.rs in use by PR 1259",
-    "held_by": [
-     "PR 1259"
-    ]
+    "state": "next",
+    "waits": "Starts at the next dispatch"
    }
   ],
   "held": [],
@@ -44,20 +41,6 @@
     "blocks": []
    },
    {
-    "pr": 1259,
-    "title": "[AUTOLEVEL-2] Auto-Level skips the render when nothing would change",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1259",
-    "stage": "ci",
-    "waits": "CI running: merge-after-review / merge",
-    "auto": true,
-    "opened": "2026-12-29T02:14:38Z",
-    "since": "2026-12-29T03:03:46Z",
-    "runner_wait_since": "2026-12-29T03:03:46Z",
-    "blocks": [
-     1237
-    ]
-   },
-   {
     "pr": 1241,
     "title": "[SHAPES-3] Arrow, Notched Arrow, Pentagon Arrow and Chevron Arrow shapes",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1241",
@@ -66,18 +49,6 @@
     "auto": true,
     "opened": "2026-12-28T06:55:49Z",
     "since": "2026-12-29T00:41:04Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
-    "pr": 1268,
-    "title": "[OPEN-2] Open files in the background with Cancel",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1268",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
-    "auto": true,
-    "opened": "2026-12-29T03:01:38Z",
-    "since": "2026-12-29T03:01:41Z",
     "runner_wait_since": null,
     "blocks": []
    },
@@ -104,14 +75,47 @@
     "since": "2026-12-29T02:57:29Z",
     "runner_wait_since": null,
     "blocks": []
+   },
+   {
+    "pr": 1268,
+    "title": "[OPEN-2] Open files in the background with Cancel",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1268",
+    "stage": "blocked",
+    "waits": "Needs you",
+    "auto": true,
+    "opened": "2026-12-29T03:01:38Z",
+    "since": "2026-12-29T03:15:20Z",
+    "runner_wait_since": null,
+    "blocks": []
    }
   ]
  },
- "generated": "2026-12-29T03:09:26+00:00",
+ "generated": "2026-12-29T03:19:34+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 0,
- "active": 6,
+ "agents_working": 1,
+ "active": 5,
  "rows": [
+  {
+   "issue": 1248,
+   "title": "[OPEN-2] Open files in the background with Cancel",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1248",
+   "pr": 1268,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1268",
+   "phase": "fixing",
+   "label": "Codex is fixing review findings",
+   "agent": true,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 1076,
+   "elapsed_seconds": 1076,
+   "started": "2026-12-29T03:01:38+00:00",
+   "finished": null,
+   "run_started": "2026-12-29T03:01:41Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52437687258"
+  },
   {
    "issue": 1239,
    "title": "[SHAPES-3] Arrow, Notched Arrow, Pentagon Arrow and Chevron Arrow shapes",
@@ -127,7 +131,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 7236,
-   "elapsed_seconds": 72817,
+   "elapsed_seconds": 73425,
    "started": "2026-12-28T06:55:49+00:00",
    "finished": null,
    "run_started": null,
@@ -148,7 +152,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 2821,
-   "elapsed_seconds": 3448,
+   "elapsed_seconds": 4056,
    "started": "2026-12-29T02:11:58+00:00",
    "finished": null,
    "run_started": null,
@@ -169,32 +173,11 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 1855,
-   "elapsed_seconds": 3295,
+   "elapsed_seconds": 3903,
    "started": "2026-12-29T02:14:31+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1258"
-  },
-  {
-   "issue": 1248,
-   "title": "[OPEN-2] Open files in the background with Cancel",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1248",
-   "pr": 1268,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1268",
-   "phase": "review",
-   "label": "Claude is reviewing",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 468,
-   "elapsed_seconds": 468,
-   "started": "2026-12-29T03:01:38+00:00",
-   "finished": null,
-   "run_started": "2026-12-29T03:01:41Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52437687258"
   },
   {
    "issue": 1252,
@@ -203,40 +186,19 @@
    "pr": 1267,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1267",
    "phase": "ci",
-   "label": "Code scanning is running",
+   "label": "CI is running",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1031,
-   "elapsed_seconds": 1031,
+   "active_seconds": 1639,
+   "elapsed_seconds": 1639,
    "started": "2026-12-29T02:52:15+00:00",
    "finished": null,
    "run_started": "2026-12-29T02:52:18Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52436431216"
-  },
-  {
-   "issue": 1238,
-   "title": "[AUTOLEVEL-2] Auto-Level skips the render when nothing would change",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1238",
-   "pr": 1259,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1259",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 3288,
-   "elapsed_seconds": 3288,
-   "started": "2026-12-29T02:14:38+00:00",
-   "finished": null,
-   "run_started": "2026-12-29T02:14:41Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52431511885"
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52436431194"
   },
   {
    "issue": 1145,
@@ -300,6 +262,27 @@
    "finished": "2026-12-29T02:42:37+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1256"
+  },
+  {
+   "issue": 1238,
+   "title": "[AUTOLEVEL-2] Auto-Level skips the render when nothing would change",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1238",
+   "pr": 1259,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1259",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 3878,
+   "elapsed_seconds": 3878,
+   "started": "2026-12-29T02:14:38+00:00",
+   "finished": "2026-12-29T03:19:16+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1259"
   }
  ]
 }
