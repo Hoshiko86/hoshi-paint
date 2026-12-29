@@ -2,7 +2,19 @@
  "pipeline": {
   "slots_used": 0,
   "slots": 4,
-  "up_next": [],
+  "up_next": [
+   {
+    "issue": 1276,
+    "title": "GRAD-2: Gradient live edit in core (begin, adjust, commit, cancel)",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1276",
+    "first": false,
+    "state": "files",
+    "waits": "apps/desktop/i18n/context/history.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/history.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/src/shapes.rs in use by PR 1241",
+    "held_by": [
+     "PR 1241"
+    ]
+   }
+  ],
   "held": [],
   "main_red": false,
   "codex_running": 0,
@@ -17,7 +29,9 @@
     "opened": "2026-12-28T06:55:49Z",
     "since": "2026-12-29T00:41:04Z",
     "runner_wait_since": null,
-    "blocks": []
+    "blocks": [
+     1276
+    ]
    },
    {
     "pr": 1272,
@@ -51,38 +65,17 @@
     "waits": "Needs you",
     "auto": true,
     "opened": "2026-12-29T03:01:38Z",
-    "since": "2026-12-29T05:40:19Z",
+    "since": "2026-12-29T06:09:09Z",
     "runner_wait_since": null,
     "blocks": []
    }
   ]
  },
- "generated": "2026-12-29T05:41:23+00:00",
+ "generated": "2026-12-29T06:09:13+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 1,
+ "agents_working": 0,
  "active": 2,
  "rows": [
-  {
-   "issue": 1248,
-   "title": "[OPEN-2] Open files in the background with Cancel",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1248",
-   "pr": 1268,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1268",
-   "phase": "fixing",
-   "label": "Codex is fixing review findings",
-   "agent": true,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 7348,
-   "elapsed_seconds": 9585,
-   "started": "2026-12-29T03:01:38+00:00",
-   "finished": null,
-   "run_started": "2026-12-29T05:40:22Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52458232494"
-  },
   {
    "issue": 1239,
    "title": "[SHAPES-3] Arrow, Notched Arrow, Pentagon Arrow and Chevron Arrow shapes",
@@ -98,11 +91,32 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 4834,
-   "elapsed_seconds": 81934,
+   "elapsed_seconds": 83604,
    "started": "2026-12-28T06:55:49+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1241"
+  },
+  {
+   "issue": 1248,
+   "title": "[OPEN-2] Open files in the background with Cancel",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1248",
+   "pr": 1268,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1268",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 9018,
+   "elapsed_seconds": 11255,
+   "started": "2026-12-29T03:01:38+00:00",
+   "finished": null,
+   "run_started": "2026-12-29T06:09:01Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52461955881"
   },
   {
    "issue": 1145,
