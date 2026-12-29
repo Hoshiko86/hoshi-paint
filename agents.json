@@ -12,11 +12,11 @@
     "title": "GRAD-4a: Gradient tool button, G key and unsaved-work state in the desktop",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1309",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 4 more",
+    "waits": "CI running: core (macos-latest), merge-after-review / gate",
     "auto": true,
     "opened": "2026-12-29T12:16:54Z",
-    "since": "2026-12-29T12:17:05Z",
-    "runner_wait_since": "2026-12-29T12:17:16Z",
+    "since": "2026-12-29T12:18:06Z",
+    "runner_wait_since": null,
     "blocks": []
    },
    {
@@ -33,7 +33,7 @@
    }
   ]
  },
- "generated": "2026-12-29T12:17:58+00:00",
+ "generated": "2026-12-29T12:32:41+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -52,8 +52,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 64,
-   "elapsed_seconds": 64,
+   "active_seconds": 947,
+   "elapsed_seconds": 947,
    "started": "2026-12-29T12:16:54+00:00",
    "finished": null,
    "run_started": "2026-12-29T12:16:57Z",
