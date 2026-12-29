@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-29T08:06:18+00:00",
+ "generated": "2026-12-29T09:06:00+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "e3aa820",
+ "sha": "a52572d",
  "metrics": {
   "coverage": {
    "crates": [
@@ -48,7 +48,7 @@
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 797
+     "count": 807
     },
     {
      "kind": "UI (headless)",
@@ -66,7 +66,7 @@
      "count": 276
     }
    ],
-   "total": 1851,
+   "total": 1861,
    "ci": {
     "executed": 1626,
     "failures": 0,
@@ -517,16 +517,16 @@
    "done_percent": 40.9,
    "as_of": "2026-12-28",
    "doc_changed": "2026-12-28T23:39:20Z",
-   "merged_since": 23,
+   "merged_since": 24,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 445,
-    "with_questions": 58,
-    "percent_clean": 87.0,
-    "questions": 70,
-    "owner_pings": 24,
+    "issues": 446,
+    "with_questions": 59,
+    "percent_clean": 86.8,
+    "questions": 72,
+    "owner_pings": 25,
     "worst": [
      {
       "number": 581,
@@ -547,6 +547,16 @@
       "started": "2026-12-18T03:22:20+00:00",
       "closed": "2026-12-18T04:12:28+00:00",
       "cycle_hours": 0.84
+     },
+     {
+      "number": 1292,
+      "title": "GRAD-3: Gradient tool in the controller (drag, nubs, swap, snap, nudge, commit)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1292",
+      "questions": 2,
+      "owner_pings": 1,
+      "started": "2026-12-29T08:41:07+00:00",
+      "closed": null,
+      "cycle_hours": null
      },
      {
       "number": 1032,
@@ -577,42 +587,22 @@
       "started": "2026-12-21T22:41:41+00:00",
       "closed": "2026-12-22T03:29:59+00:00",
       "cycle_hours": 4.8
-     },
-     {
-      "number": 674,
-      "title": "[PEN-2] Pressure in controller pointer input and brush strokes",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/674",
-      "questions": 2,
-      "owner_pings": 1,
-      "started": "2026-12-21T00:54:37+00:00",
-      "closed": "2026-12-21T01:35:55+00:00",
-      "cycle_hours": 0.69
      }
     ]
    },
    "cycle": {
-    "closed": 372,
+    "closed": 373,
     "median_hours": 0.8,
     "p85_hours": 4.68,
     "in_progress": [
      {
-      "number": 1276,
-      "title": "GRAD-2: Gradient live edit in core (begin, adjust, commit, cancel)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1276",
-      "started": "2026-12-29T07:06:24+00:00"
+      "number": 1292,
+      "title": "GRAD-3: Gradient tool in the controller (drag, nubs, swap, snap, nudge, commit)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1292",
+      "started": "2026-12-29T08:41:07+00:00"
      }
     ],
     "recent": [
-     {
-      "number": 1138,
-      "title": "[FX-17] Pixelate averages the whole cell instead of its four corners",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1138",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-27T08:59:07+00:00",
-      "closed": "2026-12-27T09:50:14+00:00",
-      "cycle_hours": 0.85
-     },
      {
       "number": 1191,
       "title": "[SHAPES-2] Pentagon to Octagon and the 3- to 6-point stars",
@@ -902,6 +892,16 @@
       "started": "2026-12-29T07:07:49+00:00",
       "closed": "2026-12-29T07:46:53+00:00",
       "cycle_hours": 0.65
+     },
+     {
+      "number": 1276,
+      "title": "GRAD-2: Gradient live edit in core (begin, adjust, commit, cancel)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1276",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-29T07:06:24+00:00",
+      "closed": "2026-12-29T08:18:01+00:00",
+      "cycle_hours": 1.19
      }
     ]
    },
@@ -1023,7 +1023,7 @@
     "last_break": "2026-12-21T21:19:05Z",
     "window_days": 30
    },
-   "red_first_try": 236,
+   "red_first_try": 235,
    "minutes": [
     {
      "job": "Linux",
@@ -8547,8 +8547,15 @@
    "ok": true
   },
   "owner": {
-   "count": 1,
+   "count": 2,
    "items": [
+    {
+     "number": 1292,
+     "title": "GRAD-3: Gradient tool in the controller (drag, nubs, swap, snap, nudge, commit)",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1292",
+     "kind": "issue",
+     "since": "2026-12-29T08:40:46Z"
+    },
     {
      "number": 12,
      "title": "[PERF-1] Reference hardware, budgets, bounded tile/delta history",
@@ -8861,21 +8868,21 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 372,
+   "issues_closed": 373,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 456.43,
+     "usd": 456.57,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 220.73
+       "usd": 220.74
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 161.77
+       "usd": 161.89
       },
       {
        "item": "gpt-6.3-astra, output",
@@ -8910,7 +8917,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 559
+     "runs": 561
     },
     "anthropic": {
      "billing": "subscription",
@@ -8938,7 +8945,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 728,
+     "runs": 729,
      "price_since": "2026-12-21",
      "price_age_days": 8,
      "price_stale": false
@@ -8954,9 +8961,9 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 346,
-     "tokens": 14232167,
-     "usd": 295.95
+     "runs": 348,
+     "tokens": 14312979,
+     "usd": 296.63
     },
     {
      "provider": "openai",
@@ -8964,7 +8971,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 88,
      "tokens": 2189999,
-     "usd": 45.54
+     "usd": 45.39
     },
     {
      "provider": "google",
@@ -8980,7 +8987,7 @@
      "label": "Auditor: independent audit (OpenAI)",
      "runs": 125,
      "tokens": 5527431,
-     "usd": 114.94
+     "usd": 114.55
     },
     {
      "provider": "google",
@@ -9010,7 +9017,7 @@
      "provider": "anthropic",
      "role": "scope",
      "label": "Claude: answer a Codex question",
-     "runs": 54,
+     "runs": 55,
      "tokens": null,
      "usd": null
     },
@@ -9146,14 +9153,14 @@
     },
     {
      "date": "2026-12-29",
-     "usd": 0
+     "usd": 0.14
     }
    ],
    "complete": true,
-   "usd_30d": 541.31,
-   "usd_7d": 306.85,
-   "usd_per_issue": 1.46,
-   "openai_tokens": 21949597,
+   "usd_30d": 541.45,
+   "usd_7d": 306.99,
+   "usd_per_issue": 1.45,
+   "openai_tokens": 22030409,
    "ok": true
   },
   "throughput": {
@@ -9263,10 +9270,10 @@
      "codex": 14,
      "claude": 11,
      "owner": 0,
-     "issues_closed": 13,
+     "issues_closed": 14,
      "questions": 2,
      "merged": 25,
-     "median_cycle_hours": 4.68,
+     "median_cycle_hours": 3.75,
      "partial": true
     }
    ],
@@ -9527,7 +9534,7 @@
     "codex": 433,
     "claude": 204,
     "owner": 21,
-    "issues_closed": 442,
+    "issues_closed": 443,
     "per_active_day": 18.3,
     "active_days": 36,
     "days": 60
