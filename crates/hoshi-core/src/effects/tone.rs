@@ -50,6 +50,9 @@ impl Effect for HighlightsShadows {
     }
 
     fn halo(&self, params: &Params) -> u32 {
+        if params.int(0) == Some(0) && params.int(1) == Some(0) {
+            return 0;
+        }
         params.int(2).and_then(|r| r.try_into().ok()).unwrap_or(30)
     }
 

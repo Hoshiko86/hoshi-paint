@@ -4262,6 +4262,20 @@ fn highlights_shadows(
 }
 
 #[test]
+fn highlights_shadows_identity_schedules_only_allocated_tiles() {
+    use hoshi_core::{MAX_DIMENSION, TILE_SIZE, effect_tile_positions};
+
+    let (effect, params) = highlights_shadows(0, 0, 30);
+    let mut src = PixelStore::new(MAX_DIMENSION, MAX_DIMENSION, Color::TRANSPARENT);
+    let positions = effect_tile_positions(effect, &params, &src).unwrap();
+    assert!(positions.is_empty());
+
+    src.set(TILE_SIZE, 0, Color::rgba(0, 0, 0, 255)).unwrap();
+    let positions = effect_tile_positions(effect, &params, &src).unwrap();
+    assert_eq!(positions, [(1, 0)]);
+}
+
+#[test]
 fn highlights_shadows_identity_and_alpha() {
     let hidden = Color::rgba(10, 20, 30, 0);
     let mut src = PixelStore::new(3, 1, Color::rgba(40, 40, 40, 255));
