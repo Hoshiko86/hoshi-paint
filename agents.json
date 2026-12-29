@@ -1,27 +1,27 @@
 {
  "pipeline": {
-  "slots_used": 1,
+  "slots_used": 3,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 1281,
     "title": "Review fix rounds: fix only the commit that was just judged",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1281",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
+    "stage": "ci",
+    "waits": "CI running: independent-audit",
     "auto": false,
     "opened": "2026-12-29T07:06:37Z",
-    "since": "2026-12-29T07:06:41Z",
+    "since": "2026-12-29T07:06:52Z",
     "runner_wait_since": null,
     "blocks": []
    }
   ]
  },
- "generated": "2026-12-29T07:06:25+00:00",
+ "generated": "2026-12-29T07:07:29+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 0,
