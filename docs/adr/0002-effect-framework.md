@@ -2,7 +2,8 @@
 
 - Status: Accepted (owner, 2026-11-12, #49); slices 1 and 3 shipped in
   reduced form as ADJ-1 (#514, 2026-12-18; see slice notes); amended
-  (owner, 2026-12-26): §2b effect math precision, slice 5a
+  (owner, 2026-12-26): §2b effect math precision, slice 5a; `ParamKind::Curve`
+  added with Curves (#1146, #1216; 2026-12-27)
 - Date: 2026-11-12
 - Related: ADR 0001 (clipping), 0004 (precision), ROADMAP 0.3.0/0.4.0,
   ARCHITECTURE.md "versioned project container and Wasm effects"
@@ -40,6 +41,7 @@ pub enum ParamKind {
     Choice { options: &'static [&'static str], default: usize },
     Color { default: Color }, Angle { default: f64 }, Point { default: (f64, f64) },
     Seed,                                       // explicit; "Reseed" = new value
+    Curve { default: CurvePoints },             // 2..=32 points, strictly increasing x (Curves)
 }
 pub struct ParamSpec { pub id: &'static str, pub kind: ParamKind }
 pub struct Params(Vec<ParamValue>);             // only built by Schema::validate
@@ -201,8 +203,11 @@ noted as the fallback for platforms that forbid JIT, such as iOS.
 3. **Invert Colors + Brightness/Contrast** — `core/src/effects/adjust.rs` · 2 ·
    reference adjustments; sparse background fast path tested.
    *Shipped with slice 1 as ADJ-1 (#514), plus Black and White:*
-   `effects/mod.rs` has the schema (`ParamKind` Int/Float/Bool/Choice only;
-   the other kinds come with the first effect that needs them), `validate`,
+   `effects/mod.rs` has the schema (`ParamKind` Int/Float/Bool/Choice at
+   first; the other kinds come with the first effect that needs them.
+   `Curve` came with Curves: a `Copy` `CurvePoints` of 2..=32 control points
+   with strictly increasing inputs, mapped through a natural cubic spline,
+   #1146; its dialog editor is #1216), `validate`,
    `defaults`, `EffectError`
    (`InvalidParameter`, `ParameterCount`) and `PixelOp`, which also carries
    `id`, `category` and `schema` for slice 2's blanket `Effect` impl, plus an
