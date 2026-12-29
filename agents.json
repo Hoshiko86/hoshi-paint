@@ -8,18 +8,6 @@
   "codex_running": 1,
   "merge_line": [
    {
-    "pr": 1294,
-    "title": "GRAD-3: Gradient tool in the controller (drag, nubs, swap, snap, nudge, commit)",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1294",
-    "stage": "merging",
-    "waits": "Ready: merges automatically",
-    "auto": true,
-    "opened": "2026-12-29T09:59:24Z",
-    "since": "2026-12-29T10:31:52Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
     "pr": 1281,
     "title": "Review fix rounds: fix only the commit that was just judged",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1281",
@@ -33,32 +21,11 @@
    }
   ]
  },
- "generated": "2026-12-29T10:58:12+00:00",
+ "generated": "2026-12-29T11:02:50+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
-  {
-   "issue": 1292,
-   "title": "GRAD-3: Gradient tool in the controller (drag, nubs, swap, snap, nudge, commit)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1292",
-   "pr": 1294,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1294",
-   "phase": "review",
-   "label": "PR open, waiting for review",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 3528,
-   "elapsed_seconds": 3528,
-   "started": "2026-12-29T09:59:24+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1294"
-  },
   {
    "issue": 1145,
    "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
@@ -331,6 +298,27 @@
    "finished": "2026-12-29T08:17:56+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1289"
+  },
+  {
+   "issue": 1292,
+   "title": "GRAD-3: Gradient tool in the controller (drag, nubs, swap, snap, nudge, commit)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1292",
+   "pr": 1294,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1294",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 3773,
+   "elapsed_seconds": 3773,
+   "started": "2026-12-29T09:59:24+00:00",
+   "finished": "2026-12-29T11:02:17+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1294"
   },
   {
    "issue": 1293,
