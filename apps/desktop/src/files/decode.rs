@@ -63,6 +63,10 @@ pub(crate) fn load_cancellable(
     layer_name: &str,
     cancel: &AtomicBool,
 ) -> Result<Document, FileError> {
+    // Opening a FIFO can block before we can inspect the file handle.
+    if !std::fs::metadata(path)?.is_file() {
+        return Err(FileError::NotARegularFile);
+    }
     let file = File::open(path)?;
     let metadata = file.metadata()?;
     if !metadata.is_file() {
@@ -370,4 +374,26 @@ impl image::GenericImageView for JpegView<'_> {
         let c = self.sampler.pixel(x, y);
         image::Rgb([c.r, c.g, c.b])
     }
+}
+
+#[cfg(all(test, unix))]
+#[test]
+fn rejects_fifo_without_waiting_for_a_writer() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("input.png");
+    assert!(
+        std::process::Command::new("mkfifo")
+            .arg(&path)
+            .status()
+            .unwrap()
+            .success()
+    );
+    let (sender, receiver) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = sender.send(load(&path, "layer"));
+    });
+    assert!(matches!(
+        receiver.recv_timeout(std::time::Duration::from_secs(5)),
+        Ok(Err(FileError::NotARegularFile))
+    ));
 }

@@ -76,12 +76,12 @@ struct Opening {
     batch: OpenBatch,
     original: PathBuf,
     absolute: PathBuf,
-    cancel: Arc<AtomicBool>,
     receiver: mpsc::Receiver<Result<hoshi_core::Document, crate::files::FileError>>,
     timer: slint::Timer,
 }
 
 struct Manager {
+    cancel_open: Arc<AtomicBool>,
     opening: RefCell<Option<Opening>>,
     state: SharedController,
     flow: RefCell<Flow>,
@@ -179,9 +179,14 @@ impl Manager {
         refresh_app(ui, &self.state.borrow());
     }
     fn open(self: &Rc<Self>, ui: &AppWindow, paths: Vec<PathBuf>) {
-        if self.opening.borrow().is_some() || !self.prepare(ui) {
+        // A cancelled worker may still be decoding after its timer is gone.
+        if self.opening.borrow().is_some()
+            || Arc::strong_count(&self.cancel_open) > 1
+            || !self.prepare(ui)
+        {
             return;
         }
+        self.cancel_open.store(false, Ordering::Relaxed);
         self.next_open(
             ui,
             OpenBatch {
@@ -216,15 +221,17 @@ impl Manager {
         let name = original.file_name().unwrap_or_default().to_string_lossy();
         let title = self.text.format("opening_file", &[("name", &name)]);
         let (sender, receiver) = mpsc::channel();
-        let cancel = Arc::new(AtomicBool::new(false));
-        let flag = Arc::clone(&cancel);
+        let flag = Arc::clone(&self.cancel_open);
         // The worker owns its inputs while the UI retains the path for the tab.
         let path = absolute.clone();
         let layer = self.text.text("layer_background").to_owned();
-        std::thread::spawn(move || {
+        let worker_sender = sender.clone();
+        if let Err(error) = std::thread::Builder::new().spawn(move || {
             let result = crate::files::load_cancellable(&path, &layer, &flag);
-            let _ = sender.send(result);
-        });
+            let _ = worker_sender.send(result);
+        }) {
+            let _ = sender.send(Err(crate::files::FileError::Io(error)));
+        }
 
         let (manager, main) = (Rc::downgrade(self), ui.as_weak());
         let timer = slint::Timer::default();
@@ -241,7 +248,6 @@ impl Manager {
             batch,
             original,
             absolute,
-            cancel,
             receiver,
             timer,
         }));
@@ -252,25 +258,28 @@ impl Manager {
         let Some(mut job) = self.opening.take() else {
             return;
         };
-        let result = match job.receiver.try_recv() {
+        match job.receiver.try_recv() {
             Err(mpsc::TryRecvError::Empty) => {
                 self.opening.replace(Some(job));
                 return;
             }
-            Err(mpsc::TryRecvError::Disconnected) => Err(crate::files::FileError::Io(
-                std::io::Error::from(std::io::ErrorKind::BrokenPipe),
+            Err(mpsc::TryRecvError::Disconnected) => job.batch.failures.push(format!(
+                "{}: {}",
+                job.original.display(),
+                self.text.text("open_worker_failed")
             )),
-            Ok(result) => result,
-        };
-        job.timer.stop();
-        let result = result
-            .map_err(WorkspaceError::from)
-            .and_then(|doc| self.state.borrow_mut().finish_open(job.absolute, doc));
-        if let Err(error) = result {
-            job.batch
-                .failures
-                .push(self.open_error(&job.original, &error));
+            Ok(result) => {
+                let result = result
+                    .map_err(WorkspaceError::from)
+                    .and_then(|doc| self.state.borrow_mut().finish_open(job.absolute, doc));
+                if let Err(error) = result {
+                    job.batch
+                        .failures
+                        .push(self.open_error(&job.original, &error));
+                }
+            }
         }
+        job.timer.stop();
         self.next_open(ui, job.batch);
     }
 
@@ -408,6 +417,7 @@ pub(super) fn bind(
         state: state.clone(),
         flow: RefCell::new(Flow::default()),
         opening: RefCell::default(),
+        cancel_open: Arc::default(),
         dialogs: dialogs.unwrap_or_else(|| Rc::new(NativeDialogs { text: text.clone() })),
         text,
     });
@@ -428,7 +438,7 @@ pub(super) fn bind(
         if let Some(ui) = main.upgrade()
             && let Some(job) = m.opening.take()
         {
-            job.cancel.store(true, Ordering::Relaxed);
+            m.cancel_open.store(true, Ordering::Relaxed);
             job.timer.stop();
             drop(job.receiver);
             m.end_open(&ui, job.batch);
@@ -585,6 +595,7 @@ mod tests {
             state,
             flow: RefCell::new(Flow::default()),
             opening: RefCell::default(),
+            cancel_open: Arc::default(),
             dialogs: Rc::new(NativeDialogs { text: text.clone() }),
             text,
         };
@@ -650,6 +661,7 @@ mod tests {
             state: state.clone(),
             flow: RefCell::new(Flow::default()),
             opening: RefCell::default(),
+            cancel_open: Arc::default(),
             dialogs: Rc::new(NativeDialogs { text: text.clone() }),
             text,
         };

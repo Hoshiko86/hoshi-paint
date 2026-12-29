@@ -69,6 +69,7 @@
   "save_before_closing": "Save changes before closing",
   "save_configuration": "Save Configuration",
   "save_format_guidance": "Use a .hoshi project to preserve layers. PNG preserves transparency. Flattening remains undoable.",
+  "open_worker_failed": "The file could not be opened.",
   "opening_file": "Opening {name}…",
   "file_operation_failed": "File operation failed",
   "save_as": "Save As",
