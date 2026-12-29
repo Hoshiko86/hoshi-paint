@@ -53,7 +53,7 @@
     "waits": "Waiting for Claude's review",
     "auto": false,
     "opened": "2026-12-29T06:14:41Z",
-    "since": "2026-12-29T06:15:24Z",
+    "since": "2026-12-29T06:16:42Z",
     "runner_wait_since": null,
     "blocks": []
    },
@@ -71,7 +71,7 @@
    }
   ]
  },
- "generated": "2026-12-29T06:14:55+00:00",
+ "generated": "2026-12-29T06:16:56+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 2,
@@ -91,7 +91,7 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 4834,
-   "elapsed_seconds": 83946,
+   "elapsed_seconds": 84067,
    "started": "2026-12-28T06:55:49+00:00",
    "finished": null,
    "run_started": null,
@@ -111,8 +111,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 9360,
-   "elapsed_seconds": 11597,
+   "active_seconds": 9481,
+   "elapsed_seconds": 11718,
    "started": "2026-12-29T03:01:38+00:00",
    "finished": null,
    "run_started": "2026-12-29T06:09:01Z",
