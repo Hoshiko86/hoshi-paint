@@ -466,9 +466,11 @@ jobs:
               await github.rest.issues.createComment({ ...context.repo, issue_number,
                 body: `${marker}\nAccepted audit findings ${ids.join(', ')} go to Codex now; this PR won't merge until a re-check confirms them fixed.` });
             } else {
-              await github.rest.issues.addLabels({ ...context.repo, issue_number, labels: ['needs-owner'] });
+              // The marker goes first: it is what keeps a later head from merging.
               await github.rest.issues.createComment({ ...context.repo, issue_number,
                 body: `${marker}\n@Hoshiko86 accepted audit findings ${ids.join(', ')} were not sent to Codex because ${moved ? (live ? `the PR moved past the audited commit (now \`${live.head.sha.slice(0, 7)}\`)` : 'the PR head could not be checked') : `Claude's review of this commit ${review ? `came back \`${review.description}\`` : 'had not finished'}`}. Auto-merge stays blocked; this PR needs you.` });
+              try { await github.rest.issues.addLabels({ ...context.repo, issue_number, labels: ['needs-owner'] }); }
+              catch (e) { core.setFailed(`needs-owner not added: ${e.message}`); }
             }
 
   # What the audit cost (owner, 2026-12-25): the Codex CLI prints "tokens used"
