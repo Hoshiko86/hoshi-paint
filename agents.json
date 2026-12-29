@@ -8,18 +8,6 @@
   "codex_running": 0,
   "merge_line": [
    {
-    "pr": 1187,
-    "title": "Mutation shards: cap memory and log resources",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1187",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
-    "auto": false,
-    "opened": "2026-12-27T08:09:45Z",
-    "since": "2026-12-27T08:37:20Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
     "pr": 1243,
     "title": "Auditor: no public issue for a deferral that is the owner's call",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1243",
@@ -48,7 +36,7 @@
     "title": "[SHAPES-3] Arrow, Notched Arrow, Pentagon Arrow and Chevron Arrow shapes",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1241",
     "stage": "blocked",
-    "waits": "Merge conflict",
+    "waits": "On hold",
     "auto": true,
     "opened": "2026-12-28T06:55:49Z",
     "since": "2026-12-28T07:25:34Z",
@@ -57,32 +45,11 @@
    }
   ]
  },
- "generated": "2026-12-29T00:38:37+00:00",
+ "generated": "2026-12-29T00:39:28+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 2,
+ "active": 1,
  "rows": [
-  {
-   "issue": 1231,
-   "title": "[AUTOLEVEL] Adjustments \u2192 Auto-Level with Ctrl+Shift+L",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1231",
-   "pr": 1235,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1235",
-   "phase": "owner",
-   "label": "Waiting on you",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 7016,
-   "elapsed_seconds": 81845,
-   "started": "2026-12-28T01:54:32+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1235"
-  },
   {
    "issue": 1239,
    "title": "[SHAPES-3] Arrow, Notched Arrow, Pentagon Arrow and Chevron Arrow shapes",
@@ -98,11 +65,32 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 2547,
-   "elapsed_seconds": 63768,
+   "elapsed_seconds": 63819,
    "started": "2026-12-28T06:55:49+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1241"
+  },
+  {
+   "issue": 1145,
+   "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1145",
+   "pr": 1180,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1180",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 0,
+   "elapsed_seconds": 149267,
+   "started": "2026-12-27T07:11:13+00:00",
+   "finished": "2026-12-29T00:39:00+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1180"
   },
   {
    "issue": 1223,
@@ -124,6 +112,27 @@
    "finished": "2026-12-28T01:16:26+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1232"
+  },
+  {
+   "issue": 1231,
+   "title": "[AUTOLEVEL] Adjustments \u2192 Auto-Level with Ctrl+Shift+L",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1231",
+   "pr": 1235,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1235",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 7016,
+   "elapsed_seconds": 81864,
+   "started": "2026-12-28T01:54:32+00:00",
+   "finished": "2026-12-29T00:38:56+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1235"
   }
  ]
 }
