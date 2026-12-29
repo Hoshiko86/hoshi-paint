@@ -1,140 +1,140 @@
 {
- "caught": 687,
- "missed": 75,
- "timeout": 10,
- "unviable": 37,
- "score": 89.0,
+ "caught": 8122,
+ "missed": 788,
+ "timeout": 147,
+ "unviable": 492,
+ "score": 89.7,
  "sample_missed": [
   {
    "file": "crates/hoshi-controller/src/lib.rs",
-   "line": 374,
-   "change": "Controller::end_temporary_pan: Ok(())"
+   "line": 180,
+   "change": "Controller::render_stats: Default::default()"
   },
   {
-   "file": "crates/hoshi-controller/src/composite_cache.rs",
-   "line": 81,
-   "change": "CompositeCache::build_mips: +"
-  },
-  {
-   "file": "crates/hoshi-controller/src/handles.rs",
-   "line": 245,
-   "change": "Controller::keyboard_transform: +"
-  },
-  {
-   "file": "crates/hoshi-controller/src/image_api.rs",
-   "line": 98,
-   "change": "Controller::resize_canvas: =="
-  },
-  {
-   "file": "crates/hoshi-controller/src/preview.rs",
-   "line": 210,
-   "change": "Controller::cached_preview: ||"
-  },
-  {
-   "file": "crates/hoshi-controller/src/selection.rs",
-   "line": 16,
-   "change": "validate_area: *"
-  },
-  {
-   "file": "crates/hoshi-controller/src/preview/sampling.rs",
-   "line": 310,
-   "change": "bilinear: *"
-  },
-  {
-   "file": "crates/hoshi-core/src/document_layers.rs",
+   "file": "crates/hoshi-controller/src/palette.rs",
    "line": 170,
-   "change": "Document::delete_layer: +="
+   "change": "parse_paint_net: *"
+  },
+  {
+   "file": "crates/hoshi-controller/src/tools/line_curve.rs",
+   "line": 159,
+   "change": "Controller::begin_line_drag: *"
+  },
+  {
+   "file": "crates/hoshi-controller/src/tools/shapes.rs",
+   "line": 94,
+   "change": "ShapeTool::shape_from_drag: /"
+  },
+  {
+   "file": "crates/hoshi-core/src/bucket.rs",
+   "line": 22,
+   "change": "Document::paint_bucket: &&"
+  },
+  {
+   "file": "crates/hoshi-core/src/floating.rs",
+   "line": 38,
+   "change": "<impl std::fmt::Debug for Floating>::fmt: Ok(Default::default())"
+  },
+  {
+   "file": "crates/hoshi-core/src/flood.rs",
+   "line": 183,
+   "change": "discover: *="
   },
   {
    "file": "crates/hoshi-core/src/composite_tile.rs",
-   "line": 72,
-   "change": "Document::tile_signature: +"
+   "line": 126,
+   "change": "Document::write_tile: false"
+  },
+  {
+   "file": "crates/hoshi-core/src/mask.rs",
+   "line": 27,
+   "change": "MaskTile::set_max: >="
+  },
+  {
+   "file": "crates/hoshi-core/src/painting.rs",
+   "line": 43,
+   "change": "ActiveStroke::layer: 0"
+  },
+  {
+   "file": "crates/hoshi-core/src/painting.rs",
+   "line": 134,
+   "change": "Document::start_stroke: ||"
   },
   {
    "file": "crates/hoshi-core/src/pixels.rs",
-   "line": 292,
+   "line": 367,
    "change": "<impl PartialEq for PixelStore>::eq: /"
   },
   {
-   "file": "crates/hoshi-core/src/sampler.rs",
-   "line": 51,
-   "change": "Document::try_composite: /"
-  },
-  {
-   "file": "crates/hoshi-core/src/sampler.rs",
-   "line": 93,
-   "change": "Document::has_transparency_fast: !="
-  },
-  {
    "file": "crates/hoshi-core/src/selection.rs",
-   "line": 147,
-   "change": "Selection::reserve_wand_overlay: -"
+   "line": 167,
+   "change": "Selection::transformed: <="
   },
   {
    "file": "crates/hoshi-core/src/shapes.rs",
-   "line": 105,
-   "change": "Document::commit_shape_pixels: !="
+   "line": 109,
+   "change": "Document::commit_shape_pixels: false"
   },
   {
    "file": "crates/hoshi-core/src/shapes.rs",
-   "line": 135,
+   "line": 154,
    "change": "Document::commit_shape_pixels: /"
   },
   {
    "file": "crates/hoshi-core/src/shapes.rs",
-   "line": 141,
-   "change": "Document::commit_shape_pixels: /"
+   "line": 192,
+   "change": "Document::commit_shape_pixels: >"
   },
   {
    "file": "crates/hoshi-core/src/shapes.rs",
-   "line": 180,
-   "change": "Document::commit_shape_pixels: ||"
-  },
-  {
-   "file": "crates/hoshi-core/src/shapes.rs",
-   "line": 186,
-   "change": "Document::commit_shape_pixels: /"
-  },
-  {
-   "file": "crates/hoshi-core/src/shapes.rs",
-   "line": 247,
+   "line": 266,
    "change": "outline_strips: /"
-  },
-  {
-   "file": "crates/hoshi-core/src/shapes.rs",
-   "line": 257,
-   "change": "outline_strips: *"
-  },
-  {
-   "file": "crates/hoshi-core/src/history_store.rs",
-   "line": 101,
-   "change": "HistoryStore::archive_many: *"
-  },
-  {
-   "file": "crates/hoshi-core/src/history_store.rs",
-   "line": 309,
-   "change": "HistoryStore::copy_record: +"
   },
   {
    "file": "crates/hoshi-core/src/line_curve.rs",
    "line": 208,
-   "change": "LineCurve::flattened: =="
+   "change": "LineCurve::flattened: -"
   },
   {
-   "file": "crates/hoshi-core/src/line_curve.rs",
-   "line": 305,
-   "change": "pixel_bounds: >="
+   "file": "crates/hoshi-core/src/resampling.rs",
+   "line": 145,
+   "change": "preflight: +"
   },
   {
-   "file": "crates/hoshi-core/src/lines.rs",
-   "line": 50,
-   "change": "Document::commit_line_pixels: +"
+   "file": "crates/hoshi-core/src/project.rs",
+   "line": 107,
+   "change": "Document::from_pixels: &&"
+  },
+  {
+   "file": "crates/hoshi-core/src/project.rs",
+   "line": 248,
+   "change": "Document::encode_project: +"
+  },
+  {
+   "file": "crates/hoshi-core/src/floating/sampling.rs",
+   "line": 49,
+   "change": "Footprint::padding: <"
+  },
+  {
+   "file": "crates/hoshi-core/src/floating/sampling.rs",
+   "line": 98,
+   "change": "Mip::get: &&"
+  },
+  {
+   "file": "crates/hoshi-core/src/floating/sampling.rs",
+   "line": 125,
+   "change": "average: /"
+  },
+  {
+   "file": "crates/hoshi-core/src/stroke/stamp.rs",
+   "line": 72,
+   "change": "CoverageMask::extend_with_pressure: %"
   }
  ],
- "shards": 2,
+ "shards": 20,
  "expected_shards": 20,
- "sha": "4f573da",
- "date": "2026-12-27",
+ "sha": "06d7f70",
+ "date": "2026-12-29",
  "packages": [
   "hoshi-core",
   "hoshi-controller"
