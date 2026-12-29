@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-29T10:05:54+00:00",
+ "generated": "2026-12-29T11:06:04+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "a52572d",
+ "sha": "e327257",
  "metrics": {
   "coverage": {
    "crates": [
@@ -48,12 +48,12 @@
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 807
+     "count": 822
     },
     {
      "kind": "UI (headless)",
      "what": "desktop tests on Slint's testing backend",
-     "count": 528
+     "count": 529
     },
     {
      "kind": "Native smoke",
@@ -66,7 +66,7 @@
      "count": 276
     }
    ],
-   "total": 1861,
+   "total": 1877,
    "ci": {
     "executed": 1626,
     "failures": 0,
@@ -517,12 +517,12 @@
    "done_percent": 40.9,
    "as_of": "2026-12-28",
    "doc_changed": "2026-12-28T23:39:20Z",
-   "merged_since": 24,
+   "merged_since": 26,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 447,
+    "issues": 448,
     "with_questions": 59,
     "percent_clean": 86.8,
     "questions": 72,
@@ -555,8 +555,8 @@
       "questions": 2,
       "owner_pings": 1,
       "started": "2026-12-29T08:41:07+00:00",
-      "closed": null,
-      "cycle_hours": null
+      "closed": "2026-12-29T11:02:22+00:00",
+      "cycle_hours": 2.35
      },
      {
       "number": 1032,
@@ -591,44 +591,18 @@
     ]
    },
    "cycle": {
-    "closed": 373,
+    "closed": 375,
     "median_hours": 0.8,
     "p85_hours": 4.68,
     "in_progress": [
      {
-      "number": 1293,
-      "title": "ADJ-11: Exposure adjustment (Adjustments \u2192 Exposure\u2026)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1293",
-      "started": "2026-12-29T09:42:17+00:00"
-     },
-     {
-      "number": 1292,
-      "title": "GRAD-3: Gradient tool in the controller (drag, nubs, swap, snap, nudge, commit)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1292",
-      "started": "2026-12-29T08:41:07+00:00"
+      "number": 1304,
+      "title": "ADJ-12: Temperature / Tint adjustment",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1304",
+      "started": "2026-12-29T10:40:31+00:00"
      }
     ],
     "recent": [
-     {
-      "number": 1191,
-      "title": "[SHAPES-2] Pentagon to Octagon and the 3- to 6-point stars",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1191",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-27T09:40:59+00:00",
-      "closed": "2026-12-27T10:17:13+00:00",
-      "cycle_hours": 0.6
-     },
-     {
-      "number": 1149,
-      "title": "[ICC-2] Core: documents carry an RGB color profile (Display P3, Adobe RGB) through history and .hoshi (ADR 0005)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1149",
-      "questions": 1,
-      "owner_pings": 0,
-      "started": "2026-12-27T09:38:06+00:00",
-      "closed": "2026-12-27T10:52:15+00:00",
-      "cycle_hours": 1.24
-     },
      {
       "number": 1146,
       "title": "[CURVES-1] Curves adjustment and curve parameters in core",
@@ -908,6 +882,26 @@
       "started": "2026-12-29T07:06:24+00:00",
       "closed": "2026-12-29T08:18:01+00:00",
       "cycle_hours": 1.19
+     },
+     {
+      "number": 1293,
+      "title": "ADJ-11: Exposure adjustment (Adjustments \u2192 Exposure\u2026)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1293",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-29T09:42:17+00:00",
+      "closed": "2026-12-29T10:23:02+00:00",
+      "cycle_hours": 0.68
+     },
+     {
+      "number": 1292,
+      "title": "GRAD-3: Gradient tool in the controller (drag, nubs, swap, snap, nudge, commit)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1292",
+      "questions": 2,
+      "owner_pings": 1,
+      "started": "2026-12-29T08:41:07+00:00",
+      "closed": "2026-12-29T11:02:22+00:00",
+      "cycle_hours": 2.35
      }
     ]
    },
@@ -921,13 +915,13 @@
     "count": 2,
     "percent": 0.2,
     "runner": {
-     "count": 101,
-     "percent": 10.1,
+     "count": 102,
+     "percent": 10.2,
      "by_platform": [
       {
        "platform": "macOS",
-       "count": 101,
-       "delay_minutes": 3771.0
+       "count": 102,
+       "delay_minutes": 3781.7
       }
      ]
     },
@@ -935,8 +929,8 @@
      "count": 1,
      "percent": 0.1
     },
-    "infra_reruns": 102,
-    "reruns": 130,
+    "infra_reruns": 103,
+    "reruns": 131,
     "recent": [
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51187613418",
@@ -975,9 +969,9 @@
     "last": "success"
    },
    "together": {
-    "merges": 258,
+    "merges": 260,
     "unseen": 113,
-    "percent": 43.8,
+    "percent": 43.5,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -1029,7 +1023,7 @@
     "last_break": "2026-12-21T21:19:05Z",
     "window_days": 30
    },
-   "red_first_try": 235,
+   "red_first_try": 234,
    "minutes": [
     {
      "job": "Linux",
@@ -1071,21 +1065,31 @@
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 294,
-    "ready_first": 275,
-    "percent": 93.5
+    "reviewed": 295,
+    "ready_first": 276,
+    "percent": 93.6
    },
    "stuck": {
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.24,
-    "merged": 285
+    "merged": 287
    },
    "ok": true
   },
   "auditor": {
    "window_days": 90,
    "audits": [
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1305#issuecomment-8183517659",
+     "result": "evaluated",
+     "commit": "e32eca0a2d5434f447ae6dcada35752a036929cb",
+     "tokens": 101285,
+     "date": "2026-12-29T11:10:46Z",
+     "number": 1305,
+     "title": "ADJ-12: Temperature / Tint adjustment",
+     "findings": 3
+    },
     {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1299#issuecomment-8182014726",
      "result": "evaluated",
@@ -2357,24 +2361,24 @@
      "findings": 6
     }
    ],
-   "evaluated": 127,
+   "evaluated": 128,
    "not_evaluated": 0,
    "severity": {
     "high": 68,
-    "medium": 230,
-    "low": 104
+    "medium": 231,
+    "low": 106
    },
    "novelty": {
-    "new_valid": 380,
+    "new_valid": 382,
     "new_invalid": 6,
-    "already_known": 16,
+    "already_known": 17,
     "unclear": 0
    },
    "dispositions": {
     "accepted": 235,
     "resolved": 2,
     "declined": 15,
-    "deferred": 150
+    "deferred": 153
    },
    "deferred_unfiled": 0,
    "owner_held": 0,
@@ -3898,9 +3902,53 @@
     {
      "id": "F4",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1299#issuecomment-8182014726"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1305#issuecomment-8183517659"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1305#issuecomment-8183517659"
     }
    ],
    "findings": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1305#issuecomment-8183517659",
+     "number": 1305,
+     "title": "ADJ-12: Temperature / Tint adjustment",
+     "date": "2026-12-29T11:10:46Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1300,
+     "owner": false,
+     "summary": "Temperature/Tint linearizes with the sRGB curve even when the document carries a non-sRGB profile, so colors are wrong on such documents."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1305#issuecomment-8183517659",
+     "number": 1305,
+     "title": "ADJ-12: Temperature / Tint adjustment",
+     "date": "2026-12-29T11:10:46Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1306,
+     "owner": false,
+     "summary": "In the shared effect dialog, a failed history write on Apply closes the dialog and cancels the preview that core kept for retry (effect_dialog.rs:258, :397), so the user loses their settings."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1305#issuecomment-8183517659",
+     "number": 1305,
+     "title": "ADJ-12: Temperature / Tint adjustment",
+     "date": "2026-12-29T11:10:46Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1307,
+     "owner": false,
+     "summary": "Temperature/Tint calls exp2 and the powf transfer functions for every pixel on every preview, which is slow and platform-dependent against ADR 0002 \u00a75."
+    },
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1299#issuecomment-8182014726",
@@ -8762,7 +8810,7 @@
     ]
    },
    "updates": {
-    "count": 86,
+    "count": 88,
     "items": [
      "ab_glyph v0.2.32 -> v0.2.33",
      "ahash v0.8.13 -> v0.8.17",
@@ -9043,25 +9091,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 373,
+   "issues_closed": 375,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 461.23,
+     "usd": 465.81,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 223.62
+       "usd": 226.21
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 163.25
+       "usd": 164.43
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 71.89
+       "usd": 72.68
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -9069,7 +9117,7 @@
       },
       {
        "item": "gpt-6.3-astra, input",
-       "usd": 0.73
+       "usd": 0.74
       },
       {
        "item": "gpt-6.2-sol, cached input",
@@ -9092,7 +9140,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 565
+     "runs": 568
     },
     "anthropic": {
      "billing": "subscription",
@@ -9120,7 +9168,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 731,
+     "runs": 733,
      "price_since": "2026-12-21",
      "price_age_days": 8,
      "price_stale": false
@@ -9136,17 +9184,17 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 350,
-     "tokens": 14432380,
-     "usd": 297.71
+     "runs": 351,
+     "tokens": 14476944,
+     "usd": 299.15
     },
     {
      "provider": "openai",
      "role": "fix",
      "label": "Codex: fix a PR after review",
-     "runs": 88,
-     "tokens": 2189999,
-     "usd": 45.18
+     "runs": 89,
+     "tokens": 2226548,
+     "usd": 46.01
     },
     {
      "provider": "google",
@@ -9160,9 +9208,9 @@
      "provider": "openai",
      "role": "audit",
      "label": "Auditor: independent audit (OpenAI)",
-     "runs": 127,
-     "tokens": 5737183,
-     "usd": 118.35
+     "runs": 128,
+     "tokens": 5838468,
+     "usd": 120.65
     },
     {
      "provider": "google",
@@ -9176,7 +9224,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 620,
+     "runs": 621,
      "tokens": null,
      "usd": null
     },
@@ -9184,7 +9232,7 @@
      "provider": "anthropic",
      "role": "recheck",
      "label": "Claude: re-check after fixes",
-     "runs": 54,
+     "runs": 55,
      "tokens": null,
      "usd": null
     },
@@ -9328,14 +9376,14 @@
     },
     {
      "date": "2026-12-29",
-     "usd": 4.8
+     "usd": 9.38
     }
    ],
    "complete": true,
-   "usd_30d": 546.11,
-   "usd_7d": 311.65,
-   "usd_per_issue": 1.46,
-   "openai_tokens": 22359562,
+   "usd_30d": 550.69,
+   "usd_7d": 316.23,
+   "usd_per_issue": 1.47,
+   "openai_tokens": 22541960,
    "ok": true
   },
   "throughput": {
@@ -9442,13 +9490,13 @@
     },
     {
      "week": "2026-12-28",
-     "codex": 14,
+     "codex": 16,
      "claude": 11,
      "owner": 0,
-     "issues_closed": 14,
-     "questions": 2,
-     "merged": 25,
-     "median_cycle_hours": 3.75,
+     "issues_closed": 16,
+     "questions": 4,
+     "merged": 27,
+     "median_cycle_hours": 2.82,
      "partial": true
     }
    ],
@@ -9691,7 +9739,7 @@
     },
     {
      "date": "2026-12-29",
-     "merged": 23
+     "merged": 25
     }
    ],
    "best_weeks": [
@@ -9705,11 +9753,11 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 658,
-    "codex": 433,
+    "merged": 660,
+    "codex": 435,
     "claude": 204,
     "owner": 21,
-    "issues_closed": 443,
+    "issues_closed": 445,
     "per_active_day": 18.3,
     "active_days": 36,
     "days": 60
