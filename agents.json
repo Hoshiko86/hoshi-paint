@@ -5,8 +5,20 @@
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 4,
+  "codex_running": 2,
   "merge_line": [
+   {
+    "pr": 1243,
+    "title": "Auditor: no public issue for a deferral that is the owner's call",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1243",
+    "stage": "ci",
+    "waits": "CI running: independent-audit",
+    "auto": false,
+    "opened": "2026-12-29T00:38:51Z",
+    "since": "2026-12-29T01:45:38Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
    {
     "pr": 1241,
     "title": "[SHAPES-3] Arrow, Notched Arrow, Pentagon Arrow and Chevron Arrow shapes",
@@ -16,30 +28,6 @@
     "auto": true,
     "opened": "2026-12-28T06:55:49Z",
     "since": "2026-12-29T00:41:04Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
-    "pr": 1243,
-    "title": "Auditor: no public issue for a deferral that is the owner's call",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1243",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
-    "auto": false,
-    "opened": "2026-12-29T00:38:51Z",
-    "since": "2026-12-29T00:40:49Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
-    "pr": 1249,
-    "title": "Mutation testing: own workflow, 10 runners at a time",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1249",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
-    "auto": false,
-    "opened": "2026-12-29T01:26:26Z",
-    "since": "2026-12-29T01:28:17Z",
     "runner_wait_since": null,
     "blocks": []
    },
@@ -54,10 +42,22 @@
     "since": "2026-12-29T01:23:31Z",
     "runner_wait_since": null,
     "blocks": []
+   },
+   {
+    "pr": 1249,
+    "title": "Mutation testing: own workflow, 10 runners at a time",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1249",
+    "stage": "blocked",
+    "waits": "Needs you",
+    "auto": false,
+    "opened": "2026-12-29T01:26:26Z",
+    "since": "2026-12-29T01:46:21Z",
+    "runner_wait_since": null,
+    "blocks": []
    }
   ]
  },
- "generated": "2026-12-29T01:35:43+00:00",
+ "generated": "2026-12-29T01:45:40+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -68,20 +68,20 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1239",
    "pr": 1241,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1241",
-   "phase": "merging",
-   "label": "Merging",
+   "phase": "ci",
+   "label": "Code scanning is running",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 5827,
-   "elapsed_seconds": 67194,
+   "active_seconds": 6424,
+   "elapsed_seconds": 67791,
    "started": "2026-12-28T06:55:49+00:00",
    "finished": null,
    "run_started": "2026-12-29T00:41:03Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52418881274"
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52418881520"
   },
   {
    "issue": 1145,
