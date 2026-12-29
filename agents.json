@@ -11,12 +11,12 @@
     "pr": 1243,
     "title": "Auditor: no public issue for a deferral that is the owner's call",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1243",
-    "stage": "ci",
-    "waits": "CI running: Analyze (actions), Analyze (python), CodeQL and 1 more",
+    "stage": "owner_merge",
+    "waits": "Ready: waits for your merge",
     "auto": false,
     "opened": "2026-12-29T00:38:51Z",
-    "since": "2026-12-29T01:47:54Z",
-    "runner_wait_since": "2026-12-29T01:48:18Z",
+    "since": "2026-12-29T01:48:23Z",
+    "runner_wait_since": null,
     "blocks": []
    },
    {
@@ -45,7 +45,7 @@
    }
   ]
  },
- "generated": "2026-12-29T01:47:46+00:00",
+ "generated": "2026-12-29T01:48:51+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -64,8 +64,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 6550,
-   "elapsed_seconds": 67917,
+   "active_seconds": 6615,
+   "elapsed_seconds": 67982,
    "started": "2026-12-28T06:55:49+00:00",
    "finished": null,
    "run_started": "2026-12-29T00:41:03Z",
