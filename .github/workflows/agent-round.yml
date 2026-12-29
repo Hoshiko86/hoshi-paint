@@ -38,6 +38,9 @@ on:
         value: ${{ jobs.recheck.outputs.verdict }}
       fixes:
         value: ${{ jobs.recheck.outputs.fixes }}
+      sha:
+        description: "The fix commit this round re-checked: the next round may only fix on top of it."
+        value: ${{ jobs.fix.outputs.sha }}
 
 jobs:
   fix:

@@ -323,6 +323,9 @@ jobs:
 
   # Up to three fix rounds per review request. Each round: Codex fixes, then
   # Claude re-checks and returns the next verdict. Round 3 never asks for more.
+  # Each round fixes only the commit that was just judged (the review's, then
+  # the previous round's fix): a push in between stops the round, so the
+  # re-check of a fix never passes over changes nobody reviewed.
   round1:
     needs: review
     if: always() && needs.review.result == 'success' && needs.review.outputs.verdict == 'fixes' && needs.review.outputs.fixes != ''
@@ -339,6 +342,7 @@ jobs:
       pr: ${{ needs.review.outputs.pr }}
       request: ${{ needs.review.outputs.fixes }}
       round: 1
+      expect_sha: ${{ needs.review.outputs.sha }}
       final: false
     secrets: inherit
 
@@ -358,6 +362,7 @@ jobs:
       pr: ${{ needs.review.outputs.pr }}
       request: ${{ needs.round1.outputs.fixes }}
       round: 2
+      expect_sha: ${{ needs.round1.outputs.sha }}
       final: false
     secrets: inherit
 
@@ -377,6 +382,7 @@ jobs:
       pr: ${{ needs.review.outputs.pr }}
       request: ${{ needs.round2.outputs.fixes }}
       round: 3
+      expect_sha: ${{ needs.round2.outputs.sha }}
       final: true
     secrets: inherit
 
