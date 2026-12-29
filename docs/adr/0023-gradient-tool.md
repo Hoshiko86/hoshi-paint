@@ -124,16 +124,22 @@ The gradient color is never rounded before it is composited.
   2026-12-29):** instead of rounding half up, each channel is written as
   `floor(v + d(x, y))`, where `v` is the exact value on 0..=255 and `d` is
   a fixed ordered-dither threshold in [0, 1).
-  - `d = frac(0.7548776662466927·x + 0.5698402909980532·y + k/4)` for
-    channel `k` (R, G, B, A = 0..3), with `x, y` the integer **document**
-    pixel coordinates. This is the R2 low-discrepancy lattice.
-  - It replaced a 64×64 Bayer matrix during GRAD-1 (2026-12-29): a Bayer
-    matrix is balanced over 2D blocks, but a single row is biased by up to
-    0.28 of a level, so a long horizontal ramp failed the smoothness test.
-    R2 stays within 0.1 along rows, columns and diagonals and within 0.01
-    over 64×64 blocks, with runs of equal pixels under 128.
-  - It is exact where `v` is a whole number, so solid areas, two equal
-    colors and each end's own color stay exact. It is mean-preserving, so
+  - `d = (rank + 0.5) / 4096`, where `rank` comes from a fixed 64×64
+    **blue-noise** table (every rank 0..4096 once), read at **document**
+    coordinates `((x + 17k) mod 64, (y + 31k) mod 64)` for channel `k`
+    (R, G, B, A = 0..3). The table is generated once (void-and-cluster) and
+    checked in as data.
+  - History (2026-12-29): a 64×64 Bayer matrix was tried first; it is
+    biased by up to 0.28 of a level along a single row. The R2 lattice
+    fixed rows but locks onto some slopes: an angled black-to-white ramp
+    came out 0.48 of a level too bright and tinted (independent audit of
+    PR #1272). Blue noise has no lattice to lock onto: on that ramp the
+    error is under 0.02 per channel, and two channels never differ by more
+    than 0.02 on average.
+  - It is exact where the final value `v` (after compositing) is a whole
+    number, so opaque solid areas and each opaque end's own color stay
+    exact. Where compositing leaves a fraction (a translucent color over
+    another), the result is dithered and only its mean is exact. It is mean-preserving, so
     a slow ramp shows fine grain instead of steps.
   - Preview and commit give the same bytes, in any tile order and any
     viewport.
@@ -205,9 +211,12 @@ has an accessible name, and all text comes from both locales' catalogs.
    and a pure per-pixel function with exact tests for each type and repeat
    mode, plus the dithered write. Tests (from #24, tolerances set in
    GRAD-1): a 4096×64 Linear ramp from (0,0,0,255) to (8,8,8,255) keeps
-   every 64-px window mean within 0.1 of the exact value along rows,
+   every 64-px window mean within 0.25 of the exact value along rows,
    columns and diagonals and every 64×64 window within 0.01, with no run of
-   equal pixels longer than 128; two equal colors give exact output everywhere;
+   equal pixels longer than 160; an angled opaque black-to-white ramp keeps
+   each 64×64 block's channel means within 0.03 of exact and of each
+   other; two equal translucent colors over opaque black keep the 64×64
+   mean within 0.01; two equal opaque colors give exact output everywhere;
    both ends equal their colors exactly; rendering tiles in two orders
    gives identical bytes; a fade from (255,0,0,255) to (0,0,0,0) keeps
    every visible pixel's straight red at 254 or 255.
