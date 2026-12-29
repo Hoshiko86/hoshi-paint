@@ -14,7 +14,7 @@
   "error_file_16bit": "File error. PNG channel precision is too high. Keep both bit depths.",
   "error_file_channel_depth": "File error. Channel depth means bits per color component.",
   "error_file_dimensions": "File error. {max} is the maximum pixel count for either side.",
-  "error_file_icc": "File error. Preserve ICC and sRGB. Untagged means without an embedded color profile.",
+  "error_file_icc": "File error. The image embeds a non-sRGB ICC color profile. Keep ICC, sRGB, Display P3 and Adobe RGB untranslated.",
   "error_file_image": "File error. {detail} is the image codec’s technical diagnostic.",
   "error_file_invalid_image": "File error. Decoded pixel data cannot be used.",
   "error_file_invalid_project": "File error. {detail} is a localized explanation of the Hoshi project failure.",

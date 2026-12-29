@@ -14,7 +14,7 @@
   "error_file_16bit": "Los canales PNG de 16 bits aún no se admiten; conviértelo antes a 8 bits.",
   "error_file_channel_depth": "Este editor admite canales de imagen de 8 bits; las imágenes de mayor profundidad deben convertirse antes de abrirlas.",
   "error_file_dimensions": "Las dimensiones de la imagen deben ser de 1 a {max} píxeles por lado.",
-  "error_file_icc": "Los perfiles ICC incrustados aún no se admiten. Conviértela a sRGB sin perfil antes de abrirla; el archivo original no se ha modificado.",
+  "error_file_icc": "Esta imagen usa un perfil de color distinto de sRGB (por ejemplo Display P3 o Adobe RGB), que aún no se admite. El archivo original no se ha modificado.",
   "error_file_image": "No se pudo leer ni escribir la imagen: {detail}",
   "error_file_invalid_image": "La imagen contiene datos de píxeles que este editor no puede usar.",
   "error_file_invalid_project": "Proyecto de Hoshi no válido: {detail}",

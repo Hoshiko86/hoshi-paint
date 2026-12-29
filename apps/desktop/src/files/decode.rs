@@ -115,7 +115,10 @@ pub fn load(path: &Path, layer_name: &str) -> Result<Document, FileError> {
     frame_limits.max_image_width = Some(MAX_DIMENSION);
     frame_limits.max_image_height = Some(MAX_DIMENSION);
     decoder.set_limits(frame_limits)?;
-    if decoder.icc_profile()?.is_some_and(|p| !p.is_empty()) {
+    if decoder
+        .icc_profile()?
+        .is_some_and(|p| !p.is_empty() && !super::icc::is_srgb_equivalent(&p))
+    {
         return Err(FileError::UnsupportedIccProfile);
     }
     let orientation = decoder.orientation()?;
@@ -157,7 +160,11 @@ fn decode_png(input: BufReader<InputFile>, layer_name: &str) -> Result<Document,
     decoder.set_transformations(png::Transformations::EXPAND);
     let mut reader = decoder.read_info()?;
     let info = reader.info();
-    if info.icc_profile.as_ref().is_some_and(|p| !p.is_empty()) {
+    if info
+        .icc_profile
+        .as_deref()
+        .is_some_and(|p| !p.is_empty() && !super::icc::is_srgb_equivalent(p))
+    {
         return Err(FileError::UnsupportedPngIccProfile);
     }
     let (width, height) = info
