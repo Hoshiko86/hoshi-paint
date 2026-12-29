@@ -42,6 +42,7 @@ mod palette_store;
 mod panel_chrome;
 mod panel_lifecycle;
 mod panel_rail;
+mod prompt_focus;
 mod rectangle_editing;
 mod rectangle_select;
 mod resampling;
