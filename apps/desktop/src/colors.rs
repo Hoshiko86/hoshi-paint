@@ -100,7 +100,7 @@ pub(super) fn bind_picker(
 ) -> Result<Rc<ColorPickerWindow>, slint::PlatformError> {
     let picker = Rc::new(ColorPickerWindow::new()?);
     crate::panel_windows::bind_chrome!(picker);
-    bind_wheel(ui, &picker);
+    bind_wheel(ui, &picker, &controller);
     bind_expansion(ui, &picker);
     let initial = controller.borrow().colors();
     let original = Rc::new(Cell::new(initial.selected()));

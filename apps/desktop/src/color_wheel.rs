@@ -28,6 +28,36 @@ pub(crate) fn hue_saturation_at(x: f64, y: f64, size: f64) -> (f64, f64) {
     )
 }
 
+/// Keyboard state for one wheel sample, independent of the UI toolkit.
+#[derive(Clone, Copy, Default)]
+pub(crate) struct WheelModifiers {
+    /// Lock the radius when used alone or with Shift.
+    pub control: bool,
+    /// Lock the spoke when used alone.
+    pub alt: bool,
+    /// Snap the spoke when used alone or with Control.
+    pub shift: bool,
+}
+
+/// Constrains a wheel sample relative to the target slot at pointer down.
+pub(crate) fn constrain(
+    hue: f64,
+    saturation: f64,
+    h0: f64,
+    s0: f64,
+    modifiers: WheelModifiers,
+) -> (f64, f64) {
+    let snap = |origin: f64| (origin + 15.0 * ((hue - origin) / 15.0).round()).rem_euclid(360.0);
+    let (h, s) = match (modifiers.control, modifiers.alt, modifiers.shift) {
+        (true, false, false) => (hue, s0),
+        (false, true, false) => (h0, saturation),
+        (false, false, true) => (snap(0.0), saturation),
+        (true, false, true) => (snap(h0), s0),
+        _ => (hue, saturation),
+    };
+    if saturation == 0.0 { (h0, s) } else { (h, s) }
+}
+
 /// Returns the square-local marker center for a hue and saturation clamped to the rim.
 pub(crate) fn marker(hue: f64, saturation: f64, size: f64) -> (f64, f64) {
     let radius = if size.is_finite() {
@@ -87,6 +117,55 @@ pub(crate) fn render(size: u32, value: f64) -> SharedPixelBuffer<Rgba8Pixel> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn wheel_modifiers_lock_radius_or_spoke_and_snap_relative_to_the_press() {
+        let pick = |h, s, control, alt, shift| {
+            constrain(
+                h,
+                s,
+                7.0,
+                62.0,
+                WheelModifiers {
+                    control,
+                    alt,
+                    shift,
+                },
+            )
+        };
+        for (ctrl, alt, shift) in [
+            (false, false, false),
+            (true, true, false),
+            (false, true, true),
+            (true, true, true),
+        ] {
+            assert_eq!(pick(23., 40., ctrl, alt, shift), (23., 40.));
+        }
+        assert_eq!(pick(23., 40., true, false, false), (23., 62.));
+        assert_eq!(pick(23., 40., false, true, false), (7., 40.));
+        for (h, expected) in [(4., 0.), (10., 15.), (23., 30.), (359., 0.)] {
+            assert_eq!(pick(h, 40., false, false, true), (expected, 40.));
+        }
+        assert_eq!(pick(35., 40., true, false, true), (37., 62.));
+        assert_eq!(pick(354., 40., true, false, true), (352., 62.));
+        assert_eq!(
+            constrain(
+                0.,
+                40.,
+                11.,
+                62.,
+                WheelModifiers {
+                    control: true,
+                    alt: false,
+                    shift: true,
+                }
+            ),
+            (356., 62.)
+        );
+        assert_eq!(pick(0., 0., false, false, false), (7., 0.));
+        assert_eq!(pick(0., 0., false, false, true), (7., 0.));
+        assert_eq!(pick(0., 0., true, false, true), (7., 62.));
+    }
 
     #[test]
     fn center_cardinal_rim_and_outside_points_follow_the_wheel_convention() {
