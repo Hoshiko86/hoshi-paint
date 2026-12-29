@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 4,
+  "slots_used": 3,
   "slots": 4,
   "up_next": [],
   "held": [],
@@ -18,14 +18,47 @@
     "since": "2026-12-29T07:08:48Z",
     "runner_wait_since": null,
     "blocks": []
+   },
+   {
+    "pr": 1294,
+    "title": "GRAD-3: Gradient tool in the controller (drag, nubs, swap, snap, nudge, commit)",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1294",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-29T09:59:24Z",
+    "since": "2026-12-29T09:59:28Z",
+    "runner_wait_since": null,
+    "blocks": []
    }
   ]
  },
- "generated": "2026-12-29T09:43:30+00:00",
+ "generated": "2026-12-29T09:59:38+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 0,
+ "active": 1,
  "rows": [
+  {
+   "issue": 1292,
+   "title": "GRAD-3: Gradient tool in the controller (drag, nubs, swap, snap, nudge, commit)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1292",
+   "pr": 1294,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1294",
+   "phase": "starting",
+   "label": "Starting Codex",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 14,
+   "elapsed_seconds": 14,
+   "started": "2026-12-29T09:59:24+00:00",
+   "finished": null,
+   "run_started": "2026-12-29T09:39:54Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52493156395"
+  },
   {
    "issue": 1145,
    "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
