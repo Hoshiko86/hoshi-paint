@@ -20,6 +20,26 @@ pub(super) fn render_at(
     radius: u32,
     color: impl Fn(i64, i64, u32, &Bins) -> Color,
 ) -> Result<(), EffectError> {
+    render_weighted(src, out, radius, |_| 1, color)
+}
+
+/// Supplies alpha-weighted bins and the sum of alpha in each clipped disk.
+pub(super) fn render_alpha_weighted_at(
+    src: &SourceView<'_>,
+    out: &mut TileBuf,
+    radius: u32,
+    color: impl Fn(i64, i64, u32, &Bins) -> Color,
+) -> Result<(), EffectError> {
+    render_weighted(src, out, radius, |c| u32::from(c.a), color)
+}
+
+fn render_weighted(
+    src: &SourceView<'_>,
+    out: &mut TileBuf,
+    radius: u32,
+    weight: impl Fn(Color) -> u32,
+    color: impl Fn(i64, i64, u32, &Bins) -> Color,
+) -> Result<(), EffectError> {
     if radius > 200 {
         return Err(EffectError::InvalidParameter { param: "radius" });
     }
@@ -33,12 +53,12 @@ pub(super) fn render_at(
     let (width, height) = src.canvas_size();
     let (left, _, _, _) = src.tile_rect();
     let mut bins = [[0; 256]; 4];
-    let mut area = 0;
+    let mut total = 0;
     for (x, y, pixel) in out.pixels_mut() {
         let first = x == left;
         if first {
             bins = [[0; 256]; 4];
-            area = 0;
+            total = 0;
         }
         let x = i64::from(x);
         for (sy, &half) in (i64::from(y) - r..=i64::from(y) + r).zip(&widths) {
@@ -48,23 +68,29 @@ pub(super) fn render_at(
             let right = x + half;
             if first {
                 for sx in (x - half).max(0)..=right.min(i64::from(width) - 1) {
-                    update(&mut bins, src.get(sx, sy), |count| *count += 1);
-                    area += 1;
+                    let c = src.get(sx, sy);
+                    let w = weight(c);
+                    update(&mut bins, c, |count| *count += w);
+                    total += w;
                 }
             } else {
                 // Only the previous left endpoint leaves and the new right enters.
                 let leaving = x - half - 1;
                 if leaving >= 0 {
-                    update(&mut bins, src.get(leaving, sy), |count| *count -= 1);
-                    area -= 1;
+                    let c = src.get(leaving, sy);
+                    let w = weight(c);
+                    update(&mut bins, c, |count| *count -= w);
+                    total -= w;
                 }
                 if right < i64::from(width) {
-                    update(&mut bins, src.get(right, sy), |count| *count += 1);
-                    area += 1;
+                    let c = src.get(right, sy);
+                    let w = weight(c);
+                    update(&mut bins, c, |count| *count += w);
+                    total += w;
                 }
             }
         }
-        *pixel = color(x, y.into(), area, &bins);
+        *pixel = color(x, y.into(), total, &bins);
     }
     Ok(())
 }
