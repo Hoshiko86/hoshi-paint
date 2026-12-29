@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-29T19:05:48+00:00",
+ "generated": "2026-12-29T20:06:21+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "31fbea1",
  "metrics": {
@@ -522,9 +522,9 @@
   },
   "issues": {
    "quality": {
-    "issues": 452,
+    "issues": 453,
     "with_questions": 60,
-    "percent_clean": 86.7,
+    "percent_clean": 86.8,
     "questions": 73,
     "owner_pings": 25,
     "worst": [
@@ -594,7 +594,14 @@
     "closed": 380,
     "median_hours": 0.82,
     "p85_hours": 4.68,
-    "in_progress": [],
+    "in_progress": [
+     {
+      "number": 1324,
+      "title": "WHEEL-1: Color wheel right-click to the inactive slot and Ctrl/Alt/Shift modifiers",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1324",
+      "started": "2026-12-29T19:40:35+00:00"
+     }
+    ],
     "recent": [
      {
       "number": 1157,
@@ -1066,7 +1073,7 @@
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.24,
-    "merged": 289
+    "merged": 288
    },
    "ok": true
   },
@@ -9265,20 +9272,20 @@
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 506.54,
+     "usd": 507.87,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 247.17
+       "usd": 247.53
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 178.46
+       "usd": 179.17
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 78.39
+       "usd": 78.64
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -9309,7 +9316,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 576
+     "runs": 577
     },
     "anthropic": {
      "billing": "subscription",
@@ -9337,7 +9344,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 739,
+     "runs": 740,
      "price_since": "2026-12-21",
      "price_age_days": 8,
      "price_stale": false
@@ -9353,9 +9360,9 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 356,
-     "tokens": 14796683,
-     "usd": 324.28
+     "runs": 357,
+     "tokens": 14854776,
+     "usd": 325.59
     },
     {
      "provider": "openai",
@@ -9363,7 +9370,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 90,
      "tokens": 2256090,
-     "usd": 49.44
+     "usd": 49.45
     },
     {
      "provider": "google",
@@ -9379,7 +9386,7 @@
      "label": "Auditor: independent audit (OpenAI)",
      "runs": 130,
      "tokens": 6060193,
-     "usd": 132.81
+     "usd": 132.83
     },
     {
      "provider": "google",
@@ -9393,7 +9400,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 625,
+     "runs": 626,
      "tokens": null,
      "usd": null
     },
@@ -9545,14 +9552,14 @@
     },
     {
      "date": "2026-12-29",
-     "usd": 50.11
+     "usd": 51.44
     }
    ],
    "complete": true,
-   "usd_30d": 591.42,
-   "usd_7d": 356.96,
+   "usd_30d": 592.75,
+   "usd_7d": 358.29,
    "usd_per_issue": 1.56,
-   "openai_tokens": 23112966,
+   "openai_tokens": 23171059,
    "ok": true
   },
   "throughput": {
@@ -9659,12 +9666,12 @@
     },
     {
      "week": "2026-12-28",
-     "codex": 21,
+     "codex": 22,
      "claude": 11,
      "owner": 0,
      "issues_closed": 21,
      "questions": 5,
-     "merged": 32,
+     "merged": 33,
      "median_cycle_hours": 2.47,
      "partial": true
     }
@@ -9908,7 +9915,7 @@
     },
     {
      "date": "2026-12-29",
-     "merged": 30
+     "merged": 31
     }
    ],
    "best_weeks": [
@@ -9922,8 +9929,8 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 665,
-    "codex": 440,
+    "merged": 666,
+    "codex": 441,
     "claude": 204,
     "owner": 21,
     "issues_closed": 450,
