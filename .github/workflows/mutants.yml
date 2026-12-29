@@ -1,0 +1,135 @@
+name: Mutation testing
+
+# Weekly test-strength check (docs/HEALTH.md): cargo-mutants on hoshi-core and
+# hoshi-controller in 20 round-robin shards, then mutants.json on the `health`
+# branch. Its own workflow and concurrency group, so the hourly dashboard
+# (health.yml) keeps refreshing while it runs.
+
+on:
+  schedule:
+    - cron: "0 2 * * 0" # weekly
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: mutation-testing
+  cancel-in-progress: false
+
+env:
+  MUTANTS_VERSION: "27.1.0" # keep in step with docs/HEALTH.md
+
+jobs:
+  mutants:
+    # Only main's score is published; a dispatch from another branch would
+    # run that branch's scripts with write access.
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      # The free plan runs 20 jobs at once across all workflows. All 20 shards
+      # at once held CI, reviews, Codex runs and the dashboard for hours on
+      # 2026-12-29, so run 10 at a time and leave the other 10 free. Round-robin
+      # spreads slow and fast mutants evenly across the 20 shards.
+      max-parallel: 10
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Install pinned Rust
+        run: rustup show
+      - name: Cache Rust builds
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          key: mutants
+      - name: Install cargo-mutants
+        run: cargo install --locked cargo-mutants --version "$MUTANTS_VERSION"
+      - name: Mutation testing (shard ${{ matrix.shard }}/20)
+        # Exit 2 = some mutants survived and 3 = timeouts: both are results.
+        # 1 is a usage error and 4 a failing baseline: real failures.
+        env:
+          CARGO_PROFILE_DEV_DEBUG: "0"
+          CARGO_PROFILE_TEST_DEBUG: "0"
+        run: |
+          mkdir -p target/mutants
+          # GitHub shut down 18 of 20 runners mid-test twice on 2026-12-27
+          # ("runner has received a shutdown signal"). Print memory and disk
+          # every minute so a killed runner leaves a trace in its log.
+          ( while sleep 60; do
+              echo "resources: $(free -m | awk '/Mem:/{print $3 " of " $2 " MB used"}'), $(df -m / | awk 'NR==2{print $4 " MB disk free"}')"
+            done ) &
+          logger=$!
+          trap 'kill "$logger" 2>/dev/null' EXIT
+          # Cap memory so a mutant that allocates without bound fails its own
+          # tests instead of taking the runner down. The cgroup cap covers the
+          # whole process tree (the budget tests spawn child processes) and
+          # leaves ~3 GB for the runner; if systemd-run can't start it, the
+          # per-process 6 GiB address-space cap (KiB) still applies. Core and
+          # controller tests pass under the 6 GiB cap (checked locally).
+          ulimit -v 6291456
+          cap=(sudo -n --preserve-env systemd-run --quiet --scope
+            -p MemoryMax=13G -p MemorySwapMax=0
+            --uid="$(id -u)" --gid="$(id -g)" env "PATH=$PATH")
+          if "${cap[@]}" cargo mutants --version >/dev/null 2>&1; then
+            echo "memory: cgroup cap 13G on the whole run, plus 6 GiB per process"
+          else
+            echo "memory: no cgroup available; 6 GiB per process only"
+            cap=()
+          fi
+          set +e
+          "${cap[@]}" cargo mutants --package hoshi-core --package hoshi-controller \
+            --shard "${{ matrix.shard }}/20" --sharding round-robin \
+            --timeout-multiplier 3 --output target/mutants
+          code=$?
+          case "$code" in 0|2|3) ;; *) exit "$code" ;; esac
+          test -f target/mutants/mutants.out/outcomes.json
+      # Only a shard whose run finished uploads: a failed shard's partial
+      # outcomes.json would count as a complete shard in the score.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7, Node 24
+        with:
+          name: mutants-${{ matrix.shard }}
+          path: target/mutants/mutants.out/outcomes.json
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    needs: mutants
+    if: always() && !cancelled() && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write # push the health branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Check out the health branch into site/
+        run: |
+          git fetch --depth=1 origin health
+          git worktree add site FETCH_HEAD
+      # A lost shard (runner shutdown, timeout) still leaves a score from the
+      # rest; mutants.json records how many shards came back.
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          pattern: mutants-*
+          path: mutants
+      - name: Sum mutation shards
+        run: python3 scripts/health.py mutants --out site --sha "${GITHUB_SHA::7}" --expected 20 mutants/*/outcomes.json
+      - name: Publish to the health branch
+        working-directory: site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mutants.json
+          if git diff --cached --quiet; then
+            echo "mutants.json unchanged"
+            exit 0
+          fi
+          git commit -q -m "Mutation score ${GITHUB_SHA::7}"
+          # health.yml and agents.yml push here too; replay on top if needed.
+          for attempt in 1 2 3 4; do
+            git push origin HEAD:health && exit 0
+            git pull -q --rebase origin health
+          done
+          exit 1

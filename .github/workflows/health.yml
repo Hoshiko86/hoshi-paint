@@ -1,19 +1,14 @@
 name: Project health
 
 # Builds the health dashboard (docs/HEALTH.md) on the `health` branch, which
-# GitHub Pages serves. Every hour it refreshes the numbers; on Sundays it
-# also runs mutation testing first (test strength), sharded across runners.
+# GitHub Pages serves. Every hour it refreshes the numbers. Mutation testing
+# runs in mutants.yml, so a long run never holds this workflow up.
 
 on:
   schedule:
     - cron: "40 * * * *" # hourly; one refresh takes ~15 min on one runner
-    - cron: "0 2 * * 0" # weekly mutation testing
   workflow_dispatch:
     inputs:
-      mutants:
-        description: Also run mutation testing (about 2.5 hours across 20 runners)
-        type: boolean
-        default: false
       backfill_days:
         description: Rebuild this many past days of trend history (0 = none)
         type: number
@@ -26,83 +21,10 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  MUTANTS_VERSION: "27.1.0" # keep in step with docs/HEALTH.md
   AUDIT_VERSION: "0.23.0"
 
 jobs:
-  mutants:
-    if: github.event.schedule == '0 2 * * 0' || inputs.mutants
-    permissions:
-      contents: read
-    strategy:
-      fail-fast: false
-      # 20 = the free plan's concurrent Linux job limit. Round-robin spreads
-      # slow and fast mutants evenly: the default slices ran 36-240+ minutes
-      # (2026-12-20, two shards hit the timeout).
-      matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
-    runs-on: ubuntu-latest
-    timeout-minutes: 240
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Install pinned Rust
-        run: rustup show
-      - name: Cache Rust builds
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-        with:
-          key: mutants
-      - name: Install cargo-mutants
-        run: cargo install --locked cargo-mutants --version "$MUTANTS_VERSION"
-      - name: Mutation testing (shard ${{ matrix.shard }}/20)
-        # Exit 2 = some mutants survived and 3 = timeouts: both are results.
-        # 1 is a usage error and 4 a failing baseline: real failures.
-        env:
-          CARGO_PROFILE_DEV_DEBUG: "0"
-          CARGO_PROFILE_TEST_DEBUG: "0"
-        run: |
-          mkdir -p target/mutants
-          # GitHub shut down 18 of 20 runners mid-test twice on 2026-12-27
-          # ("runner has received a shutdown signal"). Print memory and disk
-          # every minute so a killed runner leaves a trace in its log.
-          ( while sleep 60; do
-              echo "resources: $(free -m | awk '/Mem:/{print $3 " of " $2 " MB used"}'), $(df -m / | awk 'NR==2{print $4 " MB disk free"}')"
-            done ) &
-          logger=$!
-          trap 'kill "$logger" 2>/dev/null' EXIT
-          # Cap memory so a mutant that allocates without bound fails its own
-          # tests instead of taking the runner down. The cgroup cap covers the
-          # whole process tree (the budget tests spawn child processes) and
-          # leaves ~3 GB for the runner; if systemd-run can't start it, the
-          # per-process 6 GiB address-space cap (KiB) still applies. Core and
-          # controller tests pass under the 6 GiB cap (checked locally).
-          ulimit -v 6291456
-          cap=(sudo -n --preserve-env systemd-run --quiet --scope
-            -p MemoryMax=13G -p MemorySwapMax=0
-            --uid="$(id -u)" --gid="$(id -g)" env "PATH=$PATH")
-          if "${cap[@]}" cargo mutants --version >/dev/null 2>&1; then
-            echo "memory: cgroup cap 13G on the whole run, plus 6 GiB per process"
-          else
-            echo "memory: no cgroup available; 6 GiB per process only"
-            cap=()
-          fi
-          set +e
-          "${cap[@]}" cargo mutants --package hoshi-core --package hoshi-controller \
-            --shard "${{ matrix.shard }}/20" --sharding round-robin \
-            --timeout-multiplier 3 --output target/mutants
-          code=$?
-          case "$code" in 0|2|3) ;; *) exit "$code" ;; esac
-          test -f target/mutants/mutants.out/outcomes.json
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7, Node 24
-        if: always()
-        with:
-          name: mutants-${{ matrix.shard }}
-          path: target/mutants/mutants.out/outcomes.json
-          if-no-files-found: error
-          retention-days: 14
-
   dashboard:
-    needs: mutants
-    if: always() && !cancelled()
     permissions:
       contents: write # push the health branch
       actions: read # CI runs, coverage and JUnit artifacts
@@ -131,16 +53,6 @@ jobs:
           key: health
       - name: Install cargo-audit
         run: cargo audit --version 2>/dev/null | grep -q "$AUDIT_VERSION" || cargo install --locked cargo-audit --version "$AUDIT_VERSION"
-      # A lost shard (runner shutdown, timeout) still leaves a score from the
-      # rest; mutants.json records how many shards came back.
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
-        if: needs.mutants.result == 'success' || needs.mutants.result == 'failure'
-        with:
-          pattern: mutants-*
-          path: mutants
-      - name: Sum mutation shards
-        if: needs.mutants.result == 'success' || needs.mutants.result == 'failure'
-        run: python3 scripts/health.py mutants --out site --sha "${GITHUB_SHA::7}" --expected 20 mutants/*/outcomes.json
       - name: Rebuild past trend points
         if: inputs.backfill_days > 0
         env:
@@ -150,7 +62,7 @@ jobs:
       - name: Check the API budget
         id: budget
         # One collect makes about 1,600 API calls. Skip this hour's numbers
-        # (the mutation score above still publishes) rather than publish gaps
+        # rather than publish gaps
         # or starve the other workflows when less than min(2,000, half the
         # limit) is left; the next hourly run tries again.
         env:

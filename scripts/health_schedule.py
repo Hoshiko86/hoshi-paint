@@ -28,9 +28,9 @@ JOBS = [
      "owner": "GitHub Actions (script)",
      "what": "Recomputes every number on the health dashboard and the History page."},
     {"id": "mutants", "name": "Mutation testing", "kind": "github",
-     "workflow": "health.yml", "cron": "0 2 * * 0", "tz": "UTC", "from_mutants": True,
+     "workflow": "mutants.yml", "cron": "0 2 * * 0", "tz": "UTC", "from_mutants": True,
      "owner": "GitHub Actions (script)",
-     "what": "Mutates core and controller code to check the tests catch it (test strength). About 2.5 hours on 20 runners."},
+     "what": "Mutates core and controller code to check the tests catch it (test strength). 20 parts, 10 at a time, so other work keeps its runners."},
     {"id": "agents", "name": "Agents page and this page", "kind": "github",
      "workflow": "agents.yml", "cron": "*/15 * * * *", "tz": "UTC",
      "owner": "GitHub Actions (script)",
@@ -163,7 +163,7 @@ def describe(cron: str, tz: str, now: dt.datetime) -> str:
 
 def _last_run(gh, job: dict) -> dict | None:
     if job.get("from_mutants"):
-        # health.yml runs hourly; only mutants.json says when tests were last mutated.
+        # Only mutants.json says when the tests were last mutated and how many parts came back.
         meta = gh.get("repos/{repo}/contents/mutants.json?ref=health")
         data = json.loads(base64.b64decode(meta["content"]))
         shards, expected = data.get("shards"), data.get("expected_shards")
