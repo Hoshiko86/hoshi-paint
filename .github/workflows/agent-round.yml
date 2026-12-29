@@ -28,6 +28,11 @@ on:
         type: string
         required: false
         default: ''
+      expect_sha:
+        description: "If set, Codex fixes the PR only while its head is still this commit."
+        type: string
+        required: false
+        default: ''
     outputs:
       verdict:
         value: ${{ jobs.recheck.outputs.verdict }}
@@ -45,6 +50,7 @@ jobs:
     with:
       pr: ${{ inputs.pr }}
       request: ${{ inputs.request }}
+      expect_sha: ${{ inputs.expect_sha }}
     secrets: inherit
 
   recheck:
