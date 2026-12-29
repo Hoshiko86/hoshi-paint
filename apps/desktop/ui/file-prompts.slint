@@ -2,6 +2,19 @@ import { Button, SpinBox, ScrollView } from "std-widgets.slint";
 import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
 import { DialogsText } from "text/dialogs.slint";
+
+// Slint traverses the whole window. Only handle Tab at the prompt boundaries.
+global PromptKeys {
+    public pure function forward(event: KeyEvent) -> bool {
+        return event.text == Key.Tab && !event.modifiers.shift
+            && !event.modifiers.control && !event.modifiers.alt && !event.modifiers.meta;
+    }
+    public pure function backward(event: KeyEvent) -> bool {
+        return (event.text == Key.Backtab || (event.text == Key.Tab && event.modifiers.shift))
+            && !event.modifiers.control && !event.modifiers.alt && !event.modifiers.meta;
+    }
+}
+
 export component OpeningPrompt inherits Rectangle {
     in property <string> title;
     callback cancel();
@@ -14,11 +27,17 @@ export component OpeningPrompt inherits Rectangle {
         width: min(440px, parent.width); height: 120px;
         background: DesktopTheme.panel-background; border-width: 1px; border-color: DesktopTheme.panel-border; border-radius: 8px;
         FocusScope { width: parent.width; height: parent.height;
-            init => { self.focus(); }
-            key-pressed(event) => { if event.text == Key.Escape { root.cancel(); return accept; } reject }
+            focus-on-click: false;
+            focus-on-tab-navigation: false;
+            init => { cancel-button.focus(); }
+            key-pressed(event) => {
+                if event.text == Key.Escape { root.cancel(); return accept; }
+                if PromptKeys.forward(event) || PromptKeys.backward(event) { return accept; }
+                reject
+            }
             VerticalLayout { padding: 20px; spacing: 14px;
                 Text { text: root.title; overflow: elide; font-size: DesktopTheme.font-heading; font-weight: 700; color: DesktopTheme.text; }
-                Button { text: Translations.cancel; clicked => { root.cancel(); } }
+                cancel-button := Button { text: Translations.cancel; clicked => { root.cancel(); } }
             }
         }
     }
@@ -29,16 +48,23 @@ export component SavePrompt inherits Rectangle {
     callback response(int);
     background: DesktopTheme.panel-background; border-width: 1px; border-color: DesktopTheme.panel-border; border-radius: 8px;
     FocusScope { width: parent.width; height: parent.height;
-        init => { self.focus(); }
-        key-pressed(event) => { if event.text == Key.Escape { root.response(2); return accept; } reject }
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        init => { cancel-button.focus(); }
+        key-pressed(event) => {
+            if event.text == Key.Escape { root.response(2); return accept; }
+            if cancel-button.has-focus && PromptKeys.forward(event) { save-button.focus(); return accept; }
+            if save-button.has-focus && PromptKeys.backward(event) { cancel-button.focus(); return accept; }
+            reject
+        }
         VerticalLayout { padding: 20px; spacing: 14px;
             Text { text: DialogsText.save-changes-title; font-size: DesktopTheme.font-heading; font-weight: 700; color: DesktopTheme.text; }
             Text { text: DialogsText.save-changes-prefix + "“" + root.name + "”" + DialogsText.save-changes-suffix; wrap: word-wrap; color: DesktopTheme.text; }
             Text { text: Translations.unsaved-changes-warning; wrap: word-wrap; color: DesktopTheme.muted-text; }
             HorizontalLayout { spacing: 8px;
-                Button { text: Translations.save; accessible-label: DialogsText.save-before-closing; clicked => { root.response(0); } }
+                save-button := Button { text: Translations.save; accessible-label: DialogsText.save-before-closing; clicked => { root.response(0); } }
                 Button { text: Translations.dont-save; accessible-label: Translations.discard-and-close; clicked => { root.response(1); } }
-                Button { text: Translations.cancel; accessible-label: Translations.cancel-closing-document; clicked => { root.response(2); } }
+                cancel-button := Button { text: Translations.cancel; accessible-label: Translations.cancel-closing-document; clicked => { root.response(2); } }
             }
         }
     }
@@ -56,15 +82,22 @@ export component PasteCanvasPrompt inherits Rectangle {
         width: 540px; height: 220px;
         background: DesktopTheme.panel-background; border-width: 1px; border-color: DesktopTheme.panel-border; border-radius: 8px;
         FocusScope { width: parent.width; height: parent.height;
-            init => { self.focus(); }
-            key-pressed(event) => { if event.text == Key.Escape { root.response(PasteCanvasChoice.cancel); return accept; } reject }
+            focus-on-click: false;
+            focus-on-tab-navigation: false;
+            init => { cancel-button.focus(); }
+            key-pressed(event) => {
+                if event.text == Key.Escape { root.response(PasteCanvasChoice.cancel); return accept; }
+                if cancel-button.has-focus && PromptKeys.forward(event) { expand-button.focus(); return accept; }
+                if expand-button.has-focus && PromptKeys.backward(event) { cancel-button.focus(); return accept; }
+                reject
+            }
             VerticalLayout { padding: 20px; spacing: 14px;
                 Text { text: Translations.paste-canvas-title; font-size: DesktopTheme.font-heading; font-weight: 700; color: DesktopTheme.text; }
                 Text { text: Translations.paste-canvas-message; wrap: word-wrap; color: DesktopTheme.text; }
                 HorizontalLayout { spacing: 8px;
-                    Button { text: Translations.paste-canvas-expand; accessible-label: Translations.paste-canvas-expand; clicked => { root.response(PasteCanvasChoice.expand); } }
+                    expand-button := Button { text: Translations.paste-canvas-expand; accessible-label: Translations.paste-canvas-expand; clicked => { root.response(PasteCanvasChoice.expand); } }
                     Button { text: Translations.paste-canvas-keep; accessible-label: Translations.paste-canvas-keep; clicked => { root.response(PasteCanvasChoice.keep); } }
-                    Button { text: Translations.cancel; accessible-label: Translations.cancel; clicked => { root.response(PasteCanvasChoice.cancel); } }
+                    cancel-button := Button { text: Translations.cancel; accessible-label: Translations.cancel; clicked => { root.response(PasteCanvasChoice.cancel); } }
                 }
             }
         }
@@ -79,8 +112,19 @@ export component SaveConfiguration inherits Rectangle {
     callback cancel();
     background: DesktopTheme.panel-background; border-width: 1px; border-color: DesktopTheme.panel-border; border-radius: 8px;
     FocusScope { width: parent.width; height: parent.height;
-        init => { self.focus(); }
-        key-pressed(event) => { if event.text == Key.Escape { root.cancel(); return accept; } reject }
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        init => { cancel-button.focus(); }
+        key-pressed(event) => {
+            if event.text == Key.Escape { root.cancel(); return accept; }
+            // Restart Slint's Tab traversal before the optional JPEG quality field.
+            if save-button.has-focus && PromptKeys.forward(event) { self.focus(); return reject; }
+            if PromptKeys.backward(event) && !save-button.has-focus && !(root.jpeg && cancel-button.has-focus) {
+                save-button.focus();
+                return accept;
+            }
+            reject
+        }
         VerticalLayout { padding: 20px; spacing: 14px;
             Text { text: DialogsText.save-configuration; font-size: DesktopTheme.font-heading; font-weight: 700; color: DesktopTheme.text; }
             Text { text: root.warning; wrap: word-wrap; color: DesktopTheme.text; }
@@ -90,8 +134,8 @@ export component SaveConfiguration inherits Rectangle {
             }
             Text { text: DialogsText.save-format-guidance; wrap: word-wrap; color: DesktopTheme.muted-text; }
             HorizontalLayout { spacing: 8px;
-                Button { text: Translations.cancel; clicked => { root.cancel(); } }
-                Button { text: Translations.save; accessible-label: Translations.confirm-format-and-save; clicked => { root.save(); } }
+                cancel-button := Button { text: Translations.cancel; clicked => { root.cancel(); } }
+                save-button := Button { text: Translations.save; accessible-label: Translations.confirm-format-and-save; clicked => { root.save(); } }
             }
         }
     }
@@ -102,14 +146,20 @@ export component FileErrorPrompt inherits Rectangle {
     callback dismiss();
     background: DesktopTheme.panel-background; border-width: 1px; border-color: DesktopTheme.panel-border; border-radius: 8px;
     FocusScope { width: parent.width; height: parent.height;
-        init => { self.focus(); }
-        key-pressed(event) => { if event.text == Key.Escape || event.text == Key.Return { root.dismiss(); return accept; } reject }
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        init => { ok-button.focus(); }
+        key-pressed(event) => {
+            if event.text == Key.Escape || event.text == Key.Return { root.dismiss(); return accept; }
+            if PromptKeys.forward(event) || PromptKeys.backward(event) { return accept; }
+            reject
+        }
         VerticalLayout { padding: 20px; spacing: 12px;
             Text { text: DialogsText.file-operation-failed; font-size: DesktopTheme.font-heading; font-weight: 700; color: DesktopTheme.text; }
             ScrollView { vertical-stretch: 1; content-width: self.visible-width;
                 Text { width: parent.width; text: root.message; wrap: word-wrap; color: DesktopTheme.error-text; }
             }
-            Button { text: Translations.ok; clicked => { root.dismiss(); } }
+            ok-button := Button { text: Translations.ok; clicked => { root.dismiss(); } }
         }
     }
 }
