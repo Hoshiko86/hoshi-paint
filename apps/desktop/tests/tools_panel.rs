@@ -26,7 +26,7 @@ fn button(ui: &impl ComponentHandle, label: &str) -> ElementHandle {
         .unwrap_or_else(|| panic!("missing button {label}"))
 }
 
-fn labels(translations: &ToolsText<'_>) -> [SharedString; 14] {
+fn labels(translations: &ToolsText<'_>) -> [SharedString; 15] {
     [
         translations.get_move_pixels(),
         translations.get_move_selection(),
@@ -37,6 +37,7 @@ fn labels(translations: &ToolsText<'_>) -> [SharedString; 14] {
         translations.get_line_curve(),
         translations.get_shapes(),
         translations.get_paint_bucket(),
+        translations.get_gradient(),
         translations.get_brush(),
         translations.get_eraser(),
         translations.get_pencil(),
@@ -48,11 +49,14 @@ fn labels(translations: &ToolsText<'_>) -> [SharedString; 14] {
 #[test]
 fn tools_start_floating_and_each_button_selects_its_tool() {
     let app = app();
+    // Leave room for all eight rows above the floating Colors panel.
+    app.ui.window().set_size(LogicalSize::new(1120., 1000.));
     app.ui.set_in_window_panels(true);
     app.ui.window().take_snapshot().unwrap();
     let text = app.ui.global::<ToolsText>();
     assert!(app.ui.get_tools_visible());
     assert_two_column_grid(&app.ui, &text);
+    assert_eq!(app.ui.global::<Translations>().get_hint_gradient(), "G");
     assert_eq!(
         button(&app.ui, &app.ui.global::<Translations>().get_tools()).accessible_checked(),
         Some(true)
@@ -176,6 +180,7 @@ fn assert_two_column_grid(ui: &impl ComponentHandle, text: &ToolsText<'_>) {
         line,
         shapes,
         bucket,
+        gradient,
         brush,
         eraser,
         pencil,
@@ -187,16 +192,17 @@ fn assert_two_column_grid(ui: &impl ComponentHandle, text: &ToolsText<'_>) {
         (select, lasso),
         (ellipse, wand),
         (line, shapes),
-        (bucket, brush),
-        (eraser, pencil),
-        (picker, stamp),
+        (bucket, gradient),
+        (brush, eraser),
+        (pencil, picker),
     ] {
         assert!((left.y - right.y).abs() < 1. && right.x > left.x);
         assert!((left.x - pixels.x).abs() < 1.);
         assert!((right.x - selection.x).abs() < 1.);
     }
     assert!(pixels.y < select.y && select.y < ellipse.y && ellipse.y < line.y);
-    assert!(line.y < bucket.y && bucket.y < eraser.y && eraser.y < picker.y);
+    assert!(line.y < bucket.y && bucket.y < brush.y && brush.y < pencil.y);
+    assert!(pencil.y < stamp.y && (stamp.x - pixels.x).abs() < 1.);
 }
 
 fn assert_tool_buttons_select(
@@ -214,6 +220,7 @@ fn assert_tool_buttons_select(
         Tool::LineCurve,
         Tool::Rectangle,
         Tool::PaintBucket,
+        Tool::Gradient,
         Tool::Brush,
         Tool::Eraser,
         Tool::Pencil,

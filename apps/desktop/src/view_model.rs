@@ -99,7 +99,10 @@ fn refresh_document(ui: &AppWindow, active: Option<&Controller>) {
                     .is_some_and(|layer| !layer.visible() || layer.opacity() != 255)),
     );
     ui.set_has_shape(
-        active.is_some() && (document.active_shape().is_some() || document.active_line().is_some()),
+        active.is_some()
+            && (document.active_shape().is_some()
+                || document.active_line().is_some()
+                || document.active_gradient().is_some()),
     );
     let has_floating = active.is_some_and(Controller::has_floating);
     ui.set_has_floating(has_floating);

@@ -13,6 +13,7 @@ Each action gets its own icon: `crosshair.svg` is Reset View, `pipette.svg` is t
 canvas Color Picker tool and `scan-eye.svg` is the Screen Picker action.
 `line-curve.svg` uses Lucide's `spline.svg`.
 The Move Selection button uses Lucide’s `square-dashed-mouse-pointer.svg` (ISC).
+The Gradient button uses Lucide’s `blend.svg` (ISC).
 
 `eye-dropper-cursor.svg` adapts Lucide's `pipette.svg`: its (2,22) tip becomes
 (3,29) after scaling by 1.2 and translating by (.6,2.6). A white 4.5px halo

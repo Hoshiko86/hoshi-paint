@@ -98,6 +98,8 @@ fn tool_letters_select_from_canvas_and_floating_windows_but_respect_about() {
         ("s", "ellipse-select"),
         ("s", "magic-wand"),
         ("f", "paint-bucket"),
+        ("g", "gradient"),
+        ("g", "gradient"),
         ("b", "paintbrush"),
         ("e", "eraser"),
         ("p", "pencil"),
@@ -119,7 +121,7 @@ fn tool_letters_select_from_canvas_and_floating_windows_but_respect_about() {
     app.history.show().unwrap();
     tap(app.history.as_ref(), "h");
     assert_eq!(ui.get_selected_tool(), "pan");
-    for text in ["z", "g", "r", "t"] {
+    for text in ["z", "r", "t"] {
         assert!(!ui.invoke_shortcut(text.into(), false, false, false, false));
     }
 

@@ -442,6 +442,7 @@ fn apply_locale_and_hints(translations: Translations<'_>, localizer: &Localizer)
     translations.set_hint_ellipse_select(tool_hint(ToolId::EllipseSelect));
     translations.set_hint_magic_wand(tool_hint(ToolId::MagicWand));
     translations.set_hint_paint_bucket(tool_hint(ToolId::PaintBucket));
+    translations.set_hint_gradient(tool_hint(ToolId::Gradient));
     translations.set_hint_line_curve(tool_hint(ToolId::LineCurve));
     translations.set_hint_shapes(tool_hint(ToolId::Shapes));
     translations.set_hint_history(hint(Command::TogglePanel(Panel::History)));
@@ -627,6 +628,7 @@ mod tests {
             "hint-commit",
             "hint-cycle-shape",
             "hint-eraser",
+            "hint-gradient",
             "hint-history",
             "hint-layer-add",
             "hint-layer-delete",

@@ -117,7 +117,8 @@ fn colors_resize_by_both_corners_and_stop_at_minimum() {
     let ui = &app.ui;
     ui.invoke_show_colors();
     flush(ui);
-    move_colors_to(ui, 80., 160.);
+    // Keep the resized bottom edge outside snapping range of the taller Tools panel.
+    move_colors_to(ui, 80., 120.);
     let start = ui.get_colors_float();
     drag(
         ui,
@@ -187,6 +188,7 @@ fn floating_tools_has_two_buttons_per_row() {
         line,
         shapes,
         bucket,
+        gradient,
         brush,
         eraser,
         pencil,
@@ -202,6 +204,7 @@ fn floating_tools_has_two_buttons_per_row() {
         text.get_line_curve(),
         text.get_shapes(),
         text.get_paint_bucket(),
+        text.get_gradient(),
         text.get_brush(),
         text.get_eraser(),
         text.get_pencil(),
@@ -214,9 +217,9 @@ fn floating_tools_has_two_buttons_per_row() {
         (select, lasso),
         (ellipse, wand),
         (line, shapes),
-        (bucket, brush),
-        (eraser, pencil),
-        (picker, stamp),
+        (bucket, gradient),
+        (brush, eraser),
+        (pencil, picker),
     ] {
         assert_eq!(left.y, right.y);
         assert!(right.x > left.x);
@@ -224,7 +227,8 @@ fn floating_tools_has_two_buttons_per_row() {
         assert_eq!(right.x, selection.x);
     }
     assert!(pixels.y < select.y && select.y < ellipse.y && ellipse.y < line.y);
-    assert!(line.y < bucket.y && bucket.y < eraser.y && eraser.y < picker.y);
+    assert!(line.y < bucket.y && bucket.y < brush.y && brush.y < pencil.y);
+    assert!(pencil.y < stamp.y && (stamp.x - pixels.x).abs() < 1.);
     button(ui, &text.get_eraser()).mock_single_click(PointerEventButton::Left);
     assert_eq!(
         app.controller.borrow().tool(),

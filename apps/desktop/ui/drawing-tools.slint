@@ -11,7 +11,7 @@ export component DrawingTools inherits Rectangle {
     in property <int> columns: 1;
     callback choose-tool(string);
     callback choose-shapes();
-    out property <length> content-height: ceil(14 / root.columns) * root.step - root.gap;
+    out property <length> content-height: ceil(15 / root.columns) * root.step - root.gap;
     out property <int> fitting-columns: clamp(floor((root.width + root.gap) / root.step), 1, 4);
     out property <length> two-column-width: 2 * root.button-size + root.gap;
     out property <float> shapes-button-left: shapes.absolute-position.x / 1px;
@@ -95,6 +95,7 @@ export component DrawingTools inherits Rectangle {
     }
     for tool[index] in [
         { id: "paint-bucket", label: ToolsText.paint-bucket, hint: Translations.hint-paint-bucket, icon: @image-url("../icons/paint-bucket.svg") },
+        { id: "gradient", label: ToolsText.gradient, hint: Translations.hint-gradient, icon: @image-url("../icons/gradient.svg") },
         { id: "paintbrush", label: ToolsText.brush, hint: Translations.hint-paintbrush, icon: @image-url("../icons/brush.svg") },
         { id: "eraser", label: ToolsText.eraser, hint: Translations.hint-eraser, icon: @image-url("../icons/eraser.svg") },
         { id: "pencil", label: ToolsText.pencil, hint: ToolsText.hint-pencil, icon: @image-url("../icons/pencil.svg") },
