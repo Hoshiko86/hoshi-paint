@@ -29,7 +29,7 @@ on:
         required: false
         default: ''
       expect_sha:
-        description: "If set, Codex fixes the PR only while its head is still this commit."
+        description: "The commit just judged: Codex fixes the PR only while its head is still this commit. Required in practice: the guard job stops a round without it."
         type: string
         required: false
         default: ''
@@ -43,7 +43,21 @@ on:
         value: ${{ jobs.fix.outputs.sha }}
 
 jobs:
+  # Every automatic round names the commit it may fix (manual /codex-fix calls
+  # agent-codex.yml directly and stays exempt): without one, stop here.
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Require the judged commit
+        env:
+          EXPECT_SHA: ${{ inputs.expect_sha }}
+        run: |
+          [[ "$EXPECT_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::No judged commit for this fix round: not fixing."; exit 1; }
+
   fix:
+    needs: guard
     permissions:
       contents: write
       pull-requests: write

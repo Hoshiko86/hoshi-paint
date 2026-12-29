@@ -134,7 +134,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ steps.pr.outputs.number }}
-        run: echo "sha=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .head.sha)" >> "$GITHUB_OUTPUT"
+        # Its own command, so a failed read fails the step: the fix rounds need
+        # this commit to refuse a PR that moved since the review.
+        run: |
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .head.sha)
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Unreadable head commit for PR $PR"; exit 1; }
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
       # Owner, 2026-12-25: reviews of PRs that touch saving, history or memory
       # (the user's work) run on Opus; everything else keeps the action's
