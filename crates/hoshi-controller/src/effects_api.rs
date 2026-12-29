@@ -1,5 +1,5 @@
 use super::{Controller, ControllerError, ParallelRenderer};
-use hoshi_core::effects::{Effect, Params, auto_level_effect, auto_level_params};
+use hoshi_core::effects::{Effect, Params, auto_level_effect, auto_level_params, defaults};
 
 impl Controller {
     /// Stretches the active layer once and saves the computed endpoints for repeat.
@@ -13,7 +13,13 @@ impl Controller {
             .get(self.document.selected_layer())
             .ok_or(hoshi_core::Error::InvalidLayer)?;
         let params = auto_level_params(layer.pixels());
-        self.begin_effect(auto_level_effect(), params)
+        let effect = auto_level_effect();
+        // The schema defaults leave all three channels at 0..=255.
+        if params == defaults(effect.schema()) {
+            self.last_effect = Some((effect, params));
+            return Ok(false);
+        }
+        self.begin_effect(effect, params)
             .and_then(|()| self.apply_effect())
             .inspect_err(|_| self.cancel_effect())
     }

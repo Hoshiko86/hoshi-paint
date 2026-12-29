@@ -470,6 +470,33 @@ fn auto_level_commits_one_step_and_repeat_reuses_the_endpoints() {
 }
 
 #[test]
+fn auto_level_skips_identity_and_repeat_replays_the_stored_params() {
+    let pixels = PixelStore::from_vec(2, 2, vec![gray(0), gray(255), gray(255), gray(0)]).unwrap();
+    let mut c = red_image();
+    c.replace_document(hoshi_core::Document::from_pixels(2, 2, 96., pixels).unwrap());
+
+    assert!(!c.auto_level().unwrap());
+    assert!(!c.has_effect_preview());
+    assert_eq!(c.document().undo_len(), 0);
+    assert_eq!(
+        c.last_effect().unwrap().history_label(),
+        HistoryLabel::AutoLevel
+    );
+
+    // Cover both black squares so recomputing would stretch gray to black.
+    c.set_tool(Tool::Pencil).unwrap();
+    c.set_primary_color(gray(128)).unwrap();
+    c.pointer_down(0., 0.).unwrap();
+    c.pointer_move(1., 1.).unwrap();
+    c.pointer_up().unwrap();
+    let painted = vec![gray(128), gray(255), gray(255), gray(128)];
+    assert_eq!(c.document().composite(false), painted);
+    assert!(!c.repeat_effect().unwrap());
+    assert_eq!(c.document().composite(false), painted);
+    assert_eq!(c.document().undo_len(), 1);
+}
+
+#[test]
 fn auto_level_uniform_layer_has_no_history_entry() {
     let mut c = red_image();
     assert!(!c.auto_level().unwrap());
