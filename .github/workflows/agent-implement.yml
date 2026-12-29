@@ -343,6 +343,8 @@ jobs:
 
             let report = '';
             try { report = fs.readFileSync(path.join(process.env.IN, 'codex-report.md'), 'utf8').slice(0, 50000); } catch {}
+            // Model text: escape HTML comments so it can't carry a hidden marker.
+            report = report.replace(/<!--/g, '&lt;!--');
             const body = `Closes #${issue}\n\nImplemented by Codex in GitHub Actions ` +
               `([run](${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId})).\n\n` +
               `## Finish report\n\n${report}`;
@@ -434,7 +436,7 @@ jobs:
               body = `✅ **Codex** opened #${process.env.PR}.`;
             } else if (process.env.QUESTION) {
               // The caller sends the question to the architect.
-              body = `❓ **Codex** stopped with a scope question (${run}):\n\n${process.env.QUESTION}`;
+              body = `❓ **Codex** stopped with a scope question (${run}):\n\n${process.env.QUESTION.replace(/<!--/g, '&lt;!--')}`;
             } else {
               const why = process.env.IMPLEMENT !== 'success' ? 'the Codex run failed'
                 : process.env.CHANGED !== 'true' ? 'Codex made no changes'
@@ -442,6 +444,7 @@ jobs:
                   'The changes are saved in the run for 7 days: "Re-run failed jobs" retries only the publish step';
               let report = '';
               try { report = require('fs').readFileSync(process.env.REPORT, 'utf8').trim().slice(0, 50000); } catch {}
+              report = report.replace(/<!--/g, '&lt;!--');
               body = `❌ **Codex** did not open a PR: ${why}. See the ${run}. @Hoshiko86` +
                 (report ? `\n\n<details><summary>Codex's report</summary>\n\n${report}\n\n</details>` : '');
               await github.rest.issues.addLabels({ owner, repo, issue_number, labels: ['needs-owner'] });
