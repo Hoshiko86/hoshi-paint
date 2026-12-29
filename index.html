@@ -171,7 +171,7 @@ document.addEventListener("click", (e) => {
 
 // "[PASTE-3] Paste into New Layer" → "Paste into New Layer"
 const plainTitle = (t) => (t || "").replace(/^\s*\[[^\]]*\]\s*/, "") || "Untitled";
-const OUTCOME = { accepted: "Accepted, fixed in the PR", resolved: "Already fixed", declined: "Declined (risk accepted)", deferred: "Deferred to an issue" };
+const OUTCOME = { accepted: "Accepted, fixed in the PR", resolved: "Already fixed", declined: "Declined", deferred: "Deferred to an issue" };
 
 function auditorPanel(a) {
   const title = "<h3>Independent auditor</h3>";
@@ -181,13 +181,13 @@ function auditorPanel(a) {
   const where = (x) => `<a href="${esc(x.audit || x.url)}">${x.number ? `#${x.number} ` : ""}${esc(plainTitle(x.title))}</a>`;
   const finding = (f) => `<li><span class="sev sev-${esc(f.severity || "none")}">${esc(f.severity || "?")}</span><div>
     ${esc(f.summary || `Finding ${f.id}`)}
-    <small>${where(f)} · ${esc(OUTCOME[f.disposition] || "Not answered yet")}${f.issue ? ` <a href="${esc(f.audit.replace(/\/(pull|issues)\/.*$/, ""))}/issues/${f.issue}">#${f.issue}</a>` : ""}</small></div></li>`;
+    <small>${where(f)} · ${esc(f.owner ? "Held for the owner" : OUTCOME[f.disposition] || "Not answered yet")}${f.issue ? ` <a href="${esc(f.audit.replace(/\/(pull|issues)\/.*$/, ""))}/issues/${f.issue}">#${f.issue}</a>` : ""}</small></div></li>`;
   const audit = (r) => `<li><div>${where(r)}
     <small>${esc((r.date || "").slice(0, 10))} · ${r.result === "evaluated" ? `${r.findings ?? 0} finding${r.findings === 1 ? "" : "s"}` : "Not evaluated"}${r.tokens == null ? "" : ` · ${fmt(r.tokens, 0)} tokens`}</small></div></li>`;
   const findings = a.findings || [];
   return `<div class="panel">${title}
     <p class="muted">${a.evaluated} PR${a.evaluated === 1 ? "" : "s"} audited in ${a.window_days} days${a.not_evaluated ? `, ${a.not_evaluated} not evaluated` : ""}. ${total} finding${total === 1 ? "" : "s"}: <b>${s.high} high</b>, ${s.medium} medium, ${s.low} low.</p>
-    <p class="muted">${d.accepted} fixed in their PR · ${d.resolved} already fixed · ${d.deferred} deferred to issues${a.deferred_unfiled ? ` (<b>${a.deferred_unfiled} without an issue</b>)` : ""} · ${d.declined} declined.
+    <p class="muted">${d.accepted} fixed in their PR · ${d.resolved} already fixed · ${d.deferred - (a.owner_held || 0) - (a.deferred_unfiled || 0)} deferred to issues${a.owner_held ? ` · ${a.owner_held} held for the owner` : ""}${a.deferred_unfiled ? ` · <b>${a.deferred_unfiled} deferred without an issue</b>` : ""} · ${d.declined} declined.
       Architect's own view: ${n.new_valid} were new and valid, ${n.already_known} already known, ${n.new_invalid} wrong.</p>
     ${findings.length ? `<h4>Findings, newest first</h4>${pager("findings", findings, finding)}` : ""}
     ${a.audits.length ? `<h4>Audited PRs</h4>${pager("audits", a.audits, audit)}` : ""}

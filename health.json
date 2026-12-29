@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-29T02:08:00+00:00",
+ "generated": "2026-12-29T03:06:12+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "56a9c74",
+ "sha": "cd43a3d",
  "metrics": {
   "coverage": {
    "crates": [
@@ -32,9 +32,9 @@
    ],
    "percent": 95.05,
    "source": {
-    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52418727193",
-    "sha": "a469764",
-    "date": "2026-12-29T00:40:00Z"
+    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52427905778",
+    "sha": "56a9c74",
+    "date": "2026-12-29T01:47:32Z"
    },
    "ok": true
   },
@@ -48,7 +48,7 @@
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 765
+     "count": 767
     },
     {
      "kind": "UI (headless)",
@@ -63,18 +63,18 @@
     {
      "kind": "Tooling",
      "what": "xtask and scripts/ tests",
-     "count": 275
+     "count": 276
     }
    ],
-   "total": 1806,
+   "total": 1809,
    "ci": {
     "executed": 1587,
     "failures": 0,
-    "seconds": 59.6,
+    "seconds": 47.0,
     "source": {
-     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52418727193",
-     "sha": "a469764",
-     "date": "2026-12-29T00:40:00Z"
+     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52427905778",
+     "sha": "56a9c74",
+     "date": "2026-12-29T01:47:32Z"
     }
    },
    "ok": true
@@ -517,14 +517,14 @@
    "done_percent": 40.9,
    "as_of": "2026-12-28",
    "doc_changed": "2026-12-28T23:39:20Z",
-   "merged_since": 8,
+   "merged_since": 11,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 440,
+    "issues": 443,
     "with_questions": 57,
-    "percent_clean": 87.0,
+    "percent_clean": 87.1,
     "questions": 69,
     "owner_pings": 24,
     "worst": [
@@ -591,10 +591,22 @@
     ]
    },
    "cycle": {
-    "closed": 362,
+    "closed": 363,
     "median_hours": 0.77,
-    "p85_hours": 3.96,
+    "p85_hours": 4.06,
     "in_progress": [
+     {
+      "number": 1252,
+      "title": "[GRAD-1] Gradient math in core: types, repeat, modes, smooth write",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1252",
+      "started": "2026-12-29T02:24:43+00:00"
+     },
+     {
+      "number": 1248,
+      "title": "[OPEN-2] Open files in the background with Cancel",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1248",
+      "started": "2026-12-29T02:24:39+00:00"
+     },
      {
       "number": 1247,
       "title": "[OPEN-1] Cap empty tile records when opening a project",
@@ -606,6 +618,12 @@
       "title": "[MSEL-4] Move Selection skips history when the area is unchanged",
       "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1246",
       "started": "2026-12-29T01:04:06+00:00"
+     },
+     {
+      "number": 1245,
+      "title": "[FX-NOISE] Reduce Noise weights neighbors by alpha",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1245",
+      "started": "2026-12-29T03:01:16+00:00"
      },
      {
       "number": 1239,
@@ -624,25 +642,9 @@
       "title": "[FX-FLOAT] Effects keep floating pixels staged until Apply",
       "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1237",
       "started": "2026-12-28T01:54:32+00:00"
-     },
-     {
-      "number": 1093,
-      "title": "[FX-HIDDEN] Adjustments keep the hidden color under fully transparent pixels",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1093",
-      "started": "2026-12-26T09:06:03+00:00"
      }
     ],
     "recent": [
-     {
-      "number": 1153,
-      "title": "[PERF-7] Magic Wand fills whole rows instead of one pixel at a time",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1153",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-27T03:09:57+00:00",
-      "closed": "2026-12-27T04:45:26+00:00",
-      "cycle_hours": 1.59
-     },
      {
       "number": 1124,
       "title": "[FMT-1] Save .hoshi version 3: lz4 tiles, room for 16-bit, linear light and extension chunks (ADR 0020)",
@@ -932,6 +934,16 @@
       "started": "2026-12-27T06:23:19+00:00",
       "closed": "2026-12-29T00:39:01+00:00",
       "cycle_hours": 42.26
+     },
+     {
+      "number": 1093,
+      "title": "[FX-HIDDEN] Adjustments keep the hidden color under fully transparent pixels",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1093",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-26T09:06:03+00:00",
+      "closed": "2026-12-29T02:42:41+00:00",
+      "cycle_hours": 65.61
      }
     ]
    },
@@ -999,9 +1011,9 @@
     "last": "success"
    },
    "together": {
-    "merges": 242,
-    "unseen": 100,
-    "percent": 41.3,
+    "merges": 245,
+    "unseen": 103,
+    "percent": 42.0,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -1057,38 +1069,38 @@
    "minutes": [
     {
      "job": "Linux",
-     "median": 6.93,
-     "runs": 8
+     "median": 6.68,
+     "runs": 9
     },
     {
      "job": "Windows",
-     "median": 11.83,
-     "runs": 8
+     "median": 12.2,
+     "runs": 9
     },
     {
      "job": "ci-ok",
      "median": 0.05,
-     "runs": 8
+     "runs": 9
     },
     {
      "job": "coverage",
-     "median": 8.21,
-     "runs": 8
+     "median": 8.3,
+     "runs": 9
     },
     {
      "job": "macOS",
-     "median": 10.09,
-     "runs": 8
+     "median": 9.87,
+     "runs": 9
     },
     {
      "job": "plan",
      "median": 0.27,
-     "runs": 8
+     "runs": 9
     },
     {
      "job": "project-sync-tests",
      "median": 0.08,
-     "runs": 8
+     "runs": 9
     }
    ],
    "ok": true
@@ -1096,14 +1108,14 @@
   "reviews": {
    "first_pass": {
     "reviewed": 294,
-    "ready_first": 276,
-    "percent": 93.9
+    "ready_first": 275,
+    "percent": 93.5
    },
    "stuck": {
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.23,
-    "merged": 282
+    "merged": 281
    },
    "ok": true
   },
@@ -1111,10 +1123,50 @@
    "window_days": 90,
    "audits": [
     {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1268#issuecomment-8172659663",
+     "result": "evaluated",
+     "commit": "aca4fe1b4139f8f22711dfe994da384cc9934d16",
+     "tokens": 94389,
+     "date": "2026-12-29T03:12:00Z",
+     "number": 1268,
+     "title": "[OPEN-2] Open files in the background with Cancel",
+     "findings": 5
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1262#issuecomment-8172011297",
+     "result": "evaluated",
+     "commit": "6cbea734669b09f18fef21b7adb5906369612f70",
+     "tokens": 71784,
+     "date": "2026-12-29T02:41:22Z",
+     "number": 1262,
+     "title": "Audit fix round: fix only the commit the audit and review judged",
+     "findings": 3
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1262#issuecomment-8171837202",
+     "result": "evaluated",
+     "commit": "331d50ea88d1573854ccf30584ed7e623aa5509d",
+     "tokens": 61462,
+     "date": "2026-12-29T02:33:03Z",
+     "number": 1262,
+     "title": "Audit fix round: fix only the commit the audit and review judged",
+     "findings": 3
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1262#issuecomment-8171681207",
+     "result": "evaluated",
+     "commit": "2e722f40285e19aec0260e536eb5f1575fcf5ba6",
+     "tokens": 62124,
+     "date": "2026-12-29T02:25:32Z",
+     "number": 1262,
+     "title": "Audit fix round: fix only the commit the audit and review judged",
+     "findings": 3
+    },
+    {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1258#issuecomment-8171479603",
      "result": "evaluated",
      "commit": "4f5a7a600e9c2adc8f094078ad3ced25df076815",
-     "tokens": null,
+     "tokens": 69201,
      "date": "2026-12-29T02:16:02Z",
      "number": 1258,
      "title": "[OPEN-1] Cap empty tile records when opening a project",
@@ -2241,26 +2293,27 @@
      "findings": 6
     }
    ],
-   "evaluated": 113,
+   "evaluated": 117,
    "not_evaluated": 0,
    "severity": {
-    "high": 62,
-    "medium": 202,
-    "low": 91
+    "high": 66,
+    "medium": 210,
+    "low": 93
    },
    "novelty": {
-    "new_valid": 335,
-    "new_invalid": 5,
+    "new_valid": 348,
+    "new_invalid": 6,
     "already_known": 15,
     "unclear": 0
    },
    "dispositions": {
-    "accepted": 216,
+    "accepted": 223,
     "resolved": 2,
-    "declined": 13,
-    "deferred": 124
+    "declined": 14,
+    "deferred": 130
    },
    "deferred_unfiled": 0,
+   "owner_held": 0,
    "new_valid": [
     {
      "id": "F1",
@@ -3601,9 +3654,229 @@
     {
      "id": "F2",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1258#issuecomment-8171479603"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1262#issuecomment-8171681207"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1262#issuecomment-8171681207"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1262#issuecomment-8171681207"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1262#issuecomment-8171837202"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1262#issuecomment-8171837202"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1262#issuecomment-8171837202"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1262#issuecomment-8172011297"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1262#issuecomment-8172011297"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1262#issuecomment-8172011297"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1268#issuecomment-8172659663"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1268#issuecomment-8172659663"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1268#issuecomment-8172659663"
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1268#issuecomment-8172659663"
     }
    ],
    "findings": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1268#issuecomment-8172659663",
+     "number": 1268,
+     "title": "[OPEN-2] Open files in the background with Cancel",
+     "date": "2026-12-29T03:12:00Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "Each open spawns a detached thread via std::thread::spawn; a cancelled worker blocked in File::open on a FIFO stays alive while new opens start, and spawn panics if threads run out."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1268#issuecomment-8172659663",
+     "number": 1268,
+     "title": "[OPEN-2] Open files in the background with Cancel",
+     "date": "2026-12-29T03:12:00Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1269,
+     "owner": false,
+     "summary": "Cancel is only checked during file reads, so a cancelled large image keeps decoding and using CPU and the memory budget until it finishes."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1268#issuecomment-8172659663",
+     "number": 1268,
+     "title": "[OPEN-2] Open files in the background with Cancel",
+     "date": "2026-12-29T03:12:00Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1270,
+     "owner": false,
+     "summary": "check_open calls files::absolute_path (exists and canonicalize) on the UI thread, so opening a recent file on a hung network share freezes the UI before the Opening panel and Cancel appear."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1268#issuecomment-8172659663",
+     "number": 1268,
+     "title": "[OPEN-2] Open files in the background with Cancel",
+     "date": "2026-12-29T03:12:00Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "A disconnected worker produces the hardcoded English text 'open worker disconnected', wrapped as an Io error and shown as a file-access failure in both locales."
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1268#issuecomment-8172659663",
+     "number": 1268,
+     "title": "[OPEN-2] Open files in the background with Cancel",
+     "date": "2026-12-29T03:12:00Z",
+     "severity": "low",
+     "disposition": "declined",
+     "issue": null,
+     "owner": false,
+     "summary": "The Opening dialog focuses an invisible FocusScope instead of the Cancel button, so Cancel shows no focus indicator."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1262#issuecomment-8172011297",
+     "number": 1262,
+     "title": "Audit fix round: fix only the commit the audit and review judged",
+     "date": "2026-12-29T02:41:22Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "If the PR head moved and the failure status, label removal or marker comment throws, accepted findings may have no persistent merge block, and the marker-first order removes the needs-owner fallback."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1262#issuecomment-8172011297",
+     "number": 1262,
+     "title": "Audit fix round: fix only the commit the audit and review judged",
+     "date": "2026-12-29T02:41:22Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "A successful audit re-check on head B posts `before: run.created_at`, which also clears earlier open findings from audit A that the re-check never verified."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1262#issuecomment-8172011297",
+     "number": 1262,
+     "title": "Audit fix round: fix only the commit the audit and review judged",
+     "date": "2026-12-29T02:41:22Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "If the branch is force-reset to an ancestor of the audited commit while Codex works, the fix commit is still a valid fast-forward and silently restores the removed commits."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1262#issuecomment-8171837202",
+     "number": 1262,
+     "title": "Audit fix round: fix only the commit the audit and review judged",
+     "date": "2026-12-29T02:33:03Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "If the PR head lookup fails and addLabels then throws, the step exits before the audit-fix-request marker is posted, so a newer head can get Ready and merge with no open marker."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1262#issuecomment-8171837202",
+     "number": 1262,
+     "title": "Audit fix round: fix only the commit the audit and review judged",
+     "date": "2026-12-29T02:33:03Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1265,
+     "owner": false,
+     "summary": "If the owner rewinds the branch to an ancestor of the audited commit while Codex runs, the fix commit (parent = audited commit) still fast-forwards and restores the discarded commits."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1262#issuecomment-8171837202",
+     "number": 1262,
+     "title": "Audit fix round: fix only the commit the audit and review judged",
+     "date": "2026-12-29T02:33:03Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1266,
+     "owner": false,
+     "summary": "A branch rewritten after the fix push but before the re-check still gets audit-fix-resolved for the discarded fix, so a later Ready review can unblock a head lacking the fix."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1262#issuecomment-8171681207",
+     "number": 1262,
+     "title": "Audit fix round: fix only the commit the audit and review judged",
+     "date": "2026-12-29T02:25:32Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "If pulls.get fails after findings are accepted, the script throws before the audit-fix-request marker or needs-owner label is written, so a later head could merge with accepted findings outstanding."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1262#issuecomment-8171681207",
+     "number": 1262,
+     "title": "Audit fix round: fix only the commit the audit and review judged",
+     "date": "2026-12-29T02:25:32Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1263,
+     "owner": false,
+     "summary": "The fix commit is published with a non-forced updateRef, which succeeds if the branch was force-pushed back to an ancestor of the expected SHA, restoring removed commits."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1262#issuecomment-8171681207",
+     "number": 1262,
+     "title": "Audit fix round: fix only the commit the audit and review judged",
+     "date": "2026-12-29T02:25:32Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1264,
+     "owner": false,
+     "summary": "Ordinary review rounds pass no expect_sha, so a push between review and fix becomes the fix commit's parent and the re-check judges only the fix commit."
+    },
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1258#issuecomment-8171479603",
@@ -3613,6 +3886,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1260,
+     "owner": false,
      "summary": "A V3 file with many identical non-default tiles keeps one coordinate per tile while sharing one pixel buffer, so it dodges the memory budget and forces large synchronous decode and hash work on the UI thread."
     },
     {
@@ -3624,6 +3898,7 @@
      "severity": "low",
      "disposition": "deferred",
      "issue": 1261,
+     "owner": false,
      "summary": "docs/FILE_FORMAT.md does not mention the reader's new limit of 1,024 default-only tile records across all layers, so an independent encoder can write a checksummed V3 file that Hoshi rejects with InvalidData."
     },
     {
@@ -3635,6 +3910,7 @@
      "severity": "low",
      "disposition": "deferred",
      "issue": 1254,
+     "owner": false,
      "summary": "If all shards or publication fail, the Schedule page still shows the previous successful score as the last run, with only its date to show staleness."
     },
     {
@@ -3646,6 +3922,7 @@
      "severity": "low",
      "disposition": "deferred",
      "issue": 1255,
+     "owner": false,
      "summary": "Manually rerunning an older mutants.yml run after a newer score has published overwrites mutants.json with the older commit's result, dated today."
     },
     {
@@ -3657,6 +3934,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "A manual dispatch from a feature branch runs that branch's scripts/health.py with contents: write and can overwrite main's mutants.json on the health branch."
     },
     {
@@ -3668,6 +3946,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "`git commit ... || exit 0` hides commit errors, and the push retry loop exits 0 even when all four pushes fail, so nothing is published but the job is green."
     },
     {
@@ -3679,6 +3958,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The always() upload sends outcomes.json even from a failed shard, and the aggregator counts files as completed shards, so a failed shard can raise the completed count and skew the score."
     },
     {
@@ -3690,6 +3970,7 @@
      "severity": "low",
      "disposition": "deferred",
      "issue": 1253,
+     "owner": false,
      "summary": "The Schedule page derives the mutation run status from the last published score, so a failed weekly run that publishes nothing still shows the previous success."
     },
     {
@@ -3701,6 +3982,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "If all owner-decision label retries and the needs-owner fallback throw, the step aborts before the accepted-finding gate runs, so a codex/* PR with an accepted finding could merge."
     },
     {
@@ -3712,6 +3994,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1251,
+     "owner": false,
      "summary": "A later Ready verdict in agent-merge.yml removes needs-owner unconditionally, so if the owner-decision label failed and the fallback needs-owner was used, the owner-held finding (which has no issue) loses both discovery\u2026"
     },
     {
@@ -3723,6 +4006,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The dashboard's mixed fixture shows '1 deferred to issues \u00b7 1 held for the owner (1 without an issue)' although neither finding has an issue, and an unfiled ordinary deferral is labelled 'Deferred to an issue'."
     },
     {
@@ -3734,6 +4018,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1250,
+     "owner": false,
      "summary": "Mutation testing still shares the project-health concurrency group and the dashboard job needs mutants, so a longer two-wave run delays dashboard refreshes."
     },
     {
@@ -3745,6 +4030,7 @@
      "severity": "medium",
      "disposition": "declined",
      "issue": null,
+     "owner": false,
      "summary": "max-parallel 16 leaves 4 of 20 slots free; the auditor wants 10 for more headroom."
     },
     {
@@ -3756,6 +4042,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The public Schedule page still says mutation testing takes about 2.5 hours on 20 runners, which contradicts the new 3-4 hour, 16-at-a-time setting."
     },
     {
@@ -3767,6 +4054,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "If addLabels for owner-decision fails (e.g. 503), the workflow only warns, so an owner-deferred finding has no issue and no label and can go unnoticed."
     },
     {
@@ -3778,6 +4066,7 @@
      "severity": "low",
      "disposition": "deferred",
      "issue": 1244,
+     "owner": false,
      "summary": "The dashboard drops the owner flag when listing findings, so an owner deferral renders as 'Deferred to an issue' / 'deferred to issues' although no issue exists."
     },
     {
@@ -3789,6 +4078,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "On whole-repository audits the owner-decision label lands on the audit issue, but the docs say the PR gets it, so a PR-only search (is:pr label:owner-decision) misses those."
     },
     {
@@ -3800,6 +4090,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Notched Arrow and Pentagon Arrow tests check only history labels, so removing the tail notch or point would still pass."
     },
     {
@@ -3811,6 +4102,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "A live gradient is not counted as unsaved work, so Close can discard it without a prompt and Save All can skip it."
     },
     {
@@ -3822,6 +4114,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The ADR says commit writes every tile inside the selection bounds. Two small selections in opposite corners of a huge canvas would then allocate nearly every tile, against ADR 0001 \u00a73."
     },
     {
@@ -3833,6 +4126,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Rounding the gradient colour to RGBA8 before source-over compositing quantizes twice. White with alpha 0\u21921 over opaque black gives gray 128/alpha 2 instead of 85/alpha 1, which breaks ADR 0002 \u00a72b."
     },
     {
@@ -3844,6 +4138,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Storing only two resolved colours loses which palette slot each endpoint came from. When Primary and Secondary are equal, a reversed gradient looks like a normal one, and the palette-change live update at line 128 can\u2026"
     },
     {
@@ -3855,6 +4150,7 @@
      "severity": "high",
      "disposition": "deferred",
      "issue": 1237,
+     "owner": false,
      "summary": "Auto-Level calls finish_edit() before rendering, so a failed render after moving floating pixels and undoing leaves the redo branch already truncated."
     },
     {
@@ -3866,6 +4162,7 @@
      "severity": "medium",
      "disposition": "declined",
      "issue": null,
+     "owner": false,
      "summary": "Auto-Level turns zero-alpha pixels into transparent black, so a hidden colour is lost before a later Invert Alpha."
     },
     {
@@ -3877,6 +4174,7 @@
      "severity": "low",
      "disposition": "deferred",
      "issue": 1238,
+     "owner": false,
      "summary": "A layer whose computed endpoints are identity (e.g. black and white checkerboard) still renders a full second layer, which can fail near the memory limit for a no-op."
     },
     {
@@ -3888,6 +4186,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "PixelOp::apply with unvalidated Params (e.g. low = i32::MIN) overflows or divides by zero in the stretch closure for direct library callers."
     },
     {
@@ -3899,6 +4198,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "auto_level() builds its histogram before begin_effect() runs pointer_up()/finish_edit(), so a pending paste or float is committed after the endpoints were computed from the wrong pixels."
     },
     {
@@ -3910,6 +4210,7 @@
      "severity": "low",
      "disposition": "declined",
      "issue": null,
+     "owner": false,
      "summary": "A non-identity Auto-Level maps fully transparent pixels to TRANSPARENT (black RGB), discarding hidden RGB that Invert Alpha could later reveal."
     },
     {
@@ -3921,6 +4222,7 @@
      "severity": "low",
      "disposition": "deferred",
      "issue": 1236,
+     "owner": false,
      "summary": "When all endpoints are identity, Auto-Level still renders a full copy of the layer. Near the memory budget that can fail with an adjustment error even though nothing would change."
     },
     {
@@ -3932,6 +4234,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Bokeh Blur on a fully transparent disk writes transparent black, discarding hidden RGB (Invert Alpha then reveals black) and allocating tiles for sparse transparent areas."
     },
     {
@@ -3943,6 +4246,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1233,
+     "owner": false,
      "summary": "At radius 200 each worker's prefix table is ~23 MiB, so with many workers under a small memory budget the render can fail with MemoryLimit depending on CPU parallelism."
     },
     {
@@ -3954,6 +4258,7 @@
      "severity": "low",
      "disposition": "deferred",
      "issue": 1234,
+     "owner": false,
      "summary": "Bokeh Blur exposes Radius and Gamma only while the parity row lists Quality, and the row still shows \u274c after the effect shipped."
     },
     {
@@ -3965,6 +4270,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Sketch Blur gives every nonzero-alpha sample equal weight, so alpha-1 neighbours can win the percentile over an opaque pixel, contradicting ADR 0002's rule that spatial filters weigh by alpha."
     },
     {
@@ -3976,6 +4282,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1229,
+     "owner": false,
      "summary": "A huge blank canvas schedules every tile with a nonzero halo, so the Sketch Blur preview does about 2.75 trillion draws and the UI hangs with no way to cancel."
     },
     {
@@ -3987,6 +4294,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Fully transparent pixels receive neighbouring RGB while keeping alpha 0, which leaks hidden colour that Invert Alpha later reveals. ADR 0002 forbids this, and Surface Blur skips such pixels."
     },
     {
@@ -3998,6 +4306,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1227,
+     "owner": false,
      "summary": "Surface Blur at radius 100 costs O(r\u00b2) samples per pixel (about 128 billion on a 2048\u00d72048 image), and the dialog waits for each preview, so the editor can look frozen."
     },
     {
@@ -4009,6 +4318,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Weights and sums use f64, so rounding depends on sample order. A grayscale row [28,7,9] and its mirror give 10 and 9 for the same exact average of 9.5."
     },
     {
@@ -4020,6 +4330,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Fragment excludes the center sample, but path_pixel returns the original pixel when all samples are transparent, so an isolated opaque pixel stays opaque at its own position next to its four fragments."
     },
     {
@@ -4031,6 +4342,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "sin/cos residuals make 0\u00b0 and 360\u00b0 rotations (or other equivalent angles) give different pixels, e.g. alpha 128 versus 127 at (10,10) for a single opaque pixel at (18,10)."
     },
     {
@@ -4042,6 +4354,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Square Blur on a fully transparent window returns TRANSPARENT black, erasing hidden RGB and allocating tiles for sparse transparent regions."
     },
     {
@@ -4053,6 +4366,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Square Blur recomputes the vertical sums and the full horizontal window per pixel, so radius 200 on a 2048\u00b2 image costs billions of samples per preview and blocks the UI."
     },
     {
@@ -4064,6 +4378,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "In sRGB mode, averaging two linear-segment grayscale values (9 and 10) gives 9 because of the float round trip, not the half-up 10."
     },
     {
@@ -4075,6 +4390,7 @@
      "severity": "high",
      "disposition": "deferred",
      "issue": 1214,
+     "owner": false,
      "summary": "Radial Blur preview on a huge sparse canvas schedules every tile with up to 512 samples/pixel and blocks the UI with no Cancel until done."
     },
     {
@@ -4086,6 +4402,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1215,
+     "owner": false,
      "summary": "The 512-step cap undersamples long arcs (large radius, striped image), producing aliasing instead of a smooth average."
     },
     {
@@ -4097,6 +4414,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "At 360\u00b0 the inclusive sample range counts the start/end angle twice, so a full rotation weights one direction double and breaks rotational symmetry."
     },
     {
@@ -4108,6 +4426,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "On a uniformly transparent layer with hidden RGB, only the center pixel is canonicalised while others keep their RGB, so Invert Alpha reveals a black dot, violating the ADR 0002 \u00a72b uniform-layer invariant."
     },
     {
@@ -4119,6 +4438,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "On a uniform transparent layer with hidden RGB, Zoom Blur keeps that RGB only at the center pixel and sets every other pixel to Color::TRANSPARENT, breaking the uniform-layer invariant."
     },
     {
@@ -4130,6 +4450,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The 256-step cap makes long paths sample at fixed integer intervals, so alternating stripes alias (255 instead of about 128)."
     },
     {
@@ -4141,6 +4462,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1211,
+     "owner": false,
      "summary": "On a huge sparse canvas (up to 262,144 px per axis), Zoom Blur schedules every tile at up to 256 samples per pixel. The effect dialog waits synchronously before showing Cancel, so the app is effectively unusable."
     },
     {
@@ -4152,6 +4474,7 @@
      "severity": "low",
      "disposition": "deferred",
      "issue": 1212,
+     "owner": false,
      "summary": "Zoom Blur's halo() returns 1 although it reads paths across the whole layer. This works only because SourceView exposes the full layer, and a renderer that honors the margin would break it."
     },
     {
@@ -4163,6 +4486,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Prefetch reserves every affordable tile up front, so under a tight global budget the first floating-pixel mip allocation fails and that failure is cached, which makes Finish Pixels commit a lower-quality interpolation."
     },
     {
@@ -4174,6 +4498,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The pending prefetch batch holds one full TileSignature per miss but counts only pixel bytes, so a sparse project with very many layers can queue thousands of tiles whose signatures exceed the budget."
     },
     {
@@ -4185,6 +4510,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "At 50% zoom under a 64 MiB budget, prefetch fills the 16 MiB cache with base tiles, so building mips for one tile evicts the next tile in sampling order and one frame recomposites about twice as many tiles as it\u2026"
     },
     {
@@ -4196,6 +4522,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "workflow_dispatch can run speed.yml from any branch with contents:write, so branch code runs with write credentials and can overwrite main's daily point."
     },
     {
@@ -4207,6 +4534,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "move_finish_frame times pointer_up, which leaves pixels floating, so a regression in rasterizing the final placement (Finish/commit) would not show in the benchmark."
     },
     {
@@ -4218,6 +4546,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "`git commit ... || exit 0` hides real commit failures, so the run shows success while the published trend stays stale."
     },
     {
@@ -4229,6 +4558,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Nights with an unknown (None) CPU model match each other as baseline, and the sparkline mixes all CPU models, so a runner-hardware switch looks like a 100\u2192200\u2192100 ms spike."
     },
     {
@@ -4240,6 +4570,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The shared median() rounds to 2 decimals before the 25% threshold, so 3\u00d77.604 ms vs 9.504 ms is flagged slower although the exact threshold is 9.505 ms."
     },
     {
@@ -4251,6 +4582,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Luminosity curve mode computes y as 0.299r+0.587g+0.114b in floats, so neutral gray 39 gives 38.99999999999999 and a mathematically exact 58.5 rounds down to 58 instead of 59 (half-up, ADR 0002 \u00a72b)."
     },
     {
@@ -4262,6 +4594,7 @@
      "severity": "high",
      "disposition": "deferred",
      "issue": 1195,
+     "owner": false,
      "summary": "A Display P3 project opens, but Save As PNG and layer import ignore the profile, so colors shift on reopen while the document is marked saved."
     },
     {
@@ -4273,6 +4606,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "with_profile is pub and can change a document that already has history, so undo restores the old sRGB state and drops the assignment."
     },
     {
@@ -4284,6 +4618,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The is_srgb tolerance of 0.002 in linear light is about 60% of the linear value at channel 10, so a distinguishable near-black profile is treated as sRGB and its bytes are discarded."
     },
     {
@@ -4295,6 +4630,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1196,
+     "owner": false,
      "summary": "Every history checkpoint manifest embeds the full profile bytes, so a 1 MiB profile over many small edits consumes about 1 GiB of scratch disk."
     },
     {
@@ -4306,6 +4642,7 @@
      "severity": "low",
      "disposition": "deferred",
      "issue": 1197,
+     "owner": false,
      "summary": "Changes confined to color_profile.rs skip the automatic independent audit although the module validates native-file and history data."
     },
     {
@@ -4317,6 +4654,7 @@
      "severity": "low",
      "disposition": "deferred",
      "issue": 1193,
+     "owner": false,
      "summary": "A huge solid four-point star that fully covers a very large canvas with all edges outside it fails the convexity guard, so the commit takes the per-tile path and can exceed the memory budget instead of using the\u2026"
     },
     {
@@ -4328,6 +4666,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "`ulimit -v` caps each process separately, so cargo-mutants running several test binaries and child processes at once can still exhaust runner memory."
     },
     {
@@ -4339,6 +4678,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The background resource logger is never stopped by the step, so it can outlive the mutation command and hold the step's output pipes."
     },
     {
@@ -4350,6 +4690,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1188,
+     "owner": false,
      "summary": "A one-pixel polygon outline on a huge blank canvas reserves memory for the whole bounding box, since the border-strip optimization covers only Rectangle and RoundedRectangle, so the commit can fail under the budget."
     },
     {
@@ -4361,6 +4702,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Projection rounding makes mirrored pixel centres exactly half a pixel from an edge compare as 0.24999999999999717 vs 0.25000000000000017, so a hard-edged Triangle outline paints asymmetrically."
     },
     {
@@ -4372,6 +4714,7 @@
      "severity": "low",
      "disposition": "deferred",
      "issue": 1189,
+     "owner": false,
      "summary": "Counting boundary samples as inside makes the 4x4 antialiasing grid give alpha 159 instead of 128 on exact 45-degree diagonals, so Shift-constrained triangles get slightly heavy edges."
     },
     {
@@ -4383,6 +4726,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "A profile with sRGB primaries and curves but an authoritative A2B0 lookup transform (e.g. red mapped to blue) is classified as sRGB, so the tagged PNG/JPEG opens unconverted and the transform is dropped on save."
     },
     {
@@ -4394,6 +4738,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "matches_curve samples only 33 positions, so a 256-entry curve with a single wrong entry (e.g. entry 132 set to full) passes while a CMS renders a visibly different color."
     },
     {
@@ -4405,6 +4750,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Requiring a D50 wtpt rejects genuine ICC v2 sRGB profiles (e.g. HP/Java sRGB.pf) whose wtpt is D65 (~0.9505,1,1.089) while primaries are D50-adapted, so common real files are not recognized."
     },
     {
@@ -4416,6 +4762,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1181,
+     "owner": false,
      "summary": "A near-singular but invertible transform can collapse the previewed outline to zero area; committing and then cropping could create a zero-width document."
     },
     {
@@ -4427,6 +4774,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1182,
+     "owner": false,
      "summary": "copy_pixels takes bounds from the drag preview (selection_bounds) but builds its mask from the committed selection, so copying mid-drag returns transparent pixels, or a whole-canvas copy when the preview is empty."
     },
     {
@@ -4438,6 +4786,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1183,
+     "owner": false,
      "summary": "Each drag update clones contours and may run a polygon intersection before any memory reservation, so a complex selection dragged over the canvas edge can exceed the memory budget."
     },
     {
@@ -4449,6 +4798,7 @@
      "severity": "low",
      "disposition": "declined",
      "issue": null,
+     "owner": false,
      "summary": "A 180\u00b0 rotation of a symmetric outline changes the contour start vertex, so the ordered comparison in end_selection_drag records a no-op history entry and drops redo."
     },
     {
@@ -4460,6 +4810,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1176,
+     "owner": false,
      "summary": "Near the memory limit the reader drops the optional sharing index (read.rs:345), so a file saved with shared tiles can fail to reopen with MemoryLimit under the same budget."
     },
     {
@@ -4471,6 +4822,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1177,
+     "owner": false,
      "summary": "Shared duplicate tiles release their pixel reservation but keep their map entries in PixelStore.tiles. A crafted file with thousands of layers of identical tiles can use hundreds of MiB while tracked usage stays near\u2026"
     },
     {
@@ -4482,6 +4834,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The solid full-canvas shortcut (shapes.rs:109) only checks the four canvas corners, so a concave preset like Chevron covering the corners but not a notch would overwrite the whole layer."
     },
     {
@@ -4493,6 +4846,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Turning the live shape into a selection via Controller::select would commit (paint) it first, and a later failure would lose the adjustable shape."
     },
     {
@@ -4504,6 +4858,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Infallible Shape::outline() -> Vec<Point> and combine scratch reserved only for Traced inputs could bypass the memory budget for shape selections."
     },
     {
@@ -4515,6 +4870,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Cycling shape kind with A during a move/resize/rotate drag may revert on the next pointer move because the gesture holds the original kind."
     },
     {
@@ -4526,6 +4882,7 @@
      "severity": "low",
      "disposition": "declined",
      "issue": null,
+     "owner": false,
      "summary": "Auditor says the ADR leaves selection timing and interaction open while the brief fixes them."
     },
     {
@@ -4537,6 +4894,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "A resolved marker's `before` timestamp deletes every earlier open request, so a later round that fixes only some findings silently closes unrelated ones."
     },
     {
@@ -4548,6 +4906,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Audit markers are last read before the up-to-40-minute scratch re-check, so a request posted during it can be missed and the head merges with an open request."
     },
     {
@@ -4559,6 +4918,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The finish report in the PR body can contain phrases like 'fixes #42', which the merge job's keyword scan treats as an issue to close."
     },
     {
@@ -4570,6 +4930,7 @@
      "severity": "low",
      "disposition": "deferred",
      "issue": 1174,
+     "owner": false,
      "summary": "scripts/health_agents.py audit_fix_pending treats any later resolution as closing all requests, so the dashboard can disagree with the merge gate."
     },
     {
@@ -4581,6 +4942,7 @@
      "severity": "high",
      "disposition": "deferred",
      "issue": 1165,
+     "owner": false,
      "summary": "Duplicated layers share tiles in memory but are written and loaded as separate tiles, so a file saved within budget can fail to reopen with MemoryLimit."
     },
     {
@@ -4592,6 +4954,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "A full 4096x4096 V1 layer exactly fills a 64 MiB budget. Reopening then needs a further 32 B per tile for coordinate tracking, so the last tile fails with MemoryLimit."
     },
     {
@@ -4603,6 +4966,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1166,
+     "owner": false,
      "summary": "The low-memory direct_tile LZ4 path decodes byte by byte with a pixel-store lookup per byte. A file of many compressed default-colour tiles can freeze the synchronous desktop open."
     },
     {
@@ -4614,6 +4978,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "direct_tile accepts a block that ends with a match followed by an empty final literal token when the output size matches. This violates the LZ4 end-of-block rules, and the fast path may reject the same block."
     },
     {
@@ -4625,6 +4990,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "health.yml line 141 has an unquoted `run:` scalar containing `core: `, so the YAML fails to parse (I reproduced it with PyYAML: 'mapping values are not allowed here', line 141 col 43) and the health workflow cannot run."
     },
     {
@@ -4636,6 +5002,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1163,
+     "owner": false,
      "summary": "An hourly collect makes about 1,600 REST calls, which is over the 1,000 per hour per repository GITHUB_TOKEN limit. It can starve other workflows or write 'unavailable' metrics over valid history."
     },
     {
@@ -4647,6 +5014,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "scripts/health_schedule.py:161 hardcodes conclusion 'success' for mutation testing, so partial or failed runs show as green and the old score stays visible."
     },
     {
@@ -4658,6 +5026,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "describe() in scripts/health_schedule.py:148 uses a fixed January reference date. In summer the described time is an hour off from the computed next run."
     },
     {
@@ -4669,6 +5038,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The Agents workflow queries its own runs, so its card shows 'Running' (itself) rather than the last completed result."
     },
     {
@@ -4680,6 +5050,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "If schedule generation fails on first deployment, schedule.json is absent and the unconditional `git add` in agents.yml fails, which blocks the agents.json publish."
     },
     {
@@ -4691,6 +5062,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Finding keys are commit:F<n>, so after a failed round a later audit of the same commit can reuse the key F1, and a retry of the earlier round then closes the newer request."
     },
     {
@@ -4702,6 +5074,7 @@
      "severity": "high",
      "disposition": "deferred",
      "issue": 1162,
+     "owner": false,
      "summary": "Re-running a pre-migration agent-round run calls its original local agent-merge, which still treats any resolved marker as closing everything, so the cutoff can't protect that rerun."
     },
     {
@@ -4713,6 +5086,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The architect's finding id is interpolated unescaped into the declined and filed lines of the bot comment after the main text is escaped, so a multiline id can forge an audit-fix-resolved marker and clear outstanding\u2026"
     },
     {
@@ -4724,6 +5098,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The audit writes a failure to agent-review before polling that same status, so the poll reads its own failure, treats Claude's review as not Ready, and skips Codex."
     },
     {
@@ -4735,6 +5110,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "If listComments pagination throws after the failure status is written, no audit-fix-request marker exists, so a later Ready review overwrites the failure and the PR can merge with accepted findings."
     },
     {
@@ -4746,6 +5122,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Declined and deferred finding ids are interpolated unsanitized into bot comments, so a multiline model-generated id can forge a line-anchored audit-fix-resolved marker and clear accepted findings."
     },
     {
@@ -4757,6 +5134,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "JSON.stringify leaves U+2028/U+2029 raw in finding text; the single-line marker regex (/^...$/m with .) fails to match, so the gate sees no open findings."
     },
     {
@@ -4768,6 +5146,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1151,
+     "owner": false,
      "summary": "A force-push after a successful audit re-check can drop the fix while the resolved marker stays, so a later Ready review permits merging without the fix."
     },
     {
@@ -4779,6 +5158,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The audit writes a failure to agent-review (line ~408) and then polls that same context for Claude's review verdict (~448), so it reads its own failure and never sees Ready; newly accepted findings are never handed to\u2026"
     },
     {
@@ -4790,6 +5170,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "If comment pagination fails after the failure status is written, no audit-fix-request marker exists, so a later Ready review overwrites the failure and the accepted findings drop out of the merge gate."
     },
     {
@@ -4801,6 +5182,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Declined and filed finding IDs are interpolated raw into the bot comment (lines ~392, ~395); an ID containing a newline plus an audit-fix-resolved marker line is parsed as a real marker and clears earlier open findings."
     },
     {
@@ -4812,6 +5194,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "JSON.stringify leaves U+2028/U+2029 raw in marker JSON, and the readers' /^...(.*) -->$/gm does not match across those characters in JS, so the marker is invisible and a later Ready review bypasses the finding."
     },
     {
@@ -4823,6 +5206,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "If listing comments fails after the audit's accepted findings are known, the job aborts before withdrawing the ready status or writing a blocking marker, so agent-merge (which ignores audit job failures) can merge with\u2026"
     },
     {
@@ -4834,6 +5218,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "agent-codex.yml posts the model-written report verbatim as the github-actions bot, so a report containing a line like `<!-- audit-fix-resolved {} -->` is read as a real marker by agent-merge and the audit handoff,\u2026"
     },
     {
@@ -4845,6 +5230,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The audit re-check posts audit-fix-resolved for its SHA without confirming the PR still contains that commit, so if the branch was replaced mid-re-check the resolution persists though the new head lacks the fix."
     },
     {
@@ -4856,6 +5242,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "When the audit accepts nothing new but forwards older findings, it posts a request with findings:[]; agent-merge turns that into a synthetic `marker-<comment id>` that no re-check ever closes, so the PR stays blocked."
     },
     {
@@ -4867,6 +5254,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Stored finding ids are safeId(id)+'_'+7-char sha (up to 48 chars) but the handoff re-applies safeId (40 chars), so the resolved marker names truncated ids that don't match the opened ones and the request stays open."
     },
     {
@@ -4878,6 +5266,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The ADR's memory budget (flattened vertices and cell index) leaves out polygon normalization. A path that crosses itself many times can produce quadratically many intersections and allocate past the budget, risking\u2026"
     },
     {
@@ -4889,6 +5278,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The ADR claims InsertAt never changes pixels. The adaptive flattener subdivides by the control polygon, so splitting a cubic at t can move flattened vertices and flip edge pixels. Auto anchors also recompute their\u2026"
     },
     {
@@ -4900,6 +5290,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Delete and Backspace are already bound to Erase Selection and Fill Selection in both main-window.slint and shortcuts/table/edit.rs. With a selection active and a live Path, anchor removal would collide with them and\u2026"
     },
     {
@@ -4911,6 +5302,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "A bare vertex list loses the B\u00e9zier endpoint tangents that line_curve.rs uses to orient caps and arrowheads. Two cubics with the same flattened vertices but different handles would change the extracted Line/Curve's cap\u2026"
     },
     {
@@ -4922,6 +5314,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The finding id is sanitized only for `ids`, but `details` and the visible bot comment use the raw model-supplied `f.id`, so a multiline id can plant a line-start `<!-- audit-fix-resolved ... -->` that the merge gate\u2026"
     },
     {
@@ -4933,6 +5326,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "A rerun of an older successful audit re-check posts `audit-fix-resolved` with only a commit, and the merge gate treats it as closing every earlier request, including findings a later audit accepted that were never\u2026"
     },
     {
@@ -4944,6 +5338,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Each request marker stores all earlier details and the next audit concatenates every stored marker, so repeated unresolved audits grow the comment exponentially and can exceed GitHub's comment limit."
     },
     {
@@ -4955,6 +5350,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1142,
+     "owner": false,
      "summary": "An audit that accepts zero new findings returns at line 402 without looking at older open requests, so if those were already fixed with no new commit, no round starts and the merge gate stays blocked."
     },
     {
@@ -4966,6 +5362,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "An earlier audit's accepted finding F1 is open (never sent to Codex), then a later audit accepts F2 and, with the new Ready-with-open-findings status, sends only F2; the re-check judges only F2 yet its resolved marker\u2026"
     },
     {
@@ -4977,6 +5374,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1140,
+     "owner": false,
      "summary": "If a push lands after the audited commit gets its Ready status, the audit fix round runs on the newer head and its re-check judges only the fix commit, so unreviewed intervening changes can be merged."
     },
     {
@@ -4988,6 +5386,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "A V2 project near the memory budget can save as V3 and then fail to reopen, because the retained decode buffer counts against the budget while the final tile is allocated."
     },
     {
@@ -4999,6 +5398,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1135,
+     "owner": false,
      "summary": "A crafted V3 file with a huge number of compressed tiles holding only the layer default costs large decode and scan time on the UI thread without being charged to the memory budget."
     },
     {
@@ -5010,6 +5410,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The V3 payload-length limit is defined by reference to a dependency function, so a dependency change could silently change which files are accepted."
     },
     {
@@ -5021,6 +5422,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "A V3 file saved (raw fallback) under a tight memory budget can fail to reopen because read.rs tile() holds a 64 KiB decoded buffer on top of the nearly full store."
     },
     {
@@ -5032,6 +5434,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1132,
+     "owner": false,
      "summary": "A duplicated layer shares its pixel store in memory, but loading builds independent stores, so a file that saved under the budget can fail to reopen."
     },
     {
@@ -5043,6 +5446,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Save and open use infallible Vec::with_capacity, vec![0; n] and lz4 compress, so a real allocation failure aborts the process and loses unsaved work."
     },
     {
@@ -5054,6 +5458,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "ProjectError::MemoryLimit on a valid file is shown with the 'Invalid Hoshi project' prefix, suggesting corruption."
     },
     {
@@ -5065,6 +5470,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "ADR 0020 \u00a72 specifies three u8 header fields (pixel_format, blend_space, flags) before the u32 document chunk count, but the writer and reader use four zero bytes, so the first layer sits at byte 40 instead of 39 and\u2026"
     },
     {
@@ -5076,6 +5482,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "CheckedWriter::tile reserves size plus the lz4 maximum output size (over 128 KiB) as scratch, so a document that loaded under the memory budget can fail to save with MemoryLimit where V2 streamed the pixels without that\u2026"
     },
     {
@@ -5087,6 +5494,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Each compressed tile whose pixels all equal the layer default still runs 16,384 PixelStore::set calls with no resident tile allocated, so the memory budget doesn't bound the work. A hostile file with huge layers of such\u2026"
     },
     {
@@ -5098,6 +5506,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "FileError::InvalidProject(NewerFeature) renders as \"Invalid Hoshi project\" followed by the \"needs a newer Hoshi Paint\" text, in both locales. That contradicts itself for a valid file with an unsupported feature."
     },
     {
@@ -5109,6 +5518,7 @@
      "severity": "medium",
      "disposition": "declined",
      "issue": null,
+     "owner": false,
      "summary": "The model pick reads the PR's live file list, so a push landing between the pick and the review could leave an earlier commit reviewed on the default model."
     },
     {
@@ -5120,6 +5530,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The PR files endpoint returns at most 3,000 files, so a sensitive path beyond that is missed and the read-failure fallback never fires."
     },
     {
@@ -5131,6 +5542,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Blend dropdown (slice 8) depends only on slice 5, so it could ship before the BLND chunk (slice 7) and saved Multiply layers would reopen as Normal while marked clean."
     },
     {
@@ -5142,6 +5554,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "An older V3 reader skips unknown ancillary chunks and writes empty lists, so edit+save of a newer file silently drops their metadata."
     },
     {
@@ -5153,6 +5566,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "A fixed 4x4 sample grid at 12.5% zoom can miss a one-pixel stroke that the committed mip shows at alpha ~32, breaking the +/-2 promise."
     },
     {
@@ -5164,6 +5578,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The compliance audit lists Emboss, Relief and Reduce Noise as compliant, but Emboss quantizes luma per sample and truncates, Reduce Noise rounds an intermediate integer rank, and both deliberately use hidden RGB."
     },
     {
@@ -5175,6 +5590,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "ADR 0020 says unknown tile codecs return InvalidData while reserved codes 2-255 are meant to be future codecs, contradicting the NewerFeature rule."
     },
     {
@@ -5186,6 +5602,7 @@
      "severity": "high",
      "disposition": "deferred",
      "issue": 1086,
+     "owner": false,
      "summary": "Controller::begin_effect calls finish_edit, committing a floating Move Pixels placement and truncating redo history even if the effect is then cancelled."
     },
     {
@@ -5197,6 +5614,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1119,
+     "owner": false,
      "summary": "Opening Sharpen on a huge blank canvas renders synchronously with no cancel, blocking the UI."
     },
     {
@@ -5208,6 +5626,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1120,
+     "owner": false,
      "summary": "Sharpen samples straight RGBA, so RGB hidden under transparent pixels changes visible edge colour."
     },
     {
@@ -5219,6 +5638,7 @@
      "severity": "low",
      "disposition": "deferred",
      "issue": 1121,
+     "owner": false,
      "summary": "The shared effect dialog closes before apply and cancels the preview on a failed history write, so the user loses the preview and Amount despite core retaining it for retry."
     },
     {
@@ -5230,6 +5650,7 @@
      "severity": "low",
      "disposition": "declined",
      "issue": null,
+     "owner": false,
      "summary": "Sharpen omits the Paint.NET 5.0 Threshold control."
     },
     {
@@ -5241,6 +5662,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1112,
+     "owner": false,
      "summary": "Controller::begin_effect calls finish_edit first, committing floating-pixel placement and truncating redo even if the effect fails or is cancelled."
     },
     {
@@ -5252,6 +5674,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1113,
+     "owner": false,
      "summary": "Reduce Noise always has a nonzero halo, so even zero strength or a uniform huge canvas renders every pixel synchronously when the dialog opens."
     },
     {
@@ -5263,6 +5686,7 @@
      "severity": "low",
      "disposition": "declined",
      "issue": null,
+     "owner": false,
      "summary": "Hidden RGB of transparent neighbors influences the filtered color of visible pixels."
     },
     {
@@ -5274,6 +5698,7 @@
      "severity": "low",
      "disposition": "deferred",
      "issue": 1114,
+     "owner": false,
      "summary": "The effect dialog's decimal field uses locale-independent formatting and parsing, so es-ES '0,4' is not honored (ADR 0016)."
     },
     {
@@ -5285,6 +5710,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1107,
+     "owner": false,
      "summary": "Outline on a blank sparse layer turns the transparent-black background into transparent white, which differs from the source background, so render_tiles allocates every output tile (about 1 GiB at 16,384\u00b2) and bloats\u2026"
     },
     {
@@ -5296,6 +5722,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1108,
+     "owner": false,
      "summary": "At thickness 200 Outline's histogram loop does billions of samples synchronously on the UI thread during parameter edits, with no cancellation."
     },
     {
@@ -5307,6 +5734,7 @@
      "severity": "low",
      "disposition": "deferred",
      "issue": 1109,
+     "owner": false,
      "summary": "The shared Apply handler cancels the preview and closes the dialog when apply_effect fails, so a transient history or memory error loses the user's settings and rendered preview, although core keeps them for retry (ADR\u2026"
     },
     {
@@ -5318,6 +5746,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Median rank is floor(area*percentile/100), so a 9-pixel neighbourhood with 4 black and 5 white pixels at 50% picks black instead of the true median white."
     },
     {
@@ -5329,6 +5758,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1104,
+     "owner": false,
      "summary": "Median at large radii rebuilds the histogram per tile row and runs synchronously in the preview, so a radius-200 preview on a 2048x2048 image blocks the UI and cannot be cancelled."
     },
     {
@@ -5340,6 +5770,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Floating-point error (e.g. -2.2e-16) makes sample bounds checks discard endpoints for one direction but not its 180\u00b0 reverse, so centered 30\u00b0 and -150\u00b0 blurs give different edge pixels."
     },
     {
@@ -5351,6 +5782,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1101,
+     "owner": false,
      "summary": "The effect dialog renders its preview synchronously over the whole canvas, including implicit background tiles. A very large sparse canvas can freeze the UI with no way to cancel."
     },
     {
@@ -5362,6 +5794,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "On a 1\u00d7N or N\u00d71 canvas, or any canvas whose thin axis the line runs along, the 16 centered samples skip the origin, so every sample falls outside and every pixel becomes transparent."
     },
     {
@@ -5373,6 +5806,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Seeding SplitMix64 with seed ^ (y<<32|x) makes seed 1 equal seed 0 with horizontally adjacent pixels swapped, so successive noise passes with neighboring seeds are correlated."
     },
     {
@@ -5384,6 +5818,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The seed range goes to i32::MAX, but the desktop dialog carries values as f32, so seeds above 2^24 collapse into each other and the advertised max rounds up."
     },
     {
@@ -5395,6 +5830,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The halo is always 1, so even identity settings (intensity 0 or coverage 0) force a full-canvas render on a maximum-size sparse canvas and block the UI."
     },
     {
@@ -5406,6 +5842,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1093,
+     "owner": false,
      "summary": "Pixel ops zero the RGB of fully transparent pixels, so even identity Levels can lose hidden RGB and add a history entry."
     },
     {
@@ -5417,6 +5854,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1094,
+     "owner": false,
      "summary": "Crossed input/output ranges (low >= high) make Levels a silent identity, and OK still replaces Repeat Effect parameters."
     },
     {
@@ -5428,6 +5866,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1095,
+     "owner": false,
      "summary": "The shared decimal LineEdit in effect-dialog.slint:36 parses raw floats, so Spanish input like '1,5' is dropped and Apply commits the old gamma (ADR 0016 \u00a73)."
     },
     {
@@ -5439,6 +5878,7 @@
      "severity": "low",
      "disposition": "deferred",
      "issue": 1096,
+     "owner": false,
      "summary": "f64 normalization at gamma 1 can round wrong (e.g. input [0,100], output [0,50], channel 29 gives 14 not 15) and per-pixel powf is non-deterministic across platforms."
     },
     {
@@ -5450,6 +5890,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Pixelate turns fully transparent cells into transparent black, so a transparent-but-nonblack background (e.g. after Invert Alpha) differs from the retained background and allocates every tile, which can exceed the\u2026"
     },
     {
@@ -5461,6 +5902,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Pixelate reports a positive halo even for cell size 1 (identity), so render_tiles walks every canvas tile and a huge blank canvas blocks the dialog opening."
     },
     {
@@ -5472,6 +5914,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1086,
+     "owner": false,
      "summary": "begin_effect calls finish_edit, which commits a floating Move Pixels placement and truncates redo history even if the user then cancels the effect dialog."
     },
     {
@@ -5483,6 +5926,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1087,
+     "owner": false,
      "summary": "Relief on a blank transparent large canvas yields uniform opaque black, but it allocates every output tile synchronously (about 1 GiB at 16,384\u00b2) before the dialog shows."
     },
     {
@@ -5494,6 +5938,7 @@
      "severity": "low",
      "disposition": "deferred",
      "issue": 1088,
+     "owner": false,
      "summary": "When Apply fails (for example history storage is full), apps/desktop/src/effect_dialog.rs closes the dialog and cancels the preview, so the user loses the chosen angle even though the document is intact."
     },
     {
@@ -5505,6 +5950,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1082,
+     "owner": false,
      "summary": "Emboss on a blank huge layer yields uniform opaque gray, but render_tiles with halo>0 keeps the transparent background, so every tile is allocated (preview and commit), defeating sparse storage."
     },
     {
@@ -5516,6 +5962,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1083,
+     "owner": false,
      "summary": "Typing 200 in the decimal field previews 2 and 20, then silently rejects 200 (max 180), so Apply commits 20\u00b0; decimal parsing is also not locale-aware."
     },
     {
@@ -5527,6 +5974,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Equivalent angles (-180 vs +180) give different pixels because cos residuals (~1e-16) truncate across integer boundaries in saturating_i32."
     },
     {
@@ -5538,6 +5986,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Hue/Saturation with default parameters (0,100,0) still zeroes RGB under fully transparent pixels because the a==0 check runs before the identity check, so (12,34,56,0) becomes (0,0,0,0)."
     },
     {
@@ -5549,6 +5998,7 @@
      "severity": "medium",
      "disposition": "declined",
      "issue": null,
+     "owner": false,
      "summary": "Source hue is truncated to whole degrees in rotate_hue, so lightness-only changes quantize saturated gradients, for example (255,0,0) to (255,4,0) all map to (255,2,2) at parameters (0,100,1)."
     },
     {
@@ -5560,6 +6010,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Request text before the first bullet is dropped when numbering fixes, so an unbulleted fix followed by a bulleted one gets no ID and can be overlooked while every ID check passes."
     },
     {
@@ -5571,6 +6022,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The model's free-form comment is posted by the bot, so a line like `<!-- audit-fix-resolved {...} -->` in it counts as a resolution marker in agent-merge.yml:126-130 and can unlock the merge without a real audit\u2026"
     },
     {
@@ -5582,6 +6034,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The no-`fixes`-on-the-last-round rule exists only in the prompt (line 165); a schema-valid `fixes` verdict on round 3 or the single audit round is dispatched or promised with no round to run it."
     },
     {
@@ -5593,6 +6046,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "An open result with an empty `fix` yields a bare `- ` request that loses the instruction, and the top-level `fixes` field is not tied to the checked results, so escalation and dispatch can disagree."
     },
     {
@@ -5604,6 +6058,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Evidence is required only for withdrawals, so a `done` result with empty evidence passes and an audit round emits audit-fix-resolved unverified; withdrawal evidence may also be missing from the published comment."
     },
     {
@@ -5615,6 +6070,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Alpha is accumulated as weight*a*a/255, so a uniform layer with alpha 128 blurs to alpha 64 (alpha 15 to 0), losing opacity where a blur should leave a uniform area unchanged."
     },
     {
@@ -5626,6 +6082,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1060,
+     "owner": false,
      "summary": "Every output row rebuilds all vertical column sums, and the render traverses the whole canvas even with no allocated tiles, so radius 200 on a huge sparse canvas takes unbounded synchronous time."
     },
     {
@@ -5637,6 +6094,7 @@
      "severity": "low",
      "disposition": "deferred",
      "issue": 1061,
+     "owner": false,
      "summary": "The default sRGB path uses platform-dependent powf in encode(), so output could differ by 1 level across OSes near quantization boundaries."
     },
     {
@@ -5648,6 +6106,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "flatten_for_export_with accepts pixels staged before finish_edit(); with a pending editable rectangle or wrong-sized input it commits the edit, then replaces it with stale pixels or fails with InvalidDimensions after\u2026"
     },
     {
@@ -5659,6 +6118,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1055,
+     "owner": false,
      "summary": "With floating pixels and redo available, flatten_for_save_with publishes finish_pixels as its own checkpoint, so a failed second archive leaves floating pixels committed and redo lost."
     },
     {
@@ -5670,6 +6130,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Sepia at 0% intensity on a zero-alpha pixel returns TRANSPARENT, wiping hidden RGB (e.g. transparent white becomes black) and creating a lossy history entry."
     },
     {
@@ -5681,6 +6142,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Sepia calls f64 powf per pixel, which ADR 0002 line 117-118 says must use lookup tables or libm because libms differ across platforms."
     },
     {
@@ -5692,6 +6154,7 @@
      "severity": "low",
      "disposition": "deferred",
      "issue": 1053,
+     "owner": false,
      "summary": "Posterize is not idempotent at some level counts (17 levels: 16 maps to 15, then to 0), so re-applying the same settings drops more colors."
     },
     {
@@ -5703,6 +6166,7 @@
      "severity": "low",
      "disposition": "deferred",
      "issue": 1050,
+     "owner": false,
      "summary": "When the post-save flatten fails under memory pressure, the tab keeps the staged flat snapshot as its saved baseline, holding memory, so Save retries the same flatten and can fail again."
     },
     {
@@ -5714,6 +6178,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "A re-check marks ready with fewer or duplicate results than requested fixes, so an omitted fix can reach merge."
     },
     {
@@ -5725,6 +6190,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Validation is skipped when the verdict is fixes, so a round can withdraw fix A without evidence and the next round never sees it."
     },
     {
@@ -5736,6 +6202,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Accepted audit IDs are parsed from formatted prose, so an ID like **F2** is missed and ready is emitted with only F1 done, clearing both findings."
     },
     {
@@ -5747,6 +6214,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Downgrading ready to needs_owner keeps the original Ready headline, so agent-claude.yml:67 sees Ready and starts another paid review on the next push."
     },
     {
@@ -5758,6 +6226,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "When audit token collection fails but other OpenAI runs report tokens, the audit shows $0.00 and its share is spread over the other roles."
     },
     {
@@ -5769,6 +6238,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The re-check schema makes `withdrawn` optional, so a Claude comment that withdraws a fix in prose only passes validation and, on an audit round, still emits `audit-fix-resolved`."
     },
     {
@@ -5780,6 +6250,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The reviewer finds the fixer's report as the newest PR comment whose first line mentions Codex or Gemini, so any commenter (or an overlapping round) can plant a report the reviewer then trusts."
     },
     {
@@ -5791,6 +6262,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The `audit-cost` job can fail on an API error, and that failed check is not exempt in agent-merge or agent-claude, so a bookkeeping failure can block an eligible PR."
     },
     {
@@ -5802,6 +6274,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Spend collection reads only PR comments, so token counts recorded in manual-audit issue bodies are missed and that cost is attributed to other OpenAI roles."
     },
     {
@@ -5813,6 +6286,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The scope check reuses the dispatcher's reservation of whole directories for brace lists as if they were explicit scope, so sibling files outside a two-file brace list go unreported."
     },
     {
@@ -5824,6 +6298,7 @@
      "severity": "high",
      "disposition": "deferred",
      "issue": 1043,
+     "owner": false,
      "summary": "Restoring History after a modal re-runs pointer_up(), so a selection drag that failed on a full history disk can re-raise the error dialog repeatedly."
     },
     {
@@ -5835,6 +6310,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1044,
+     "owner": false,
      "summary": "A layer drag held across Ctrl+Tab document activation can drop onto the newly active document and move the wrong layer."
     },
     {
@@ -5846,6 +6322,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1045,
+     "owner": false,
      "summary": "After closing the last dirty document with Don't Save, show_layers refuses to open without a document, so the Layers preference is lost and may be persisted as closed."
     },
     {
@@ -5857,6 +6334,7 @@
      "severity": "low",
      "disposition": "deferred",
      "issue": 1046,
+     "owner": false,
      "summary": "Restoring Colors after a modal resets the Original swatches to the current colors, so the user loses the comparison and the Restore action."
     },
     {
@@ -5868,6 +6346,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Two agent-merge runs for the same PR head (review and CI triggers) share one scratch branch name in the un-serialised recheck job, so one can reset or delete the branch under the other and both re-checks fail."
     },
     {
@@ -5879,6 +6358,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The no-verdict comment says to re-run failed jobs, but needs-owner stays on the PR, so even a passing retry's merge job skips and the PR stays stuck."
     },
     {
@@ -5890,6 +6370,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Lint output from PR code is posted verbatim in a github-actions[bot] comment, and auditOpen() matches `<!-- audit-fix-... -->` lines anywhere in bot comments, so a diagnostic line can flip the audit-open state."
     },
     {
@@ -5901,6 +6382,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The log excerpt is bounded by line count only, so long lines can exceed GitHub's 65,536-character comment limit; createComment then throws before addLabels and the PR gets neither a comment nor needs-owner."
     },
     {
@@ -5912,6 +6394,7 @@
      "severity": "high",
      "disposition": "deferred",
      "issue": 1038,
+     "owner": false,
      "summary": "save_to calls self.finish() (documents.rs:178) before staging, so floating pixels or an idle selection are committed as a history checkpoint that truncates redo even when the export later fails."
     },
     {
@@ -5923,6 +6406,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1039,
+     "owner": false,
      "summary": "When the post-write flatten checkpoint fails, save_flat returns Ok while the tab stays dirty, so a queued Close or Exit via Manager::saved() discards the layered document without warning."
     },
     {
@@ -5934,6 +6418,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1040,
+     "owner": false,
      "summary": "The staged composite is held while flatten_for_export computes a second composite, so near the memory budget the export succeeds but the checkpoint fails because two copies are needed at once."
     },
     {
@@ -5945,6 +6430,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1036,
+     "owner": false,
      "summary": "A pending Line/Curve (or shape) preview that commits to a no-op still makes the tab dirty, so Save All queues and rewrites an unchanged animated PNG as a static one, losing frames."
     },
     {
@@ -5956,6 +6442,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1030,
+     "owner": false,
      "summary": "The compare API caps files at 300, so a huge PR whose guarded file falls past the cap skips the audit silently."
     },
     {
@@ -5967,6 +6454,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 1031,
+     "owner": false,
      "summary": "The synchronize check counts any comment starting with the audit marker, so a third party can pre-post one and suppress the first audit."
     },
     {
@@ -5978,6 +6466,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The controller alternatives match only `history_api.rs` and `image_api.rs`, so splitting them into directories would drop them from the audit, contradicting the new comment."
     },
     {
@@ -5989,6 +6478,7 @@
      "severity": "low",
      "disposition": "deferred",
      "issue": 1010,
+     "owner": false,
      "summary": "A MenuCommands global keeps menu items in main-window.slint, so two tasks adding items to different menus still collide on that file under the dispatcher's file-overlap rule."
     },
     {
@@ -6000,6 +6490,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The ADR puts the duplicate-key and same-files checks in xtask, but a desktop-only PR runs only desktop tests, so a misplaced translation can pass PR CI and fail after merge."
     },
     {
@@ -6011,6 +6502,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Two green PRs that each edit a different per-menu shortcut table can assign the same chord, because the merge recheck runs only lint. Dispatch then silently picks the first binding."
     },
     {
@@ -6022,6 +6514,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The ADR requires every locale to have identical keys per file, but locales have different plural forms (Russian _few and _many, Japanese no _one), so the check would reject valid catalogs."
     },
     {
@@ -6033,6 +6526,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The English-literal and accessibility scanners read only the top level of ui/. Files moved to ui/text/, ui/state/ or ui/menus/ would escape them, so hardcoded copy or unlabelled controls could slip through."
     },
     {
@@ -6044,6 +6538,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The slice list leaves out existing consumers. Tests include en-US.json and es-ES.json directly (image_settings.rs:277, layers_panel.rs:601), the loader needs each new file registered, and localization.rs and\u2026"
     },
     {
@@ -6055,6 +6550,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 997,
+     "owner": false,
      "summary": "Import with a live shape/line commits it via finish_edit() before core import can fail on padding/memory, leaving the shape permanent and redo discarded."
     },
     {
@@ -6066,6 +6562,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "import_file always flattens, so a single-layer PNG loses RGB under zero alpha (canonicalised to black) and allocates a second dense tile set."
     },
     {
@@ -6077,6 +6574,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 998,
+     "owner": false,
      "summary": "Flattening a sparse project with tens of thousands of visible layers and one dense layer costs billions of layer visits on the UI thread."
     },
     {
@@ -6088,6 +6586,7 @@
      "severity": "low",
      "disposition": "declined",
      "issue": null,
+     "owner": false,
      "summary": "Import calls prepare(), which closes adjustment panels even if the import then fails."
     },
     {
@@ -6099,6 +6598,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "A filename whose stem is blank after truncation (e.g. ' .png') yields an empty layer name, so the batch aborts with InvalidLayerName."
     },
     {
@@ -6110,6 +6610,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "commit_stroke writes every covered pixel into the cloned store before selection clipping, so a tiny selection on a huge canvas allocates tiles for the whole stroke and can fail at commit after a preview that succeeded."
     },
     {
@@ -6121,6 +6622,7 @@
      "severity": "low",
      "disposition": "deferred",
      "issue": 993,
+     "owner": false,
      "summary": "has_transparency_fast ignores an active stroke (sampler.stroke), so an opaque stroke preview over an empty layer is reported as transparent."
     },
     {
@@ -6132,6 +6634,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The clone-stamp history test checks only the in-memory label, so it would pass if disk-backed undo/redo restored wrong pixels."
     },
     {
@@ -6143,6 +6646,7 @@
      "severity": "low",
      "disposition": "deferred",
      "issue": 981,
+     "owner": false,
      "summary": "The English-literal guard skips every file named tests.rs, so a future production module with that name would escape scanning."
     },
     {
@@ -6154,6 +6658,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "import_layer calls self.commit() first, so floating pixels are committed and the redo branch truncated even when the core import then fails (e.g. memory limit)."
     },
     {
@@ -6165,6 +6670,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "With an idle selection tool and a selection present, commit() deselects (gesture_api.rs:79-87), so a fitting import loses the selection and a growing import adds an extra DeselectAll history entry."
     },
     {
@@ -6176,6 +6682,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The composite cache is cleared by sync_size only after core import_layer succeeds, so a full cache can make a growing import fail for memory it could have freed."
     },
     {
@@ -6187,6 +6694,7 @@
      "severity": "high",
      "disposition": "deferred",
      "issue": 965,
+     "owner": false,
      "summary": "Pasted polygons reuse SelectionShape::Traced, whose memory estimate assumes grid-aligned Magic Wand contours, so crafted self-crossing input can make clipping output far exceed the reservation and exhaust memory."
     },
     {
@@ -6198,6 +6706,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "A polygon with a finite but out-of-range coordinate such as f64::MAX passes the controller check, so finish_edit() commits a live edit before core returns InvalidShape and the document has changed despite the error."
     },
     {
@@ -6209,6 +6718,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 966,
+     "owner": false,
      "summary": "The paste path copies all contours and points before validating coordinates or reserving against the shared memory budget, so an oversized input can allocate heavily before rejection."
     },
     {
@@ -6220,6 +6730,7 @@
      "severity": "high",
      "disposition": "deferred",
      "issue": 953,
+     "owner": false,
      "summary": "Tab::dirty() ignores an active Line/Curve edit, so closing or Save All on an otherwise clean document with a live line discards or skips it without prompting."
     },
     {
@@ -6231,6 +6742,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 954,
+     "owner": false,
      "summary": "The second-opinion guarded-path regex covers apps/desktop/src/documents.rs but not the new documents/save.rs, so save-only PRs skip the audit."
     },
     {
@@ -6242,6 +6754,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 955,
+     "owner": false,
      "summary": "A failed flattened export (PNG etc.) after an undo has already truncated the redo branch via flatten_for_export; undo rollback restores layers but not the lost redo entries."
     },
     {
@@ -6253,6 +6766,7 @@
      "severity": "high",
      "disposition": "deferred",
      "issue": 940,
+     "owner": false,
      "summary": "A tab with an uncommitted Line/Curve edit counts as clean, so closing or Save All skips it and drops the drawing."
     },
     {
@@ -6264,6 +6778,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 941,
+     "owner": false,
      "summary": "Exporting an undone layered document to a flat format flattens first, which truncates the redo branch before the write. A failed write cannot restore it."
     },
     {
@@ -6275,6 +6790,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 942,
+     "owner": false,
      "summary": "The audit trigger regex at agent-second-opinion.yml:86 matches only apps/desktop/src/workspace.rs, so PRs that change only workspace/documents.rs (the save code) skip the ADR 0018 audit."
     },
     {
@@ -6286,6 +6802,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 943,
+     "owner": false,
      "summary": "Saving or switching tabs with a selection tool active calls Controller::commit, which also deselects. That adds an unrelated history entry and truncates redo even if the save fails."
     },
     {
@@ -6297,6 +6814,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 923,
+     "owner": false,
      "summary": "The audit trigger regex in agent-second-opinion.yml matches project.rs but not the new crates/hoshi-core/src/project/read.rs, so a future PR touching only the .hoshi reader would skip the ADR 0018 audit."
     },
     {
@@ -6308,6 +6826,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 908,
+     "owner": false,
      "summary": "Paste into New Image calls new_image(), whose add() runs finish()/commit() on the previous tab (deselecting it and dropping redo history); if the paste then fails, rollback restores only tab, id and counter, so the\u2026"
     },
     {
@@ -6319,6 +6838,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 909,
+     "owner": false,
      "summary": "Pasting a pixel such as (255,0,0,0) into a new image yields (0,0,0,0), because the floating compositor returns the base whenever source alpha is 0 (floating/sampling.rs:102), so stored RGB is lost."
     },
     {
@@ -6330,6 +6850,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The 32-document limit is checked at shortcuts.rs:545 after the clipboard is read and decoded at line 591, so a full workspace still decodes a possibly huge image and may report a memory error instead of the document\u2026"
     },
     {
@@ -6341,6 +6862,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 884,
+     "owner": false,
      "summary": "A save picker result without an extension (e.g. `art`) gets `.hoshi` appended after the OS overwrite prompt, so an existing `art.hoshi` can be replaced without confirmation. The behavior predates this move-only refactor."
     },
     {
@@ -6352,6 +6874,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 885,
+     "owner": false,
      "summary": "The audit guard regex lists only `apps/desktop/src/documents.rs`, so a PR that changes only `documents/dialogs.rs` or other extracted modules skips the automatic audit required by ADR 0018."
     },
     {
@@ -6363,6 +6886,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "paste_into_new_layer with a blank name or at the layer limit commits live edits first, truncating the redo branch before returning an error."
     },
     {
@@ -6374,6 +6898,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "An oversized paste during a rectangle drag commits and clears the preview, then returns before clear_gesture(), leaving a stale gesture that errors or starts a second shape on the next move."
     },
     {
@@ -6385,6 +6910,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "paste_into_new_layer accepts a 129-character name that Add, Duplicate and Rename Layer reject, because only core's byte limit applies."
     },
     {
@@ -6396,6 +6922,7 @@
      "severity": "low",
      "disposition": "deferred",
      "issue": 880,
+     "owner": false,
      "summary": "Pasting a fully transparent 262,144 x 262,144 sparse source iterates every pixel (about 68.7 billion) though no tiles are allocated, so the paste cannot be interrupted."
     },
     {
@@ -6407,6 +6934,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 872,
+     "owner": false,
      "summary": "The second-opinion guard regex only matches apps/desktop/src/files.rs, so a future PR touching only files/save.rs or files/decode.rs (the saving path) skips the independent audit."
     },
     {
@@ -6418,6 +6946,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 873,
+     "owner": false,
      "summary": "On Unix, save_atomic reports an error if sync_parent fails after persist has already replaced the destination, and workspace then undoes the flatten while the new file is on disk."
     },
     {
@@ -6429,6 +6958,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 874,
+     "owner": false,
      "summary": "Undo an edit, then run a multilayer PNG export that fails. The flatten checkpoint truncates the redo branch, and undoing the flatten does not bring that branch back, so the redo states are lost."
     },
     {
@@ -6440,6 +6970,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "A main CI run concluded `cancelled` (ci-ok never got a runner) is skipped by requeue_starved_main, so main can stay unverified."
     },
     {
@@ -6451,6 +6982,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "A newer dispatch for the same commit can appear while annotations are fetched, so the dispatcher re-runs a superseded run and wastes runner capacity."
     },
     {
@@ -6462,6 +6994,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The query takes 10 runs for branch=main and filters afterwards, so ten newer fork pull_request runs named main could hide the real newest main run."
     },
     {
@@ -6473,6 +7006,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Controller::paste calls finish_edit (which commits any floating placement and truncates redo) before paste_pixels validates the image, so an oversized paste fails after destroying the redo branch; consecutive pastes\u2026"
     },
     {
@@ -6484,6 +7018,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "paste_pixels reserves width*height*4 bytes for the whole canvas and then drops the reservation, so a 1-pixel paste on a 32768x32768 sparse canvas fails under the default 1 GiB budget."
     },
     {
@@ -6495,6 +7030,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Controller::paste always places at (0,0), so after zooming or panning away from the origin a small paste lands outside the visible area, contrary to ADR 0005."
     },
     {
@@ -6506,6 +7042,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Ctrl+S on a tab that already has a .hoshi path skips prepare(), so Workspace::save_to's finish() commits an active stroke with the render cache still allocated and can lose the stroke under memory pressure."
     },
     {
@@ -6517,6 +7054,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Save All builds its dirty-tab list before begin() commits the active stroke, and DocumentTab::dirty() ignores active strokes, so a previously clean tab being painted gets committed but not saved."
     },
     {
@@ -6528,6 +7066,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "prepare() uses Result::and, which evaluates set_aspect_lock(false) even when pointer_up() failed; this reruns pointer_move on a preserved Move Pixels preview and changes its geometry before a retry."
     },
     {
@@ -6539,6 +7078,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 843,
+     "owner": false,
      "summary": "The New Image dialog path (image_settings.rs:191) calls pointer_up() without releasing caches and silently returns on error, so Ctrl+N during a stroke can lose it with no error shown."
     },
     {
@@ -6550,6 +7090,7 @@
      "severity": "low",
      "disposition": "deferred",
      "issue": 840,
+     "owner": false,
      "summary": "Saving with an active effect preview shows a generic untranslated message (controller fallback in error_text.rs:251 prints the error's Display text) or an invalid-image message on the direct path, with no hint to apply\u2026"
     },
     {
@@ -6561,6 +7102,7 @@
      "severity": "low",
      "disposition": "deferred",
      "issue": 841,
+     "owner": false,
      "summary": "The controller cannot apply or cancel an effect preview, so a document holding one stays unsavable until the effect UI exists."
     },
     {
@@ -6572,6 +7114,7 @@
      "severity": "high",
      "disposition": "deferred",
      "issue": 833,
+     "owner": false,
      "summary": "The fix push now uses CODEX_TRIGGER_TOKEN for git.updateRef, which needs Contents write, but docs/handbook/rebuild.md:56 documents Contents read, so a token set up as documented fails every fix push."
     },
     {
@@ -6583,6 +7126,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "requeue_starved selects CI runs by head SHA only and the codex/ prefix admits fork PRs, so it can re-run an unrelated branch's run or pick the wrong run."
     },
     {
@@ -6594,6 +7138,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "A push after the PR snapshot makes the retry hit an obsolete run, and ci.yml's concurrency group can cancel the newer commit's CI."
     },
     {
@@ -6605,6 +7150,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "requeue_starved only handles runs concluded 'failure', but a run whose ci-ok never got a runner concludes 'cancelled', so it is never examined."
     },
     {
@@ -6616,6 +7162,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "One API error inside the PR loop aborts the whole sweep, so later PRs get no recovery that round."
     },
     {
@@ -6627,6 +7174,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "If all four pushes in the publish loop fail but the last `git pull --rebase` succeeds, the step exits 0 without publishing, so the Agents page stays stale while the run looks green."
     },
     {
@@ -6638,6 +7186,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Bucket with zero-alpha paint over transparent pixels with hidden RGB rewrites them to black via blend_pixel, creating a history entry and finishing floating pixels for an invisible change."
     },
     {
@@ -6649,6 +7198,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 821,
+     "owner": false,
      "summary": "The flood scanline `pending` stack grows outside the shared memory budget (up to ~192 MiB on 8192\u00b2 adversarial patterns), so try_reserve bypasses the budget."
     },
     {
@@ -6660,6 +7210,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 822,
+     "owner": false,
      "summary": "An opaque full-tolerance fill on a huge blank canvas materializes every tile (1 GiB at 16,384\u00b2) instead of staying a constant-storage uniform fill."
     },
     {
@@ -6671,6 +7222,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "blend_pixel's FP32 path differs from ADR 0004's exact integer layer-write rule at rounding boundaries (e.g. black a=170 over (6,0,0,170) gives red 1, not 2)."
     },
     {
@@ -6682,6 +7234,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 819,
+     "owner": false,
      "summary": "agent-merge.yml dispatches codex-dispatch.yml right after the merge, before the squash-parent check creates the blocking issue, so a fast dispatcher run sees no hold and starts tasks on unverified main; a failed check\u2026"
     },
     {
@@ -6693,6 +7246,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "codex_dispatch.py checks race_hold once, before the PR, event and file fetches. A race issue created during those calls is missed, and the _start loop still posts /codex-implement."
     },
     {
@@ -6704,6 +7258,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The race check after the squash merge can throw (getCommit, addLabels, createComment) and abort before the ci.yml dispatch, leaving main without CI since GITHUB_TOKEN merges trigger none."
     },
     {
@@ -6715,6 +7270,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 810,
+     "owner": false,
      "summary": "After a detected race the dispatcher still starts, and codex_dispatch.py only looks at completed CI runs, so an earlier green run lets new Codex tasks start against an unchecked main."
     },
     {
@@ -6726,6 +7282,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The prompt forbids `accepted` for whole-repository audits, but nothing enforces it. An accepted finding gets no tracking issue because HEAD_REF is empty, so a real finding is dropped."
     },
     {
@@ -6737,6 +7294,7 @@
      "severity": "low",
      "disposition": "declined",
      "issue": null,
+     "owner": false,
      "summary": "Retrying a manual audit creates a new parent issue, so identical findings on the same commit get new tracking issues."
     },
     {
@@ -6748,6 +7306,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The race warning goes on an already merged PR, which the open-items needs-owner inbox (scripts/health.py:615) never shows, so the escalation is effectively invisible."
     },
     {
@@ -6759,6 +7318,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "A leftover branch with the same commit message and matching blobs for the saved paths is reused even if it carries unrelated changes (e.g. .github/) or differs in file mode or symlinks, so the PR can publish unintended\u2026"
     },
     {
@@ -6770,6 +7330,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Without CODEX_TRIGGER_TOKEN, a failure after PR creation but before CI dispatch leaves an open PR with no CI; the retry finds the PR, returns success early, and skips dispatch, label and comment."
     },
     {
@@ -6781,6 +7342,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 793,
+     "owner": false,
      "summary": "agent-merge.yml's starvedOnly drops ci-ok unconditionally, so a dispatched CI run where only ci-ok failed for lack of a runner is never re-run, unlike ci-requeue.yml."
     },
     {
@@ -6792,6 +7354,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The existing-PR lookup accepts an open PR from the branch into any base, so a PR targeting a dev branch makes publication report success with no PR against main."
     },
     {
@@ -6803,6 +7366,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -6814,6 +7378,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -6825,6 +7390,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -6836,6 +7402,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -6847,6 +7414,7 @@
      "severity": "high",
      "disposition": "deferred",
      "issue": 790,
+     "owner": false,
      "summary": "The audit-fix re-check judges only the audit fixes, so a Ready verdict can set agent-review to success and clear needs-owner even when the ordinary review had open blocking findings on the same PR."
     },
     {
@@ -6858,6 +7426,7 @@
      "severity": "high",
      "disposition": "deferred",
      "issue": 791,
+     "owner": false,
      "summary": "The agent-merge gate matches dispositions only on the exact head SHA, so any other push to the PR (the later-push audit skip at agent-second-opinion.yml:89-95) hides pending accepted findings and an unrelated commit can\u2026"
     },
     {
@@ -6869,6 +7438,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "agent-merge checks dispositions before the long CI/code-scanning wait and never again, so an audit that lands during the wait can be missed and the run still merges at the final step."
     },
     {
@@ -6880,6 +7450,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The dispositions comment now embeds free-text summary/fix in its JSON, so a literal ' -->' or the 60,000-char body truncation makes the gate parse fail, and agent-merge only warns and continues (fails open)."
     },
     {
@@ -6891,6 +7462,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "The audit-fix job runs one round with final: false, so a re-check verdict of 'fixes' promises another round that nothing runs, leaving the PR failed with no owner flag."
     },
     {
@@ -6902,6 +7474,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": "Re-running an audit on the same commit files a duplicate issue for each deferred finding with issue 0."
     },
     {
@@ -6913,6 +7486,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 801,
+     "owner": false,
      "summary": ""
     },
     {
@@ -6924,6 +7498,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -6935,6 +7510,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 794,
+     "owner": false,
      "summary": ""
     },
     {
@@ -6946,6 +7522,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -6957,6 +7534,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -6968,6 +7546,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -6979,6 +7558,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -6990,6 +7570,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7001,6 +7582,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7012,6 +7594,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7023,6 +7606,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7034,6 +7618,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7045,6 +7630,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7056,6 +7642,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 799,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7067,6 +7654,7 @@
      "severity": "low",
      "disposition": "deferred",
      "issue": 800,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7078,6 +7666,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7089,6 +7678,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7100,6 +7690,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 798,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7111,6 +7702,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 783,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7122,6 +7714,7 @@
      "severity": "high",
      "disposition": "deferred",
      "issue": 803,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7133,6 +7726,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7144,6 +7738,7 @@
      "severity": "high",
      "disposition": "declined",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7155,6 +7750,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 773,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7166,6 +7762,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 773,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7177,6 +7774,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7188,6 +7786,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7199,6 +7798,7 @@
      "severity": "medium",
      "disposition": "resolved",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7210,6 +7810,7 @@
      "severity": "low",
      "disposition": "resolved",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7221,6 +7822,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 797,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7232,6 +7834,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7243,6 +7846,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 795,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7254,6 +7858,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7265,6 +7870,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7276,6 +7882,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7287,6 +7894,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7298,6 +7906,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7309,6 +7918,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7320,6 +7930,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7331,6 +7942,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7342,6 +7954,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7353,6 +7966,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7364,6 +7978,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7375,6 +7990,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7386,6 +8002,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7397,6 +8014,7 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7408,6 +8026,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7419,6 +8038,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 795,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7430,6 +8050,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 796,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7441,6 +8062,7 @@
      "severity": "low",
      "disposition": "declined",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7452,6 +8074,7 @@
      "severity": "high",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7463,6 +8086,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7474,6 +8098,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7485,6 +8110,7 @@
      "severity": "medium",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7496,6 +8122,7 @@
      "severity": "medium",
      "disposition": "deferred",
      "issue": 802,
+     "owner": false,
      "summary": ""
     },
     {
@@ -7507,20 +8134,35 @@
      "severity": "low",
      "disposition": "accepted",
      "issue": null,
+     "owner": false,
      "summary": ""
     }
    ],
    "ok": true
   },
   "owner": {
-   "count": 2,
+   "count": 4,
    "items": [
     {
-     "number": 1249,
-     "title": "Mutation testing: own workflow, 10 runners at a time",
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1249",
+     "number": 1268,
+     "title": "[OPEN-2] Open files in the background with Cancel",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1268",
      "kind": "PR",
-     "since": "2026-12-29T01:26:26Z"
+     "since": "2026-12-29T03:01:38Z"
+    },
+    {
+     "number": 1267,
+     "title": "[GRAD-1] Gradient math in core: types, repeat, modes, smooth write",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1267",
+     "kind": "PR",
+     "since": "2026-12-29T02:52:16Z"
+    },
+    {
+     "number": 1262,
+     "title": "Audit fix round: fix only the commit the audit and review judged",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1262",
+     "kind": "PR",
+     "since": "2026-12-29T02:23:17Z"
     },
     {
      "number": 12,
@@ -7827,7 +8469,7 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 362,
+   "issues_closed": 363,
    "configured": true,
    "providers": {
     "openai": {
@@ -7876,7 +8518,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 535
+     "runs": 541
     },
     "anthropic": {
      "billing": "subscription",
@@ -7904,7 +8546,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 711,
+     "runs": 714,
      "price_since": "2026-12-21",
      "price_age_days": 8,
      "price_stale": false
@@ -7920,9 +8562,9 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 339,
-     "tokens": 13844386,
-     "usd": 309.53
+     "runs": 341,
+     "tokens": 13973670,
+     "usd": 305.12
     },
     {
      "provider": "openai",
@@ -7930,7 +8572,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 83,
      "tokens": 2004901,
-     "usd": 44.83
+     "usd": 43.78
     },
     {
      "provider": "google",
@@ -7944,9 +8586,9 @@
      "provider": "openai",
      "role": "audit",
      "label": "Auditor: independent audit (OpenAI)",
-     "runs": 113,
-     "tokens": 4565402,
-     "usd": 102.07
+     "runs": 117,
+     "tokens": 4924362,
+     "usd": 107.53
     },
     {
      "provider": "google",
@@ -7960,7 +8602,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 604,
+     "runs": 607,
      "tokens": null,
      "usd": null
     },
@@ -8118,8 +8760,8 @@
    "complete": true,
    "usd_30d": 541.31,
    "usd_7d": 306.85,
-   "usd_per_issue": 1.5,
-   "openai_tokens": 20414689,
+   "usd_per_issue": 1.49,
+   "openai_tokens": 20902933,
    "ok": true
   },
   "throughput": {
@@ -8226,13 +8868,13 @@
     },
     {
      "week": "2026-12-28",
-     "codex": 3,
-     "claude": 6,
+     "codex": 4,
+     "claude": 8,
      "owner": 0,
-     "issues_closed": 3,
+     "issues_closed": 4,
      "questions": 1,
-     "merged": 9,
-     "median_cycle_hours": 23.37,
+     "merged": 12,
+     "median_cycle_hours": 32.81,
      "partial": true
     }
    ],
@@ -8475,7 +9117,7 @@
     },
     {
      "date": "2026-12-29",
-     "merged": 7
+     "merged": 10
     }
    ],
    "best_weeks": [
@@ -8489,12 +9131,12 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 642,
-    "codex": 422,
-    "claude": 199,
+    "merged": 645,
+    "codex": 423,
+    "claude": 201,
     "owner": 21,
-    "issues_closed": 432,
-    "per_active_day": 17.8,
+    "issues_closed": 433,
+    "per_active_day": 17.9,
     "active_days": 36,
     "days": 60
    },
