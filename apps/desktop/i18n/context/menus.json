@@ -72,6 +72,7 @@
   "menu_black_and_white": "Converts the layer to grayscale. Keep one & before the access-key letter.",
   "menu_brightness_contrast": "Opens the brightness and contrast dialog. Keep one & before the access-key letter.",
   "menu_curves": "Opens the Curves dialog. Keep one & before the access-key letter.",
+  "menu_exposure": "Opens the Exposure dialog. Keep one & before the access-key letter.",
   "menu_hue_saturation": "Opens the hue and saturation dialog. Keep one & before the access-key letter.",
   "menu_invert_alpha": "Inverts opacity. Keep one & before the access-key letter.",
   "menu_invert_colors": "Inverts color channels. Keep one & before the access-key letter.",

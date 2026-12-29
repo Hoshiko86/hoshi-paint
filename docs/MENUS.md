@@ -122,7 +122,7 @@ Layout** puts every panel back in its default corner (ADR 0012, #419).
 | Black and White | Ctrl+Shift+G | ✅ |
 | Brightness / Contrast… | Ctrl+Shift+T | ✅ |
 | Curves… | Ctrl+Shift+M | ✅ |
-| Exposure… | | ❌ |
+| Exposure… | | ✅ |
 | Highlights / Shadows… | | ❌ |
 | Hue / Saturation… | Ctrl+Shift+U | ✅ |
 | Invert Alpha | Ctrl+Alt+I | ✅ |

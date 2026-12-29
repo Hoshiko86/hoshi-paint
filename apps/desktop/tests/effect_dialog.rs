@@ -51,6 +51,30 @@ fn invert_applies_immediately_as_one_edit() {
 }
 
 #[test]
+fn exposure_opens_at_zero_and_applies_one_history_entry() {
+    let (ui, state) = app();
+    let mid = Color::rgba(128, 64, 0, 255);
+    state.borrow_mut().new_image(4, 4, 96., mid).unwrap();
+    refresh_workspace(&ui, &state);
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.invoke_open("adjust.exposure".into());
+    assert!(dialog.get_open_dialog());
+    assert_eq!(dialog.get_title(), "Exposure");
+    let rows = dialog.get_rows();
+    assert_eq!(rows.row_count(), 1);
+    let row = rows.row_data(0).unwrap();
+    assert_eq!(row.kind, EffectParamKind::Decimal);
+    assert_eq!(row.label, "Exposure");
+    assert_eq!((row.minimum, row.maximum, row.step), (-4., 4., 0.01));
+    assert_eq!(row.value, 0.);
+    dialog.invoke_edit_param(0, 1.);
+    assert_eq!(state.borrow().document().undo_len(), 0);
+    dialog.invoke_apply();
+    assert_eq!(state.borrow().document().undo_len(), 1);
+    assert_eq!(ui.get_history_rows().row_data(1).unwrap().label, "Exposure");
+}
+
+#[test]
 fn hue_saturation_opens_with_three_integer_defaults() {
     let (ui, _state) = app();
     let dialog = ui.global::<EffectDialogState>();

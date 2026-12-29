@@ -1,4 +1,4 @@
-//! Formulas from Paint.NET 3.36, the last open-source release.
+//! Unless noted, formulas come from Paint.NET 3.36, the last open-source release.
 //! Comparison with Paint.NET 5.2 output is pending.
 use super::{Color, CurvePoints, EffectId, ParamKind, ParamSpec, Params, PixelOp};
 use crate::HistoryLabel;
@@ -637,6 +637,45 @@ impl PixelOp for Curves {
             round_channel(b + d),
             c.a,
         )
+    }
+}
+
+/// Scales linear RGB by two per photographic stop. The formula and ±4 EV
+/// range are Hoshi choices pending comparison with Paint.NET 5.2.
+pub(super) struct Exposure;
+
+impl PixelOp for Exposure {
+    fn history_label(&self) -> HistoryLabel {
+        HistoryLabel::Exposure
+    }
+
+    fn id(&self) -> EffectId {
+        EffectId("adjust.exposure")
+    }
+
+    fn schema(&self) -> &'static [ParamSpec] {
+        &[ParamSpec {
+            id: "exposure",
+            kind: ParamKind::Float {
+                min: -4.0,
+                max: 4.0,
+                default: 0.0,
+                step: 0.01,
+            },
+        }]
+    }
+
+    fn apply(&self, params: &Params, c: Color) -> Color {
+        use super::blur::{decode, encode};
+        let Some(exposure) = params.float(0) else {
+            return c;
+        };
+        if exposure == 0.0 || c.a == 0 {
+            return c;
+        }
+        let gain = exposure.exp2();
+        let scale = |v: u8| encode((decode(usize::from(v)) * gain).clamp(0.0, 1.0));
+        Color::rgba(scale(c.r), scale(c.g), scale(c.b), c.a)
     }
 }
 
