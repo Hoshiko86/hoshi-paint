@@ -12,7 +12,7 @@
     "title": "[A11Y] File prompts focus a visible button (Opening prompt's Cancel has no focus outline)",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1317",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 3 more",
+    "waits": "CI running: Analyze (rust), merge-after-review / gate",
     "auto": true,
     "opened": "2026-12-29T14:39:48Z",
     "since": "2026-12-29T14:40:12Z",
@@ -33,7 +33,7 @@
    }
   ]
  },
- "generated": "2026-12-29T14:40:54+00:00",
+ "generated": "2026-12-29T14:52:11+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -44,20 +44,20 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1275",
    "pr": 1317,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1317",
-   "phase": "ci",
-   "label": "Code scanning is running",
+   "phase": "merging",
+   "label": "Merging",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 66,
-   "elapsed_seconds": 66,
+   "active_seconds": 743,
+   "elapsed_seconds": 743,
    "started": "2026-12-29T14:39:48+00:00",
    "finished": null,
    "run_started": "2026-12-29T14:39:52Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52543544414"
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52543544410"
   },
   {
    "issue": 1145,
