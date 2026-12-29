@@ -452,8 +452,11 @@ jobs:
             const marker = `<!-- audit-fix-request ${JSON.stringify(audit ? { commit: process.env.SHA, audit, findings: ids } : { commit: process.env.SHA, findings: ids })} -->`;
             // The round fixes the PR head, and the review it follows judged this
             // commit: if the PR moved since, the fix would carry unreviewed changes.
-            const { data: live } = await github.rest.pulls.get({ ...context.repo, pull_number: issue_number });
-            const moved = live.head.sha !== process.env.SHA;
+            // A failed lookup counts as moved: the owner is asked and the marker still lands.
+            let live = null;
+            try { ({ data: live } = await github.rest.pulls.get({ ...context.repo, pull_number: issue_number })); }
+            catch (e) { core.warning(`PR head not checked: ${e.message}`); }
+            const moved = live?.head?.sha !== process.env.SHA;
             if (reviewReady && !moved) {
               core.setOutput('expect_sha', process.env.SHA);
               core.setOutput('fixes', [`Fix these findings from the independent audit (${process.env.AUDIT_URL}), accepted by the architect. Stay within the files this PR already changes.`,
@@ -465,7 +468,7 @@ jobs:
             } else {
               await github.rest.issues.addLabels({ ...context.repo, issue_number, labels: ['needs-owner'] });
               await github.rest.issues.createComment({ ...context.repo, issue_number,
-                body: `${marker}\n@Hoshiko86 accepted audit findings ${ids.join(', ')} were not sent to Codex because ${moved ? `the PR moved past the audited commit (now \`${live.head.sha.slice(0, 7)}\`)` : `Claude's review of this commit ${review ? `came back \`${review.description}\`` : 'had not finished'}`}. Auto-merge stays blocked; this PR needs you.` });
+                body: `${marker}\n@Hoshiko86 accepted audit findings ${ids.join(', ')} were not sent to Codex because ${moved ? (live ? `the PR moved past the audited commit (now \`${live.head.sha.slice(0, 7)}\`)` : 'the PR head could not be checked') : `Claude's review of this commit ${review ? `came back \`${review.description}\`` : 'had not finished'}`}. Auto-merge stays blocked; this PR needs you.` });
             }
 
   # What the audit cost (owner, 2026-12-25): the Codex CLI prints "tokens used"
