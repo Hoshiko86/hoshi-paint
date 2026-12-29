@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-29T20:06:21+00:00",
+ "generated": "2026-12-29T20:58:04+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "31fbea1",
+ "sha": "5b1ade1",
  "metrics": {
   "coverage": {
    "crates": [
@@ -53,7 +53,7 @@
     {
      "kind": "UI (headless)",
      "what": "desktop tests on Slint's testing backend",
-     "count": 540
+     "count": 542
     },
     {
      "kind": "Native smoke",
@@ -66,7 +66,7 @@
      "count": 276
     }
    ],
-   "total": 1895,
+   "total": 1897,
    "ci": {
     "executed": 1626,
     "failures": 0,
@@ -517,16 +517,16 @@
    "done_percent": 40.9,
    "as_of": "2026-12-28",
    "doc_changed": "2026-12-28T23:39:20Z",
-   "merged_since": 31,
+   "merged_since": 32,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 453,
+    "issues": 454,
     "with_questions": 60,
     "percent_clean": 86.8,
     "questions": 73,
-    "owner_pings": 25,
+    "owner_pings": 26,
     "worst": [
      {
       "number": 581,
@@ -591,28 +591,18 @@
     ]
    },
    "cycle": {
-    "closed": 380,
+    "closed": 381,
     "median_hours": 0.82,
     "p85_hours": 4.68,
     "in_progress": [
      {
-      "number": 1324,
-      "title": "WHEEL-1: Color wheel right-click to the inactive slot and Ctrl/Alt/Shift modifiers",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1324",
-      "started": "2026-12-29T19:40:35+00:00"
+      "number": 1326,
+      "title": "ADJ-14: Levels dialog Auto button",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1326",
+      "started": "2026-12-29T20:40:20+00:00"
      }
     ],
     "recent": [
-     {
-      "number": 1157,
-      "title": "[PERF-8a] Blocking work-count budgets for the main tools",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1157",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-27T10:45:57+00:00",
-      "closed": "2026-12-27T13:20:48+00:00",
-      "cycle_hours": 2.58
-     },
      {
       "number": 1205,
       "title": "[MSEL-3] Move Selection button, M cycle and handles in the desktop app",
@@ -902,6 +892,16 @@
       "started": "2026-12-29T17:40:39+00:00",
       "closed": "2026-12-29T18:56:23+00:00",
       "cycle_hours": 1.26
+     },
+     {
+      "number": 1324,
+      "title": "WHEEL-1: Color wheel right-click to the inactive slot and Ctrl/Alt/Shift modifiers",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1324",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-29T19:40:35+00:00",
+      "closed": "2026-12-29T20:21:01+00:00",
+      "cycle_hours": 0.67
      }
     ]
    },
@@ -959,19 +959,19 @@
     ]
    },
    "main": {
-    "runs": 96,
-    "green": 61,
+    "runs": 95,
+    "green": 60,
     "red": 3,
     "red_no_runner": 7,
     "cancelled": 25,
-    "percent": 95.3,
-    "percent_with_no_runner": 85.9,
+    "percent": 95.2,
+    "percent_with_no_runner": 85.7,
     "last": "success"
    },
    "together": {
-    "merges": 265,
+    "merges": 266,
     "unseen": 113,
-    "percent": 42.6,
+    "percent": 42.5,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -1073,7 +1073,7 @@
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.24,
-    "merged": 288
+    "merged": 289
    },
    "ok": true
   },
@@ -8953,8 +8953,15 @@
    "ok": true
   },
   "owner": {
-   "count": 1,
+   "count": 2,
    "items": [
+    {
+     "number": 1326,
+     "title": "ADJ-14: Levels dialog Auto button",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1326",
+     "kind": "issue",
+     "since": "2026-12-29T20:39:59Z"
+    },
     {
      "number": 12,
      "title": "[PERF-1] Reference hardware, budgets, bounded tile/delta history",
@@ -9267,25 +9274,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 380,
+   "issues_closed": 381,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 507.87,
+     "usd": 508.65,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 247.53
+       "usd": 248.14
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 179.17
+       "usd": 179.27
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 78.64
+       "usd": 78.71
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -9316,7 +9323,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 577
+     "runs": 578
     },
     "anthropic": {
      "billing": "subscription",
@@ -9360,9 +9367,9 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 357,
-     "tokens": 14854776,
-     "usd": 325.59
+     "runs": 358,
+     "tokens": 14886823,
+     "usd": 326.34
     },
     {
      "provider": "openai",
@@ -9370,7 +9377,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 90,
      "tokens": 2256090,
-     "usd": 49.45
+     "usd": 49.46
     },
     {
      "provider": "google",
@@ -9386,7 +9393,7 @@
      "label": "Auditor: independent audit (OpenAI)",
      "runs": 130,
      "tokens": 6060193,
-     "usd": 132.83
+     "usd": 132.85
     },
     {
      "provider": "google",
@@ -9552,14 +9559,14 @@
     },
     {
      "date": "2026-12-29",
-     "usd": 51.44
+     "usd": 52.22
     }
    ],
    "complete": true,
-   "usd_30d": 592.75,
-   "usd_7d": 358.29,
+   "usd_30d": 593.53,
+   "usd_7d": 359.07,
    "usd_per_issue": 1.56,
-   "openai_tokens": 23171059,
+   "openai_tokens": 23203106,
    "ok": true
   },
   "throughput": {
@@ -9669,10 +9676,10 @@
      "codex": 22,
      "claude": 11,
      "owner": 0,
-     "issues_closed": 21,
+     "issues_closed": 22,
      "questions": 5,
      "merged": 33,
-     "median_cycle_hours": 2.47,
+     "median_cycle_hours": 2.41,
      "partial": true
     }
    ],
@@ -9933,7 +9940,7 @@
     "codex": 441,
     "claude": 204,
     "owner": 21,
-    "issues_closed": 450,
+    "issues_closed": 451,
     "per_active_day": 18.5,
     "active_days": 36,
     "days": 60
