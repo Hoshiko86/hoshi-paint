@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-28T23:06:04+00:00",
+ "generated": "2026-12-29T00:11:28+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "7978909",
+ "sha": "5beed9d",
  "metrics": {
   "coverage": {
    "crates": [
@@ -9,9 +9,9 @@
      "package": "hoshi-core",
      "path": "crates/hoshi-core/",
      "floor": 96,
-     "lines": 13484,
-     "covered": 13205,
-     "percent": 97.93
+     "lines": 13577,
+     "covered": 13295,
+     "percent": 97.92
     },
     {
      "package": "hoshi-controller",
@@ -25,16 +25,16 @@
      "package": "hoshi-desktop",
      "path": "apps/desktop/",
      "floor": 82,
-     "lines": 12457,
-     "covered": 11275,
+     "lines": 12461,
+     "covered": 11278,
      "percent": 90.51
     }
    ],
-   "percent": 95.0,
+   "percent": 95.01,
    "source": {
-    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52189732040",
-    "sha": "d2c1d27",
-    "date": "2026-12-27T23:42:12Z"
+    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52410118829",
+    "sha": "5beed9d",
+    "date": "2026-12-28T23:39:23Z"
    },
    "ok": true
   },
@@ -68,13 +68,13 @@
    ],
    "total": 1777,
    "ci": {
-    "executed": 1563,
+    "executed": 1570,
     "failures": 0,
-    "seconds": 34.8,
+    "seconds": 37.4,
     "source": {
-     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52189732040",
-     "sha": "d2c1d27",
-     "date": "2026-12-27T23:42:12Z"
+     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52410118829",
+     "sha": "5beed9d",
+     "date": "2026-12-28T23:39:23Z"
     }
    },
    "ok": true
@@ -276,9 +276,9 @@
     {
      "area": "Effects",
      "done": 14,
-     "partial": 3,
+     "partial": 4,
      "planned": 0,
-     "missing": 33
+     "missing": 32
     },
     {
      "area": "Colors & palettes",
@@ -317,15 +317,15 @@
     }
    ],
    "done": 92,
-   "partial": 51,
+   "partial": 52,
    "planned": 9,
-   "missing": 73,
+   "missing": 72,
    "rows": 225,
-   "percent": 52.2,
+   "percent": 52.4,
    "done_percent": 40.9,
-   "as_of": "2026-12-27",
-   "doc_changed": "2026-12-27T23:42:09Z",
-   "merged_since": 2,
+   "as_of": "2026-12-28",
+   "doc_changed": "2026-12-28T23:39:20Z",
+   "merged_since": 1,
    "ok": true
   },
   "issues": {
@@ -792,18 +792,18 @@
    },
    "main": {
     "runs": 95,
-    "green": 65,
-    "red": 4,
+    "green": 66,
+    "red": 3,
     "red_no_runner": 7,
     "cancelled": 19,
-    "percent": 94.2,
-    "percent_with_no_runner": 85.5,
+    "percent": 95.7,
+    "percent_with_no_runner": 86.8,
     "last": "success"
    },
    "together": {
-    "merges": 234,
+    "merges": 235,
     "unseen": 94,
-    "percent": 40.2,
+    "percent": 40.0,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -855,7 +855,7 @@
     "last_break": "2026-12-21T21:19:05Z",
     "window_days": 30
    },
-   "red_first_try": 229,
+   "red_first_try": 228,
    "minutes": [
     {
      "job": "Linux",
@@ -874,12 +874,12 @@
     },
     {
      "job": "coverage",
-     "median": 8.01,
+     "median": 8.18,
      "runs": 12
     },
     {
      "job": "macOS",
-     "median": 9.87,
+     "median": 10.32,
      "runs": 11
     },
     {
@@ -907,7 +907,7 @@
       "number": 1241,
       "title": "[SHAPES-3] Arrow, Notched Arrow, Pentagon Arrow and Chevron Arrow shapes",
       "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1241",
-      "hours": 16.2
+      "hours": 17.2
      }
     ],
     "count": 1,
@@ -7065,7 +7065,7 @@
   "defects": {
    "window_days": 90,
    "bugs": 28,
-   "merged_prs": 496,
+   "merged_prs": 497,
    "per_10_prs": 0.56,
    "open": [],
    "ok": true
@@ -7429,14 +7429,14 @@
      "usage": {
       "usd": 63.36,
       "as_of": "2026-12-21",
-      "age_days": 7,
-      "stale": false
+      "age_days": 8,
+      "stale": true
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 701,
+     "runs": 702,
      "price_since": "2026-12-21",
-     "price_age_days": 7,
+     "price_age_days": 8,
      "price_stale": false
     },
     "google": {
@@ -7490,7 +7490,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 594,
+     "runs": 595,
      "tokens": null,
      "usd": null
     },
@@ -7520,10 +7520,6 @@
     }
    ],
    "daily": [
-    {
-     "date": "2026-11-28",
-     "usd": 0
-    },
     {
      "date": "2026-11-29",
      "usd": 0
@@ -7643,11 +7639,15 @@
     {
      "date": "2026-12-28",
      "usd": 9.72
+    },
+    {
+     "date": "2026-12-29",
+     "usd": 0
     }
    ],
    "complete": true,
    "usd_30d": 541.31,
-   "usd_7d": 336.59,
+   "usd_7d": 306.85,
    "usd_per_issue": 1.5,
    "openai_tokens": 20014704,
    "ok": true
@@ -7757,11 +7757,11 @@
     {
      "week": "2026-12-28",
      "codex": 1,
-     "claude": 0,
+     "claude": 1,
      "owner": 0,
      "issues_closed": 1,
      "questions": 0,
-     "merged": 1,
+     "merged": 2,
      "median_cycle_hours": 1.84,
      "partial": true
     }
@@ -8001,7 +8001,11 @@
     },
     {
      "date": "2026-12-28",
-     "merged": 1
+     "merged": 2
+    },
+    {
+     "date": "2026-12-29",
+     "merged": 0
     }
    ],
    "best_weeks": [
@@ -8015,14 +8019,14 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 634,
+    "merged": 635,
     "codex": 420,
-    "claude": 193,
+    "claude": 194,
     "owner": 21,
     "issues_closed": 430,
     "per_active_day": 18.1,
     "active_days": 35,
-    "days": 59
+    "days": 60
    },
    "ok": true
   }
