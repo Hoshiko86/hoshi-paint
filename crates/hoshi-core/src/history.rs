@@ -175,11 +175,13 @@ pub enum HistoryLabel {
     PentagonArrow,
     /// Drew a right-pointing chevron arrow.
     ChevronArrow,
+    /// Drew a gradient.
+    Gradient,
 }
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 92] = [
+    pub const ALL: [Self; 93] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -272,6 +274,7 @@ impl HistoryLabel {
         Self::NotchedArrow,
         Self::PentagonArrow,
         Self::ChevronArrow,
+        Self::Gradient,
     ];
 }
 
@@ -585,6 +588,7 @@ mod tests {
             HistoryLabel::NotchedArrow => 89,
             HistoryLabel::PentagonArrow => 90,
             HistoryLabel::ChevronArrow => 91,
+            HistoryLabel::Gradient => 92,
         }
     }
 

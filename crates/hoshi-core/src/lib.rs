@@ -40,6 +40,7 @@ pub use composite_tile::TileSignature;
 pub mod geometry;
 pub mod gradient;
 mod gradient_noise;
+mod gradients;
 pub use gradient::{Gradient, GradientKind, GradientMode, GradientRepeat};
 mod layer;
 pub use layer::Layer;
@@ -246,6 +247,14 @@ impl Document {
     }
     pub fn active_shape(&self) -> Option<Shape> {
         self.active_shape_preview().map(|active| active.shape)
+    }
+
+    /// Returns the current uncommitted gradient, if any.
+    pub fn active_gradient(&self) -> Option<Gradient> {
+        match &self.active {
+            Some(ActiveEdit::Gradient(active)) => Some(active.gradient),
+            _ => None,
+        }
     }
 
     /// Returns the current uncommitted line, if any.

@@ -4,14 +4,15 @@ use crate::convert::saturating_u32;
 use crate::effects::{Effect, Params};
 use crate::floating::Floating;
 use crate::geometry::Frame;
-use crate::mask::MaskStore;
+use crate::mask::{MaskStore, TileView};
 use crate::painting::ActiveStroke;
-use crate::{Document, Error, LineCurve, Selection, Shape, TILE_SIZE};
+use crate::{Document, Error, Gradient, LineCurve, Selection, Shape, TILE_SIZE};
 
 /// The single live preview edit (ADR 0001 §5).
 pub(crate) enum ActiveEdit {
     Shape(ActiveShape),
     Line(ActiveLine),
+    Gradient(ActiveGradient),
     Stroke(ActiveStroke),
     Effect(EffectPreview),
     MoveSelection {
@@ -40,6 +41,13 @@ pub(crate) struct EffectPreview {
 /// A shape preview and the selection coverage captured when it began.
 pub(crate) struct ActiveShape {
     pub(crate) shape: Shape,
+    pub(crate) revision: u64,
+    pub(crate) preview_clip: Option<MaskStore>,
+}
+
+/// A live gradient with selection coverage fixed at begin time.
+pub(crate) struct ActiveGradient {
+    pub(crate) gradient: Gradient,
     pub(crate) revision: u64,
     pub(crate) preview_clip: Option<MaskStore>,
 }
@@ -95,10 +103,20 @@ impl Document {
         {
             return None;
         }
+        // Selection masks allocate tiles only for nonzero coverage.
+        let clipped_revision = |clip: Option<&MaskStore>, revision| {
+            clip.is_none_or(|mask| !matches!(mask.tile(tx, ty), TileView::Background(0)))
+                .then_some(revision)
+        };
         Some(match self.active.as_ref()? {
             ActiveEdit::Shape(active) => active.revision,
             ActiveEdit::Line(active) => active.revision,
-            ActiveEdit::Effect(active) => active.revision,
+            ActiveEdit::Gradient(active) => {
+                clipped_revision(active.preview_clip.as_ref(), active.revision)?
+            }
+            ActiveEdit::Effect(active) => {
+                clipped_revision(active.preview_clip.as_ref(), active.revision)?
+            }
             ActiveEdit::MoveSelection { .. } => return None,
             ActiveEdit::MovePixels { revision, .. } => *revision,
             ActiveEdit::Stroke(stroke) => stroke.tile_revision(tx, ty),
@@ -111,6 +129,7 @@ impl Document {
     pub fn live_edit_bounds(&self) -> Option<(u32, u32, u32, u32)> {
         let canvas = (0, 0, self.width(), self.height());
         let (bounds, clip) = match self.active.as_ref()? {
+            ActiveEdit::Gradient(active) => (canvas, active.preview_clip.as_ref()),
             ActiveEdit::Effect(active) => (canvas, active.preview_clip.as_ref()),
             ActiveEdit::Shape(active) => (
                 shape_bounds(active.shape, self.width(), self.height())?,
@@ -206,7 +225,9 @@ impl Document {
     /// Reports the edit that must finish before this command can run.
     pub(crate) fn reject_live_edit(&self) -> Result<(), Error> {
         match &self.active {
-            Some(ActiveEdit::Shape(_) | ActiveEdit::Line(_)) => Err(Error::ActiveShape),
+            Some(ActiveEdit::Shape(_) | ActiveEdit::Line(_) | ActiveEdit::Gradient(_)) => {
+                Err(Error::ActiveShape)
+            }
             Some(ActiveEdit::Stroke(_)) => Err(Error::ActiveStroke),
             Some(ActiveEdit::Effect(_)) => Err(Error::ActiveEffect),
             Some(ActiveEdit::MoveSelection { .. }) => Err(Error::ActiveSelectionDrag),
@@ -215,10 +236,12 @@ impl Document {
         }
     }
 
-    /// Allows commands that can proceed with or commit a shape or line preview.
+    /// Allows commands that can proceed with or commit a shape, line or gradient preview.
     pub(crate) fn reject_active_stroke(&self) -> Result<(), Error> {
         match &self.active {
-            Some(ActiveEdit::Shape(_) | ActiveEdit::Line(_)) | None => Ok(()),
+            Some(ActiveEdit::Shape(_) | ActiveEdit::Line(_) | ActiveEdit::Gradient(_)) | None => {
+                Ok(())
+            }
             _ => self.reject_live_edit(),
         }
     }
