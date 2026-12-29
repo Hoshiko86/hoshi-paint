@@ -409,9 +409,18 @@ jobs:
             await github.rest.issues.createComment({ ...context.repo, issue_number, body: body.slice(0, 60000) + claudeRun() });
             // Findings left to the owner's decision: a neutral label is how the
             // owner's sessions find them (the dispositions record names them).
+            // If labelling keeps failing, fall back to the owner's inbox label so the
+            // finding can't drop out of sight (it has no issue).
             if (tally.owner_decision) {
-              try { await github.rest.issues.addLabels({ ...context.repo, issue_number, labels: ['owner-decision'] }); }
-              catch (e) { core.warning(`could not label owner-decision findings: ${e.message}`); }
+              let labelled = false;
+              for (let i = 0; i < 3 && !labelled; i++) {
+                try { await github.rest.issues.addLabels({ ...context.repo, issue_number, labels: ['owner-decision'] }); labelled = true; }
+                catch (e) { core.warning(`could not label owner-decision findings (try ${i + 1}): ${e.message}`); await new Promise(r => setTimeout(r, 10_000)); }
+              }
+              if (!labelled) {
+                await github.rest.issues.addLabels({ ...context.repo, issue_number, labels: ['needs-owner'] });
+                core.setFailed('owner-decision label not added; needs-owner added instead');
+              }
             }
 
             // Owner, 2026-12-22: on a codex/* PR, accepted findings are fixed before

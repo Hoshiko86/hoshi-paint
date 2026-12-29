@@ -414,6 +414,8 @@ class AuditorTests(unittest.TestCase):
                                self.marker(2, "dispositions", audit=self.url, findings=findings)])
         self.assertEqual(metric["dispositions"]["deferred"], 2)
         self.assertEqual(metric["deferred_unfiled"], 1)
+        self.assertEqual(metric["owner_held"], 1)
+        self.assertEqual([f["owner"] for f in metric["findings"]], [True, False])
 
     def test_findings_list_has_titles_summaries_and_outcomes(self):
         gh = Mock(spec=health.GitHub)

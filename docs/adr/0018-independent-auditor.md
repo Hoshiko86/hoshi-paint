@@ -58,7 +58,7 @@ focus from the v0.0.0 milestone (owner, 2026-12-21).
    - *deferred*: right, but later, with an issue (a deferral without an
      issue yet is counted separately as "issue not filed"). A deferral
      whose fix is the owner's call is marked `owner`: no issue is filed,
-     the PR gets the `owner-decision` label, and the owner's own sessions
+     the PR (or audit issue) gets the `owner-decision` label, and the owner's own sessions
      take it from there (owner, 2026-12-27).
    Declined and resolved are counted separately: declining advice never
    counts as removing the risk. A declined high or medium finding mentions

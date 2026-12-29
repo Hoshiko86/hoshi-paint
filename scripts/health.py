@@ -1066,7 +1066,7 @@ def summarize_findings(answers: dict, audits: dict | None = None) -> dict:
     severity = dict.fromkeys(("high", "medium", "low"), 0)
     novelty = dict.fromkeys(("new_valid", "new_invalid", "already_known", "unclear"), 0)
     dispositions = dict.fromkeys(("accepted", "resolved", "declined", "deferred"), 0)
-    unfiled = 0
+    unfiled = held = 0
     new_valid = []
     listed = []
     for url, markers in answers.items():
@@ -1095,8 +1095,9 @@ def summarize_findings(answers: dict, audits: dict | None = None) -> dict:
             disposition, issue = finding.get("disposition"), finding.get("issue")
             if disposition:
                 dispositions[disposition] += 1
-            if (disposition == "deferred" and finding.get("owner") is not True
-                    and not (type(issue) is int and issue > 0)):
+            owner = disposition == "deferred" and finding.get("owner") is True
+            held += owner
+            if disposition == "deferred" and not owner and not (type(issue) is int and issue > 0):
                 unfiled += 1
             listed.append({
                 "id": key, "audit": url, "number": audit.get("number", audit_target(url)),
@@ -1104,12 +1105,13 @@ def summarize_findings(answers: dict, audits: dict | None = None) -> dict:
                 "severity": level if level in severity else None,
                 "disposition": disposition or None,
                 "issue": issue if type(issue) is int and issue > 0 else None,
+                "owner": owner,
                 "summary": finding_text(finding) or finding_text(original)})
     rank = {"high": 0, "medium": 1, "low": 2}
     listed.sort(key=lambda f: rank.get(f["severity"] or "", 3))  # high first within an audit
     listed.sort(key=lambda f: f["date"] or "", reverse=True)  # newest audit first (stable)
     return {"severity": severity, "novelty": novelty, "dispositions": dispositions,
-            "deferred_unfiled": unfiled, "new_valid": new_valid, "findings": listed}
+            "deferred_unfiled": unfiled, "owner_held": held, "new_valid": new_valid, "findings": listed}
 
 
 def openai_costs(key: str, since: dt.datetime) -> list[dict]:

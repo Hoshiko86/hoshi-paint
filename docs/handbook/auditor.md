@@ -33,7 +33,8 @@ later pushes.
 - The architect answers every finding (see [architect.md](architect.md));
   deferred findings are filed as issues automatically, except ones marked
   `owner` (the fix is the owner's call): those add the `owner-decision`
-  label to the PR instead, and the owner's sessions pick them up there.
+  label to the PR (or, for a whole-repository audit, its issue) instead;
+  the owner's sessions find them with `label:owner-decision`.
 
 ## Configuration
 
