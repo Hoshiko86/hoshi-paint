@@ -109,18 +109,33 @@ fn menu_and_transparency() {
             "adjust.curves",
         ]
     );
+    let hidden = Color::rgba(1, 2, 3, 0);
     for op in ops {
         assert_eq!(op.category(), Category::Adjustment);
         let expected = match op.id().0 {
-            "adjust.auto-level" | "adjust.hue-saturation" | "adjust.curves" => {
-                Color::rgba(1, 2, 3, 0)
-            }
             "adjust.invert-alpha" => Color::rgba(1, 2, 3, 255),
-            _ => Color::TRANSPARENT,
+            _ => hidden,
         };
+        assert_eq!(op.apply(&defaults(op.schema()), hidden), expected);
+    }
+}
+
+#[test]
+fn invert_alpha_reveals_original_color_after_adjustments() {
+    let hidden = Color::rgba(10, 80, 45, 0);
+    let invert_alpha = adjustments()[4];
+    let params = defaults(invert_alpha.schema());
+    for &op in adjustments() {
+        if op.id() == invert_alpha.id() {
+            continue;
+        }
+        let adjusted = op.apply(&adjustment_params(op), hidden);
+        assert_eq!(adjusted, hidden, "{}", op.id().0);
         assert_eq!(
-            op.apply(&defaults(op.schema()), Color::rgba(1, 2, 3, 0)),
-            expected
+            invert_alpha.apply(&params, adjusted),
+            Color::rgba(10, 80, 45, 255),
+            "{}",
+            op.id().0
         );
     }
 }
@@ -139,19 +154,19 @@ fn auto_level_stretches_visible_channels_and_preserves_alpha() {
         [
             (0, 0, 255, 255),
             (56, 15, 191, 128),
-            (0, 0, 0, 0),
+            (74, 20, 160, 0),
             (167, 133, 64, 255),
             (222, 237, 0, 64),
         ],
         [
             (17, 9, 255, 128),
-            (0, 0, 0, 0),
+            (48, 8, 180, 0),
             (128, 68, 128, 255),
             (183, 142, 64, 64),
             (239, 246, 0, 255),
         ],
         [
-            (0, 0, 0, 0),
+            (22, 6, 200, 0),
             (89, 33, 191, 255),
             (144, 77, 128, 64),
             (200, 151, 64, 255),
@@ -162,7 +177,7 @@ fn auto_level_stretches_visible_channels_and_preserves_alpha() {
             (105, 42, 191, 64),
             (161, 86, 128, 255),
             (216, 160, 64, 128),
-            (0, 0, 0, 0),
+            (181, 89, 120, 0),
         ],
     ];
     assert_eq!(
@@ -315,7 +330,7 @@ fn curves_match_rgb_and_unrounded_luminosity() {
         ((255, 255, 255, 255), (255, 255, 0), (255, 255, 255)),
         ((128, 64, 32, 255), (192, 64, 223), (99, 35, 3)),
         ((200, 100, 50, 128), (239, 100, 205), (197, 97, 47)),
-        ((10, 240, 130, 0), (18, 240, 125), (31, 255, 151)),
+        ((10, 240, 130, 0), (10, 240, 130), (10, 240, 130)),
         ((64, 128, 192, 255), (108, 128, 63), (55, 119, 183)),
     ] {
         let c = Color::rgba(r, g, b, a);
@@ -648,7 +663,7 @@ fn hue_saturation_pixels() {
     );
     assert_eq!(
         apply(Color::rgba(10, 20, 30, 0), [90, 150, 20]),
-        Color::TRANSPARENT
+        Color::rgba(10, 20, 30, 0)
     );
     let white = Color::rgba(255, 255, 255, 255);
     let black = Color::rgba(0, 0, 0, 255);
@@ -697,6 +712,20 @@ fn hue_saturation_rejects_out_of_range_parameters() {
     }
 }
 
+fn adjustment_params(op: &dyn effects::PixelOp) -> Params {
+    let values: &[ParamValue] = match op.id().0 {
+        "adjust.auto-level" => &[Int(50), Int(170), Int(90), Int(90), Int(255), Int(0)],
+        "adjust.brightness-contrast" => &[Int(17), Int(-30)],
+        "adjust.hue-saturation" => &[Int(-45), Int(150), Int(20)],
+        "adjust.levels" => &levels_values([30, 220, 10, 240], 1.7),
+        "adjust.posterize" => &[Int(2), Int(64), Int(16)],
+        "adjust.sepia" => &[Int(50)],
+        "adjust.curves" => &curve_values(1),
+        _ => &[],
+    };
+    validate(op.schema(), values).unwrap()
+}
+
 #[test]
 fn rendered_adjustments_match_individual_pixels() {
     let mut source = PixelStore::new(259, 131, Color::rgba(15, 96, 213, 100));
@@ -712,17 +741,7 @@ fn rendered_adjustments_match_individual_pixels() {
         let effect: &dyn effects::Effect = &op;
         assert_eq!(effect.id(), op.id());
         assert_eq!(effect.category(), op.category());
-        let values: &[ParamValue] = match op.id().0 {
-            "adjust.auto-level" => &[Int(50), Int(170), Int(90), Int(90), Int(255), Int(0)],
-            "adjust.brightness-contrast" => &[Int(17), Int(-30)],
-            "adjust.hue-saturation" => &[Int(-45), Int(150), Int(20)],
-            "adjust.levels" => &levels_values([30, 220, 10, 240], 1.7),
-            "adjust.posterize" => &[Int(2), Int(64), Int(16)],
-            "adjust.sepia" => &[Int(50)],
-            "adjust.curves" => &curve_values(1),
-            _ => &[],
-        };
-        let params = validate(op.schema(), values).unwrap();
+        let params = adjustment_params(op);
         assert_eq!(effect.halo(&params), 0);
         let output = render_layer(effect, &params, &source).unwrap();
         assert_eq!(output.background(), op.apply(&params, source.background()));
@@ -860,7 +879,7 @@ fn levels_channel_mask_transparency_and_range_order() {
     assert_eq!(op.apply(&params, c), Color::rgba(64, 100, 64, 77));
     assert_eq!(
         op.apply(&params, Color::rgba(128, 100, 64, 0)),
-        Color::TRANSPARENT
+        Color::rgba(128, 100, 64, 0)
     );
     for range in [[200, 100, 0, 255], [100, 100, 0, 255], [0, 255, 200, 100]] {
         let params = validate(op.schema(), &levels_values(range, 2.)).unwrap();
