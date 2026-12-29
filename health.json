@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-29T04:02:16+00:00",
+ "generated": "2026-12-29T05:06:11+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "b2d2865",
+ "sha": "ccbbcc7",
  "metrics": {
   "coverage": {
    "crates": [
@@ -48,7 +48,7 @@
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 771
+     "count": 779
     },
     {
      "kind": "UI (headless)",
@@ -66,7 +66,7 @@
      "count": 276
     }
    ],
-   "total": 1814,
+   "total": 1822,
    "ci": {
     "executed": 1587,
     "failures": 0,
@@ -517,7 +517,7 @@
    "done_percent": 40.9,
    "as_of": "2026-12-28",
    "doc_changed": "2026-12-28T23:39:20Z",
-   "merged_since": 14,
+   "merged_since": 17,
    "ok": true
   },
   "issues": {
@@ -591,9 +591,9 @@
     ]
    },
    "cycle": {
-    "closed": 366,
+    "closed": 368,
     "median_hours": 0.79,
-    "p85_hours": 4.06,
+    "p85_hours": 4.12,
     "in_progress": [
      {
       "number": 1252,
@@ -608,45 +608,13 @@
       "started": "2026-12-29T02:24:39+00:00"
      },
      {
-      "number": 1245,
-      "title": "[FX-NOISE] Reduce Noise weights neighbors by alpha",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1245",
-      "started": "2026-12-29T03:01:16+00:00"
-     },
-     {
       "number": 1239,
       "title": "[SHAPES-3] Arrow, Notched Arrow, Pentagon Arrow and Chevron Arrow shapes",
       "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1239",
       "started": "2026-12-28T06:28:11+00:00"
-     },
-     {
-      "number": 1237,
-      "title": "[FX-FLOAT] Effects keep floating pixels staged until Apply",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1237",
-      "started": "2026-12-28T01:54:32+00:00"
      }
     ],
     "recent": [
-     {
-      "number": 1143,
-      "title": "[MOVE-3] Shrinking with Move Selected Pixels blends pixels like Image \u2192 Resize (source mips)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1143",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-27T06:23:08+00:00",
-      "closed": "2026-12-27T07:28:26+00:00",
-      "cycle_hours": 1.09
-     },
-     {
-      "number": 1141,
-      "title": "[MSEL-1] Move Selection: live outline drag in core",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1141",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-27T06:23:15+00:00",
-      "closed": "2026-12-27T07:36:08+00:00",
-      "cycle_hours": 1.21
-     },
      {
       "number": 1165,
       "title": "[AUDIT] Duplicated layers share tiles in memory but are written and loaded as separate tiles, so a file saved within bud",
@@ -926,6 +894,26 @@
       "started": "2026-12-29T01:04:06+00:00",
       "closed": "2026-12-29T03:53:53+00:00",
       "cycle_hours": 2.83
+     },
+     {
+      "number": 1245,
+      "title": "[FX-NOISE] Reduce Noise weights neighbors by alpha",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1245",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-29T03:01:16+00:00",
+      "closed": "2026-12-29T04:21:07+00:00",
+      "cycle_hours": 1.33
+     },
+     {
+      "number": 1237,
+      "title": "[FX-FLOAT] Effects keep floating pixels staged until Apply",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1237",
+      "questions": 1,
+      "owner_pings": 0,
+      "started": "2026-12-28T01:54:32+00:00",
+      "closed": "2026-12-29T04:49:37+00:00",
+      "cycle_hours": 26.92
      }
     ]
    },
@@ -945,7 +933,7 @@
       {
        "platform": "macOS",
        "count": 103,
-       "delay_minutes": 3912.4
+       "delay_minutes": 3795.1
       }
      ]
     },
@@ -954,7 +942,7 @@
      "percent": 0.1
     },
     "infra_reruns": 104,
-    "reruns": 133,
+    "reruns": 132,
     "recent": [
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51187613418",
@@ -983,19 +971,19 @@
     ]
    },
    "main": {
-    "runs": 100,
-    "green": 66,
+    "runs": 98,
+    "green": 65,
     "red": 3,
     "red_no_runner": 7,
-    "cancelled": 24,
-    "percent": 95.7,
-    "percent_with_no_runner": 86.8,
+    "cancelled": 23,
+    "percent": 95.6,
+    "percent_with_no_runner": 86.7,
     "last": "success"
    },
    "together": {
-    "merges": 248,
-    "unseen": 106,
-    "percent": 42.7,
+    "merges": 251,
+    "unseen": 108,
+    "percent": 43.0,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -1047,7 +1035,7 @@
     "last_break": "2026-12-21T21:19:05Z",
     "window_days": 30
    },
-   "red_first_try": 231,
+   "red_first_try": 233,
    "minutes": [
     {
      "job": "Linux",
@@ -1096,14 +1084,24 @@
    "stuck": {
     "open": [],
     "count": 0,
-    "median_ready_to_merge_hours": 0.23,
-    "merged": 283
+    "median_ready_to_merge_hours": 0.24,
+    "merged": 286
    },
    "ok": true
   },
   "auditor": {
    "window_days": 90,
    "audits": [
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1268#issuecomment-8174413115",
+     "result": "evaluated",
+     "commit": "400da221595b026d339e03ed04d7d96746a8c0b2",
+     "tokens": 102692,
+     "date": "2026-12-29T04:37:15Z",
+     "number": 1268,
+     "title": "[OPEN-2] Open files in the background with Cancel",
+     "findings": 3
+    },
     {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1272#issuecomment-8173506745",
      "result": "evaluated",
@@ -2285,24 +2283,24 @@
      "findings": 6
     }
    ],
-   "evaluated": 118,
+   "evaluated": 119,
    "not_evaluated": 0,
    "severity": {
     "high": 66,
-    "medium": 211,
-    "low": 94
+    "medium": 213,
+    "low": 95
    },
    "novelty": {
-    "new_valid": 350,
+    "new_valid": 353,
     "new_invalid": 6,
     "already_known": 15,
     "unclear": 0
    },
    "dispositions": {
-    "accepted": 225,
+    "accepted": 226,
     "resolved": 2,
     "declined": 14,
-    "deferred": 130
+    "deferred": 132
    },
    "deferred_unfiled": 0,
    "owner_held": 0,
@@ -3706,9 +3704,57 @@
     {
      "id": "F2",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1272#issuecomment-8173506745"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1268#issuecomment-8174413115"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1268#issuecomment-8174413115"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1268#issuecomment-8174413115"
     }
    ],
    "findings": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1268#issuecomment-8174413115",
+     "number": 1268,
+     "title": "[OPEN-2] Open files in the background with Cancel",
+     "date": "2026-12-29T04:37:15Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "After Cancel, a new Open silently does nothing while the old worker is still running, because the shared cancel flag and Arc strong-count guard block it. The decode pixel loops never check cancellation."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1268#issuecomment-8174413115",
+     "number": 1268,
+     "title": "[OPEN-2] Open files in the background with Cancel",
+     "date": "2026-12-29T04:37:15Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1274,
+     "owner": false,
+     "summary": "check_open calls absolute_path (exists plus canonicalize) on the UI thread, so a recent file on a dead network share freezes the UI before the Opening panel and Cancel appear."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1268#issuecomment-8174413115",
+     "number": 1268,
+     "title": "[OPEN-2] Open files in the background with Cancel",
+     "date": "2026-12-29T04:37:15Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1275,
+     "owner": false,
+     "summary": "OpeningPrompt focuses an invisible FocusScope, so keyboard users see no focused control. The other prompts, such as SavePrompt, use the same pattern."
+    },
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1272#issuecomment-8173506745",
@@ -8165,7 +8211,7 @@
    "ok": true
   },
   "owner": {
-   "count": 4,
+   "count": 3,
    "items": [
     {
      "number": 1268,
@@ -8173,13 +8219,6 @@
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1268",
      "kind": "PR",
      "since": "2026-12-29T03:01:38Z"
-    },
-    {
-     "number": 1267,
-     "title": "[GRAD-1] Gradient math in core: types, repeat, modes, smooth write",
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1267",
-     "kind": "PR",
-     "since": "2026-12-29T02:52:16Z"
     },
     {
      "number": 1262,
@@ -8493,7 +8532,7 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 366,
+   "issues_closed": 368,
    "configured": true,
    "providers": {
     "openai": {
@@ -8542,7 +8581,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 547
+     "runs": 549
     },
     "anthropic": {
      "billing": "subscription",
@@ -8570,7 +8609,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 719,
+     "runs": 722,
      "price_since": "2026-12-21",
      "price_age_days": 8,
      "price_stale": false
@@ -8588,15 +8627,15 @@
      "label": "Codex: implement an issue",
      "runs": 344,
      "tokens": 14087824,
-     "usd": 304.31
+     "usd": 302.36
     },
     {
      "provider": "openai",
      "role": "fix",
      "label": "Codex: fix a PR after review",
-     "runs": 85,
-     "tokens": 2065509,
-     "usd": 44.62
+     "runs": 86,
+     "tokens": 2099419,
+     "usd": 45.06
     },
     {
      "provider": "google",
@@ -8610,9 +8649,9 @@
      "provider": "openai",
      "role": "audit",
      "label": "Auditor: independent audit (OpenAI)",
-     "runs": 118,
-     "tokens": 4976689,
-     "usd": 107.5
+     "runs": 119,
+     "tokens": 5079381,
+     "usd": 109.02
     },
     {
      "provider": "google",
@@ -8626,7 +8665,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 610,
+     "runs": 613,
      "tokens": null,
      "usd": null
     },
@@ -8784,8 +8823,8 @@
    "complete": true,
    "usd_30d": 541.31,
    "usd_7d": 306.85,
-   "usd_per_issue": 1.48,
-   "openai_tokens": 21130022,
+   "usd_per_issue": 1.47,
+   "openai_tokens": 21266624,
    "ok": true
   },
   "throughput": {
@@ -8892,12 +8931,12 @@
     },
     {
      "week": "2026-12-28",
-     "codex": 7,
+     "codex": 10,
      "claude": 8,
      "owner": 0,
-     "issues_closed": 7,
-     "questions": 1,
-     "merged": 15,
+     "issues_closed": 9,
+     "questions": 2,
+     "merged": 18,
      "median_cycle_hours": 23.37,
      "partial": true
     }
@@ -9141,7 +9180,7 @@
     },
     {
      "date": "2026-12-29",
-     "merged": 13
+     "merged": 16
     }
    ],
    "best_weeks": [
@@ -9155,12 +9194,12 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 648,
-    "codex": 426,
+    "merged": 651,
+    "codex": 429,
     "claude": 201,
     "owner": 21,
-    "issues_closed": 436,
-    "per_active_day": 18.0,
+    "issues_closed": 438,
+    "per_active_day": 18.1,
     "active_days": 36,
     "days": 60
    },
