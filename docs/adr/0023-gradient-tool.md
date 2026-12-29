@@ -1,7 +1,8 @@
 # 0023. Gradient tool: a two-nub live edit with Paint.NET's seven types
 
-- Status: Proposed (architect draft, 2026-12-28). Not approved. Whether
-  Gradient joins v0.0.0 is the owner's decision; #24 still says "future".
+- Status: Proposed (architect draft, 2026-12-28). Not approved yet. The
+  owner put the Gradient tool in v0.0.0 (2026-12-29); multi-stop gradients
+  (#24) stay after v0.0.0.
 - Date: 2026-12-28
 - Deciders: owner (approve), Claude (architect)
 - Related: ADR 0003 (tool framework; `ToolId::Gradient` and the G letter
@@ -112,8 +113,11 @@ The gradient color is never rounded before it is composited.
     becomes `round(a · g / 255)`. RGB is unchanged.
   - With the default opaque Primary and Secondary, that fades from opaque
     to fully transparent.
-  - Hoshi keeps the documented "inverse of the Secondary alpha" rule only
-    if the owner confirms it after review (Open questions).
+  - This keeps Paint.NET's "inverse of the Secondary alpha" rule. The
+    owner's rule (2026-12-29) is to copy Paint.NET's gradient behavior
+    unless it is abnormal, and with two opaque colors this rule gives the
+    usual visible-to-transparent fade. It only surprises when the
+    Secondary color is partly transparent.
 - **No dithering in v0.0.0**, which matches the documented feature set.
   Banding with 8-bit output is a known limit; see Open questions.
 
@@ -210,11 +214,11 @@ has an accessible name, and all text comes from both locales' catalogs.
 
 ## Open questions
 
-1. **v0.0.0:** should the Gradient tool be in v0.0.0? #24 says no today.
-2. **Transparency mode's "inverse of the Secondary alpha":** Paint.NET's
-   docs say the fade goes from Primary's alpha to 255 minus Secondary's
-   alpha. Is that a quirk to drop (fade Primary alpha → Secondary alpha) or
-   behavior to keep? No quirk is copied without the owner's review.
+1. **v0.0.0:** resolved. The Gradient tool is in v0.0.0 (owner,
+   2026-12-29).
+2. **Transparency mode's "inverse of the Secondary alpha":** resolved.
+   Keep Paint.NET's behavior (owner's rule, 2026-12-29: copy Paint.NET
+   unless it is abnormal).
 3. **Conical and Spiral formulas,** and whether Repeat applies to them, need
    checking against Paint.NET 5.2 output. That is an owner reference task,
    like the blurs.
