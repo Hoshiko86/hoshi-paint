@@ -420,6 +420,130 @@ fn wheel_pointer(window: &slint::Window, position: slint::LogicalPosition, down:
     });
 }
 
+fn wheel_geometry<'a>(
+    ui: &'a hoshi_desktop::AppWindow,
+    picker: &'a hoshi_desktop::ColorPickerWindow,
+    in_window: bool,
+) -> (&'a slint::Window, f32, f32, f32) {
+    let window = if in_window {
+        ui.window()
+    } else {
+        picker.window()
+    };
+    window.take_snapshot().unwrap();
+    let (left, top, size) = if in_window {
+        (
+            ui.get_color_wheel_left(),
+            ui.get_color_wheel_top(),
+            ui.get_color_wheel_size(),
+        )
+    } else {
+        (
+            picker.get_wheel_left(),
+            picker.get_wheel_top(),
+            picker.get_wheel_size(),
+        )
+    };
+    (window, left, top, size)
+}
+
+fn check_inactive_wheel_drag(
+    window: &slint::Window,
+    state: &hoshi_desktop::SharedController,
+    picker: &hoshi_desktop::ColorPickerWindow,
+    right: slint::LogicalPosition,
+    upper: slint::LogicalPosition,
+) {
+    use slint::platform::{Key, PointerEventButton, WindowEvent};
+    let before = state.borrow().colors();
+    let editor = || {
+        (
+            picker.get_hue(),
+            picker.get_saturation(),
+            picker.get_brightness(),
+            picker.get_alpha(),
+            picker.get_hex_value(),
+            picker.get_color_slot(),
+        )
+    };
+    let original = editor();
+    let button = PointerEventButton::Right;
+    window.dispatch_event(WindowEvent::PointerPressed {
+        position: right,
+        button,
+    });
+    assert_eq!(
+        state.borrow().colors().secondary,
+        Color::rgba(204, 0, 0, 73)
+    );
+    assert_eq!(state.borrow().colors().primary, before.primary);
+    assert_eq!(state.borrow().colors().slot, before.slot);
+    assert_eq!(editor(), original);
+    window.dispatch_event(WindowEvent::KeyPressed {
+        text: Key::Alt.into(),
+    });
+    window.dispatch_event(WindowEvent::PointerMoved { position: upper });
+    window.dispatch_event(WindowEvent::PointerReleased {
+        position: upper,
+        button,
+    });
+    // Alt pressed mid-drag restores the original blue spoke.
+    assert_eq!(
+        state.borrow().colors().secondary,
+        Color::rgba(0, 0, 204, 73)
+    );
+    assert_eq!(editor(), original);
+    window.dispatch_event(WindowEvent::KeyReleased {
+        text: Key::Alt.into(),
+    });
+}
+
+#[test]
+fn wheel_right_drag_and_modifier_presses_work_in_both_hosts_without_history() {
+    use slint::platform::{Key, WindowEvent};
+    let (ui, state, picker) = gradient_app();
+    ui.window().set_size(LogicalSize::new(1280., 1000.));
+    for in_window in [false, true] {
+        if in_window {
+            ui.invoke_close_colors();
+            ui.set_in_window_panels(true);
+            ui.invoke_show_colors();
+        }
+        ui.invoke_select_color_slot(1);
+        picker.invoke_set_rgba(0, 0, 255, 73);
+        ui.invoke_select_color_slot(0);
+        picker.invoke_set_hsv(120., 60., 80.);
+        let (window, left, top, size) = wheel_geometry(&ui, &picker, in_window);
+        let right = slint::LogicalPosition::new(left + size - 0.01, top + size / 2.);
+        let upper = slint::LogicalPosition::new(left + size / 2., top + 0.01);
+        check_inactive_wheel_drag(window, &state, &picker, right, upper);
+        window.dispatch_event(WindowEvent::KeyPressed {
+            text: Key::Alt.into(),
+        });
+        wheel_pointer(window, right, true);
+        wheel_pointer(window, right, false);
+        window.dispatch_event(WindowEvent::KeyReleased {
+            text: Key::Alt.into(),
+        });
+        assert_eq!(picker.get_hue(), 120.);
+        assert!((picker.get_saturation() - 100.).abs() < 0.5);
+        picker.invoke_set_hsv(120., 60., 80.);
+        window.dispatch_event(WindowEvent::KeyPressed {
+            text: Key::Control.into(),
+        });
+        wheel_pointer(window, upper, true);
+        wheel_pointer(window, upper, false);
+        window.dispatch_event(WindowEvent::KeyReleased {
+            text: Key::Control.into(),
+        });
+        assert_eq!(picker.get_saturation(), 60.);
+        assert!((picker.get_hue() - 90.).abs() < 0.5);
+        assert_eq!(state.borrow().document().undo_len(), 0);
+    }
+    picker.hide().unwrap();
+    ui.hide().unwrap();
+}
+
 #[test]
 fn wheel_press_center_and_live_drag_work_in_both_hosts_without_history() {
     use hoshi_desktop::Translations;
@@ -434,25 +558,7 @@ fn wheel_press_center_and_live_drag_work_in_both_hosts_without_history() {
         }
         picker.invoke_set_rgba(12, 34, 56, 128);
         picker.invoke_set_hsv(120., 60., 80.);
-        let window = if in_window {
-            ui.window()
-        } else {
-            picker.window()
-        };
-        window.take_snapshot().unwrap();
-        let (left, top, size) = if in_window {
-            (
-                ui.get_color_wheel_left(),
-                ui.get_color_wheel_top(),
-                ui.get_color_wheel_size(),
-            )
-        } else {
-            (
-                picker.get_wheel_left(),
-                picker.get_wheel_top(),
-                picker.get_wheel_size(),
-            )
-        };
+        let (window, left, top, size) = wheel_geometry(&ui, &picker, in_window);
         let right = slint::LogicalPosition::new(left + size - 0.01, top + size / 2.);
         wheel_pointer(window, right, true);
         assert!(picker.get_hue().abs() < 0.5);
@@ -547,8 +653,8 @@ fn wheel_rejects_non_finite_pointer_coordinates_and_zero_size() {
         (0., 0., f32::NAN),
         (0., 0., 0.),
     ] {
-        picker.invoke_pick_wheel(x, y, size);
-        ui.invoke_pick_color_wheel(x, y, size);
+        picker.invoke_pick_wheel(x, y, size, false, false, false, false, true);
+        ui.invoke_pick_color_wheel(x, y, size, false, false, false, false, true);
         assert_eq!(state.borrow().primary_color(), before);
     }
     assert_eq!(state.borrow().document().undo_len(), 0);

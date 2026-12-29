@@ -295,7 +295,7 @@ export component AppWindow inherits Window {
     out property <float> color-wheel-left: floating-colors.wheel-left;
     out property <float> color-wheel-top: floating-colors.wheel-top;
     out property <float> color-wheel-size: floating-colors.wheel-size;
-    callback pick-color-wheel(float, float, float);
+    callback pick-color-wheel(float, float, float, bool, bool, bool, bool, bool);
     callback color-wheel-size-changed(float);
     // Screen picking is temporary; the selected drawing tool stays active.
     in property <bool> screen-picking;
@@ -822,7 +822,7 @@ export component AppWindow inherits Window {
                         has-active-shape: root.has-shape; screen-picking: root.screen-picking;
                         set-rgba(r,g,b,a) => { root.edit-rgba(r,g,b,a); }
                         set-hsv(h,s,v) => { root.edit-hsv(h,s,v); }
-                        pick-wheel(x,y,size) => { root.pick-color-wheel(x,y,size); }
+                        pick-wheel(x, y, size, inactive, control, alt, shift, press) => { root.pick-color-wheel(x, y, size, inactive, control, alt, shift, press); }
                         wheel-size-changed(size) => { root.color-wheel-size-changed(size); }
                         set-hex(text) => { root.edit-hex(text); }
                         close-picker => { root.close-colors(); }

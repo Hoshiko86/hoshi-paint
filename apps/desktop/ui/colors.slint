@@ -300,7 +300,7 @@ export component ColorPanel inherits Rectangle {
     out property <float> swatches-top: root.library-geometry.swatches-top;
     callback set-rgba(int, int, int, int);
     callback set-hsv(float, float, float);
-    callback pick-wheel(float, float, float);
+    callback pick-wheel(float, float, float, bool, bool, bool, bool, bool);
     callback wheel-size-changed(float);
     callback set-hex(string);
     callback restore-original();
@@ -372,12 +372,28 @@ export component ColorPanel inherits Rectangle {
                             background: DesktopTheme.panel-background;
                         }
                         TouchArea {
-                            pointer-event(event) => { if event.kind == PointerEventKind.down {
-                                    root.pick-wheel(self.mouse-x / 1px, self.mouse-y / 1px, self.width / 1px);
-                                } }
-                            moved => { if self.pressed {
-                                    root.pick-wheel(self.mouse-x / 1px, self.mouse-y / 1px, self.width / 1px);
-                                } }
+                            private property <PointerEventButton> wheel-button: PointerEventButton.other;
+                            private property <KeyboardModifiers> wheel-modifiers;
+                            function pick(press: bool) {
+                                root.pick-wheel(self.mouse-x / 1px, self.mouse-y / 1px, self.width / 1px,
+                                    self.wheel-button == PointerEventButton.right, self.wheel-modifiers.control,
+                                    self.wheel-modifiers.alt, self.wheel-modifiers.shift, press);
+                            }
+                            pointer-event(event) => {
+                                if event.kind == PointerEventKind.down
+                                    && (event.button == PointerEventButton.left || event.button == PointerEventButton.right) {
+                                    self.wheel-button = event.button;
+                                    self.wheel-modifiers = event.modifiers;
+                                    self.pick(true);
+                                } else if event.kind == PointerEventKind.move {
+                                    self.wheel-modifiers = event.modifiers;
+                                } else if event.kind == PointerEventKind.cancel || event.kind == PointerEventKind.up {
+                                    self.wheel-button = PointerEventButton.other;
+                                }
+                            }
+                            moved => {
+                                if self.wheel-button != PointerEventButton.other { self.pick(false); }
+                            }
                         }
                         accessible-role: image;
                         accessible-label: Translations.hue-saturation-wheel;
@@ -550,7 +566,7 @@ export component ColorPickerWindow inherits Window {
     out property <float> swatches-top: panel.swatches-top;
     callback set-rgba(int, int, int, int);
     callback set-hsv(float, float, float);
-    callback pick-wheel(float, float, float);
+    callback pick-wheel(float, float, float, bool, bool, bool, bool, bool);
     callback wheel-size-changed(float);
     callback set-hex(string);
     callback restore-original();
@@ -582,7 +598,7 @@ export component ColorPickerWindow inherits Window {
         select-color-slot(value) => { root.select-color-slot(value); }
         set-rgba(r,g,b,a) => { root.set-rgba(r,g,b,a); }
         set-hsv(h,s,v) => { root.set-hsv(h,s,v); }
-        pick-wheel(x,y,size) => { root.pick-wheel(x,y,size); }
+        pick-wheel(x, y, size, inactive, control, alt, shift, press) => { root.pick-wheel(x, y, size, inactive, control, alt, shift, press); }
         wheel-size-changed(size) => { root.wheel-size-changed(size); }
         set-hex(text) => { root.set-hex(text); }
         restore-original => { root.restore-original(); }
