@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-29T09:06:00+00:00",
+ "generated": "2026-12-29T10:05:54+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "a52572d",
  "metrics": {
@@ -522,7 +522,7 @@
   },
   "issues": {
    "quality": {
-    "issues": 446,
+    "issues": 447,
     "with_questions": 59,
     "percent_clean": 86.8,
     "questions": 72,
@@ -595,6 +595,12 @@
     "median_hours": 0.8,
     "p85_hours": 4.68,
     "in_progress": [
+     {
+      "number": 1293,
+      "title": "ADJ-11: Exposure adjustment (Adjustments \u2192 Exposure\u2026)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1293",
+      "started": "2026-12-29T09:42:17+00:00"
+     },
      {
       "number": 1292,
       "title": "GRAD-3: Gradient tool in the controller (drag, nubs, swap, snap, nudge, commit)",
@@ -1065,21 +1071,41 @@
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 293,
-    "ready_first": 274,
+    "reviewed": 294,
+    "ready_first": 275,
     "percent": 93.5
    },
    "stuck": {
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.24,
-    "merged": 286
+    "merged": 285
    },
    "ok": true
   },
   "auditor": {
    "window_days": 90,
    "audits": [
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1299#issuecomment-8182014726",
+     "result": "evaluated",
+     "commit": "905d86e396daeaa01c856b7f187d92de6db3f0d1",
+     "tokens": 91427,
+     "date": "2026-12-29T10:11:15Z",
+     "number": 1299,
+     "title": "ADJ-11: Exposure adjustment (Adjustments \u2192 Exposure\u2026)",
+     "findings": 4
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1294#issuecomment-8181761616",
+     "result": "evaluated",
+     "commit": "41ee343682788be9cd8484d7c3702ea0a97a72ec",
+     "tokens": 118325,
+     "date": "2026-12-29T10:01:18Z",
+     "number": 1294,
+     "title": "GRAD-3: Gradient tool in the controller (drag, nubs, swap, snap, nudge, commit)",
+     "findings": 6
+    },
     {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1289#issuecomment-8178249292",
      "result": "evaluated",
@@ -2331,24 +2357,24 @@
      "findings": 6
     }
    ],
-   "evaluated": 125,
+   "evaluated": 127,
    "not_evaluated": 0,
    "severity": {
     "high": 68,
-    "medium": 224,
-    "low": 100
+    "medium": 230,
+    "low": 104
    },
    "novelty": {
-    "new_valid": 371,
+    "new_valid": 380,
     "new_invalid": 6,
-    "already_known": 15,
+    "already_known": 16,
     "unclear": 0
    },
    "dispositions": {
-    "accepted": 233,
+    "accepted": 235,
     "resolved": 2,
     "declined": 15,
-    "deferred": 142
+    "deferred": 150
    },
    "deferred_unfiled": 0,
    "owner_held": 0,
@@ -3836,9 +3862,165 @@
     {
      "id": "F5",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1289#issuecomment-8178249292"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1294#issuecomment-8181761616"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1294#issuecomment-8181761616"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1294#issuecomment-8181761616"
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1294#issuecomment-8181761616"
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1294#issuecomment-8181761616"
+    },
+    {
+     "id": "F6",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1294#issuecomment-8181761616"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1299#issuecomment-8182014726"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1299#issuecomment-8182014726"
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1299#issuecomment-8182014726"
     }
    ],
    "findings": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1299#issuecomment-8182014726",
+     "number": 1299,
+     "title": "ADJ-11: Exposure adjustment (Adjustments \u2192 Exposure\u2026)",
+     "date": "2026-12-29T10:11:15Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1300,
+     "owner": false,
+     "summary": "Exposure linearizes with the sRGB curve even on documents carrying a non-sRGB ICC profile, so the adjustment is wrong on those files."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1299#issuecomment-8182014726",
+     "number": 1299,
+     "title": "ADJ-11: Exposure adjustment (Adjustments \u2192 Exposure\u2026)",
+     "date": "2026-12-29T10:11:15Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1301,
+     "owner": false,
+     "summary": "The shared effect dialog's decimal editor uses Slint's locale-independent is-float/to-float, so '1,5' in Spanish is not parsed and the preview stays at the old value."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1299#issuecomment-8182014726",
+     "number": 1299,
+     "title": "ADJ-11: Exposure adjustment (Adjustments \u2192 Exposure\u2026)",
+     "date": "2026-12-29T10:11:15Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1302,
+     "owner": false,
+     "summary": "A failed apply in the shared effect dialog cancels the preview and closes it, losing the user's settings although core retains the preview for retry."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1299#issuecomment-8182014726",
+     "number": 1299,
+     "title": "ADJ-11: Exposure adjustment (Adjustments \u2192 Exposure\u2026)",
+     "date": "2026-12-29T10:11:15Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1303,
+     "owner": false,
+     "summary": "Exposure recomputes exp2 and up to six powf calls per pixel, slowing slider previews and using platform-dependent transcendentals."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1294#issuecomment-8181761616",
+     "number": 1294,
+     "title": "GRAD-3: Gradient tool in the controller (drag, nubs, swap, snap, nudge, commit)",
+     "date": "2026-12-29T10:01:18Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1295,
+     "owner": false,
+     "summary": "Esc/cancel on a gradient commits it and ignores failure, so after a memory-budget failure Cancel, Finish, tool switch and save keep retrying the same failing commit with no discard path."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1294#issuecomment-8181761616",
+     "number": 1294,
+     "title": "GRAD-3: Gradient tool in the controller (drag, nubs, swap, snap, nudge, commit)",
+     "date": "2026-12-29T10:01:18Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1296,
+     "owner": false,
+     "summary": "Document::undo commits shapes and lines but not gradients, so Undo with a live gradient returns false (empty history) or fails with ActiveShape."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1294#issuecomment-8181761616",
+     "number": 1294,
+     "title": "GRAD-3: Gradient tool in the controller (drag, nubs, swap, snap, nudge, commit)",
+     "date": "2026-12-29T10:01:18Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1297,
+     "owner": false,
+     "summary": "Paste and Paste Into New Layer do not commit a live gradient, reset edit_state (losing right-drag/swap color roles), then core rejects the paste."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1294#issuecomment-8181761616",
+     "number": 1294,
+     "title": "GRAD-3: Gradient tool in the controller (drag, nubs, swap, snap, nudge, commit)",
+     "date": "2026-12-29T10:01:18Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "Losing capture during a temporary Space-pan commits the live gradient because cancel_pointer checks the tool before the active drag, breaking the promise to preserve the preview."
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1294#issuecomment-8181761616",
+     "number": 1294,
+     "title": "GRAD-3: Gradient tool in the controller (drag, nubs, swap, snap, nudge, commit)",
+     "date": "2026-12-29T10:01:18Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "Keyboard nudge during a nub drag moves both endpoints, but the next pointer event restores the grabbed endpoint using its stale offset, undoing the nudge."
+    },
+    {
+     "id": "F6",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1294#issuecomment-8181761616",
+     "number": 1294,
+     "title": "GRAD-3: Gradient tool in the controller (drag, nubs, swap, snap, nudge, commit)",
+     "date": "2026-12-29T10:01:18Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1298,
+     "owner": false,
+     "summary": "Pressing or releasing Shift with a stationary pointer does not refresh gradient snapping until the next motion event."
+    },
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1289#issuecomment-8178249292",
@@ -8547,15 +8729,8 @@
    "ok": true
   },
   "owner": {
-   "count": 2,
+   "count": 1,
    "items": [
-    {
-     "number": 1292,
-     "title": "GRAD-3: Gradient tool in the controller (drag, nubs, swap, snap, nudge, commit)",
-     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1292",
-     "kind": "issue",
-     "since": "2026-12-29T08:40:46Z"
-    },
     {
      "number": 12,
      "title": "[PERF-1] Reference hardware, budgets, bounded tile/delta history",
@@ -8873,20 +9048,20 @@
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 456.57,
+     "usd": 461.23,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 220.74
+       "usd": 223.62
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 161.89
+       "usd": 163.25
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 71.47
+       "usd": 71.89
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -8894,7 +9069,7 @@
       },
       {
        "item": "gpt-6.3-astra, input",
-       "usd": 0.72
+       "usd": 0.73
       },
       {
        "item": "gpt-6.2-sol, cached input",
@@ -8917,7 +9092,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 561
+     "runs": 565
     },
     "anthropic": {
      "billing": "subscription",
@@ -8945,7 +9120,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 729,
+     "runs": 731,
      "price_since": "2026-12-21",
      "price_age_days": 8,
      "price_stale": false
@@ -8961,9 +9136,9 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 348,
-     "tokens": 14312979,
-     "usd": 296.63
+     "runs": 350,
+     "tokens": 14432380,
+     "usd": 297.71
     },
     {
      "provider": "openai",
@@ -8971,7 +9146,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 88,
      "tokens": 2189999,
-     "usd": 45.39
+     "usd": 45.18
     },
     {
      "provider": "google",
@@ -8985,9 +9160,9 @@
      "provider": "openai",
      "role": "audit",
      "label": "Auditor: independent audit (OpenAI)",
-     "runs": 125,
-     "tokens": 5527431,
-     "usd": 114.55
+     "runs": 127,
+     "tokens": 5737183,
+     "usd": 118.35
     },
     {
      "provider": "google",
@@ -9001,7 +9176,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 618,
+     "runs": 620,
      "tokens": null,
      "usd": null
     },
@@ -9153,14 +9328,14 @@
     },
     {
      "date": "2026-12-29",
-     "usd": 0.14
+     "usd": 4.8
     }
    ],
    "complete": true,
-   "usd_30d": 541.45,
-   "usd_7d": 306.99,
-   "usd_per_issue": 1.45,
-   "openai_tokens": 22030409,
+   "usd_30d": 546.11,
+   "usd_7d": 311.65,
+   "usd_per_issue": 1.46,
+   "openai_tokens": 22359562,
    "ok": true
   },
   "throughput": {
