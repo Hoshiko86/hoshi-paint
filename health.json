@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-29T22:06:01+00:00",
+ "generated": "2026-12-29T23:06:15+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "5b1ade1",
  "metrics": {
@@ -8982,13 +8982,23 @@
   },
   "dependencies": {
    "advisories": {
-    "vulnerabilities": 1,
+    "vulnerabilities": 3,
     "warnings": 13,
     "items": [
      {
       "id": "RUSTSEC-2026-0724",
       "crate": "zbus",
       "title": "A message with an unknown header field can cut a program off from D-Bus"
+     },
+     {
+      "id": "RUSTSEC-2026-0740",
+      "crate": "zbus",
+      "title": "One message can cut a program off from D-Bus or use up its memory"
+     },
+     {
+      "id": "RUSTSEC-2026-0741",
+      "crate": "zvariant",
+      "title": "Untrusted data can use up memory or cause a panic"
      }
     ]
    },
@@ -9279,20 +9289,20 @@
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 509.61,
+     "usd": 510.06,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 248.43
+       "usd": 248.62
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 179.85
+       "usd": 180.03
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 78.8
+       "usd": 78.89
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -9369,7 +9379,7 @@
      "label": "Codex: implement an issue",
      "runs": 358,
      "tokens": 14886823,
-     "usd": 326.96
+     "usd": 327.25
     },
     {
      "provider": "openai",
@@ -9377,7 +9387,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 90,
      "tokens": 2256090,
-     "usd": 49.55
+     "usd": 49.59
     },
     {
      "provider": "google",
@@ -9393,7 +9403,7 @@
      "label": "Auditor: independent audit (OpenAI)",
      "runs": 130,
      "tokens": 6060193,
-     "usd": 133.1
+     "usd": 133.22
     },
     {
      "provider": "google",
@@ -9559,12 +9569,12 @@
     },
     {
      "date": "2026-12-29",
-     "usd": 53.18
+     "usd": 53.63
     }
    ],
    "complete": true,
-   "usd_30d": 594.49,
-   "usd_7d": 360.03,
+   "usd_30d": 594.94,
+   "usd_7d": 360.48,
    "usd_per_issue": 1.56,
    "openai_tokens": 23203106,
    "ok": true
