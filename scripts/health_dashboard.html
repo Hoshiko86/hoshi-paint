@@ -187,7 +187,7 @@ function auditorPanel(a) {
   const findings = a.findings || [];
   return `<div class="panel">${title}
     <p class="muted">${a.evaluated} PR${a.evaluated === 1 ? "" : "s"} audited in ${a.window_days} days${a.not_evaluated ? `, ${a.not_evaluated} not evaluated` : ""}. ${total} finding${total === 1 ? "" : "s"}: <b>${s.high} high</b>, ${s.medium} medium, ${s.low} low.</p>
-    <p class="muted">${d.accepted} fixed in their PR · ${d.resolved} already fixed · ${d.deferred - (a.owner_held || 0)} deferred to issues${a.owner_held ? ` · ${a.owner_held} held for the owner` : ""}${a.deferred_unfiled ? ` (<b>${a.deferred_unfiled} without an issue</b>)` : ""} · ${d.declined} declined.
+    <p class="muted">${d.accepted} fixed in their PR · ${d.resolved} already fixed · ${d.deferred - (a.owner_held || 0) - (a.deferred_unfiled || 0)} deferred to issues${a.owner_held ? ` · ${a.owner_held} held for the owner` : ""}${a.deferred_unfiled ? ` · <b>${a.deferred_unfiled} deferred without an issue</b>` : ""} · ${d.declined} declined.
       Architect's own view: ${n.new_valid} were new and valid, ${n.already_known} already known, ${n.new_invalid} wrong.</p>
     ${findings.length ? `<h4>Findings, newest first</h4>${pager("findings", findings, finding)}` : ""}
     ${a.audits.length ? `<h4>Audited PRs</h4>${pager("audits", a.audits, audit)}` : ""}

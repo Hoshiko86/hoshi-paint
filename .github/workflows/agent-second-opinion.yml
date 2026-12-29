@@ -417,9 +417,11 @@ jobs:
                 try { await github.rest.issues.addLabels({ ...context.repo, issue_number, labels: ['owner-decision'] }); labelled = true; }
                 catch (e) { core.warning(`could not label owner-decision findings (try ${i + 1}): ${e.message}`); await new Promise(r => setTimeout(r, 10_000)); }
               }
+              // Never throws: the accepted-finding gate below must still run.
               if (!labelled) {
-                await github.rest.issues.addLabels({ ...context.repo, issue_number, labels: ['needs-owner'] });
-                core.setFailed('owner-decision label not added; needs-owner added instead');
+                try { await github.rest.issues.addLabels({ ...context.repo, issue_number, labels: ['needs-owner'] }); }
+                catch (e) { core.warning(`could not add needs-owner either: ${e.message}`); }
+                core.setFailed('owner-decision label not added (see the warnings)');
               }
             }
 
