@@ -8,6 +8,18 @@
   "codex_running": 0,
   "merge_line": [
    {
+    "pr": 1305,
+    "title": "ADJ-12: Temperature / Tint adjustment",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1305",
+    "stage": "ci",
+    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 4 more",
+    "auto": true,
+    "opened": "2026-12-29T11:08:47Z",
+    "since": "2026-12-29T11:08:58Z",
+    "runner_wait_since": "2026-12-29T11:09:13Z",
+    "blocks": []
+   },
+   {
     "pr": 1281,
     "title": "Review fix rounds: fix only the commit that was just judged",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1281",
@@ -18,22 +30,10 @@
     "since": "2026-12-29T07:08:48Z",
     "runner_wait_since": null,
     "blocks": []
-   },
-   {
-    "pr": 1305,
-    "title": "ADJ-12: Temperature / Tint adjustment",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1305",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
-    "auto": true,
-    "opened": "2026-12-29T11:08:47Z",
-    "since": "2026-12-29T11:08:52Z",
-    "runner_wait_since": null,
-    "blocks": []
    }
   ]
  },
- "generated": "2026-12-29T11:09:01+00:00",
+ "generated": "2026-12-29T11:09:49+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -44,16 +44,16 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1304",
    "pr": 1305,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1305",
-   "phase": "review",
-   "label": "Claude is reviewing",
+   "phase": "merging",
+   "label": "Merging",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 14,
-   "elapsed_seconds": 14,
+   "active_seconds": 62,
+   "elapsed_seconds": 62,
    "started": "2026-12-29T11:08:47+00:00",
    "finished": null,
    "run_started": "2026-12-29T11:08:51Z",
