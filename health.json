@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-29T11:06:04+00:00",
+ "generated": "2026-12-29T12:06:21+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "e327257",
+ "sha": "a52640e",
  "metrics": {
   "coverage": {
    "crates": [
@@ -48,12 +48,12 @@
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 822
+     "count": 824
     },
     {
      "kind": "UI (headless)",
      "what": "desktop tests on Slint's testing backend",
-     "count": 529
+     "count": 530
     },
     {
      "kind": "Native smoke",
@@ -66,7 +66,7 @@
      "count": 276
     }
    ],
-   "total": 1877,
+   "total": 1880,
    "ci": {
     "executed": 1626,
     "failures": 0,
@@ -517,15 +517,15 @@
    "done_percent": 40.9,
    "as_of": "2026-12-28",
    "doc_changed": "2026-12-28T23:39:20Z",
-   "merged_since": 26,
+   "merged_since": 27,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 448,
-    "with_questions": 59,
-    "percent_clean": 86.8,
-    "questions": 72,
+    "issues": 449,
+    "with_questions": 60,
+    "percent_clean": 86.6,
+    "questions": 73,
     "owner_pings": 25,
     "worst": [
      {
@@ -591,28 +591,18 @@
     ]
    },
    "cycle": {
-    "closed": 375,
-    "median_hours": 0.8,
+    "closed": 376,
+    "median_hours": 0.81,
     "p85_hours": 4.68,
     "in_progress": [
      {
-      "number": 1304,
-      "title": "ADJ-12: Temperature / Tint adjustment",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1304",
-      "started": "2026-12-29T10:40:31+00:00"
+      "number": 1308,
+      "title": "GRAD-4a: Gradient tool button, G key and unsaved-work state in the desktop",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1308",
+      "started": "2026-12-29T11:43:43+00:00"
      }
     ],
     "recent": [
-     {
-      "number": 1146,
-      "title": "[CURVES-1] Curves adjustment and curve parameters in core",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1146",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-27T10:17:33+00:00",
-      "closed": "2026-12-27T11:23:01+00:00",
-      "cycle_hours": 1.09
-     },
      {
       "number": 1154,
       "title": "[PERF-6] Canvas redraws at most once per event-loop turn while the pointer moves",
@@ -902,6 +892,16 @@
       "started": "2026-12-29T08:41:07+00:00",
       "closed": "2026-12-29T11:02:22+00:00",
       "cycle_hours": 2.35
+     },
+     {
+      "number": 1304,
+      "title": "ADJ-12: Temperature / Tint adjustment",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1304",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-29T10:40:31+00:00",
+      "closed": "2026-12-29T11:43:25+00:00",
+      "cycle_hours": 1.05
      }
     ]
    },
@@ -915,13 +915,13 @@
     "count": 2,
     "percent": 0.2,
     "runner": {
-     "count": 102,
-     "percent": 10.2,
+     "count": 103,
+     "percent": 10.3,
      "by_platform": [
       {
        "platform": "macOS",
-       "count": 102,
-       "delay_minutes": 3781.7
+       "count": 103,
+       "delay_minutes": 3800.2
       }
      ]
     },
@@ -929,8 +929,8 @@
      "count": 1,
      "percent": 0.1
     },
-    "infra_reruns": 103,
-    "reruns": 131,
+    "infra_reruns": 104,
+    "reruns": 132,
     "recent": [
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51187613418",
@@ -969,9 +969,9 @@
     "last": "success"
    },
    "together": {
-    "merges": 260,
+    "merges": 261,
     "unseen": 113,
-    "percent": 43.5,
+    "percent": 43.3,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -1065,9 +1065,9 @@
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 295,
-    "ready_first": 276,
-    "percent": 93.6
+    "reviewed": 294,
+    "ready_first": 275,
+    "percent": 93.5
    },
    "stuck": {
     "open": [],
@@ -1080,6 +1080,16 @@
   "auditor": {
    "window_days": 90,
    "audits": [
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1309#issuecomment-8185231727",
+     "result": "evaluated",
+     "commit": "b7535630a66e434ee2d9010a771c03b15e2cbb92",
+     "tokens": null,
+     "date": "2026-12-29T12:19:00Z",
+     "number": 1309,
+     "title": "GRAD-4a: Gradient tool button, G key and unsaved-work state in the desktop",
+     "findings": 5
+    },
     {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1305#issuecomment-8183517659",
      "result": "evaluated",
@@ -2361,15 +2371,15 @@
      "findings": 6
     }
    ],
-   "evaluated": 128,
+   "evaluated": 129,
    "not_evaluated": 0,
    "severity": {
-    "high": 68,
-    "medium": 231,
-    "low": 106
+    "high": 69,
+    "medium": 233,
+    "low": 108
    },
    "novelty": {
-    "new_valid": 382,
+    "new_valid": 387,
     "new_invalid": 6,
     "already_known": 17,
     "unclear": 0
@@ -2378,7 +2388,7 @@
     "accepted": 235,
     "resolved": 2,
     "declined": 15,
-    "deferred": 153
+    "deferred": 158
    },
    "deferred_unfiled": 0,
    "owner_held": 0,
@@ -3910,9 +3920,89 @@
     {
      "id": "F3",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1305#issuecomment-8183517659"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1309#issuecomment-8185231727"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1309#issuecomment-8185231727"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1309#issuecomment-8185231727"
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1309#issuecomment-8185231727"
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1309#issuecomment-8185231727"
     }
    ],
    "findings": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1309#issuecomment-8185231727",
+     "number": 1309,
+     "title": "GRAD-4a: Gradient tool button, G key and unsaved-work state in the desktop",
+     "date": "2026-12-29T12:19:00Z",
+     "severity": "high",
+     "disposition": "deferred",
+     "issue": 1310,
+     "owner": false,
+     "summary": "Enabling has-shape for gradients makes the Cancel-shape button commit the gradient via Controller::cancel (it calls finish_edit), painting pixels and dropping the redo branch instead of discarding."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1309#issuecomment-8185231727",
+     "number": 1309,
+     "title": "GRAD-4a: Gradient tool button, G key and unsaved-work state in the desktop",
+     "date": "2026-12-29T12:19:00Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1311,
+     "owner": false,
+     "summary": "Undo is enabled during a live gradient, but Document::undo only commits shapes and lines and Controller::undo does not finish gradients, so Ctrl+Z does nothing or returns ActiveShape."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1309#issuecomment-8185231727",
+     "number": 1309,
+     "title": "GRAD-4a: Gradient tool button, G key and unsaved-work state in the desktop",
+     "date": "2026-12-29T12:19:00Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1312,
+     "owner": false,
+     "summary": "show-transform-handles in main-window.slint:130 excludes the Gradient tool, so the endpoints the controller hit-tests are invisible and a missed click commits the gradient."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1309#issuecomment-8185231727",
+     "number": 1309,
+     "title": "GRAD-4a: Gradient tool button, G key and unsaved-work state in the desktop",
+     "date": "2026-12-29T12:19:00Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1313,
+     "owner": false,
+     "summary": "History panel still enables row jumps during a live gradient (it only checks active_shape), but core rejects the jump."
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1309#issuecomment-8185231727",
+     "number": 1309,
+     "title": "GRAD-4a: Gradient tool button, G key and unsaved-work state in the desktop",
+     "date": "2026-12-29T12:19:00Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1314,
+     "owner": false,
+     "summary": "The eighth tool row raises Tools' preferred height from 408 to 460, so at a 640 px workspace the default Colors panel covers the Clone Stamp row; the test hides this by enlarging the window."
+    },
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1305#issuecomment-8183517659",
@@ -9091,25 +9181,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 375,
+   "issues_closed": 376,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 465.81,
+     "usd": 474.4,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 226.21
+       "usd": 229.74
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 164.43
+       "usd": 168.1
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 72.68
+       "usd": 74.07
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -9117,7 +9207,7 @@
       },
       {
        "item": "gpt-6.3-astra, input",
-       "usd": 0.74
+       "usd": 0.75
       },
       {
        "item": "gpt-6.2-sol, cached input",
@@ -9140,7 +9230,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 568
+     "runs": 571
     },
     "anthropic": {
      "billing": "subscription",
@@ -9168,7 +9258,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 733,
+     "runs": 735,
      "price_since": "2026-12-21",
      "price_age_days": 8,
      "price_stale": false
@@ -9184,9 +9274,9 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 351,
-     "tokens": 14476944,
-     "usd": 299.15
+     "runs": 353,
+     "tokens": 14585391,
+     "usd": 303.82
     },
     {
      "provider": "openai",
@@ -9194,7 +9284,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 89,
      "tokens": 2226548,
-     "usd": 46.01
+     "usd": 46.38
     },
     {
      "provider": "google",
@@ -9208,9 +9298,9 @@
      "provider": "openai",
      "role": "audit",
      "label": "Auditor: independent audit (OpenAI)",
-     "runs": 128,
-     "tokens": 5838468,
-     "usd": 120.65
+     "runs": 129,
+     "tokens": 5962599,
+     "usd": 124.2
     },
     {
      "provider": "google",
@@ -9224,7 +9314,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 621,
+     "runs": 622,
      "tokens": null,
      "usd": null
     },
@@ -9240,7 +9330,7 @@
      "provider": "anthropic",
      "role": "scope",
      "label": "Claude: answer a Codex question",
-     "runs": 55,
+     "runs": 56,
      "tokens": null,
      "usd": null
     },
@@ -9376,14 +9466,14 @@
     },
     {
      "date": "2026-12-29",
-     "usd": 9.38
+     "usd": 17.97
     }
    ],
    "complete": true,
-   "usd_30d": 550.69,
-   "usd_7d": 316.23,
-   "usd_per_issue": 1.47,
-   "openai_tokens": 22541960,
+   "usd_30d": 559.28,
+   "usd_7d": 324.82,
+   "usd_per_issue": 1.49,
+   "openai_tokens": 22774538,
    "ok": true
   },
   "throughput": {
@@ -9490,13 +9580,13 @@
     },
     {
      "week": "2026-12-28",
-     "codex": 16,
+     "codex": 17,
      "claude": 11,
      "owner": 0,
-     "issues_closed": 16,
+     "issues_closed": 17,
      "questions": 4,
-     "merged": 27,
-     "median_cycle_hours": 2.82,
+     "merged": 28,
+     "median_cycle_hours": 2.81,
      "partial": true
     }
    ],
@@ -9739,7 +9829,7 @@
     },
     {
      "date": "2026-12-29",
-     "merged": 25
+     "merged": 26
     }
    ],
    "best_weeks": [
@@ -9753,12 +9843,12 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 660,
-    "codex": 435,
+    "merged": 661,
+    "codex": 436,
     "claude": 204,
     "owner": 21,
-    "issues_closed": 445,
-    "per_active_day": 18.3,
+    "issues_closed": 446,
+    "per_active_day": 18.4,
     "active_days": 36,
     "days": 60
    },
