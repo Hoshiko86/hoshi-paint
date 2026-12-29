@@ -29,6 +29,22 @@ fn render_preview(
 }
 
 impl Document {
+    /// Returns the selected layer with floating pixels placed, without changing history or state.
+    pub fn effect_source(&self) -> Result<PixelStore, Error> {
+        self.effect_layer(self.selected_layer())
+    }
+
+    fn effect_layer(&self, index: usize) -> Result<PixelStore, Error> {
+        let layer = self.layers().get(index).ok_or(Error::InvalidLayer)?;
+        match self.state.floating.as_deref() {
+            Some(floating) if floating.layer == index => {
+                floating.finished_layer(layer.pixels(), self.pixel_resampling)
+            }
+            // The caller owns the snapshot, sharing unchanged tiles with the layer.
+            _ => Ok(layer.pixels().clone()),
+        }
+    }
+
     /// Renders the selected layer and captures selection coverage for a live preview.
     pub fn begin_effect(
         &mut self,
@@ -53,8 +69,7 @@ impl Document {
                 .layers
                 .get_mut(floating.layer)
                 .ok_or(Error::InvalidLayer)?;
-            target.pixels =
-                Arc::new(floating.finished_layer(&target.pixels, self.pixel_resampling)?);
+            target.pixels = Arc::new(self.effect_layer(floating.layer)?);
             state.floating = None;
             Some(state)
         } else {

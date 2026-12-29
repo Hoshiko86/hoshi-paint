@@ -77,16 +77,110 @@ fn beginning_during_a_shape_drag_commits_the_shape_separately() {
     assert_eq!(c.document().composite(false), shape);
 }
 
-#[test]
-fn floating_pixels_are_finished_before_preview() {
+fn pasted_image() -> Controller {
     let mut c = red_image();
     c.paste(&PixelStore::new(4, 4, CYAN)).unwrap();
-    assert!(c.has_floating());
+    c
+}
+
+fn inverted_after_finish() -> Vec<Color> {
+    let mut c = pasted_image();
+    assert!(c.commit().unwrap());
     begin(&mut c, HistoryLabel::InvertColors);
-    assert!(!c.has_floating());
-    assert_eq!(c.document().composite(true)[0], RED);
+    assert!(c.apply_effect().unwrap());
+    c.document().composite(false)
+}
+
+#[test]
+fn floating_pixels_stay_staged_during_preview() {
+    let mut c = pasted_image();
+    assert!(c.has_floating());
+    let position = c.history_position();
+    let length = c.history_steps().len();
+    begin(&mut c, HistoryLabel::InvertColors);
+    assert!(c.has_floating());
+    assert_eq!(c.history_position(), position);
+    assert_eq!(c.history_steps().len(), length);
+    assert_eq!(c.document().composite(true), inverted_after_finish());
     c.cancel_effect();
+    assert!(c.has_floating());
+    assert_eq!(c.history_steps().len(), length);
     assert_eq!(c.document().composite(false)[0], CYAN);
+}
+
+fn floating_with_redo() -> (Controller, Vec<Color>) {
+    let mut c = pasted_image();
+    c.keyboard_transform(1, 0, false, false).unwrap();
+    c.keyboard_transform(1, 0, false, false).unwrap();
+    let second = c.document().composite(false);
+    assert!(c.undo().unwrap());
+    assert!(c.has_floating());
+    assert_eq!(c.document().redo_len(), 1);
+    assert_ne!(c.document().composite(false), second);
+    (c, second)
+}
+
+#[test]
+fn cancelling_invert_preserves_floating_pixels_and_redo() {
+    let (mut c, second) = floating_with_redo();
+    let first = c.document().composite(false);
+    begin(&mut c, HistoryLabel::InvertColors);
+    c.cancel_effect();
+    assert!(c.has_floating());
+    assert_eq!(c.document().composite(false), first);
+    assert_eq!(c.document().redo_len(), 1);
+    assert!(c.redo().unwrap());
+    assert_eq!(c.document().composite(false), second);
+}
+
+#[test]
+fn invalid_effect_params_preserve_floating_pixels_and_redo() {
+    let (mut c, second) = floating_with_redo();
+    let first = c.document().composite(false);
+    let wrong = defaults(adjustment(HistoryLabel::BrightnessContrast).schema());
+    assert_eq!(
+        c.begin_effect(adjustment(HistoryLabel::InvertColors), wrong),
+        Err(ControllerError::InvalidInput)
+    );
+    assert!(!c.has_effect_preview());
+    assert!(c.has_floating());
+    assert_eq!(c.document().composite(false), first);
+    assert_eq!(c.document().redo_len(), 1);
+    assert!(c.redo().unwrap());
+    assert_eq!(c.document().composite(false), second);
+}
+
+#[test]
+fn applying_invert_commits_the_placement_and_effect_in_order() {
+    let mut c = pasted_image();
+    let original = c.document().composite(false);
+    begin(&mut c, HistoryLabel::InvertColors);
+    assert!(c.apply_effect().unwrap());
+    assert!(!c.has_floating());
+    assert_eq!(c.document().composite(false), inverted_after_finish());
+    assert!(c.undo().unwrap());
+    assert!(!c.has_floating());
+    assert_eq!(c.document().composite(false), original);
+    assert!(c.undo().unwrap());
+    assert!(c.has_floating());
+    assert_eq!(c.document().composite(false), original);
+}
+
+#[test]
+fn auto_level_samples_the_staged_placement() {
+    let mut staged = red_image();
+    let mut finished = red_image();
+    for c in [&mut staged, &mut finished] {
+        c.replace_document(gray_ramp());
+        c.paste(&PixelStore::new(1, 1, gray(125))).unwrap();
+    }
+    assert!(finished.commit().unwrap());
+    assert!(finished.auto_level().unwrap());
+    assert!(staged.auto_level().unwrap());
+    assert_eq!(
+        staged.document().composite(false),
+        finished.document().composite(false)
+    );
 }
 
 #[test]
