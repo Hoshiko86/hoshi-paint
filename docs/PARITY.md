@@ -1,6 +1,6 @@
 # Paint.NET parity inventory
 
-As of **2026-12-28**. Compares Paint.NET **5.2** (released 2026-11-10) with Hoshi
+As of **2026-12-29**. Compares Paint.NET **5.2** (released 2026-11-10) with Hoshi
 Paint at current `main` (the Slint desktop app `apps/desktop`, ADR 0006, + `hoshi-core` + `hoshi-controller`).
 
 Hoshi Paint is *inspired by* Paint.NET's workflow. It is an original
@@ -91,7 +91,7 @@ enum also has `Pan`, which has no button.
 | [Zoom tool](https://www.getpaint.net/doc/latest/ViewTools.html) | Left click in, right click out | 🟡 | Zoom buttons, View menu and Ctrl++/−/B/0 (#395), wheel zoom at the pointer; no Zoom tool |
 | [Pan tool](https://www.getpaint.net/doc/latest/ViewTools.html) | H; Space+drag from any tool; middle drag | 🟡 | Middle-drag, Space+drag and H (#404); no Pan tool button |
 | [Paint Bucket](https://www.getpaint.net/doc/latest/PaintBucket.html) | Tolerance, flood mode, Layer/Image sampling, Ctrl = Image (5.2); fill style, AA, blend mode | 🟡 | Tools button and F key (#851), Flood mode, Sampling and Tolerance (#853), Fill style with the eight patterns (#983, #991), controller tool (#849), core (#820). Missing: antialiasing, blend mode |
-| [Gradient](https://www.getpaint.net/doc/latest/GradientTool.html) | 7 types: Linear, Linear (Reflected), Diamond, Radial, Conical, Spiral (Clockwise), Spiral (Anticlockwise); Color/Transparency mode; repeat modes; editable nubs | 📋 | #24 (multi-stop gradient, enhancement) |
+| [Gradient](https://www.getpaint.net/doc/latest/GradientTool.html) | 7 types: Linear, Linear (Reflected), Diamond, Radial, Conical, Spiral (Clockwise), Spiral (Anticlockwise); Color/Transparency mode; repeat modes; editable nubs | 🟡 | Tool button and G key (#1309); all 7 types, Color/Transparency mode and repeat modes in the options bar (#1316); drag, nubs, swap and commit (#1294). Missing: tool blend mode (waits on ADR 0004). Multi-stop gradients (#24) are a later Hoshi extra |
 | [Paintbrush](https://www.getpaint.net/doc/latest/Paintbrush.html) | Decimal size, pressure (5.0), hardness, spacing (5.0), smoothing (5.0), fill style, AA, blend mode | 🟡 | Size, Hardness, Spacing, Fill, Path smoothing and AA in the tool options bar (ADR 0010, #377); Primary/Secondary by button; one history entry per stroke. B key (#404). Missing: pressure in the desktop (the controller takes it, #694; ADR 0005), blend mode |
 | [Eraser](https://www.getpaint.net/doc/latest/EraserTool.html) | Size, pressure, hardness; fill pattern (5.2) | 🟡 | Shares the brush settings in the bar (#377); E key (#404). Missing: pressure in the desktop (controller: #694) |
 | [Pencil](https://www.getpaint.net/doc/latest/Pencil.html) | 1-px aliased; blend mode | 🟡 | Tools panel and P key; 1-px Primary/Secondary strokes, one history entry each (#767). Missing: blend mode |
@@ -100,7 +100,7 @@ enum also has `Pan`, which has no button.
 | [Recolor](https://www.getpaint.net/doc/latest/RecolorTool.html) | Replaces Secondary with Primary; tolerance, sampling, brush options | ❌ | Not in an issue |
 | [Text](https://www.getpaint.net/doc/latest/TextTool.html) | Font, size (points or Fixed 96 DPI), Bold/Italic/Underline/Strikeout, rendering mode, justification, AA; movable until commit | ❌ | Roadmap 0.6.0; tracker #567 |
 | [Line/Curve](https://www.getpaint.net/doc/latest/LineCurveTool.html) | Straight (5.0) / Cubic Spline / Bézier; start/end caps; line and fill styles; AA; blend; right-drag rotate | 🟡 | Tool button and O key; draw, reshape, rotate, nudge (#494, #500, #507); options bar: curve type, start/end caps, width, dash, fill, AA (#524). Blend mode waits on layer blend modes (ADR 0004) |
-| [Shapes](https://www.getpaint.net/doc/latest/ShapeTools.html) | Presets: rectangle, rounded rectangle, ellipse, diamond, trapezoid, parallelogram, triangles, polygons/stars, arrows, callouts, symbols (lightning, check, multiply, gear, heart); A / Shift+A cycle | 🟡 | Rectangle, Rounded Rectangle with Corner Size (#757), Ellipse (#249), Diamond, Trapezoid, Parallelogram, Triangle, Right Triangle (#1186), Pentagon to Octagon and 3- to 6-point stars (#1192) in the tool options bar; Line/Curve is its own tool (ADR 0015). Missing: arrows, callouts, symbols, A / Shift+A cycle |
+| [Shapes](https://www.getpaint.net/doc/latest/ShapeTools.html) | Presets: rectangle, rounded rectangle, ellipse, diamond, trapezoid, parallelogram, triangles, polygons/stars, arrows, callouts, symbols (lightning, check, multiply, gear, heart); A / Shift+A cycle | 🟡 | Rectangle, Rounded Rectangle with Corner Size (#757), Ellipse (#249), Diamond, Trapezoid, Parallelogram, Triangle, Right Triangle (#1186), Pentagon to Octagon and 3- to 6-point stars (#1192), Arrow, Notched Arrow, Pentagon Arrow and Chevron Arrow (#1241) in the tool options bar; A / Shift+A cycle (#1286); Line/Curve is its own tool (ADR 0015). Missing: callouts, symbols |
 | Shape: draw mode | Outline / Fill / Outline+Fill, Primary/Secondary roles | ✅ | Roles follow the mouse button |
 | Shape: brush width | Decimal; `[` `]`, Ctrl = ±5 | ✅ | 0.01–65,536 px; same keys |
 | Shape: line style | Dash styles in the toolbar | 🟡 | Solid, Dash, Dot, Dash-dot, Dash-dot-dot; no caps; dash gaps transparent in Fill & Outline, as in Paint.NET (#73) |
@@ -227,25 +227,26 @@ Docs: [AdjustmentsMenu](https://www.getpaint.net/doc/latest/AdjustmentsMenu.html
 [Levels](https://www.getpaint.net/doc/latest/Levels.html).
 
 Hoshi has an Adjustments menu with shortcuts (#1077) and a schema-driven dialog with
-live preview (#1074, ADR 0002). Missing: Auto-Level and the 5.0 adjustments,
-and a background job runner for slow previews (tracker #561).
+live preview (#1074, ADR 0002), including Auto-Level and the 5.0 adjustments
+Exposure, Highlights / Shadows and Temperature / Tint. Missing: a background job
+runner for slow previews (tracker #561).
 
 | Feature | Paint.NET notes | Hoshi status | Issue/notes |
 | --- | --- | --- | --- |
 | Live preview + selection clipping | Dialog preview | ✅ | Schema-driven dialog with live preview (#1074), clipped to the selection, one history entry (#785); runs on the UI thread, no background job runner yet |
-| Auto-Level | Ctrl+Shift+L; no dialog; equivalent to Levels → Auto | ❌ | |
+| Auto-Level | Ctrl+Shift+L; no dialog; equivalent to Levels → Auto | ✅ | Adjustments → Auto-Level and Ctrl+Shift+L (#1235, #1259) |
 | Black and White | Ctrl+Shift+G; no dialog | ✅ | Adjustments menu and Ctrl+Shift+G (#1077) |
 | Brightness / Contrast | Ctrl+Shift+T | ✅ | Adjustments menu, dialog and Ctrl+Shift+T (#1074, #1077) |
 | Curves | Ctrl+Shift+M; Luminosity or RGB | ✅ | Adjustments → Curves… and Ctrl+Shift+M; curve editor in Luminosity and RGB modes, live preview, one undo step (#1217, core #1198) |
-| Exposure (5.0) | | ❌ | |
-| Highlights / Shadows (5.0) | | ❌ | |
+| Exposure (5.0) | | ✅ | Adjustments → Exposure… with live preview (#1299) |
+| Highlights / Shadows (5.0) | | ✅ | Adjustments → Highlights / Shadows… with live preview (#1319) |
 | Hue / Saturation | Ctrl+Shift+U; hue, saturation, lightness | ✅ | Adjustments menu, dialog and Ctrl+Shift+U (#1076, #1080) |
 | Invert Alpha | Ctrl+Alt+I | ✅ | Adjustments menu and Ctrl+Alt+I (#875, #1077) |
 | Invert Colors | Ctrl+Shift+I | ✅ | Adjustments menu and Ctrl+Shift+I (#1077) |
 | Levels | Ctrl+L; per-channel input/output/gamma, Auto | 🟡 | Menu, dialog and Ctrl+L; input/output/gamma per R/G/B (#1092). No Auto button or histogram |
 | Posterize | Ctrl+Shift+P; 2–64 levels; alpha (5.0) | 🟡 | Menu, dialog and Ctrl+Shift+P; R/G/B levels (#1052, #1077). No alpha channel option |
 | Sepia | Ctrl+Shift+E; intensity (5.0) | ✅ | Menu, intensity dialog and Ctrl+Shift+E (#1052, #1077) |
-| Temperature and Tint (5.0) | | ❌ | |
+| Temperature and Tint (5.0) | | ✅ | Adjustments → Temperature / Tint… with live preview (#1305) |
 
 ## Effects
 
@@ -382,7 +383,7 @@ Docs: [ColorsWindow](https://www.getpaint.net/doc/latest/ColorsWindow.html),
 | Swap colors | X | ✅ | Canvas focus only |
 | Switch active slot | C | 🟡 | Selectable in the panel; no C key |
 | Reset to black/white | Not documented as a key | ✅ | Hoshi uses D (a Hoshi convention) |
-| Color wheel | Left = active slot, right = inactive; Ctrl/Alt/Shift modifiers | 🟡 | Hue/saturation wheel (#265). Missing: right-click inactive slot, modifiers |
+| Color wheel | Left = active slot, right = inactive; Ctrl/Alt/Shift modifiers | ✅ | Hue/saturation wheel (#265); right-click edits the inactive slot, Ctrl/Alt/Shift modifiers (#1325) |
 | RGB / HSV / Opacity sliders | | ✅ | |
 | Hex entry | Editable; pasted values accepted | ✅ | Hex RGB or RGBA |
 | 96-color palette | Default palette | ✅ | 96 entries; Hoshi's own default colors |
@@ -436,7 +437,7 @@ Per-format save support is therefore (unverified), except where Save Options nam
 | JPEG XL | Listed | ❌ | |
 | JPEG XR (.jxr .wdp .wmp) | Listed | ❌ | |
 | Metadata preservation | EXIF/XMP/IPTC; PNG tEXt/iTXt (5.2) | ❌ | Not preserved on save |
-| Embedded color profiles (5.1) | Applied in real time | ❌ | ICC images are rejected on open |
+| Embedded color profiles (5.1) | Applied in real time | 🟡 | PNG and JPEG tagged with an sRGB profile open unchanged (#1180); other profiles are still rejected on open |
 | CICP / HDR tone mapping (5.2) | AVIF, JPEG XL, PNG (CICP); also HEIC, JPEG XR (HDR) | ❌ | Channels above 8 bits are rejected |
 | CMYK import | CMYK32/40/64/80 (5.1–5.2) | ❌ | |
 | Command-line open | `paintdotnet:` protocol | ✅ | Paths open as tabs |
@@ -481,7 +482,7 @@ Sources: [GitHub releases](https://github.com/paintdotnet/release/releases),
 | Pen pressure (5.0) | Windows Ink; Settings → Pen & Tablet | ❌ | Roadmap 0.2.0 |
 | Pointer capture / focus loss | | ✅ | Commits the active stroke; a failed commit discards it (#44, #77) |
 | High DPI | New-image size scales with system DPI | ✅ | Logical/physical mapping; viewport texture bounded at HiDPI |
-| Color management (5.1) | Windows Advanced Color on HDR/WCG; sRGB mode on SDR | ❌ | sRGB only; ICC rejected |
+| Color management (5.1) | Windows Advanced Color on HDR/WCG; sRGB mode on SDR | ❌ | sRGB only; only sRGB-tagged images open (#1180) |
 | HDR editing | Tone-mapped on load (5.2); native editing planned | ❌ | |
 | GPU acceleration | Direct3D 11; Settings → Graphics | 🟡 | Slint software renderer; pixel work on the CPU. Render path: #137 |
 | Max canvas | 262,144 px per axis ([LARGE_IMAGES.md](LARGE_IMAGES.md) source) | ✅ | Sparse tiles |
@@ -512,26 +513,26 @@ Counts are per table row in each area. Hoshi-only extras are not counted.
 
 | Area | ✅ | 🟡 | 📋 | ❌ | Rows |
 | --- | --- | --- | --- | --- | --- |
-| Tools | 12 | 13 | 1 | 3 | 29 |
+| Tools | 12 | 14 | 0 | 3 | 29 |
 | Selection | 7 | 0 | 3 | 0 | 10 |
 | Edit & clipboard | 7 | 0 | 0 | 1 | 8 |
 | View | 2 | 8 | 1 | 3 | 14 |
 | Image menu | 4 | 4 | 0 | 1 | 9 |
 | Layers (incl. blend modes) | 11 | 1 | 2 | 3 | 17 |
-| Adjustments | 8 | 2 | 0 | 4 | 14 |
+| Adjustments | 12 | 2 | 0 | 0 | 14 |
 | Effects | 14 | 4 | 0 | 32 | 50 |
-| Colors & palettes | 9 | 3 | 0 | 0 | 12 |
+| Colors & palettes | 10 | 2 | 0 | 0 | 12 |
 | History | 8 | 0 | 0 | 0 | 8 |
-| File formats | 3 | 10 | 0 | 12 | 25 |
+| File formats | 3 | 11 | 0 | 11 | 25 |
 | Settings, shortcuts, plugins | 3 | 4 | 1 | 9 | 17 |
 | Platform | 4 | 3 | 1 | 4 | 12 |
-| **Total** | **92** | **52** | **9** | **72** | **225** |
+| **Total** | **97** | **53** | **8** | **67** | **225** |
 
 The largest gaps (2026-12-28), in the order planned:
 1. **Selections in the UI** (#52): Move Selection (#1206), Rectangle (#610, #944), Lasso (#919), Ellipse (#812) and Magic Wand (#851, #853) selection tools, Cut/Copy/Paste and the paste variants (#855, #859, #897, #907, #989), Copy/Paste Selection (#984), Erase/Fill/Crop to Selection (#751), Move Pixels, marching ants and the Edit menu's selection commands have shipped (#469, #453, #484).
-2. **Missing tools**: Text, Gradient (#24), Recolor (tracker #565); Paint Bucket's antialiasing and blend mode, Clone Stamp's pressure and blend mode (both tools shipped, #851, #1001). Line/Curve and Pencil have shipped except their blend modes.
+2. **Missing tools**: Text, Recolor (tracker #565); Paint Bucket's antialiasing and blend mode, Clone Stamp's pressure and blend mode (both tools shipped, #851, #1001). Line/Curve, Pencil and Gradient (#1309, #1316) have shipped except their blend modes.
 3. **Layer blend modes on real layers** (ADR 0004 formulas done, #351): FP32 multi-layer compositing via ADR 0013's tile cache, the blend property, `.hoshi` V3; also Rotate / Zoom.
-4. **Adjustments and effects** (ADR 0002): the Adjustments and Effects menus, the live-preview dialog and Repeat have shipped (#1074, #1077), with 9 adjustments including Curves (#1217) and 17 effects including seven more blurs (#1210, #1213, #1224–#1226, #1228, #1232); next Auto-Level, the 5.0 adjustments, the remaining ~33 effects and a background job runner.
+4. **Adjustments and effects** (ADR 0002): the Adjustments and Effects menus, the live-preview dialog and Repeat have shipped (#1074, #1077), with 13 adjustments including Curves (#1217), Auto-Level (#1235) and the 5.0 adjustments Exposure, Highlights / Shadows and Temperature / Tint (#1299, #1319, #1305), and 17 effects including seven more blurs (#1210, #1213, #1224–#1226, #1228, #1232); next the remaining ~33 effects and a background job runner.
 5. **View polish**: Pixel Grid done (#449, View menu only); next Rulers, Units, keyboard scrolling, zoom steps, and a Pixel Grid toolbar toggle.
 6. **Pen pressure** (ADR 0005) and tool blend modes.
 
