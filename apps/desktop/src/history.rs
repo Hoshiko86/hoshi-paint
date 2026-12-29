@@ -86,6 +86,7 @@ fn label_key(label: HistoryLabel) -> &'static str {
         HistoryLabel::InvertColors => "history_invert_colors",
         HistoryLabel::Levels => "history_levels",
         HistoryLabel::Curves => "history_curves",
+        HistoryLabel::Exposure => "history_exposure",
         HistoryLabel::Posterize => "history_posterize",
         HistoryLabel::Sepia => "history_sepia",
         HistoryLabel::BokehBlur => "history_bokeh_blur",

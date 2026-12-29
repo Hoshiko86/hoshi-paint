@@ -27,6 +27,7 @@ catalog_keys! {
         history_emboss,
         history_erase_selection,
         history_eraser,
+        history_exposure,
         history_fill_selection,
         history_finish_pixels,
         history_five_point_star,

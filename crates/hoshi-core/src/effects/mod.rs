@@ -331,6 +331,7 @@ pub fn adjustments() -> &'static [&'static dyn PixelOp] {
         &adjust::Posterize,
         &adjust::Sepia,
         &adjust::Curves,
+        &adjust::Exposure,
     ]
 }
 

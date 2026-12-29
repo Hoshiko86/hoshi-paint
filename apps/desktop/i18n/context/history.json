@@ -7,6 +7,7 @@
   "history_canvas_size": "History row. Short label for the step that changed canvas dimensions without scaling the artwork.",
   "history_crop_to_selection": "History row. Short label for the step that trimmed the image to the selection.",
   "history_curves": "History row for the Curves adjustment. Use the adjustment name.",
+  "history_exposure": "History row for the Exposure adjustment. Use the adjustment name.",
   "history_cut": "History row for cutting selected pixels. Short action verb.",
   "history_delete_layer": "History row. Short label for the step that removed a layer.",
   "history_deselect_all": "History row. Short label for the step that cleared the selection.",

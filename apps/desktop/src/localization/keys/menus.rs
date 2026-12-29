@@ -27,6 +27,7 @@ catalog_keys! {
         menu_emboss => set_menu_emboss / get_menu_emboss,
         menu_erase_selection => set_menu_erase_selection / get_menu_erase_selection,
         menu_exit => set_menu_exit / get_menu_exit,
+        menu_exposure => set_menu_exposure / get_menu_exposure,
         menu_file => set_menu_file / get_menu_file,
         menu_fill_selection => set_menu_fill_selection / get_menu_fill_selection,
         menu_flatten => set_menu_flatten / get_menu_flatten,

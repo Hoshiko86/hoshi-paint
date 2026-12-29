@@ -107,6 +107,7 @@ fn menu_and_transparency() {
             "adjust.posterize",
             "adjust.sepia",
             "adjust.curves",
+            "adjust.exposure",
         ]
     );
     let hidden = Color::rgba(1, 2, 3, 0);
@@ -117,6 +118,48 @@ fn menu_and_transparency() {
             _ => hidden,
         };
         assert_eq!(op.apply(&defaults(op.schema()), hidden), expected);
+    }
+}
+
+#[test]
+fn zero_exposure_preserves_every_pixel() {
+    let op = &adjustments()[10];
+    let mut source = PixelStore::new(2, 2, Color::rgba(128, 64, 0, 255));
+    source.set(1, 0, Color::rgba(200, 100, 50, 77)).unwrap();
+    source.set(0, 1, Color::rgba(10, 20, 30, 0)).unwrap();
+    let output = render_layer(op, &defaults(op.schema()), &source).unwrap();
+    for y in 0..source.height() {
+        for x in 0..source.width() {
+            assert_eq!(output.get(x, y), source.get(x, y));
+        }
+    }
+}
+
+#[test]
+fn exposure_scales_linear_light_and_preserves_alpha() {
+    let op = adjustments()[10];
+    let up = validate(op.schema(), &[Float(1.)]).unwrap();
+    let down = validate(op.schema(), &[Float(-1.)]).unwrap();
+    let mid = Color::rgba(128, 64, 0, 255);
+    assert_eq!(op.apply(&up, mid), Color::rgba(176, 90, 0, 255));
+    let white = Color::rgba(255, 255, 255, 255);
+    assert_eq!(op.apply(&up, white), white);
+    let hidden = Color::rgba(10, 20, 30, 0);
+    assert_eq!(op.apply(&up, hidden), hidden);
+    let pixel = Color::rgba(200, 100, 50, 77);
+    assert_eq!(op.apply(&up, pixel).a, 77);
+    let darker = op.apply(&down, pixel);
+    assert_eq!(darker.a, 77);
+    assert!(darker.r < pixel.r && darker.g < pixel.g && darker.b < pixel.b);
+}
+
+#[test]
+fn gray_ramp_is_monotonic_in_exposure() {
+    let op = adjustments()[10];
+    let stops = [-4., -1., 0., 0.01, 1., 4.].map(|ev| validate(op.schema(), &[Float(ev)]).unwrap());
+    for gray in 0..=255 {
+        let pixel = Color::rgba(gray, gray, gray, 255);
+        assert!(stops.iter().map(|p| op.apply(p, pixel).r).is_sorted());
     }
 }
 
@@ -721,6 +764,7 @@ fn adjustment_params(op: &dyn effects::PixelOp) -> Params {
         "adjust.posterize" => &[Int(2), Int(64), Int(16)],
         "adjust.sepia" => &[Int(50)],
         "adjust.curves" => &curve_values(1),
+        "adjust.exposure" => &[Float(0.75)],
         _ => &[],
     };
     validate(op.schema(), values).unwrap()
