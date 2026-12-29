@@ -17,7 +17,7 @@ target; later scopes can change after usability and technical validation.
 
 | Version | Outcome (Paint.NET parity areas) | Key ADRs | Release gate |
 | --- | --- | --- | --- |
-| 0.0.0 | Foundation: canvas, Paintbrush/Eraser, canvas Color Picker + Screen Picker, colors, layer panel, Shapes (Basic, Polygons & Stars and Arrows presets; owner, 2026-12-27), Gradient tool (two colors; owner, 2026-12-29), undo, PNG and `.hoshi` save | 0003, 0022, 0023 | Full acceptance scenario on Windows, macOS, Ubuntu |
+| 0.0.0 | Foundation: canvas, Paintbrush/Eraser, canvas Color Picker + Screen Picker, colors, layer panel, Shapes (Basic, Polygons & Stars and Arrows presets; owner, 2026-12-27), Gradient tool (two colors, smooth dithered output; owner, 2026-12-29), undo, PNG and `.hoshi` save | 0003, 0022, 0023 | Full acceptance scenario on Windows, macOS, Ubuntu |
 | 0.0.1 | Stabilization: tech-debt issues, packaging, no data-loss defects | — | Reliable foundation scenario |
 | 0.1.0 | Selections (Rectangle, Ellipse, Lasso, Magic Wand; Replace/Add/Subtract/Intersect/Invert), Move Pixels / Move Selection, Crop to Selection, Edit menu and clipboard (paste into new layer / new image, Copy Flattened) | 0001, 0005 | A basic select–move–crop–copy workflow passes |
 | 0.2.0 | Painting tools: Pencil, Paint Bucket, Clone Stamp, Recolor, Line/Curve, Callout and Symbol Shapes presets and a grouped shape picker; tool blend/Overwrite; pen pressure (Windows, macOS; Linux best effort) | 0003, 0005 | Drawing and tool interaction specifications pass |

@@ -1,8 +1,8 @@
 # 0023. Gradient tool: a two-nub live edit with Paint.NET's seven types
 
-- Status: Proposed (architect draft, 2026-12-28). Not approved yet. The
-  owner put the Gradient tool in v0.0.0 (2026-12-29); multi-stop gradients
-  (#24) stay after v0.0.0.
+- Status: Accepted (owner, 2026-12-29). The Gradient tool is in v0.0.0,
+  with smooth (dithered) output; multi-stop gradients (#24) stay after
+  v0.0.0.
 - Date: 2026-12-28
 - Deciders: owner (approve), Claude (architect)
 - Related: ADR 0003 (tool framework; `ToolId::Gradient` and the G letter
@@ -96,7 +96,8 @@ across it:
 
 **3. Color math (ADR 0002 §2b).** `t`, the interpolation, the compositing
 with the layer pixel and fractional selection coverage all stay in f64.
-Each stored channel is rounded **once**, half up, at the final RGBA8 write.
+Each stored channel is quantized **once**, at the final RGBA8 write, with
+ordered dithering (see "Smooth output" below).
 The gradient color is never rounded before it is composited.
 
 - **Color mode:**
@@ -110,7 +111,8 @@ The gradient color is never rounded before it is composited.
     Line/Curve.
 - **Transparency mode:**
   - `g = lerp(a₀, 255 − a₁, t)`, as documented, and the layer's alpha
-    becomes `round(a · g / 255)`. RGB is unchanged.
+    becomes `a · g / 255`, quantized like every other channel. RGB is
+    unchanged.
   - With the default opaque Primary and Secondary, that fades from opaque
     to fully transparent.
   - This keeps Paint.NET's "inverse of the Secondary alpha" rule. The
@@ -118,8 +120,22 @@ The gradient color is never rounded before it is composited.
     unless it is abnormal, and with two opaque colors this rule gives the
     usual visible-to-transparent fade. It only surprises when the
     Secondary color is partly transparent.
-- **No dithering in v0.0.0**, which matches the documented feature set.
-  Banding with 8-bit output is a known limit; see Open questions.
+- **Smooth output (owner, 2026-12-26, confirmed for v0.0.0 on
+  2026-12-29):** instead of rounding half up, each channel is written as
+  `floor(v + d(x, y))`, where `v` is the exact value on 0..=255 and `d` is
+  a fixed 64×64 ordered-dither threshold in [0, 1).
+  - `d` is the 64×64 Bayer matrix, `d = (index + 0.5) / 4096`, indexed by
+    **document** coordinates `(x mod 64, y mod 64)`. Channel `k` (R, G, B,
+    A = 0..3) reads it at `(x + 17k, y + 31k)` so the channels don't
+    share one pattern.
+  - It is exact where `v` is a whole number, so solid areas, two equal
+    colors and each end's own color stay exact. It is mean-preserving, so
+    a slow ramp shows fine grain instead of steps.
+  - Preview and commit give the same bytes, in any tile order and any
+    viewport.
+  - There is no toolbar option: it is always on, so the options bar stays
+    Paint.NET's. This is the one place where Hoshi doesn't round half up
+    (ADR 0002 §2b); it applies to both modes.
 
 **4. Interaction (controller).**
 
@@ -179,13 +195,17 @@ has an accessible name, and all text comes from both locales' catalogs.
   stay a Hoshi extra for **after v0.0.0**; this design leaves room for
   them, since `roles` and `colors` can later become a stop list.
 
-## Implementation slices (to be filed only after approval)
+## Implementation slices
 
 1. **GRAD-1, core math:** `GradientKind`, `GradientRepeat`, `GradientMode`
    and a pure per-pixel function with exact tests for each type and repeat
-   mode. One test pins the single rounding: halfway between white at alpha 0
-   and white at alpha 1, over black at alpha 1, the result is gray 85 at
-   alpha 1, not gray 128 at alpha 2.
+   mode, plus the dithered write. Tests (from #24): a 4096-px Linear ramp
+   from (0,0,0,255) to (8,8,8,255) has the mean of every 64-px window within
+   0.05 of the exact value, monotonic window means, and no run of equal
+   pixels longer than 128; two equal colors give exact output everywhere;
+   both ends equal their colors exactly; rendering tiles in two orders
+   gives identical bytes; a fade from (255,0,0,255) to (0,0,0,0) keeps
+   every visible pixel's straight red at 254 or 255.
    It depends on nothing.
 2. **GRAD-2, core live edit:** `ActiveEdit::Gradient`,
    begin/update/commit/cancel, selection clip, the history label, and the
@@ -227,8 +247,8 @@ has an accessible name, and all text comes from both locales' catalogs.
 5. **Antialiasing:** Paint.NET 5.2's toolbar may have an antialiasing toggle
    for hard edges (Wrapped seams, the Conical seam). The docs don't say.
    Check in Paint.NET, then decide.
-6. **Dithering** against 8-bit banding: is it out for v0 (proposed, since
-   Paint.NET doesn't document it) or a later extra?
+6. **Dithering:** resolved. Always on in v0.0.0 (owner, 2026-12-29;
+   see §3).
 7. **Modifiers and commit details** marked (unconfirmed): Shift snapping,
    nudging, Esc, and live palette updates. The owner can confirm them in
    Paint.NET 5.2 later.
