@@ -624,3 +624,144 @@ fn cancelling_import_leaves_the_document_unchanged() {
     assert_eq!(state.document().layers().len(), 1);
     assert_eq!(state.document().undo_len(), 0);
 }
+
+/// Advances Slint timers while allowing the decoder thread to run.
+pub(super) fn wait_for_open(ui: &hoshi_desktop::AppWindow) {
+    poll_open_while(|| ui.get_opening_visible());
+}
+
+fn poll_open_while(waiting: impl Fn() -> bool) {
+    use std::time::{Duration, Instant};
+    let start = Instant::now();
+    while waiting() {
+        assert!(start.elapsed() < Duration::from_secs(10), "open timed out");
+        std::thread::sleep(Duration::from_millis(1));
+        i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(50));
+    }
+}
+
+#[test]
+fn open_png_is_modal_until_polled_and_ignores_another_request() {
+    i_slint_backend_testing::init_no_event_loop();
+    let (ui, state) = create_app_with_dialogs(Rc::new(Dialogs::default())).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let png = import_png(dir.path(), 12, 7);
+    let before = state.borrow().tabs().len();
+    ui.invoke_open_document(png.to_string_lossy().as_ref().into());
+    assert!(ui.get_opening_visible());
+    assert!(ui.get_modal_visible());
+    assert_eq!(state.borrow().tabs().len(), before);
+    ui.invoke_open_document("missing.hoshi".into());
+    wait_for_open(&ui);
+    assert!(!ui.get_modal_visible());
+    assert!(ui.get_file_error().is_empty());
+    let workspace = state.borrow();
+    assert_eq!(workspace.tabs().len(), before + 1);
+    assert_eq!(workspace.active().unwrap().document().width(), 12);
+    assert_eq!(
+        workspace.recent().front(),
+        Some(&png.canonicalize().unwrap())
+    );
+}
+
+#[test]
+fn cancel_open_discards_the_batch_then_opens_only_the_latest_request() {
+    i_slint_backend_testing::init_no_event_loop();
+    let dialogs = Rc::new(Dialogs::default());
+    let (ui, state) = create_app_with_dialogs(dialogs.clone()).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let png = import_png(dir.path(), 12, 7);
+    let before = state.borrow().tabs().len();
+    let cancelled = dir.path().join("cancelled.png");
+    std::fs::copy(&png, &cancelled).unwrap();
+    dialogs
+        .open
+        .borrow_mut()
+        .push_back(Some(vec![cancelled, dir.path().join("missing.png")]));
+    ui.invoke_file_action(hoshi_desktop::FileAction::Open);
+    assert!(ui.get_opening_visible());
+    ui.invoke_cancel_open();
+    assert!(!ui.get_modal_visible());
+
+    // Withhold the poll so the cancelled job stays in flight across both
+    // requests regardless of when the decoder sends its result.
+    ui.invoke_open_document("superseded.png".into());
+    ui.invoke_open_document(png.to_string_lossy().as_ref().into());
+    assert!(!ui.get_opening_visible());
+    assert_eq!(state.borrow().tabs().len(), before);
+
+    poll_open_while(|| state.borrow().tabs().len() == before && ui.get_file_error().is_empty());
+    wait_for_open(&ui);
+    assert!(!ui.get_modal_visible());
+    assert!(ui.get_file_error().is_empty());
+    let workspace = state.borrow();
+    assert_eq!(workspace.tabs().len(), before + 1);
+    assert_eq!(
+        workspace.recent().front(),
+        Some(&png.canonicalize().unwrap())
+    );
+}
+
+#[test]
+fn already_open_path_activates_immediately() {
+    i_slint_backend_testing::init_no_event_loop();
+    let (ui, state) = create_app_with_dialogs(Rc::new(Dialogs::default())).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let png = import_png(dir.path(), 12, 7);
+    let first = state.borrow().active_id().unwrap();
+    let opened = state.borrow_mut().open_path(&png).unwrap();
+    state.borrow_mut().activate(first).unwrap();
+    refresh_workspace(&ui, &state);
+    ui.invoke_open_document(png.to_string_lossy().as_ref().into());
+    assert_eq!(state.borrow().active_id(), Some(opened));
+    assert!(!ui.get_opening_visible());
+    assert_eq!(state.borrow().tabs().len(), 2);
+}
+
+#[test]
+fn open_reports_the_same_missing_file_error_and_collects_batch_failures() {
+    i_slint_backend_testing::init_no_event_loop();
+    let dialogs = Rc::new(Dialogs::default());
+    let (ui, state) = create_app_with_dialogs(dialogs.clone()).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let missing = dir.path().join("missing.png");
+    let error = Workspace::default().open_path(&missing).unwrap_err();
+    let expected = format!(
+        "{}: {}",
+        missing.display(),
+        hoshi_desktop::describe_error(&error)
+    );
+    ui.invoke_open_document(missing.to_string_lossy().as_ref().into());
+    wait_for_open(&ui);
+    assert_eq!(ui.get_file_error(), expected);
+    ui.invoke_dismiss_file_error();
+    let png = import_png(dir.path(), 12, 7);
+    dialogs
+        .open
+        .borrow_mut()
+        .push_back(Some(vec![missing.clone(), png, missing]));
+    ui.invoke_file_action(hoshi_desktop::FileAction::Open);
+    wait_for_open(&ui);
+    assert_eq!(ui.get_file_error(), format!("{expected}\n{expected}"));
+    assert_eq!(state.borrow().tabs().len(), 2);
+}
+
+#[test]
+fn escape_cancels_the_opening_panel() {
+    use slint::platform::{Key, WindowEvent};
+    i_slint_backend_testing::init_no_event_loop();
+    let (ui, state) = create_app_with_dialogs(Rc::new(Dialogs::default())).unwrap();
+    ui.window().set_size(LogicalSize::new(1120., 850.));
+    ui.show().unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let png = import_png(dir.path(), 12, 7);
+    ui.invoke_open_document(png.to_string_lossy().as_ref().into());
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::ZERO);
+    assert!(ui.get_opening_visible());
+    ui.window().dispatch_event(WindowEvent::KeyPressed {
+        text: Key::Escape.into(),
+    });
+    assert!(!ui.get_modal_visible());
+    assert!(ui.get_file_error().is_empty());
+    assert_eq!(state.borrow().tabs().len(), 1);
+}

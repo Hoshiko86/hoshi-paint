@@ -12,7 +12,7 @@ export { ControlPoint } from "shape-controls.slint";
 import { ShortcutScope, FileAction } from "shortcut-scope.slint";
 export { FileAction } from "shortcut-scope.slint";
 export { PasteCanvasChoice } from "file-prompts.slint";
-import { PasteCanvasChoice, PasteCanvasPrompt, SavePrompt, SaveConfiguration, FileErrorPrompt } from "file-prompts.slint";
+import { PasteCanvasChoice, PasteCanvasPrompt, OpeningPrompt, SavePrompt, SaveConfiguration, FileErrorPrompt } from "file-prompts.slint";
 import { EffectDialog } from "effect-dialog.slint";
 import { EffectDialogState } from "state/effect-dialog.slint";
 export { CurveHandle, EffectDialogState, EffectParamRow, EffectParamKind } from "state/effect-dialog.slint";
@@ -156,6 +156,9 @@ export component AppWindow inherits Window {
     in-out property <int> save-quality: 95;
     in-out property <string> file-error;
     in property <bool> file-busy;
+    in property <string> opening-title;
+    out property <bool> opening-visible: root.opening-title != "";
+    callback cancel-open();
     callback file-action(FileAction);
     callback shortcut(string, bool, bool, bool, bool) -> bool;
     callback clipboard-command(ClipboardCommand);
@@ -190,7 +193,7 @@ export component AppWindow inherits Window {
     callback show-layer-properties();
     callback apply-layer-properties();
     callback cancel-layer-properties();
-    out property <bool> modal-visible: EffectDialogState.open-dialog || LayerPropertiesState.layer-properties-open || root.about-open || ImageSettingsState.image-dialog-kind != ImageDialog.closed || root.paste-canvas-visible || root.file-prompt-visible || root.save-config-visible || root.file-error != "" || root.file-busy;
+    out property <bool> modal-visible: EffectDialogState.open-dialog || LayerPropertiesState.layer-properties-open || root.about-open || ImageSettingsState.image-dialog-kind != ImageDialog.closed || root.paste-canvas-visible || root.file-prompt-visible || root.save-config-visible || root.file-error != "" || root.opening-visible || root.file-busy;
     callback modal-visibility-changed(bool);
     changed modal-visible => { root.modal-visibility-changed(root.modal-visible); }
     out property <float> canvas-left: viewport.absolute-position.x / 1px;
@@ -911,6 +914,10 @@ export component AppWindow inherits Window {
         SaveConfiguration { x: (parent.width - self.width)/2; y: (parent.height - self.height)/2; width: 540px; height: 330px;
             jpeg: root.save-config-jpeg; warning: root.save-config-warning; quality <=> root.save-quality;
             save => { root.confirm-save-configuration(true); } cancel => { root.confirm-save-configuration(false); } }
+    }
+    if root.opening-visible: OpeningPrompt {
+        title: root.opening-title;
+        cancel => { root.cancel-open(); }
     }
     if root.file-error != "": Rectangle {
         background: #0008; TouchArea { }

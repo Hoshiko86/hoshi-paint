@@ -8,17 +8,28 @@ use std::{
     fs::File,
     io::{BufReader, Read, Seek, SeekFrom},
     path::Path,
+    sync::atomic::{AtomicBool, Ordering},
 };
 
 // Snapshot the regular file's length so codecs that internally read_to_end
 // cannot outgrow their reservation if another process appends while importing.
-struct InputFile {
+struct InputFile<'a> {
+    cancel: &'a AtomicBool,
     file: File,
     length: u64,
     position: u64,
 }
-impl Read for InputFile {
+fn check_cancelled(cancel: &AtomicBool) -> std::io::Result<()> {
+    if cancel.load(Ordering::Relaxed) {
+        // Interrupted would cause read_exact to retry forever.
+        return Err(std::io::Error::other("open cancelled"));
+    }
+    Ok(())
+}
+
+impl Read for InputFile<'_> {
     fn read(&mut self, output: &mut [u8]) -> std::io::Result<usize> {
+        check_cancelled(self.cancel)?;
         let remaining = self.length.saturating_sub(self.position);
         let count = usize::try_from(remaining)
             .unwrap_or(usize::MAX)
@@ -28,7 +39,7 @@ impl Read for InputFile {
         Ok(read)
     }
 }
-impl Seek for InputFile {
+impl Seek for InputFile<'_> {
     fn seek(&mut self, from: SeekFrom) -> std::io::Result<u64> {
         let target = match from {
             SeekFrom::Start(n) => i128::from(n),
@@ -48,6 +59,19 @@ impl Seek for InputFile {
 /// Opens a project or a flat image. A flat image becomes one layer named
 /// `layer_name`, the default background name in the user's language.
 pub fn load(path: &Path, layer_name: &str) -> Result<Document, FileError> {
+    load_cancellable(path, layer_name, &AtomicBool::new(false))
+}
+
+/// Stops reading the file once cancellation is requested.
+pub(crate) fn load_cancellable(
+    path: &Path,
+    layer_name: &str,
+    cancel: &AtomicBool,
+) -> Result<Document, FileError> {
+    // Opening a FIFO can block before we can inspect the file handle.
+    if !std::fs::metadata(path)?.is_file() {
+        return Err(FileError::NotARegularFile);
+    }
     let file = File::open(path)?;
     let metadata = file.metadata()?;
     if !metadata.is_file() {
@@ -55,6 +79,7 @@ pub fn load(path: &Path, layer_name: &str) -> Result<Document, FileError> {
     }
     let mut file = InputFile {
         file,
+        cancel,
         length: metadata.len(),
         position: 0,
     };
@@ -131,18 +156,24 @@ pub fn load(path: &Path, layer_name: &str) -> Result<Document, FileError> {
     let (width, height) = rgba.dimensions();
     let mut background = Color::TRANSPARENT;
     let mut balance = 0;
-    for p in rgba.pixels() {
-        background_vote(
-            &mut background,
-            &mut balance,
-            Color::rgba(p[0], p[1], p[2], p[3]),
-        );
+    for row in rgba.rows() {
+        check_cancelled(cancel)?;
+        for p in row {
+            background_vote(
+                &mut background,
+                &mut balance,
+                Color::rgba(p[0], p[1], p[2], p[3]),
+            );
+        }
     }
     let mut pixels = PixelStore::new(width, height, background);
-    for (x, y, p) in rgba.enumerate_pixels() {
-        pixels
-            .set(x, y, Color::rgba(p[0], p[1], p[2], p[3]))
-            .map_err(|_| FileError::MemoryLimit)?;
+    for (_, row) in rgba.enumerate_rows() {
+        check_cancelled(cancel)?;
+        for (x, y, p) in row {
+            pixels
+                .set(x, y, Color::rgba(p[0], p[1], p[2], p[3]))
+                .map_err(|_| FileError::MemoryLimit)?;
+        }
     }
     Document::from_pixels(width, height, resolution, pixels)
         .map(|document| document.with_layer_name(layer_name))
@@ -354,4 +385,26 @@ impl image::GenericImageView for JpegView<'_> {
         let c = self.sampler.pixel(x, y);
         image::Rgb([c.r, c.g, c.b])
     }
+}
+
+#[cfg(all(test, unix))]
+#[test]
+fn rejects_fifo_without_waiting_for_a_writer() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("input.png");
+    assert!(
+        std::process::Command::new("mkfifo")
+            .arg(&path)
+            .status()
+            .unwrap()
+            .success()
+    );
+    let (sender, receiver) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = sender.send(load(&path, "layer"));
+    });
+    assert!(matches!(
+        receiver.recv_timeout(std::time::Duration::from_secs(5)),
+        Ok(Err(FileError::NotARegularFile))
+    ));
 }

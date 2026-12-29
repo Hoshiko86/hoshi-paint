@@ -69,6 +69,8 @@
   "save_before_closing": "Accessible Save button command in the close dialog. Short phrase.",
   "save_configuration": "Dialog title for format settings before saving. Short noun phrase.",
   "save_format_guidance": "Save configuration guidance comparing layer and transparency support. Keep .hoshi and PNG intact.",
+  "open_worker_failed": "Shown after the file path when the background worker stops without returning a result.",
+  "opening_file": "Title while decoding a file. Keep {name} for the file name.",
   "file_operation_failed": "Error dialog heading for a failed file action. Short phrase.",
   "save_as": "File chooser title for saving under a chosen name. Short command.",
   "save_target_changed_before_write": "Save error dialog when the active tab changes before format confirmation. Stress that the file was untouched.",

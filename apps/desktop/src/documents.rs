@@ -18,8 +18,15 @@ use slint::ComponentHandle;
 use std::{
     cell::RefCell,
     collections::VecDeque,
+    ops::ControlFlow,
     path::{Path, PathBuf},
     rc::Rc,
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+        mpsc,
+    },
+    time::Duration,
 };
 
 /// Resolves the shared desktop settings folder.
@@ -60,7 +67,24 @@ struct Flow {
     exit_layout: Option<(crate::layout::Layout, crate::FloatRect)>,
     save: Option<SaveRequest>,
 }
+#[derive(Default)]
+struct OpenBatch {
+    paths: std::vec::IntoIter<PathBuf>,
+    failures: Vec<String>,
+}
+
+struct Opening {
+    cancel: Arc<AtomicBool>,
+    pending: Option<Vec<PathBuf>>,
+    batch: OpenBatch,
+    original: PathBuf,
+    absolute: PathBuf,
+    receiver: mpsc::Receiver<Result<hoshi_core::Document, crate::files::FileError>>,
+    timer: slint::Timer,
+}
+
 struct Manager {
+    opening: RefCell<Option<Opening>>,
     state: SharedController,
     flow: RefCell<Flow>,
     dialogs: Rc<dyn FileDialogs>,
@@ -156,23 +180,136 @@ impl Manager {
         }
         refresh_app(ui, &self.state.borrow());
     }
-    fn open(&self, ui: &AppWindow, paths: Vec<PathBuf>) {
+    fn open(self: &Rc<Self>, ui: &AppWindow, paths: Vec<PathBuf>) {
+        if let Some(job) = self.opening.borrow_mut().as_mut() {
+            if job.cancel.load(Ordering::Relaxed) {
+                job.pending = Some(paths);
+            }
+            return;
+        }
         if !self.prepare(ui) {
             return;
         }
-        let mut failures = Vec::new();
-        for path in paths {
-            if let Err(e) = self.state.borrow_mut().open_path(&path) {
-                failures.push(format!(
-                    "{}: {}",
-                    path.display(),
-                    crate::error_text::workspace(&self.text, &e)
-                ))
+        self.next_open(
+            ui,
+            OpenBatch {
+                paths: paths.into_iter(),
+                failures: Vec::new(),
+            },
+        );
+    }
+
+    fn next_open(self: &Rc<Self>, ui: &AppWindow, mut batch: OpenBatch) {
+        for original in batch.paths.by_ref() {
+            let check = self.state.borrow_mut().check_open(&original);
+            match check {
+                Ok(ControlFlow::Break(_)) => continue,
+                Err(error) => batch.failures.push(self.open_error(&original, &error)),
+                Ok(ControlFlow::Continue(absolute)) => {
+                    self.decode(ui, batch, original, absolute);
+                    return;
+                }
             }
         }
-        refresh_app(ui, &self.state.borrow());
-        if !failures.is_empty() {
-            self.error(ui, failures.join("\n"))
+        self.end_open(ui, batch);
+    }
+
+    fn decode(
+        self: &Rc<Self>,
+        ui: &AppWindow,
+        batch: OpenBatch,
+        original: PathBuf,
+        absolute: PathBuf,
+    ) {
+        let name = original.file_name().unwrap_or_default().to_string_lossy();
+        let title = self.text.format("opening_file", &[("name", &name)]);
+        let (sender, receiver) = mpsc::channel();
+        let cancel = Arc::new(AtomicBool::new(false));
+        let flag = Arc::clone(&cancel);
+        // The worker owns its inputs while the UI retains the path for the tab.
+        let path = absolute.clone();
+        let layer = self.text.text("layer_background").to_owned();
+        let worker_sender = sender.clone();
+        if let Err(error) = std::thread::Builder::new().spawn(move || {
+            let result = crate::files::load_cancellable(&path, &layer, &flag);
+            let _ = worker_sender.send(result);
+        }) {
+            let _ = sender.send(Err(crate::files::FileError::Io(error)));
+        }
+
+        let (manager, main) = (Rc::downgrade(self), ui.as_weak());
+        let timer = slint::Timer::default();
+        timer.start(
+            slint::TimerMode::Repeated,
+            Duration::from_millis(30),
+            move || {
+                if let (Some(manager), Some(ui)) = (manager.upgrade(), main.upgrade()) {
+                    manager.poll_open(&ui);
+                }
+            },
+        );
+        self.opening.replace(Some(Opening {
+            cancel,
+            pending: None,
+            batch,
+            original,
+            absolute,
+            receiver,
+            timer,
+        }));
+        ui.set_opening_title(title.into());
+    }
+
+    fn poll_open(self: &Rc<Self>, ui: &AppWindow) {
+        let Some(mut job) = self.opening.take() else {
+            return;
+        };
+        match job.receiver.try_recv() {
+            Err(mpsc::TryRecvError::Empty) => {
+                self.opening.replace(Some(job));
+                return;
+            }
+            result if job.cancel.load(Ordering::Relaxed) => {
+                job.timer.stop();
+                // Release any decoded document before the next job reserves memory.
+                drop(result);
+                if let Some(paths) = job.pending {
+                    self.open(ui, paths);
+                }
+                return;
+            }
+            Err(mpsc::TryRecvError::Disconnected) => job.batch.failures.push(format!(
+                "{}: {}",
+                job.original.display(),
+                self.text.text("open_worker_failed")
+            )),
+            Ok(result) => {
+                let result = result
+                    .map_err(WorkspaceError::from)
+                    .and_then(|doc| self.state.borrow_mut().finish_open(job.absolute, doc));
+                if let Err(error) = result {
+                    job.batch
+                        .failures
+                        .push(self.open_error(&job.original, &error));
+                }
+            }
+        }
+        job.timer.stop();
+        self.next_open(ui, job.batch);
+    }
+
+    fn open_error(&self, path: &Path, error: &WorkspaceError) -> String {
+        let detail = crate::error_text::workspace(&self.text, error);
+        format!("{}: {detail}", path.display())
+    }
+
+    fn end_open(&self, ui: &AppWindow, batch: OpenBatch) {
+        ui.set_opening_title(Default::default());
+        if batch.failures.is_empty() {
+            ui.invoke_focus_canvas();
+            refresh_app(ui, &self.state.borrow());
+        } else {
+            self.error(ui, batch.failures.join("\n"));
         }
     }
     fn begin(&self, ui: &AppWindow, goal: Goal, ids: impl FnOnce(&Workspace) -> VecDeque<u32>) {
@@ -257,7 +394,7 @@ impl Manager {
             }
         }
     }
-    fn action(&self, ui: &AppWindow, action: FileAction) {
+    fn action(self: &Rc<Self>, ui: &AppWindow, action: FileAction) {
         if ui.get_modal_visible() {
             return;
         }
@@ -294,6 +431,7 @@ pub(super) fn bind(
     let manager = Rc::new(Manager {
         state: state.clone(),
         flow: RefCell::new(Flow::default()),
+        opening: RefCell::default(),
         dialogs: dialogs.unwrap_or_else(|| Rc::new(NativeDialogs { text: text.clone() })),
         text,
     });
@@ -308,6 +446,21 @@ pub(super) fn bind(
         if let Some(ui) = main.upgrade() {
             m.import_from_file(&ui)
         }
+    });
+    let (main, m) = (ui.as_weak(), manager.clone());
+    ui.on_cancel_open(move || {
+        let Some(ui) = main.upgrade() else {
+            return;
+        };
+        let batch = {
+            let mut opening = m.opening.borrow_mut();
+            let Some(job) = opening.as_mut() else {
+                return;
+            };
+            job.cancel.store(true, Ordering::Relaxed);
+            std::mem::take(&mut job.batch)
+        };
+        m.end_open(&ui, batch);
     });
     let (main, m) = (ui.as_weak(), manager.clone());
     ui.on_open_document(move |path| {
@@ -459,6 +612,7 @@ mod tests {
         let manager = Manager {
             state,
             flow: RefCell::new(Flow::default()),
+            opening: RefCell::default(),
             dialogs: Rc::new(NativeDialogs { text: text.clone() }),
             text,
         };
@@ -523,6 +677,7 @@ mod tests {
         let manager = Manager {
             state: state.clone(),
             flow: RefCell::new(Flow::default()),
+            opening: RefCell::default(),
             dialogs: Rc::new(NativeDialogs { text: text.clone() }),
             text,
         };
