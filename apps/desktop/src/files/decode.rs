@@ -8,17 +8,23 @@ use std::{
     fs::File,
     io::{BufReader, Read, Seek, SeekFrom},
     path::Path,
+    sync::atomic::{AtomicBool, Ordering},
 };
 
 // Snapshot the regular file's length so codecs that internally read_to_end
 // cannot outgrow their reservation if another process appends while importing.
-struct InputFile {
+struct InputFile<'a> {
+    cancel: &'a AtomicBool,
     file: File,
     length: u64,
     position: u64,
 }
-impl Read for InputFile {
+impl Read for InputFile<'_> {
     fn read(&mut self, output: &mut [u8]) -> std::io::Result<usize> {
+        if self.cancel.load(Ordering::Relaxed) {
+            // Interrupted would cause read_exact to retry forever.
+            return Err(std::io::Error::other("open cancelled"));
+        }
         let remaining = self.length.saturating_sub(self.position);
         let count = usize::try_from(remaining)
             .unwrap_or(usize::MAX)
@@ -28,7 +34,7 @@ impl Read for InputFile {
         Ok(read)
     }
 }
-impl Seek for InputFile {
+impl Seek for InputFile<'_> {
     fn seek(&mut self, from: SeekFrom) -> std::io::Result<u64> {
         let target = match from {
             SeekFrom::Start(n) => i128::from(n),
@@ -48,6 +54,15 @@ impl Seek for InputFile {
 /// Opens a project or a flat image. A flat image becomes one layer named
 /// `layer_name`, the default background name in the user's language.
 pub fn load(path: &Path, layer_name: &str) -> Result<Document, FileError> {
+    load_cancellable(path, layer_name, &AtomicBool::new(false))
+}
+
+/// Stops reading the file once cancellation is requested.
+pub(crate) fn load_cancellable(
+    path: &Path,
+    layer_name: &str,
+    cancel: &AtomicBool,
+) -> Result<Document, FileError> {
     let file = File::open(path)?;
     let metadata = file.metadata()?;
     if !metadata.is_file() {
@@ -55,6 +70,7 @@ pub fn load(path: &Path, layer_name: &str) -> Result<Document, FileError> {
     }
     let mut file = InputFile {
         file,
+        cancel,
         length: metadata.len(),
         position: 0,
     };

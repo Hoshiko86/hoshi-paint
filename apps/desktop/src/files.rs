@@ -4,6 +4,7 @@ mod icc;
 mod save;
 
 pub use decode::load;
+pub(crate) use decode::load_cancellable;
 use hoshi_core::{Document, MemoryReservation};
 pub use save::save_atomic;
 use std::path::{Path, PathBuf};
@@ -202,6 +203,18 @@ mod tests {
     use super::save::sync_parent;
     use super::*;
     use std::fs;
+
+    #[test]
+    fn cancelled_load_stops_before_decoding() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("image.png");
+        image::RgbaImage::new(1, 1).save(&path).unwrap();
+        let cancel = std::sync::atomic::AtomicBool::new(true);
+        assert!(matches!(
+            load_cancellable(&path, "layer", &cancel),
+            Err(FileError::Io(error)) if error.kind() == std::io::ErrorKind::Other
+        ));
+    }
 
     #[test]
     fn save_atomic_preserves_destination_with_effect_preview() {

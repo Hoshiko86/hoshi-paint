@@ -143,6 +143,7 @@ fn dismissing_an_open_error_restores_all_panels() {
             .as_ref()
             .into(),
     );
+    super::documents::wait_for_open(&app.ui);
     assert!(!app.ui.get_file_error().is_empty());
     assert_panels(&app, [false; 4]);
     app.ui.invoke_dismiss_file_error();

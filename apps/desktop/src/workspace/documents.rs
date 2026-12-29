@@ -2,6 +2,7 @@ use super::{BACKGROUND_LAYER, DocumentTab, MAX_DOCUMENTS, TabName, Workspace, Wo
 use crate::files::{self, FileFormat};
 use hoshi_controller::{Color, Controller, ControllerError};
 use hoshi_core::{Document, PixelStore};
+use std::ops::ControlFlow;
 use std::path::{Path, PathBuf};
 
 impl DocumentTab {
@@ -114,6 +115,20 @@ impl Workspace {
         Ok(id)
     }
     pub fn open_path(&mut self, path: &Path) -> Result<u32, WorkspaceError> {
+        match self.check_open(path)? {
+            ControlFlow::Break(id) => Ok(id),
+            ControlFlow::Continue(path) => {
+                let document = files::load(&path, self.text.text(BACKGROUND_LAYER))?;
+                self.finish_open(path, document)
+            }
+        }
+    }
+
+    /// Activates an existing tab or returns the absolute path ready for decoding.
+    pub(crate) fn check_open(
+        &mut self,
+        path: &Path,
+    ) -> Result<ControlFlow<u32, PathBuf>, WorkspaceError> {
         let path = files::absolute_path(path)?;
         if let Some(id) = self
             .tabs
@@ -122,7 +137,7 @@ impl Workspace {
             .map(|t| t.id)
         {
             self.activate(id)?;
-            return Ok(id);
+            return Ok(ControlFlow::Break(id));
         }
         if self.tabs.len() >= MAX_DOCUMENTS {
             return Err(WorkspaceError::OpenLimit);
@@ -130,7 +145,15 @@ impl Workspace {
         // Decoding and committing pending edits share the render budget.
         // If loading fails, the active tab rebuilds its cache on the next render.
         self.release_active_caches();
-        let document = files::load(&path, self.text.text(BACKGROUND_LAYER))?;
+        Ok(ControlFlow::Continue(path))
+    }
+
+    /// Adds a decoded document and records its checked path only on success.
+    pub(crate) fn finish_open(
+        &mut self,
+        path: PathBuf,
+        document: Document,
+    ) -> Result<u32, WorkspaceError> {
         let id = self.add(document, Some(path.clone()))?;
         self.remember(path);
         Ok(id)

@@ -105,6 +105,7 @@ catalog_keys! {
         image_error_resolution_range,
         image_error_whole_pixels,
         image_summary,
+        opening_file,
         save_as,
         save_failed_preserved,
         save_flatten_warning,

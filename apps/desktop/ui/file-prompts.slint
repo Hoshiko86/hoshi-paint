@@ -2,6 +2,28 @@ import { Button, SpinBox, ScrollView } from "std-widgets.slint";
 import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
 import { DialogsText } from "text/dialogs.slint";
+export component OpeningPrompt inherits Rectangle {
+    in property <string> title;
+    callback cancel();
+    accessible-role: groupbox;
+    accessible-label: root.title;
+    background: DesktopTheme.scrim;
+    TouchArea { }
+    Rectangle {
+        x: (parent.width - self.width)/2; y: (parent.height - self.height)/2;
+        width: min(440px, parent.width); height: 120px;
+        background: DesktopTheme.panel-background; border-width: 1px; border-color: DesktopTheme.panel-border; border-radius: 8px;
+        FocusScope { width: parent.width; height: parent.height;
+            init => { self.focus(); }
+            key-pressed(event) => { if event.text == Key.Escape { root.cancel(); return accept; } reject }
+            VerticalLayout { padding: 20px; spacing: 14px;
+                Text { text: root.title; overflow: elide; font-size: DesktopTheme.font-heading; font-weight: 700; color: DesktopTheme.text; }
+                Button { text: Translations.cancel; clicked => { root.cancel(); } }
+            }
+        }
+    }
+}
+
 export component SavePrompt inherits Rectangle {
     in property <string> name;
     callback response(int);
