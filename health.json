@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-29T03:06:12+00:00",
+ "generated": "2026-12-29T04:02:16+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "cd43a3d",
+ "sha": "b2d2865",
  "metrics": {
   "coverage": {
    "crates": [
@@ -10,8 +10,8 @@
      "path": "crates/hoshi-core/",
      "floor": 96,
      "lines": 13662,
-     "covered": 13371,
-     "percent": 97.87
+     "covered": 13370,
+     "percent": 97.86
     },
     {
      "package": "hoshi-controller",
@@ -30,11 +30,11 @@
      "percent": 90.75
     }
    ],
-   "percent": 95.05,
+   "percent": 95.04,
    "source": {
-    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52427905778",
-    "sha": "56a9c74",
-    "date": "2026-12-29T01:47:32Z"
+    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52432687123",
+    "sha": "06d7f70",
+    "date": "2026-12-29T02:23:33Z"
    },
    "ok": true
   },
@@ -43,12 +43,12 @@
     {
      "kind": "Logic (unit)",
      "what": "core and controller unit tests in src/",
-     "count": 234
+     "count": 235
     },
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 767
+     "count": 771
     },
     {
      "kind": "UI (headless)",
@@ -66,15 +66,15 @@
      "count": 276
     }
    ],
-   "total": 1809,
+   "total": 1814,
    "ci": {
     "executed": 1587,
     "failures": 0,
-    "seconds": 47.0,
+    "seconds": 48.2,
     "source": {
-     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52427905778",
-     "sha": "56a9c74",
-     "date": "2026-12-29T01:47:32Z"
+     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52432687123",
+     "sha": "06d7f70",
+     "date": "2026-12-29T02:23:33Z"
     }
    },
    "ok": true
@@ -517,15 +517,15 @@
    "done_percent": 40.9,
    "as_of": "2026-12-28",
    "doc_changed": "2026-12-28T23:39:20Z",
-   "merged_since": 11,
+   "merged_since": 14,
    "ok": true
   },
   "issues": {
    "quality": {
     "issues": 443,
-    "with_questions": 57,
-    "percent_clean": 87.1,
-    "questions": 69,
+    "with_questions": 58,
+    "percent_clean": 86.9,
+    "questions": 70,
     "owner_pings": 24,
     "worst": [
      {
@@ -591,8 +591,8 @@
     ]
    },
    "cycle": {
-    "closed": 363,
-    "median_hours": 0.77,
+    "closed": 366,
+    "median_hours": 0.79,
     "p85_hours": 4.06,
     "in_progress": [
      {
@@ -608,18 +608,6 @@
       "started": "2026-12-29T02:24:39+00:00"
      },
      {
-      "number": 1247,
-      "title": "[OPEN-1] Cap empty tile records when opening a project",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1247",
-      "started": "2026-12-29T01:04:10+00:00"
-     },
-     {
-      "number": 1246,
-      "title": "[MSEL-4] Move Selection skips history when the area is unchanged",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1246",
-      "started": "2026-12-29T01:04:06+00:00"
-     },
-     {
       "number": 1245,
       "title": "[FX-NOISE] Reduce Noise weights neighbors by alpha",
       "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1245",
@@ -632,12 +620,6 @@
       "started": "2026-12-28T06:28:11+00:00"
      },
      {
-      "number": 1238,
-      "title": "[AUTOLEVEL-2] Auto-Level skips the render when nothing would change",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1238",
-      "started": "2026-12-28T01:54:32+00:00"
-     },
-     {
       "number": 1237,
       "title": "[FX-FLOAT] Effects keep floating pixels staged until Apply",
       "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1237",
@@ -645,36 +627,6 @@
      }
     ],
     "recent": [
-     {
-      "number": 1124,
-      "title": "[FMT-1] Save .hoshi version 3: lz4 tiles, room for 16-bit, linear light and extension chunks (ADR 0020)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1124",
-      "questions": 1,
-      "owner_pings": 0,
-      "started": "2026-12-26T18:18:52+00:00",
-      "closed": "2026-12-27T06:08:36+00:00",
-      "cycle_hours": 11.83
-     },
-     {
-      "number": 1168,
-      "title": "[PERF-7b] Magic Wand outline tracing scans rows, not pixels",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1168",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-27T03:43:42+00:00",
-      "closed": "2026-12-27T06:46:59+00:00",
-      "cycle_hours": 3.05
-     },
-     {
-      "number": 1139,
-      "title": "[FX-18] Motion Blur streaks fade smoothly (Gaussian weights)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1139",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-27T02:00:07+00:00",
-      "closed": "2026-12-27T07:14:25+00:00",
-      "cycle_hours": 5.24
-     },
      {
       "number": 1143,
       "title": "[MOVE-3] Shrinking with Move Selected Pixels blends pixels like Image \u2192 Resize (source mips)",
@@ -944,6 +896,36 @@
       "started": "2026-12-26T09:06:03+00:00",
       "closed": "2026-12-29T02:42:41+00:00",
       "cycle_hours": 65.61
+     },
+     {
+      "number": 1238,
+      "title": "[AUTOLEVEL-2] Auto-Level skips the render when nothing would change",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1238",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-28T01:54:32+00:00",
+      "closed": "2026-12-29T03:19:20+00:00",
+      "cycle_hours": 25.41
+     },
+     {
+      "number": 1247,
+      "title": "[OPEN-1] Cap empty tile records when opening a project",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1247",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-29T01:04:10+00:00",
+      "closed": "2026-12-29T03:32:20+00:00",
+      "cycle_hours": 2.47
+     },
+     {
+      "number": 1246,
+      "title": "[MSEL-4] Move Selection skips history when the area is unchanged",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1246",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-29T01:04:06+00:00",
+      "closed": "2026-12-29T03:53:53+00:00",
+      "cycle_hours": 2.83
      }
     ]
    },
@@ -957,13 +939,13 @@
     "count": 2,
     "percent": 0.2,
     "runner": {
-     "count": 101,
-     "percent": 10.1,
+     "count": 103,
+     "percent": 10.3,
      "by_platform": [
       {
        "platform": "macOS",
-       "count": 101,
-       "delay_minutes": 3831.7
+       "count": 103,
+       "delay_minutes": 3912.4
       }
      ]
     },
@@ -971,8 +953,8 @@
      "count": 1,
      "percent": 0.1
     },
-    "infra_reruns": 102,
-    "reruns": 131,
+    "infra_reruns": 104,
+    "reruns": 133,
     "recent": [
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51187613418",
@@ -1011,9 +993,9 @@
     "last": "success"
    },
    "together": {
-    "merges": 245,
-    "unseen": 103,
-    "percent": 42.0,
+    "merges": 248,
+    "unseen": 106,
+    "percent": 42.7,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -1074,22 +1056,22 @@
     },
     {
      "job": "Windows",
-     "median": 12.2,
+     "median": 11.47,
      "runs": 9
     },
     {
      "job": "ci-ok",
-     "median": 0.05,
+     "median": 0.07,
      "runs": 9
     },
     {
      "job": "coverage",
-     "median": 8.3,
+     "median": 8.22,
      "runs": 9
     },
     {
      "job": "macOS",
-     "median": 9.87,
+     "median": 10.2,
      "runs": 9
     },
     {
@@ -1107,21 +1089,31 @@
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 294,
-    "ready_first": 275,
-    "percent": 93.5
+    "reviewed": 295,
+    "ready_first": 276,
+    "percent": 93.6
    },
    "stuck": {
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.23,
-    "merged": 281
+    "merged": 283
    },
    "ok": true
   },
   "auditor": {
    "window_days": 90,
    "audits": [
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1272#issuecomment-8173506745",
+     "result": "evaluated",
+     "commit": "b0f789c9b5cd23a41e70283a9f8848a6f84a6c36",
+     "tokens": 52327,
+     "date": "2026-12-29T03:52:55Z",
+     "number": 1272,
+     "title": "docs(adr 0023): dither gradients with a blue-noise table",
+     "findings": 2
+    },
     {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1268#issuecomment-8172659663",
      "result": "evaluated",
@@ -2293,21 +2285,21 @@
      "findings": 6
     }
    ],
-   "evaluated": 117,
+   "evaluated": 118,
    "not_evaluated": 0,
    "severity": {
     "high": 66,
-    "medium": 210,
-    "low": 93
+    "medium": 211,
+    "low": 94
    },
    "novelty": {
-    "new_valid": 348,
+    "new_valid": 350,
     "new_invalid": 6,
     "already_known": 15,
     "unclear": 0
    },
    "dispositions": {
-    "accepted": 223,
+    "accepted": 225,
     "resolved": 2,
     "declined": 14,
     "deferred": 130
@@ -3706,9 +3698,41 @@
     {
      "id": "F4",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1268#issuecomment-8172659663"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1272#issuecomment-8173506745"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1272#issuecomment-8173506745"
     }
    ],
    "findings": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1272#issuecomment-8173506745",
+     "number": 1272,
+     "title": "docs(adr 0023): dither gradients with a blue-noise table",
+     "date": "2026-12-29T03:52:55Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "On an angled ramp the R2 lattice can line up with the gradient slope, so the three channels get different mean rounding and the ramp picks up a tint, which contradicts the ADR's blanket mean-preservation claim."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1272#issuecomment-8173506745",
+     "number": 1272,
+     "title": "docs(adr 0023): dither gradients with a blue-noise table",
+     "date": "2026-12-29T03:52:55Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "Two equal translucent endpoints composited over an opaque pixel give fractional values such as 128/255, so the 'equal colors stay exact' rule cannot hold for them and the dither output varies by pixel."
+    },
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1268#issuecomment-8172659663",
@@ -8469,7 +8493,7 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 363,
+   "issues_closed": 366,
    "configured": true,
    "providers": {
     "openai": {
@@ -8518,7 +8542,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 541
+     "runs": 547
     },
     "anthropic": {
      "billing": "subscription",
@@ -8546,7 +8570,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 714,
+     "runs": 719,
      "price_since": "2026-12-21",
      "price_age_days": 8,
      "price_stale": false
@@ -8562,17 +8586,17 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 341,
-     "tokens": 13973670,
-     "usd": 305.12
+     "runs": 344,
+     "tokens": 14087824,
+     "usd": 304.31
     },
     {
      "provider": "openai",
      "role": "fix",
      "label": "Codex: fix a PR after review",
-     "runs": 83,
-     "tokens": 2004901,
-     "usd": 43.78
+     "runs": 85,
+     "tokens": 2065509,
+     "usd": 44.62
     },
     {
      "provider": "google",
@@ -8586,9 +8610,9 @@
      "provider": "openai",
      "role": "audit",
      "label": "Auditor: independent audit (OpenAI)",
-     "runs": 117,
-     "tokens": 4924362,
-     "usd": 107.53
+     "runs": 118,
+     "tokens": 4976689,
+     "usd": 107.5
     },
     {
      "provider": "google",
@@ -8602,7 +8626,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 607,
+     "runs": 610,
      "tokens": null,
      "usd": null
     },
@@ -8610,7 +8634,7 @@
      "provider": "anthropic",
      "role": "recheck",
      "label": "Claude: re-check after fixes",
-     "runs": 52,
+     "runs": 53,
      "tokens": null,
      "usd": null
     },
@@ -8618,7 +8642,7 @@
      "provider": "anthropic",
      "role": "scope",
      "label": "Claude: answer a Codex question",
-     "runs": 53,
+     "runs": 54,
      "tokens": null,
      "usd": null
     },
@@ -8760,8 +8784,8 @@
    "complete": true,
    "usd_30d": 541.31,
    "usd_7d": 306.85,
-   "usd_per_issue": 1.49,
-   "openai_tokens": 20902933,
+   "usd_per_issue": 1.48,
+   "openai_tokens": 21130022,
    "ok": true
   },
   "throughput": {
@@ -8868,13 +8892,13 @@
     },
     {
      "week": "2026-12-28",
-     "codex": 4,
+     "codex": 7,
      "claude": 8,
      "owner": 0,
-     "issues_closed": 4,
+     "issues_closed": 7,
      "questions": 1,
-     "merged": 12,
-     "median_cycle_hours": 32.81,
+     "merged": 15,
+     "median_cycle_hours": 23.37,
      "partial": true
     }
    ],
@@ -9117,7 +9141,7 @@
     },
     {
      "date": "2026-12-29",
-     "merged": 10
+     "merged": 13
     }
    ],
    "best_weeks": [
@@ -9131,12 +9155,12 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 645,
-    "codex": 423,
+    "merged": 648,
+    "codex": 426,
     "claude": 201,
     "owner": 21,
-    "issues_closed": 433,
-    "per_active_day": 17.9,
+    "issues_closed": 436,
+    "per_active_day": 18.0,
     "active_days": 36,
     "days": 60
    },

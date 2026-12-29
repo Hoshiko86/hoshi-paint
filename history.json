@@ -851,20 +851,20 @@
  },
  {
   "date": "2026-12-29",
-  "coverage": 95.05,
-  "tests": 1809,
+  "coverage": 95.04,
+  "tests": 1814,
   "mutation_score": 89.0,
   "parity": 52.4,
-  "issues_clean": 87.1,
-  "cycle_median_hours": 0.77,
+  "issues_clean": 86.9,
+  "cycle_median_hours": 0.79,
   "flaky_percent": 0.2,
-  "runner_wait_percent": 10.1,
+  "runner_wait_percent": 10.3,
   "main_green": 95.7,
-  "first_pass": 93.5,
+  "first_pass": 93.6,
   "owner_inbox": 4,
   "spend_7d": 306.85,
   "visitors_14d": 163,
-  "merged_week": 12,
+  "merged_week": 15,
   "stars": 0
  }
 ]
