@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-29T16:06:05+00:00",
+ "generated": "2026-12-29T17:05:55+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "a787f42",
  "metrics": {
@@ -224,189 +224,189 @@
   },
   "speed": {
    "date": "2026-12-29",
-   "commit": "be986b6",
-   "cpu_model": "Intel(R) Xeon(R) 6975P-C",
+   "commit": "a787f42",
+   "cpu_model": "AMD EPYC 7763 64-Core Processor",
    "cpus": 4,
    "rows": [
     {
      "key": "move_pixels_400",
      "label": "Move Selected Pixels, 400\u00d7400, per step",
-     "p50": 15.69,
+     "p50": 24.16,
      "median_7d": null,
      "nights": 0,
      "slower": false,
      "series": [
       {
        "date": "2026-12-29",
-       "p50": 15.688
+       "p50": 24.161
       }
      ]
     },
     {
      "key": "move_pixels_all",
      "label": "Move Selected Pixels, Select All, per step",
-     "p50": 124.18,
+     "p50": 189.63,
      "median_7d": null,
      "nights": 0,
      "slower": false,
      "series": [
       {
        "date": "2026-12-29",
-       "p50": 124.184
+       "p50": 189.626
       }
      ]
     },
     {
      "key": "move_release_frame",
      "label": "Releasing a move drag (next frame)",
-     "p50": 23.14,
+     "p50": 40.19,
      "median_7d": null,
      "nights": 0,
      "slower": false,
      "series": [
       {
        "date": "2026-12-29",
-       "p50": 23.135
+       "p50": 40.193
       }
      ]
     },
     {
      "key": "move_finish_frame",
      "label": "Finishing a move (next frame)",
-     "p50": 36.37,
+     "p50": 57.32,
      "median_7d": null,
      "nights": 0,
      "slower": false,
      "series": [
       {
        "date": "2026-12-29",
-       "p50": 36.374
+       "p50": 57.318
       }
      ]
     },
     {
      "key": "undo_frame",
      "label": "Undo of Finish (next frame)",
-     "p50": 16.4,
+     "p50": 25.08,
      "median_7d": null,
      "nights": 0,
      "slower": false,
      "series": [
       {
        "date": "2026-12-29",
-       "p50": 16.398
+       "p50": 25.078
       }
      ]
     },
     {
      "key": "wand_click",
      "label": "Magic Wand click",
-     "p50": 16.45,
+     "p50": 26.74,
      "median_7d": null,
      "nights": 0,
      "slower": false,
      "series": [
       {
        "date": "2026-12-29",
-       "p50": 16.451
+       "p50": 26.74
       }
      ]
     },
     {
      "key": "line_drag",
      "label": "Line/Curve drag step",
-     "p50": 6.33,
+     "p50": 9.85,
      "median_7d": null,
      "nights": 0,
      "slower": false,
      "series": [
       {
        "date": "2026-12-29",
-       "p50": 6.329
+       "p50": 9.854
       }
      ]
     },
     {
      "key": "rect_drag",
      "label": "Rectangle drag step",
-     "p50": 6.36,
+     "p50": 9.89,
      "median_7d": null,
      "nights": 0,
      "slower": false,
      "series": [
       {
        "date": "2026-12-29",
-       "p50": 6.362
+       "p50": 9.89
       }
      ]
     },
     {
      "key": "idle_active_shape",
      "label": "Frame with an active shape, no change",
-     "p50": 4.91,
+     "p50": 7.62,
      "median_7d": null,
      "nights": 0,
      "slower": false,
      "series": [
       {
        "date": "2026-12-29",
-       "p50": 4.907
+       "p50": 7.624
       }
      ]
     },
     {
      "key": "color_change_active_shape",
      "label": "Color change with an active shape",
-     "p50": 7.0,
+     "p50": 11.01,
      "median_7d": null,
      "nights": 0,
      "slower": false,
      "series": [
       {
        "date": "2026-12-29",
-       "p50": 6.998
+       "p50": 11.012
       }
      ]
     },
     {
      "key": "layer_opacity",
      "label": "Layer opacity change",
-     "p50": 22.95,
+     "p50": 27.92,
      "median_7d": null,
      "nights": 0,
      "slower": false,
      "series": [
       {
        "date": "2026-12-29",
-       "p50": 22.948
+       "p50": 27.918
       }
      ]
     },
     {
      "key": "pan_step",
      "label": "Pan step",
-     "p50": 4.94,
+     "p50": 7.75,
      "median_7d": null,
      "nights": 0,
      "slower": false,
      "series": [
       {
        "date": "2026-12-29",
-       "p50": 4.943
+       "p50": 7.753
       }
      ]
     },
     {
      "key": "brush_move",
      "label": "Brush move",
-     "p50": 5.77,
+     "p50": 8.98,
      "median_7d": null,
      "nights": 0,
      "slower": false,
      "series": [
       {
        "date": "2026-12-29",
-       "p50": 5.766
+       "p50": 8.985
       }
      ]
     }
@@ -923,7 +923,7 @@
      "percent": 0.1
     },
     "infra_reruns": 105,
-    "reruns": 134,
+    "reruns": 135,
     "recent": [
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51187613418",
@@ -1016,7 +1016,7 @@
     "last_break": "2026-12-21T21:19:05Z",
     "window_days": 30
    },
-   "red_first_try": 235,
+   "red_first_try": 234,
    "minutes": [
     {
      "job": "Linux",
@@ -9179,20 +9179,20 @@
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 499.33,
+     "usd": 500.21,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 243.86
+       "usd": 243.96
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 175.62
+       "usd": 176.22
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 77.34
+       "usd": 77.51
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -9269,7 +9269,7 @@
      "label": "Codex: implement an issue",
      "runs": 355,
      "tokens": 14725361,
-     "usd": 320.88
+     "usd": 321.45
     },
     {
      "provider": "openai",
@@ -9277,7 +9277,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 89,
      "tokens": 2226548,
-     "usd": 48.52
+     "usd": 48.6
     },
     {
      "provider": "google",
@@ -9293,7 +9293,7 @@
      "label": "Auditor: independent audit (OpenAI)",
      "runs": 129,
      "tokens": 5962599,
-     "usd": 129.93
+     "usd": 130.16
     },
     {
      "provider": "google",
@@ -9459,12 +9459,12 @@
     },
     {
      "date": "2026-12-29",
-     "usd": 42.9
+     "usd": 43.78
     }
    ],
    "complete": true,
-   "usd_30d": 584.21,
-   "usd_7d": 349.75,
+   "usd_30d": 585.09,
+   "usd_7d": 350.63,
    "usd_per_issue": 1.54,
    "openai_tokens": 22914508,
    "ok": true
