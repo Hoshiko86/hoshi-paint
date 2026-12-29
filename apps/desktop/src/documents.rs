@@ -258,7 +258,7 @@ impl Manager {
                 return;
             }
             Err(mpsc::TryRecvError::Disconnected) => Err(crate::files::FileError::Io(
-                std::io::Error::other("open worker disconnected"),
+                std::io::Error::from(std::io::ErrorKind::BrokenPipe),
             )),
             Ok(result) => result,
         };
