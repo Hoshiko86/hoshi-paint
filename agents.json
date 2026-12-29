@@ -2,122 +2,17 @@
  "pipeline": {
   "slots_used": 0,
   "slots": 4,
-  "up_next": [
-   {
-    "issue": 1276,
-    "title": "GRAD-2: Gradient live edit in core (begin, adjust, commit, cancel)",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1276",
-    "first": false,
-    "state": "files",
-    "waits": "apps/desktop/i18n/context/history.json, apps/desktop/i18n/en-US/history.json, apps/desktop/i18n/es-ES/history.json, apps/desktop/src/history.rs, apps/desktop/src/localization/keys/history.rs, crates/hoshi-core/src/history.rs, crates/hoshi-core/src/shapes.rs in use by PR 1241",
-    "held_by": [
-     "PR 1241"
-    ]
-   }
-  ],
+  "up_next": [],
   "held": [],
   "main_red": false,
   "codex_running": 0,
-  "merge_line": [
-   {
-    "pr": 1241,
-    "title": "[SHAPES-3] Arrow, Notched Arrow, Pentagon Arrow and Chevron Arrow shapes",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1241",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
-    "auto": true,
-    "opened": "2026-12-28T06:55:49Z",
-    "since": "2026-12-29T00:41:04Z",
-    "runner_wait_since": null,
-    "blocks": [
-     1276
-    ]
-   },
-   {
-    "pr": 1272,
-    "title": "docs(adr 0023): dither gradients with a blue-noise table",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1272",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
-    "auto": false,
-    "opened": "2026-12-29T03:41:52Z",
-    "since": "2026-12-29T03:55:44Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
-    "pr": 1277,
-    "title": "Merge workflow: start the Codex dispatcher only after main checks out",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1277",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
-    "auto": false,
-    "opened": "2026-12-29T06:14:41Z",
-    "since": "2026-12-29T06:16:42Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
-    "pr": 1268,
-    "title": "[OPEN-2] Open files in the background with Cancel",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1268",
-    "stage": "blocked",
-    "waits": "Needs you",
-    "auto": true,
-    "opened": "2026-12-29T03:01:38Z",
-    "since": "2026-12-29T06:12:29Z",
-    "runner_wait_since": null,
-    "blocks": []
-   }
-  ]
+  "merge_line": []
  },
- "generated": "2026-12-29T06:30:17+00:00",
+ "generated": "2026-12-29T07:05:35+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 2,
+ "active": 0,
  "rows": [
-  {
-   "issue": 1248,
-   "title": "[OPEN-2] Open files in the background with Cancel",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1248",
-   "pr": 1268,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1268",
-   "phase": "owner",
-   "label": "Waiting on you",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 9859,
-   "elapsed_seconds": 12519,
-   "started": "2026-12-29T03:01:38+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1268"
-  },
-  {
-   "issue": 1239,
-   "title": "[SHAPES-3] Arrow, Notched Arrow, Pentagon Arrow and Chevron Arrow shapes",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1239",
-   "pr": 1241,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1241",
-   "phase": "review",
-   "label": "PR open, waiting for review",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 4834,
-   "elapsed_seconds": 84868,
-   "started": "2026-12-28T06:55:49+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1241"
-  },
   {
    "issue": 1145,
    "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
@@ -159,6 +54,27 @@
    "finished": "2026-12-29T00:38:56+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1235"
+  },
+  {
+   "issue": 1239,
+   "title": "[SHAPES-3] Arrow, Notched Arrow, Pentagon Arrow and Chevron Arrow shapes",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1239",
+   "pr": 1241,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1241",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 4834,
+   "elapsed_seconds": 86964,
+   "started": "2026-12-28T06:55:49+00:00",
+   "finished": "2026-12-29T07:05:13+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1241"
   },
   {
    "issue": 1093,
@@ -264,6 +180,27 @@
    "finished": "2026-12-29T05:13:01+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1267"
+  },
+  {
+   "issue": 1248,
+   "title": "[OPEN-2] Open files in the background with Cancel",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1248",
+   "pr": 1268,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1268",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 9859,
+   "elapsed_seconds": 14632,
+   "started": "2026-12-29T03:01:38+00:00",
+   "finished": "2026-12-29T07:05:30+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1268"
   },
   {
    "issue": 1245,
