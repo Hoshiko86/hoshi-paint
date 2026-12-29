@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-29T19:56:46+00:00",
+ "generated": "2026-12-29T20:06:31+00:00",
  "timezone": "America/Chicago",
  "jobs": [
   {
@@ -54,21 +54,21 @@
    "what": "Refreshes the live Codex view. Also runs whenever an agent or CI run starts or ends.",
    "schedule": "Every 15 minutes",
    "next": [
-    "2026-12-29T20:00+00:00",
     "2026-12-29T20:15+00:00",
     "2026-12-29T20:30+00:00",
     "2026-12-29T20:45+00:00",
     "2026-12-29T21:00+00:00",
     "2026-12-29T21:15+00:00",
     "2026-12-29T21:30+00:00",
-    "2026-12-29T21:45+00:00"
+    "2026-12-29T21:45+00:00",
+    "2026-12-29T22:00+00:00"
    ],
    "last": {
-    "at": "2026-12-29T19:40:42Z",
+    "at": "2026-12-29T20:05:32Z",
     "status": "completed",
-    "conclusion": "success",
+    "conclusion": "cancelled",
     "event": "workflow_run",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52598794873"
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52603128296"
    }
   },
   {
@@ -79,21 +79,21 @@
    "what": "Starts the next queued Codex task when a slot is free. Also runs after every merge and Codex run.",
    "schedule": "Every 15 minutes",
    "next": [
-    "2026-12-29T20:00+00:00",
     "2026-12-29T20:15+00:00",
     "2026-12-29T20:30+00:00",
     "2026-12-29T20:45+00:00",
     "2026-12-29T21:00+00:00",
     "2026-12-29T21:15+00:00",
     "2026-12-29T21:30+00:00",
-    "2026-12-29T21:45+00:00"
+    "2026-12-29T21:45+00:00",
+    "2026-12-29T22:00+00:00"
    ],
    "last": {
-    "at": "2026-12-29T19:40:16Z",
+    "at": "2026-12-29T20:05:49Z",
     "status": "completed",
     "conclusion": "success",
-    "event": "issues",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52598712297"
+    "event": "workflow_run",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52603175715"
    }
   },
   {
@@ -167,14 +167,14 @@
    "what": "Restarts the dashboard refresh or the Agents page if GitHub skipped their schedule.",
    "schedule": "Hourly at :05",
    "next": [
-    "2026-12-29T20:05+00:00",
     "2026-12-29T21:05+00:00",
     "2026-12-29T22:05+00:00",
     "2026-12-29T23:05+00:00",
     "2026-12-30T00:05+00:00",
     "2026-12-30T01:05+00:00",
     "2026-12-30T02:05+00:00",
-    "2026-12-30T03:05+00:00"
+    "2026-12-30T03:05+00:00",
+    "2026-12-30T04:05+00:00"
    ],
    "last": null
   },
