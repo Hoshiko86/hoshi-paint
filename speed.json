@@ -1,0 +1,23 @@
+[
+ {
+  "date": "2026-12-29",
+  "commit": "be986b6",
+  "cpus": 4,
+  "cpu_model": "Intel(R) Xeon(R) 6975P-C",
+  "p50": {
+   "move_pixels_400": 15.688,
+   "move_pixels_all": 124.184,
+   "move_release_frame": 23.135,
+   "move_finish_frame": 36.374,
+   "undo_frame": 16.398,
+   "wand_click": 16.451,
+   "line_drag": 6.329,
+   "rect_drag": 6.362,
+   "idle_active_shape": 4.907,
+   "color_change_active_shape": 6.998,
+   "layer_opacity": 22.948,
+   "pan_step": 4.943,
+   "brush_move": 5.766
+  }
+ }
+]
