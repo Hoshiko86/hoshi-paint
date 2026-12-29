@@ -179,11 +179,13 @@ pub enum HistoryLabel {
     Gradient,
     /// Adjusted exposure in photographic stops.
     Exposure,
+    /// Adjusted color temperature and tint.
+    TemperatureTint,
 }
 
 impl HistoryLabel {
     /// Every label, so adapters can prove each one has text.
-    pub const ALL: [Self; 94] = [
+    pub const ALL: [Self; 95] = [
         Self::OldestAvailableState,
         Self::AddLayer,
         Self::DuplicateLayer,
@@ -278,6 +280,7 @@ impl HistoryLabel {
         Self::ChevronArrow,
         Self::Gradient,
         Self::Exposure,
+        Self::TemperatureTint,
     ];
 }
 
@@ -593,6 +596,7 @@ mod tests {
             HistoryLabel::ChevronArrow => 91,
             HistoryLabel::Gradient => 92,
             HistoryLabel::Exposure => 93,
+            HistoryLabel::TemperatureTint => 94,
         }
     }
 

@@ -102,6 +102,7 @@ catalog_keys! {
         menu_square_blur => set_menu_square_blur / get_menu_square_blur,
         menu_stylize => set_menu_stylize / get_menu_stylize,
         menu_surface_blur => set_menu_surface_blur / get_menu_surface_blur,
+        menu_temperature_tint => set_menu_temperature_tint / get_menu_temperature_tint,
         menu_undo => set_menu_undo / get_menu_undo,
         menu_view => set_menu_view / get_menu_view,
         menu_zoom_blur => set_menu_zoom_blur / get_menu_zoom_blur,

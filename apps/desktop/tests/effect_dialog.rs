@@ -75,6 +75,33 @@ fn exposure_opens_at_zero_and_applies_one_history_entry() {
 }
 
 #[test]
+fn temperature_tint_opens_at_zero_and_applies_one_history_entry() {
+    let (ui, state) = app();
+    let gray = Color::rgba(128, 128, 128, 255);
+    state.borrow_mut().new_image(4, 4, 96., gray).unwrap();
+    refresh_workspace(&ui, &state);
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.invoke_open("adjust.temperature-tint".into());
+    assert!(dialog.get_open_dialog());
+    assert_eq!(dialog.get_title(), "Temperature / Tint");
+    let rows = dialog.get_rows();
+    assert_eq!(rows.row_count(), 2);
+    for (row, label) in rows.iter().zip(["Temperature", "Tint"]) {
+        assert_eq!(row.kind, EffectParamKind::Integer);
+        assert_eq!(row.label, label);
+        assert_eq!((row.minimum, row.maximum, row.value), (-100., 100., 0.));
+    }
+    dialog.invoke_edit_param(0, 50.);
+    assert_eq!(state.borrow().document().undo_len(), 0);
+    dialog.invoke_apply();
+    assert_eq!(state.borrow().document().undo_len(), 1);
+    assert_eq!(
+        ui.get_history_rows().row_data(1).unwrap().label,
+        "Temperature / Tint"
+    );
+}
+
+#[test]
 fn hue_saturation_opens_with_three_integer_defaults() {
     let (ui, _state) = app();
     let dialog = ui.global::<EffectDialogState>();

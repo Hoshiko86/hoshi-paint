@@ -130,7 +130,7 @@ Layout** puts every panel back in its default corner (ADR 0012, #419).
 | Levels… | Ctrl+L | ✅ Histogram and Auto button planned for later. |
 | Posterize… | Ctrl+Shift+P | ✅ |
 | Sepia… | Ctrl+Shift+E | ✅ |
-| Temperature / Tint… | | ❌ |
+| Temperature / Tint… | | ✅ |
 
 ## Effects
 
