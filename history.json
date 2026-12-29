@@ -852,7 +852,7 @@
  {
   "date": "2026-12-29",
   "coverage": 95.04,
-  "tests": 1822,
+  "tests": 1836,
   "mutation_score": 89.0,
   "parity": 52.4,
   "issues_clean": 86.9,
@@ -860,11 +860,11 @@
   "flaky_percent": 0.2,
   "runner_wait_percent": 10.3,
   "main_green": 95.6,
-  "first_pass": 93.6,
-  "owner_inbox": 3,
+  "first_pass": 93.5,
+  "owner_inbox": 2,
   "spend_7d": 306.85,
   "visitors_14d": 163,
-  "merged_week": 18,
+  "merged_week": 19,
   "stars": 0
  }
 ]
