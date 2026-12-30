@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-30T22:06:03+00:00",
+ "generated": "2026-12-30T23:06:09+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "b76182e",
+ "sha": "d98f3ce",
  "metrics": {
   "coverage": {
    "crates": [
@@ -48,12 +48,12 @@
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 833
+     "count": 835
     },
     {
      "kind": "UI (headless)",
      "what": "desktop tests on Slint's testing backend",
-     "count": 544
+     "count": 545
     },
     {
      "kind": "Native smoke",
@@ -66,7 +66,7 @@
      "count": 276
     }
    ],
-   "total": 1903,
+   "total": 1906,
    "ci": {
     "executed": 1677,
     "failures": 0,
@@ -569,12 +569,12 @@
    "done_percent": 43.1,
    "as_of": "2026-12-29",
    "doc_changed": "2026-12-29T23:42:09Z",
-   "merged_since": 2,
+   "merged_since": 3,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 455,
+    "issues": 456,
     "with_questions": 60,
     "percent_clean": 86.8,
     "questions": 73,
@@ -643,28 +643,18 @@
     ]
    },
    "cycle": {
-    "closed": 370,
+    "closed": 371,
     "median_hours": 0.79,
-    "p85_hours": 3.94,
+    "p85_hours": 3.83,
     "in_progress": [
      {
-      "number": 1329,
-      "title": "ADJ-15: Posterize Linked checkbox",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1329",
-      "started": "2026-12-30T21:51:05+00:00"
+      "number": 1333,
+      "title": "ADJ-16: Levels dialog histograms",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1333",
+      "started": "2026-12-30T22:40:38+00:00"
      }
     ],
     "recent": [
-     {
-      "number": 1208,
-      "title": "[ZOOMBLUR] Effects \u2192 Blurs \u2192 Zoom Blur",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1208",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-27T13:51:25+00:00",
-      "closed": "2026-12-27T14:49:16+00:00",
-      "cycle_hours": 0.96
-     },
      {
       "number": 1209,
       "title": "[RADIALBLUR] Effects \u2192 Blurs \u2192 Radial Blur",
@@ -954,6 +944,16 @@
       "started": "2026-12-29T20:40:20+00:00",
       "closed": "2026-12-30T21:50:47+00:00",
       "cycle_hours": 25.17
+     },
+     {
+      "number": 1329,
+      "title": "ADJ-15: Posterize Linked checkbox",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1329",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-30T21:51:05+00:00",
+      "closed": "2026-12-30T22:35:03+00:00",
+      "cycle_hours": 0.73
      }
     ]
    },
@@ -1021,9 +1021,9 @@
     "last": "success"
    },
    "together": {
-    "merges": 269,
+    "merges": 270,
     "unseen": 114,
-    "percent": 42.4,
+    "percent": 42.2,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -1118,14 +1118,14 @@
   "reviews": {
    "first_pass": {
     "reviewed": 296,
-    "ready_first": 278,
-    "percent": 93.9
+    "ready_first": 279,
+    "percent": 94.3
    },
    "stuck": {
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.24,
-    "merged": 289
+    "merged": 288
    },
    "ok": true
   },
@@ -9128,14 +9128,14 @@
     "warnings": 13,
     "items": [
      {
-      "id": "RUSTSEC-2026-0740",
-      "crate": "zbus",
-      "title": "One message can cut a program off from D-Bus or use up its memory"
-     },
-     {
       "id": "RUSTSEC-2026-0724",
       "crate": "zbus",
       "title": "A message with an unknown header field can cut a program off from D-Bus"
+     },
+     {
+      "id": "RUSTSEC-2026-0740",
+      "crate": "zbus",
+      "title": "One message can cut a program off from D-Bus or use up its memory"
      },
      {
       "id": "RUSTSEC-2026-0741",
@@ -9433,25 +9433,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 370,
+   "issues_closed": 371,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 511.94,
+     "usd": 513.97,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 249.5
+       "usd": 250.17
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 180.71
+       "usd": 181.68
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 79.2
+       "usd": 79.59
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -9459,7 +9459,7 @@
       },
       {
        "item": "gpt-6.3-astra, input",
-       "usd": 0.79
+       "usd": 0.8
       },
       {
        "item": "gpt-6.2-sol, cached input",
@@ -9482,7 +9482,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 576
+     "runs": 578
     },
     "anthropic": {
      "billing": "subscription",
@@ -9510,7 +9510,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 724,
+     "runs": 726,
      "price_since": "2026-12-21",
      "price_age_days": 9,
      "price_stale": false
@@ -9526,9 +9526,9 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 359,
-     "tokens": 14950243,
-     "usd": 328.1
+     "runs": 361,
+     "tokens": 15075602,
+     "usd": 330.38
     },
     {
      "provider": "openai",
@@ -9536,7 +9536,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 86,
      "tokens": 2256090,
-     "usd": 49.51
+     "usd": 49.44
     },
     {
      "provider": "google",
@@ -9552,7 +9552,7 @@
      "label": "Auditor: independent audit (OpenAI)",
      "runs": 131,
      "tokens": 6121025,
-     "usd": 134.33
+     "usd": 134.14
     },
     {
      "provider": "google",
@@ -9566,7 +9566,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 610,
+     "runs": 612,
      "tokens": null,
      "usd": null
     },
@@ -9718,14 +9718,14 @@
     },
     {
      "date": "2026-12-30",
-     "usd": 1.88
+     "usd": 3.91
     }
    ],
    "complete": true,
-   "usd_30d": 596.82,
-   "usd_7d": 324.2,
+   "usd_30d": 598.85,
+   "usd_7d": 326.23,
    "usd_per_issue": 1.61,
-   "openai_tokens": 23327358,
+   "openai_tokens": 23452717,
    "ok": true
   },
   "throughput": {
@@ -9832,13 +9832,13 @@
     },
     {
      "week": "2026-12-28",
-     "codex": 23,
+     "codex": 25,
      "claude": 13,
      "owner": 0,
-     "issues_closed": 23,
+     "issues_closed": 24,
      "questions": 5,
-     "merged": 36,
-     "median_cycle_hours": 2.47,
+     "merged": 38,
+     "median_cycle_hours": 2.41,
      "partial": true
     }
    ],
@@ -10085,7 +10085,7 @@
     },
     {
      "date": "2026-12-30",
-     "merged": 2
+     "merged": 4
     }
    ],
    "best_weeks": [
@@ -10099,11 +10099,11 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 669,
-    "codex": 442,
+    "merged": 671,
+    "codex": 444,
     "claude": 206,
     "owner": 21,
-    "issues_closed": 452,
+    "issues_closed": 453,
     "per_active_day": 18.1,
     "active_days": 37,
     "days": 61
