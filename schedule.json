@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T21:46:05+00:00",
+ "generated": "2026-12-30T21:47:05+00:00",
  "timezone": "America/Chicago",
  "jobs": [
   {
@@ -64,11 +64,11 @@
     "2026-12-30T23:45+00:00"
    ],
    "last": {
-    "at": "2026-12-30T21:40:19Z",
+    "at": "2026-12-30T21:45:20Z",
     "status": "completed",
     "conclusion": "success",
-    "event": "schedule",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52845533367"
+    "event": "workflow_run",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52846333421"
    }
   },
   {
