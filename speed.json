@@ -19,5 +19,26 @@
    "pan_step": 7.753,
    "brush_move": 8.985
   }
+ },
+ {
+  "date": "2026-12-30",
+  "commit": "87dd332",
+  "cpus": 4,
+  "cpu_model": "AMD EPYC 7763 64-Core Processor",
+  "p50": {
+   "move_pixels_400": 24.452,
+   "move_pixels_all": 187.85,
+   "move_release_frame": 40.468,
+   "move_finish_frame": 57.678,
+   "undo_frame": 25.444,
+   "wand_click": 26.468,
+   "line_drag": 10.044,
+   "rect_drag": 10.054,
+   "idle_active_shape": 7.655,
+   "color_change_active_shape": 11.043,
+   "layer_opacity": 27.708,
+   "pan_step": 7.699,
+   "brush_move": 9.047
+  }
  }
 ]
