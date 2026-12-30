@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-29T23:06:15+00:00",
+ "generated": "2026-12-30T00:06:06+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "5b1ade1",
+ "sha": "87dd332",
  "metrics": {
   "coverage": {
    "crates": [
@@ -9,32 +9,32 @@
      "package": "hoshi-core",
      "path": "crates/hoshi-core/",
      "floor": 96,
-     "lines": 13858,
-     "covered": 13560,
-     "percent": 97.85
+     "lines": 14206,
+     "covered": 13910,
+     "percent": 97.92
     },
     {
      "package": "hoshi-controller",
      "path": "crates/hoshi-controller/",
      "floor": 97,
-     "lines": 5279,
-     "covered": 5180,
+     "lines": 5430,
+     "covered": 5328,
      "percent": 98.12
     },
     {
      "package": "hoshi-desktop",
      "path": "apps/desktop/",
      "floor": 82,
-     "lines": 12952,
-     "covered": 11756,
-     "percent": 90.77
+     "lines": 13221,
+     "covered": 12026,
+     "percent": 90.96
     }
    ],
-   "percent": 95.04,
+   "percent": 95.15,
    "source": {
-    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52469846636",
-    "sha": "ca190f4",
-    "date": "2026-12-29T07:06:05Z"
+    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52639027327",
+    "sha": "87dd332",
+    "date": "2026-12-29T23:42:12Z"
    },
    "ok": true
   },
@@ -68,13 +68,13 @@
    ],
    "total": 1897,
    "ci": {
-    "executed": 1626,
+    "executed": 1677,
     "failures": 0,
-    "seconds": 58.8,
+    "seconds": 44.3,
     "source": {
-     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52469846636",
-     "sha": "ca190f4",
-     "date": "2026-12-29T07:06:05Z"
+     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52639027327",
+     "sha": "87dd332",
+     "date": "2026-12-29T23:42:12Z"
     }
    },
    "ok": true
@@ -419,8 +419,8 @@
     {
      "area": "Tools",
      "done": 12,
-     "partial": 13,
-     "planned": 1,
+     "partial": 14,
+     "planned": 0,
      "missing": 3
     },
     {
@@ -460,10 +460,10 @@
     },
     {
      "area": "Adjustments",
-     "done": 8,
+     "done": 12,
      "partial": 2,
      "planned": 0,
-     "missing": 4
+     "missing": 0
     },
     {
      "area": "Effects",
@@ -474,8 +474,8 @@
     },
     {
      "area": "Colors & palettes",
-     "done": 9,
-     "partial": 3,
+     "done": 10,
+     "partial": 2,
      "planned": 0,
      "missing": 0
     },
@@ -489,9 +489,9 @@
     {
      "area": "File formats",
      "done": 3,
-     "partial": 10,
+     "partial": 11,
      "planned": 0,
-     "missing": 12
+     "missing": 11
     },
     {
      "area": "Settings, shortcuts, plugins",
@@ -508,16 +508,16 @@
      "missing": 4
     }
    ],
-   "done": 92,
-   "partial": 52,
-   "planned": 9,
-   "missing": 72,
+   "done": 97,
+   "partial": 53,
+   "planned": 8,
+   "missing": 67,
    "rows": 225,
-   "percent": 52.4,
-   "done_percent": 40.9,
-   "as_of": "2026-12-28",
-   "doc_changed": "2026-12-28T23:39:20Z",
-   "merged_since": 32,
+   "percent": 54.9,
+   "done_percent": 43.1,
+   "as_of": "2026-12-29",
+   "doc_changed": "2026-12-29T23:42:09Z",
+   "merged_since": 0,
    "ok": true
   },
   "issues": {
@@ -959,19 +959,19 @@
     ]
    },
    "main": {
-    "runs": 95,
-    "green": 60,
+    "runs": 96,
+    "green": 61,
     "red": 3,
     "red_no_runner": 7,
     "cancelled": 25,
-    "percent": 95.2,
-    "percent_with_no_runner": 85.7,
+    "percent": 95.3,
+    "percent_with_no_runner": 85.9,
     "last": "success"
    },
    "together": {
-    "merges": 266,
+    "merges": 267,
     "unseen": 113,
-    "percent": 42.5,
+    "percent": 42.3,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -1027,12 +1027,12 @@
    "minutes": [
     {
      "job": "Linux",
-     "median": 6.7,
+     "median": 6.78,
      "runs": 8
     },
     {
      "job": "Windows",
-     "median": 12.38,
+     "median": 12.78,
      "runs": 8
     },
     {
@@ -1042,12 +1042,12 @@
     },
     {
      "job": "coverage",
-     "median": 8.82,
+     "median": 9.37,
      "runs": 8
     },
     {
      "job": "macOS",
-     "median": 10.26,
+     "median": 9.83,
      "runs": 8
     },
     {
@@ -1065,15 +1065,15 @@
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 296,
+    "reviewed": 295,
     "ready_first": 277,
-    "percent": 93.6
+    "percent": 93.9
    },
    "stuck": {
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.24,
-    "merged": 289
+    "merged": 288
    },
    "ok": true
   },
@@ -9356,14 +9356,14 @@
      "usage": {
       "usd": 63.36,
       "as_of": "2026-12-21",
-      "age_days": 8,
+      "age_days": 9,
       "stale": true
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 740,
+     "runs": 741,
      "price_since": "2026-12-21",
-     "price_age_days": 8,
+     "price_age_days": 9,
      "price_stale": false
     },
     "google": {
@@ -9417,7 +9417,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 626,
+     "runs": 627,
      "tokens": null,
      "usd": null
     },
@@ -9447,10 +9447,6 @@
     }
    ],
    "daily": [
-    {
-     "date": "2026-11-29",
-     "usd": 0
-    },
     {
      "date": "2026-11-30",
      "usd": 0.47
@@ -9570,11 +9566,15 @@
     {
      "date": "2026-12-29",
      "usd": 53.63
+    },
+    {
+     "date": "2026-12-30",
+     "usd": 0
     }
    ],
    "complete": true,
    "usd_30d": 594.94,
-   "usd_7d": 360.48,
+   "usd_7d": 322.32,
    "usd_per_issue": 1.56,
    "openai_tokens": 23203106,
    "ok": true
@@ -9684,11 +9684,11 @@
     {
      "week": "2026-12-28",
      "codex": 22,
-     "claude": 11,
+     "claude": 12,
      "owner": 0,
      "issues_closed": 22,
      "questions": 5,
-     "merged": 33,
+     "merged": 34,
      "median_cycle_hours": 2.41,
      "partial": true
     }
@@ -9932,7 +9932,11 @@
     },
     {
      "date": "2026-12-29",
-     "merged": 31
+     "merged": 32
+    },
+    {
+     "date": "2026-12-30",
+     "merged": 0
     }
    ],
    "best_weeks": [
@@ -9946,14 +9950,14 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 666,
+    "merged": 667,
     "codex": 441,
-    "claude": 204,
+    "claude": 205,
     "owner": 21,
     "issues_closed": 451,
     "per_active_day": 18.5,
     "active_days": 36,
-    "days": 60
+    "days": 61
    },
    "ok": true
   }
