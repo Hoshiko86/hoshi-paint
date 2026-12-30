@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T16:06:05+00:00",
+ "generated": "2026-12-30T17:06:01+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "87dd332",
  "metrics": {
@@ -223,190 +223,242 @@
    "ok": true
   },
   "speed": {
-   "date": "2026-12-29",
-   "commit": "a787f42",
+   "date": "2026-12-30",
+   "commit": "87dd332",
    "cpu_model": "AMD EPYC 7763 64-Core Processor",
    "cpus": 4,
    "rows": [
     {
      "key": "move_pixels_400",
      "label": "Move Selected Pixels, 400\u00d7400, per step",
-     "p50": 24.16,
+     "p50": 24.45,
      "median_7d": null,
-     "nights": 0,
+     "nights": 1,
      "slower": false,
      "series": [
       {
        "date": "2026-12-29",
        "p50": 24.161
+      },
+      {
+       "date": "2026-12-30",
+       "p50": 24.452
       }
      ]
     },
     {
      "key": "move_pixels_all",
      "label": "Move Selected Pixels, Select All, per step",
-     "p50": 189.63,
+     "p50": 187.85,
      "median_7d": null,
-     "nights": 0,
+     "nights": 1,
      "slower": false,
      "series": [
       {
        "date": "2026-12-29",
        "p50": 189.626
+      },
+      {
+       "date": "2026-12-30",
+       "p50": 187.85
       }
      ]
     },
     {
      "key": "move_release_frame",
      "label": "Releasing a move drag (next frame)",
-     "p50": 40.19,
+     "p50": 40.47,
      "median_7d": null,
-     "nights": 0,
+     "nights": 1,
      "slower": false,
      "series": [
       {
        "date": "2026-12-29",
        "p50": 40.193
+      },
+      {
+       "date": "2026-12-30",
+       "p50": 40.468
       }
      ]
     },
     {
      "key": "move_finish_frame",
      "label": "Finishing a move (next frame)",
-     "p50": 57.32,
+     "p50": 57.68,
      "median_7d": null,
-     "nights": 0,
+     "nights": 1,
      "slower": false,
      "series": [
       {
        "date": "2026-12-29",
        "p50": 57.318
+      },
+      {
+       "date": "2026-12-30",
+       "p50": 57.678
       }
      ]
     },
     {
      "key": "undo_frame",
      "label": "Undo of Finish (next frame)",
-     "p50": 25.08,
+     "p50": 25.44,
      "median_7d": null,
-     "nights": 0,
+     "nights": 1,
      "slower": false,
      "series": [
       {
        "date": "2026-12-29",
        "p50": 25.078
+      },
+      {
+       "date": "2026-12-30",
+       "p50": 25.444
       }
      ]
     },
     {
      "key": "wand_click",
      "label": "Magic Wand click",
-     "p50": 26.74,
+     "p50": 26.47,
      "median_7d": null,
-     "nights": 0,
+     "nights": 1,
      "slower": false,
      "series": [
       {
        "date": "2026-12-29",
        "p50": 26.74
+      },
+      {
+       "date": "2026-12-30",
+       "p50": 26.468
       }
      ]
     },
     {
      "key": "line_drag",
      "label": "Line/Curve drag step",
-     "p50": 9.85,
+     "p50": 10.04,
      "median_7d": null,
-     "nights": 0,
+     "nights": 1,
      "slower": false,
      "series": [
       {
        "date": "2026-12-29",
        "p50": 9.854
+      },
+      {
+       "date": "2026-12-30",
+       "p50": 10.044
       }
      ]
     },
     {
      "key": "rect_drag",
      "label": "Rectangle drag step",
-     "p50": 9.89,
+     "p50": 10.05,
      "median_7d": null,
-     "nights": 0,
+     "nights": 1,
      "slower": false,
      "series": [
       {
        "date": "2026-12-29",
        "p50": 9.89
+      },
+      {
+       "date": "2026-12-30",
+       "p50": 10.054
       }
      ]
     },
     {
      "key": "idle_active_shape",
      "label": "Frame with an active shape, no change",
-     "p50": 7.62,
+     "p50": 7.66,
      "median_7d": null,
-     "nights": 0,
+     "nights": 1,
      "slower": false,
      "series": [
       {
        "date": "2026-12-29",
        "p50": 7.624
+      },
+      {
+       "date": "2026-12-30",
+       "p50": 7.655
       }
      ]
     },
     {
      "key": "color_change_active_shape",
      "label": "Color change with an active shape",
-     "p50": 11.01,
+     "p50": 11.04,
      "median_7d": null,
-     "nights": 0,
+     "nights": 1,
      "slower": false,
      "series": [
       {
        "date": "2026-12-29",
        "p50": 11.012
+      },
+      {
+       "date": "2026-12-30",
+       "p50": 11.043
       }
      ]
     },
     {
      "key": "layer_opacity",
      "label": "Layer opacity change",
-     "p50": 27.92,
+     "p50": 27.71,
      "median_7d": null,
-     "nights": 0,
+     "nights": 1,
      "slower": false,
      "series": [
       {
        "date": "2026-12-29",
        "p50": 27.918
+      },
+      {
+       "date": "2026-12-30",
+       "p50": 27.708
       }
      ]
     },
     {
      "key": "pan_step",
      "label": "Pan step",
-     "p50": 7.75,
+     "p50": 7.7,
      "median_7d": null,
-     "nights": 0,
+     "nights": 1,
      "slower": false,
      "series": [
       {
        "date": "2026-12-29",
        "p50": 7.753
+      },
+      {
+       "date": "2026-12-30",
+       "p50": 7.699
       }
      ]
     },
     {
      "key": "brush_move",
      "label": "Brush move",
-     "p50": 8.98,
+     "p50": 9.05,
      "median_7d": null,
-     "nights": 0,
+     "nights": 1,
      "slower": false,
      "series": [
       {
        "date": "2026-12-29",
        "p50": 8.985
+      },
+      {
+       "date": "2026-12-30",
+       "p50": 9.047
       }
      ]
     }
@@ -591,9 +643,9 @@
     ]
    },
    "cycle": {
-    "closed": 381,
-    "median_hours": 0.82,
-    "p85_hours": 4.68,
+    "closed": 375,
+    "median_hours": 0.79,
+    "p85_hours": 3.83,
     "in_progress": [
      {
       "number": 1326,
@@ -9291,7 +9343,7 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 381,
+   "issues_closed": 375,
    "configured": true,
    "providers": {
     "openai": {
@@ -9368,7 +9420,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 741,
+     "runs": 739,
      "price_since": "2026-12-21",
      "price_age_days": 9,
      "price_stale": false
@@ -9424,7 +9476,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 627,
+     "runs": 625,
      "tokens": null,
      "usd": null
     },
@@ -9582,7 +9634,7 @@
    "complete": true,
    "usd_30d": 594.94,
    "usd_7d": 322.32,
-   "usd_per_issue": 1.56,
+   "usd_per_issue": 1.59,
    "openai_tokens": 23203106,
    "ok": true
   },
