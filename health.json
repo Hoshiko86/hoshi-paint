@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-30T21:06:05+00:00",
+ "generated": "2026-12-30T22:06:03+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "87dd332",
+ "sha": "b76182e",
  "metrics": {
   "coverage": {
    "crates": [
@@ -32,9 +32,9 @@
    ],
    "percent": 95.15,
    "source": {
-    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52639027327",
-    "sha": "87dd332",
-    "date": "2026-12-29T23:42:12Z"
+    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52842184352",
+    "sha": "ee97cf2",
+    "date": "2026-12-30T21:19:46Z"
    },
    "ok": true
   },
@@ -48,12 +48,12 @@
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 829
+     "count": 833
     },
     {
      "kind": "UI (headless)",
      "what": "desktop tests on Slint's testing backend",
-     "count": 542
+     "count": 544
     },
     {
      "kind": "Native smoke",
@@ -66,15 +66,15 @@
      "count": 276
     }
    ],
-   "total": 1897,
+   "total": 1903,
    "ci": {
     "executed": 1677,
     "failures": 0,
-    "seconds": 44.3,
+    "seconds": 60.1,
     "source": {
-     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52639027327",
-     "sha": "87dd332",
-     "date": "2026-12-29T23:42:12Z"
+     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52842184352",
+     "sha": "ee97cf2",
+     "date": "2026-12-30T21:19:46Z"
     }
    },
    "ok": true
@@ -569,12 +569,12 @@
    "done_percent": 43.1,
    "as_of": "2026-12-29",
    "doc_changed": "2026-12-29T23:42:09Z",
-   "merged_since": 0,
+   "merged_since": 2,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 454,
+    "issues": 455,
     "with_questions": 60,
     "percent_clean": 86.8,
     "questions": 73,
@@ -643,28 +643,18 @@
     ]
    },
    "cycle": {
-    "closed": 369,
+    "closed": 370,
     "median_hours": 0.79,
-    "p85_hours": 3.83,
+    "p85_hours": 3.94,
     "in_progress": [
      {
-      "number": 1326,
-      "title": "ADJ-14: Levels dialog Auto button",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1326",
-      "started": "2026-12-29T20:40:20+00:00"
+      "number": 1329,
+      "title": "ADJ-15: Posterize Linked checkbox",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1329",
+      "started": "2026-12-30T21:51:05+00:00"
      }
     ],
     "recent": [
-     {
-      "number": 1205,
-      "title": "[MSEL-3] Move Selection button, M cycle and handles in the desktop app",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1205",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-27T12:41:10+00:00",
-      "closed": "2026-12-27T13:50:57+00:00",
-      "cycle_hours": 1.16
-     },
      {
       "number": 1208,
       "title": "[ZOOMBLUR] Effects \u2192 Blurs \u2192 Zoom Blur",
@@ -954,6 +944,16 @@
       "started": "2026-12-29T19:40:35+00:00",
       "closed": "2026-12-29T20:21:01+00:00",
       "cycle_hours": 0.67
+     },
+     {
+      "number": 1326,
+      "title": "ADJ-14: Levels dialog Auto button",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1326",
+      "questions": 0,
+      "owner_pings": 1,
+      "started": "2026-12-29T20:40:20+00:00",
+      "closed": "2026-12-30T21:50:47+00:00",
+      "cycle_hours": 25.17
      }
     ]
    },
@@ -967,13 +967,13 @@
     "count": 2,
     "percent": 0.2,
     "runner": {
-     "count": 105,
-     "percent": 10.5,
+     "count": 106,
+     "percent": 10.6,
      "by_platform": [
       {
        "platform": "macOS",
-       "count": 105,
-       "delay_minutes": 4010.7
+       "count": 106,
+       "delay_minutes": 4023.8
       }
      ]
     },
@@ -981,8 +981,8 @@
      "count": 1,
      "percent": 0.1
     },
-    "infra_reruns": 106,
-    "reruns": 136,
+    "infra_reruns": 107,
+    "reruns": 137,
     "recent": [
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51187613418",
@@ -1011,19 +1011,19 @@
     ]
    },
    "main": {
-    "runs": 96,
-    "green": 61,
+    "runs": 97,
+    "green": 62,
     "red": 3,
     "red_no_runner": 7,
     "cancelled": 25,
-    "percent": 95.3,
-    "percent_with_no_runner": 85.9,
+    "percent": 95.4,
+    "percent_with_no_runner": 86.1,
     "last": "success"
    },
    "together": {
-    "merges": 267,
-    "unseen": 113,
-    "percent": 42.3,
+    "merges": 269,
+    "unseen": 114,
+    "percent": 42.4,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -1075,63 +1075,73 @@
     "last_break": "2026-12-21T21:19:05Z",
     "window_days": 30
    },
-   "red_first_try": 234,
+   "red_first_try": 233,
    "minutes": [
     {
      "job": "Linux",
-     "median": 6.78,
-     "runs": 8
+     "median": 6.83,
+     "runs": 9
     },
     {
      "job": "Windows",
-     "median": 12.78,
-     "runs": 8
+     "median": 13.0,
+     "runs": 9
     },
     {
      "job": "ci-ok",
      "median": 0.07,
-     "runs": 8
+     "runs": 9
     },
     {
      "job": "coverage",
-     "median": 9.37,
-     "runs": 8
+     "median": 9.32,
+     "runs": 9
     },
     {
      "job": "macOS",
-     "median": 9.83,
-     "runs": 8
+     "median": 9.47,
+     "runs": 9
     },
     {
      "job": "plan",
-     "median": 0.28,
-     "runs": 8
+     "median": 0.27,
+     "runs": 9
     },
     {
      "job": "project-sync-tests",
      "median": 0.1,
-     "runs": 8
+     "runs": 9
     }
    ],
    "ok": true
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 295,
-    "ready_first": 277,
+    "reviewed": 296,
+    "ready_first": 278,
     "percent": 93.9
    },
    "stuck": {
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.24,
-    "merged": 288
+    "merged": 289
    },
    "ok": true
   },
   "auditor": {
    "window_days": 90,
    "audits": [
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1330#issuecomment-8235083701",
+     "result": "evaluated",
+     "commit": "c4f9eb9865b39940205b681682df4c265f9661a9",
+     "tokens": 60832,
+     "date": "2026-12-30T21:23:11Z",
+     "number": 1330,
+     "title": "Merge gate: accepted audit findings stay open from the audit's own record",
+     "findings": 5
+    },
     {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1319#issuecomment-8195333513",
      "result": "evaluated",
@@ -2433,24 +2443,24 @@
      "findings": 6
     }
    ],
-   "evaluated": 130,
+   "evaluated": 131,
    "not_evaluated": 0,
    "severity": {
-    "high": 69,
-    "medium": 237,
-    "low": 109
+    "high": 70,
+    "medium": 240,
+    "low": 110
    },
    "novelty": {
-    "new_valid": 391,
+    "new_valid": 396,
     "new_invalid": 6,
     "already_known": 18,
     "unclear": 0
    },
    "dispositions": {
-    "accepted": 236,
+    "accepted": 240,
     "resolved": 2,
     "declined": 15,
-    "deferred": 162
+    "deferred": 163
    },
    "deferred_unfiled": 0,
    "owner_held": 0,
@@ -4018,9 +4028,89 @@
     {
      "id": "F5",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1319#issuecomment-8195333513"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1330#issuecomment-8235083701"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1330#issuecomment-8235083701"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1330#issuecomment-8235083701"
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1330#issuecomment-8235083701"
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1330#issuecomment-8235083701"
     }
    ],
    "findings": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1330#issuecomment-8235083701",
+     "number": 1330,
+     "title": "Merge gate: accepted audit findings stay open from the audit's own record",
+     "date": "2026-12-30T21:23:11Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "auditOpen() runs only in the gate job; the recheck job can run up to 45 min and the merge job never rechecks, so accepted dispositions posted meanwhile don't block the merge."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1330#issuecomment-8235083701",
+     "number": 1330,
+     "title": "Merge gate: accepted audit findings stay open from the audit's own record",
+     "date": "2026-12-30T21:23:11Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "If accepted dispositions land before Claude's review finishes, MARK_READY returns at line 193 without writing agent-review, so agent-second-opinion.yml:439-471 times out after 25 min waiting for that status."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1330#issuecomment-8235083701",
+     "number": 1330,
+     "title": "Merge gate: accepted audit findings stay open from the audit's own record",
+     "date": "2026-12-30T21:23:11Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "A resolved marker's `before` cutoff (line ~173) deletes every open key older than the round, including disposition-derived keys whose request was never posted, so audit A's accepted findings can be cleared by audit B's\u2026"
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1330#issuecomment-8235083701",
+     "number": 1330,
+     "title": "Merge gate: accepted audit findings stay open from the audit's own record",
+     "date": "2026-12-30T21:23:11Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "The dispositions comment is sliced to 60,000 chars (agent-second-opinion.yml:410); a truncated marker loses its closing ` -->`, the line regex at agent-merge.yml:150 skips it, and accepted findings go unseen (fail-open)."
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1330#issuecomment-8235083701",
+     "number": 1330,
+     "title": "Merge gate: accepted audit findings stay open from the audit's own record",
+     "date": "2026-12-30T21:23:11Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1331,
+     "owner": false,
+     "summary": "A legacy audit-fix-request without an audit id (requested.has(rec.commit), line ~158) suppresses all later dispositions on that commit, so a new audit whose request fails could go unguarded."
+    },
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1319#issuecomment-8195333513",
@@ -9005,8 +9095,15 @@
    "ok": true
   },
   "owner": {
-   "count": 1,
+   "count": 2,
    "items": [
+    {
+     "number": 1330,
+     "title": "Merge gate: accepted audit findings stay open from the audit's own record",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1330",
+     "kind": "PR",
+     "since": "2026-12-30T21:21:39Z"
+    },
     {
      "number": 12,
      "title": "[PERF-1] Reference hardware, budgets, bounded tile/delta history",
@@ -9031,14 +9128,14 @@
     "warnings": 13,
     "items": [
      {
-      "id": "RUSTSEC-2026-0724",
-      "crate": "zbus",
-      "title": "A message with an unknown header field can cut a program off from D-Bus"
-     },
-     {
       "id": "RUSTSEC-2026-0740",
       "crate": "zbus",
       "title": "One message can cut a program off from D-Bus or use up its memory"
+     },
+     {
+      "id": "RUSTSEC-2026-0724",
+      "crate": "zbus",
+      "title": "A message with an unknown header field can cut a program off from D-Bus"
      },
      {
       "id": "RUSTSEC-2026-0741",
@@ -9336,25 +9433,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 369,
+   "issues_closed": 370,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 510.38,
+     "usd": 511.94,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 248.69
+       "usd": 249.5
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 180.23
+       "usd": 180.71
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 78.93
+       "usd": 79.2
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -9385,7 +9482,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 575
+     "runs": 576
     },
     "anthropic": {
      "billing": "subscription",
@@ -9413,7 +9510,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 723,
+     "runs": 724,
      "price_since": "2026-12-21",
      "price_age_days": 9,
      "price_stale": false
@@ -9431,7 +9528,7 @@
      "label": "Codex: implement an issue",
      "runs": 359,
      "tokens": 14950243,
-     "usd": 327.95
+     "usd": 328.1
     },
     {
      "provider": "openai",
@@ -9439,7 +9536,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 86,
      "tokens": 2256090,
-     "usd": 49.49
+     "usd": 49.51
     },
     {
      "provider": "google",
@@ -9453,9 +9550,9 @@
      "provider": "openai",
      "role": "audit",
      "label": "Auditor: independent audit (OpenAI)",
-     "runs": 130,
-     "tokens": 6060193,
-     "usd": 132.94
+     "runs": 131,
+     "tokens": 6121025,
+     "usd": 134.33
     },
     {
      "provider": "google",
@@ -9469,7 +9566,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 609,
+     "runs": 610,
      "tokens": null,
      "usd": null
     },
@@ -9621,14 +9718,14 @@
     },
     {
      "date": "2026-12-30",
-     "usd": 0.32
+     "usd": 1.88
     }
    ],
    "complete": true,
-   "usd_30d": 595.26,
-   "usd_7d": 322.64,
+   "usd_30d": 596.82,
+   "usd_7d": 324.2,
    "usd_per_issue": 1.61,
-   "openai_tokens": 23266526,
+   "openai_tokens": 23327358,
    "ok": true
   },
   "throughput": {
@@ -9735,13 +9832,13 @@
     },
     {
      "week": "2026-12-28",
-     "codex": 22,
-     "claude": 12,
+     "codex": 23,
+     "claude": 13,
      "owner": 0,
-     "issues_closed": 22,
+     "issues_closed": 23,
      "questions": 5,
-     "merged": 34,
-     "median_cycle_hours": 2.41,
+     "merged": 36,
+     "median_cycle_hours": 2.47,
      "partial": true
     }
    ],
@@ -9988,7 +10085,7 @@
     },
     {
      "date": "2026-12-30",
-     "merged": 0
+     "merged": 2
     }
    ],
    "best_weeks": [
@@ -10002,13 +10099,13 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 667,
-    "codex": 441,
-    "claude": 205,
+    "merged": 669,
+    "codex": 442,
+    "claude": 206,
     "owner": 21,
-    "issues_closed": 451,
-    "per_active_day": 18.5,
-    "active_days": 36,
+    "issues_closed": 452,
+    "per_active_day": 18.1,
+    "active_days": 37,
     "days": 61
    },
    "ok": true
