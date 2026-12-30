@@ -134,7 +134,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ steps.pr.outputs.number }}
-        run: echo "sha=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .head.sha)" >> "$GITHUB_OUTPUT"
+        # Its own command, so a failed read fails the step: the fix rounds need
+        # this commit to refuse a PR that moved since the review.
+        run: |
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .head.sha)
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Unreadable head commit for PR $PR"; exit 1; }
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
       # Owner, 2026-12-25: reviews of PRs that touch saving, history or memory
       # (the user's work) run on Opus; everything else keeps the action's
@@ -323,6 +328,9 @@ jobs:
 
   # Up to three fix rounds per review request. Each round: Codex fixes, then
   # Claude re-checks and returns the next verdict. Round 3 never asks for more.
+  # Each round fixes only the commit that was just judged (the review's, then
+  # the previous round's fix): a push in between stops the round, so the
+  # re-check of a fix never passes over changes nobody reviewed.
   round1:
     needs: review
     if: always() && needs.review.result == 'success' && needs.review.outputs.verdict == 'fixes' && needs.review.outputs.fixes != ''
@@ -339,6 +347,7 @@ jobs:
       pr: ${{ needs.review.outputs.pr }}
       request: ${{ needs.review.outputs.fixes }}
       round: 1
+      expect_sha: ${{ needs.review.outputs.sha }}
       final: false
     secrets: inherit
 
@@ -358,6 +367,7 @@ jobs:
       pr: ${{ needs.review.outputs.pr }}
       request: ${{ needs.round1.outputs.fixes }}
       round: 2
+      expect_sha: ${{ needs.round1.outputs.sha }}
       final: false
     secrets: inherit
 
@@ -377,6 +387,7 @@ jobs:
       pr: ${{ needs.review.outputs.pr }}
       request: ${{ needs.round2.outputs.fixes }}
       round: 3
+      expect_sha: ${{ needs.round2.outputs.sha }}
       final: true
     secrets: inherit
 
