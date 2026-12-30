@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T21:33:54+00:00",
+ "generated": "2026-12-30T21:39:50+00:00",
  "timezone": "America/Chicago",
  "jobs": [
   {
@@ -64,11 +64,11 @@
     "2026-12-30T23:30+00:00"
    ],
    "last": {
-    "at": "2026-12-30T21:32:17Z",
+    "at": "2026-12-30T21:38:55Z",
     "status": "completed",
     "conclusion": "cancelled",
     "event": "workflow_run",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52844240430"
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52845308748"
    }
   },
   {
@@ -89,11 +89,11 @@
     "2026-12-30T23:30+00:00"
    ],
    "last": {
-    "at": "2026-12-30T21:24:04Z",
+    "at": "2026-12-30T21:38:53Z",
     "status": "completed",
     "conclusion": "success",
     "event": "workflow_run",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52842897046"
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52845304444"
    }
   },
   {
@@ -186,14 +186,14 @@
    "what": "Restarts the Codex queue if it stalls and re-runs CI that never got a Mac.",
    "schedule": "Hourly at :39",
    "next": [
-    "2026-12-30T21:39+00:00",
     "2026-12-30T22:39+00:00",
     "2026-12-30T23:39+00:00",
     "2026-12-31T00:39+00:00",
     "2026-12-31T01:39+00:00",
     "2026-12-31T02:39+00:00",
     "2026-12-31T03:39+00:00",
-    "2026-12-31T04:39+00:00"
+    "2026-12-31T04:39+00:00",
+    "2026-12-31T05:39+00:00"
    ],
    "last": null
   }
