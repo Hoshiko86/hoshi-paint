@@ -1,38 +1,12 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 2,
   "slots": 4,
-  "up_next": [
-   {
-    "issue": 1329,
-    "title": "ADJ-15: Posterize Linked checkbox",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1329",
-    "first": false,
-    "state": "files",
-    "waits": "apps/desktop/i18n/context/dialogs.json, apps/desktop/i18n/en-US/dialogs.json, apps/desktop/i18n/es-ES/dialogs.json, apps/desktop/src/effect_dialog.rs, apps/desktop/src/localization/keys/dialogs.rs, apps/desktop/tests/effect_dialog.rs, crates/hoshi-core/src/effects/mod.rs, crates/hoshi-core/tests/effects.rs in use by PR 1328",
-    "held_by": [
-     "PR 1328"
-    ]
-   }
-  ],
+  "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 1,
   "merge_line": [
-   {
-    "pr": 1328,
-    "title": "ADJ-14: Levels dialog Auto button",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1328",
-    "stage": "ci",
-    "waits": "CI running: merge-after-review / recheck",
-    "auto": true,
-    "opened": "2026-12-30T21:16:13Z",
-    "since": "2026-12-30T21:45:37Z",
-    "runner_wait_since": null,
-    "blocks": [
-     1329
-    ]
-   },
    {
     "pr": 1330,
     "title": "Merge gate: accepted audit findings stay open from the audit's own record",
@@ -47,10 +21,10 @@
    }
   ]
  },
- "generated": "2026-12-30T21:46:24+00:00",
+ "generated": "2026-12-30T21:51:04+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
   {
    "issue": 1326,
@@ -58,20 +32,20 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1326",
    "pr": 1328,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1328",
-   "phase": "merging",
-   "label": "Merging",
+   "phase": "merged",
+   "label": "Merged",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1811,
-   "elapsed_seconds": 1811,
+   "active_seconds": 2069,
+   "elapsed_seconds": 2069,
    "started": "2026-12-30T21:16:13+00:00",
-   "finished": null,
-   "run_started": "2026-12-30T21:16:17Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52841621121"
+   "finished": "2026-12-30T21:50:42+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1328"
   }
  ]
 }
