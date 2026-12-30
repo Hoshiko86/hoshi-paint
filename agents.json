@@ -21,32 +21,11 @@
    }
   ]
  },
- "generated": "2026-12-30T07:52:36+00:00",
+ "generated": "2026-12-30T09:05:58+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 0,
  "rows": [
-  {
-   "issue": 1276,
-   "title": "GRAD-2: Gradient live edit in core (begin, adjust, commit, cancel)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1276",
-   "pr": 1289,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1289",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2626,
-   "elapsed_seconds": 2626,
-   "started": "2026-12-29T07:34:10+00:00",
-   "finished": "2026-12-29T08:17:56+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1289"
-  },
   {
    "issue": 1292,
    "title": "GRAD-3: Gradient tool in the controller (drag, nubs, swap, snap, nudge, commit)",
