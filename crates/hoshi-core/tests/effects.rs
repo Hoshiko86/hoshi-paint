@@ -921,6 +921,54 @@ fn levels_values([lo, hi, olo, ohi]: [i32; 4], gamma: f64) -> [ParamValue; 8] {
 }
 
 #[test]
+fn levels_auto_pools_visible_channels_and_resets_other_controls() {
+    let source = PixelStore::from_vec(
+        3,
+        1,
+        vec![
+            Color::rgba(40, 100, 120, 1),
+            Color::rgba(80, 200, 160, 255),
+            Color::rgba(0, 255, 0, 0),
+        ],
+    )
+    .unwrap();
+    let expected = validate(
+        adjustments()[6].schema(),
+        &levels_values([40, 200, 0, 255], 1.),
+    )
+    .unwrap();
+    assert_eq!(effects::levels_auto_params(&source), expected);
+}
+
+#[test]
+fn levels_auto_defaults_for_flat_or_empty_histograms() {
+    for color in [Color::rgba(90, 90, 90, 255), Color::TRANSPARENT] {
+        let source = PixelStore::new(10, 10, color);
+        assert_eq!(
+            effects::levels_auto_params(&source),
+            defaults(adjustments()[6].schema())
+        );
+    }
+}
+
+#[test]
+fn levels_auto_counts_sparse_background_and_trims_half_percent_of_samples() {
+    let mut sparse = PixelStore::new(200, 1, Color::rgba(40, 120, 200, 255));
+    // Three samples at each extreme are exactly 0.5% of the 600 samples.
+    for x in 0..3 {
+        sparse.set(x, 0, Color::rgba(0, 120, 255, 255)).unwrap();
+    }
+    let mut dense = PixelStore::new(200, 1, Color::TRANSPARENT);
+    for x in 0..200 {
+        dense.set(x, 0, sparse.get(x, 0)).unwrap();
+    }
+    assert!(sparse.tile_positions().count() < dense.tile_positions().count());
+    let params = effects::levels_auto_params(&sparse);
+    assert_eq!(params, effects::levels_auto_params(&dense));
+    assert_eq!((params.int(0), params.int(1)), (Some(40), Some(200)));
+}
+
+#[test]
 fn levels_curves_and_identity() {
     let op = adjustments()[6];
     let identity = defaults(op.schema());

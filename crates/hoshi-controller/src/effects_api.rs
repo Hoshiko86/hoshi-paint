@@ -2,6 +2,12 @@ use super::{Controller, ControllerError, EditState, ParallelRenderer};
 use hoshi_core::effects::{Effect, Params, auto_level_effect, auto_level_params, defaults};
 
 impl Controller {
+    /// Computes shared Levels endpoints from the active source without changing its preview.
+    pub fn levels_auto_params(&self) -> Result<Params, ControllerError> {
+        let source = self.document.effect_source()?;
+        Ok(hoshi_core::effects::levels_auto_params(&source))
+    }
+
     /// Stretches the active layer once and saves the computed endpoints for repeat.
     pub fn auto_level(&mut self) -> Result<bool, ControllerError> {
         self.cancel_effect();

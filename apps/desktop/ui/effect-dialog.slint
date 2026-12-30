@@ -1,6 +1,7 @@
 import { Button, CheckBox, ComboBox, LineEdit, Slider, SpinBox } from "std-widgets.slint";
 import { DesktopTheme } from "theme.slint";
 import { Translations } from "localization.slint";
+import { DialogsText } from "text/dialogs.slint";
 import { EffectDialogState, EffectParamKind, EffectParamRow } from "state/effect-dialog.slint";
 
 import { CurveEditor } from "curve-editor.slint";
@@ -96,6 +97,13 @@ export component EffectDialog inherits Rectangle {
             HorizontalLayout {
                 spacing: 8px;
                 Rectangle { horizontal-stretch: 1; }
+                if EffectDialogState.has-auto: Button {
+                    text: DialogsText.effect-auto.replace-all("&", "");
+                    accessible-role: button;
+                    accessible-label: self.text;
+                    Tooltip { text: Translations.styled(parent.text); }
+                    clicked => { EffectDialogState.auto(); }
+                }
                 Button {
                     text: Translations.cancel; accessible-role: button;
                     accessible-label: Translations.cancel; clicked => { root.cancel(); }

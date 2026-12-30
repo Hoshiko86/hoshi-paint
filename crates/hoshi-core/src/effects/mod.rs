@@ -278,23 +278,11 @@ pub fn auto_level_effect() -> &'static dyn Effect {
 /// result only. A selection-only histogram is a follow-up.
 pub fn auto_level_params(layer: &crate::PixelStore) -> Params {
     let mut bins = [[0_u64; 256]; 3];
-    let mut n = 0;
-    let mut count = |c: Color, weight: u64| {
-        if c.a != 0 {
-            n += weight;
-            for (histogram, value) in bins.iter_mut().zip([c.r, c.g, c.b]) {
-                histogram[usize::from(value)] += weight;
-            }
+    let n = count_visible(layer, |c, weight| {
+        for (histogram, value) in bins.iter_mut().zip([c.r, c.g, c.b]) {
+            histogram[usize::from(value)] += weight;
         }
-    };
-    let mut remaining = u64::from(layer.width()) * u64::from(layer.height());
-    for (_, _, tile) in layer.shared_tiles() {
-        remaining -= u64::from(tile.width()) * u64::from(tile.height());
-        for &color in tile.colors() {
-            count(color, 1);
-        }
-    }
-    count(layer.background(), remaining);
+    });
 
     let values = bins.each_ref().map(|histogram| {
         let levels = (0..256).zip(histogram.iter().copied());
@@ -307,12 +295,67 @@ pub fn auto_level_params(layer: &crate::PixelStore) -> Params {
     validate(schema, values.as_flattened()).unwrap_or_else(|_| defaults(schema))
 }
 
-fn tail_endpoint(levels: impl Iterator<Item = (i32, u64)>, n: u64) -> Option<i32> {
-    let mut cumulative = 0;
+/// Paint.NET's rule is unpublished. Pending comparison with Paint.NET 5.2,
+/// Hoshi pools visible RGB samples and uses their 0.5% tails for one shared
+/// Levels range. Unlike Auto-Level, this preserves the channel balance.
+pub fn levels_auto_params(layer: &crate::PixelStore) -> Params {
+    // Three samples per pixel can exceed u64 for a sparse store with u32 dimensions.
+    let mut bins = [0_u128; 256];
+    let pixels = count_visible(layer, |c, weight| {
+        for value in [c.r, c.g, c.b] {
+            bins[usize::from(value)] += u128::from(weight);
+        }
+    });
+    let schema = PixelOp::schema(&adjust::Levels);
+    let samples = u128::from(pixels) * 3;
+    let levels = (0..256).zip(bins.iter().copied());
+    let low = tail_endpoint(levels.clone(), samples);
+    let high = tail_endpoint(levels.rev(), samples);
+    let (Some(low), Some(high)) = (low, high) else {
+        return defaults(schema);
+    };
+    if low >= high {
+        return defaults(schema);
+    }
+    let values = [
+        ParamValue::Int(low),
+        ParamValue::Int(high),
+        ParamValue::Int(0),
+        ParamValue::Int(255),
+        ParamValue::Float(1.0),
+        ParamValue::Bool(true),
+        ParamValue::Bool(true),
+        ParamValue::Bool(true),
+    ];
+    validate(schema, &values).unwrap_or_else(|_| defaults(schema))
+}
+
+fn count_visible(layer: &crate::PixelStore, mut visit: impl FnMut(Color, u64)) -> u64 {
+    let mut n = 0;
+    let mut count = |c: Color, weight: u64| {
+        if c.a != 0 {
+            n += weight;
+            visit(c, weight);
+        }
+    };
+    let mut remaining = u64::from(layer.width()) * u64::from(layer.height());
+    for (_, _, tile) in layer.shared_tiles() {
+        remaining -= u64::from(tile.width()) * u64::from(tile.height());
+        for &color in tile.colors() {
+            count(color, 1);
+        }
+    }
+    count(layer.background(), remaining);
+    n
+}
+
+fn tail_endpoint<T: Into<u128>>(levels: impl Iterator<Item = (i32, T)>, n: T) -> Option<i32> {
+    let threshold = n.into() / 200;
+    let mut cumulative = 0_u128;
     for (value, frequency) in levels {
-        cumulative += frequency;
+        cumulative += frequency.into();
         // Strictly exceed 0.5% without multiplying large counts.
-        if cumulative > n / 200 {
+        if cumulative > threshold {
             return Some(value);
         }
     }

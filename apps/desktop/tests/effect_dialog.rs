@@ -118,6 +118,63 @@ fn hue_saturation_opens_with_three_integer_defaults() {
     }
 }
 
+fn auto_button(ui: &AppWindow) -> Option<i_slint_backend_testing::ElementHandle> {
+    use i_slint_backend_testing::{AccessibleRole, ElementHandle};
+    ui.window().take_snapshot().unwrap();
+    ElementHandle::find_by_accessible_label(ui, "Auto")
+        .find(|element| element.accessible_role() == Some(AccessibleRole::Button))
+}
+
+#[test]
+fn only_levels_shows_auto() {
+    let (ui, _state) = app();
+    let dialog = ui.global::<EffectDialogState>();
+    for id in [
+        "adjust.levels",
+        "adjust.curves",
+        "adjust.brightness-contrast",
+    ] {
+        dialog.invoke_open(id.into());
+        assert!(dialog.get_open_dialog());
+        assert_eq!(auto_button(&ui).is_some(), id == "adjust.levels");
+        dialog.invoke_cancel();
+    }
+}
+
+#[test]
+fn levels_auto_previews_then_cancels_or_commits_once() {
+    let (ui, state) = app();
+    let original = Color::rgba(80, 110, 140, 255);
+    state.borrow_mut().new_image(4, 4, 96., original).unwrap();
+    refresh_workspace(&ui, &state);
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.invoke_open("adjust.levels".into());
+    dialog.invoke_edit_param(2, 30.);
+    dialog.invoke_edit_param(4, 2.);
+    dialog.invoke_edit_param(5, 0.);
+    auto_button(&ui)
+        .unwrap()
+        .mock_single_click(slint::platform::PointerEventButton::Left);
+    let values: Vec<_> = dialog.get_rows().iter().map(|row| row.value).collect();
+    assert_eq!(values, [80., 140., 0., 255., 1., 1., 1., 1.]);
+    let preview = state.borrow().document().composite(true);
+    assert_ne!(preview, vec![original; 16]);
+    assert_eq!(state.borrow().document().undo_len(), 0);
+    dialog.invoke_cancel();
+    assert_eq!(
+        state.borrow().document().composite(true),
+        vec![original; 16]
+    );
+    assert_eq!(state.borrow().document().undo_len(), 0);
+
+    dialog.invoke_open("adjust.levels".into());
+    dialog.invoke_auto();
+    dialog.invoke_apply();
+    assert_eq!(state.borrow().document().composite(false), preview);
+    assert_eq!(state.borrow().document().undo_len(), 1);
+    assert_eq!(ui.get_history_rows().row_data(1).unwrap().label, "Levels");
+}
+
 #[test]
 fn levels_opens_with_ordered_ranges_gamma_and_channels() {
     use EffectParamKind::{Boolean, Decimal, Integer};
