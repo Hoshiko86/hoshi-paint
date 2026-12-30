@@ -333,6 +333,57 @@ pub fn auto_level_params(layer: &crate::PixelStore) -> Params {
     validate(schema, values.as_flattened()).unwrap_or_else(|_| defaults(schema))
 }
 
+/// Visible pixel counts by straight RGB channel and intensity.
+#[derive(Debug, PartialEq, Eq)]
+pub struct RgbHistogram {
+    /// Red, green and blue bins indexed by the channel's byte value.
+    pub bins: [[u64; 256]; 3],
+}
+
+impl RgbHistogram {
+    /// Largest count across all three channels, or zero for an empty layer.
+    pub fn max(&self) -> u64 {
+        self.bins.as_flattened().iter().copied().max().unwrap_or(0)
+    }
+
+    fn add(&mut self, color: Color, counts: [u64; 3]) {
+        for ((channel, value), count) in self
+            .bins
+            .iter_mut()
+            .zip([color.r, color.g, color.b])
+            .zip(counts)
+        {
+            let bin = &mut channel[usize::from(value)];
+            *bin = bin.saturating_add(count);
+        }
+    }
+}
+
+/// Counts nontransparent pixels, including the implicit sparse background.
+pub fn rgb_histogram(layer: &crate::PixelStore) -> RgbHistogram {
+    let mut histogram = RgbHistogram {
+        bins: [[0; 256]; 3],
+    };
+    count_visible(layer, |color, weight| histogram.add(color, [weight; 3]));
+    histogram
+}
+
+/// Maps visible counts through Levels without scanning the source again.
+pub fn levels_output_histogram(input: &RgbHistogram, params: &Params) -> RgbHistogram {
+    let mut output = RgbHistogram {
+        bins: [[0; 256]; 3],
+    };
+    // Levels treats channels independently, so one gray sample maps all three.
+    for v in 0..=u8::MAX {
+        let mapped = adjust::Levels.apply(params, Color::rgba(v, v, v, 255));
+        output.add(
+            mapped,
+            input.bins.each_ref().map(|bins| bins[usize::from(v)]),
+        );
+    }
+    output
+}
+
 /// Paint.NET's rule is unpublished. Pending comparison with Paint.NET 5.2,
 /// Hoshi pools visible RGB samples and uses their 0.5% tails for one shared
 /// Levels range. Unlike Auto-Level, this preserves the channel balance.

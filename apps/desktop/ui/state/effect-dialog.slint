@@ -21,6 +21,9 @@ export global EffectDialogState {
     in-out property <string> title;
     in-out property <[EffectParamRow]> rows;
     in-out property <bool> has-curves;
+    in-out property <bool> has-histogram;
+    in-out property <image> input-histogram;
+    in-out property <image> output-histogram;
     in-out property <bool> has-auto;
     callback auto();
     in-out property <string> curve-label;
