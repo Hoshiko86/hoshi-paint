@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T15:42:47+00:00",
+ "generated": "2026-12-30T17:06:18+00:00",
  "timezone": "America/Chicago",
  "jobs": [
   {
@@ -10,21 +10,21 @@
    "what": "Recomputes every number on the health dashboard and the History page.",
    "schedule": "Hourly at :40",
    "next": [
-    "2026-12-30T16:40+00:00",
     "2026-12-30T17:40+00:00",
     "2026-12-30T18:40+00:00",
     "2026-12-30T19:40+00:00",
     "2026-12-30T20:40+00:00",
     "2026-12-30T21:40+00:00",
     "2026-12-30T22:40+00:00",
-    "2026-12-30T23:40+00:00"
+    "2026-12-30T23:40+00:00",
+    "2026-12-31T00:40+00:00"
    ],
    "last": {
-    "at": "2026-12-30T15:05:33Z",
+    "at": "2026-12-30T16:05:42Z",
     "status": "completed",
     "conclusion": "success",
     "event": "workflow_dispatch",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52776731861"
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52787642378"
    }
   },
   {
@@ -54,21 +54,21 @@
    "what": "Refreshes the live Codex view. Also runs whenever an agent or CI run starts or ends.",
    "schedule": "Every 15 minutes",
    "next": [
-    "2026-12-30T15:45+00:00",
-    "2026-12-30T16:00+00:00",
-    "2026-12-30T16:15+00:00",
-    "2026-12-30T16:30+00:00",
-    "2026-12-30T16:45+00:00",
-    "2026-12-30T17:00+00:00",
     "2026-12-30T17:15+00:00",
-    "2026-12-30T17:30+00:00"
+    "2026-12-30T17:30+00:00",
+    "2026-12-30T17:45+00:00",
+    "2026-12-30T18:00+00:00",
+    "2026-12-30T18:15+00:00",
+    "2026-12-30T18:30+00:00",
+    "2026-12-30T18:45+00:00",
+    "2026-12-30T19:00+00:00"
    ],
    "last": {
-    "at": "2026-12-30T15:05:35Z",
+    "at": "2026-12-30T15:41:55Z",
     "status": "completed",
     "conclusion": "success",
-    "event": "workflow_dispatch",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52776739436"
+    "event": "schedule",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52783352476"
    }
   },
   {
@@ -79,21 +79,21 @@
    "what": "Starts the next queued Codex task when a slot is free. Also runs after every merge and Codex run.",
    "schedule": "Every 15 minutes",
    "next": [
-    "2026-12-30T15:45+00:00",
-    "2026-12-30T16:00+00:00",
-    "2026-12-30T16:15+00:00",
-    "2026-12-30T16:30+00:00",
-    "2026-12-30T16:45+00:00",
-    "2026-12-30T17:00+00:00",
     "2026-12-30T17:15+00:00",
-    "2026-12-30T17:30+00:00"
+    "2026-12-30T17:30+00:00",
+    "2026-12-30T17:45+00:00",
+    "2026-12-30T18:00+00:00",
+    "2026-12-30T18:15+00:00",
+    "2026-12-30T18:30+00:00",
+    "2026-12-30T18:45+00:00",
+    "2026-12-30T19:00+00:00"
    ],
    "last": {
-    "at": "2026-12-30T08:58:09Z",
+    "at": "2026-12-30T16:54:29Z",
     "status": "completed",
     "conclusion": "success",
     "event": "schedule",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52716470065"
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52796484209"
    }
   },
   {
@@ -133,11 +133,11 @@
     "2027-01-07T08:30+00:00"
    ],
    "last": {
-    "at": "2026-12-29T16:39:46Z",
+    "at": "2026-12-30T16:20:30Z",
     "status": "completed",
     "conclusion": "success",
     "event": "schedule",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52566013270"
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52790385488"
    }
   },
   {
@@ -167,14 +167,14 @@
    "what": "Restarts the dashboard refresh or the Agents page if GitHub skipped their schedule.",
    "schedule": "Hourly at :05",
    "next": [
-    "2026-12-30T16:05+00:00",
-    "2026-12-30T17:05+00:00",
     "2026-12-30T18:05+00:00",
     "2026-12-30T19:05+00:00",
     "2026-12-30T20:05+00:00",
     "2026-12-30T21:05+00:00",
     "2026-12-30T22:05+00:00",
-    "2026-12-30T23:05+00:00"
+    "2026-12-30T23:05+00:00",
+    "2026-12-31T00:05+00:00",
+    "2026-12-31T01:05+00:00"
    ],
    "last": null
   },
@@ -186,14 +186,14 @@
    "what": "Restarts the Codex queue if it stalls and re-runs CI that never got a Mac.",
    "schedule": "Hourly at :39",
    "next": [
-    "2026-12-30T16:39+00:00",
     "2026-12-30T17:39+00:00",
     "2026-12-30T18:39+00:00",
     "2026-12-30T19:39+00:00",
     "2026-12-30T20:39+00:00",
     "2026-12-30T21:39+00:00",
     "2026-12-30T22:39+00:00",
-    "2026-12-30T23:39+00:00"
+    "2026-12-30T23:39+00:00",
+    "2026-12-31T00:39+00:00"
    ],
    "last": null
   }
