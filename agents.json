@@ -12,11 +12,11 @@
     "title": "ADJ-15: Posterize Linked checkbox",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1332",
     "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 3 more",
+    "waits": "CI running: merge-after-review / merge",
     "auto": true,
     "opened": "2026-12-30T22:19:41Z",
-    "since": "2026-12-30T22:20:02Z",
-    "runner_wait_since": null,
+    "since": "2026-12-30T22:34:47Z",
+    "runner_wait_since": "2026-12-30T22:34:47Z",
     "blocks": []
    },
    {
@@ -33,7 +33,7 @@
    }
   ]
  },
- "generated": "2026-12-30T22:20:47+00:00",
+ "generated": "2026-12-30T22:34:19+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -52,8 +52,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 66,
-   "elapsed_seconds": 66,
+   "active_seconds": 878,
+   "elapsed_seconds": 878,
    "started": "2026-12-30T22:19:41+00:00",
    "finished": null,
    "run_started": "2026-12-30T22:19:44Z",
