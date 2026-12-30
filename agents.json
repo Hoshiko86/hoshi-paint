@@ -1,12 +1,24 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
+   {
+    "pr": 1332,
+    "title": "ADJ-15: Posterize Linked checkbox",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1332",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-30T22:19:41Z",
+    "since": "2026-12-30T22:19:45Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
    {
     "pr": 1330,
     "title": "Merge gate: accepted audit findings stay open from the audit's own record",
@@ -21,11 +33,32 @@
    }
   ]
  },
- "generated": "2026-12-30T21:52:58+00:00",
+ "generated": "2026-12-30T22:20:01+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 0,
+ "active": 1,
  "rows": [
+  {
+   "issue": 1329,
+   "title": "ADJ-15: Posterize Linked checkbox",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1329",
+   "pr": 1332,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1332",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 20,
+   "elapsed_seconds": 20,
+   "started": "2026-12-30T22:19:41+00:00",
+   "finished": null,
+   "run_started": "2026-12-30T22:19:44Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52851767268"
+  },
   {
    "issue": 1326,
    "title": "ADJ-14: Levels dialog Auto button",
