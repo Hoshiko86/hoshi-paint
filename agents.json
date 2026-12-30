@@ -21,32 +21,11 @@
    }
   ]
  },
- "generated": "2026-12-30T18:06:07+00:00",
+ "generated": "2026-12-30T19:05:51+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 0,
  "rows": [
-  {
-   "issue": 1318,
-   "title": "ADJ-13: Highlights / Shadows adjustment",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1318",
-   "pr": 1319,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1319",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2476,
-   "elapsed_seconds": 2476,
-   "started": "2026-12-29T18:15:02+00:00",
-   "finished": "2026-12-29T18:56:18+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1319"
-  },
   {
    "issue": 1324,
    "title": "WHEEL-1: Color wheel right-click to the inactive slot and Ctrl/Alt/Shift modifiers",
