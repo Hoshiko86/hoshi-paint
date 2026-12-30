@@ -1,24 +1,24 @@
 {
  "pipeline": {
-  "slots_used": 1,
+  "slots_used": 2,
   "slots": 4,
-  "up_next": [],
+  "up_next": [
+   {
+    "issue": 1337,
+    "title": "GRADFIX-2: Cancel button discards a live gradient",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1337",
+    "first": false,
+    "state": "files",
+    "waits": "crates/hoshi-controller/tests/gradient.rs in use by #1336",
+    "held_by": [
+     "#1336"
+    ]
+   }
+  ],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 1,
   "merge_line": [
-   {
-    "pr": 1335,
-    "title": "Parity: Levels Auto and histograms, Posterize Linked",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1335",
-    "stage": "owner_merge",
-    "waits": "Ready: waits for your merge",
-    "auto": false,
-    "opened": "2026-12-30T23:38:52Z",
-    "since": "2026-12-30T23:40:09Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
    {
     "pr": 1330,
     "title": "Merge gate: accepted audit findings stay open from the audit's own record",
@@ -33,7 +33,7 @@
    }
   ]
  },
- "generated": "2026-12-30T23:40:50+00:00",
+ "generated": "2026-12-30T23:41:59+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 0,
