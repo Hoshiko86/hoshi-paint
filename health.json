@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T20:05:56+00:00",
+ "generated": "2026-12-30T21:06:05+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "87dd332",
  "metrics": {
@@ -643,7 +643,7 @@
     ]
    },
    "cycle": {
-    "closed": 370,
+    "closed": 369,
     "median_hours": 0.79,
     "p85_hours": 3.83,
     "in_progress": [
@@ -9005,15 +9005,8 @@
    "ok": true
   },
   "owner": {
-   "count": 2,
+   "count": 1,
    "items": [
-    {
-     "number": 1326,
-     "title": "ADJ-14: Levels dialog Auto button",
-     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1326",
-     "kind": "issue",
-     "since": "2026-12-29T20:39:59Z"
-    },
     {
      "number": 12,
      "title": "[PERF-1] Reference hardware, budgets, bounded tile/delta history",
@@ -9343,25 +9336,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 370,
+   "issues_closed": 369,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 510.06,
+     "usd": 510.38,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 248.62
+       "usd": 248.69
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 180.03
+       "usd": 180.23
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 78.89
+       "usd": 78.93
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -9392,7 +9385,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 574
+     "runs": 575
     },
     "anthropic": {
      "billing": "subscription",
@@ -9436,9 +9429,9 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 358,
-     "tokens": 14886823,
-     "usd": 327.25
+     "runs": 359,
+     "tokens": 14950243,
+     "usd": 327.95
     },
     {
      "provider": "openai",
@@ -9446,7 +9439,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 86,
      "tokens": 2256090,
-     "usd": 49.59
+     "usd": 49.49
     },
     {
      "provider": "google",
@@ -9462,7 +9455,7 @@
      "label": "Auditor: independent audit (OpenAI)",
      "runs": 130,
      "tokens": 6060193,
-     "usd": 133.22
+     "usd": 132.94
     },
     {
      "provider": "google",
@@ -9628,14 +9621,14 @@
     },
     {
      "date": "2026-12-30",
-     "usd": 0
+     "usd": 0.32
     }
    ],
    "complete": true,
-   "usd_30d": 594.94,
-   "usd_7d": 322.32,
+   "usd_30d": 595.26,
+   "usd_7d": 322.64,
    "usd_per_issue": 1.61,
-   "openai_tokens": 23203106,
+   "openai_tokens": 23266526,
    "ok": true
   },
   "throughput": {
