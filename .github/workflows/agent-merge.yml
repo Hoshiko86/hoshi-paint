@@ -131,8 +131,33 @@ jobs:
               const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: number, per_page: 100 });
               const open = new Map(); // key -> comment time of its request
               let bad = false;
+              // The audit's own dispositions record also opens its accepted findings,
+              // under the request's keys, so a request marker that never got posted
+              // can't leave them unguarded. A commit that has any request marker is
+              // left to those markers (older requests used other keys).
+              const bot = comments.filter(c => c.user?.login === 'github-actions[bot]');
+              const requested = new Set(); // commit:audit, or the bare commit for older requests
+              for (const c of bot) {
+                for (const m of (c.body || '').matchAll(/^<!-- audit-fix-request (.*) -->$/gm)) {
+                  try {
+                    const rec = JSON.parse(m[1]);
+                    requested.add(rec?.audit ? `${rec.commit}:${rec.audit}` : String(rec?.commit));
+                  } catch { /* counted as unreadable below */ }
+                }
+              }
               for (const c of comments) {
                 if (c.user?.login !== 'github-actions[bot]') continue;
+                for (const m of (c.body || '').matchAll(/^<!-- second-opinion-dispositions (.*) -->$/gm)) {
+                  let rec;
+                  try { rec = JSON.parse(m[1]); }
+                  catch { core.warning(`unreadable dispositions record in comment ${c.id}`); bad = true; continue; }
+                  const accepted = (Array.isArray(rec?.findings) ? rec.findings : []).filter(f => f?.disposition === 'accepted');
+                  if (!accepted.length || typeof rec.commit !== 'string') continue;
+                  const audit = (/issuecomment-(\d+)/.exec(rec.audit || '') || [])[1] || '';
+                  const scope = audit ? `${rec.commit}:${audit}` : rec.commit;
+                  if (requested.has(scope) || requested.has(rec.commit)) continue;
+                  for (const f of accepted) open.set(`${scope}:${String(f.id).replace(/[^\w-]/g, '')}`, c.created_at);
+                }
                 for (const m of (c.body || '').matchAll(/^<!-- audit-fix-(request|resolved) (.*) -->$/gm)) {
                   let rec;
                   try { rec = JSON.parse(m[2]); }
