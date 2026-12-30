@@ -1,11 +1,11 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 2,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 1281,
@@ -21,31 +21,9 @@
    }
   ]
  },
- "generated": "2026-12-30T20:05:43+00:00",
+ "generated": "2026-12-30T20:57:36+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 0,
- "rows": [
-  {
-   "issue": 1324,
-   "title": "WHEEL-1: Color wheel right-click to the inactive slot and Ctrl/Alt/Shift modifiers",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1324",
-   "pr": 1325,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1325",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 929,
-   "elapsed_seconds": 929,
-   "started": "2026-12-29T20:05:27+00:00",
-   "finished": "2026-12-29T20:20:56+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1325"
-  }
- ]
+ "rows": []
 }
