@@ -21,7 +21,7 @@
    }
   ]
  },
- "generated": "2026-12-30T01:09:46+00:00",
+ "generated": "2026-12-30T03:06:03+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 0,
@@ -46,27 +46,6 @@
    "finished": "2026-12-29T07:05:13+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1241"
-  },
-  {
-   "issue": 1093,
-   "title": "[FX-HIDDEN] Adjustments keep the hidden color under fully transparent pixels",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1093",
-   "pr": 1256,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1256",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 0,
-   "elapsed_seconds": 2013,
-   "started": "2026-12-29T02:09:04+00:00",
-   "finished": "2026-12-29T02:42:37+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1256"
   },
   {
    "issue": 1246,
