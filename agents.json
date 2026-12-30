@@ -21,32 +21,11 @@
    }
   ]
  },
- "generated": "2026-12-30T23:17:49+00:00",
+ "generated": "2026-12-30T23:18:43+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
-  {
-   "issue": 1333,
-   "title": "ADJ-16: Levels dialog histograms",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1333",
-   "pr": 1334,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1334",
-   "phase": "review",
-   "label": "Claude is reviewing",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 711,
-   "elapsed_seconds": 711,
-   "started": "2026-12-30T23:05:58+00:00",
-   "finished": null,
-   "run_started": "2026-12-30T23:06:01Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52858804955"
-  },
   {
    "issue": 1326,
    "title": "ADJ-14: Levels dialog Auto button",
@@ -88,6 +67,27 @@
    "finished": "2026-12-30T22:34:59+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1332"
+  },
+  {
+   "issue": 1333,
+   "title": "ADJ-16: Levels dialog histograms",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1333",
+   "pr": 1334,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1334",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 714,
+   "elapsed_seconds": 714,
+   "started": "2026-12-30T23:05:58+00:00",
+   "finished": "2026-12-30T23:17:52+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1334"
   }
  ]
 }
