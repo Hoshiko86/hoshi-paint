@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T19:06:01+00:00",
+ "generated": "2026-12-30T20:05:56+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "87dd332",
  "metrics": {
@@ -643,7 +643,7 @@
     ]
    },
    "cycle": {
-    "closed": 372,
+    "closed": 370,
     "median_hours": 0.79,
     "p85_hours": 3.83,
     "in_progress": [
@@ -9343,7 +9343,7 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 372,
+   "issues_closed": 370,
    "configured": true,
    "providers": {
     "openai": {
@@ -9392,7 +9392,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 577
+     "runs": 574
     },
     "anthropic": {
      "billing": "subscription",
@@ -9420,7 +9420,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 733,
+     "runs": 723,
      "price_since": "2026-12-21",
      "price_age_days": 9,
      "price_stale": false
@@ -9444,7 +9444,7 @@
      "provider": "openai",
      "role": "fix",
      "label": "Codex: fix a PR after review",
-     "runs": 89,
+     "runs": 86,
      "tokens": 2256090,
      "usd": 49.59
     },
@@ -9476,7 +9476,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 619,
+     "runs": 609,
      "tokens": null,
      "usd": null
     },
@@ -9634,7 +9634,7 @@
    "complete": true,
    "usd_30d": 594.94,
    "usd_7d": 322.32,
-   "usd_per_issue": 1.6,
+   "usd_per_issue": 1.61,
    "openai_tokens": 23203106,
    "ok": true
   },
