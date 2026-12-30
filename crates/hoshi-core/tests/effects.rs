@@ -2,8 +2,8 @@ use ParamValue::*;
 use hoshi_core::{
     Color, PixelStore,
     effects::{
-        self, Category, CurvePoints, EffectError, EffectId, ParamKind, ParamSpec, ParamValue,
-        Params, SourceView, TileBuf, adjustments, defaults, render_layer, validate,
+        self, Category, CurvePoints, EffectError, EffectId, ParamKind, ParamLink, ParamSpec,
+        ParamValue, Params, SourceView, TileBuf, adjustments, defaults, render_layer, validate,
     },
 };
 use hoshi_core::{Document, HistoryLabel, SelectionArea, SelectionMode};
@@ -794,7 +794,7 @@ fn adjustment_params(op: &dyn effects::PixelOp) -> Params {
         "adjust.brightness-contrast" => &[Int(17), Int(-30)],
         "adjust.hue-saturation" => &[Int(-45), Int(150), Int(20)],
         "adjust.levels" => &levels_values([30, 220, 10, 240], 1.7),
-        "adjust.posterize" => &[Int(2), Int(64), Int(16)],
+        "adjust.posterize" => &[Int(2), Int(64), Int(16), Bool(false)],
         "adjust.sepia" => &[Int(50)],
         "adjust.curves" => &curve_values(1),
         "adjust.exposure" => &[Float(0.75)],
@@ -1016,6 +1016,49 @@ fn levels_channel_mask_transparency_and_range_order() {
 }
 
 #[test]
+fn only_posterize_links_parameters() {
+    for op in adjustments() {
+        let expected = (op.id().0 == "adjust.posterize").then_some(ParamLink {
+            switch: 3,
+            members: &[0, 1, 2],
+        });
+        assert_eq!(op.param_link(), expected);
+        assert_eq!(effects::Effect::param_link(op), expected);
+    }
+    for effect in effects::effects() {
+        assert_eq!(effect.param_link(), None);
+    }
+}
+
+#[test]
+fn parameter_link_propagates_only_complete_enabled_edits() {
+    let link = adjustments()[7].param_link().unwrap();
+    let original = [Int(2), Int(4), Int(8), Bool(true)];
+    let mut values = original;
+    link.propagate(&mut values, 4);
+    link.propagate(&mut values[..3], 1);
+    assert_eq!(values, original);
+    link.propagate(&mut values, 1);
+    assert_eq!(values, [Int(4), Int(4), Int(4), Bool(true)]);
+
+    values = original;
+    values[3] = Bool(false);
+    link.propagate(&mut values, 1);
+    assert_eq!(values, [Int(2), Int(4), Int(8), Bool(false)]);
+    values[3] = Bool(true);
+    link.propagate(&mut values, 3);
+    assert_eq!(values, [Int(2), Int(2), Int(2), Bool(true)]);
+
+    let incomplete = ParamLink {
+        switch: 0,
+        members: &[1, 2, 3],
+    };
+    let mut short = [Bool(true), Int(4), Int(8)];
+    incomplete.propagate(&mut short, 1);
+    assert_eq!(short, [Bool(true), Int(4), Int(8)]);
+}
+
+#[test]
 fn posterize_tables_and_independent_channels() {
     let op = adjustments()[7];
     let params = defaults(op.schema());
@@ -1033,14 +1076,17 @@ fn posterize_tables_and_independent_channels() {
         let pixel = op.apply(&params, Color::rgba(v, v, v, 73));
         assert_eq!(pixel, Color::rgba(expected, expected, expected, 73));
     }
-    let mixed = validate(op.schema(), &[Int(2), Int(64), Int(16)]).unwrap();
+    let mixed = validate(op.schema(), &[Int(2), Int(64), Int(16), Bool(false)]).unwrap();
+    let linked = validate(op.schema(), &[Int(2), Int(64), Int(16), Bool(true)]).unwrap();
     for (red, expected) in [(127, 0), (128, 255)] {
-        let pixel = op.apply(&mixed, Color::rgba(red, 128, 128, 73));
+        let input = Color::rgba(red, 128, 128, 73);
+        let pixel = op.apply(&mixed, input);
+        assert_eq!(op.apply(&linked, input), pixel);
         assert_eq!(pixel, Color::rgba(expected, 129, 136, 73));
     }
     for (index, spec) in op.schema().iter().enumerate() {
         for invalid in [1, 65] {
-            let mut values = [Int(16); 3];
+            let mut values = [Int(16), Int(16), Int(16), Bool(true)];
             values[index] = Int(invalid);
             assert_eq!(
                 validate(op.schema(), &values),

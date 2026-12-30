@@ -31,6 +31,7 @@
   "effect_param_red": "Red control label in the Posterize and Levels dialogs.",
   "effect_param_green": "Green control label in the Posterize and Levels dialogs.",
   "effect_param_blue": "Blue control label in the Posterize and Levels dialogs.",
+  "effect_param_linked": "Checkbox in the Posterize dialog that keeps the red, green and blue sliders on the same value.",
   "effect_title_sepia": "Title of the Sepia dialog.",
   "effect_param_intensity": "Intensity control label in the Sepia and Outline dialogs.",
   "effect_param_thickness": "Radius in pixels of the neighborhood used by the Outline effect.",

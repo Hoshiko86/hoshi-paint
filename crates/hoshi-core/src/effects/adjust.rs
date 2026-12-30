@@ -1,6 +1,6 @@
 //! Unless noted, formulas come from Paint.NET 3.36, the last open-source release.
 //! Comparison with Paint.NET 5.2 output is pending.
-use super::{Color, CurvePoints, EffectId, ParamKind, ParamSpec, Params, PixelOp};
+use super::{Color, CurvePoints, EffectId, ParamKind, ParamLink, ParamSpec, Params, PixelOp};
 use crate::HistoryLabel;
 use crate::convert::saturating_u8;
 
@@ -391,8 +391,9 @@ impl PixelOp for Levels {
     }
 }
 
-/// Quantizes RGB independently. Hoshi omits the alpha level mentioned for
-/// Paint.NET 5.0 because the current docs omit it. The owner will compare
+/// Quantizes RGB independently. Linked synchronizes the level controls only.
+/// Hoshi omits the alpha level mentioned for Paint.NET 5.0
+/// because the current docs omit it. The owner will compare
 /// the results with Paint.NET 5.2.
 pub(super) struct Posterize;
 
@@ -442,7 +443,17 @@ impl PixelOp for Posterize {
                 id: "blue",
                 kind: RANGE,
             },
+            ParamSpec {
+                id: "linked",
+                kind: ParamKind::Bool { default: true },
+            },
         ]
+    }
+    fn param_link(&self) -> Option<ParamLink> {
+        Some(ParamLink {
+            switch: 3,
+            members: &[0, 1, 2],
+        })
     }
     fn apply(&self, params: &Params, c: Color) -> Color {
         if c.a == 0 {
