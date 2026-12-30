@@ -21,6 +21,8 @@ export global EffectDialogState {
     in-out property <string> title;
     in-out property <[EffectParamRow]> rows;
     in-out property <bool> has-curves;
+    in-out property <bool> has-auto;
+    callback auto();
     in-out property <string> curve-label;
     in-out property <[CurveHandle]> curve-handles;
     in-out property <int> drag-index: -1;

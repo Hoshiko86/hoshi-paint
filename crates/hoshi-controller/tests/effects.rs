@@ -543,6 +543,22 @@ fn gray_ramp() -> hoshi_core::Document {
 }
 
 #[test]
+fn levels_auto_reads_the_effect_source_without_changing_preview_or_history() {
+    let mut c = red_image();
+    c.replace_document(gray_ramp());
+    begin(&mut c, HistoryLabel::InvertColors);
+    let preview = c.document().composite(true);
+    let undo = c.document().undo_len();
+    let source = c.document().effect_source().unwrap();
+    assert_eq!(
+        c.levels_auto_params().unwrap(),
+        hoshi_core::effects::levels_auto_params(&source)
+    );
+    assert_eq!(c.document().composite(true), preview);
+    assert_eq!(c.document().undo_len(), undo);
+}
+
+#[test]
 fn auto_level_commits_one_step_and_repeat_reuses_the_endpoints() {
     let mut c = red_image();
     c.replace_document(gray_ramp());

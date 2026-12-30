@@ -10,6 +10,7 @@ catalog_keys! {
         anchor_top => set_anchor_top,
         anchor_top_left => set_anchor_top_left,
         anchor_top_right => set_anchor_top_right,
+        effect_auto => set_effect_auto,
         file_operation_failed => set_file_operation_failed,
         image_background => set_image_background,
         image_edit_note => set_image_edit_note,

@@ -314,6 +314,30 @@ pub(super) fn preview(
     run(ui, state, |c| c.set_effect_params(params))
 }
 
+fn levels_auto(ui: &AppWindow, state: &SharedController) {
+    let dialog = ui.global::<EffectDialogState>();
+    if !dialog.get_open_dialog() || dialog.get_effect_id() != "adjust.levels" {
+        return;
+    }
+    let mut rows: Vec<_> = dialog.get_rows().iter().collect();
+    let updated = run(ui, state, |controller| {
+        let params = controller.levels_auto_params()?;
+        for (index, row) in rows.iter_mut().enumerate() {
+            if let Some(value) = params.int(index) {
+                row.value = unit_f32(f64::from(value));
+            } else if let Some(value) = params.float(index) {
+                row.value = unit_f32(value);
+            } else if let Some(value) = params.bool(index) {
+                row.value = f32::from(value);
+            }
+        }
+        controller.set_effect_params(params)
+    });
+    if updated {
+        dialog.set_rows(ModelRc::new(VecModel::from(rows)));
+    }
+}
+
 /// Binds the effect entry point and the modal preview lifecycle.
 pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
     let dialog = ui.global::<EffectDialogState>();
@@ -378,6 +402,7 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
         ui.invoke_clear_navigation_state();
         let dialog = ui.global::<EffectDialogState>();
         dialog.set_title(words.text(title_key(&id)).into());
+        dialog.set_has_auto(id == "adjust.levels");
         dialog.set_effect_id(id);
         let rows = schema
             .iter()
@@ -387,6 +412,12 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
         dialog.set_rows(ModelRc::new(VecModel::from(rows)));
         curve_editor::refresh(&dialog);
         dialog.set_open_dialog(true);
+    });
+    let (weak, controller) = (ui.as_weak(), state.clone());
+    dialog.on_auto(move || {
+        if let Some(ui) = weak.upgrade() {
+            levels_auto(&ui, &controller);
+        }
     });
     let (weak, controller) = (ui.as_weak(), state.clone());
     dialog.on_edit_param(move |index, input| {
