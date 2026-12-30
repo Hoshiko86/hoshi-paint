@@ -18,22 +18,10 @@
     "since": "2026-12-30T21:16:34Z",
     "runner_wait_since": "2026-12-30T21:16:58Z",
     "blocks": []
-   },
-   {
-    "pr": 1281,
-    "title": "Review fix rounds: fix only the commit that was just judged",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1281",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
-    "auto": false,
-    "opened": "2026-12-29T07:06:37Z",
-    "since": "2026-12-29T07:08:48Z",
-    "runner_wait_since": null,
-    "blocks": []
    }
   ]
  },
- "generated": "2026-12-30T21:17:32+00:00",
+ "generated": "2026-12-30T21:19:58+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -52,8 +40,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 79,
-   "elapsed_seconds": 79,
+   "active_seconds": 225,
+   "elapsed_seconds": 225,
    "started": "2026-12-30T21:16:13+00:00",
    "finished": null,
    "run_started": "2026-12-30T21:16:17Z",
