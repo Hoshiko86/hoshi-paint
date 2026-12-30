@@ -21,32 +21,11 @@
    }
   ]
  },
- "generated": "2026-12-30T07:05:50+00:00",
+ "generated": "2026-12-30T07:52:36+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 0,
  "rows": [
-  {
-   "issue": 1282,
-   "title": "[SHAPES-4] A / Shift+A cycle the shapes; kind changes stick during a drag",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1282",
-   "pr": 1286,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1286",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 1048,
-   "elapsed_seconds": 1048,
-   "started": "2026-12-29T07:29:21+00:00",
-   "finished": "2026-12-29T07:46:49+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1286"
-  },
   {
    "issue": 1276,
    "title": "GRAD-2: Gradient live edit in core (begin, adjust, commit, cancel)",
