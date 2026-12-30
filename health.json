@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T02:06:02+00:00",
+ "generated": "2026-12-30T02:23:08+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "87dd332",
  "metrics": {
@@ -521,8 +521,392 @@
    "ok": true
   },
   "issues": {
-   "ok": false,
-   "error": "gh api repos/Hoshiko86/hoshi-paint/issues?labels=codex-task&state=all&since=2026-10-01T02:06:02Z&per_page=100&page=1: gh: No server is currently available to service your request. Sorry about that. Please try resubmitting your request and contact us if the problem persists. (HTTP 503)"
+   "quality": {
+    "issues": 454,
+    "with_questions": 60,
+    "percent_clean": 86.8,
+    "questions": 73,
+    "owner_pings": 26,
+    "worst": [
+     {
+      "number": 581,
+      "title": "[VIEW-1] Paint.NET zoom steps and Zoom to Window that doesn't enlarge",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/581",
+      "questions": 3,
+      "owner_pings": 1,
+      "started": "2026-12-19T04:46:06+00:00",
+      "closed": "2026-12-19T05:56:16+00:00",
+      "cycle_hours": 1.17
+     },
+     {
+      "number": 449,
+      "title": "[VIEW-1] View \u2192 Pixel Grid, drawn in the viewport overlay (never the canvas buffer)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/449",
+      "questions": 3,
+      "owner_pings": 0,
+      "started": "2026-12-18T03:22:20+00:00",
+      "closed": "2026-12-18T04:12:28+00:00",
+      "cycle_hours": 0.84
+     },
+     {
+      "number": 1292,
+      "title": "GRAD-3: Gradient tool in the controller (drag, nubs, swap, snap, nudge, commit)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1292",
+      "questions": 2,
+      "owner_pings": 1,
+      "started": "2026-12-29T08:41:07+00:00",
+      "closed": "2026-12-29T11:02:22+00:00",
+      "cycle_hours": 2.35
+     },
+     {
+      "number": 1032,
+      "title": "[ADR19-P11] Move the menu strings into their own Slint global",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1032",
+      "questions": 2,
+      "owner_pings": 1,
+      "started": "2026-12-25T16:56:26+00:00",
+      "closed": "2026-12-25T21:00:12+00:00",
+      "cycle_hours": 4.06
+     },
+     {
+      "number": 1028,
+      "title": "[PANELS-1] Keep floating panels open across file, document and layer commands",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1028",
+      "questions": 2,
+      "owner_pings": 1,
+      "started": "2026-12-25T15:17:03+00:00",
+      "closed": "2026-12-25T16:56:06+00:00",
+      "cycle_hours": 1.65
+     },
+     {
+      "number": 746,
+      "title": "[A11Y-4] Honor the OS \"reduce motion\" setting and keep focused panels opaque",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/746",
+      "questions": 2,
+      "owner_pings": 2,
+      "started": "2026-12-21T22:41:41+00:00",
+      "closed": "2026-12-22T03:29:59+00:00",
+      "cycle_hours": 4.8
+     }
+    ]
+   },
+   "cycle": {
+    "closed": 381,
+    "median_hours": 0.82,
+    "p85_hours": 4.68,
+    "in_progress": [
+     {
+      "number": 1326,
+      "title": "ADJ-14: Levels dialog Auto button",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1326",
+      "started": "2026-12-29T20:40:20+00:00"
+     }
+    ],
+    "recent": [
+     {
+      "number": 1205,
+      "title": "[MSEL-3] Move Selection button, M cycle and handles in the desktop app",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1205",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-27T12:41:10+00:00",
+      "closed": "2026-12-27T13:50:57+00:00",
+      "cycle_hours": 1.16
+     },
+     {
+      "number": 1208,
+      "title": "[ZOOMBLUR] Effects \u2192 Blurs \u2192 Zoom Blur",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1208",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-27T13:51:25+00:00",
+      "closed": "2026-12-27T14:49:16+00:00",
+      "cycle_hours": 0.96
+     },
+     {
+      "number": 1209,
+      "title": "[RADIALBLUR] Effects \u2192 Blurs \u2192 Radial Blur",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1209",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-27T15:39:56+00:00",
+      "closed": "2026-12-27T16:58:50+00:00",
+      "cycle_hours": 1.31
+     },
+     {
+      "number": 1216,
+      "title": "[CURVES-2] Curves dialog with a curve editor, Adjustments menu and Ctrl+Shift+M",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1216",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-27T17:41:34+00:00",
+      "closed": "2026-12-27T18:27:02+00:00",
+      "cycle_hours": 0.76
+     },
+     {
+      "number": 1219,
+      "title": "[SQUAREBLUR] Effects \u2192 Blurs \u2192 Square Blur",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1219",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-27T18:43:04+00:00",
+      "closed": "2026-12-27T19:53:06+00:00",
+      "cycle_hours": 1.17
+     },
+     {
+      "number": 1220,
+      "title": "[FRAGMENT] Effects \u2192 Blurs \u2192 Fragment",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1220",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-27T19:53:38+00:00",
+      "closed": "2026-12-27T21:16:02+00:00",
+      "cycle_hours": 1.37
+     },
+     {
+      "number": 1221,
+      "title": "[SURFACEBLUR] Effects \u2192 Blurs \u2192 Surface Blur",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1221",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-27T21:16:26+00:00",
+      "closed": "2026-12-27T22:24:47+00:00",
+      "cycle_hours": 1.14
+     },
+     {
+      "number": 1222,
+      "title": "[SKETCHBLUR] Effects \u2192 Blurs \u2192 Sketch Blur",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1222",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-27T22:25:10+00:00",
+      "closed": "2026-12-27T23:25:53+00:00",
+      "cycle_hours": 1.01
+     },
+     {
+      "number": 1223,
+      "title": "[BOKEHBLUR] Effects \u2192 Blurs \u2192 Bokeh Blur",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1223",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-27T23:26:15+00:00",
+      "closed": "2026-12-28T01:16:30+00:00",
+      "cycle_hours": 1.84
+     },
+     {
+      "number": 1231,
+      "title": "[AUTOLEVEL] Adjustments \u2192 Auto-Level with Ctrl+Shift+L",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1231",
+      "questions": 1,
+      "owner_pings": 0,
+      "started": "2026-12-28T01:16:56+00:00",
+      "closed": "2026-12-29T00:38:57+00:00",
+      "cycle_hours": 23.37
+     },
+     {
+      "number": 1145,
+      "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1145",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-27T06:23:19+00:00",
+      "closed": "2026-12-29T00:39:01+00:00",
+      "cycle_hours": 42.26
+     },
+     {
+      "number": 1093,
+      "title": "[FX-HIDDEN] Adjustments keep the hidden color under fully transparent pixels",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1093",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-26T09:06:03+00:00",
+      "closed": "2026-12-29T02:42:41+00:00",
+      "cycle_hours": 65.61
+     },
+     {
+      "number": 1238,
+      "title": "[AUTOLEVEL-2] Auto-Level skips the render when nothing would change",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1238",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-28T01:54:32+00:00",
+      "closed": "2026-12-29T03:19:20+00:00",
+      "cycle_hours": 25.41
+     },
+     {
+      "number": 1247,
+      "title": "[OPEN-1] Cap empty tile records when opening a project",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1247",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-29T01:04:10+00:00",
+      "closed": "2026-12-29T03:32:20+00:00",
+      "cycle_hours": 2.47
+     },
+     {
+      "number": 1246,
+      "title": "[MSEL-4] Move Selection skips history when the area is unchanged",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1246",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-29T01:04:06+00:00",
+      "closed": "2026-12-29T03:53:53+00:00",
+      "cycle_hours": 2.83
+     },
+     {
+      "number": 1245,
+      "title": "[FX-NOISE] Reduce Noise weights neighbors by alpha",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1245",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-29T03:01:16+00:00",
+      "closed": "2026-12-29T04:21:07+00:00",
+      "cycle_hours": 1.33
+     },
+     {
+      "number": 1237,
+      "title": "[FX-FLOAT] Effects keep floating pixels staged until Apply",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1237",
+      "questions": 1,
+      "owner_pings": 0,
+      "started": "2026-12-28T01:54:32+00:00",
+      "closed": "2026-12-29T04:49:37+00:00",
+      "cycle_hours": 26.92
+     },
+     {
+      "number": 1252,
+      "title": "[GRAD-1] Gradient math in core: types, repeat, modes, smooth write",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1252",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-29T02:24:43+00:00",
+      "closed": "2026-12-29T05:13:06+00:00",
+      "cycle_hours": 2.81
+     },
+     {
+      "number": 1239,
+      "title": "[SHAPES-3] Arrow, Notched Arrow, Pentagon Arrow and Chevron Arrow shapes",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1239",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-28T06:28:11+00:00",
+      "closed": "2026-12-29T07:05:15+00:00",
+      "cycle_hours": 24.62
+     },
+     {
+      "number": 1248,
+      "title": "[OPEN-2] Open files in the background with Cancel",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1248",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-29T02:24:39+00:00",
+      "closed": "2026-12-29T07:05:31+00:00",
+      "cycle_hours": 4.68
+     },
+     {
+      "number": 1282,
+      "title": "[SHAPES-4] A / Shift+A cycle the shapes; kind changes stick during a drag",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1282",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-29T07:07:49+00:00",
+      "closed": "2026-12-29T07:46:53+00:00",
+      "cycle_hours": 0.65
+     },
+     {
+      "number": 1276,
+      "title": "GRAD-2: Gradient live edit in core (begin, adjust, commit, cancel)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1276",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-29T07:06:24+00:00",
+      "closed": "2026-12-29T08:18:01+00:00",
+      "cycle_hours": 1.19
+     },
+     {
+      "number": 1293,
+      "title": "ADJ-11: Exposure adjustment (Adjustments \u2192 Exposure\u2026)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1293",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-29T09:42:17+00:00",
+      "closed": "2026-12-29T10:23:02+00:00",
+      "cycle_hours": 0.68
+     },
+     {
+      "number": 1292,
+      "title": "GRAD-3: Gradient tool in the controller (drag, nubs, swap, snap, nudge, commit)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1292",
+      "questions": 2,
+      "owner_pings": 1,
+      "started": "2026-12-29T08:41:07+00:00",
+      "closed": "2026-12-29T11:02:22+00:00",
+      "cycle_hours": 2.35
+     },
+     {
+      "number": 1304,
+      "title": "ADJ-12: Temperature / Tint adjustment",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1304",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-29T10:40:31+00:00",
+      "closed": "2026-12-29T11:43:25+00:00",
+      "cycle_hours": 1.05
+     },
+     {
+      "number": 1308,
+      "title": "GRAD-4a: Gradient tool button, G key and unsaved-work state in the desktop",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1308",
+      "questions": 1,
+      "owner_pings": 0,
+      "started": "2026-12-29T11:43:43+00:00",
+      "closed": "2026-12-29T12:45:38+00:00",
+      "cycle_hours": 1.03
+     },
+     {
+      "number": 1315,
+      "title": "GRAD-4b: Gradient options bar (type, mode, repeat)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1315",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-29T13:40:24+00:00",
+      "closed": "2026-12-29T14:15:43+00:00",
+      "cycle_hours": 0.59
+     },
+     {
+      "number": 1275,
+      "title": "[A11Y] File prompts focus a visible button (Opening prompt's Cancel has no focus outline)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1275",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-29T03:01:38+00:00",
+      "closed": "2026-12-29T14:54:32+00:00",
+      "cycle_hours": 11.88
+     },
+     {
+      "number": 1318,
+      "title": "ADJ-13: Highlights / Shadows adjustment",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1318",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-29T17:40:39+00:00",
+      "closed": "2026-12-29T18:56:23+00:00",
+      "cycle_hours": 1.26
+     },
+     {
+      "number": 1324,
+      "title": "WHEEL-1: Color wheel right-click to the inactive slot and Ctrl/Alt/Shift modifiers",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1324",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-29T19:40:35+00:00",
+      "closed": "2026-12-29T20:21:01+00:00",
+      "cycle_hours": 0.67
+     }
+    ]
+   },
+   "window_days": 90,
+   "ok": true
   },
   "ci": {
    "window_days": 30,
@@ -8900,7 +9284,7 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": null,
+   "issues_closed": 381,
    "configured": true,
    "providers": {
     "openai": {
@@ -9191,7 +9575,7 @@
    "complete": true,
    "usd_30d": 594.94,
    "usd_7d": 322.32,
-   "usd_per_issue": null,
+   "usd_per_issue": 1.56,
    "openai_tokens": 23203106,
    "ok": true
   },
@@ -9225,10 +9609,10 @@
      "codex": 23,
      "claude": 37,
      "owner": 13,
-     "issues_closed": 0,
+     "issues_closed": 32,
      "questions": 0,
      "merged": 73,
-     "median_cycle_hours": null,
+     "median_cycle_hours": 2.98,
      "partial": false
     },
     {
@@ -9236,10 +9620,10 @@
      "codex": 36,
      "claude": 8,
      "owner": 0,
-     "issues_closed": 0,
+     "issues_closed": 36,
      "questions": 0,
      "merged": 44,
-     "median_cycle_hours": null,
+     "median_cycle_hours": 3.33,
      "partial": false
     },
     {
@@ -9247,10 +9631,10 @@
      "codex": 8,
      "claude": 12,
      "owner": 0,
-     "issues_closed": 0,
+     "issues_closed": 2,
      "questions": 0,
      "merged": 20,
-     "median_cycle_hours": null,
+     "median_cycle_hours": 105.52,
      "partial": false
     },
     {
@@ -9258,10 +9642,10 @@
      "codex": 61,
      "claude": 38,
      "owner": 1,
-     "issues_closed": 0,
+     "issues_closed": 66,
      "questions": 0,
      "merged": 100,
-     "median_cycle_hours": null,
+     "median_cycle_hours": 0.64,
      "partial": false
     },
     {
@@ -9269,10 +9653,10 @@
      "codex": 11,
      "claude": 5,
      "owner": 1,
-     "issues_closed": 0,
-     "questions": 0,
+     "issues_closed": 12,
+     "questions": 2,
      "merged": 17,
-     "median_cycle_hours": null,
+     "median_cycle_hours": 33.55,
      "partial": false
     },
     {
@@ -9280,10 +9664,10 @@
      "codex": 76,
      "claude": 29,
      "owner": 0,
-     "issues_closed": 0,
-     "questions": 0,
+     "issues_closed": 76,
+     "questions": 28,
      "merged": 105,
-     "median_cycle_hours": null,
+     "median_cycle_hours": 0.48,
      "partial": false
     },
     {
@@ -9291,10 +9675,10 @@
      "codex": 204,
      "claude": 64,
      "owner": 1,
-     "issues_closed": 0,
-     "questions": 0,
+     "issues_closed": 205,
+     "questions": 38,
      "merged": 269,
-     "median_cycle_hours": null,
+     "median_cycle_hours": 0.89,
      "partial": false
     },
     {
@@ -9302,10 +9686,10 @@
      "codex": 22,
      "claude": 12,
      "owner": 0,
-     "issues_closed": 0,
-     "questions": 0,
+     "issues_closed": 22,
+     "questions": 5,
      "merged": 34,
-     "median_cycle_hours": null,
+     "median_cycle_hours": 2.41,
      "partial": true
     }
    ],
@@ -9570,7 +9954,7 @@
     "codex": 441,
     "claude": 205,
     "owner": 21,
-    "issues_closed": 0,
+    "issues_closed": 451,
     "per_active_day": 18.5,
     "active_days": 36,
     "days": 61
