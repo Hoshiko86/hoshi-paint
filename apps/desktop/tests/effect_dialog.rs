@@ -179,7 +179,8 @@ fn auto_button(ui: &AppWindow) -> Option<i_slint_backend_testing::ElementHandle>
 }
 
 #[test]
-fn only_levels_shows_auto() {
+fn only_levels_shows_auto_and_histograms() {
+    use i_slint_backend_testing::{AccessibleRole, ElementHandle};
     let (ui, _state) = app();
     let dialog = ui.global::<EffectDialogState>();
     for id in [
@@ -189,9 +190,96 @@ fn only_levels_shows_auto() {
     ] {
         dialog.invoke_open(id.into());
         assert!(dialog.get_open_dialog());
+        assert_eq!(dialog.get_has_histogram(), id == "adjust.levels");
         assert_eq!(auto_button(&ui).is_some(), id == "adjust.levels");
+        for label in ["Input", "Output"] {
+            let visible = ElementHandle::find_by_accessible_label(&ui, label)
+                .any(|element| element.accessible_role() == Some(AccessibleRole::Image));
+            assert_eq!(visible, id == "adjust.levels");
+        }
         dialog.invoke_cancel();
     }
+}
+
+#[test]
+fn levels_solid_red_histogram_draws_red_and_overlapping_green_blue() {
+    let (ui, _state) = app();
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.invoke_open("adjust.levels".into());
+    let chart = dialog.get_input_histogram().to_rgba8().unwrap();
+    assert_eq!((chart.width(), chart.height()), (256, 128));
+    for (i, pixel) in chart.as_bytes().as_chunks::<4>().0.iter().enumerate() {
+        let expected = match i % 256 {
+            0 => [0, 255, 255, 255],
+            255 => [255, 0, 0, 255],
+            _ => [0; 4],
+        };
+        assert_eq!(*pixel, expected);
+    }
+}
+
+#[test]
+fn levels_reopens_with_empty_or_scaled_columns_for_the_new_source() {
+    use hoshi_core::{Document, PixelStore};
+    let (ui, state) = app();
+    let dialog = ui.global::<EffectDialogState>();
+    let clear = Color::rgba(255, 255, 255, 0);
+    state.borrow_mut().new_image(4, 1, 96., clear).unwrap();
+    refresh_workspace(&ui, &state);
+    dialog.invoke_open("adjust.levels".into());
+    let empty = dialog.get_input_histogram().to_rgba8().unwrap();
+    assert!(empty.as_bytes().iter().all(|&byte| byte == 0));
+    dialog.invoke_cancel();
+
+    let gray = Color::rgba(80, 80, 80, 255);
+    let pixels = PixelStore::from_vec(4, 1, vec![RED, RED, RED, gray]).unwrap();
+    state
+        .borrow_mut()
+        .replace_document(Document::from_pixels(4, 1, 96., pixels).unwrap());
+    refresh_workspace(&ui, &state);
+    dialog.invoke_open("adjust.levels".into());
+    let chart = dialog.get_input_histogram().to_rgba8().unwrap();
+    for (y, row) in chart
+        .as_slice()
+        .as_chunks::<256>()
+        .0
+        .iter()
+        .rev()
+        .enumerate()
+    {
+        let pixel = row[80];
+        let expected = if y < 43 { 255 } else { 0 };
+        assert_eq!([pixel.r, pixel.g, pixel.b, pixel.a], [expected; 4]);
+    }
+}
+
+#[test]
+fn levels_updates_only_output_and_cancel_discards_preview() {
+    let (ui, state) = app();
+    let original = Color::rgba(80, 110, 140, 255);
+    state.borrow_mut().new_image(4, 4, 96., original).unwrap();
+    refresh_workspace(&ui, &state);
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.invoke_open("adjust.levels".into());
+    let input = dialog.get_input_histogram().to_rgba8().unwrap();
+    let output = || dialog.get_output_histogram().to_rgba8().unwrap();
+    assert_eq!(input.as_bytes(), output().as_bytes());
+    dialog.invoke_edit_param(0, 50.);
+    let edited = output();
+    assert_ne!(edited.as_bytes(), input.as_bytes());
+    dialog.invoke_auto();
+    assert_ne!(output().as_bytes(), edited.as_bytes());
+    assert_eq!(
+        dialog.get_input_histogram().to_rgba8().unwrap().as_bytes(),
+        input.as_bytes()
+    );
+    dialog.invoke_cancel();
+    assert!(!dialog.get_has_histogram());
+    assert_eq!(
+        state.borrow().document().composite(true),
+        vec![original; 16]
+    );
+    assert_eq!(state.borrow().document().undo_len(), 0);
 }
 
 #[test]

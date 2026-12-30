@@ -61,7 +61,27 @@ component ParamControls inherits HorizontalLayout {
     }
 }
 
-export component EffectDialog inherits Rectangle {
+component Histogram inherits VerticalLayout {
+    in property <string> caption;
+    in property <image> chart;
+    spacing: 4px;
+    Text {
+        text: root.caption;
+        color: DesktopTheme.text;
+        horizontal-alignment: center;
+    }
+    Image {
+        source: root.chart;
+        height: 128px;
+        min-width: 0px;
+        horizontal-stretch: 1;
+        image-fit: fill;
+        accessible-role: image;
+        accessible-label: root.caption;
+    }
+}
+
+component EffectPanel inherits Rectangle {
     callback apply();
     callback cancel();
     accessible-role: groupbox;
@@ -89,6 +109,17 @@ export component EffectDialog inherits Rectangle {
                 text: EffectDialogState.title; color: DesktopTheme.text;
                 font-size: DesktopTheme.font-heading; font-weight: 700;
             }
+            if EffectDialogState.has-histogram: HorizontalLayout {
+                spacing: 16px;
+                Histogram {
+                    caption: DialogsText.effect-input-histogram;
+                    chart: EffectDialogState.input-histogram;
+                }
+                Histogram {
+                    caption: DialogsText.effect-output-histogram;
+                    chart: EffectDialogState.output-histogram;
+                }
+            }
             for param[index] in EffectDialogState.rows: ParamControls {
                 spec: param;
                 edit(value) => { EffectDialogState.edit-param(index, value); }
@@ -114,5 +145,22 @@ export component EffectDialog inherits Rectangle {
                 }
             }
         }
+    }
+}
+
+export component EffectDialog inherits Rectangle {
+    callback apply();
+    callback cancel();
+    preferred-height: panel.preferred-height;
+    // The centered host caps its width at 480px. Use the available side
+    // margins for two 256px charts, their gap and the panel padding.
+    panel := EffectPanel {
+        width: EffectDialogState.has-histogram
+            ? min(568px, root.width + 2 * max(0px, root.x - 12px))
+            : root.width;
+        x: (root.width - self.width) / 2;
+        height: root.height;
+        apply => { root.apply(); }
+        cancel => { root.cancel(); }
     }
 }

@@ -551,6 +551,10 @@ fn levels_auto_reads_the_effect_source_without_changing_preview_or_history() {
     let undo = c.document().undo_len();
     let source = c.document().effect_source().unwrap();
     assert_eq!(
+        c.effect_histogram().unwrap(),
+        hoshi_core::effects::rgb_histogram(&source)
+    );
+    assert_eq!(
         c.levels_auto_params().unwrap(),
         hoshi_core::effects::levels_auto_params(&source)
     );

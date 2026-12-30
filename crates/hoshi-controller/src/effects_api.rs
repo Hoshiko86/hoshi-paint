@@ -2,6 +2,12 @@ use super::{Controller, ControllerError, EditState, ParallelRenderer};
 use hoshi_core::effects::{Effect, Params, auto_level_effect, auto_level_params, defaults};
 
 impl Controller {
+    /// Counts visible source pixels without changing the active effect preview or history.
+    pub fn effect_histogram(&self) -> Result<hoshi_core::effects::RgbHistogram, ControllerError> {
+        let source = self.document.effect_source()?;
+        Ok(hoshi_core::effects::rgb_histogram(&source))
+    }
+
     /// Computes shared Levels endpoints from the active source without changing its preview.
     pub fn levels_auto_params(&self) -> Result<Params, ControllerError> {
         let source = self.document.effect_source()?;

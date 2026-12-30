@@ -11,6 +11,8 @@ catalog_keys! {
         anchor_top_left => set_anchor_top_left,
         anchor_top_right => set_anchor_top_right,
         effect_auto => set_effect_auto,
+        effect_input_histogram => set_effect_input_histogram,
+        effect_output_histogram => set_effect_output_histogram,
         file_operation_failed => set_file_operation_failed,
         image_background => set_image_background,
         image_edit_note => set_image_edit_note,

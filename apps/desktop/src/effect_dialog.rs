@@ -6,9 +6,11 @@ use crate::{
 use hoshi_controller::{Controller, ControllerError};
 use hoshi_core::convert::{index_f64, saturating_i32, saturating_usize, unit_f32};
 use hoshi_core::effects::{
-    Effect, ParamKind, ParamSpec, ParamValue, adjustments, defaults, effects, validate,
+    Effect, ParamKind, ParamSpec, ParamValue, RgbHistogram, adjustments, defaults, effects,
+    levels_output_histogram, validate,
 };
-use slint::{ComponentHandle, Model, ModelRc, VecModel};
+use slint::{ComponentHandle, Image, Model, ModelRc, Rgba8Pixel, SharedPixelBuffer, VecModel};
+use std::rc::Rc;
 
 fn registry() -> impl Iterator<Item = &'static dyn Effect> {
     adjustments()
@@ -263,7 +265,37 @@ fn apply(controller: &mut Controller) -> Result<(), ControllerError> {
         .inspect_err(|_| controller.cancel_effect())
 }
 
-fn edit(ui: &AppWindow, state: &SharedController, index: usize, input: f32) {
+fn histogram_image(histogram: &RgbHistogram) -> Image {
+    let mut image = SharedPixelBuffer::<Rgba8Pixel>::new(256, 128);
+    let max = u128::from(histogram.max());
+    if max != 0 {
+        let pixels = image.make_mut_slice();
+        for (channel, bins) in histogram.bins.iter().enumerate() {
+            for (x, &count) in bins.iter().enumerate() {
+                // Widen before scaling even the largest sparse background.
+                let height = (u128::from(count) * 128).div_ceil(max);
+                let column = pixels.iter_mut().skip(x).step_by(256).rev();
+                for (pixel, _) in column.zip(0..height) {
+                    match channel {
+                        0 => pixel.r = 255,
+                        1 => pixel.g = 255,
+                        _ => pixel.b = 255,
+                    }
+                    pixel.a = 255;
+                }
+            }
+        }
+    }
+    Image::from_rgba8(image)
+}
+
+fn edit(
+    ui: &AppWindow,
+    state: &SharedController,
+    index: usize,
+    input: f32,
+    histogram: Option<&RgbHistogram>,
+) {
     let dialog = ui.global::<EffectDialogState>();
     let mut rows: Vec<_> = dialog.get_rows().iter().collect();
     let Some(changed) = rows.get_mut(index) else {
@@ -273,7 +305,7 @@ fn edit(ui: &AppWindow, state: &SharedController, index: usize, input: f32) {
         return;
     }
     changed.value = input;
-    if preview_edit(ui, state, &mut rows, Some(index)) {
+    if preview_edit(ui, state, &mut rows, Some(index), histogram) {
         let model = dialog.get_rows();
         for (i, row) in rows.into_iter().enumerate() {
             if i == index || model.row_data(i).is_some_and(|old| old.value != row.value) {
@@ -292,7 +324,7 @@ pub(super) fn preview(
     state: &SharedController,
     rows: &mut [EffectParamRow],
 ) -> bool {
-    preview_edit(ui, state, rows, None)
+    preview_edit(ui, state, rows, None, None)
 }
 
 fn preview_edit(
@@ -300,6 +332,7 @@ fn preview_edit(
     state: &SharedController,
     rows: &mut [EffectParamRow],
     changed: Option<usize>,
+    histogram: Option<&RgbHistogram>,
 ) -> bool {
     let dialog = ui.global::<EffectDialogState>();
     if !dialog.get_open_dialog() {
@@ -343,15 +376,23 @@ fn preview_edit(
             row.value = unit_f32(number);
         }
     }
-    run(ui, state, |c| c.set_effect_params(params))
+    let output = histogram.map(|h| levels_output_histogram(h, &params));
+    if !run(ui, state, |c| c.set_effect_params(params)) {
+        return false;
+    }
+    if let Some(output) = output {
+        dialog.set_output_histogram(histogram_image(&output));
+    }
+    true
 }
 
-fn levels_auto(ui: &AppWindow, state: &SharedController) {
+fn levels_auto(ui: &AppWindow, state: &SharedController, histogram: &RgbHistogram) {
     let dialog = ui.global::<EffectDialogState>();
     if !dialog.get_open_dialog() || dialog.get_effect_id() != "adjust.levels" {
         return;
     }
     let mut rows: Vec<_> = dialog.get_rows().iter().collect();
+    let mut output = None;
     let updated = run(ui, state, |controller| {
         let params = controller.levels_auto_params()?;
         for (index, row) in rows.iter_mut().enumerate() {
@@ -363,11 +404,48 @@ fn levels_auto(ui: &AppWindow, state: &SharedController) {
                 row.value = f32::from(value);
             }
         }
+        output = Some(levels_output_histogram(histogram, &params));
         controller.set_effect_params(params)
     });
-    if updated {
+    if updated && let Some(output) = output {
+        dialog.set_output_histogram(histogram_image(&output));
         dialog.set_rows(ModelRc::new(VecModel::from(rows)));
     }
+}
+
+// The dialog owns its source through the two preview callbacks until close.
+fn bind_edits(ui: &AppWindow, state: &SharedController, histogram: Option<RgbHistogram>) {
+    let dialog = ui.global::<EffectDialogState>();
+    let histogram = histogram.map(Rc::new);
+    dialog.set_has_histogram(histogram.is_some());
+    if let Some(source) = histogram.clone() {
+        // Default Levels is the identity, so the initial images share storage.
+        let image = histogram_image(&source);
+        dialog.set_input_histogram(image.clone());
+        dialog.set_output_histogram(image);
+        let (weak, controller) = (ui.as_weak(), state.clone());
+        dialog.on_auto(move || {
+            if let Some(ui) = weak.upgrade() {
+                levels_auto(&ui, &controller, &source);
+            }
+        });
+    }
+    let (weak, controller) = (ui.as_weak(), state.clone());
+    dialog.on_edit_param(move |index, input| {
+        if let (Some(ui), Ok(index)) = (weak.upgrade(), usize::try_from(index)) {
+            edit(&ui, &controller, index, input, histogram.as_deref());
+        }
+    });
+}
+
+fn close(ui: &AppWindow) {
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.set_open_dialog(false);
+    dialog.on_edit_param(|_, _| {});
+    dialog.on_auto(|| {});
+    dialog.set_has_histogram(false);
+    dialog.set_input_histogram(Image::default());
+    dialog.set_output_histogram(Image::default());
 }
 
 /// Binds the effect entry point and the modal preview lifecycle.
@@ -421,8 +499,12 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
             return;
         };
         let schema = effect.schema();
+        let mut histogram = None;
         let started = run(&ui, &controller, |c| {
             c.begin_effect(effect, defaults(schema))?;
+            if id == "adjust.levels" {
+                histogram = Some(c.effect_histogram().inspect_err(|_| c.cancel_effect())?);
+            }
             if schema.is_empty() {
                 apply(c)?;
             }
@@ -443,26 +525,15 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
         dialog.set_has_curves(rows.iter().any(|r| r.kind == EffectParamKind::Curve));
         dialog.set_rows(ModelRc::new(VecModel::from(rows)));
         curve_editor::refresh(&dialog);
+        bind_edits(&ui, &controller, histogram);
         dialog.set_open_dialog(true);
-    });
-    let (weak, controller) = (ui.as_weak(), state.clone());
-    dialog.on_auto(move || {
-        if let Some(ui) = weak.upgrade() {
-            levels_auto(&ui, &controller);
-        }
-    });
-    let (weak, controller) = (ui.as_weak(), state.clone());
-    dialog.on_edit_param(move |index, input| {
-        if let (Some(ui), Ok(index)) = (weak.upgrade(), usize::try_from(index)) {
-            edit(&ui, &controller, index, input);
-        }
     });
     let (weak, controller) = (ui.as_weak(), state.clone());
     dialog.on_apply(move || {
         if let Some(ui) = weak.upgrade()
             && ui.global::<EffectDialogState>().get_open_dialog()
         {
-            ui.global::<EffectDialogState>().set_open_dialog(false);
+            close(&ui);
             run(&ui, &controller, apply);
         }
     });
@@ -471,7 +542,7 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
         if let Some(ui) = weak.upgrade()
             && ui.global::<EffectDialogState>().get_open_dialog()
         {
-            ui.global::<EffectDialogState>().set_open_dialog(false);
+            close(&ui);
             run(&ui, &state, |c| {
                 c.cancel_effect();
                 Ok(())

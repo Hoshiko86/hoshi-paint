@@ -921,6 +921,55 @@ fn levels_values([lo, hi, olo, ohi]: [i32; 4], gamma: f64) -> [ParamValue; 8] {
 }
 
 #[test]
+fn histogram_counts_visible_channels_and_sparse_background() {
+    let mut sparse = PixelStore::new(300, 1, Color::rgba(10, 20, 30, 255));
+    sparse.set(0, 0, Color::rgba(40, 20, 50, 1)).unwrap();
+    sparse.set(1, 0, Color::rgba(10, 20, 30, 0)).unwrap();
+    let mut dense = PixelStore::new(300, 1, Color::rgba(0, 0, 0, 0));
+    for x in 0..300 {
+        dense.set(x, 0, sparse.get(x, 0)).unwrap();
+    }
+    assert!(sparse.tile_positions().count() < dense.tile_positions().count());
+    let histogram = effects::rgb_histogram(&sparse);
+    assert_eq!(histogram, effects::rgb_histogram(&dense));
+    let mut expected = [[0; 256]; 3];
+    expected[0][10] = 298;
+    expected[0][40] = 1;
+    expected[1][20] = 299;
+    expected[2][30] = 298;
+    expected[2][50] = 1;
+    assert_eq!(histogram.bins, expected);
+    assert_eq!(histogram.max(), 299);
+}
+
+#[test]
+fn levels_histogram_matches_adjusted_pixels_and_respects_channel_switches() {
+    let op = adjustments()[6];
+    let pixels: Vec<_> = (0..=255)
+        .map(|v| Color::rgba(v, v / 2, 255 - v, v))
+        .collect();
+    let source = PixelStore::from_vec(256, 1, pixels.clone()).unwrap();
+    let input = effects::rgb_histogram(&source);
+    assert_eq!(
+        effects::levels_output_histogram(&input, &defaults(op.schema())),
+        input
+    );
+
+    let mut values = levels_values([50, 200, 0, 255], 1.);
+    let params = validate(op.schema(), &values).unwrap();
+    let adjusted = pixels.into_iter().map(|c| op.apply(&params, c)).collect();
+    let result = PixelStore::from_vec(256, 1, adjusted).unwrap();
+    let output = effects::levels_output_histogram(&input, &params);
+    assert_eq!(output, effects::rgb_histogram(&result));
+
+    values[6] = Bool(false);
+    values[7] = Bool(false);
+    let red = effects::levels_output_histogram(&input, &validate(op.schema(), &values).unwrap());
+    assert_eq!(red.bins[0], output.bins[0]);
+    assert_eq!(red.bins[1..], input.bins[1..]);
+}
+
+#[test]
 fn levels_auto_pools_visible_channels_and_resets_other_controls() {
     let source = PixelStore::from_vec(
         3,

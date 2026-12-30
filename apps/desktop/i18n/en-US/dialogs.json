@@ -1,5 +1,7 @@
 {
   "effect_auto": "&Auto",
+  "effect_input_histogram": "Input",
+  "effect_output_histogram": "Output",
   "effect_title_brightness_contrast": "Brightness / Contrast",
   "effect_param_brightness": "Brightness",
   "effect_param_contrast": "Contrast",
