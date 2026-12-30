@@ -1,6 +1,6 @@
 # Paint.NET parity inventory
 
-As of **2026-12-29**. Compares Paint.NET **5.2** (released 2026-11-10) with Hoshi
+As of **2026-12-30**. Compares Paint.NET **5.2** (released 2026-11-10) with Hoshi
 Paint at current `main` (the Slint desktop app `apps/desktop`, ADR 0006, + `hoshi-core` + `hoshi-controller`).
 
 Hoshi Paint is *inspired by* Paint.NET's workflow. It is an original
@@ -243,8 +243,8 @@ runner for slow previews (tracker #561).
 | Hue / Saturation | Ctrl+Shift+U; hue, saturation, lightness | ✅ | Adjustments menu, dialog and Ctrl+Shift+U (#1076, #1080) |
 | Invert Alpha | Ctrl+Alt+I | ✅ | Adjustments menu and Ctrl+Alt+I (#875, #1077) |
 | Invert Colors | Ctrl+Shift+I | ✅ | Adjustments menu and Ctrl+Shift+I (#1077) |
-| Levels | Ctrl+L; per-channel input/output/gamma, Auto | 🟡 | Menu, dialog and Ctrl+L; input/output/gamma per R/G/B (#1092). No Auto button or histogram |
-| Posterize | Ctrl+Shift+P; 2–64 levels; alpha (5.0) | 🟡 | Menu, dialog and Ctrl+Shift+P; R/G/B levels (#1052, #1077). No alpha channel option |
+| Levels | Ctrl+L; per-channel input/output/gamma, Auto | ✅ | Menu, dialog and Ctrl+L; input/output/gamma per R/G/B (#1092), Auto button (#1328), input and output histograms (#1334) |
+| Posterize | Ctrl+Shift+P; 2–64 levels; alpha (5.0) | 🟡 | Menu, dialog and Ctrl+Shift+P; R/G/B levels with Linked checkbox (#1052, #1077, #1332). No alpha channel option |
 | Sepia | Ctrl+Shift+E; intensity (5.0) | ✅ | Menu, intensity dialog and Ctrl+Shift+E (#1052, #1077) |
 | Temperature and Tint (5.0) | | ✅ | Adjustments → Temperature / Tint… with live preview (#1305) |
 
@@ -519,14 +519,14 @@ Counts are per table row in each area. Hoshi-only extras are not counted.
 | View | 2 | 8 | 1 | 3 | 14 |
 | Image menu | 4 | 4 | 0 | 1 | 9 |
 | Layers (incl. blend modes) | 11 | 1 | 2 | 3 | 17 |
-| Adjustments | 12 | 2 | 0 | 0 | 14 |
+| Adjustments | 13 | 1 | 0 | 0 | 14 |
 | Effects | 14 | 4 | 0 | 32 | 50 |
 | Colors & palettes | 10 | 2 | 0 | 0 | 12 |
 | History | 8 | 0 | 0 | 0 | 8 |
 | File formats | 3 | 11 | 0 | 11 | 25 |
 | Settings, shortcuts, plugins | 3 | 4 | 1 | 9 | 17 |
 | Platform | 4 | 3 | 1 | 4 | 12 |
-| **Total** | **97** | **53** | **8** | **67** | **225** |
+| **Total** | **98** | **52** | **8** | **67** | **225** |
 
 The largest gaps (2026-12-28), in the order planned:
 1. **Selections in the UI** (#52): Move Selection (#1206), Rectangle (#610, #944), Lasso (#919), Ellipse (#812) and Magic Wand (#851, #853) selection tools, Cut/Copy/Paste and the paste variants (#855, #859, #897, #907, #989), Copy/Paste Selection (#984), Erase/Fill/Crop to Selection (#751), Move Pixels, marching ants and the Edit menu's selection commands have shipped (#469, #453, #484).
