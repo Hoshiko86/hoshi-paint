@@ -62,6 +62,7 @@ catalog_keys! {
         effect_param_input_low,
         effect_param_intensity,
         effect_param_lightness,
+        effect_param_linked,
         effect_param_luminosity,
         effect_param_mode,
         effect_param_output_high,

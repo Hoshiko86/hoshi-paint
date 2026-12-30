@@ -131,6 +131,7 @@ fn param_key(id: &str) -> &'static str {
         "red" => "effect_param_red",
         "green" => "effect_param_green",
         "blue" => "effect_param_blue",
+        "linked" => "effect_param_linked",
         "intensity" => "effect_param_intensity",
         "thickness" => "effect_param_thickness",
         "color_saturation" => "effect_param_color_saturation",
@@ -272,9 +273,12 @@ fn edit(ui: &AppWindow, state: &SharedController, index: usize, input: f32) {
         return;
     }
     changed.value = input;
-    if preview(ui, state, &mut rows) {
-        if let Some(row) = rows.into_iter().nth(index) {
-            dialog.get_rows().set_row_data(index, row);
+    if preview_edit(ui, state, &mut rows, Some(index)) {
+        let model = dialog.get_rows();
+        for (i, row) in rows.into_iter().enumerate() {
+            if i == index || model.row_data(i).is_some_and(|old| old.value != row.value) {
+                model.set_row_data(i, row);
+            }
         }
         if dialog.get_has_curves() {
             curve_editor::refresh(&dialog);
@@ -287,6 +291,15 @@ pub(super) fn preview(
     ui: &AppWindow,
     state: &SharedController,
     rows: &mut [EffectParamRow],
+) -> bool {
+    preview_edit(ui, state, rows, None)
+}
+
+fn preview_edit(
+    ui: &AppWindow,
+    state: &SharedController,
+    rows: &mut [EffectParamRow],
+    changed: Option<usize>,
 ) -> bool {
     let dialog = ui.global::<EffectDialogState>();
     if !dialog.get_open_dialog() {
@@ -302,7 +315,26 @@ pub(super) fn preview(
         .zip(rows.iter())
         .map(|(spec, row)| value(spec.kind, row))
         .collect::<Option<Vec<_>>>();
-    let Some(values) = values else { return false };
+    let Some(mut values) = values else {
+        return false;
+    };
+    if let Some(index) = changed
+        && let Some(link) = effect.param_link()
+    {
+        link.propagate(&mut values, index);
+        for &i in link.members {
+            let (Some(row), Some(&updated)) = (rows.get_mut(i), values.get(i)) else {
+                return false;
+            };
+            match updated {
+                ParamValue::Int(n) => row.value = unit_f32(f64::from(n)),
+                ParamValue::Float(n) => row.value = unit_f32(n),
+                ParamValue::Bool(on) => row.value = f32::from(on),
+                ParamValue::Choice(n) => row.value = unit_f32(index_f64(n)),
+                ParamValue::Curve(points) => curve_editor::set_points(row, points),
+            }
+        }
+    }
     let Ok(params) = validate(schema, &values) else {
         return false;
     };

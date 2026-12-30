@@ -102,6 +102,59 @@ fn temperature_tint_opens_at_zero_and_applies_one_history_entry() {
 }
 
 #[test]
+fn posterize_links_channels_for_preview_and_commits_once() {
+    let (ui, state) = app();
+    let original = Color::rgba(200, 100, 50, 255);
+    state.borrow_mut().new_image(4, 4, 96., original).unwrap();
+    refresh_workspace(&ui, &state);
+    let dialog = ui.global::<EffectDialogState>();
+    let values = || {
+        dialog
+            .get_rows()
+            .iter()
+            .map(|row| row.value)
+            .collect::<Vec<_>>()
+    };
+    dialog.invoke_open("adjust.posterize".into());
+    let rows = dialog.get_rows();
+    assert_eq!(rows.row_count(), 4);
+    let linked = rows.row_data(3).unwrap();
+    assert_eq!(linked.kind, EffectParamKind::Boolean);
+    assert_eq!(linked.label, "Linked");
+    assert_eq!(values(), [16., 16., 16., 1.]);
+
+    dialog.invoke_edit_param(0, 4.);
+    assert_eq!(values(), [4., 4., 4., 1.]);
+    let expected = vec![Color::rgba(255, 85, 0, 255); 16];
+    assert_eq!(state.borrow().document().composite(true), expected);
+    dialog.invoke_cancel();
+    assert_eq!(
+        state.borrow().document().composite(true),
+        vec![original; 16]
+    );
+    assert_eq!(state.borrow().document().undo_len(), 0);
+
+    dialog.invoke_open("adjust.posterize".into());
+    dialog.invoke_edit_param(3, 0.);
+    dialog.invoke_edit_param(0, 4.);
+    assert_eq!(values(), [4., 16., 16., 0.]);
+    assert_eq!(
+        state.borrow().document().composite(true),
+        vec![Color::rgba(255, 102, 51, 255); 16]
+    );
+    dialog.invoke_edit_param(3, 1.);
+    assert_eq!(values(), [4., 4., 4., 1.]);
+    assert_eq!(state.borrow().document().undo_len(), 0);
+    dialog.invoke_apply();
+    assert_eq!(state.borrow().document().composite(false), expected);
+    assert_eq!(state.borrow().document().undo_len(), 1);
+    assert_eq!(
+        ui.get_history_rows().row_data(1).unwrap().label,
+        "Posterize"
+    );
+}
+
+#[test]
 fn hue_saturation_opens_with_three_integer_defaults() {
     let (ui, _state) = app();
     let dialog = ui.global::<EffectDialogState>();

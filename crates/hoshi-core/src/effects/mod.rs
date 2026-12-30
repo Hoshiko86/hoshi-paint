@@ -124,6 +124,40 @@ pub enum ParamValue {
     Choice(usize),
 }
 
+/// A switch that keeps a group of parameters synchronized during editing.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ParamLink {
+    /// Index of the Boolean parameter that enables the link.
+    pub switch: usize,
+    /// Indices of parameters of one kind, in priority order.
+    pub members: &'static [usize],
+}
+
+impl ParamLink {
+    /// Copies an edited member to its peers, using the first member when enabled.
+    /// Disabled or incomplete groups and unrelated edits leave all values unchanged.
+    pub fn propagate(&self, values: &mut [ParamValue], changed: usize) {
+        if values.get(self.switch) != Some(&ParamValue::Bool(true))
+            || self.members.iter().any(|&i| i >= values.len())
+        {
+            return;
+        }
+        let source = if changed == self.switch {
+            self.members.first().copied()
+        } else {
+            self.members.contains(&changed).then_some(changed)
+        };
+        let Some(&value) = source.and_then(|i| values.get(i)) else {
+            return;
+        };
+        for &index in self.members {
+            if let Some(member) = values.get_mut(index) {
+                *member = value;
+            }
+        }
+    }
+}
+
 /// Values in schema order.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Params(Vec<ParamValue>, Vec<(usize, adjust::Spline)>);
@@ -262,6 +296,10 @@ pub trait PixelOp: Sync {
     }
     /// Parameter order and constraints.
     fn schema(&self) -> &'static [ParamSpec];
+    /// Optional synchronization rule for parameter edits.
+    fn param_link(&self) -> Option<ParamLink> {
+        None
+    }
     /// Transforms the stored RGBA channels using this operation's parameters.
     fn apply(&self, params: &Params, c: Color) -> Color;
 }
@@ -414,6 +452,10 @@ pub trait Effect: Sync {
     fn category(&self) -> Category;
     /// Parameter order and constraints.
     fn schema(&self) -> &'static [ParamSpec];
+    /// Optional synchronization rule for parameter edits.
+    fn param_link(&self) -> Option<ParamLink> {
+        None
+    }
     /// Source margin in pixels. Zero promises a position-independent pixel mapping.
     fn halo(&self, params: &Params) -> u32;
     /// Writes every output pixel using parameters validated against this schema.
@@ -439,6 +481,9 @@ impl PixelOp for &dyn PixelOp {
     fn schema(&self) -> &'static [ParamSpec] {
         (**self).schema()
     }
+    fn param_link(&self) -> Option<ParamLink> {
+        (**self).param_link()
+    }
     fn apply(&self, params: &Params, c: Color) -> Color {
         (**self).apply(params, c)
     }
@@ -456,6 +501,9 @@ impl<T: PixelOp> Effect for T {
     }
     fn schema(&self) -> &'static [ParamSpec] {
         PixelOp::schema(self)
+    }
+    fn param_link(&self) -> Option<ParamLink> {
+        PixelOp::param_link(self)
     }
     fn halo(&self, _: &Params) -> u32 {
         0
