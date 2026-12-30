@@ -8,6 +8,18 @@
   "codex_running": 0,
   "merge_line": [
    {
+    "pr": 1335,
+    "title": "Parity: Levels Auto and histograms, Posterize Linked",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1335",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": false,
+    "opened": "2026-12-30T23:38:52Z",
+    "since": "2026-12-30T23:38:56Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
+   {
     "pr": 1330,
     "title": "Merge gate: accepted audit findings stay open from the audit's own record",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1330",
@@ -21,7 +33,7 @@
    }
   ]
  },
- "generated": "2026-12-30T23:18:43+00:00",
+ "generated": "2026-12-30T23:39:08+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 0,
