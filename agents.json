@@ -11,11 +11,11 @@
     "pr": 1335,
     "title": "Parity: Levels Auto and histograms, Posterize Linked",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1335",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
+    "stage": "owner_merge",
+    "waits": "Ready: waits for your merge",
     "auto": false,
     "opened": "2026-12-30T23:38:52Z",
-    "since": "2026-12-30T23:38:56Z",
+    "since": "2026-12-30T23:40:09Z",
     "runner_wait_since": null,
     "blocks": []
    },
@@ -33,7 +33,7 @@
    }
   ]
  },
- "generated": "2026-12-30T23:39:08+00:00",
+ "generated": "2026-12-30T23:40:04+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 0,
