@@ -21,32 +21,11 @@
    }
   ]
  },
- "generated": "2026-12-31T22:15:03+00:00",
+ "generated": "2026-12-31T22:15:50+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
-  {
-   "issue": 1363,
-   "title": "SELFIX-2: Selection drags reserve memory before transforming",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1363",
-   "pr": 1364,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1364",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 842,
-   "elapsed_seconds": 842,
-   "started": "2026-12-31T22:01:01+00:00",
-   "finished": null,
-   "run_started": "2026-12-31T22:01:04Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/53045177385"
-  },
   {
    "issue": 1329,
    "title": "ADJ-15: Posterize Linked checkbox",
@@ -340,6 +319,27 @@
    "finished": "2026-12-31T21:53:36+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1362"
+  },
+  {
+   "issue": 1363,
+   "title": "SELFIX-2: Selection drags reserve memory before transforming",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1363",
+   "pr": 1364,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1364",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 858,
+   "elapsed_seconds": 858,
+   "started": "2026-12-31T22:01:01+00:00",
+   "finished": "2026-12-31T22:15:19+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1364"
   }
  ]
 }
