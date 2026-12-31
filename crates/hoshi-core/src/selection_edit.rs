@@ -39,11 +39,14 @@ impl Document {
     }
 
     /// Crops all layers to the selection, clearing uncovered pixels and deselecting.
-    /// Returns false when there is no selection.
+    /// Returns false when there is no selection or its bounds are empty.
     pub fn crop_to_selection(&mut self) -> Result<bool, Error> {
         let Some((left, top, right, bottom)) = self.selection_bounds() else {
             return Ok(false);
         };
+        if right <= left || bottom <= top {
+            return Ok(false);
+        }
         self.edit_selection(HistoryLabel::CropToSelection, |doc, next| {
             next.selection = None;
             // A full-canvas rectangle only needs to be deselected.

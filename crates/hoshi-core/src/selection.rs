@@ -204,7 +204,11 @@ impl Selection {
     }
 
     fn from_geometry(geometry: PolygonSet, canvas: (u32, u32)) -> Result<Option<Self>, Error> {
-        if geometry.is_empty() {
+        if geometry.is_empty()
+            || geometry
+                .bounds()
+                .is_some_and(|(left, top, right, bottom)| right <= left || bottom <= top)
+        {
             return Ok(None);
         }
         let points = geometry.contours().try_fold(0_usize, |total, contour| {
