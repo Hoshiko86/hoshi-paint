@@ -191,14 +191,17 @@ impl Selection {
 
     /// Transforms borrowed geometry and clips it to the original canvas.
     pub(crate) fn transformed(&self, t: &Affine) -> Result<Option<Self>, Error> {
-        let mut geometry = self.geometry.transformed(t)?;
+        let _copy = Self::reserve_geometry_points(&self.geometry)?;
+        let geometry = self.geometry.transformed(t)?;
         let (w, h) = (f64::from(self.canvas.0), f64::from(self.canvas.1));
         // ADR 0001 open question: Move Selection may retain off-canvas geometry in
         // Paint.NET. Floating always derives from its origin, so clipping is safe here.
         if geometry.bounds().is_some_and(|(left, top, right, bottom)| {
             left < 0.0 || top < 0.0 || right > w || bottom > h
         }) {
-            geometry = geometry.boolean(&PolygonSet::rect(0.0, 0.0, w, h)?, BoolOp::Intersect);
+            let _overlay = Self::reserve_wand_overlay(&geometry, None)?;
+            let clipped = geometry.boolean(&PolygonSet::rect(0.0, 0.0, w, h)?, BoolOp::Intersect);
+            return Self::from_geometry(clipped, self.canvas);
         }
         Self::from_geometry(geometry, self.canvas)
     }
@@ -211,14 +214,15 @@ impl Selection {
         {
             return Ok(None);
         }
+        let reservation = Self::reserve_geometry_points(&geometry)?;
+        Ok(Self::from_reserved_geometry(geometry, canvas, reservation))
+    }
+
+    fn reserve_geometry_points(geometry: &PolygonSet) -> Result<MemoryReservation, Error> {
         let points = geometry.contours().try_fold(0_usize, |total, contour| {
             total.checked_add(contour.len()).ok_or(Error::MemoryLimit)
         })?;
-        Ok(Self::from_reserved_geometry(
-            geometry,
-            canvas,
-            Self::reserve_points(points)?,
-        ))
+        Self::reserve_points(points)
     }
 
     /// Charges the point storage for all contours of one selection.

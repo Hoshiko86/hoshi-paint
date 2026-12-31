@@ -198,16 +198,12 @@ fn drag_excludes_other_edits_and_history_navigation() {
     assert!(doc.has_selection_drag());
 }
 
-#[test]
-fn failed_checkpoint_keeps_the_preview_for_retry() {
+fn in_budget_test_process(test: &str) -> bool {
     // Isolate the process-wide memory limit from concurrent tests.
     const CHILD: &str = "HOSHI_SELECTION_DRAG_BUDGET_TEST";
     if std::env::var_os(CHILD).is_none() {
         let output = std::process::Command::new(std::env::current_exe().unwrap())
-            .args([
-                "--exact",
-                "selection_drag::failed_checkpoint_keeps_the_preview_for_retry",
-            ])
+            .args(["--exact", test])
             .env(CHILD, "1")
             .output()
             .unwrap();
@@ -216,6 +212,55 @@ fn failed_checkpoint_keeps_the_preview_for_retry() {
             output.status.success() && stdout.contains("1 passed"),
             "{stdout}"
         );
+        return false;
+    }
+    true
+}
+
+#[test]
+fn failed_updates_keep_the_preview_and_release_scratch() {
+    if !in_budget_test_process(
+        "selection_drag::failed_updates_keep_the_preview_and_release_scratch",
+    ) {
+        return;
+    }
+
+    let mut doc = selected();
+    let baseline = hoshi_core::memory_usage();
+    let budget = hoshi_core::memory_budget();
+    // Both the copy and the result have four points. Clipping also
+    // budgets four outline segments and four canvas segments.
+    let outline = 4 * 16;
+    for (dx, overlay, bounds) in [(2., 0, (8, 6, 16, 10)), (-8., 8 * 1024, (0, 6, 6, 10))] {
+        doc.begin_selection_drag().unwrap();
+        doc.update_selection_drag_transform(Affine::translate(1., 2.))
+            .unwrap();
+        let preview = doc.selection_contours();
+        let used = hoshi_core::memory_usage();
+        let transform = Affine::translate(dx, 0.);
+        let peak = used + 2 * outline + overlay;
+        for limit in [used, used + outline, peak - 1] {
+            hoshi_core::configure_memory_budget(limit).unwrap();
+            let result = doc.update_selection_drag_transform(transform);
+            hoshi_core::configure_memory_budget(budget).unwrap();
+            assert_eq!(result, Err(Error::MemoryLimit));
+            assert_eq!(doc.selection_contours(), preview);
+            assert_eq!(hoshi_core::memory_usage(), used);
+        }
+        doc.update_selection_drag_transform(transform).unwrap();
+        hoshi_core::configure_memory_budget(peak).unwrap();
+        doc.update_selection_drag_transform(transform).unwrap();
+        hoshi_core::configure_memory_budget(budget).unwrap();
+        assert_eq!(doc.selection_bounds(), Some(bounds));
+        assert_eq!(hoshi_core::memory_usage(), used);
+        doc.cancel_selection_drag();
+        assert_eq!(hoshi_core::memory_usage(), baseline);
+    }
+}
+
+#[test]
+fn failed_checkpoint_keeps_the_preview_for_retry() {
+    if !in_budget_test_process("selection_drag::failed_checkpoint_keeps_the_preview_for_retry") {
         return;
     }
 
