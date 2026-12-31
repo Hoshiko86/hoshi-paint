@@ -1,11 +1,11 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
    {
     "pr": 1361,
@@ -16,6 +16,18 @@
     "auto": true,
     "opened": "2026-12-31T21:20:32Z",
     "since": "2026-12-31T21:20:58Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
+   {
+    "pr": 1362,
+    "title": "NOISE-1: Reduce Noise skips work at Strength 0",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1362",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-31T21:25:19Z",
+    "since": "2026-12-31T21:25:24Z",
     "runner_wait_since": null,
     "blocks": []
    },
@@ -33,11 +45,32 @@
    }
   ]
  },
- "generated": "2026-12-31T21:21:37+00:00",
+ "generated": "2026-12-31T21:25:35+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 2,
  "rows": [
+  {
+   "issue": 1358,
+   "title": "NOISE-1: Reduce Noise skips work at Strength 0",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1358",
+   "pr": 1362,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1362",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 16,
+   "elapsed_seconds": 16,
+   "started": "2026-12-31T21:25:19+00:00",
+   "finished": null,
+   "run_started": "2026-12-31T21:25:23Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/53040802086"
+  },
   {
    "issue": 1357,
    "title": "SELFIX-1: Zero-area selections can't crop to an empty image",
@@ -52,8 +85,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 65,
-   "elapsed_seconds": 65,
+   "active_seconds": 303,
+   "elapsed_seconds": 303,
    "started": "2026-12-31T21:20:32+00:00",
    "finished": null,
    "run_started": "2026-12-31T21:20:35Z",
