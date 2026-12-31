@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31T19:06:24+00:00",
+ "generated": "2026-12-31T20:05:50+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "54488e6",
  "metrics": {
@@ -9239,14 +9239,14 @@
     "warnings": 13,
     "items": [
      {
-      "id": "RUSTSEC-2026-0740",
-      "crate": "zbus",
-      "title": "One message can cut a program off from D-Bus or use up its memory"
-     },
-     {
       "id": "RUSTSEC-2026-0724",
       "crate": "zbus",
       "title": "A message with an unknown header field can cut a program off from D-Bus"
+     },
+     {
+      "id": "RUSTSEC-2026-0740",
+      "crate": "zbus",
+      "title": "One message can cut a program off from D-Bus or use up its memory"
      },
      {
       "id": "RUSTSEC-2026-0741",
