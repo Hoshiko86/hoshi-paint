@@ -435,6 +435,7 @@ fn apply_locale_and_hints(translations: Translations<'_>, localizer: &Localizer)
     translations.set_hint_switch_color_slot(hint(Command::SwitchColorSlot));
     translations.set_hint_swap_colors(hint(Command::SwapColors));
     translations.set_hint_cycle_shape(hint(Command::CycleShape { reverse: false }));
+    translations.set_hint_cycle_shape_back(hint(Command::CycleShape { reverse: true }));
     translations.set_hint_reset_colors(hint(Command::ResetColors));
     translations.set_hint_tools(hint(Command::TogglePanel(Panel::Tools)));
     let tool_hint = |tool: ToolId| {
@@ -638,6 +639,7 @@ mod tests {
             "hint-colors",
             "hint-commit",
             "hint-cycle-shape",
+            "hint-cycle-shape-back",
             "hint-eraser",
             "hint-gradient",
             "hint-history",
