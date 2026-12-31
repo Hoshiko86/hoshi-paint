@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-31T06:05:56+00:00",
+ "generated": "2026-12-31T07:06:10+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "9dd67b4",
+ "sha": "54488e6",
  "metrics": {
   "coverage": {
    "crates": [
@@ -48,7 +48,7 @@
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 850
+     "count": 852
     },
     {
      "kind": "UI (headless)",
@@ -66,7 +66,7 @@
      "count": 276
     }
    ],
-   "total": 1935,
+   "total": 1937,
    "ci": {
     "executed": 1691,
     "failures": 0,
@@ -569,7 +569,7 @@
    "done_percent": 43.6,
    "as_of": "2026-12-30",
    "doc_changed": "2026-12-30T23:42:10Z",
-   "merged_since": 9,
+   "merged_since": 10,
    "ok": true
   },
   "issues": {
@@ -643,28 +643,11 @@
     ]
    },
    "cycle": {
-    "closed": 371,
+    "closed": 372,
     "median_hours": 0.79,
     "p85_hours": 3.83,
-    "in_progress": [
-     {
-      "number": 1355,
-      "title": "PERF-ADJ-1: Exposure and Temperature / Tint use per-channel tables",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1355",
-      "started": "2026-12-31T05:40:28+00:00"
-     }
-    ],
+    "in_progress": [],
     "recent": [
-     {
-      "number": 1093,
-      "title": "[FX-HIDDEN] Adjustments keep the hidden color under fully transparent pixels",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1093",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-26T09:06:03+00:00",
-      "closed": "2026-12-29T02:42:41+00:00",
-      "cycle_hours": 65.61
-     },
      {
       "number": 1238,
       "title": "[AUTOLEVEL-2] Auto-Level skips the render when nothing would change",
@@ -954,6 +937,16 @@
       "started": "2026-12-31T04:40:26+00:00",
       "closed": "2026-12-31T05:39:13+00:00",
       "cycle_hours": 0.98
+     },
+     {
+      "number": 1355,
+      "title": "PERF-ADJ-1: Exposure and Temperature / Tint use per-channel tables",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1355",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-31T05:40:28+00:00",
+      "closed": "2026-12-31T06:23:05+00:00",
+      "cycle_hours": 0.71
      }
     ]
    },
@@ -1021,9 +1014,9 @@
     "last": "success"
    },
    "together": {
-    "merges": 280,
+    "merges": 281,
     "unseen": 114,
-    "percent": 40.7,
+    "percent": 40.6,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -1075,7 +1068,7 @@
     "last_break": "2026-12-21T21:19:05Z",
     "window_days": 30
    },
-   "red_first_try": 228,
+   "red_first_try": 226,
    "minutes": [
     {
      "job": "Linux",
@@ -1125,7 +1118,7 @@
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.24,
-    "merged": 291
+    "merged": 292
    },
    "ok": true
   },
@@ -9499,7 +9492,7 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 371,
+   "issues_closed": 372,
    "configured": true,
    "providers": {
     "openai": {
@@ -9790,7 +9783,7 @@
    "complete": true,
    "usd_30d": 606.8,
    "usd_7d": 275.37,
-   "usd_per_issue": 1.64,
+   "usd_per_issue": 1.63,
    "openai_tokens": 23939945,
    "ok": true
   },
@@ -9898,13 +9891,13 @@
     },
     {
      "week": "2026-12-28",
-     "codex": 33,
+     "codex": 34,
      "claude": 14,
      "owner": 0,
-     "issues_closed": 33,
+     "issues_closed": 34,
      "questions": 5,
-     "merged": 47,
-     "median_cycle_hours": 1.26,
+     "merged": 48,
+     "median_cycle_hours": 1.23,
      "partial": true
     }
    ],
@@ -10155,7 +10148,7 @@
     },
     {
      "date": "2026-12-31",
-     "merged": 8
+     "merged": 9
     }
    ],
    "best_weeks": [
@@ -10169,11 +10162,11 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 680,
-    "codex": 452,
+    "merged": 681,
+    "codex": 453,
     "claude": 207,
     "owner": 21,
-    "issues_closed": 462,
+    "issues_closed": 463,
     "per_active_day": 17.9,
     "active_days": 38,
     "days": 62

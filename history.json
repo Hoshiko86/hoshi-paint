@@ -888,7 +888,7 @@
  {
   "date": "2026-12-31",
   "coverage": 95.14,
-  "tests": 1935,
+  "tests": 1937,
   "mutation_score": 89.7,
   "parity": 55.1,
   "issues_clean": 87.1,
@@ -900,7 +900,7 @@
   "owner_inbox": 2,
   "spend_7d": 275.37,
   "visitors_14d": 180,
-  "merged_week": 47,
+  "merged_week": 48,
   "stars": 0
  }
 ]
