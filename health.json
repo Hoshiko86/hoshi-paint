@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31T22:05:49+00:00",
+ "generated": "2026-12-31T22:20:36+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "5cdf3ea",
  "metrics": {
@@ -621,7 +621,7 @@
    "done_percent": 43.6,
    "as_of": "2026-12-30",
    "doc_changed": "2026-12-30T23:42:10Z",
-   "merged_since": 13,
+   "merged_since": 14,
    "ok": true
   },
   "issues": {
@@ -695,28 +695,11 @@
     ]
    },
    "cycle": {
-    "closed": 363,
+    "closed": 364,
     "median_hours": 0.79,
     "p85_hours": 3.96,
-    "in_progress": [
-     {
-      "number": 1363,
-      "title": "SELFIX-2: Selection drags reserve memory before transforming",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1363",
-      "started": "2026-12-31T21:40:22+00:00"
-     }
-    ],
+    "in_progress": [],
     "recent": [
-     {
-      "number": 1245,
-      "title": "[FX-NOISE] Reduce Noise weights neighbors by alpha",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1245",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-29T03:01:16+00:00",
-      "closed": "2026-12-29T04:21:07+00:00",
-      "cycle_hours": 1.33
-     },
      {
       "number": 1237,
       "title": "[FX-FLOAT] Effects keep floating pixels staged until Apply",
@@ -1006,6 +989,16 @@
       "started": "2026-12-31T20:59:20+00:00",
       "closed": "2026-12-31T21:53:40+00:00",
       "cycle_hours": 0.91
+     },
+     {
+      "number": 1363,
+      "title": "SELFIX-2: Selection drags reserve memory before transforming",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1363",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-31T21:40:22+00:00",
+      "closed": "2026-12-31T22:15:23+00:00",
+      "cycle_hours": 0.58
      }
     ]
    },
@@ -1073,10 +1066,10 @@
     "last": "success"
    },
    "together": {
-    "merges": 284,
+    "merges": 285,
     "unseen": 115,
-    "percent": 40.5,
-    "unknown": 1,
+    "percent": 40.4,
+    "unknown": 0,
     "breaks": 2,
     "recent": [
      {
@@ -9558,7 +9551,7 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 363,
+   "issues_closed": 364,
    "configured": true,
    "providers": {
     "openai": {
@@ -9635,7 +9628,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 693,
+     "runs": 692,
      "price_since": "2026-12-21",
      "price_age_days": 10,
      "price_stale": false
@@ -9691,7 +9684,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 582,
+     "runs": 581,
      "tokens": null,
      "usd": null
     },
@@ -9849,7 +9842,7 @@
    "complete": true,
    "usd_30d": 609.53,
    "usd_7d": 278.1,
-   "usd_per_issue": 1.68,
+   "usd_per_issue": 1.67,
    "openai_tokens": 24071584,
    "ok": true
   },
@@ -9960,10 +9953,10 @@
      "codex": 38,
      "claude": 14,
      "owner": 0,
-     "issues_closed": 37,
+     "issues_closed": 38,
      "questions": 5,
      "merged": 52,
-     "median_cycle_hours": 1.05,
+     "median_cycle_hours": 1.04,
      "partial": true
     }
    ],
@@ -10232,7 +10225,7 @@
     "codex": 457,
     "claude": 207,
     "owner": 21,
-    "issues_closed": 466,
+    "issues_closed": 467,
     "per_active_day": 18.0,
     "active_days": 38,
     "days": 62
