@@ -1,12 +1,24 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
+   {
+    "pr": 1356,
+    "title": "PERF-ADJ-1: Exposure and Temperature / Tint use per-channel tables",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1356",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-31T06:09:50Z",
+    "since": "2026-12-31T06:09:53Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
    {
     "pr": 1330,
     "title": "Merge gate: accepted audit findings stay open from the audit's own record",
@@ -21,11 +33,32 @@
    }
   ]
  },
- "generated": "2026-12-31T05:41:09+00:00",
+ "generated": "2026-12-31T06:10:04+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 0,
+ "active": 1,
  "rows": [
+  {
+   "issue": 1355,
+   "title": "PERF-ADJ-1: Exposure and Temperature / Tint use per-channel tables",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1355",
+   "pr": 1356,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1356",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 14,
+   "elapsed_seconds": 14,
+   "started": "2026-12-31T06:09:50+00:00",
+   "finished": null,
+   "run_started": "2026-12-31T06:09:52Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52913697537"
+  },
   {
    "issue": 1326,
    "title": "ADJ-14: Levels dialog Auto button",
