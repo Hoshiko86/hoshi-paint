@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31T04:12:28+00:00",
+ "generated": "2026-12-31T04:27:22+00:00",
  "timezone": "America/Chicago",
  "jobs": [
   {
@@ -20,11 +20,11 @@
     "2026-12-31T11:40+00:00"
    ],
    "last": {
-    "at": "2026-12-31T03:05:48Z",
+    "at": "2026-12-31T04:05:41Z",
     "status": "completed",
     "conclusion": "success",
     "event": "workflow_dispatch",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52891220873"
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52898631478"
    }
   },
   {
@@ -54,21 +54,21 @@
    "what": "Refreshes the live Codex view. Also runs whenever an agent or CI run starts or ends.",
    "schedule": "Every 15 minutes",
    "next": [
-    "2026-12-31T04:15+00:00",
     "2026-12-31T04:30+00:00",
     "2026-12-31T04:45+00:00",
     "2026-12-31T05:00+00:00",
     "2026-12-31T05:15+00:00",
     "2026-12-31T05:30+00:00",
     "2026-12-31T05:45+00:00",
-    "2026-12-31T06:00+00:00"
+    "2026-12-31T06:00+00:00",
+    "2026-12-31T06:15+00:00"
    ],
    "last": {
-    "at": "2026-12-31T04:10:47Z",
+    "at": "2026-12-31T04:27:07Z",
     "status": "completed",
     "conclusion": "cancelled",
     "event": "workflow_run",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52899283180"
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52901326246"
    }
   },
   {
@@ -79,21 +79,21 @@
    "what": "Starts the next queued Codex task when a slot is free. Also runs after every merge and Codex run.",
    "schedule": "Every 15 minutes",
    "next": [
-    "2026-12-31T04:15+00:00",
     "2026-12-31T04:30+00:00",
     "2026-12-31T04:45+00:00",
     "2026-12-31T05:00+00:00",
     "2026-12-31T05:15+00:00",
     "2026-12-31T05:30+00:00",
     "2026-12-31T05:45+00:00",
-    "2026-12-31T06:00+00:00"
+    "2026-12-31T06:00+00:00",
+    "2026-12-31T06:15+00:00"
    ],
    "last": {
-    "at": "2026-12-31T04:11:02Z",
+    "at": "2026-12-31T04:27:00Z",
     "status": "completed",
     "conclusion": "success",
-    "event": "workflow_run",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52899313628"
+    "event": "workflow_dispatch",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52901312892"
    }
   },
   {

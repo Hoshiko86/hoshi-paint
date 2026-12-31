@@ -8,18 +8,6 @@
   "codex_running": 0,
   "merge_line": [
    {
-    "pr": 1352,
-    "title": "L10N-1: Decimal fields accept the locale decimal separator",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1352",
-    "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 3 more",
-    "auto": true,
-    "opened": "2026-12-31T04:10:43Z",
-    "since": "2026-12-31T04:10:59Z",
-    "runner_wait_since": "2026-12-31T04:11:09Z",
-    "blocks": []
-   },
-   {
     "pr": 1330,
     "title": "Merge gate: accepted audit findings stay open from the audit's own record",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1330",
@@ -33,7 +21,7 @@
    }
   ]
  },
- "generated": "2026-12-31T04:11:53+00:00",
+ "generated": "2026-12-31T04:26:43+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -44,20 +32,20 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1350",
    "pr": 1352,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1352",
-   "phase": "merging",
-   "label": "Merging",
+   "phase": "review",
+   "label": "PR open, waiting for review",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 70,
-   "elapsed_seconds": 70,
+   "active_seconds": 960,
+   "elapsed_seconds": 960,
    "started": "2026-12-31T04:10:43+00:00",
    "finished": null,
-   "run_started": "2026-12-31T04:10:46Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52899279314"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1352"
   },
   {
    "issue": 1326,
