@@ -1,6 +1,7 @@
 use hoshi_core::Color;
 use hoshi_desktop::{
-    AppWindow, EffectDialogState, EffectParamKind, SharedController, create_app, refresh_workspace,
+    AppWindow, EffectDialogState, EffectParamKind, ErrorsText, SharedController, create_app,
+    refresh_workspace,
 };
 use slint::{
     ComponentHandle, Model,
@@ -384,6 +385,93 @@ fn brightness_preview(ui: &AppWindow, state: &SharedController) -> Vec<Color> {
     assert_eq!(state.borrow().document().composite(true), preview);
     assert_eq!(state.borrow().document().undo_len(), 0);
     preview
+}
+
+fn history_app() -> (AppWindow, SharedController, tempfile::TempDir) {
+    let (ui, state) = app();
+    let directory = tempfile::tempdir().unwrap();
+    let mut document = hoshi_core::Document::new_with_background(4, 4, 96., RED).unwrap();
+    document.set_history_directory(directory.path()).unwrap();
+    state.borrow_mut().replace_document(document);
+    refresh_workspace(&ui, &state);
+    (ui, state, directory)
+}
+
+#[test]
+fn failed_apply_keeps_the_preview_and_rows_for_retry() {
+    let (ui, state, directory) = history_app();
+    let dialog = ui.global::<EffectDialogState>();
+    let preview = brightness_preview(&ui, &state);
+    let canvas = ui.get_canvas_image().to_rgba8().unwrap();
+    std::fs::remove_dir(directory.path()).unwrap();
+    key(&ui, Key::Return);
+
+    assert!(dialog.get_open_dialog() && ui.get_modal_visible());
+    assert!(!dialog.get_error().is_empty());
+    assert_eq!(
+        dialog.get_error(),
+        ui.global::<ErrorsText>().get_error_history_io()
+    );
+    let rows = dialog.get_rows();
+    assert_eq!(rows.row_count(), 2);
+    assert_eq!(rows.row_data(0).unwrap().value, 50.);
+    assert_eq!(rows.row_data(1).unwrap().value, 0.);
+    assert!(state.borrow().has_effect_preview());
+    assert_eq!(state.borrow().document().composite(true), preview);
+    assert_eq!(
+        ui.get_canvas_image().to_rgba8().unwrap().as_bytes(),
+        canvas.as_bytes()
+    );
+    assert_eq!(state.borrow().document().undo_len(), 0);
+
+    std::fs::create_dir(directory.path()).unwrap();
+    key(&ui, Key::Return);
+    assert!(!dialog.get_open_dialog() && !ui.get_modal_visible());
+    assert!(!state.borrow().has_effect_preview());
+    assert_eq!(state.borrow().document().composite(false), preview);
+    assert_eq!(state.borrow().document().undo_len(), 1);
+    assert_eq!(
+        ui.get_history_rows().row_data(1).unwrap().label,
+        "Brightness / Contrast"
+    );
+}
+
+#[test]
+fn failed_apply_allows_further_edits_and_cancel() {
+    let (ui, state, directory) = history_app();
+    let dialog = ui.global::<EffectDialogState>();
+    brightness_preview(&ui, &state);
+    directory.close().unwrap();
+    dialog.invoke_apply();
+    assert!(!dialog.get_error().is_empty());
+    dialog.invoke_edit_param(0, 101.);
+    assert!(!dialog.get_error().is_empty());
+    dialog.invoke_edit_param(0, 25.);
+    assert!(dialog.get_error().is_empty());
+    dialog.invoke_apply();
+    assert!(!dialog.get_error().is_empty());
+    dialog.invoke_cancel();
+    assert!(!dialog.get_open_dialog() && !ui.get_modal_visible());
+    assert!(dialog.get_error().is_empty());
+    assert!(!state.borrow().has_effect_preview());
+    assert_eq!(state.borrow().document().composite(true), vec![RED; 16]);
+    assert_eq!(state.borrow().document().undo_len(), 0);
+}
+
+#[test]
+fn failed_invert_discards_preview_and_reports_in_status_bar() {
+    let (ui, state, directory) = history_app();
+    directory.close().unwrap();
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.invoke_open("adjust.invert-colors".into());
+    assert!(!dialog.get_open_dialog() && !ui.get_modal_visible());
+    assert!(!state.borrow().has_effect_preview());
+    assert_eq!(state.borrow().document().composite(true), vec![RED; 16]);
+    assert_eq!(state.borrow().document().undo_len(), 0);
+    assert_eq!(
+        ui.get_status(),
+        ui.global::<ErrorsText>().get_error_history_io()
+    );
 }
 
 #[test]
