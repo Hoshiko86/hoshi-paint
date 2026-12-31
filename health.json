@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-31T05:05:58+00:00",
+ "generated": "2026-12-31T06:05:56+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "cc5434b",
+ "sha": "9dd67b4",
  "metrics": {
   "coverage": {
    "crates": [
@@ -53,7 +53,7 @@
     {
      "kind": "UI (headless)",
      "what": "desktop tests on Slint's testing backend",
-     "count": 558
+     "count": 559
     },
     {
      "kind": "Native smoke",
@@ -66,7 +66,7 @@
      "count": 276
     }
    ],
-   "total": 1934,
+   "total": 1935,
    "ci": {
     "executed": 1691,
     "failures": 0,
@@ -569,12 +569,12 @@
    "done_percent": 43.6,
    "as_of": "2026-12-30",
    "doc_changed": "2026-12-30T23:42:10Z",
-   "merged_since": 8,
+   "merged_since": 9,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 464,
+    "issues": 465,
     "with_questions": 60,
     "percent_clean": 87.1,
     "questions": 73,
@@ -643,28 +643,18 @@
     ]
    },
    "cycle": {
-    "closed": 370,
+    "closed": 371,
     "median_hours": 0.79,
-    "p85_hours": 3.94,
+    "p85_hours": 3.83,
     "in_progress": [
      {
-      "number": 1353,
-      "title": "SHAPEFIX-2: Shape picker tooltip shows A and Shift+A",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1353",
-      "started": "2026-12-31T04:40:26+00:00"
+      "number": 1355,
+      "title": "PERF-ADJ-1: Exposure and Temperature / Tint use per-channel tables",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1355",
+      "started": "2026-12-31T05:40:28+00:00"
      }
     ],
     "recent": [
-     {
-      "number": 1145,
-      "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1145",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-27T06:23:19+00:00",
-      "closed": "2026-12-29T00:39:01+00:00",
-      "cycle_hours": 42.26
-     },
      {
       "number": 1093,
       "title": "[FX-HIDDEN] Adjustments keep the hidden color under fully transparent pixels",
@@ -954,6 +944,16 @@
       "started": "2026-12-31T03:40:53+00:00",
       "closed": "2026-12-31T04:27:01+00:00",
       "cycle_hours": 0.77
+     },
+     {
+      "number": 1353,
+      "title": "SHAPEFIX-2: Shape picker tooltip shows A and Shift+A",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1353",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-31T04:40:26+00:00",
+      "closed": "2026-12-31T05:39:13+00:00",
+      "cycle_hours": 0.98
      }
     ]
    },
@@ -1021,9 +1021,9 @@
     "last": "success"
    },
    "together": {
-    "merges": 279,
+    "merges": 280,
     "unseen": 114,
-    "percent": 40.9,
+    "percent": 40.7,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -1075,7 +1075,7 @@
     "last_break": "2026-12-21T21:19:05Z",
     "window_days": 30
    },
-   "red_first_try": 229,
+   "red_first_try": 228,
    "minutes": [
     {
      "job": "Linux",
@@ -1125,7 +1125,7 @@
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.24,
-    "merged": 292
+    "merged": 291
    },
    "ok": true
   },
@@ -9499,25 +9499,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 370,
+   "issues_closed": 371,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 521.11,
+     "usd": 521.92,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 253.24
+       "usd": 253.59
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 184.95
+       "usd": 185.24
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 80.85
+       "usd": 81.01
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -9548,7 +9548,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 586
+     "runs": 588
     },
     "anthropic": {
      "billing": "subscription",
@@ -9576,7 +9576,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 710,
+     "runs": 712,
      "price_since": "2026-12-21",
      "price_age_days": 10,
      "price_stale": false
@@ -9592,9 +9592,9 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 368,
-     "tokens": 15368952,
-     "usd": 335.69
+     "runs": 370,
+     "tokens": 15450965,
+     "usd": 336.85
     },
     {
      "provider": "openai",
@@ -9602,7 +9602,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 86,
      "tokens": 2282260,
-     "usd": 49.85
+     "usd": 49.76
     },
     {
      "provider": "google",
@@ -9618,7 +9618,7 @@
      "label": "Auditor: independent audit (OpenAI)",
      "runs": 132,
      "tokens": 6206720,
-     "usd": 135.57
+     "usd": 135.31
     },
     {
      "provider": "google",
@@ -9632,7 +9632,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 597,
+     "runs": 599,
      "tokens": null,
      "usd": null
     },
@@ -9784,14 +9784,14 @@
     },
     {
      "date": "2026-12-31",
-     "usd": 6.88
+     "usd": 7.69
     }
    ],
    "complete": true,
-   "usd_30d": 605.99,
-   "usd_7d": 274.56,
+   "usd_30d": 606.8,
+   "usd_7d": 275.37,
    "usd_per_issue": 1.64,
-   "openai_tokens": 23857932,
+   "openai_tokens": 23939945,
    "ok": true
   },
   "throughput": {
@@ -9898,13 +9898,13 @@
     },
     {
      "week": "2026-12-28",
-     "codex": 32,
+     "codex": 33,
      "claude": 14,
      "owner": 0,
-     "issues_closed": 32,
+     "issues_closed": 33,
      "questions": 5,
-     "merged": 46,
-     "median_cycle_hours": 1.29,
+     "merged": 47,
+     "median_cycle_hours": 1.26,
      "partial": true
     }
    ],
@@ -10155,7 +10155,7 @@
     },
     {
      "date": "2026-12-31",
-     "merged": 7
+     "merged": 8
     }
    ],
    "best_weeks": [
@@ -10169,11 +10169,11 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 679,
-    "codex": 451,
+    "merged": 680,
+    "codex": 452,
     "claude": 207,
     "owner": 21,
-    "issues_closed": 461,
+    "issues_closed": 462,
     "per_active_day": 17.9,
     "active_days": 38,
     "days": 62
