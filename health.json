@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-30T23:06:09+00:00",
+ "generated": "2026-12-31T00:00:54+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "d98f3ce",
+ "sha": "8d450f9",
  "metrics": {
   "coverage": {
    "crates": [
@@ -9,32 +9,32 @@
      "package": "hoshi-core",
      "path": "crates/hoshi-core/",
      "floor": 96,
-     "lines": 14206,
-     "covered": 13910,
-     "percent": 97.92
+     "lines": 14315,
+     "covered": 14012,
+     "percent": 97.88
     },
     {
      "package": "hoshi-controller",
      "path": "crates/hoshi-controller/",
      "floor": 97,
-     "lines": 5430,
-     "covered": 5328,
+     "lines": 5438,
+     "covered": 5336,
      "percent": 98.12
     },
     {
      "package": "hoshi-desktop",
      "path": "apps/desktop/",
      "floor": 82,
-     "lines": 13221,
-     "covered": 12026,
-     "percent": 90.96
+     "lines": 13341,
+     "covered": 12137,
+     "percent": 90.98
     }
    ],
-   "percent": 95.15,
+   "percent": 95.14,
    "source": {
-    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52842184352",
-    "sha": "ee97cf2",
-    "date": "2026-12-30T21:19:46Z"
+    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52864134682",
+    "sha": "8d450f9",
+    "date": "2026-12-30T23:42:14Z"
    },
    "ok": true
   },
@@ -48,12 +48,12 @@
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 835
+     "count": 837
     },
     {
      "kind": "UI (headless)",
      "what": "desktop tests on Slint's testing backend",
-     "count": 545
+     "count": 548
     },
     {
      "kind": "Native smoke",
@@ -66,15 +66,15 @@
      "count": 276
     }
    ],
-   "total": 1906,
+   "total": 1911,
    "ci": {
-    "executed": 1677,
+    "executed": 1691,
     "failures": 0,
-    "seconds": 60.1,
+    "seconds": 47.7,
     "source": {
-     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52842184352",
-     "sha": "ee97cf2",
-     "date": "2026-12-30T21:19:46Z"
+     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52864134682",
+     "sha": "8d450f9",
+     "date": "2026-12-30T23:42:14Z"
     }
    },
    "ok": true
@@ -512,8 +512,8 @@
     },
     {
      "area": "Adjustments",
-     "done": 12,
-     "partial": 2,
+     "done": 13,
+     "partial": 1,
      "planned": 0,
      "missing": 0
     },
@@ -560,23 +560,23 @@
      "missing": 4
     }
    ],
-   "done": 97,
-   "partial": 53,
+   "done": 98,
+   "partial": 52,
    "planned": 8,
    "missing": 67,
    "rows": 225,
-   "percent": 54.9,
-   "done_percent": 43.1,
-   "as_of": "2026-12-29",
-   "doc_changed": "2026-12-29T23:42:09Z",
-   "merged_since": 3,
+   "percent": 55.1,
+   "done_percent": 43.6,
+   "as_of": "2026-12-30",
+   "doc_changed": "2026-12-30T23:42:10Z",
+   "merged_since": 1,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 456,
+    "issues": 457,
     "with_questions": 60,
-    "percent_clean": 86.8,
+    "percent_clean": 86.9,
     "questions": 73,
     "owner_pings": 26,
     "worst": [
@@ -643,28 +643,18 @@
     ]
    },
    "cycle": {
-    "closed": 371,
+    "closed": 370,
     "median_hours": 0.79,
-    "p85_hours": 3.83,
+    "p85_hours": 3.94,
     "in_progress": [
      {
-      "number": 1333,
-      "title": "ADJ-16: Levels dialog histograms",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1333",
-      "started": "2026-12-30T22:40:38+00:00"
+      "number": 1336,
+      "title": "GRADFIX-1: Commit a live gradient on undo, layer switch and paste",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1336",
+      "started": "2026-12-30T23:41:11+00:00"
      }
     ],
     "recent": [
-     {
-      "number": 1209,
-      "title": "[RADIALBLUR] Effects \u2192 Blurs \u2192 Radial Blur",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1209",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-27T15:39:56+00:00",
-      "closed": "2026-12-27T16:58:50+00:00",
-      "cycle_hours": 1.31
-     },
      {
       "number": 1216,
       "title": "[CURVES-2] Curves dialog with a curve editor, Adjustments menu and Ctrl+Shift+M",
@@ -954,6 +944,16 @@
       "started": "2026-12-30T21:51:05+00:00",
       "closed": "2026-12-30T22:35:03+00:00",
       "cycle_hours": 0.73
+     },
+     {
+      "number": 1333,
+      "title": "ADJ-16: Levels dialog histograms",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1333",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-30T22:40:38+00:00",
+      "closed": "2026-12-30T23:17:57+00:00",
+      "cycle_hours": 0.62
      }
     ]
    },
@@ -1021,9 +1021,9 @@
     "last": "success"
    },
    "together": {
-    "merges": 270,
+    "merges": 272,
     "unseen": 114,
-    "percent": 42.2,
+    "percent": 41.9,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -1075,42 +1075,42 @@
     "last_break": "2026-12-21T21:19:05Z",
     "window_days": 30
    },
-   "red_first_try": 233,
+   "red_first_try": 231,
    "minutes": [
     {
      "job": "Linux",
-     "median": 6.83,
-     "runs": 9
+     "median": 6.8,
+     "runs": 10
     },
     {
      "job": "Windows",
-     "median": 13.0,
-     "runs": 9
+     "median": 13.15,
+     "runs": 10
     },
     {
      "job": "ci-ok",
      "median": 0.07,
-     "runs": 9
+     "runs": 10
     },
     {
      "job": "coverage",
-     "median": 9.32,
-     "runs": 9
+     "median": 9.37,
+     "runs": 10
     },
     {
      "job": "macOS",
-     "median": 9.47,
-     "runs": 9
+     "median": 9.83,
+     "runs": 10
     },
     {
      "job": "plan",
      "median": 0.27,
-     "runs": 9
+     "runs": 10
     },
     {
      "job": "project-sync-tests",
      "median": 0.1,
-     "runs": 9
+     "runs": 10
     }
    ],
    "ok": true
@@ -1132,6 +1132,16 @@
   "auditor": {
    "window_days": 90,
    "audits": [
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1338#issuecomment-8238894137",
+     "result": "evaluated",
+     "commit": "e9466fcc337fe37fc9d07fb3c4fd8f03f7c09d1e",
+     "tokens": 85695,
+     "date": "2026-12-31T00:08:39Z",
+     "number": 1338,
+     "title": "GRADFIX-1: Commit a live gradient on undo, layer switch and paste",
+     "findings": 4
+    },
     {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1330#issuecomment-8235083701",
      "result": "evaluated",
@@ -2443,24 +2453,24 @@
      "findings": 6
     }
    ],
-   "evaluated": 131,
+   "evaluated": 132,
    "not_evaluated": 0,
    "severity": {
     "high": 70,
-    "medium": 240,
-    "low": 110
+    "medium": 243,
+    "low": 111
    },
    "novelty": {
-    "new_valid": 396,
+    "new_valid": 398,
     "new_invalid": 6,
-    "already_known": 18,
+    "already_known": 20,
     "unclear": 0
    },
    "dispositions": {
-    "accepted": 240,
+    "accepted": 241,
     "resolved": 2,
     "declined": 15,
-    "deferred": 163
+    "deferred": 166
    },
    "deferred_unfiled": 0,
    "owner_held": 0,
@@ -4048,9 +4058,65 @@
     {
      "id": "F5",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1330#issuecomment-8235083701"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1338#issuecomment-8238894137"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1338#issuecomment-8238894137"
     }
    ],
    "findings": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1338#issuecomment-8238894137",
+     "number": 1338,
+     "title": "GRADFIX-1: Commit a live gradient on undo, layer switch and paste",
+     "date": "2026-12-31T00:08:39Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1339,
+     "owner": false,
+     "summary": "The history hint says to \"commit or cancel\" a live gradient, but Cancel commits it and swallows a failed commit, so the hint's wording is misleading."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1338#issuecomment-8238894137",
+     "number": 1338,
+     "title": "GRADFIX-1: Commit a live gradient on undo, layer switch and paste",
+     "date": "2026-12-31T00:08:39Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "Undo with a live gradient that produces no pixel change makes commit_gradient return false, yet Undo still steps back and removes the preceding edit."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1338#issuecomment-8238894137",
+     "number": 1338,
+     "title": "GRADFIX-1: Commit a live gradient on undo, layer switch and paste",
+     "date": "2026-12-31T00:08:39Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1340,
+     "owner": false,
+     "summary": "A committed gradient truncates the redo branch before Undo's fallible disk restore, so an unreadable previous record leaves the gradient committed and the redo history lost."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1338#issuecomment-8238894137",
+     "number": 1338,
+     "title": "GRADFIX-1: Commit a live gradient on undo, layer switch and paste",
+     "date": "2026-12-31T00:08:39Z",
+     "severity": "low",
+     "disposition": "deferred",
+     "issue": 1341,
+     "owner": false,
+     "summary": "An oversized paste commits the live gradient and truncates redo before core rejects the clipboard dimensions."
+    },
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1330#issuecomment-8235083701",
@@ -9128,14 +9194,14 @@
     "warnings": 13,
     "items": [
      {
-      "id": "RUSTSEC-2026-0724",
-      "crate": "zbus",
-      "title": "A message with an unknown header field can cut a program off from D-Bus"
-     },
-     {
       "id": "RUSTSEC-2026-0740",
       "crate": "zbus",
       "title": "One message can cut a program off from D-Bus or use up its memory"
+     },
+     {
+      "id": "RUSTSEC-2026-0724",
+      "crate": "zbus",
+      "title": "A message with an unknown header field can cut a program off from D-Bus"
      },
      {
       "id": "RUSTSEC-2026-0741",
@@ -9433,29 +9499,29 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 371,
+   "issues_closed": 370,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 513.97,
+     "usd": 514.27,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 250.17
+       "usd": 250.51
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 181.68
+       "usd": 181.96
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 79.59
+       "usd": 79.74
       },
       {
        "item": "gpt-6.2-sol, cache writes",
-       "usd": 1.11
+       "usd": 0.82
       },
       {
        "item": "gpt-6.3-astra, input",
@@ -9463,11 +9529,11 @@
       },
       {
        "item": "gpt-6.2-sol, cached input",
-       "usd": 0.42
+       "usd": 0.31
       },
       {
        "item": "gpt-6.2-sol, output",
-       "usd": 0.22
+       "usd": 0.16
       },
       {
        "item": "gpt-6.2-sol, input",
@@ -9482,7 +9548,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 578
+     "runs": 580
     },
     "anthropic": {
      "billing": "subscription",
@@ -9505,14 +9571,14 @@
      "usage": {
       "usd": 63.36,
       "as_of": "2026-12-21",
-      "age_days": 9,
+      "age_days": 10,
       "stale": true
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 726,
+     "runs": 724,
      "price_since": "2026-12-21",
-     "price_age_days": 9,
+     "price_age_days": 10,
      "price_stale": false
     },
     "google": {
@@ -9526,9 +9592,9 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 361,
-     "tokens": 15075602,
-     "usd": 330.38
+     "runs": 362,
+     "tokens": 15114876,
+     "usd": 329.68
     },
     {
      "provider": "openai",
@@ -9536,7 +9602,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 86,
      "tokens": 2256090,
-     "usd": 49.44
+     "usd": 49.21
     },
     {
      "provider": "google",
@@ -9550,9 +9616,9 @@
      "provider": "openai",
      "role": "audit",
      "label": "Auditor: independent audit (OpenAI)",
-     "runs": 131,
-     "tokens": 6121025,
-     "usd": 134.14
+     "runs": 132,
+     "tokens": 6206720,
+     "usd": 135.38
     },
     {
      "provider": "google",
@@ -9566,7 +9632,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 612,
+     "runs": 610,
      "tokens": null,
      "usd": null
     },
@@ -9596,10 +9662,6 @@
     }
    ],
    "daily": [
-    {
-     "date": "2026-11-30",
-     "usd": 0.47
-    },
     {
      "date": "2026-12-01",
      "usd": 0.46
@@ -9718,14 +9780,18 @@
     },
     {
      "date": "2026-12-30",
-     "usd": 3.91
+     "usd": 4.64
+    },
+    {
+     "date": "2026-12-31",
+     "usd": 0.04
     }
    ],
    "complete": true,
-   "usd_30d": 598.85,
-   "usd_7d": 326.23,
-   "usd_per_issue": 1.61,
-   "openai_tokens": 23452717,
+   "usd_30d": 599.15,
+   "usd_7d": 267.72,
+   "usd_per_issue": 1.62,
+   "openai_tokens": 23577686,
    "ok": true
   },
   "throughput": {
@@ -9833,12 +9899,12 @@
     {
      "week": "2026-12-28",
      "codex": 25,
-     "claude": 13,
+     "claude": 14,
      "owner": 0,
-     "issues_closed": 24,
+     "issues_closed": 25,
      "questions": 5,
-     "merged": 38,
-     "median_cycle_hours": 2.41,
+     "merged": 39,
+     "median_cycle_hours": 2.35,
      "partial": true
     }
    ],
@@ -10085,7 +10151,11 @@
     },
     {
      "date": "2026-12-30",
-     "merged": 4
+     "merged": 5
+    },
+    {
+     "date": "2026-12-31",
+     "merged": 0
     }
    ],
    "best_weeks": [
@@ -10099,14 +10169,14 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 671,
+    "merged": 672,
     "codex": 444,
-    "claude": 206,
+    "claude": 207,
     "owner": 21,
-    "issues_closed": 453,
-    "per_active_day": 18.1,
+    "issues_closed": 454,
+    "per_active_day": 18.2,
     "active_days": 37,
-    "days": 61
+    "days": 62
    },
    "ok": true
   }
