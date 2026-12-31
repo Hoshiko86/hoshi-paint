@@ -894,13 +894,13 @@
   "issues_clean": 86.9,
   "cycle_median_hours": 0.79,
   "flaky_percent": 0.2,
-  "runner_wait_percent": 10.6,
+  "runner_wait_percent": 10.7,
   "main_green": 95.4,
   "first_pass": 94.3,
   "owner_inbox": 2,
-  "spend_7d": 267.72,
+  "spend_7d": 268.68,
   "visitors_14d": 180,
-  "merged_week": 39,
+  "merged_week": 40,
   "stars": 0
  }
 ]

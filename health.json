@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31T00:00:54+00:00",
+ "generated": "2026-12-31T01:06:20+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "8d450f9",
  "metrics": {
@@ -569,7 +569,7 @@
    "done_percent": 43.6,
    "as_of": "2026-12-30",
    "doc_changed": "2026-12-30T23:42:10Z",
-   "merged_since": 1,
+   "merged_since": 2,
    "ok": true
   },
   "issues": {
@@ -643,7 +643,7 @@
     ]
    },
    "cycle": {
-    "closed": 370,
+    "closed": 369,
     "median_hours": 0.79,
     "p85_hours": 3.94,
     "in_progress": [
@@ -967,13 +967,13 @@
     "count": 2,
     "percent": 0.2,
     "runner": {
-     "count": 106,
-     "percent": 10.6,
+     "count": 107,
+     "percent": 10.7,
      "by_platform": [
       {
        "platform": "macOS",
-       "count": 106,
-       "delay_minutes": 4023.8
+       "count": 107,
+       "delay_minutes": 4045.0
       }
      ]
     },
@@ -981,8 +981,8 @@
      "count": 1,
      "percent": 0.1
     },
-    "infra_reruns": 107,
-    "reruns": 137,
+    "infra_reruns": 108,
+    "reruns": 138,
     "recent": [
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51187613418",
@@ -1021,9 +1021,9 @@
     "last": "success"
    },
    "together": {
-    "merges": 272,
+    "merges": 273,
     "unseen": 114,
-    "percent": 41.9,
+    "percent": 41.8,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -1125,7 +1125,7 @@
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.24,
-    "merged": 288
+    "merged": 289
    },
    "ok": true
   },
@@ -9194,14 +9194,14 @@
     "warnings": 13,
     "items": [
      {
-      "id": "RUSTSEC-2026-0740",
-      "crate": "zbus",
-      "title": "One message can cut a program off from D-Bus or use up its memory"
-     },
-     {
       "id": "RUSTSEC-2026-0724",
       "crate": "zbus",
       "title": "A message with an unknown header field can cut a program off from D-Bus"
+     },
+     {
+      "id": "RUSTSEC-2026-0740",
+      "crate": "zbus",
+      "title": "One message can cut a program off from D-Bus or use up its memory"
      },
      {
       "id": "RUSTSEC-2026-0741",
@@ -9499,25 +9499,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 370,
+   "issues_closed": 369,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 514.27,
+     "usd": 515.23,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 250.51
+       "usd": 250.88
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 181.96
+       "usd": 182.39
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 79.74
+       "usd": 79.89
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -9548,7 +9548,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 580
+     "runs": 581
     },
     "anthropic": {
      "billing": "subscription",
@@ -9576,7 +9576,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 724,
+     "runs": 723,
      "price_since": "2026-12-21",
      "price_age_days": 10,
      "price_stale": false
@@ -9594,15 +9594,15 @@
      "label": "Codex: implement an issue",
      "runs": 362,
      "tokens": 15114876,
-     "usd": 329.68
+     "usd": 329.93
     },
     {
      "provider": "openai",
      "role": "fix",
      "label": "Codex: fix a PR after review",
-     "runs": 86,
-     "tokens": 2256090,
-     "usd": 49.21
+     "runs": 87,
+     "tokens": 2282260,
+     "usd": 49.82
     },
     {
      "provider": "google",
@@ -9618,7 +9618,7 @@
      "label": "Auditor: independent audit (OpenAI)",
      "runs": 132,
      "tokens": 6206720,
-     "usd": 135.38
+     "usd": 135.48
     },
     {
      "provider": "google",
@@ -9632,7 +9632,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 610,
+     "runs": 608,
      "tokens": null,
      "usd": null
     },
@@ -9640,7 +9640,7 @@
      "provider": "anthropic",
      "role": "recheck",
      "label": "Claude: re-check after fixes",
-     "runs": 56,
+     "runs": 57,
      "tokens": null,
      "usd": null
     },
@@ -9784,14 +9784,14 @@
     },
     {
      "date": "2026-12-31",
-     "usd": 0.04
+     "usd": 1.0
     }
    ],
    "complete": true,
-   "usd_30d": 599.15,
-   "usd_7d": 267.72,
-   "usd_per_issue": 1.62,
-   "openai_tokens": 23577686,
+   "usd_30d": 600.11,
+   "usd_7d": 268.68,
+   "usd_per_issue": 1.63,
+   "openai_tokens": 23603856,
    "ok": true
   },
   "throughput": {
@@ -9898,12 +9898,12 @@
     },
     {
      "week": "2026-12-28",
-     "codex": 25,
+     "codex": 26,
      "claude": 14,
      "owner": 0,
      "issues_closed": 25,
      "questions": 5,
-     "merged": 39,
+     "merged": 40,
      "median_cycle_hours": 2.35,
      "partial": true
     }
@@ -10155,7 +10155,7 @@
     },
     {
      "date": "2026-12-31",
-     "merged": 0
+     "merged": 1
     }
    ],
    "best_weeks": [
@@ -10169,13 +10169,13 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 672,
-    "codex": 444,
+    "merged": 673,
+    "codex": 445,
     "claude": 207,
     "owner": 21,
     "issues_closed": 454,
-    "per_active_day": 18.2,
-    "active_days": 37,
+    "per_active_day": 17.7,
+    "active_days": 38,
     "days": 62
    },
    "ok": true
