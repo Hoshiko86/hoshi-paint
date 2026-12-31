@@ -284,6 +284,24 @@ pub fn defaults(schema: &'static [ParamSpec]) -> Params {
     )
 }
 
+/// Lookup tables for the red, green and blue channels, in that order.
+pub struct ChannelTables(pub [[u8; 256]; 3]);
+
+impl ChannelTables {
+    fn apply(&self, c: Color) -> Color {
+        if c.a == 0 {
+            return c;
+        }
+        let [r, g, b] = &self.0;
+        Color::rgba(
+            r[usize::from(c.r)],
+            g[usize::from(c.g)],
+            b[usize::from(c.b)],
+            c.a,
+        )
+    }
+}
+
 /// An independent transformation of one straight-alpha pixel.
 pub trait PixelOp: Sync {
     /// Stable operation id.
@@ -298,6 +316,11 @@ pub trait PixelOp: Sync {
     fn schema(&self) -> &'static [ParamSpec];
     /// Optional synchronization rule for parameter edits.
     fn param_link(&self) -> Option<ParamLink> {
+        None
+    }
+    /// When Some, the op maps each channel through its table and keeps alpha;
+    /// pixels with alpha 0 stay unchanged.
+    fn channel_tables(&self, _params: &Params) -> Option<ChannelTables> {
         None
     }
     /// Transforms the stored RGBA channels using this operation's parameters.
@@ -535,6 +558,9 @@ impl PixelOp for &dyn PixelOp {
     fn param_link(&self) -> Option<ParamLink> {
         (**self).param_link()
     }
+    fn channel_tables(&self, params: &Params) -> Option<ChannelTables> {
+        (**self).channel_tables(params)
+    }
     fn apply(&self, params: &Params, c: Color) -> Color {
         (**self).apply(params, c)
     }
@@ -565,8 +591,14 @@ impl<T: PixelOp> Effect for T {
         src: &SourceView<'_>,
         out: &mut TileBuf,
     ) -> Result<(), EffectError> {
-        for (x, y, pixel) in out.pixels_mut() {
-            *pixel = self.apply(params, src.get(x.into(), y.into()));
+        if let Some(tables) = self.channel_tables(params) {
+            for (x, y, pixel) in out.pixels_mut() {
+                *pixel = tables.apply(src.get(x.into(), y.into()));
+            }
+        } else {
+            for (x, y, pixel) in out.pixels_mut() {
+                *pixel = self.apply(params, src.get(x.into(), y.into()));
+            }
         }
         Ok(())
     }

@@ -122,6 +122,68 @@ fn menu_and_transparency() {
     }
 }
 
+fn check_linear_gains(op: &dyn effects::PixelOp, values: &[ParamValue], stops: [f64; 3]) {
+    let params = validate(op.schema(), values).unwrap();
+    assert!(op.channel_tables(&params).is_some());
+    let decode = blur_decode_table();
+    let scale = |v: u8, ev: f64| {
+        let l = (decode[usize::from(v)] * ev.exp2()).clamp(0., 1.);
+        let s = if l <= 0.0031308 {
+            l * 12.92
+        } else {
+            1.055 * l.powf(1. / 2.4) - 0.055
+        };
+        hoshi_core::convert::saturating_u8((s * 255.).round())
+    };
+    let mut source = PixelStore::new(256, 4, Color::rgba(0, 0, 0, 0));
+    for (y, alpha) in (0..4).zip([0, 1, 128, 255]) {
+        for v in 0..=u8::MAX {
+            let c = Color::rgba(v, 255 - v, v.rotate_left(1), alpha);
+            source.set(u32::from(v), y, c).unwrap();
+        }
+    }
+    let output = render_layer(&op, &params, &source).unwrap();
+    let [r, g, b] = stops;
+    for y in 0..source.height() {
+        for x in 0..source.width() {
+            let c = source.get(x, y);
+            let expected = if c.a == 0 {
+                c
+            } else {
+                Color::rgba(scale(c.r, r), scale(c.g, g), scale(c.b, b), c.a)
+            };
+            assert_eq!(op.apply(&params, c), expected, "{values:?} {c:?}");
+            assert_eq!(output.get(x, y), expected, "{values:?} {c:?}");
+        }
+    }
+}
+
+#[test]
+fn channel_tables_match_linear_gain_formulas() {
+    for ev in [-4., -1.25, 0.5, 4.] {
+        check_linear_gains(adjustments()[10], &[Float(ev)], [ev; 3]);
+    }
+    for (temperature, tint) in [(-100, 100), (35, -60), (100, 0)] {
+        let t = f64::from(temperature) / 100.;
+        let m = f64::from(tint) / 100.;
+        check_linear_gains(
+            adjustments()[11],
+            &[Int(temperature), Int(tint)],
+            [0.5 * t, -0.5 * m, -0.5 * t],
+        );
+    }
+}
+
+#[test]
+fn channel_tables_skip_identity_and_other_adjustments() {
+    for &op in adjustments() {
+        assert!(op.channel_tables(&defaults(op.schema())).is_none());
+        if !matches!(op.id().0, "adjust.exposure" | "adjust.temperature-tint") {
+            assert!(op.channel_tables(&adjustment_params(op)).is_none());
+        }
+    }
+}
+
 #[test]
 fn zero_temperature_and_tint_preserve_every_pixel() {
     let op = adjustments()[11];
