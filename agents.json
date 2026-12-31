@@ -21,32 +21,11 @@
    }
   ]
  },
- "generated": "2026-12-31T04:26:43+00:00",
+ "generated": "2026-12-31T04:27:37+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
-  {
-   "issue": 1350,
-   "title": "L10N-1: Decimal fields accept the locale decimal separator",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1350",
-   "pr": 1352,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1352",
-   "phase": "review",
-   "label": "PR open, waiting for review",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 960,
-   "elapsed_seconds": 960,
-   "started": "2026-12-31T04:10:43+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1352"
-  },
   {
    "issue": 1326,
    "title": "ADJ-14: Levels dialog Auto button",
@@ -235,6 +214,27 @@
    "finished": "2026-12-31T04:07:30+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1351"
+  },
+  {
+   "issue": 1350,
+   "title": "L10N-1: Decimal fields accept the locale decimal separator",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1350",
+   "pr": 1352,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1352",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 974,
+   "elapsed_seconds": 974,
+   "started": "2026-12-31T04:10:43+00:00",
+   "finished": "2026-12-31T04:26:57+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1352"
   }
  ]
 }
