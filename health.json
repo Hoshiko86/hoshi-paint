@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-31T21:06:02+00:00",
+ "generated": "2026-12-31T22:05:49+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "54488e6",
+ "sha": "5cdf3ea",
  "metrics": {
   "coverage": {
    "crates": [
@@ -48,7 +48,7 @@
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 852
+     "count": 856
     },
     {
      "kind": "UI (headless)",
@@ -66,7 +66,7 @@
      "count": 276
     }
    ],
-   "total": 1937,
+   "total": 1941,
    "ci": {
     "executed": 1691,
     "failures": 0,
@@ -621,12 +621,12 @@
    "done_percent": 43.6,
    "as_of": "2026-12-30",
    "doc_changed": "2026-12-30T23:42:10Z",
-   "merged_since": 11,
+   "merged_since": 13,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 468,
+    "issues": 469,
     "with_questions": 60,
     "percent_clean": 87.2,
     "questions": 73,
@@ -695,60 +695,18 @@
     ]
    },
    "cycle": {
-    "closed": 362,
+    "closed": 363,
     "median_hours": 0.79,
     "p85_hours": 3.96,
     "in_progress": [
      {
-      "number": 1359,
-      "title": "DOCS: Document the V3 default-tile record limit",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1359",
-      "started": "2026-12-31T20:59:23+00:00"
-     },
-     {
-      "number": 1358,
-      "title": "NOISE-1: Reduce Noise skips work at Strength 0",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1358",
-      "started": "2026-12-31T20:59:20+00:00"
-     },
-     {
-      "number": 1357,
-      "title": "SELFIX-1: Zero-area selections can't crop to an empty image",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1357",
-      "started": "2026-12-31T20:59:16+00:00"
+      "number": 1363,
+      "title": "SELFIX-2: Selection drags reserve memory before transforming",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1363",
+      "started": "2026-12-31T21:40:22+00:00"
      }
     ],
     "recent": [
-     {
-      "number": 1238,
-      "title": "[AUTOLEVEL-2] Auto-Level skips the render when nothing would change",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1238",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-28T01:54:32+00:00",
-      "closed": "2026-12-29T03:19:20+00:00",
-      "cycle_hours": 25.41
-     },
-     {
-      "number": 1247,
-      "title": "[OPEN-1] Cap empty tile records when opening a project",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1247",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-29T01:04:10+00:00",
-      "closed": "2026-12-29T03:32:20+00:00",
-      "cycle_hours": 2.47
-     },
-     {
-      "number": 1246,
-      "title": "[MSEL-4] Move Selection skips history when the area is unchanged",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1246",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-29T01:04:06+00:00",
-      "closed": "2026-12-29T03:53:53+00:00",
-      "cycle_hours": 2.83
-     },
      {
       "number": 1245,
       "title": "[FX-NOISE] Reduce Noise weights neighbors by alpha",
@@ -1018,6 +976,36 @@
       "started": "2026-12-31T05:40:28+00:00",
       "closed": "2026-12-31T06:23:05+00:00",
       "cycle_hours": 0.71
+     },
+     {
+      "number": 1359,
+      "title": "DOCS: Document the V3 default-tile record limit",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1359",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-31T20:59:23+00:00",
+      "closed": "2026-12-31T21:12:24+00:00",
+      "cycle_hours": 0.22
+     },
+     {
+      "number": 1357,
+      "title": "SELFIX-1: Zero-area selections can't crop to an empty image",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1357",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-31T20:59:16+00:00",
+      "closed": "2026-12-31T21:34:18+00:00",
+      "cycle_hours": 0.58
+     },
+     {
+      "number": 1358,
+      "title": "NOISE-1: Reduce Noise skips work at Strength 0",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1358",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-31T20:59:20+00:00",
+      "closed": "2026-12-31T21:53:40+00:00",
+      "cycle_hours": 0.91
      }
     ]
    },
@@ -1031,13 +1019,13 @@
     "count": 2,
     "percent": 0.2,
     "runner": {
-     "count": 107,
-     "percent": 10.7,
+     "count": 106,
+     "percent": 10.6,
      "by_platform": [
       {
        "platform": "macOS",
-       "count": 107,
-       "delay_minutes": 4045.0
+       "count": 106,
+       "delay_minutes": 4037.3
       }
      ]
     },
@@ -1045,8 +1033,8 @@
      "count": 1,
      "percent": 0.1
     },
-    "infra_reruns": 108,
-    "reruns": 138,
+    "infra_reruns": 107,
+    "reruns": 137,
     "recent": [
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51187613418",
@@ -1085,10 +1073,10 @@
     "last": "success"
    },
    "together": {
-    "merges": 282,
-    "unseen": 114,
-    "percent": 40.4,
-    "unknown": 0,
+    "merges": 284,
+    "unseen": 115,
+    "percent": 40.5,
+    "unknown": 1,
     "breaks": 2,
     "recent": [
      {
@@ -1139,7 +1127,7 @@
     "last_break": "2026-12-21T21:19:05Z",
     "window_days": 30
    },
-   "red_first_try": 225,
+   "red_first_try": 223,
    "minutes": [
     {
      "job": "Linux",
@@ -1181,15 +1169,15 @@
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 300,
-    "ready_first": 283,
-    "percent": 94.3
+    "reviewed": 301,
+    "ready_first": 284,
+    "percent": 94.4
    },
    "stuck": {
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.24,
-    "merged": 293
+    "merged": 294
    },
    "ok": true
   },
@@ -9570,25 +9558,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 362,
+   "issues_closed": 363,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 523.83,
+     "usd": 524.65,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 254.42
+       "usd": 254.8
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 186.03
+       "usd": 186.35
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 81.29
+       "usd": 81.42
       },
       {
        "item": "gpt-6.3-astra, input",
@@ -9619,7 +9607,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 587
+     "runs": 589
     },
     "anthropic": {
      "billing": "subscription",
@@ -9663,9 +9651,9 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 372,
-     "tokens": 15509777,
-     "usd": 338.54
+     "runs": 374,
+     "tokens": 15582604,
+     "usd": 339.63
     },
     {
      "provider": "openai",
@@ -9673,7 +9661,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 83,
      "tokens": 2282260,
-     "usd": 49.82
+     "usd": 49.74
     },
     {
      "provider": "google",
@@ -9689,7 +9677,7 @@
      "label": "Auditor: independent audit (OpenAI)",
      "runs": 132,
      "tokens": 6206720,
-     "usd": 135.48
+     "usd": 135.28
     },
     {
      "provider": "google",
@@ -9855,14 +9843,14 @@
     },
     {
      "date": "2026-12-31",
-     "usd": 9.6
+     "usd": 10.42
     }
    ],
    "complete": true,
-   "usd_30d": 608.71,
-   "usd_7d": 277.28,
+   "usd_30d": 609.53,
+   "usd_7d": 278.1,
    "usd_per_issue": 1.68,
-   "openai_tokens": 23998757,
+   "openai_tokens": 24071584,
    "ok": true
   },
   "throughput": {
@@ -9969,13 +9957,13 @@
     },
     {
      "week": "2026-12-28",
-     "codex": 35,
+     "codex": 38,
      "claude": 14,
      "owner": 0,
-     "issues_closed": 34,
+     "issues_closed": 37,
      "questions": 5,
-     "merged": 49,
-     "median_cycle_hours": 1.23,
+     "merged": 52,
+     "median_cycle_hours": 1.05,
      "partial": true
     }
    ],
@@ -10226,7 +10214,7 @@
     },
     {
      "date": "2026-12-31",
-     "merged": 10
+     "merged": 13
     }
    ],
    "best_weeks": [
@@ -10240,12 +10228,12 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 682,
-    "codex": 454,
+    "merged": 685,
+    "codex": 457,
     "claude": 207,
     "owner": 21,
-    "issues_closed": 463,
-    "per_active_day": 17.9,
+    "issues_closed": 466,
+    "per_active_day": 18.0,
     "active_days": 38,
     "days": 62
    },
