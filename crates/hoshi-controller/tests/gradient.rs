@@ -163,6 +163,53 @@ fn shift_preserves_length_about_the_fixed_endpoint() {
 }
 
 #[test]
+fn shift_updates_a_stationary_pointer_while_drawing() {
+    let mut c = controller();
+    c.pointer_down(0., 0.).unwrap();
+    c.pointer_move(10., 1.).unwrap();
+    let free = live(&c);
+    assert_eq!(free.end, Point::new(10., 1.));
+
+    c.set_aspect_lock(true).unwrap();
+    assert_eq!(live(&c).start, free.start);
+    assert!((live(&c).end.x - 10_f64.hypot(1.)).abs() < 1e-9);
+    assert_eq!(live(&c).end.y, 0.);
+    c.set_aspect_lock(false).unwrap();
+    assert_eq!(live(&c), free);
+}
+
+#[test]
+fn shift_updates_a_stationary_nub_drag() {
+    let mut c = controller();
+    draw(&mut c, PointerButton::Primary);
+    c.pointer_down(4., 16.).unwrap();
+    c.pointer_move(50., 17.).unwrap();
+    let free = live(&c);
+    assert_eq!(free.start, Point::new(50., 17.));
+
+    c.set_aspect_lock(true).unwrap();
+    assert_eq!(live(&c).end, free.end);
+    assert!((free.end.x - live(&c).start.x - 10_f64.hypot(1.)).abs() < 1e-9);
+    assert!((live(&c).start.y - free.end.y).abs() < 1e-9);
+    c.set_aspect_lock(false).unwrap();
+    assert_eq!(live(&c), free);
+}
+
+#[test]
+fn shift_without_a_drag_preserves_the_live_gradient_and_history() {
+    let mut c = controller();
+    c.pointer_down(0., 0.).unwrap();
+    c.pointer_move(10., 1.).unwrap();
+    c.pointer_up().unwrap();
+    let original = live(&c);
+    for shift in [true, false] {
+        c.set_aspect_lock(shift).unwrap();
+        assert_eq!(live(&c), original);
+        assert_eq!(c.document().undo_len(), 0);
+    }
+}
+
+#[test]
 fn arrows_translate_both_ends_even_with_secondary_held() {
     let mut c = controller();
     draw(&mut c, PointerButton::Primary);
