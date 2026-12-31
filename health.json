@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-31T01:06:20+00:00",
+ "generated": "2026-12-31T02:06:06+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "8d450f9",
+ "sha": "19220e5",
  "metrics": {
   "coverage": {
    "crates": [
@@ -48,12 +48,12 @@
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 837
+     "count": 844
     },
     {
      "kind": "UI (headless)",
      "what": "desktop tests on Slint's testing backend",
-     "count": 548
+     "count": 552
     },
     {
      "kind": "Native smoke",
@@ -66,7 +66,7 @@
      "count": 276
     }
    ],
-   "total": 1911,
+   "total": 1922,
    "ci": {
     "executed": 1691,
     "failures": 0,
@@ -569,14 +569,14 @@
    "done_percent": 43.6,
    "as_of": "2026-12-30",
    "doc_changed": "2026-12-30T23:42:10Z",
-   "merged_since": 2,
+   "merged_since": 3,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 457,
+    "issues": 460,
     "with_questions": 60,
-    "percent_clean": 86.9,
+    "percent_clean": 87.0,
     "questions": 73,
     "owner_pings": 26,
     "worst": [
@@ -643,38 +643,24 @@
     ]
    },
    "cycle": {
-    "closed": 369,
+    "closed": 371,
     "median_hours": 0.79,
-    "p85_hours": 3.94,
+    "p85_hours": 3.83,
     "in_progress": [
      {
-      "number": 1336,
-      "title": "GRADFIX-1: Commit a live gradient on undo, layer switch and paste",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1336",
-      "started": "2026-12-30T23:41:11+00:00"
+      "number": 1344,
+      "title": "GRADFIX-3: Show the gradient nubs",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1344",
+      "started": "2026-12-31T02:00:36+00:00"
+     },
+     {
+      "number": 1343,
+      "title": "EFFIX-1: Keep the effect dialog open when OK fails",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1343",
+      "started": "2026-12-31T01:40:42+00:00"
      }
     ],
     "recent": [
-     {
-      "number": 1216,
-      "title": "[CURVES-2] Curves dialog with a curve editor, Adjustments menu and Ctrl+Shift+M",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1216",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-27T17:41:34+00:00",
-      "closed": "2026-12-27T18:27:02+00:00",
-      "cycle_hours": 0.76
-     },
-     {
-      "number": 1219,
-      "title": "[SQUAREBLUR] Effects \u2192 Blurs \u2192 Square Blur",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1219",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-27T18:43:04+00:00",
-      "closed": "2026-12-27T19:53:06+00:00",
-      "cycle_hours": 1.17
-     },
      {
       "number": 1220,
       "title": "[FRAGMENT] Effects \u2192 Blurs \u2192 Fragment",
@@ -954,6 +940,26 @@
       "started": "2026-12-30T22:40:38+00:00",
       "closed": "2026-12-30T23:17:57+00:00",
       "cycle_hours": 0.62
+     },
+     {
+      "number": 1336,
+      "title": "GRADFIX-1: Commit a live gradient on undo, layer switch and paste",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1336",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-30T23:41:11+00:00",
+      "closed": "2026-12-31T01:08:50+00:00",
+      "cycle_hours": 1.46
+     },
+     {
+      "number": 1337,
+      "title": "GRADFIX-2: Cancel button discards a live gradient",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1337",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-31T01:09:11+00:00",
+      "closed": "2026-12-31T02:00:17+00:00",
+      "cycle_hours": 0.85
      }
     ]
    },
@@ -1021,9 +1027,9 @@
     "last": "success"
    },
    "together": {
-    "merges": 273,
+    "merges": 274,
     "unseen": 114,
-    "percent": 41.8,
+    "percent": 41.6,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -1117,8 +1123,8 @@
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 296,
-    "ready_first": 279,
+    "reviewed": 297,
+    "ready_first": 280,
     "percent": 94.3
    },
    "stuck": {
@@ -9499,25 +9505,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 369,
+   "issues_closed": 371,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 515.23,
+     "usd": 517.08,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 250.88
+       "usd": 251.66
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 182.39
+       "usd": 183.16
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 79.89
+       "usd": 80.18
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -9548,7 +9554,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 581
+     "runs": 583
     },
     "anthropic": {
      "billing": "subscription",
@@ -9576,7 +9582,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 723,
+     "runs": 725,
      "price_since": "2026-12-21",
      "price_age_days": 10,
      "price_stale": false
@@ -9592,9 +9598,9 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 362,
-     "tokens": 15114876,
-     "usd": 329.93
+     "runs": 364,
+     "tokens": 15206410,
+     "usd": 331.83
     },
     {
      "provider": "openai",
@@ -9602,7 +9608,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 87,
      "tokens": 2282260,
-     "usd": 49.82
+     "usd": 49.8
     },
     {
      "provider": "google",
@@ -9618,7 +9624,7 @@
      "label": "Auditor: independent audit (OpenAI)",
      "runs": 132,
      "tokens": 6206720,
-     "usd": 135.48
+     "usd": 135.44
     },
     {
      "provider": "google",
@@ -9632,7 +9638,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 608,
+     "runs": 610,
      "tokens": null,
      "usd": null
     },
@@ -9784,14 +9790,14 @@
     },
     {
      "date": "2026-12-31",
-     "usd": 1.0
+     "usd": 2.85
     }
    ],
    "complete": true,
-   "usd_30d": 600.11,
-   "usd_7d": 268.68,
-   "usd_per_issue": 1.63,
-   "openai_tokens": 23603856,
+   "usd_30d": 601.96,
+   "usd_7d": 270.53,
+   "usd_per_issue": 1.62,
+   "openai_tokens": 23695390,
    "ok": true
   },
   "throughput": {
@@ -9898,13 +9904,13 @@
     },
     {
      "week": "2026-12-28",
-     "codex": 26,
+     "codex": 28,
      "claude": 14,
      "owner": 0,
-     "issues_closed": 25,
+     "issues_closed": 27,
      "questions": 5,
-     "merged": 40,
-     "median_cycle_hours": 2.35,
+     "merged": 42,
+     "median_cycle_hours": 1.84,
      "partial": true
     }
    ],
@@ -10155,7 +10161,7 @@
     },
     {
      "date": "2026-12-31",
-     "merged": 1
+     "merged": 3
     }
    ],
    "best_weeks": [
@@ -10169,12 +10175,12 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 673,
-    "codex": 445,
+    "merged": 675,
+    "codex": 447,
     "claude": 207,
     "owner": 21,
-    "issues_closed": 454,
-    "per_active_day": 17.7,
+    "issues_closed": 456,
+    "per_active_day": 17.8,
     "active_days": 38,
     "days": 62
    },
