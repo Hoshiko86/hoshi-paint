@@ -1,6 +1,8 @@
 //! Unless noted, formulas come from Paint.NET 3.36, the last open-source release.
 //! Comparison with Paint.NET 5.2 output is pending.
-use super::{Color, CurvePoints, EffectId, ParamKind, ParamLink, ParamSpec, Params, PixelOp};
+use super::{
+    ChannelTables, Color, CurvePoints, EffectId, ParamKind, ParamLink, ParamSpec, Params, PixelOp,
+};
 use crate::HistoryLabel;
 use crate::convert::saturating_u8;
 
@@ -651,8 +653,15 @@ impl PixelOp for Curves {
     }
 }
 
+fn gain_table(stops: f64) -> [u8; 256] {
+    use super::blur::{decode, encode};
+    let gain = stops.exp2();
+    std::array::from_fn(|v| encode((decode(v) * gain).clamp(0.0, 1.0)))
+}
+
 /// Scales linear RGB by two per photographic stop. The formula and ±4 EV
 /// range are Hoshi choices pending comparison with Paint.NET 5.2.
+/// Each tile builds channel tables once per parameter set.
 pub(super) struct Exposure;
 
 impl PixelOp for Exposure {
@@ -676,23 +685,21 @@ impl PixelOp for Exposure {
         }]
     }
 
+    fn channel_tables(&self, params: &Params) -> Option<ChannelTables> {
+        let exposure = params.float(0)?;
+        (exposure != 0.0).then(|| ChannelTables([gain_table(exposure); 3]))
+    }
+
     fn apply(&self, params: &Params, c: Color) -> Color {
-        use super::blur::{decode, encode};
-        let Some(exposure) = params.float(0) else {
-            return c;
-        };
-        if exposure == 0.0 || c.a == 0 {
-            return c;
-        }
-        let gain = exposure.exp2();
-        let scale = |v: u8| encode((decode(usize::from(v)) * gain).clamp(0.0, 1.0));
-        Color::rgba(scale(c.r), scale(c.g), scale(c.b), c.a)
+        self.channel_tables(params)
+            .map_or(c, |tables| tables.apply(c))
     }
 }
 
 /// Warms or cools linear RGB and shifts green toward or away from magenta.
 /// The gain formula and both ±100 ranges are Hoshi choices pending comparison
 /// with Paint.NET 5.2.
+/// Each tile builds channel tables once per parameter set.
 pub(super) struct TemperatureTint;
 
 impl PixelOp for TemperatureTint {
@@ -722,24 +729,20 @@ impl PixelOp for TemperatureTint {
         ]
     }
 
-    fn apply(&self, params: &Params, c: Color) -> Color {
-        use super::blur::{decode, encode};
-        let (Some(temperature), Some(tint)) = (params.int(0), params.int(1)) else {
-            return c;
-        };
-        if c.a == 0 || (temperature == 0 && tint == 0) {
-            return c;
+    fn channel_tables(&self, params: &Params) -> Option<ChannelTables> {
+        let temperature = params.int(0)?;
+        let tint = params.int(1)?;
+        if temperature == 0 && tint == 0 {
+            return None;
         }
         let t = f64::from(temperature) / 100.0;
         let m = f64::from(tint) / 100.0;
-        let scale =
-            |v: u8, stops: f64| encode((decode(usize::from(v)) * stops.exp2()).clamp(0.0, 1.0));
-        Color::rgba(
-            scale(c.r, 0.5 * t),
-            scale(c.g, -0.5 * m),
-            scale(c.b, -0.5 * t),
-            c.a,
-        )
+        Some(ChannelTables([0.5 * t, -0.5 * m, -0.5 * t].map(gain_table)))
+    }
+
+    fn apply(&self, params: &Params, c: Color) -> Color {
+        self.channel_tables(params)
+            .map_or(c, |tables| tables.apply(c))
     }
 }
 
