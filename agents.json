@@ -8,18 +8,6 @@
   "codex_running": 2,
   "merge_line": [
    {
-    "pr": 1360,
-    "title": "DOCS: Document the V3 default-tile record limit",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1360",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
-    "auto": true,
-    "opened": "2026-12-31T21:11:04Z",
-    "since": "2026-12-31T21:11:08Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
     "pr": 1330,
     "title": "Merge gate: accepted audit findings stay open from the audit's own record",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1330",
@@ -33,7 +21,7 @@
    }
   ]
  },
- "generated": "2026-12-31T21:11:15+00:00",
+ "generated": "2026-12-31T21:11:57+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -44,16 +32,16 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1359",
    "pr": 1360,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1360",
-   "phase": "review",
-   "label": "Claude is reviewing",
+   "phase": "merging",
+   "label": "Merging",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 11,
-   "elapsed_seconds": 11,
+   "active_seconds": 53,
+   "elapsed_seconds": 53,
    "started": "2026-12-31T21:11:04+00:00",
    "finished": null,
    "run_started": "2026-12-31T21:11:07Z",
