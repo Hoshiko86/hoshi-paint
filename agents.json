@@ -1,20 +1,11 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 2,
   "slots": 4,
-  "up_next": [
-   {
-    "issue": 1337,
-    "title": "GRADFIX-2: Cancel button discards a live gradient",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1337",
-    "first": false,
-    "state": "next",
-    "waits": "Starts at the next dispatch"
-   }
-  ],
+  "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 1330,
@@ -30,32 +21,11 @@
    }
   ]
  },
- "generated": "2026-12-31T01:08:28+00:00",
+ "generated": "2026-12-31T01:09:27+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
-  {
-   "issue": 1336,
-   "title": "GRADFIX-1: Commit a live gradient on undo, layer switch and paste",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1336",
-   "pr": 1338,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1338",
-   "phase": "review",
-   "label": "PR open, waiting for review",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 3706,
-   "elapsed_seconds": 3706,
-   "started": "2026-12-31T00:06:42+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1338"
-  },
   {
    "issue": 1326,
    "title": "ADJ-14: Levels dialog Auto button",
@@ -118,6 +88,27 @@
    "finished": "2026-12-30T23:17:52+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1334"
+  },
+  {
+   "issue": 1336,
+   "title": "GRADFIX-1: Commit a live gradient on undo, layer switch and paste",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1336",
+   "pr": 1338,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1338",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 3723,
+   "elapsed_seconds": 3723,
+   "started": "2026-12-31T00:06:42+00:00",
+   "finished": "2026-12-31T01:08:45+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1338"
   }
  ]
 }
