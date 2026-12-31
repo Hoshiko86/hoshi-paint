@@ -1,12 +1,24 @@
 {
  "pipeline": {
-  "slots_used": 4,
+  "slots_used": 2,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 2,
+  "codex_running": 1,
   "merge_line": [
+   {
+    "pr": 1351,
+    "title": "SHAPEFIX-1: Style changes during a shape drag survive the next move",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1351",
+    "stage": "ci",
+    "waits": "CI running: Analyze (actions), Analyze (python), Analyze (rust) and 5 more",
+    "auto": true,
+    "opened": "2026-12-31T03:55:26Z",
+    "since": "2026-12-31T03:55:46Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
    {
     "pr": 1330,
     "title": "Merge gate: accepted audit findings stay open from the audit's own record",
@@ -21,11 +33,32 @@
    }
   ]
  },
- "generated": "2026-12-31T03:41:21+00:00",
+ "generated": "2026-12-31T03:55:43+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 0,
+ "active": 1,
  "rows": [
+  {
+   "issue": 1348,
+   "title": "SHAPEFIX-1: Style changes during a shape drag survive the next move",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1348",
+   "pr": 1351,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1351",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 17,
+   "elapsed_seconds": 17,
+   "started": "2026-12-31T03:55:26+00:00",
+   "finished": null,
+   "run_started": "2026-12-31T03:55:29Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52897370693"
+  },
   {
    "issue": 1326,
    "title": "ADJ-14: Levels dialog Auto button",
