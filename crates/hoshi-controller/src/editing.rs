@@ -44,7 +44,7 @@ impl Controller {
         let refresh = matches!(
             self.drag,
             Some(ActiveDrag::Tool {
-                state: ToolState::LineCurve(LineCurveTool::Draw { .. }),
+                state: ToolState::LineCurve(LineCurveTool::Draw { .. }) | ToolState::Gradient(_),
                 ..
             })
         ) || matches!(
