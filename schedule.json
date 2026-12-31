@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31T00:02:13+00:00",
+ "generated": "2026-12-31T00:07:34+00:00",
  "timezone": "America/Chicago",
  "jobs": [
   {
@@ -64,11 +64,11 @@
     "2026-12-31T02:00+00:00"
    ],
    "last": {
-    "at": "2026-12-31T00:00:24Z",
+    "at": "2026-12-31T00:06:46Z",
     "status": "completed",
     "conclusion": "cancelled",
     "event": "workflow_run",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52866671960"
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52867590968"
    }
   },
   {
@@ -89,11 +89,11 @@
     "2026-12-31T02:00+00:00"
    ],
    "last": {
-    "at": "2026-12-31T00:00:22Z",
+    "at": "2026-12-31T00:06:59Z",
     "status": "completed",
     "conclusion": "success",
     "event": "workflow_run",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52866667247"
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52867620290"
    }
   },
   {
@@ -167,14 +167,14 @@
    "what": "Restarts the dashboard refresh or the Agents page if GitHub skipped their schedule.",
    "schedule": "Hourly at :05",
    "next": [
-    "2026-12-31T00:05+00:00",
     "2026-12-31T01:05+00:00",
     "2026-12-31T02:05+00:00",
     "2026-12-31T03:05+00:00",
     "2026-12-31T04:05+00:00",
     "2026-12-31T05:05+00:00",
     "2026-12-31T06:05+00:00",
-    "2026-12-31T07:05+00:00"
+    "2026-12-31T07:05+00:00",
+    "2026-12-31T08:05+00:00"
    ],
    "last": null
   },
