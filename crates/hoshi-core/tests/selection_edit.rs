@@ -1,7 +1,7 @@
 use hoshi_core::{
     Color, CopySource, Document, Error, HistoryLabel, MemoryReservation, SelectionArea,
     SelectionMode,
-    geometry::{Frame, Point},
+    geometry::{Affine, Frame, Point},
     memory_budget, memory_usage,
 };
 
@@ -97,6 +97,42 @@ fn active_layer_commands_blend_edges_and_restore_selection_on_undo() {
             });
         }
     }
+}
+
+#[test]
+fn collapsed_selection_preview_cannot_crop_the_document() {
+    let mut doc = layers();
+    let strip = SelectionArea::Rectangle {
+        x: 0.,
+        y: 4.,
+        width: 1.,
+        height: 8.,
+    };
+    doc.select(strip, SelectionMode::Replace).unwrap();
+    let before = (doc.width(), doc.height(), doc.undo_len());
+    doc.begin_selection_drag().unwrap();
+    // Both x edges round to 16 despite the invertible transform.
+    let transform = Affine::from_coefficients([1e-15, 0., 0., 1., 16., 0.]);
+    doc.update_selection_drag_transform(transform).unwrap();
+    assert_eq!(doc.selection_bounds(), None);
+    assert!(!doc.crop_to_selection().unwrap());
+    assert_eq!((doc.width(), doc.height(), doc.undo_len()), before);
+    assert!(!doc.end_selection_drag().unwrap());
+    assert_eq!(doc.selection_bounds(), Some((0, 4, 1, 12)));
+}
+
+#[test]
+fn crop_preserves_a_one_pixel_wide_selection_after_clipping() {
+    let mut doc = layers();
+    let strip = SelectionArea::Rectangle {
+        x: -1.,
+        y: 4.,
+        width: 2.,
+        height: 8.,
+    };
+    doc.select(strip, SelectionMode::Replace).unwrap();
+    assert!(doc.crop_to_selection().unwrap());
+    assert_eq!((doc.width(), doc.height()), (1, 8));
 }
 
 #[test]
