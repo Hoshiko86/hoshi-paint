@@ -41,11 +41,13 @@ component ParamControls inherits HorizontalLayout {
         width: 100px;
         accessible-label: root.spec.label;
         private property <float> stored: root.spec.value;
-        text: "" + self.stored;
-        changed stored => { if !self.has-focus { self.text = "" + self.stored; } }
-        changed has-focus => { if !self.has-focus { self.text = "" + self.stored; } }
-        edited(value) => { if value.is-float() { root.edit(value.to-float()); } }
-        accepted => { self.text = "" + self.stored; }
+        text: Translations.format-decimal(self.stored);
+        changed stored => { if !self.has-focus { self.text = Translations.format-decimal(self.stored); } }
+        changed has-focus => { if !self.has-focus { self.text = Translations.format-decimal(self.stored); } }
+        edited(value) => {
+            if Translations.is-decimal(value) { root.edit(Translations.parse-decimal(value)); }
+        }
+        accepted => { self.text = Translations.format-decimal(self.stored); }
     }
     if root.spec.kind == EffectParamKind.boolean: CheckBox {
         text: root.spec.label;

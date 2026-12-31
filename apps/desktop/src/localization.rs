@@ -150,6 +150,15 @@ impl Localizer {
         self.format_number(&number)
     }
 
+    /// Returns the separator for ungrouped decimal fields, defaulting to a period.
+    pub(super) fn decimal_separator(&self) -> String {
+        self.decimal(1.5, 1)
+            .chars()
+            .find(|c| !c.is_numeric())
+            .unwrap_or('.')
+            .to_string()
+    }
+
     fn format_number(&self, number: &Decimal) -> String {
         match &self.numbers {
             Some(formatter) => formatter.format(number).to_string(),
@@ -394,6 +403,8 @@ fn menu_text(raw: &str, keep_markers: bool) -> String {
 
 fn apply_locale_and_hints(translations: Translations<'_>, localizer: &Localizer) {
     translations.set_locale(localizer.tag.into());
+    translations.set_decimal_separator(localizer.decimal_separator().into());
+    translations.on_trim_decimal(|text| text.trim().into());
     let names = KeyNames {
         ctrl: localizer.text("key_ctrl"),
         shift: localizer.text("key_shift"),
@@ -762,6 +773,7 @@ mod tests {
         let en = Localizer::new(&select_preferred(["en-US"]));
         assert_eq!(en.integer(1234), "1,234");
         assert_eq!(en.integer(-1234), "-1,234");
+        assert_eq!(en.decimal_separator(), ".");
         assert_eq!(en.decimal(0.125, 3), "0.125");
         assert_eq!(en.decimal(0.5, 3), "0.5");
 
@@ -770,9 +782,30 @@ mod tests {
             DecimalFormatterPreferences::from_locale_strict(&"es-ES".parse().unwrap()).unwrap();
         let formatter = DecimalFormatter::try_new(prefs, Default::default()).unwrap();
         let expected = formatter.format(&"1234.5".parse().unwrap()).to_string();
+        assert_eq!(es.decimal_separator(), ",");
         assert_eq!(es.decimal(1234.5, 1), expected);
         // Spanish uses a decimal comma and groups five-digit integers with a period.
         assert_eq!(es.decimal(12345.5, 3), "12.345,5");
+    }
+
+    #[test]
+    fn decimal_fields_trim_only_outer_whitespace_and_never_group_digits() {
+        i_slint_backend_testing::init_no_event_loop();
+        let window = AppWindow::new().unwrap();
+        let translations = window.global::<Translations>();
+        for (locale, formatted) in [("en-US", "12345.5"), ("es-ES", "12345,5")] {
+            apply(&window, &Localizer::new(&select_preferred([locale])));
+            assert_eq!(translations.invoke_format_decimal(12345.5), formatted);
+            let padded = format!("  {formatted}  ");
+            assert!(translations.invoke_is_decimal(padded.as_str().into()));
+            assert_eq!(translations.invoke_parse_decimal(padded.into()), 12345.5);
+            assert!(!translations.invoke_is_decimal("1 2".into()));
+            assert!(!translations.invoke_is_decimal("1,2.3".into()));
+            assert_eq!(
+                translations.invoke_is_decimal("1,5".into()),
+                locale == "es-ES"
+            );
+        }
     }
 
     fn plural_localizer(tag: &str, forms: &[&str]) -> Localizer {
