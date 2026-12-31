@@ -1,6 +1,6 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [
    {
@@ -9,16 +9,30 @@
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1348",
     "first": false,
     "state": "files",
-    "waits": "crates/hoshi-controller/src/editing.rs in use by #1347",
+    "waits": "crates/hoshi-controller/src/editing.rs in use by PR 1349",
     "held_by": [
-     "#1347"
+     "PR 1349"
     ]
    }
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
+   {
+    "pr": 1349,
+    "title": "GRADFIX-4: Shift updates a gradient drag without moving the mouse",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1349",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2026-12-31T03:10:35Z",
+    "since": "2026-12-31T03:10:45Z",
+    "runner_wait_since": null,
+    "blocks": [
+     1348
+    ]
+   },
    {
     "pr": 1330,
     "title": "Merge gate: accepted audit findings stay open from the audit's own record",
@@ -33,11 +47,32 @@
    }
   ]
  },
- "generated": "2026-12-31T02:41:34+00:00",
+ "generated": "2026-12-31T03:11:04+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 0,
+ "active": 1,
  "rows": [
+  {
+   "issue": 1347,
+   "title": "GRADFIX-4: Shift updates a gradient drag without moving the mouse",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1347",
+   "pr": 1349,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1349",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 29,
+   "elapsed_seconds": 29,
+   "started": "2026-12-31T03:10:35+00:00",
+   "finished": null,
+   "run_started": "2026-12-31T03:10:38Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52891834556"
+  },
   {
    "issue": 1326,
    "title": "ADJ-14: Levels dialog Auto button",
