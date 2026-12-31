@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31T15:44:13+00:00",
+ "generated": "2026-12-31T17:06:03+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "54488e6",
  "metrics": {
@@ -223,17 +223,17 @@
    "ok": true
   },
   "speed": {
-   "date": "2026-12-30",
-   "commit": "87dd332",
+   "date": "2026-12-31",
+   "commit": "54488e6",
    "cpu_model": "AMD EPYC 7763 64-Core Processor",
    "cpus": 4,
    "rows": [
     {
      "key": "move_pixels_400",
      "label": "Move Selected Pixels, 400\u00d7400, per step",
-     "p50": 24.45,
+     "p50": 24.55,
      "median_7d": null,
-     "nights": 1,
+     "nights": 2,
      "slower": false,
      "series": [
       {
@@ -243,15 +243,19 @@
       {
        "date": "2026-12-30",
        "p50": 24.452
+      },
+      {
+       "date": "2026-12-31",
+       "p50": 24.555
       }
      ]
     },
     {
      "key": "move_pixels_all",
      "label": "Move Selected Pixels, Select All, per step",
-     "p50": 187.85,
+     "p50": 192.04,
      "median_7d": null,
-     "nights": 1,
+     "nights": 2,
      "slower": false,
      "series": [
       {
@@ -261,15 +265,19 @@
       {
        "date": "2026-12-30",
        "p50": 187.85
+      },
+      {
+       "date": "2026-12-31",
+       "p50": 192.043
       }
      ]
     },
     {
      "key": "move_release_frame",
      "label": "Releasing a move drag (next frame)",
-     "p50": 40.47,
+     "p50": 41.05,
      "median_7d": null,
-     "nights": 1,
+     "nights": 2,
      "slower": false,
      "series": [
       {
@@ -279,15 +287,19 @@
       {
        "date": "2026-12-30",
        "p50": 40.468
+      },
+      {
+       "date": "2026-12-31",
+       "p50": 41.053
       }
      ]
     },
     {
      "key": "move_finish_frame",
      "label": "Finishing a move (next frame)",
-     "p50": 57.68,
+     "p50": 58.07,
      "median_7d": null,
-     "nights": 1,
+     "nights": 2,
      "slower": false,
      "series": [
       {
@@ -297,15 +309,19 @@
       {
        "date": "2026-12-30",
        "p50": 57.678
+      },
+      {
+       "date": "2026-12-31",
+       "p50": 58.071
       }
      ]
     },
     {
      "key": "undo_frame",
      "label": "Undo of Finish (next frame)",
-     "p50": 25.44,
+     "p50": 25.54,
      "median_7d": null,
-     "nights": 1,
+     "nights": 2,
      "slower": false,
      "series": [
       {
@@ -315,15 +331,19 @@
       {
        "date": "2026-12-30",
        "p50": 25.444
+      },
+      {
+       "date": "2026-12-31",
+       "p50": 25.542
       }
      ]
     },
     {
      "key": "wand_click",
      "label": "Magic Wand click",
-     "p50": 26.47,
+     "p50": 27.36,
      "median_7d": null,
-     "nights": 1,
+     "nights": 2,
      "slower": false,
      "series": [
       {
@@ -333,15 +353,19 @@
       {
        "date": "2026-12-30",
        "p50": 26.468
+      },
+      {
+       "date": "2026-12-31",
+       "p50": 27.364
       }
      ]
     },
     {
      "key": "line_drag",
      "label": "Line/Curve drag step",
-     "p50": 10.04,
+     "p50": 10.02,
      "median_7d": null,
-     "nights": 1,
+     "nights": 2,
      "slower": false,
      "series": [
       {
@@ -351,15 +375,19 @@
       {
        "date": "2026-12-30",
        "p50": 10.044
+      },
+      {
+       "date": "2026-12-31",
+       "p50": 10.017
       }
      ]
     },
     {
      "key": "rect_drag",
      "label": "Rectangle drag step",
-     "p50": 10.05,
+     "p50": 10.03,
      "median_7d": null,
-     "nights": 1,
+     "nights": 2,
      "slower": false,
      "series": [
       {
@@ -369,15 +397,19 @@
       {
        "date": "2026-12-30",
        "p50": 10.054
+      },
+      {
+       "date": "2026-12-31",
+       "p50": 10.028
       }
      ]
     },
     {
      "key": "idle_active_shape",
      "label": "Frame with an active shape, no change",
-     "p50": 7.66,
+     "p50": 7.68,
      "median_7d": null,
-     "nights": 1,
+     "nights": 2,
      "slower": false,
      "series": [
       {
@@ -387,15 +419,19 @@
       {
        "date": "2026-12-30",
        "p50": 7.655
+      },
+      {
+       "date": "2026-12-31",
+       "p50": 7.677
       }
      ]
     },
     {
      "key": "color_change_active_shape",
      "label": "Color change with an active shape",
-     "p50": 11.04,
+     "p50": 11.19,
      "median_7d": null,
-     "nights": 1,
+     "nights": 2,
      "slower": false,
      "series": [
       {
@@ -405,15 +441,19 @@
       {
        "date": "2026-12-30",
        "p50": 11.043
+      },
+      {
+       "date": "2026-12-31",
+       "p50": 11.187
       }
      ]
     },
     {
      "key": "layer_opacity",
      "label": "Layer opacity change",
-     "p50": 27.71,
+     "p50": 27.99,
      "median_7d": null,
-     "nights": 1,
+     "nights": 2,
      "slower": false,
      "series": [
       {
@@ -423,15 +463,19 @@
       {
        "date": "2026-12-30",
        "p50": 27.708
+      },
+      {
+       "date": "2026-12-31",
+       "p50": 27.994
       }
      ]
     },
     {
      "key": "pan_step",
      "label": "Pan step",
-     "p50": 7.7,
+     "p50": 7.74,
      "median_7d": null,
-     "nights": 1,
+     "nights": 2,
      "slower": false,
      "series": [
       {
@@ -441,15 +485,19 @@
       {
        "date": "2026-12-30",
        "p50": 7.699
+      },
+      {
+       "date": "2026-12-31",
+       "p50": 7.738
       }
      ]
     },
     {
      "key": "brush_move",
      "label": "Brush move",
-     "p50": 9.05,
+     "p50": 9.04,
      "median_7d": null,
-     "nights": 1,
+     "nights": 2,
      "slower": false,
      "series": [
       {
@@ -459,6 +507,10 @@
       {
        "date": "2026-12-30",
        "p50": 9.047
+      },
+      {
+       "date": "2026-12-31",
+       "p50": 9.039
       }
      ]
     }
@@ -643,9 +695,9 @@
     ]
    },
    "cycle": {
-    "closed": 367,
+    "closed": 364,
     "median_hours": 0.79,
-    "p85_hours": 3.94,
+    "p85_hours": 3.96,
     "in_progress": [],
     "recent": [
      {
@@ -9499,7 +9551,7 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 367,
+   "issues_closed": 364,
    "configured": true,
    "providers": {
     "openai": {
@@ -9576,7 +9628,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 697,
+     "runs": 696,
      "price_since": "2026-12-21",
      "price_age_days": 10,
      "price_stale": false
@@ -9632,7 +9684,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 586,
+     "runs": 585,
      "tokens": null,
      "usd": null
     },
@@ -9790,7 +9842,7 @@
    "complete": true,
    "usd_30d": 606.8,
    "usd_7d": 275.37,
-   "usd_per_issue": 1.65,
+   "usd_per_issue": 1.67,
    "openai_tokens": 23939945,
    "ok": true
   },
