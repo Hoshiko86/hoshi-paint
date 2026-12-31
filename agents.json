@@ -8,18 +8,6 @@
   "codex_running": 1,
   "merge_line": [
    {
-    "pr": 1351,
-    "title": "SHAPEFIX-1: Style changes during a shape drag survive the next move",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1351",
-    "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 3 more",
-    "auto": true,
-    "opened": "2026-12-31T03:55:26Z",
-    "since": "2026-12-31T03:55:46Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
     "pr": 1330,
     "title": "Merge gate: accepted audit findings stay open from the audit's own record",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1330",
@@ -33,7 +21,7 @@
    }
   ]
  },
- "generated": "2026-12-31T03:56:49+00:00",
+ "generated": "2026-12-31T04:07:14+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -44,20 +32,20 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1348",
    "pr": 1351,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1351",
-   "phase": "merging",
-   "label": "Merging",
+   "phase": "review",
+   "label": "PR open, waiting for review",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 83,
-   "elapsed_seconds": 83,
+   "active_seconds": 708,
+   "elapsed_seconds": 708,
    "started": "2026-12-31T03:55:26+00:00",
    "finished": null,
-   "run_started": "2026-12-31T03:55:29Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52897370693"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1351"
   },
   {
    "issue": 1326,
