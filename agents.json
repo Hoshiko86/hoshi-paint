@@ -23,11 +23,11 @@
     "pr": 1338,
     "title": "GRADFIX-1: Commit a live gradient on undo, layer switch and paste",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1338",
-    "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 4 more",
+    "stage": "fixes",
+    "waits": "Independent audit: 1 accepted finding(s) to fix",
     "auto": true,
     "opened": "2026-12-31T00:06:42Z",
-    "since": "2026-12-31T00:06:51Z",
+    "since": "2026-12-31T00:09:09Z",
     "runner_wait_since": null,
     "blocks": [
      1337
@@ -47,7 +47,7 @@
    }
   ]
  },
- "generated": "2026-12-31T00:07:47+00:00",
+ "generated": "2026-12-31T00:20:24+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -66,8 +66,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 65,
-   "elapsed_seconds": 65,
+   "active_seconds": 822,
+   "elapsed_seconds": 822,
    "started": "2026-12-31T00:06:42+00:00",
    "finished": null,
    "run_started": "2026-12-31T00:06:45Z",
