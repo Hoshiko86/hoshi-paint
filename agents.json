@@ -21,32 +21,11 @@
    }
   ]
  },
- "generated": "2026-12-31T02:34:54+00:00",
+ "generated": "2026-12-31T02:35:51+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
-  {
-   "issue": 1344,
-   "title": "GRADFIX-3: Show the gradient nubs",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1344",
-   "pr": 1346,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1346",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 814,
-   "elapsed_seconds": 814,
-   "started": "2026-12-31T02:21:20+00:00",
-   "finished": null,
-   "run_started": "2026-12-31T02:21:24Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52885626814"
-  },
   {
    "issue": 1326,
    "title": "ADJ-14: Levels dialog Auto button",
@@ -172,6 +151,27 @@
    "finished": "2026-12-31T02:17:02+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1345"
+  },
+  {
+   "issue": 1344,
+   "title": "GRADFIX-3: Show the gradient nubs",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1344",
+   "pr": 1346,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1346",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 837,
+   "elapsed_seconds": 837,
+   "started": "2026-12-31T02:21:20+00:00",
+   "finished": "2026-12-31T02:35:17+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1346"
   }
  ]
 }
