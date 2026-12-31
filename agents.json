@@ -2,7 +2,16 @@
  "pipeline": {
   "slots_used": 0,
   "slots": 4,
-  "up_next": [],
+  "up_next": [
+   {
+    "issue": 1353,
+    "title": "SHAPEFIX-2: Shape picker tooltip shows A and Shift+A",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1353",
+    "first": false,
+    "state": "next",
+    "waits": "Starts at the next dispatch"
+   }
+  ],
   "held": [],
   "main_red": false,
   "codex_running": 0,
@@ -21,7 +30,7 @@
    }
   ]
  },
- "generated": "2026-12-31T04:27:37+00:00",
+ "generated": "2026-12-31T04:39:55+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 0,
