@@ -21,32 +21,11 @@
    }
   ]
  },
- "generated": "2026-12-31T05:38:52+00:00",
+ "generated": "2026-12-31T05:39:38+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
-  {
-   "issue": 1353,
-   "title": "SHAPEFIX-2: Shape picker tooltip shows A and Shift+A",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1353",
-   "pr": 1354,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1354",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 830,
-   "elapsed_seconds": 830,
-   "started": "2026-12-31T05:25:02+00:00",
-   "finished": null,
-   "run_started": "2026-12-31T05:25:05Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52908347715"
-  },
   {
    "issue": 1326,
    "title": "ADJ-14: Levels dialog Auto button",
@@ -256,6 +235,27 @@
    "finished": "2026-12-31T04:26:57+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1352"
+  },
+  {
+   "issue": 1353,
+   "title": "SHAPEFIX-2: Shape picker tooltip shows A and Shift+A",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1353",
+   "pr": 1354,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1354",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 847,
+   "elapsed_seconds": 847,
+   "started": "2026-12-31T05:25:02+00:00",
+   "finished": "2026-12-31T05:39:09+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1354"
   }
  ]
 }
