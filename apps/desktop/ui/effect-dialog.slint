@@ -90,7 +90,8 @@ component EffectPanel inherits Rectangle {
     border-width: 1px; border-color: DesktopTheme.panel-border; border-radius: 8px;
     preferred-height: content.preferred-height;
     TouchArea { }
-    FocusScope {
+    forward-focus: dialog-focus;
+    dialog-focus := FocusScope {
         width: parent.width; height: parent.height;
         init => { self.focus(); }
         key-pressed(event) => {
@@ -125,6 +126,11 @@ component EffectPanel inherits Rectangle {
                 edit(value) => { EffectDialogState.edit-param(index, value); }
             }
             if EffectDialogState.has-curves: CurveEditor { }
+            if EffectDialogState.error != "": Text {
+                text: EffectDialogState.error;
+                color: DesktopTheme.error-text;
+                wrap: word-wrap;
+            }
             HorizontalLayout {
                 spacing: 8px;
                 Rectangle { horizontal-stretch: 1; }
@@ -160,7 +166,11 @@ export component EffectDialog inherits Rectangle {
             : root.width;
         x: (root.width - self.width) / 2;
         height: root.height;
-        apply => { root.apply(); }
+        apply => {
+            root.apply();
+            // The host returns focus to the canvas after every apply.
+            if EffectDialogState.open-dialog { panel.focus(); }
+        }
         cancel => { root.cancel(); }
     }
 }

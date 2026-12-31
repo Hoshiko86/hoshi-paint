@@ -258,11 +258,28 @@ fn run(
     true
 }
 
-fn apply(controller: &mut Controller) -> Result<(), ControllerError> {
+fn apply_without_dialog(controller: &mut Controller) -> Result<(), ControllerError> {
     controller
         .apply_effect()
         .map(|_| ())
         .inspect_err(|_| controller.cancel_effect())
+}
+
+fn apply_dialog(ui: &AppWindow, state: &SharedController) {
+    let result = {
+        let mut workspace = state.borrow_mut();
+        let Some(controller) = workspace.active_mut() else {
+            return;
+        };
+        controller.apply_effect()
+    };
+    if let Err(error) = result {
+        let message = error_text::controller(state.borrow().text(), &error);
+        ui.global::<EffectDialogState>().set_error(message.into());
+        return;
+    }
+    close(ui);
+    refresh_workspace(ui, state);
 }
 
 fn histogram_image(histogram: &RgbHistogram) -> Image {
@@ -380,6 +397,7 @@ fn preview_edit(
     if !run(ui, state, |c| c.set_effect_params(params)) {
         return false;
     }
+    dialog.set_error(Default::default());
     if let Some(output) = output {
         dialog.set_output_histogram(histogram_image(&output));
     }
@@ -408,6 +426,7 @@ fn levels_auto(ui: &AppWindow, state: &SharedController, histogram: &RgbHistogra
         controller.set_effect_params(params)
     });
     if updated && let Some(output) = output {
+        dialog.set_error(Default::default());
         dialog.set_output_histogram(histogram_image(&output));
         dialog.set_rows(ModelRc::new(VecModel::from(rows)));
     }
@@ -441,6 +460,7 @@ fn bind_edits(ui: &AppWindow, state: &SharedController, histogram: Option<RgbHis
 fn close(ui: &AppWindow) {
     let dialog = ui.global::<EffectDialogState>();
     dialog.set_open_dialog(false);
+    dialog.set_error(Default::default());
     dialog.on_edit_param(|_, _| {});
     dialog.on_auto(|| {});
     dialog.set_has_histogram(false);
@@ -506,7 +526,7 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
                 histogram = Some(c.effect_histogram().inspect_err(|_| c.cancel_effect())?);
             }
             if schema.is_empty() {
-                apply(c)?;
+                apply_without_dialog(c)?;
             }
             Ok(())
         });
@@ -515,6 +535,7 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
         }
         ui.invoke_clear_navigation_state();
         let dialog = ui.global::<EffectDialogState>();
+        dialog.set_error(Default::default());
         dialog.set_title(words.text(title_key(&id)).into());
         dialog.set_has_auto(id == "adjust.levels");
         dialog.set_effect_id(id);
@@ -533,8 +554,7 @@ pub(super) fn bind(ui: &AppWindow, state: SharedController, text: &Localizer) {
         if let Some(ui) = weak.upgrade()
             && ui.global::<EffectDialogState>().get_open_dialog()
         {
-            close(&ui);
-            run(&ui, &controller, apply);
+            apply_dialog(&ui, &controller);
         }
     });
     let weak = ui.as_weak();
