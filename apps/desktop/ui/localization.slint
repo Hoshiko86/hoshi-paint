@@ -2,6 +2,26 @@
 // every value from the selected catalog before showing the component tree.
 export global Translations {
 
+    in property <string> decimal-separator: ".";
+    // Slint has replace-all but no string trim operation.
+    pure callback trim-decimal(string) -> string;
+
+    pure function normalized-decimal(text: string) -> string {
+        return root.trim-decimal(text).replace-all(root.decimal-separator, ".");
+    }
+
+    public pure function is-decimal(text: string) -> bool {
+        return root.normalized-decimal(text).is-float();
+    }
+
+    public pure function parse-decimal(text: string) -> float {
+        return root.normalized-decimal(text).to-float();
+    }
+
+    public pure function format-decimal(value: float) -> string {
+        return ("" + value).replace-all(".", root.decimal-separator);
+    }
+
     in-out property <string> layers;
 
     // Tooltip text from the catalogs, as plain (unformatted) styled text.

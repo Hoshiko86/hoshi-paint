@@ -3,6 +3,7 @@ use hoshi_desktop::{
     AppWindow, EffectDialogState, EffectParamKind, ErrorsText, SharedController, create_app,
     refresh_workspace,
 };
+use i_slint_backend_testing::{AccessibleRole, ElementHandle};
 use slint::{
     ComponentHandle, Model,
     platform::{Key, WindowEvent},
@@ -27,7 +28,7 @@ fn app() -> (AppWindow, SharedController) {
     (ui, state)
 }
 
-fn key(ui: &AppWindow, key: Key) {
+fn key(ui: &AppWindow, key: impl Into<slint::SharedString>) {
     ui.window().take_snapshot().unwrap();
     let text: slint::SharedString = key.into();
     ui.window()
@@ -500,15 +501,11 @@ fn escape_discards_the_preview() {
     );
 }
 
-#[test]
-fn gaussian_options_follow_the_locale() {
+fn run_in_spanish(test: &str) -> bool {
     let spanish = std::env::var("HOSHI_LOCALE").as_deref() == Ok("es-ES");
     if !spanish {
         let output = std::process::Command::new(std::env::current_exe().unwrap())
-            .args([
-                "--exact",
-                "effect_dialog::gaussian_options_follow_the_locale",
-            ])
+            .args(["--exact", test])
             .env("HOSHI_LOCALE", "es-ES")
             .output()
             .unwrap();
@@ -519,6 +516,53 @@ fn gaussian_options_follow_the_locale() {
         );
         assert!(String::from_utf8_lossy(&output.stdout).contains("running 1 test"));
     }
+    spanish
+}
+
+#[test]
+fn decimal_input_follows_the_locale() {
+    let spanish = run_in_spanish("effect_dialog::decimal_input_follows_the_locale");
+    let (ui, state) = app();
+    let source = Color::rgba(16, 32, 0, 255);
+    state.borrow_mut().new_image(4, 4, 96., source).unwrap();
+    refresh_workspace(&ui, &state);
+    let dialog = ui.global::<EffectDialogState>();
+    dialog.invoke_open("adjust.exposure".into());
+    let rows = dialog.get_rows();
+    dialog.invoke_edit_param(0, 2.5);
+    let expected = state.borrow().document().composite(true);
+    assert_ne!(expected, vec![source; 16]);
+
+    let inputs: &[&str] = if spanish { &["2,5", "2.5"] } else { &["2.5"] };
+    for input in inputs {
+        dialog.invoke_edit_param(0, 0.);
+        ui.window().take_snapshot().unwrap();
+        let field = ElementHandle::find_by_accessible_label(&ui, &rows.row_data(0).unwrap().label)
+            .find(|element| element.accessible_role() == Some(AccessibleRole::TextInput))
+            .unwrap();
+        field.mock_single_click(slint::platform::PointerEventButton::Left);
+        ui.window().dispatch_event(WindowEvent::KeyPressed {
+            text: Key::Control.into(),
+        });
+        key(&ui, "a");
+        ui.window().dispatch_event(WindowEvent::KeyReleased {
+            text: Key::Control.into(),
+        });
+        for c in input.chars() {
+            key(&ui, c.to_string());
+        }
+        assert_eq!(rows.row_data(0).unwrap().value, 2.5);
+        assert_eq!(state.borrow().document().composite(true), expected);
+        key(&ui, Key::Tab);
+        ui.window().take_snapshot().unwrap();
+        let display = if spanish { "2,5" } else { "2.5" };
+        assert_eq!(field.accessible_value().as_deref(), Some(display));
+    }
+}
+
+#[test]
+fn gaussian_options_follow_the_locale() {
+    let spanish = run_in_spanish("effect_dialog::gaussian_options_follow_the_locale");
     let (ui, _state) = app();
     let dialog = ui.global::<EffectDialogState>();
     dialog.invoke_open("blur.gaussian".into());

@@ -52,17 +52,20 @@ component WidthField inherits HorizontalLayout {
     Text { text: Translations.outline-width-label; color: DesktopTheme.muted-text; vertical-alignment: center; }
     LineEdit {
         enabled: root.enabled;        min-width: 0px; preferred-width: 72px; max-width: 72px; horizontal-stretch: 0;
-        input-type: decimal; accessible-label: root.input-label;
-        init => { self.text = "" + root.value; }
-        changed has-focus => { if !self.has-focus { self.text = "" + root.value; } }
+        // Slint's decimal filter would discard commas before edited runs.
+        input-type: Translations.decimal-separator == "." ? InputType.decimal : InputType.text;
+        accessible-label: root.input-label;
+        init => { self.text = Translations.format-decimal(root.value); }
+        changed has-focus => { if !self.has-focus { self.text = Translations.format-decimal(root.value); } }
         property <float> stored-value: root.value;
-        changed stored-value => { if !self.has-focus { self.text = "" + root.value; } }
+        changed stored-value => { if !self.has-focus { self.text = Translations.format-decimal(root.value); } }
         edited(value) => {
-            if value.is-float() && value.to-float() >= root.minimum && value.to-float() <= root.maximum {
-                root.edited(value.to-float());
+            if Translations.is-decimal(value) {
+                let width = Translations.parse-decimal(value);
+                if width >= root.minimum && width <= root.maximum { root.edited(width); }
             }
         }
-        accepted => { self.text = "" + root.value; }
+        accepted => { self.text = Translations.format-decimal(root.value); }
     }
 }
 component CornerSizeField inherits HorizontalLayout {
