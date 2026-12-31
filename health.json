@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31T14:05:51+00:00",
+ "generated": "2026-12-31T15:06:36+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "54488e6",
  "metrics": {
@@ -643,9 +643,9 @@
     ]
    },
    "cycle": {
-    "closed": 372,
+    "closed": 367,
     "median_hours": 0.79,
-    "p85_hours": 3.83,
+    "p85_hours": 3.94,
     "in_progress": [],
     "recent": [
      {
@@ -9187,14 +9187,14 @@
     "warnings": 13,
     "items": [
      {
-      "id": "RUSTSEC-2026-0724",
-      "crate": "zbus",
-      "title": "A message with an unknown header field can cut a program off from D-Bus"
-     },
-     {
       "id": "RUSTSEC-2026-0740",
       "crate": "zbus",
       "title": "One message can cut a program off from D-Bus or use up its memory"
+     },
+     {
+      "id": "RUSTSEC-2026-0724",
+      "crate": "zbus",
+      "title": "A message with an unknown header field can cut a program off from D-Bus"
      },
      {
       "id": "RUSTSEC-2026-0741",
@@ -9499,7 +9499,7 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 372,
+   "issues_closed": 367,
    "configured": true,
    "providers": {
     "openai": {
@@ -9548,7 +9548,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 588
+     "runs": 585
     },
     "anthropic": {
      "billing": "subscription",
@@ -9576,7 +9576,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 710,
+     "runs": 700,
      "price_since": "2026-12-21",
      "price_age_days": 10,
      "price_stale": false
@@ -9600,7 +9600,7 @@
      "provider": "openai",
      "role": "fix",
      "label": "Codex: fix a PR after review",
-     "runs": 86,
+     "runs": 83,
      "tokens": 2282260,
      "usd": 49.76
     },
@@ -9632,7 +9632,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 597,
+     "runs": 589,
      "tokens": null,
      "usd": null
     },
@@ -9640,7 +9640,7 @@
      "provider": "anthropic",
      "role": "recheck",
      "label": "Claude: re-check after fixes",
-     "runs": 56,
+     "runs": 54,
      "tokens": null,
      "usd": null
     },
@@ -9790,7 +9790,7 @@
    "complete": true,
    "usd_30d": 606.8,
    "usd_7d": 275.37,
-   "usd_per_issue": 1.63,
+   "usd_per_issue": 1.65,
    "openai_tokens": 23939945,
    "ok": true
   },
