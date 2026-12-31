@@ -1,20 +1,23 @@
 {
  "pipeline": {
-  "slots_used": 0,
+  "slots_used": 2,
   "slots": 4,
   "up_next": [
    {
-    "issue": 1347,
-    "title": "GRADFIX-4: Shift updates a gradient drag without moving the mouse",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1347",
+    "issue": 1348,
+    "title": "SHAPEFIX-1: Style changes during a shape drag survive the next move",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1348",
     "first": false,
-    "state": "next",
-    "waits": "Starts at the next dispatch"
+    "state": "files",
+    "waits": "crates/hoshi-controller/src/editing.rs in use by #1347",
+    "held_by": [
+     "#1347"
+    ]
    }
   ],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 1330,
@@ -30,7 +33,7 @@
    }
   ]
  },
- "generated": "2026-12-31T02:39:56+00:00",
+ "generated": "2026-12-31T02:40:43+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 0,
