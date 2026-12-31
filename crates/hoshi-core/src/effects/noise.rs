@@ -223,6 +223,9 @@ impl Effect for ReduceNoise {
     }
 
     fn halo(&self, params: &Params) -> u32 {
+        if params.float(1) == Some(0.) {
+            return 0;
+        }
         params.int(0).and_then(|r| r.try_into().ok()).unwrap_or(6)
     }
 
@@ -232,11 +235,18 @@ impl Effect for ReduceNoise {
         src: &SourceView<'_>,
         out: &mut TileBuf,
     ) -> Result<(), EffectError> {
+        let radius = self.halo(params);
+        if radius == 0 {
+            for (x, y, pixel) in out.pixels_mut() {
+                *pixel = src.get(x.into(), y.into());
+            }
+            return Ok(());
+        }
         let strength = params.float(1).unwrap_or(0.4);
         local_histogram::render_alpha_weighted_at(
             src,
             out,
-            self.halo(params),
+            radius,
             |x, y, total_weight, [r, g, b, _]| {
                 let c = src.get(x, y);
                 if c.a == 0 || total_weight == 0 {

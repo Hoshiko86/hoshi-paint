@@ -2868,6 +2868,47 @@ fn reduce_noise_commits_straight_channels_in_one_step() {
 }
 
 #[test]
+fn reduce_noise_zero_strength_copies_pixels_without_a_halo() {
+    let src = median_source();
+    let params = reduce_noise_params(200, 0.);
+    assert_eq!(reduce_noise().halo(&params), 0);
+    let out = render_layer(reduce_noise(), &params, &src).unwrap();
+    for y in 0..4 {
+        for x in 0..5 {
+            assert_eq!(out.get(x, y), src.get(x, y));
+        }
+    }
+}
+
+#[test]
+fn reduce_noise_preserves_nonzero_strength_results() {
+    let mut src = PixelStore::new(2, 2, Color::rgba(30, 220, 50, 255));
+    src.set(1, 0, Color::rgba(190, 40, 130, 128)).unwrap();
+    src.set(0, 1, Color::rgba(90, 110, 210, 255)).unwrap();
+    src.set(1, 1, Color::rgba(10, 20, 30, 0)).unwrap();
+    // Captured before the zero-strength shortcut, in row-major order.
+    let partial = [
+        (29, 222, 49, 255),
+        (191, 39, 130, 128),
+        (88, 110, 212, 255),
+        (10, 20, 30, 0),
+    ];
+    let full = [
+        (26, 224, 46, 255),
+        (192, 37, 130, 128),
+        (85, 110, 214, 255),
+        (10, 20, 30, 0),
+    ];
+    for (strength, expected) in [(0.4, partial), (1., full)] {
+        let params = reduce_noise_params(2, strength);
+        let out = render_layer(reduce_noise(), &params, &src).unwrap();
+        for (i, (r, g, b, a)) in (0..).zip(expected) {
+            assert_eq!(out.get(i % 2, i / 2), Color::rgba(r, g, b, a));
+        }
+    }
+}
+
+#[test]
 fn reduce_noise_strength_extremes() {
     let src = median_source();
     let out = render_layer(reduce_noise(), &reduce_noise_params(2, 1.), &src).unwrap();
