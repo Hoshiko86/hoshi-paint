@@ -406,6 +406,24 @@ fn undo_live_gradient_keeps_the_previous_edit() {
 }
 
 #[test]
+fn undo_unchanged_live_gradient_preserves_the_preceding_fill() {
+    let mut doc = Document::new(16, 16).unwrap();
+    assert!(doc.fill_selection(INK).unwrap());
+    let filled = doc.layers()[0].pixels().to_vec();
+    doc.begin_gradient(Gradient {
+        colors: [INK; 2],
+        ..GRADIENT
+    })
+    .unwrap();
+
+    assert!(doc.undo().unwrap());
+    assert!(doc.active_gradient().is_none());
+    assert_eq!(doc.layers()[0].pixels().to_vec(), filled);
+    assert_eq!(doc.undo_len(), 1);
+    assert_eq!(doc.redo_len(), 0);
+}
+
+#[test]
 fn only_switching_layers_commits_the_live_gradient_on_its_original_layer() {
     let mut doc = Document::new(16, 16).unwrap();
     let background = doc.layers()[0].pixels().to_vec();
