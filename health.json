@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-31T04:06:05+00:00",
+ "generated": "2026-12-31T05:05:58+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "feedbab",
+ "sha": "cc5434b",
  "metrics": {
   "coverage": {
    "crates": [
@@ -48,12 +48,12 @@
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 847
+     "count": 850
     },
     {
      "kind": "UI (headless)",
      "what": "desktop tests on Slint's testing backend",
-     "count": 556
+     "count": 558
     },
     {
      "kind": "Native smoke",
@@ -66,7 +66,7 @@
      "count": 276
     }
    ],
-   "total": 1929,
+   "total": 1934,
    "ci": {
     "executed": 1691,
     "failures": 0,
@@ -569,14 +569,14 @@
    "done_percent": 43.6,
    "as_of": "2026-12-30",
    "doc_changed": "2026-12-30T23:42:10Z",
-   "merged_since": 7,
+   "merged_since": 8,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 463,
+    "issues": 464,
     "with_questions": 60,
-    "percent_clean": 87.0,
+    "percent_clean": 87.1,
     "questions": 73,
     "owner_pings": 26,
     "worst": [
@@ -643,44 +643,18 @@
     ]
    },
    "cycle": {
-    "closed": 371,
+    "closed": 370,
     "median_hours": 0.79,
-    "p85_hours": 3.83,
+    "p85_hours": 3.94,
     "in_progress": [
      {
-      "number": 1350,
-      "title": "L10N-1: Decimal fields accept the locale decimal separator",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1350",
-      "started": "2026-12-31T03:40:53+00:00"
-     },
-     {
-      "number": 1348,
-      "title": "SHAPEFIX-1: Style changes during a shape drag survive the next move",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1348",
-      "started": "2026-12-31T03:26:24+00:00"
+      "number": 1353,
+      "title": "SHAPEFIX-2: Shape picker tooltip shows A and Shift+A",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1353",
+      "started": "2026-12-31T04:40:26+00:00"
      }
     ],
     "recent": [
-     {
-      "number": 1223,
-      "title": "[BOKEHBLUR] Effects \u2192 Blurs \u2192 Bokeh Blur",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1223",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-27T23:26:15+00:00",
-      "closed": "2026-12-28T01:16:30+00:00",
-      "cycle_hours": 1.84
-     },
-     {
-      "number": 1231,
-      "title": "[AUTOLEVEL] Adjustments \u2192 Auto-Level with Ctrl+Shift+L",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1231",
-      "questions": 1,
-      "owner_pings": 0,
-      "started": "2026-12-28T01:16:56+00:00",
-      "closed": "2026-12-29T00:38:57+00:00",
-      "cycle_hours": 23.37
-     },
      {
       "number": 1145,
       "title": "[ICC-1] Open PNG and JPEG images tagged with an sRGB color profile",
@@ -960,6 +934,26 @@
       "started": "2026-12-31T02:40:36+00:00",
       "closed": "2026-12-31T03:26:08+00:00",
       "cycle_hours": 0.76
+     },
+     {
+      "number": 1348,
+      "title": "SHAPEFIX-1: Style changes during a shape drag survive the next move",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1348",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-31T03:26:24+00:00",
+      "closed": "2026-12-31T04:07:34+00:00",
+      "cycle_hours": 0.69
+     },
+     {
+      "number": 1350,
+      "title": "L10N-1: Decimal fields accept the locale decimal separator",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1350",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2026-12-31T03:40:53+00:00",
+      "closed": "2026-12-31T04:27:01+00:00",
+      "cycle_hours": 0.77
      }
     ]
    },
@@ -1027,9 +1021,9 @@
     "last": "success"
    },
    "together": {
-    "merges": 278,
+    "merges": 279,
     "unseen": 114,
-    "percent": 41.0,
+    "percent": 40.9,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -1131,7 +1125,7 @@
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.24,
-    "merged": 291
+    "merged": 292
    },
    "ok": true
   },
@@ -9505,25 +9499,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 371,
+   "issues_closed": 370,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 520.12,
+     "usd": 521.11,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 252.86
+       "usd": 253.24
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 184.51
+       "usd": 184.95
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 80.67
+       "usd": 80.85
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -9582,7 +9576,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 714,
+     "runs": 710,
      "price_since": "2026-12-21",
      "price_age_days": 10,
      "price_stale": false
@@ -9600,7 +9594,7 @@
      "label": "Codex: implement an issue",
      "runs": 368,
      "tokens": 15368952,
-     "usd": 335.05
+     "usd": 335.69
     },
     {
      "provider": "openai",
@@ -9608,7 +9602,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 86,
      "tokens": 2282260,
-     "usd": 49.75
+     "usd": 49.85
     },
     {
      "provider": "google",
@@ -9624,7 +9618,7 @@
      "label": "Auditor: independent audit (OpenAI)",
      "runs": 132,
      "tokens": 6206720,
-     "usd": 135.31
+     "usd": 135.57
     },
     {
      "provider": "google",
@@ -9638,7 +9632,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 601,
+     "runs": 597,
      "tokens": null,
      "usd": null
     },
@@ -9790,13 +9784,13 @@
     },
     {
      "date": "2026-12-31",
-     "usd": 5.89
+     "usd": 6.88
     }
    ],
    "complete": true,
-   "usd_30d": 605.0,
-   "usd_7d": 273.57,
-   "usd_per_issue": 1.63,
+   "usd_30d": 605.99,
+   "usd_7d": 274.56,
+   "usd_per_issue": 1.64,
    "openai_tokens": 23857932,
    "ok": true
   },
@@ -9904,13 +9898,13 @@
     },
     {
      "week": "2026-12-28",
-     "codex": 31,
+     "codex": 32,
      "claude": 14,
      "owner": 0,
-     "issues_closed": 30,
+     "issues_closed": 32,
      "questions": 5,
-     "merged": 45,
-     "median_cycle_hours": 1.4,
+     "merged": 46,
+     "median_cycle_hours": 1.29,
      "partial": true
     }
    ],
@@ -10161,7 +10155,7 @@
     },
     {
      "date": "2026-12-31",
-     "merged": 6
+     "merged": 7
     }
    ],
    "best_weeks": [
@@ -10175,12 +10169,12 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 678,
-    "codex": 450,
+    "merged": 679,
+    "codex": 451,
     "claude": 207,
     "owner": 21,
-    "issues_closed": 459,
-    "per_active_day": 17.8,
+    "issues_closed": 461,
+    "per_active_day": 17.9,
     "active_days": 38,
     "days": 62
    },
