@@ -8,18 +8,6 @@
   "codex_running": 0,
   "merge_line": [
    {
-    "pr": 1354,
-    "title": "SHAPEFIX-2: Shape picker tooltip shows A and Shift+A",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1354",
-    "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 3 more",
-    "auto": true,
-    "opened": "2026-12-31T05:25:02Z",
-    "since": "2026-12-31T05:25:22Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
     "pr": 1330,
     "title": "Merge gate: accepted audit findings stay open from the audit's own record",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1330",
@@ -33,7 +21,7 @@
    }
   ]
  },
- "generated": "2026-12-31T05:26:04+00:00",
+ "generated": "2026-12-31T05:38:52+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -52,8 +40,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 62,
-   "elapsed_seconds": 62,
+   "active_seconds": 830,
+   "elapsed_seconds": 830,
    "started": "2026-12-31T05:25:02+00:00",
    "finished": null,
    "run_started": "2026-12-31T05:25:05Z",
