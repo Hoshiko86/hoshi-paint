@@ -21,32 +21,11 @@
    }
   ]
  },
- "generated": "2026-12-31T06:22:47+00:00",
+ "generated": "2026-12-31T06:23:35+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
-  {
-   "issue": 1355,
-   "title": "PERF-ADJ-1: Exposure and Temperature / Tint use per-channel tables",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1355",
-   "pr": 1356,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1356",
-   "phase": "review",
-   "label": "PR open, waiting for review",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 777,
-   "elapsed_seconds": 777,
-   "started": "2026-12-31T06:09:50+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1356"
-  },
   {
    "issue": 1326,
    "title": "ADJ-14: Levels dialog Auto button",
@@ -277,6 +256,27 @@
    "finished": "2026-12-31T05:39:09+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1354"
+  },
+  {
+   "issue": 1355,
+   "title": "PERF-ADJ-1: Exposure and Temperature / Tint use per-channel tables",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1355",
+   "pr": 1356,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1356",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 790,
+   "elapsed_seconds": 790,
+   "started": "2026-12-31T06:09:50+00:00",
+   "finished": "2026-12-31T06:23:00+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1356"
   }
  ]
 }
