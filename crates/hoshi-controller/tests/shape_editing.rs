@@ -1,8 +1,8 @@
 use hoshi_controller::{
     Controller, ControllerError, EditCursor, HandleKind, InputModifiers, PointerButton,
-    ResizeHandle, Tool,
+    ResizeHandle, ShapeMode, Tool,
 };
-use hoshi_core::ShapeKind;
+use hoshi_core::{Color, ShapeKind, ShapeStyle};
 
 /// A 100x60 rectangle from (40, 40), left editable. At the default viewport
 /// logical and document coordinates coincide.
@@ -545,4 +545,61 @@ fn kind_changes_survive_the_next_resize_rotate_and_move_steps() {
             "{handle_kind:?}"
         );
     }
+}
+
+fn increase_outline_width(c: &mut Controller) -> ShapeStyle {
+    let width = c.stroke_width_pixels() + 1.;
+    c.set_stroke_width_pixels(width).unwrap();
+    ShapeStyle::Outline {
+        color: c.primary_color(),
+        width,
+    }
+}
+
+#[test]
+fn move_keeps_the_new_outline_width() {
+    let mut c = editable();
+    c.set_shape_mode(ShapeMode::Outline).unwrap();
+    c.pointer_down(60., 60.).unwrap();
+    let outline = increase_outline_width(&mut c);
+    c.pointer_move(70., 80.).unwrap();
+    let shape = c.document().active_shape().unwrap();
+    assert_eq!((shape.x, shape.y), (50, 60));
+    assert_eq!(shape.style, outline);
+}
+
+#[test]
+fn resize_keeps_the_new_outline_width_and_kind() {
+    let mut c = editable();
+    c.set_shape_mode(ShapeMode::Outline).unwrap();
+    let (x, y) = handle(&c, HandleKind::Resize(ResizeHandle::BottomRight));
+    c.pointer_down(x, y).unwrap();
+    let outline = increase_outline_width(&mut c);
+    c.set_shape_kind(ShapeKind::RoundedRectangle).unwrap();
+    c.pointer_move(x + 20., y + 10.).unwrap();
+    let shape = c.document().active_shape().unwrap();
+    assert_eq!((shape.width, shape.height), (120, 70));
+    assert_eq!(shape.kind, ShapeKind::RoundedRectangle);
+    assert_eq!(shape.style, outline);
+}
+
+#[test]
+fn rotate_keeps_the_new_fill_mode_and_color() {
+    let mut c = editable();
+    let (x, y) = handle(&c, HandleKind::Rotate);
+    c.pointer_down(x, y).unwrap();
+    let fill = Color::rgba(20, 80, 160, 255);
+    c.set_shape_mode(ShapeMode::Both).unwrap();
+    c.set_secondary_color(fill).unwrap();
+    c.pointer_move(160., 70.).unwrap();
+    let shape = c.document().active_shape().unwrap();
+    assert_eq!(shape.rotation_degrees, 90);
+    assert_eq!(
+        shape.style,
+        ShapeStyle::Both {
+            fill,
+            outline: c.primary_color(),
+            width: c.stroke_width_pixels(),
+        }
+    );
 }

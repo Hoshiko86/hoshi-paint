@@ -71,13 +71,6 @@ impl Controller {
         if let Some(mut shape) = self.document.active_shape() {
             shape.kind = kind;
             self.document.adjust_shape(shape)?;
-            if let Some(ActiveDrag::Tool {
-                state: ToolState::Shapes(tool),
-                ..
-            }) = &mut self.drag
-            {
-                tool.set_kind(kind);
-            }
         }
         self.shape_kind = kind;
         Ok(())
@@ -97,13 +90,6 @@ impl Controller {
         if let Some(mut shape) = self.document.active_shape() {
             shape.corner_radius = radius;
             self.document.adjust_shape(shape)?;
-            if let Some(ActiveDrag::Tool {
-                state: ToolState::Shapes(tool),
-                ..
-            }) = &mut self.drag
-            {
-                tool.set_corner_radius(radius);
-            }
         }
         self.corner_radius = radius;
         Ok(())

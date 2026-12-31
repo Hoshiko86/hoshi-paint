@@ -2,7 +2,7 @@
 use super::{ControllerError, PointerInput, ToolBehavior, ToolCx};
 use crate::convert;
 use hoshi_core::{
-    Shape, ShapeKind,
+    Shape,
     geometry::{Frame, Point, ResizeConstraints, ResizeHandle},
 };
 
@@ -40,27 +40,20 @@ pub(crate) struct ShapeTool {
 }
 
 impl ShapeTool {
-    fn original_shape(&mut self) -> Option<&mut Shape> {
-        match &mut self.gesture {
-            ShapeGesture::Move { original, .. }
-            | ShapeGesture::Resize { original, .. }
-            | ShapeGesture::Rotate { original, .. } => Some(original),
-            ShapeGesture::CreateShape { .. } | ShapeGesture::Pivot { .. } => None,
-        }
-    }
-
-    /// Keep the next pointer move from restoring the kind captured at drag start.
-    pub(crate) fn set_kind(&mut self, kind: ShapeKind) {
-        if let Some(original) = self.original_shape() {
-            original.kind = kind;
-        }
-    }
-
-    /// Keep the next pointer move from restoring the radius captured at drag start.
-    pub(crate) fn set_corner_radius(&mut self, radius: f64) {
-        if let Some(original) = self.original_shape() {
-            original.corner_radius = radius;
-        }
+    /// Apply rebased drag geometry while preserving edits to the live preview.
+    fn adjust_geometry(cx: &mut ToolCx<'_>, geometry: Shape) -> Result<(), ControllerError> {
+        let preview = cx
+            .document
+            .active_shape()
+            .ok_or(hoshi_core::Error::NoActiveShape)?;
+        cx.document.adjust_shape(Shape {
+            kind: preview.kind,
+            corner_radius: preview.corner_radius,
+            style: preview.style,
+            rendering: preview.rendering,
+            ..geometry
+        })?;
+        Ok(())
     }
 
     fn shape_at(template: Shape, x: i32, y: i32, width: u32, height: u32) -> Shape {
@@ -205,7 +198,7 @@ impl ToolBehavior for ShapeTool {
                 let dy = convert::saturating_i32((point.y - anchor.y).round());
                 original.x = original.x.saturating_add(dx);
                 original.y = original.y.saturating_add(dy);
-                cx.document.adjust_shape(original)?;
+                Self::adjust_geometry(cx, original)?;
                 *cx.pivot = pivot.map(|p| p.translated(f64::from(dx), f64::from(dy)));
             }
             ShapeGesture::Resize {
@@ -222,7 +215,7 @@ impl ToolBehavior for ShapeTool {
                         from_center: cx.modifiers.alt,
                     },
                 );
-                cx.document.adjust_shape(frame.apply_to(original))?;
+                Self::adjust_geometry(cx, frame.apply_to(original))?;
             }
             ShapeGesture::Rotate {
                 original,
@@ -236,7 +229,8 @@ impl ToolBehavior for ShapeTool {
                     if cx.modifiers.shift {
                         angle = (angle / 15.).round() * 15.;
                     }
-                    cx.document.adjust_shape(
+                    Self::adjust_geometry(
+                        cx,
                         Frame::from_shape(original)
                             .rotated_about(pivot, angle)
                             .apply_to(original),
