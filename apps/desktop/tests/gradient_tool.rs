@@ -1,5 +1,7 @@
 use hoshi_core::GradientKind;
-use hoshi_desktop::{AppWindow, SharedController, ToolsText, Translations, create_app};
+use hoshi_desktop::{
+    AppWindow, ControlKind, SharedController, ToolsText, Translations, create_app,
+};
 use i_slint_backend_testing::{
     AccessibleRole, ElementHandle, TestingBackend, TestingBackendOptions,
 };
@@ -53,6 +55,35 @@ fn live_gradient() -> (AppWindow, SharedController) {
     let (ui, state) = gradient_app();
     draw_gradient(&ui, &state);
     (ui, state)
+}
+
+#[test]
+fn endpoint_nubs_are_visible_only_while_the_gradient_is_live() {
+    let (ui, state) = gradient_app();
+    assert!(!ui.get_show_transform_handles());
+
+    draw_gradient(&ui, &state);
+    assert!(ui.get_show_transform_handles());
+    let gradient = state.borrow().document().active_gradient().unwrap();
+    let viewport = state.borrow().viewport();
+    let points = ui.get_control_points();
+    assert_eq!(points.row_count(), 2);
+    for (nub, endpoint) in points.iter().zip([gradient.start, gradient.end]) {
+        assert_eq!(nub.kind, ControlKind::Nub);
+        let (x, y) = viewport.to_logical(endpoint.x, endpoint.y);
+        assert!((f64::from(nub.x) - x).abs() < 0.001);
+        assert!((f64::from(nub.y) - y).abs() < 0.001);
+    }
+
+    ui.window().dispatch_event(WindowEvent::KeyPressed {
+        text: Key::Return.into(),
+    });
+    ui.window().dispatch_event(WindowEvent::KeyReleased {
+        text: Key::Return.into(),
+    });
+    assert!(state.borrow().document().active_gradient().is_none());
+    assert!(!ui.get_show_transform_handles());
+    assert_eq!(ui.get_control_points().row_count(), 0);
 }
 
 #[test]

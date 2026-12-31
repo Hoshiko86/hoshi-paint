@@ -127,7 +127,7 @@ export component AppWindow inherits Window {
     private property <bool> canvas-keys;
     private property <bool> move-pixels-active: root.has-document && root.selected-tool == "move-pixels";
     private property <bool> move-selection-active: root.has-document && root.selected-tool == "move-selection";
-    private property <bool> show-transform-handles: root.move-pixels-active || (root.move-selection-active && root.has-selection) || (root.has-shape && root.selected-tool == "shapes") || (root.has-shape && root.selected-tool == "line-curve");
+    out property <bool> show-transform-handles: root.move-pixels-active || (root.move-selection-active && root.has-selection) || (root.has-shape && root.selected-tool == "shapes") || (root.has-shape && root.selected-tool == "line-curve") || (root.has-shape && root.selected-tool == "gradient");
     in property <bool> can-undo;
     in property <bool> can-redo;
     in property <string> selected-tool;
