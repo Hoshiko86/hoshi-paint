@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31T11:06:13+00:00",
+ "generated": "2026-12-31T12:06:34+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "54488e6",
  "metrics": {
@@ -9187,14 +9187,14 @@
     "warnings": 13,
     "items": [
      {
-      "id": "RUSTSEC-2026-0724",
-      "crate": "zbus",
-      "title": "A message with an unknown header field can cut a program off from D-Bus"
-     },
-     {
       "id": "RUSTSEC-2026-0740",
       "crate": "zbus",
       "title": "One message can cut a program off from D-Bus or use up its memory"
+     },
+     {
+      "id": "RUSTSEC-2026-0724",
+      "crate": "zbus",
+      "title": "A message with an unknown header field can cut a program off from D-Bus"
      },
      {
       "id": "RUSTSEC-2026-0741",
@@ -9247,12 +9247,12 @@
    "watchers": 0,
    "outside_issues_prs": 0,
    "configured": true,
-   "views_14d": 414,
-   "visitors_14d": 180,
-   "clones_14d": 29958,
-   "cloners_14d": 2080,
-   "views_30d": 439,
-   "days_archived": 27,
+   "views_14d": 419,
+   "visitors_14d": 183,
+   "clones_14d": 30997,
+   "cloners_14d": 2170,
+   "views_30d": 444,
+   "days_archived": 28,
    "daily": [
     {
      "date": "2026-12-03",
@@ -9442,13 +9442,20 @@
      "views_unique": 14,
      "clones": 2504,
      "clones_unique": 365
+    },
+    {
+     "date": "2026-12-30",
+     "views": 5,
+     "views_unique": 4,
+     "clones": 1041,
+     "clones_unique": 256
     }
    ],
    "referrers": [
     {
      "referrer": "github.com",
-     "count": 26,
-     "uniques": 26
+     "count": 27,
+     "uniques": 27
     },
     {
      "referrer": "hoshiko86.github.io",
@@ -9459,7 +9466,7 @@
    "paths": [
     {
      "path": "/Hoshiko86/hoshi-paint/pulls",
-     "count": 89,
+     "count": 91,
      "uniques": 1
     },
     {
