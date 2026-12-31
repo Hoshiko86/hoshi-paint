@@ -8,31 +8,14 @@
     "title": "GRADFIX-2: Cancel button discards a live gradient",
     "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1337",
     "first": false,
-    "state": "files",
-    "waits": "crates/hoshi-controller/tests/gradient.rs in use by PR 1338",
-    "held_by": [
-     "PR 1338"
-    ]
+    "state": "next",
+    "waits": "Starts at the next dispatch"
    }
   ],
   "held": [],
   "main_red": false,
   "codex_running": 0,
   "merge_line": [
-   {
-    "pr": 1338,
-    "title": "GRADFIX-1: Commit a live gradient on undo, layer switch and paste",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1338",
-    "stage": "ci",
-    "waits": "CI running: core (macos-latest)",
-    "auto": true,
-    "opened": "2026-12-31T00:06:42Z",
-    "since": "2026-12-31T01:02:42Z",
-    "runner_wait_since": null,
-    "blocks": [
-     1337
-    ]
-   },
    {
     "pr": 1330,
     "title": "Merge gate: accepted audit findings stay open from the audit's own record",
@@ -47,7 +30,7 @@
    }
   ]
  },
- "generated": "2026-12-31T01:03:23+00:00",
+ "generated": "2026-12-31T01:08:28+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -58,20 +41,20 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1336",
    "pr": 1338,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1338",
-   "phase": "ci",
-   "label": "CI is running",
+   "phase": "review",
+   "label": "PR open, waiting for review",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 3401,
-   "elapsed_seconds": 3401,
+   "active_seconds": 3706,
+   "elapsed_seconds": 3706,
    "started": "2026-12-31T00:06:42+00:00",
    "finished": null,
-   "run_started": "2026-12-31T01:02:37Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52871047906"
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1338"
   },
   {
    "issue": 1326,
