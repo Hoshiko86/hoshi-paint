@@ -8,18 +8,6 @@
   "codex_running": 1,
   "merge_line": [
    {
-    "pr": 1362,
-    "title": "NOISE-1: Reduce Noise skips work at Strength 0",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1362",
-    "stage": "ci",
-    "waits": "CI running: merge-after-review / recheck",
-    "auto": true,
-    "opened": "2026-12-31T21:25:19Z",
-    "since": "2026-12-31T21:48:25Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
     "pr": 1330,
     "title": "Merge gate: accepted audit findings stay open from the audit's own record",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1330",
@@ -33,53 +21,11 @@
    }
   ]
  },
- "generated": "2026-12-31T21:48:35+00:00",
+ "generated": "2026-12-31T21:54:10+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
-  {
-   "issue": 1358,
-   "title": "NOISE-1: Reduce Noise skips work at Strength 0",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1358",
-   "pr": 1362,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1362",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 1396,
-   "elapsed_seconds": 1396,
-   "started": "2026-12-31T21:25:19+00:00",
-   "finished": null,
-   "run_started": "2026-12-31T21:25:23Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/53040802086"
-  },
-  {
-   "issue": 1326,
-   "title": "ADJ-14: Levels dialog Auto button",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1326",
-   "pr": 1328,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1328",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 2065,
-   "elapsed_seconds": 2069,
-   "started": "2026-12-30T21:16:13+00:00",
-   "finished": "2026-12-30T21:50:42+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1328"
-  },
   {
    "issue": 1329,
    "title": "ADJ-15: Posterize Linked checkbox",
@@ -352,6 +298,27 @@
    "finished": "2026-12-31T21:34:14+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1361"
+  },
+  {
+   "issue": 1358,
+   "title": "NOISE-1: Reduce Noise skips work at Strength 0",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1358",
+   "pr": 1362,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1362",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 1697,
+   "elapsed_seconds": 1697,
+   "started": "2026-12-31T21:25:19+00:00",
+   "finished": "2026-12-31T21:53:36+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1362"
   }
  ]
 }
