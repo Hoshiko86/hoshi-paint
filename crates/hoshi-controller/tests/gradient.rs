@@ -214,7 +214,7 @@ fn finish_escape_and_tool_change_commit_once() {
                 assert!(c.commit().unwrap());
                 assert!(!c.commit().unwrap());
             }
-            "escape" => c.cancel(),
+            "escape" => assert!(c.commit().unwrap()),
             "switch" => c.set_tool(Tool::Pencil).unwrap(),
             _ => {
                 c.pointer_down(60., 16.).unwrap();
@@ -226,6 +226,54 @@ fn finish_escape_and_tool_change_commit_once() {
         assert_eq!(c.document().undo_len(), 1);
         assert_eq!(c.history_steps()[1].label, HistoryLabel::Gradient);
     }
+}
+
+#[test]
+fn cancel_discards_gradient_and_preserves_redo() {
+    let mut c = controller();
+    draw(&mut c, PointerButton::Primary);
+    assert!(c.commit().unwrap());
+    let committed = c.document().layers()[0].pixels().clone();
+    assert!(c.undo().unwrap());
+    let original = c.document().layers()[0].pixels().clone();
+    let undo_len = c.document().undo_len();
+
+    draw(&mut c, PointerButton::Secondary);
+    assert!(c.document().active_gradient().is_some());
+    c.cancel();
+    assert!(c.document().active_gradient().is_none());
+    assert_eq!(c.document().layers()[0].pixels(), &original);
+    assert_eq!(c.document().undo_len(), undo_len);
+    assert!(c.redo().unwrap());
+    assert_eq!(c.document().layers()[0].pixels(), &committed);
+}
+
+#[test]
+fn cancel_discards_gradient_after_failed_commit() {
+    crate::support::run_isolated(
+        "gradient::cancel_discards_gradient_after_failed_commit",
+        || {
+            let mut c = controller();
+            draw(&mut c, PointerButton::Primary);
+            let reservation = hoshi_core::MemoryReservation::new(
+                hoshi_core::memory_budget() - hoshi_core::memory_usage(),
+            )
+            .unwrap();
+            assert_eq!(
+                c.commit(),
+                Err(ControllerError::Core(hoshi_core::Error::MemoryLimit))
+            );
+            assert!(c.document().active_gradient().is_some());
+            c.cancel();
+            assert!(c.document().active_gradient().is_none());
+            assert_eq!(c.document().undo_len(), 0);
+            drop(reservation);
+
+            draw(&mut c, PointerButton::Secondary);
+            assert!(c.commit().unwrap());
+            assert_eq!(c.document().undo_len(), 1);
+        },
+    );
 }
 
 #[test]

@@ -3,10 +3,10 @@ use hoshi_desktop::{AppWindow, SharedController, ToolsText, Translations, create
 use i_slint_backend_testing::{
     AccessibleRole, ElementHandle, TestingBackend, TestingBackendOptions,
 };
-use slint::platform::{PointerEventButton, WindowEvent};
+use slint::platform::{Key, PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, LogicalPosition, LogicalSize, Model};
 
-fn live_gradient() -> (AppWindow, SharedController) {
+fn gradient_app() -> (AppWindow, SharedController) {
     slint::platform::set_platform(Box::new(TestingBackend::new(TestingBackendOptions {
         mock_time: true,
         threading: false,
@@ -21,6 +21,10 @@ fn live_gradient() -> (AppWindow, SharedController) {
     ui.window().take_snapshot().unwrap();
     assert!(!state.borrow().active_tab().unwrap().dirty());
 
+    (ui, state)
+}
+
+fn draw_gradient(ui: &AppWindow, state: &SharedController) {
     let point = |x| {
         LogicalPosition::new(
             ui.get_canvas_left() + ui.get_offset_x() + x * ui.get_zoom(),
@@ -43,7 +47,47 @@ fn live_gradient() -> (AppWindow, SharedController) {
     assert!(state.borrow().document().active_gradient().is_some());
     assert!(state.borrow().active_tab().unwrap().dirty());
     assert_eq!(state.borrow().document().undo_len(), 0);
+}
+
+fn live_gradient() -> (AppWindow, SharedController) {
+    let (ui, state) = gradient_app();
+    draw_gradient(&ui, &state);
     (ui, state)
+}
+
+#[test]
+fn cancel_restores_the_canvas_and_preserves_history() {
+    let (ui, state) = gradient_app();
+    let original = ui.get_canvas_image().to_rgba8().unwrap();
+    let rows = ui.get_history_rows().row_count();
+    draw_gradient(&ui, &state);
+    assert_ne!(
+        ui.get_canvas_image().to_rgba8().unwrap().as_bytes(),
+        original.as_bytes()
+    );
+
+    ui.invoke_action(3);
+    assert!(state.borrow().document().active_gradient().is_none());
+    assert_eq!(
+        ui.get_canvas_image().to_rgba8().unwrap().as_bytes(),
+        original.as_bytes()
+    );
+    assert_eq!(state.borrow().document().undo_len(), 0);
+    assert_eq!(ui.get_history_rows().row_count(), rows);
+}
+
+#[test]
+fn escape_commits_the_live_gradient_once() {
+    let (ui, state) = live_gradient();
+    ui.window().dispatch_event(WindowEvent::KeyPressed {
+        text: Key::Escape.into(),
+    });
+    ui.window().dispatch_event(WindowEvent::KeyReleased {
+        text: Key::Escape.into(),
+    });
+    assert!(state.borrow().document().active_gradient().is_none());
+    assert_eq!(state.borrow().document().undo_len(), 1);
+    assert_eq!(ui.get_history_rows().row_data(1).unwrap().label, "Gradient");
 }
 
 #[test]

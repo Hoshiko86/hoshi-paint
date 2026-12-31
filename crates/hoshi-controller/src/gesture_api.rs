@@ -134,8 +134,10 @@ impl Controller {
 
     pub fn cancel(&mut self) {
         if self.document.active_gradient().is_some() {
-            // Esc finishes gradients. A failed commit leaves the preview available for retry.
-            let _ = self.finish_edit();
+            self.clear_gesture();
+            self.pick = None;
+            self.document.cancel_gradient();
+            self.edit_state = EditState::default();
             return;
         }
         if self.rectangle_select_gesture().is_some() {
