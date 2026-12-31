@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31T20:05:50+00:00",
+ "generated": "2026-12-31T21:06:02+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "54488e6",
  "metrics": {
@@ -621,14 +621,14 @@
    "done_percent": 43.6,
    "as_of": "2026-12-30",
    "doc_changed": "2026-12-30T23:42:10Z",
-   "merged_since": 10,
+   "merged_since": 11,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 465,
+    "issues": 468,
     "with_questions": 60,
-    "percent_clean": 87.1,
+    "percent_clean": 87.2,
     "questions": 73,
     "owner_pings": 26,
     "worst": [
@@ -698,7 +698,26 @@
     "closed": 362,
     "median_hours": 0.79,
     "p85_hours": 3.96,
-    "in_progress": [],
+    "in_progress": [
+     {
+      "number": 1359,
+      "title": "DOCS: Document the V3 default-tile record limit",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1359",
+      "started": "2026-12-31T20:59:23+00:00"
+     },
+     {
+      "number": 1358,
+      "title": "NOISE-1: Reduce Noise skips work at Strength 0",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1358",
+      "started": "2026-12-31T20:59:20+00:00"
+     },
+     {
+      "number": 1357,
+      "title": "SELFIX-1: Zero-area selections can't crop to an empty image",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1357",
+      "started": "2026-12-31T20:59:16+00:00"
+     }
+    ],
     "recent": [
      {
       "number": 1238,
@@ -1066,9 +1085,9 @@
     "last": "success"
    },
    "together": {
-    "merges": 281,
+    "merges": 282,
     "unseen": 114,
-    "percent": 40.6,
+    "percent": 40.4,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -1120,7 +1139,7 @@
     "last_break": "2026-12-21T21:19:05Z",
     "window_days": 30
    },
-   "red_first_try": 226,
+   "red_first_try": 225,
    "minutes": [
     {
      "job": "Linux",
@@ -1162,15 +1181,15 @@
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 299,
-    "ready_first": 282,
+    "reviewed": 300,
+    "ready_first": 283,
     "percent": 94.3
    },
    "stuck": {
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.24,
-    "merged": 292
+    "merged": 293
    },
    "ok": true
   },
@@ -9556,28 +9575,28 @@
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 521.92,
+     "usd": 523.83,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 253.59
+       "usd": 254.42
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 185.24
+       "usd": 186.03
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 81.01
+       "usd": 81.29
+      },
+      {
+       "item": "gpt-6.3-astra, input",
+       "usd": 0.82
       },
       {
        "item": "gpt-6.2-sol, cache writes",
        "usd": 0.82
-      },
-      {
-       "item": "gpt-6.3-astra, input",
-       "usd": 0.81
       },
       {
        "item": "gpt-6.2-sol, cached input",
@@ -9600,7 +9619,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 585
+     "runs": 587
     },
     "anthropic": {
      "billing": "subscription",
@@ -9636,7 +9655,7 @@
     "google": {
      "billing": "free tier",
      "usd": 0.0,
-     "runs": 2
+     "runs": 1
     }
    },
    "roles": [
@@ -9644,9 +9663,9 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 370,
-     "tokens": 15450965,
-     "usd": 336.85
+     "runs": 372,
+     "tokens": 15509777,
+     "usd": 338.54
     },
     {
      "provider": "openai",
@@ -9654,13 +9673,13 @@
      "label": "Codex: fix a PR after review",
      "runs": 83,
      "tokens": 2282260,
-     "usd": 49.76
+     "usd": 49.82
     },
     {
      "provider": "google",
      "role": "fix",
      "label": "Gemini: fix a PR (fallback)",
-     "runs": 2,
+     "runs": 1,
      "tokens": null,
      "usd": null
     },
@@ -9670,7 +9689,7 @@
      "label": "Auditor: independent audit (OpenAI)",
      "runs": 132,
      "tokens": 6206720,
-     "usd": 135.31
+     "usd": 135.48
     },
     {
      "provider": "google",
@@ -9836,14 +9855,14 @@
     },
     {
      "date": "2026-12-31",
-     "usd": 7.69
+     "usd": 9.6
     }
    ],
    "complete": true,
-   "usd_30d": 606.8,
-   "usd_7d": 275.37,
+   "usd_30d": 608.71,
+   "usd_7d": 277.28,
    "usd_per_issue": 1.68,
-   "openai_tokens": 23939945,
+   "openai_tokens": 23998757,
    "ok": true
   },
   "throughput": {
@@ -9950,12 +9969,12 @@
     },
     {
      "week": "2026-12-28",
-     "codex": 34,
+     "codex": 35,
      "claude": 14,
      "owner": 0,
      "issues_closed": 34,
      "questions": 5,
-     "merged": 48,
+     "merged": 49,
      "median_cycle_hours": 1.23,
      "partial": true
     }
@@ -10207,7 +10226,7 @@
     },
     {
      "date": "2026-12-31",
-     "merged": 9
+     "merged": 10
     }
    ],
    "best_weeks": [
@@ -10221,8 +10240,8 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 681,
-    "codex": 453,
+    "merged": 682,
+    "codex": 454,
     "claude": 207,
     "owner": 21,
     "issues_closed": 463,
