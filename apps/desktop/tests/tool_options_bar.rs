@@ -1323,11 +1323,60 @@ fn shape_dropdown_selects_all_presets_in_order() {
 }
 
 #[test]
+fn shape_picker_tooltip_shows_both_shortcuts_and_corner_help_when_rounded() {
+    use i_slint_backend_testing::mock_elapsed_time;
+    use std::time::Duration;
+
+    let (ui, state, _) = app();
+    let label = ui.global::<ToolsText>().get_shape_kind();
+    let text = ui.global::<Translations>();
+    let hints = format!(
+        "{} · A / {}",
+        text.get_shape_label(),
+        text.get_hint_cycle_shape_back()
+    );
+    let rounded = format!("{}\n{hints}", text.get_rounded_rectangle_tooltip());
+    for (kind, expected) in [
+        (ShapeKind::Rectangle, hints),
+        (ShapeKind::RoundedRectangle, rounded),
+    ] {
+        if kind == ShapeKind::RoundedRectangle {
+            key(&ui, "a".into());
+            ui.window().take_snapshot().unwrap();
+        }
+        assert_eq!(state.borrow().shape_kind(), kind);
+        let picker = field(&ui, &label).unwrap();
+        let origin = picker.absolute_position();
+        let size = picker.size();
+        ui.window().dispatch_event(WindowEvent::PointerMoved {
+            position: LogicalPosition::new(origin.x + size.width / 2., origin.y + size.height / 2.),
+        });
+        mock_elapsed_time(Duration::ZERO);
+        mock_elapsed_time(Duration::from_millis(1000));
+        ui.window().take_snapshot().unwrap();
+        assert!(
+            ElementHandle::find_by_accessible_label(&ui, &expected)
+                .next()
+                .is_some(),
+            "missing tooltip {expected}"
+        );
+        ui.window().dispatch_event(WindowEvent::PointerExited);
+    }
+    ui.hide().unwrap();
+}
+
+#[test]
 fn shape_shortcut_refreshes_the_dropdown_and_corner_field() {
     let (ui, state, _) = app();
     let label = ui.global::<ToolsText>().get_shape_kind();
     let text = ui.global::<Translations>();
     assert_eq!(text.get_hint_cycle_shape(), "A");
+    let back = if cfg!(target_os = "macos") {
+        "⇧A"
+    } else {
+        "Shift+A"
+    };
+    assert_eq!(text.get_hint_cycle_shape_back(), back);
     for (kind, name) in [
         (ShapeKind::RoundedRectangle, text.get_rounded_rectangle()),
         (ShapeKind::Ellipse, text.get_ellipse()),

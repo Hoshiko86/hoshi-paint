@@ -36,7 +36,7 @@ component ChoiceField inherits HorizontalLayout {
             model: root.choices; current-index: root.selected;
             accessible-label: root.input-label;
             selected(value) => { root.selected-index(self.current-index); }
-            if root.tooltip != "": Tooltip { text: Translations.styled(root.tooltip); }
+            if root.tooltip != "": Tooltip { Text { text: root.tooltip; color: Palette.foreground; } }
         }
     }
 }
@@ -439,9 +439,10 @@ export component ToolOptionsBar inherits Rectangle {
                     Translations.pentagon-arrow, Translations.chevron-arrow];
                 selected: root.shape-index(ToolOptionsState.shape-kind);
                 selected-index(index) => { ToolOptionsState.select-shape-kind(root.shape-at(index)); }
-                tooltip: ToolOptionsState.shape-kind == ShapeKindChoice.rounded-rectangle
-                    ? Translations.rounded-rectangle-tooltip
-                    : Translations.hinted(Translations.shape-label, Translations.hint-cycle-shape);
+                tooltip: (ToolOptionsState.shape-kind == ShapeKindChoice.rounded-rectangle
+                    ? Translations.rounded-rectangle-tooltip + "\n" : "")
+                    + Translations.hinted(Translations.shape-label,
+                        Translations.hint-cycle-shape + " / " + Translations.hint-cycle-shape-back);
             }
             if ToolOptionsState.shape-kind == ShapeKindChoice.rounded-rectangle: CornerSizeField {
                 enabled: root.has-document; value: ToolOptionsState.corner-radius;
