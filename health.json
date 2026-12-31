@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31T15:06:36+00:00",
+ "generated": "2026-12-31T15:44:13+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "54488e6",
  "metrics": {
@@ -9187,14 +9187,14 @@
     "warnings": 13,
     "items": [
      {
-      "id": "RUSTSEC-2026-0740",
-      "crate": "zbus",
-      "title": "One message can cut a program off from D-Bus or use up its memory"
-     },
-     {
       "id": "RUSTSEC-2026-0724",
       "crate": "zbus",
       "title": "A message with an unknown header field can cut a program off from D-Bus"
+     },
+     {
+      "id": "RUSTSEC-2026-0740",
+      "crate": "zbus",
+      "title": "One message can cut a program off from D-Bus or use up its memory"
      },
      {
       "id": "RUSTSEC-2026-0741",
@@ -9576,7 +9576,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 700,
+     "runs": 697,
      "price_since": "2026-12-21",
      "price_age_days": 10,
      "price_stale": false
@@ -9632,7 +9632,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 589,
+     "runs": 586,
      "tokens": null,
      "usd": null
     },
