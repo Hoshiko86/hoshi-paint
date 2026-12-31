@@ -273,9 +273,12 @@ pub(super) fn refresh(ui: &AppWindow, workspace: &Workspace) {
         return;
     };
     let document = active.document();
-    ui.set_history_can_jump(document.active_shape().is_none());
+    let live_edit = document.active_shape().is_some()
+        || document.active_line().is_some()
+        || document.active_gradient().is_some();
+    ui.set_history_can_jump(!live_edit);
     ui.set_history_position(i32::try_from(document.history_position()).unwrap_or(i32::MAX));
-    let hint = text.text(if document.active_shape().is_some() {
+    let hint = text.text(if live_edit {
         "history_status_commit_first"
     } else {
         "history_status_select_step"
@@ -413,6 +416,33 @@ mod tests {
     use super::label_key;
     use crate::localization::{Localizer, REQUIRED_KEYS, select_preferred};
     use hoshi_core::HistoryLabel;
+
+    #[test]
+    fn live_gradient_and_line_disable_history_jumps_and_request_commit() {
+        use hoshi_controller::Tool;
+
+        i_slint_backend_testing::init_no_event_loop();
+        let ui = super::AppWindow::new().unwrap();
+        let text = Localizer::new(&select_preferred(["en-US"]));
+        super::install(&ui, &text);
+        for tool in [Tool::Gradient, Tool::LineCurve] {
+            let mut workspace = super::Workspace::default();
+            super::refresh(&ui, &workspace);
+            assert!(ui.get_history_can_jump());
+            let controller = workspace.active_mut().unwrap();
+            controller.set_tool(tool).unwrap();
+            controller.pointer_down(4., 16.).unwrap();
+            controller.pointer_move(60., 16.).unwrap();
+            controller.pointer_up().unwrap();
+
+            super::refresh(&ui, &workspace);
+            assert!(!ui.get_history_can_jump());
+            assert!(
+                ui.get_history_status()
+                    .contains(text.text("history_status_commit_first"))
+            );
+        }
+    }
 
     #[test]
     fn every_history_label_has_a_catalog_key() {

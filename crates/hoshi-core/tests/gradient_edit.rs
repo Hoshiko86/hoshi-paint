@@ -375,3 +375,68 @@ fn gradient_and_effect_revisions_skip_tiles_between_selection_islands() {
     doc.begin_effect(effect, defaults(effect.schema())).unwrap();
     check(&doc);
 }
+
+#[test]
+fn undo_live_gradient_on_fresh_document_preserves_it_for_redo() {
+    let mut doc = Document::new(16, 16).unwrap();
+    let original = doc.layers()[0].pixels().to_vec();
+    doc.begin_gradient(GRADIENT).unwrap();
+    let preview = doc.composite_pixel(4, 4, true);
+    assert_ne!(preview, doc.layers()[0].pixels().get(4, 4));
+
+    assert!(doc.undo().unwrap());
+    assert!(doc.active_gradient().is_none());
+    assert_eq!(doc.layers()[0].pixels().to_vec(), original);
+    assert_eq!(doc.redo_len(), 1);
+    assert!(doc.redo().unwrap());
+    assert_eq!(doc.layers()[0].pixels().get(4, 4), preview);
+}
+
+#[test]
+fn undo_live_gradient_keeps_the_previous_edit() {
+    let mut doc = Document::new(16, 16).unwrap();
+    assert!(doc.fill_selection(INK).unwrap());
+    let filled = doc.layers()[0].pixels().to_vec();
+    doc.begin_gradient(GRADIENT).unwrap();
+
+    assert!(doc.undo().unwrap());
+    assert_eq!(doc.layers()[0].pixels().to_vec(), filled);
+    assert_eq!(doc.undo_len(), 1);
+    assert_eq!(doc.history_step(2).unwrap().label, HistoryLabel::Gradient);
+}
+
+#[test]
+fn undo_unchanged_live_gradient_preserves_the_preceding_fill() {
+    let mut doc = Document::new(16, 16).unwrap();
+    assert!(doc.fill_selection(INK).unwrap());
+    let filled = doc.layers()[0].pixels().to_vec();
+    doc.begin_gradient(Gradient {
+        colors: [INK; 2],
+        ..GRADIENT
+    })
+    .unwrap();
+
+    assert!(doc.undo().unwrap());
+    assert!(doc.active_gradient().is_none());
+    assert_eq!(doc.layers()[0].pixels().to_vec(), filled);
+    assert_eq!(doc.undo_len(), 1);
+    assert_eq!(doc.redo_len(), 0);
+}
+
+#[test]
+fn only_switching_layers_commits_the_live_gradient_on_its_original_layer() {
+    let mut doc = Document::new(16, 16).unwrap();
+    let background = doc.layers()[0].pixels().to_vec();
+    let top = doc.add_layer("top").unwrap();
+    doc.begin_gradient(GRADIENT).unwrap();
+    let preview = doc.composite_pixel(4, 4, true);
+
+    doc.select_layer(top).unwrap();
+    assert_eq!(doc.active_gradient(), Some(GRADIENT));
+    doc.select_layer(0).unwrap();
+    assert_eq!(doc.selected_layer(), 0);
+    assert!(doc.active_gradient().is_none());
+    assert_eq!(doc.layers()[0].pixels().to_vec(), background);
+    assert_ne!(doc.layers()[top].pixels().get(4, 4), Color::TRANSPARENT);
+    assert_eq!(doc.composite_pixel(4, 4, false), preview);
+}

@@ -217,6 +217,28 @@ mod tests {
     }
 
     #[test]
+    fn save_atomic_preserves_destination_with_live_gradient_or_line() {
+        use hoshi_controller::{Controller, Tool};
+
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("image.png");
+        fs::write(&path, b"original").unwrap();
+        for tool in [Tool::Gradient, Tool::LineCurve] {
+            let mut controller = Controller::new(64, 32).unwrap();
+            controller.set_tool(tool).unwrap();
+            controller.pointer_down(4., 16.).unwrap();
+            controller.pointer_move(60., 16.).unwrap();
+            controller.pointer_up().unwrap();
+
+            assert!(matches!(
+                save_atomic(&path, controller.document(), FileFormat::Png, 95),
+                Err(FileError::ActiveShape)
+            ));
+            assert_eq!(fs::read(&path).unwrap(), b"original");
+        }
+    }
+
+    #[test]
     fn save_atomic_preserves_destination_with_effect_preview() {
         use hoshi_core::effects::{Effect, adjustments, defaults};
 

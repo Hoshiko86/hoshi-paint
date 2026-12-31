@@ -60,7 +60,10 @@ pub fn save_atomic(
     if document.has_effect_preview() {
         return Err(FileError::InvalidImage(hoshi_core::Error::ActiveEffect));
     }
-    if document.active_shape().is_some() {
+    if document.active_shape().is_some()
+        || document.active_line().is_some()
+        || document.active_gradient().is_some()
+    {
         return Err(FileError::ActiveShape);
     }
     format.check_rgba_size(document.width(), document.height())?;

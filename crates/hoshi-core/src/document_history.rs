@@ -74,6 +74,10 @@ impl Document {
         self.reject_active_stroke()?;
         self.commit_shape()?;
         self.commit_line()?;
+        let had_gradient = self.active_gradient().is_some();
+        if had_gradient && !self.commit_gradient()? {
+            return Ok(true);
+        }
         let Some(target) = self.history_position().checked_sub(1) else {
             return Ok(false);
         };
