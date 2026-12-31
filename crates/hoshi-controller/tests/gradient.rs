@@ -279,3 +279,24 @@ fn near_nub_drag_and_swap_preserve_the_selection_clip() {
     assert_ne!(pixels.get(20, 16), Color::TRANSPARENT);
     assert_eq!(pixels.get(40, 16), Color::TRANSPARENT);
 }
+
+#[test]
+fn paste_commits_the_live_gradient_before_either_paste_operation() {
+    let pixels = PixelStore::new(4, 4, Color::rgba(200, 40, 60, 255));
+    for new_layer in [false, true] {
+        let mut c = controller();
+        draw(&mut c, PointerButton::Primary);
+        let paste = if new_layer {
+            c.paste_into_new_layer(&pixels, "new").unwrap();
+            HistoryLabel::PasteIntoNewLayer
+        } else {
+            c.paste(&pixels).unwrap();
+            HistoryLabel::Paste
+        };
+        let doc = c.document();
+        assert!(doc.active_gradient().is_none());
+        assert_eq!(doc.undo_len(), 2);
+        assert_eq!(doc.history_step(1).unwrap().label, HistoryLabel::Gradient);
+        assert_eq!(doc.history_step(2).unwrap().label, paste);
+    }
+}

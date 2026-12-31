@@ -74,6 +74,7 @@ impl Document {
         self.reject_active_stroke()?;
         self.commit_shape()?;
         self.commit_line()?;
+        self.commit_gradient()?;
         let Some(target) = self.history_position().checked_sub(1) else {
             return Ok(false);
         };

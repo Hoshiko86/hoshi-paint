@@ -21,7 +21,7 @@ impl Document {
         self.reject_live_edit()
     }
 
-    /// Selecting a different layer first commits the active shape.
+    /// Selecting a different layer first commits the active shape, line, or gradient.
     pub fn select_layer(&mut self, layer: usize) -> Result<(), Error> {
         if layer >= self.state.layers.len() {
             return Err(Error::InvalidLayer);
@@ -30,6 +30,7 @@ impl Document {
         if layer != self.state.selected {
             self.commit_shape()?;
             self.commit_line()?;
+            self.commit_gradient()?;
             self.finish_pixels()?;
             self.state.selected = layer;
         }

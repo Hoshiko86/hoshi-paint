@@ -56,6 +56,7 @@ impl Controller {
         self.finish_selection_drag()?;
         self.document.commit_line()?;
         self.document.commit_shape()?;
+        self.document.commit_gradient()?;
         self.clear_gesture();
         self.pick = None;
         self.edit_state = Default::default();
