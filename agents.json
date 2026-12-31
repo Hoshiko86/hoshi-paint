@@ -1,24 +1,12 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 3,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
   "codex_running": 1,
   "merge_line": [
-   {
-    "pr": 1345,
-    "title": "EFFIX-1: Keep the effect dialog open when OK fails",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1345",
-    "stage": "ci",
-    "waits": "CI running: Analyze (rust), core (macos-latest), core (ubuntu-latest) and 3 more",
-    "auto": true,
-    "opened": "2026-12-31T02:05:45Z",
-    "since": "2026-12-31T02:06:09Z",
-    "runner_wait_since": "2026-12-31T02:06:09Z",
-    "blocks": []
-   },
    {
     "pr": 1330,
     "title": "Merge gate: accepted audit findings stay open from the audit's own record",
@@ -33,7 +21,7 @@
    }
   ]
  },
- "generated": "2026-12-31T02:06:51+00:00",
+ "generated": "2026-12-31T02:16:41+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -44,20 +32,20 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1343",
    "pr": 1345,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1345",
-   "phase": "ci",
-   "label": "Code scanning is running",
+   "phase": "merging",
+   "label": "Merging",
    "agent": false,
    "questions": 0,
    "answers": 0,
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 66,
-   "elapsed_seconds": 66,
+   "active_seconds": 656,
+   "elapsed_seconds": 656,
    "started": "2026-12-31T02:05:45+00:00",
    "finished": null,
    "run_started": "2026-12-31T02:05:48Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52883624208"
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52883624302"
   },
   {
    "issue": 1326,
