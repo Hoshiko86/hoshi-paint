@@ -69,6 +69,11 @@ is (128 × tx, 128 × ty). Crop the 128 × 128 tile to the right and bottom canv
 edges. The decoded size is four times the cropped width times the cropped
 height, at most 65,536 bytes. Pixels are row-major RGBA with no row padding.
 The writer omits tiles that match the layer default in every channel.
+
+V3 readers accept at most 1,024 default-only tile records in total across all
+layers. A higher count gives `InvalidData`. Hoshi's writer never emits these
+records. V1 and V2 have no such limit.
+
 Readers may share identical tiles in memory without changing the file format.
 
 - Codec 0 stores raw pixels. Length must equal the decoded size.
