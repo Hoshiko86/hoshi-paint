@@ -21,32 +21,11 @@
    }
   ]
  },
- "generated": "2026-12-31T04:07:14+00:00",
+ "generated": "2026-12-31T04:08:05+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
-  {
-   "issue": 1348,
-   "title": "SHAPEFIX-1: Style changes during a shape drag survive the next move",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1348",
-   "pr": 1351,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1351",
-   "phase": "review",
-   "label": "PR open, waiting for review",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 708,
-   "elapsed_seconds": 708,
-   "started": "2026-12-31T03:55:26+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1351"
-  },
   {
    "issue": 1326,
    "title": "ADJ-14: Levels dialog Auto button",
@@ -214,6 +193,27 @@
    "finished": "2026-12-31T03:26:04+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1349"
+  },
+  {
+   "issue": 1348,
+   "title": "SHAPEFIX-1: Style changes during a shape drag survive the next move",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1348",
+   "pr": 1351,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1351",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 724,
+   "elapsed_seconds": 724,
+   "started": "2026-12-31T03:55:26+00:00",
+   "finished": "2026-12-31T04:07:30+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1351"
   }
  ]
 }
