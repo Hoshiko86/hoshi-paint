@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-01T15:06:07+00:00",
+ "generated": "2027-01-01T16:06:05+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "eb1db47",
  "metrics": {
@@ -9244,14 +9244,14 @@
       "title": "A deadlock can stop a D-Bus service from answering calls"
      },
      {
-      "id": "RUSTSEC-2026-0724",
-      "crate": "zbus",
-      "title": "A message with an unknown header field can cut a program off from D-Bus"
-     },
-     {
       "id": "RUSTSEC-2026-0740",
       "crate": "zbus",
       "title": "One message can cut a program off from D-Bus or use up its memory"
+     },
+     {
+      "id": "RUSTSEC-2026-0724",
+      "crate": "zbus",
+      "title": "A message with an unknown header field can cut a program off from D-Bus"
      },
      {
       "id": "RUSTSEC-2026-0741",
