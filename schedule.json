@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31T22:41:20+00:00",
+ "generated": "2027-01-01T00:06:12+00:00",
  "timezone": "America/Chicago",
  "jobs": [
   {
@@ -10,14 +10,14 @@
    "what": "Recomputes every number on the health dashboard and the History page.",
    "schedule": "Hourly at :40",
    "next": [
-    "2026-12-31T23:40+00:00",
     "2027-01-01T00:40+00:00",
     "2027-01-01T01:40+00:00",
     "2027-01-01T02:40+00:00",
     "2027-01-01T03:40+00:00",
     "2027-01-01T04:40+00:00",
     "2027-01-01T05:40+00:00",
-    "2027-01-01T06:40+00:00"
+    "2027-01-01T06:40+00:00",
+    "2027-01-01T07:40+00:00"
    ],
    "last": {
     "at": "2026-12-31T22:12:36Z",
@@ -54,21 +54,21 @@
    "what": "Refreshes the live Codex view. Also runs whenever an agent or CI run starts or ends.",
    "schedule": "Every 15 minutes",
    "next": [
-    "2026-12-31T22:45+00:00",
-    "2026-12-31T23:00+00:00",
-    "2026-12-31T23:15+00:00",
-    "2026-12-31T23:30+00:00",
-    "2026-12-31T23:45+00:00",
-    "2027-01-01T00:00+00:00",
     "2027-01-01T00:15+00:00",
-    "2027-01-01T00:30+00:00"
+    "2027-01-01T00:30+00:00",
+    "2027-01-01T00:45+00:00",
+    "2027-01-01T01:00+00:00",
+    "2027-01-01T01:15+00:00",
+    "2027-01-01T01:30+00:00",
+    "2027-01-01T01:45+00:00",
+    "2027-01-01T02:00+00:00"
    ],
    "last": {
-    "at": "2026-12-31T22:39:51Z",
+    "at": "2026-12-31T22:39:56Z",
     "status": "completed",
-    "conclusion": "cancelled",
+    "conclusion": "success",
     "event": "workflow_run",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/53049893294"
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/53049902746"
    }
   },
   {
@@ -79,21 +79,21 @@
    "what": "Starts the next queued Codex task when a slot is free. Also runs after every merge and Codex run.",
    "schedule": "Every 15 minutes",
    "next": [
-    "2026-12-31T22:45+00:00",
-    "2026-12-31T23:00+00:00",
-    "2026-12-31T23:15+00:00",
-    "2026-12-31T23:30+00:00",
-    "2026-12-31T23:45+00:00",
-    "2027-01-01T00:00+00:00",
     "2027-01-01T00:15+00:00",
-    "2027-01-01T00:30+00:00"
+    "2027-01-01T00:30+00:00",
+    "2027-01-01T00:45+00:00",
+    "2027-01-01T01:00+00:00",
+    "2027-01-01T01:15+00:00",
+    "2027-01-01T01:30+00:00",
+    "2027-01-01T01:45+00:00",
+    "2027-01-01T02:00+00:00"
    ],
    "last": {
-    "at": "2026-12-31T22:39:56Z",
+    "at": "2026-12-31T23:48:48Z",
     "status": "completed",
     "conclusion": "success",
-    "event": "workflow_run",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/53049902635"
+    "event": "schedule",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/53057761234"
    }
   },
   {
@@ -148,14 +148,14 @@
    "what": "Updates docs/PARITY.md from the day's feature merges and merges that PR when it touches only that file.",
    "schedule": "Daily at 5:37 PM",
    "next": [
-    "2026-12-31T23:37+00:00",
     "2027-01-01T23:37+00:00",
     "2027-01-02T23:37+00:00",
     "2027-01-03T23:37+00:00",
     "2027-01-04T23:37+00:00",
     "2027-01-05T23:37+00:00",
     "2027-01-06T23:37+00:00",
-    "2027-01-07T23:37+00:00"
+    "2027-01-07T23:37+00:00",
+    "2027-01-08T23:37+00:00"
    ],
    "last": null
   },
@@ -167,14 +167,14 @@
    "what": "Restarts the dashboard refresh or the Agents page if GitHub skipped their schedule.",
    "schedule": "Hourly at :05",
    "next": [
-    "2026-12-31T23:05+00:00",
-    "2027-01-01T00:05+00:00",
     "2027-01-01T01:05+00:00",
     "2027-01-01T02:05+00:00",
     "2027-01-01T03:05+00:00",
     "2027-01-01T04:05+00:00",
     "2027-01-01T05:05+00:00",
-    "2027-01-01T06:05+00:00"
+    "2027-01-01T06:05+00:00",
+    "2027-01-01T07:05+00:00",
+    "2027-01-01T08:05+00:00"
    ],
    "last": null
   },
@@ -186,14 +186,14 @@
    "what": "Restarts the Codex queue if it stalls and re-runs CI that never got a Mac.",
    "schedule": "Hourly at :39",
    "next": [
-    "2026-12-31T23:39+00:00",
     "2027-01-01T00:39+00:00",
     "2027-01-01T01:39+00:00",
     "2027-01-01T02:39+00:00",
     "2027-01-01T03:39+00:00",
     "2027-01-01T04:39+00:00",
     "2027-01-01T05:39+00:00",
-    "2027-01-01T06:39+00:00"
+    "2027-01-01T06:39+00:00",
+    "2027-01-01T07:39+00:00"
    ],
    "last": null
   }

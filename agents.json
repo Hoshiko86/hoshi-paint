@@ -21,32 +21,11 @@
    }
   ]
  },
- "generated": "2026-12-31T22:40:35+00:00",
+ "generated": "2027-01-01T00:05:37+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 0,
  "rows": [
-  {
-   "issue": 1333,
-   "title": "ADJ-16: Levels dialog histograms",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1333",
-   "pr": 1334,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1334",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 714,
-   "elapsed_seconds": 714,
-   "started": "2026-12-30T23:05:58+00:00",
-   "finished": "2026-12-30T23:17:52+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1334"
-  },
   {
    "issue": 1336,
    "title": "GRADFIX-1: Commit a live gradient on undo, layer switch and paste",
