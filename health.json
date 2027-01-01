@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-01T06:05:53+00:00",
+ "generated": "2027-01-01T07:06:19+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "eb1db47",
  "metrics": {
@@ -695,9 +695,9 @@
     ]
    },
    "cycle": {
-    "closed": 341,
-    "median_hours": 0.8,
-    "p85_hours": 4.06,
+    "closed": 335,
+    "median_hours": 0.82,
+    "p85_hours": 3.96,
     "in_progress": [],
     "recent": [
      {
@@ -9239,11 +9239,6 @@
     "warnings": 13,
     "items": [
      {
-      "id": "RUSTSEC-2026-0752",
-      "crate": "zbus",
-      "title": "A deadlock can stop a D-Bus service from answering calls"
-     },
-     {
       "id": "RUSTSEC-2026-0724",
       "crate": "zbus",
       "title": "A message with an unknown header field can cut a program off from D-Bus"
@@ -9252,6 +9247,11 @@
       "id": "RUSTSEC-2026-0740",
       "crate": "zbus",
       "title": "One message can cut a program off from D-Bus or use up its memory"
+     },
+     {
+      "id": "RUSTSEC-2026-0752",
+      "crate": "zbus",
+      "title": "A deadlock can stop a D-Bus service from answering calls"
      },
      {
       "id": "RUSTSEC-2026-0741",
@@ -9556,7 +9556,7 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 341,
+   "issues_closed": 335,
    "configured": true,
    "providers": {
     "openai": {
@@ -9605,7 +9605,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 589
+     "runs": 587
     },
     "anthropic": {
      "billing": "subscription",
@@ -9633,7 +9633,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 644,
+     "runs": 627,
      "price_since": "2026-12-21",
      "price_age_days": 11,
      "price_stale": false
@@ -9657,7 +9657,7 @@
      "provider": "openai",
      "role": "fix",
      "label": "Codex: fix a PR after review",
-     "runs": 83,
+     "runs": 81,
      "tokens": 2282260,
      "usd": 49.7
     },
@@ -9689,7 +9689,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 533,
+     "runs": 517,
      "tokens": null,
      "usd": null
     },
@@ -9697,7 +9697,7 @@
      "provider": "anthropic",
      "role": "recheck",
      "label": "Claude: re-check after fixes",
-     "runs": 54,
+     "runs": 53,
      "tokens": null,
      "usd": null
     },
@@ -9847,7 +9847,7 @@
    "complete": true,
    "usd_30d": 609.07,
    "usd_7d": 235.96,
-   "usd_per_issue": 1.79,
+   "usd_per_issue": 1.82,
    "openai_tokens": 24071584,
    "ok": true
   },
