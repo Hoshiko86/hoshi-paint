@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-01T08:06:27+00:00",
+ "generated": "2027-01-01T09:05:56+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "eb1db47",
  "metrics": {
@@ -695,8 +695,8 @@
     ]
    },
    "cycle": {
-    "closed": 332,
-    "median_hours": 0.81,
+    "closed": 331,
+    "median_hours": 0.8,
     "p85_hours": 3.96,
     "in_progress": [],
     "recent": [
@@ -9556,7 +9556,7 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 332,
+   "issues_closed": 331,
    "configured": true,
    "providers": {
     "openai": {
@@ -9633,7 +9633,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 625,
+     "runs": 624,
      "price_since": "2026-12-21",
      "price_age_days": 11,
      "price_stale": false
@@ -9689,7 +9689,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 515,
+     "runs": 514,
      "tokens": null,
      "usd": null
     },
@@ -9847,7 +9847,7 @@
    "complete": true,
    "usd_30d": 609.07,
    "usd_7d": 235.96,
-   "usd_per_issue": 1.83,
+   "usd_per_issue": 1.84,
    "openai_tokens": 24071584,
    "ok": true
   },
