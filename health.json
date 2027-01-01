@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-01T16:06:05+00:00",
+ "generated": "2027-01-01T17:05:54+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "eb1db47",
  "metrics": {
@@ -223,294 +223,190 @@
    "ok": true
   },
   "speed": {
-   "date": "2026-12-31",
-   "commit": "54488e6",
-   "cpu_model": "AMD EPYC 7763 64-Core Processor",
+   "date": "2027-01-01",
+   "commit": "eb1db47",
+   "cpu_model": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
    "cpus": 4,
    "rows": [
     {
      "key": "move_pixels_400",
      "label": "Move Selected Pixels, 400\u00d7400, per step",
-     "p50": 24.55,
+     "p50": 26.54,
      "median_7d": null,
-     "nights": 2,
+     "nights": 0,
      "slower": false,
      "series": [
       {
-       "date": "2026-12-29",
-       "p50": 24.161
-      },
-      {
-       "date": "2026-12-30",
-       "p50": 24.452
-      },
-      {
-       "date": "2026-12-31",
-       "p50": 24.555
+       "date": "2027-01-01",
+       "p50": 26.541
       }
      ]
     },
     {
      "key": "move_pixels_all",
      "label": "Move Selected Pixels, Select All, per step",
-     "p50": 192.04,
+     "p50": 181.75,
      "median_7d": null,
-     "nights": 2,
+     "nights": 0,
      "slower": false,
      "series": [
       {
-       "date": "2026-12-29",
-       "p50": 189.626
-      },
-      {
-       "date": "2026-12-30",
-       "p50": 187.85
-      },
-      {
-       "date": "2026-12-31",
-       "p50": 192.043
+       "date": "2027-01-01",
+       "p50": 181.75
       }
      ]
     },
     {
      "key": "move_release_frame",
      "label": "Releasing a move drag (next frame)",
-     "p50": 41.05,
+     "p50": 37.59,
      "median_7d": null,
-     "nights": 2,
+     "nights": 0,
      "slower": false,
      "series": [
       {
-       "date": "2026-12-29",
-       "p50": 40.193
-      },
-      {
-       "date": "2026-12-30",
-       "p50": 40.468
-      },
-      {
-       "date": "2026-12-31",
-       "p50": 41.053
+       "date": "2027-01-01",
+       "p50": 37.591
       }
      ]
     },
     {
      "key": "move_finish_frame",
      "label": "Finishing a move (next frame)",
-     "p50": 58.07,
+     "p50": 54.64,
      "median_7d": null,
-     "nights": 2,
+     "nights": 0,
      "slower": false,
      "series": [
       {
-       "date": "2026-12-29",
-       "p50": 57.318
-      },
-      {
-       "date": "2026-12-30",
-       "p50": 57.678
-      },
-      {
-       "date": "2026-12-31",
-       "p50": 58.071
+       "date": "2027-01-01",
+       "p50": 54.641
       }
      ]
     },
     {
      "key": "undo_frame",
      "label": "Undo of Finish (next frame)",
-     "p50": 25.54,
+     "p50": 27.61,
      "median_7d": null,
-     "nights": 2,
+     "nights": 0,
      "slower": false,
      "series": [
       {
-       "date": "2026-12-29",
-       "p50": 25.078
-      },
-      {
-       "date": "2026-12-30",
-       "p50": 25.444
-      },
-      {
-       "date": "2026-12-31",
-       "p50": 25.542
+       "date": "2027-01-01",
+       "p50": 27.61
       }
      ]
     },
     {
      "key": "wand_click",
      "label": "Magic Wand click",
-     "p50": 27.36,
+     "p50": 23.44,
      "median_7d": null,
-     "nights": 2,
+     "nights": 0,
      "slower": false,
      "series": [
       {
-       "date": "2026-12-29",
-       "p50": 26.74
-      },
-      {
-       "date": "2026-12-30",
-       "p50": 26.468
-      },
-      {
-       "date": "2026-12-31",
-       "p50": 27.364
+       "date": "2027-01-01",
+       "p50": 23.438
       }
      ]
     },
     {
      "key": "line_drag",
      "label": "Line/Curve drag step",
-     "p50": 10.02,
+     "p50": 10.25,
      "median_7d": null,
-     "nights": 2,
+     "nights": 0,
      "slower": false,
      "series": [
       {
-       "date": "2026-12-29",
-       "p50": 9.854
-      },
-      {
-       "date": "2026-12-30",
-       "p50": 10.044
-      },
-      {
-       "date": "2026-12-31",
-       "p50": 10.017
+       "date": "2027-01-01",
+       "p50": 10.254
       }
      ]
     },
     {
      "key": "rect_drag",
      "label": "Rectangle drag step",
-     "p50": 10.03,
+     "p50": 9.76,
      "median_7d": null,
-     "nights": 2,
+     "nights": 0,
      "slower": false,
      "series": [
       {
-       "date": "2026-12-29",
-       "p50": 9.89
-      },
-      {
-       "date": "2026-12-30",
-       "p50": 10.054
-      },
-      {
-       "date": "2026-12-31",
-       "p50": 10.028
+       "date": "2027-01-01",
+       "p50": 9.758
       }
      ]
     },
     {
      "key": "idle_active_shape",
      "label": "Frame with an active shape, no change",
-     "p50": 7.68,
+     "p50": 7.03,
      "median_7d": null,
-     "nights": 2,
+     "nights": 0,
      "slower": false,
      "series": [
       {
-       "date": "2026-12-29",
-       "p50": 7.624
-      },
-      {
-       "date": "2026-12-30",
-       "p50": 7.655
-      },
-      {
-       "date": "2026-12-31",
-       "p50": 7.677
+       "date": "2027-01-01",
+       "p50": 7.028
       }
      ]
     },
     {
      "key": "color_change_active_shape",
      "label": "Color change with an active shape",
-     "p50": 11.19,
+     "p50": 10.83,
      "median_7d": null,
-     "nights": 2,
+     "nights": 0,
      "slower": false,
      "series": [
       {
-       "date": "2026-12-29",
-       "p50": 11.012
-      },
-      {
-       "date": "2026-12-30",
-       "p50": 11.043
-      },
-      {
-       "date": "2026-12-31",
-       "p50": 11.187
+       "date": "2027-01-01",
+       "p50": 10.829
       }
      ]
     },
     {
      "key": "layer_opacity",
      "label": "Layer opacity change",
-     "p50": 27.99,
+     "p50": 26.12,
      "median_7d": null,
-     "nights": 2,
+     "nights": 0,
      "slower": false,
      "series": [
       {
-       "date": "2026-12-29",
-       "p50": 27.918
-      },
-      {
-       "date": "2026-12-30",
-       "p50": 27.708
-      },
-      {
-       "date": "2026-12-31",
-       "p50": 27.994
+       "date": "2027-01-01",
+       "p50": 26.116
       }
      ]
     },
     {
      "key": "pan_step",
      "label": "Pan step",
-     "p50": 7.74,
+     "p50": 6.96,
      "median_7d": null,
-     "nights": 2,
+     "nights": 0,
      "slower": false,
      "series": [
       {
-       "date": "2026-12-29",
-       "p50": 7.753
-      },
-      {
-       "date": "2026-12-30",
-       "p50": 7.699
-      },
-      {
-       "date": "2026-12-31",
-       "p50": 7.738
+       "date": "2027-01-01",
+       "p50": 6.964
       }
      ]
     },
     {
      "key": "brush_move",
      "label": "Brush move",
-     "p50": 9.04,
+     "p50": 8.14,
      "median_7d": null,
-     "nights": 2,
+     "nights": 0,
      "slower": false,
      "series": [
       {
-       "date": "2026-12-29",
-       "p50": 8.985
-      },
-      {
-       "date": "2026-12-30",
-       "p50": 9.047
-      },
-      {
-       "date": "2026-12-31",
-       "p50": 9.039
+       "date": "2027-01-01",
+       "p50": 8.145
       }
      ]
     }
@@ -9244,14 +9140,14 @@
       "title": "A deadlock can stop a D-Bus service from answering calls"
      },
      {
-      "id": "RUSTSEC-2026-0740",
-      "crate": "zbus",
-      "title": "One message can cut a program off from D-Bus or use up its memory"
-     },
-     {
       "id": "RUSTSEC-2026-0724",
       "crate": "zbus",
       "title": "A message with an unknown header field can cut a program off from D-Bus"
+     },
+     {
+      "id": "RUSTSEC-2026-0740",
+      "crate": "zbus",
+      "title": "One message can cut a program off from D-Bus or use up its memory"
      },
      {
       "id": "RUSTSEC-2026-0741",
