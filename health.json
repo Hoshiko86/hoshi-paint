@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-01T05:06:08+00:00",
+ "generated": "2027-01-01T06:05:53+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "eb1db47",
  "metrics": {
@@ -695,9 +695,9 @@
     ]
    },
    "cycle": {
-    "closed": 344,
+    "closed": 341,
     "median_hours": 0.8,
-    "p85_hours": 4.12,
+    "p85_hours": 4.06,
     "in_progress": [],
     "recent": [
      {
@@ -9244,14 +9244,14 @@
       "title": "A deadlock can stop a D-Bus service from answering calls"
      },
      {
-      "id": "RUSTSEC-2026-0740",
-      "crate": "zbus",
-      "title": "One message can cut a program off from D-Bus or use up its memory"
-     },
-     {
       "id": "RUSTSEC-2026-0724",
       "crate": "zbus",
       "title": "A message with an unknown header field can cut a program off from D-Bus"
+     },
+     {
+      "id": "RUSTSEC-2026-0740",
+      "crate": "zbus",
+      "title": "One message can cut a program off from D-Bus or use up its memory"
      },
      {
       "id": "RUSTSEC-2026-0741",
@@ -9556,7 +9556,7 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 344,
+   "issues_closed": 341,
    "configured": true,
    "providers": {
     "openai": {
@@ -9633,7 +9633,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 653,
+     "runs": 644,
      "price_since": "2026-12-21",
      "price_age_days": 11,
      "price_stale": false
@@ -9689,7 +9689,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 542,
+     "runs": 533,
      "tokens": null,
      "usd": null
     },
@@ -9847,7 +9847,7 @@
    "complete": true,
    "usd_30d": 609.07,
    "usd_7d": 235.96,
-   "usd_per_issue": 1.77,
+   "usd_per_issue": 1.79,
    "openai_tokens": 24071584,
    "ok": true
   },
