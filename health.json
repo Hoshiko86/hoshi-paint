@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-31T22:20:36+00:00",
+ "generated": "2027-01-01T00:05:48+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "5cdf3ea",
+ "sha": "eb1db47",
  "metrics": {
   "coverage": {
    "crates": [
@@ -48,7 +48,7 @@
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 856
+     "count": 857
     },
     {
      "kind": "UI (headless)",
@@ -66,7 +66,7 @@
      "count": 276
     }
    ],
-   "total": 1941,
+   "total": 1942,
    "ci": {
     "executed": 1691,
     "failures": 0,
@@ -695,8 +695,8 @@
     ]
    },
    "cycle": {
-    "closed": 364,
-    "median_hours": 0.79,
+    "closed": 357,
+    "median_hours": 0.82,
     "p85_hours": 3.96,
     "in_progress": [],
     "recent": [
@@ -9551,12 +9551,12 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 364,
+   "issues_closed": 357,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 524.65,
+     "usd": 524.19,
      "connected": true,
      "line_items": [
       {
@@ -9577,15 +9577,15 @@
       },
       {
        "item": "gpt-6.2-sol, cache writes",
-       "usd": 0.82
+       "usd": 0.5
       },
       {
        "item": "gpt-6.2-sol, cached input",
-       "usd": 0.31
+       "usd": 0.23
       },
       {
        "item": "gpt-6.2-sol, output",
-       "usd": 0.16
+       "usd": 0.1
       },
       {
        "item": "gpt-6.2-sol, input",
@@ -9623,20 +9623,20 @@
      "usage": {
       "usd": 63.36,
       "as_of": "2026-12-21",
-      "age_days": 10,
+      "age_days": 11,
       "stale": true
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 692,
+     "runs": 677,
      "price_since": "2026-12-21",
-     "price_age_days": 10,
+     "price_age_days": 11,
      "price_stale": false
     },
     "google": {
      "billing": "free tier",
      "usd": 0.0,
-     "runs": 1
+     "runs": 0
     }
    },
    "roles": [
@@ -9646,7 +9646,7 @@
      "label": "Codex: implement an issue",
      "runs": 374,
      "tokens": 15582604,
-     "usd": 339.63
+     "usd": 339.33
     },
     {
      "provider": "openai",
@@ -9654,13 +9654,13 @@
      "label": "Codex: fix a PR after review",
      "runs": 83,
      "tokens": 2282260,
-     "usd": 49.74
+     "usd": 49.7
     },
     {
      "provider": "google",
      "role": "fix",
      "label": "Gemini: fix a PR (fallback)",
-     "runs": 1,
+     "runs": 0,
      "tokens": null,
      "usd": null
     },
@@ -9670,7 +9670,7 @@
      "label": "Auditor: independent audit (OpenAI)",
      "runs": 132,
      "tokens": 6206720,
-     "usd": 135.28
+     "usd": 135.16
     },
     {
      "provider": "google",
@@ -9684,7 +9684,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 581,
+     "runs": 566,
      "tokens": null,
      "usd": null
     },
@@ -9714,10 +9714,6 @@
     }
    ],
    "daily": [
-    {
-     "date": "2026-12-01",
-     "usd": 0.46
-    },
     {
      "date": "2026-12-02",
      "usd": 0.18
@@ -9837,12 +9833,16 @@
     {
      "date": "2026-12-31",
      "usd": 10.42
+    },
+    {
+     "date": "2027-01-01",
+     "usd": 0
     }
    ],
    "complete": true,
-   "usd_30d": 609.53,
-   "usd_7d": 278.1,
-   "usd_per_issue": 1.67,
+   "usd_30d": 609.07,
+   "usd_7d": 235.96,
+   "usd_per_issue": 1.71,
    "openai_tokens": 24071584,
    "ok": true
   },
@@ -10208,6 +10208,10 @@
     {
      "date": "2026-12-31",
      "merged": 13
+    },
+    {
+     "date": "2027-01-01",
+     "merged": 0
     }
    ],
    "best_weeks": [
@@ -10228,7 +10232,7 @@
     "issues_closed": 467,
     "per_active_day": 18.0,
     "active_days": 38,
-    "days": 62
+    "days": 63
    },
    "ok": true
   }
