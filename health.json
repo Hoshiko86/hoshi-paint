@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-01T00:05:48+00:00",
+ "generated": "2027-01-01T01:06:00+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "eb1db47",
  "metrics": {
@@ -695,9 +695,9 @@
     ]
    },
    "cycle": {
-    "closed": 357,
+    "closed": 351,
     "median_hours": 0.82,
-    "p85_hours": 3.96,
+    "p85_hours": 4.06,
     "in_progress": [],
     "recent": [
      {
@@ -9235,9 +9235,14 @@
   },
   "dependencies": {
    "advisories": {
-    "vulnerabilities": 3,
+    "vulnerabilities": 4,
     "warnings": 13,
     "items": [
+     {
+      "id": "RUSTSEC-2026-0752",
+      "crate": "zbus",
+      "title": "A deadlock can stop a D-Bus service from answering calls"
+     },
      {
       "id": "RUSTSEC-2026-0724",
       "crate": "zbus",
@@ -9269,7 +9274,7 @@
      "async-process v2.5.0 -> v2.6.0",
      "async-signal v0.2.14 -> v0.2.15",
      "async-task v4.7.1 -> v4.8.0",
-     "async-trait v0.1.92 -> v0.1.95"
+     "async-trait v0.1.92 -> v0.1.96"
     ],
     "behind_major": 18,
     "behind_items": [
@@ -9551,7 +9556,7 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 357,
+   "issues_closed": 351,
    "configured": true,
    "providers": {
     "openai": {
@@ -9628,7 +9633,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 677,
+     "runs": 666,
      "price_since": "2026-12-21",
      "price_age_days": 11,
      "price_stale": false
@@ -9684,7 +9689,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 566,
+     "runs": 555,
      "tokens": null,
      "usd": null
     },
@@ -9842,7 +9847,7 @@
    "complete": true,
    "usd_30d": 609.07,
    "usd_7d": 235.96,
-   "usd_per_issue": 1.71,
+   "usd_per_issue": 1.74,
    "openai_tokens": 24071584,
    "ok": true
   },
