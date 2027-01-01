@@ -61,5 +61,26 @@
    "pan_step": 7.738,
    "brush_move": 9.039
   }
+ },
+ {
+  "date": "2027-01-01",
+  "commit": "eb1db47",
+  "cpus": 4,
+  "cpu_model": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+  "p50": {
+   "move_pixels_400": 26.541,
+   "move_pixels_all": 181.75,
+   "move_release_frame": 37.591,
+   "move_finish_frame": 54.641,
+   "undo_frame": 27.61,
+   "wand_click": 23.438,
+   "line_drag": 10.254,
+   "rect_drag": 9.758,
+   "idle_active_shape": 7.028,
+   "color_change_active_shape": 10.829,
+   "layer_opacity": 26.116,
+   "pan_step": 6.964,
+   "brush_move": 8.145
+  }
  }
 ]
