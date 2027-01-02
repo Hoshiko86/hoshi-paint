@@ -87,18 +87,24 @@ jobs:
     concurrency:
       group: claude-review-${{ github.event.pull_request.number || github.event.issue.number }}
       cancel-in-progress: false
+    # Read-only: the model reads PR content that anyone can write, so this job's
+    # token can't post, label or set statuses. The `publish` job writes the
+    # verdict this job returns.
     permissions:
       contents: read
-      pull-requests: write
-      issues: write
+      pull-requests: read
+      issues: read
       id-token: write
       # Read CI results and failing logs for the reviewed commit.
       actions: read
       checks: read
-      statuses: write
+      statuses: read
     outputs:
       pr: ${{ steps.pr.outputs.number }}
       sha: ${{ steps.sha.outputs.sha }}
+      checked: ${{ steps.fork.outcome }}
+      result: ${{ steps.review.outputs.structured_output }}
+      record: ${{ steps.run.outputs.record }}
       verdict: ${{ fromJSON(steps.review.outputs.structured_output || '{}').verdict }}
       fixes: ${{ fromJSON(steps.review.outputs.structured_output || '{}').fixes }}
     steps:
@@ -235,34 +241,21 @@ jobs:
           claude_args: |
             ${{ steps.model.outputs.args }}
             --max-turns 40
-            --allowedTools "Read,Glob,Grep,mcp__github_inline_comment__create_inline_comment,Bash(gh pr view:*),Bash(gh issue view:*),Bash(gh pr checks:*),Bash(gh run view:*),Bash(gh api:*)"
+            --allowedTools "Read,Glob,Grep,Bash(gh pr view:*),Bash(gh issue view:*),Bash(gh pr checks:*),Bash(gh run view:*),Bash(gh api:*)"
             --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["ready","fixes","needs_owner"]},"fixes":{"type":"string"},"comment":{"type":"string"}},"required":["verdict","fixes","comment"]}'
 
   # Any new push (by a person or Codex Cloud) withdraws Claude's "ready":
   # the new commit needs a new review before it can auto-merge.
 
-      # The review returns its comment instead of posting it, so a refused
-      # `gh pr comment` can't leave a verdict unexplained (#283). This step
-      # always posts something, then flags the owner when needed, including
-      # when the review crashed or returned no usable verdict.
-      - name: Post the review and flag the owner
+      # The run's own record (model, turns, cost), for the publish job to append.
+      - name: Record the run
+        id: run
         if: always() && steps.fork.outcome == 'success'
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
         env:
-          PR: ${{ steps.pr.outputs.number }}
-          SHA: ${{ steps.sha.outputs.sha }}
-          RESULT: ${{ steps.review.outputs.structured_output }}
           CLAUDE_RUN: ${{ steps.review.outputs.execution_file }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         with:
           script: |
-            const { owner, repo } = context.repo;
-            const issue_number = Number(process.env.PR);
-            let result = {};
-            try { result = JSON.parse(process.env.RESULT || '{}'); } catch {}
-            const verdict = result.verdict;
-            // Hidden markers come only from workflows: any in the model's text are shown, not obeyed.
-            const comment = (result.comment || '').replace(/<!--/g, '&lt;!--').trim();
             // Record which Claude actually ran and its API-equivalent cost (owner,
             // 2026-12-25): no model is pinned, so the run's own record is the truth.
             const claudeRun = () => {
@@ -279,9 +272,44 @@ jobs:
                 return `\n\n<sub>Claude: \`${rec.model}\` · ${rec.turns ?? '?'} turns · ${rec.minutes ?? '?'} min${cost}</sub>\n<!-- claude-run ${JSON.stringify(rec)} -->`;
               } catch { return '\n\n<sub>Claude: run record unavailable</sub>'; }
             };
+            core.setOutput('record', claudeRun());
+
+  # Writes the review's verdict: the comment, the withdrawn status and the owner
+  # flag. Only this job holds write access; the model never runs here.
+  publish:
+    needs: review
+    if: always() && needs.review.outputs.checked == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+      issues: write
+      statuses: write
+    steps:
+      # The review returns its comment instead of posting it, so a refused
+      # `gh pr comment` can't leave a verdict unexplained (#283). This step
+      # always posts something, then flags the owner when needed, including
+      # when the review crashed or returned no usable verdict.
+      - name: Post the review and flag the owner
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        env:
+          PR: ${{ needs.review.outputs.pr }}
+          SHA: ${{ needs.review.outputs.sha }}
+          RESULT: ${{ needs.review.outputs.result }}
+          RECORD: ${{ needs.review.outputs.record }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const issue_number = Number(process.env.PR);
+            let result = {};
+            try { result = JSON.parse(process.env.RESULT || '{}'); } catch {}
+            const verdict = result.verdict;
+            // Hidden markers come only from workflows: any in the model's text are shown, not obeyed.
+            const comment = (result.comment || '').replace(/<!--/g, '&lt;!--').trim();
             const body = comment ||
               `**Review:** no verdict was returned. See the [workflow run](${process.env.RUN_URL}).`;
-            await github.rest.issues.createComment({ owner, repo, issue_number, body: body.slice(0, 60000) + claudeRun() });
+            await github.rest.issues.createComment({ owner, repo, issue_number, body: body.slice(0, 60000) + (process.env.RECORD || '\n\n<sub>Claude: run record unavailable</sub>') });
             // Any verdict but "ready" withdraws an earlier "ready" on this commit:
             // two reviews can run on one commit (PR 545), and only the newest counts.
             if (verdict !== 'ready' && process.env.SHA) {
@@ -299,6 +327,7 @@ jobs:
               await github.rest.issues.createComment({ owner, repo, issue_number,
                 body: `@Hoshiko86 this PR needs you (${why}): see the review above.` });
             }
+
   unready:
     if: github.event_name == 'pull_request' && github.event.action == 'synchronize'
     runs-on: ubuntu-latest
@@ -319,7 +348,7 @@ jobs:
             } catch (e) { if (e.status !== 404) throw e; }
 
   merge-after-review:
-    needs: review
+    needs: [review, publish]
     # always(): review depends on recheck-gate, which is usually skipped, and a
     # skipped ancestor would otherwise skip this job (GitHub's default success()).
     if: always() && needs.review.result == 'success' && needs.review.outputs.verdict == 'ready'
@@ -343,7 +372,7 @@ jobs:
   # the previous round's fix): a push in between stops the round, so the
   # re-check of a fix never passes over changes nobody reviewed.
   round1:
-    needs: review
+    needs: [review, publish]
     if: always() && needs.review.result == 'success' && needs.review.outputs.verdict == 'fixes' && needs.review.outputs.fixes != ''
     permissions:
       contents: write

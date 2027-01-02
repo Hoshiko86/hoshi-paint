@@ -75,15 +75,20 @@ jobs:
     if: needs.fix.outputs.pushed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Read-only: the model reads PR content that anyone can write, so this job's
+    # token can't post, label or set statuses. The `publish` job writes the
+    # verdict this job returns.
     permissions:
       contents: read
-      pull-requests: write
-      issues: write
+      pull-requests: read
+      issues: read
       id-token: write
       actions: read
       checks: read
-      statuses: write
+      statuses: read
     outputs:
+      result: ${{ steps.recheck.outputs.structured_output }}
+      record: ${{ steps.run.outputs.record }}
       verdict: ${{ fromJSON(steps.recheck.outputs.structured_output || '{}').verdict }}
       fixes: ${{ fromJSON(steps.recheck.outputs.structured_output || '{}').fixes }}
     steps:
@@ -172,27 +177,15 @@ jobs:
             --allowedTools "Read,Glob,Grep,Bash(gh api:*),Bash(gh pr view:*),Bash(gh pr checks:*),Bash(gh run view:*)"
             --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["ready","fixes","needs_owner"]},"fixes":{"type":"string"},"comment":{"type":"string"}},"required":["verdict","fixes","comment"]}'
 
-      # The re-check returns its comment instead of posting it: a `gh pr comment`
-      # call can be refused by the allowed-tools list (#283 got a "needs you"
-      # ping with no comment). This step always posts something, then flags
-      # the owner when the verdict needs them.
-      - name: Post the re-check and flag the owner
+      # The run's own record (model, turns, cost), for the publish job to append.
+      - name: Record the run
+        id: run
         if: always()
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
         env:
-          PR: ${{ inputs.pr }}
-          ROUND: ${{ inputs.round }}
-          SHA: ${{ needs.fix.outputs.sha }}
-          RESULT: ${{ steps.recheck.outputs.structured_output }}
           CLAUDE_RUN: ${{ steps.recheck.outputs.execution_file }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          AUDIT: ${{ inputs.audit }}
-          AUDIT_IDS: ${{ inputs.audit_ids }}
         with:
           script: |
-            const { owner, repo } = context.repo;
-            const issue_number = Number(process.env.PR);
-            let result = {};
             // Record which Claude actually ran and its API-equivalent cost (owner,
             // 2026-12-25): no model is pinned, so the run's own record is the truth.
             const claudeRun = () => {
@@ -209,6 +202,41 @@ jobs:
                 return `\n\n<sub>Claude: \`${rec.model}\` · ${rec.turns ?? '?'} turns · ${rec.minutes ?? '?'} min${cost}</sub>\n<!-- claude-run ${JSON.stringify(rec)} -->`;
               } catch { return '\n\n<sub>Claude: run record unavailable</sub>'; }
             };
+            core.setOutput('record', claudeRun());
+
+  # Writes the re-check's verdict: the comment (with the audit marker), the
+  # withdrawn status and the owner flag. The model never runs here.
+  publish:
+    needs: [fix, recheck]
+    if: always() && needs.fix.outputs.pushed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+      issues: write
+      statuses: write
+      actions: read
+    steps:
+      # The re-check returns its comment instead of posting it: a `gh pr comment`
+      # call can be refused by the allowed-tools list (#283 got a "needs you"
+      # ping with no comment). This step always posts something, then flags
+      # the owner when the verdict needs them.
+      - name: Post the re-check and flag the owner
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        env:
+          PR: ${{ inputs.pr }}
+          ROUND: ${{ inputs.round }}
+          SHA: ${{ needs.fix.outputs.sha }}
+          RESULT: ${{ needs.recheck.outputs.result }}
+          RECORD: ${{ needs.recheck.outputs.record }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          AUDIT: ${{ inputs.audit }}
+          AUDIT_IDS: ${{ inputs.audit_ids }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const issue_number = Number(process.env.PR);
+            let result = {};
             try { result = JSON.parse(process.env.RESULT || '{}'); } catch {}
             const verdict = result.verdict;
             // Hidden markers (audit-fix-resolved and the like) come only from this
@@ -225,7 +253,7 @@ jobs:
               const findings = (process.env.AUDIT_IDS || '').split(',').map(x => x.replace(/[^\w:-]/g, '')).filter(Boolean);
               body += `\n<!-- audit-fix-resolved ${JSON.stringify({ commit: process.env.SHA, findings, before: run.created_at })} -->`;
             }
-            await github.rest.issues.createComment({ owner, repo, issue_number, body: body + claudeRun() });
+            await github.rest.issues.createComment({ owner, repo, issue_number, body: body + (process.env.RECORD || '\n\n<sub>Claude: run record unavailable</sub>') });
             // Any verdict but "ready" withdraws an earlier "ready" on this commit:
             // two reviews can run on one commit (PR 545), and only the newest counts.
             if (verdict !== 'ready' && process.env.SHA) {
@@ -268,7 +296,8 @@ jobs:
               body: `@Hoshiko86 round ${process.env.ROUND}: Codex pushed no changes (see its report above), so the loop stopped.` });
 
   merge:
-    needs: [fix, recheck]
+    # After publish: a ready audit re-check's resolved marker is posted there.
+    needs: [fix, recheck, publish]
     if: needs.recheck.outputs.verdict == 'ready'
     permissions:
       contents: write
