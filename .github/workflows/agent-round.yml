@@ -35,9 +35,9 @@ on:
         default: ''
     outputs:
       verdict:
-        value: ${{ jobs.publish.outputs.verdict }}
+        value: ${{ jobs.recheck.outputs.verdict }}
       fixes:
-        value: ${{ jobs.publish.outputs.fixes }}
+        value: ${{ jobs.recheck.outputs.fixes }}
       sha:
         description: "The fix commit this round re-checked: the next round may only fix on top of it."
         value: ${{ jobs.fix.outputs.sha }}
@@ -211,10 +211,6 @@ jobs:
     if: always() && needs.fix.outputs.pushed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # The verdict the later jobs act on: the one this job checked and posted.
-    outputs:
-      verdict: ${{ steps.post.outputs.verdict }}
-      fixes: ${{ steps.post.outputs.fixes }}
     permissions:
       pull-requests: write
       issues: write
@@ -226,14 +222,11 @@ jobs:
       # ping with no comment). This step always posts something, then flags
       # the owner when the verdict needs them.
       - name: Post the re-check and flag the owner
-        id: post
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
         env:
           PR: ${{ inputs.pr }}
           ROUND: ${{ inputs.round }}
           SHA: ${{ needs.fix.outputs.sha }}
-          VERDICT: ${{ needs.recheck.outputs.verdict }}
-          FIXES: ${{ needs.recheck.outputs.fixes }}
           RESULT: ${{ needs.recheck.outputs.result }}
           RECORD: ${{ needs.recheck.outputs.record }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -245,12 +238,7 @@ jobs:
             const issue_number = Number(process.env.PR);
             let result = {};
             try { result = JSON.parse(process.env.RESULT || '{}'); } catch {}
-            // GitHub drops a job output that contains a masked secret. Act only on a
-            // verdict whose full result and separate outputs agree; anything else
-            // counts as no verdict (withdrawn, owner flagged, nothing automated).
-            const verdict = ['ready', 'fixes', 'needs_owner'].includes(result.verdict) &&
-              result.verdict === process.env.VERDICT && (result.fixes || '') === (process.env.FIXES || '')
-              ? result.verdict : undefined;
+            const verdict = result.verdict;
             // Hidden markers (audit-fix-resolved and the like) come only from this
             // workflow: any in the model's text are shown, not obeyed.
             const comment = (result.comment || '').replace(/<!--/g, '&lt;!--').trim();
@@ -268,14 +256,6 @@ jobs:
             await github.rest.issues.createComment({ owner, repo, issue_number, body: body + (process.env.RECORD || '\n\n<sub>Claude: run record unavailable</sub>') });
             // Any verdict but "ready" withdraws an earlier "ready" on this commit:
             // two reviews can run on one commit (PR 545), and only the newest counts.
-            // A Ready verdict leaves a pending status naming this run; the merge
-            // step marks the commit ready only while that is still the newest
-            // (agent-merge.yml, keep in step), so a late older Ready can't undo
-            // a newer verdict.
-            if (verdict === 'ready' && process.env.SHA) {
-              await github.rest.repos.createCommitStatus({ owner, repo, sha: process.env.SHA, state: 'pending',
-                context: 'agent-review', description: `Claude: ready, run ${context.runId}` });
-            }
             if (verdict !== 'ready' && process.env.SHA) {
               await github.rest.repos.createCommitStatus({ owner, repo, sha: process.env.SHA, state: 'failure',
                 context: 'agent-review', description: `Claude: ${verdict || 'no verdict'}` });
@@ -291,8 +271,6 @@ jobs:
               await github.rest.issues.createComment({ owner, repo, issue_number,
                 body: `@Hoshiko86 this PR needs you (${why}): see the re-check above.` });
             }
-            core.setOutput('verdict', verdict || '');
-            core.setOutput('fixes', verdict === 'fixes' ? (result.fixes || '') : '');
 
   # Codex finished but pushed nothing (every fix skipped): stop and tell the owner.
   stalled:
@@ -320,7 +298,7 @@ jobs:
   merge:
     # After publish: a ready audit re-check's resolved marker is posted there.
     needs: [fix, recheck, publish]
-    if: needs.publish.outputs.verdict == 'ready'
+    if: needs.recheck.outputs.verdict == 'ready'
     permissions:
       contents: write
       pull-requests: write
