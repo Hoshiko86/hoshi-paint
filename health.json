@@ -1,7 +1,7 @@
 {
- "generated": "2027-01-02T08:05:52+00:00",
+ "generated": "2027-01-02T08:32:44+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "eb1db47",
+ "sha": "9c8b312",
  "metrics": {
   "coverage": {
    "crates": [
@@ -43,12 +43,12 @@
     {
      "kind": "Logic (unit)",
      "what": "core and controller unit tests in src/",
-     "count": 236
+     "count": 240
     },
     {
      "kind": "Integration",
      "what": "core and controller tests/ through the public API",
-     "count": 857
+     "count": 859
     },
     {
      "kind": "UI (headless)",
@@ -66,7 +66,7 @@
      "count": 276
     }
    ],
-   "total": 1942,
+   "total": 1948,
    "ci": {
     "executed": 1691,
     "failures": 0,
@@ -517,12 +517,12 @@
    "done_percent": 43.6,
    "as_of": "2026-12-30",
    "doc_changed": "2026-12-30T23:42:10Z",
-   "merged_since": 14,
+   "merged_since": 18,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 471,
+    "issues": 472,
     "with_questions": 60,
     "percent_clean": 87.3,
     "questions": 73,
@@ -591,15 +591,15 @@
     ]
    },
    "cycle": {
-    "closed": 331,
+    "closed": 332,
     "median_hours": 0.8,
     "p85_hours": 3.96,
     "in_progress": [
      {
-      "number": 1369,
-      "title": "BLEND-2: FP32 cross-layer compositing, rounded once (ADR 0004 slice 2)",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1369",
-      "started": "2027-01-02T07:45:25+00:00"
+      "number": 1378,
+      "title": "BLEND-3: Layer blend mode property with undo (ADR 0004 slice 5a)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1378",
+      "started": "2027-01-02T08:30:17+00:00"
      },
      {
       "number": 1368,
@@ -609,16 +609,6 @@
      }
     ],
     "recent": [
-     {
-      "number": 1237,
-      "title": "[FX-FLOAT] Effects keep floating pixels staged until Apply",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1237",
-      "questions": 1,
-      "owner_pings": 0,
-      "started": "2026-12-28T01:54:32+00:00",
-      "closed": "2026-12-29T04:49:37+00:00",
-      "cycle_hours": 26.92
-     },
      {
       "number": 1252,
       "title": "[GRAD-1] Gradient math in core: types, repeat, modes, smooth write",
@@ -908,6 +898,16 @@
       "started": "2026-12-31T21:40:22+00:00",
       "closed": "2026-12-31T22:15:23+00:00",
       "cycle_hours": 0.58
+     },
+     {
+      "number": 1369,
+      "title": "BLEND-2: FP32 cross-layer compositing, rounded once (ADR 0004 slice 2)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1369",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2027-01-02T07:45:25+00:00",
+      "closed": "2027-01-02T08:22:51+00:00",
+      "cycle_hours": 0.62
      }
     ]
    },
@@ -975,9 +975,9 @@
     "last": "success"
    },
    "together": {
-    "merges": 285,
-    "unseen": 115,
-    "percent": 40.4,
+    "merges": 289,
+    "unseen": 118,
+    "percent": 40.8,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -1029,7 +1029,7 @@
     "last_break": "2026-12-21T21:19:05Z",
     "window_days": 30
    },
-   "red_first_try": 224,
+   "red_first_try": 220,
    "minutes": [
     {
      "job": "Linux",
@@ -1079,13 +1079,33 @@
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.24,
-    "merged": 293
+    "merged": 295
    },
    "ok": true
   },
   "auditor": {
    "window_days": 90,
    "audits": [
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1377#issuecomment-8302875821",
+     "result": "evaluated",
+     "commit": "6f9810f35cb1c3b7a2d09cea6b063e90f0128ab6",
+     "tokens": 65002,
+     "date": "2027-01-02T08:36:27Z",
+     "number": 1377,
+     "title": "Reviews: the model runs read-only; a separate job publishes its verdict",
+     "findings": 5
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1377#issuecomment-8302780313",
+     "result": "evaluated",
+     "commit": "325c7d0b16e58bcfce07cda11cb878c52996f58d",
+     "tokens": 58533,
+     "date": "2027-01-02T08:30:35Z",
+     "number": 1377,
+     "title": "Reviews: the model runs read-only; a separate job publishes its verdict",
+     "findings": 3
+    },
     {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1370#issuecomment-8302062029",
      "result": "evaluated",
@@ -2437,24 +2457,24 @@
      "findings": 6
     }
    ],
-   "evaluated": 135,
+   "evaluated": 137,
    "not_evaluated": 0,
    "severity": {
-    "high": 74,
-    "medium": 246,
+    "high": 79,
+    "medium": 249,
     "low": 114
    },
    "novelty": {
-    "new_valid": 407,
+    "new_valid": 415,
     "new_invalid": 6,
     "already_known": 21,
     "unclear": 0
    },
    "dispositions": {
-    "accepted": 245,
+    "accepted": 252,
     "resolved": 2,
     "declined": 15,
-    "deferred": 172
+    "deferred": 173
    },
    "deferred_unfiled": 0,
    "owner_held": 0,
@@ -4086,9 +4106,137 @@
     {
      "id": "F2",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1370#issuecomment-8302062029"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1377#issuecomment-8302780313"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1377#issuecomment-8302780313"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1377#issuecomment-8302780313"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1377#issuecomment-8302875821"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1377#issuecomment-8302875821"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1377#issuecomment-8302875821"
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1377#issuecomment-8302875821"
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1377#issuecomment-8302875821"
     }
    ],
    "findings": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1377#issuecomment-8302875821",
+     "number": 1377,
+     "title": "Reviews: the model runs read-only; a separate job publishes its verdict",
+     "date": "2027-01-02T08:36:27Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "The publish job is outside the review job's concurrency group, so an older Ready publication can write its pending status after a newer needs_owner/fixes failure on the same SHA, and agent-merge then promotes it to\u2026"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1377#issuecomment-8302875821",
+     "number": 1377,
+     "title": "Reviews: the model runs read-only; a separate job publishes its verdict",
+     "date": "2027-01-02T08:36:27Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "The publish step posts the review comment before withdrawing a prior success status, so if createComment fails the old agent-review success survives and a CI-triggered merge can use it."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1377#issuecomment-8302875821",
+     "number": 1377,
+     "title": "Reviews: the model runs read-only; a separate job publishes its verdict",
+     "date": "2027-01-02T08:36:27Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "round1 (and later rounds) guard only on the SHA, so a superseded 'fixes' verdict can start a fix round after a newer needs_owner verdict on the same commit, and its narrow re-check can then clear needs-owner."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1377#issuecomment-8302875821",
+     "number": 1377,
+     "title": "Reviews: the model runs read-only; a separate job publishes its verdict",
+     "date": "2027-01-02T08:36:27Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "agent-second-opinion.yml stops polling on any agent-review status, including the new pending 'ready, run N' one, so an accepted audit finding arriving in that window sees reviewReady=false and skips the automatic fix\u2026"
+    },
+    {
+     "id": "F5",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1377#issuecomment-8302875821",
+     "number": 1377,
+     "title": "Reviews: the model runs read-only; a separate job publishes its verdict",
+     "date": "2027-01-02T08:36:27Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1379,
+     "owner": false,
+     "summary": "If a newer Ready lands between the older run's status read and its success write in agent-merge.yml, the older run writes a failure over both verdicts and the newer run cannot promote, so a valid Ready is lost."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1377#issuecomment-8302780313",
+     "number": 1377,
+     "title": "Reviews: the model runs read-only; a separate job publishes its verdict",
+     "date": "2027-01-02T08:30:35Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "merge-after-review and round1 list publish in needs but gate only on review.result, so a failed publish still triggers the merge (status set to success) or a paid Codex round with no review comment posted."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1377#issuecomment-8302780313",
+     "number": 1377,
+     "title": "Reviews: the model runs read-only; a separate job publishes its verdict",
+     "date": "2027-01-02T08:30:35Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "The per-PR concurrency group covers only the review job, so an older Ready review can publish after a newer needs_owner review of the same commit and restore the success status and clear needs-owner."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1377#issuecomment-8302780313",
+     "number": 1377,
+     "title": "Reviews: the model runs read-only; a separate job publishes its verdict",
+     "date": "2027-01-02T08:30:35Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "The job outputs `result` and `verdict` are separate. If Actions suppresses `result` (masked secret) while `verdict` stays `ready`, publish withdraws readiness and flags the owner, but downstream jobs still read the raw\u2026"
+    },
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1370#issuecomment-8302062029",
@@ -9304,11 +9452,11 @@
    "count": 2,
    "items": [
     {
-     "number": 1365,
-     "title": "Reviews: judge a fixed diff and read trusted instructions only",
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1365",
+     "number": 1377,
+     "title": "Reviews: the model runs read-only; a separate job publishes its verdict",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1377",
      "kind": "PR",
-     "since": "2027-01-02T07:42:11Z"
+     "since": "2027-01-02T08:29:16Z"
     },
     {
      "number": 12,
@@ -9658,29 +9806,29 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 331,
+   "issues_closed": 332,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 527.38,
+     "usd": 529.88,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 256.21
+       "usd": 257.81
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 187.65
+       "usd": 188.21
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 82.07
+       "usd": 82.4
       },
       {
        "item": "gpt-6.3-astra, input",
-       "usd": 0.82
+       "usd": 0.83
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -9707,7 +9855,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 592
+     "runs": 594
     },
     "anthropic": {
      "billing": "subscription",
@@ -9735,7 +9883,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 628,
+     "runs": 630,
      "price_since": "2026-12-21",
      "price_age_days": 12,
      "price_stale": false
@@ -9753,7 +9901,7 @@
      "label": "Codex: implement an issue",
      "runs": 376,
      "tokens": 15706937,
-     "usd": 339.84
+     "usd": 339.73
     },
     {
      "provider": "openai",
@@ -9761,7 +9909,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 81,
      "tokens": 2282260,
-     "usd": 49.38
+     "usd": 49.36
     },
     {
      "provider": "google",
@@ -9775,9 +9923,9 @@
      "provider": "openai",
      "role": "audit",
      "label": "Auditor: independent audit (OpenAI)",
-     "runs": 135,
-     "tokens": 6385560,
-     "usd": 138.16
+     "runs": 137,
+     "tokens": 6509095,
+     "usd": 140.79
     },
     {
      "provider": "google",
@@ -9791,7 +9939,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 518,
+     "runs": 520,
      "tokens": null,
      "usd": null
     },
@@ -9943,14 +10091,14 @@
     },
     {
      "date": "2027-01-02",
-     "usd": 3.37
+     "usd": 5.87
     }
    ],
    "complete": true,
-   "usd_30d": 612.26,
-   "usd_7d": 183.11,
+   "usd_30d": 614.76,
+   "usd_7d": 185.61,
    "usd_per_issue": 1.85,
-   "openai_tokens": 24374757,
+   "openai_tokens": 24498292,
    "ok": true
   },
   "throughput": {
@@ -10057,13 +10205,13 @@
     },
     {
      "week": "2026-12-28",
-     "codex": 38,
-     "claude": 14,
+     "codex": 40,
+     "claude": 16,
      "owner": 0,
-     "issues_closed": 38,
+     "issues_closed": 39,
      "questions": 5,
-     "merged": 52,
-     "median_cycle_hours": 1.04,
+     "merged": 56,
+     "median_cycle_hours": 1.03,
      "partial": true
     }
    ],
@@ -10322,7 +10470,7 @@
     },
     {
      "date": "2027-01-02",
-     "merged": 0
+     "merged": 4
     }
    ],
    "best_weeks": [
@@ -10336,13 +10484,13 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 685,
-    "codex": 457,
-    "claude": 207,
+    "merged": 689,
+    "codex": 459,
+    "claude": 209,
     "owner": 21,
-    "issues_closed": 467,
-    "per_active_day": 18.0,
-    "active_days": 38,
+    "issues_closed": 468,
+    "per_active_day": 17.7,
+    "active_days": 39,
     "days": 64
    },
    "ok": true
