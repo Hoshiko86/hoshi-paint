@@ -44,7 +44,7 @@ mod gradient_noise;
 mod gradients;
 pub use gradient::{Gradient, GradientKind, GradientMode, GradientRepeat};
 mod layer;
-pub use layer::Layer;
+pub use layer::{Layer, LayerProperties};
 mod mask;
 mod memory;
 mod painting;
@@ -205,6 +205,7 @@ impl Document {
                     name: "Background".into(),
                     visible: true,
                     opacity: 255,
+                    blend_mode: BlendMode::Normal,
                     pixels: Arc::new(pixels),
                 }],
                 selected: 0,

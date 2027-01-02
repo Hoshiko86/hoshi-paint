@@ -17,6 +17,7 @@ fn insert_paste_layer(state: &mut State, name: String) -> Result<(), Error> {
             name,
             visible: true,
             opacity: 255,
+            blend_mode: crate::BlendMode::Normal,
             pixels: Arc::new(PixelStore::new(
                 state.width,
                 state.height,

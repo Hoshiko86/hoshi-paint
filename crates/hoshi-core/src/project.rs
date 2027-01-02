@@ -142,6 +142,7 @@ impl Document {
             name,
             visible: true,
             opacity: 255,
+            blend_mode: crate::BlendMode::Normal,
             pixels: Arc::new(pixels),
         }];
         self.state.selected = 0;

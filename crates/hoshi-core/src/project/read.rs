@@ -278,6 +278,7 @@ impl<R: Read> CheckedReader<R> {
             name,
             visible: props[0] == 1,
             opacity: props[1],
+            blend_mode: crate::BlendMode::Normal,
             pixels: Arc::new(pixels),
         })
     }

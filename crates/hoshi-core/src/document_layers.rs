@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
 use crate::{
-    Color, Document, Error, HistoryLabel, Layer, MAX_LAYERS, MemoryReservation, PixelStore, State,
-    TILE_SIZE,
+    BlendMode, Color, Document, Error, HistoryLabel, Layer, LayerProperties, MAX_LAYERS,
+    MemoryReservation, PixelStore, State, TILE_SIZE,
 };
 
 fn checked_layer_name(name: impl Into<String>) -> Result<String, Error> {
@@ -57,6 +57,7 @@ impl Document {
                 name,
                 visible: true,
                 opacity: 255,
+                blend_mode: BlendMode::Normal,
                 pixels: Arc::new(PixelStore::new(
                     self.width(),
                     self.height(),
@@ -100,6 +101,7 @@ impl Document {
                 name,
                 visible: true,
                 opacity: 255,
+                blend_mode: BlendMode::Normal,
                 pixels: Arc::new(padded_pixels(pixels, width, height)?),
             },
         );
@@ -149,6 +151,7 @@ impl Document {
             name,
             visible: source.visible,
             opacity: source.opacity,
+            blend_mode: source.blend_mode,
             pixels: Arc::clone(&source.pixels),
         };
         let before = self.state.clone();
@@ -185,17 +188,41 @@ impl Document {
         Ok(())
     }
 
+    /// Updates visibility and opacity while preserving the stored blend mode.
     pub fn set_layer_properties(
         &mut self,
         layer: usize,
         visible: bool,
         opacity: u8,
     ) -> Result<(), Error> {
+        let current = self.state.layers.get(layer).ok_or(Error::InvalidLayer)?;
+        self.apply_layer_properties(
+            layer,
+            LayerProperties {
+                visible,
+                opacity,
+                blend_mode: current.blend_mode,
+            },
+        )
+    }
+
+    /// Finishes floating pixels and records changed layer settings in one history entry.
+    pub fn apply_layer_properties(
+        &mut self,
+        layer: usize,
+        properties: LayerProperties,
+    ) -> Result<(), Error> {
         self.editable(layer)?;
         self.finish_pixels()?;
         let before = self.state.clone();
-        self.state.layers[layer].visible = visible;
-        self.state.layers[layer].opacity = opacity;
+        let target = self
+            .state
+            .layers
+            .get_mut(layer)
+            .ok_or(Error::InvalidLayer)?;
+        target.visible = properties.visible;
+        target.opacity = properties.opacity;
+        target.blend_mode = properties.blend_mode;
         self.checkpoint(before, HistoryLabel::LayerProperties)?;
         Ok(())
     }

@@ -1,4 +1,6 @@
-use hoshi_core::{Color, Document, Error, PixelStore, Shape, ShapeKind, ShapeStyle};
+use hoshi_core::{
+    BlendMode, Color, Document, Error, LayerProperties, PixelStore, Shape, ShapeKind, ShapeStyle,
+};
 
 const RED: Color = Color::rgba(255, 0, 0, 255);
 const BLUE: Color = Color::rgba(0, 0, 255, 255);
@@ -638,4 +640,49 @@ fn import_finishes_floating_pixels_before_inserting_the_layer() {
     assert_eq!(doc.layers().len(), 1);
     assert!(doc.undo().unwrap());
     assert!(doc.has_floating());
+}
+
+#[test]
+fn only_duplicate_inherits_the_source_blend_mode() {
+    let mut doc = Document::new(1, 1).unwrap();
+    doc.apply_layer_properties(
+        0,
+        LayerProperties {
+            blend_mode: BlendMode::Multiply,
+            ..doc.layers()[0].properties()
+        },
+    )
+    .unwrap();
+    let copy = doc.duplicate_layer(0, "Copy").unwrap();
+    assert_eq!(doc.layers()[copy].blend_mode(), BlendMode::Multiply);
+    let added = doc.add_layer("Blank").unwrap();
+    assert_eq!(doc.layers()[added].blend_mode(), BlendMode::Normal);
+    doc.select_layer(copy).unwrap();
+    doc.import_layer(&PixelStore::new(1, 1, BLUE), "Imported")
+        .unwrap();
+    assert_eq!(
+        doc.layers()[doc.selected_layer()].blend_mode(),
+        BlendMode::Normal
+    );
+}
+
+#[test]
+fn stored_screen_mode_leaves_composite_tile_unchanged() {
+    let mut doc = Document::from_rgba(1, 1, 96., vec![RED]).unwrap();
+    doc.import_layer(&PixelStore::new(1, 1, BLUE), "Ink")
+        .unwrap();
+    let mut before = [Color::TRANSPARENT];
+    doc.composite_tile(0, 0, &mut before).unwrap();
+    assert_eq!(before, [BLUE]);
+    doc.apply_layer_properties(
+        1,
+        LayerProperties {
+            blend_mode: BlendMode::Screen,
+            ..doc.layers()[1].properties()
+        },
+    )
+    .unwrap();
+    let mut after = [Color::TRANSPARENT];
+    doc.composite_tile(0, 0, &mut after).unwrap();
+    assert_eq!(after, before);
 }

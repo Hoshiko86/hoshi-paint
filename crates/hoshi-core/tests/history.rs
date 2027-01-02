@@ -1,4 +1,6 @@
-use hoshi_core::{Color, Document, Error, HistoryLabel, Shape, ShapeKind, ShapeStyle};
+use hoshi_core::{
+    BlendMode, Color, Document, Error, HistoryLabel, LayerProperties, Shape, ShapeKind, ShapeStyle,
+};
 
 fn rectangle(color: Color) -> Shape {
     Shape {
@@ -211,4 +213,41 @@ fn adjustment_history_codes_round_trip() {
         let position = HistoryLabel::ALL.iter().position(|&item| item == label);
         assert_eq!(position, Some(code));
     }
+}
+
+#[test]
+fn blend_mode_changes_are_one_undoable_layer_property_edit() {
+    let mut doc = Document::new(1, 1).unwrap();
+    let original = doc.layers()[0].properties();
+    assert_eq!(original.blend_mode, BlendMode::Normal);
+    let multiply = LayerProperties {
+        blend_mode: BlendMode::Multiply,
+        ..original
+    };
+    doc.apply_layer_properties(0, multiply).unwrap();
+    assert_eq!(doc.layers()[0].properties(), multiply);
+    assert_eq!(doc.undo_len(), 1);
+    assert_eq!(doc.history_steps()[1].label, HistoryLabel::LayerProperties);
+    doc.apply_layer_properties(0, multiply).unwrap();
+    assert_eq!(doc.undo_len(), 1);
+    assert!(doc.undo().unwrap());
+    assert_eq!(doc.layers()[0].properties(), original);
+    assert!(doc.redo().unwrap());
+    assert_eq!(doc.layers()[0].properties(), multiply);
+
+    doc.set_layer_properties(0, false, 128).unwrap();
+    assert_eq!(
+        doc.layers()[0].properties(),
+        LayerProperties {
+            visible: false,
+            opacity: 128,
+            ..multiply
+        }
+    );
+    let steps = doc.history_steps();
+    assert_eq!(
+        doc.apply_layer_properties(1, original),
+        Err(Error::InvalidLayer)
+    );
+    assert_eq!(doc.history_steps(), steps);
 }
