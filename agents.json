@@ -1,11 +1,11 @@
 {
  "pipeline": {
-  "slots_used": 1,
+  "slots_used": 2,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 1376,
@@ -23,17 +23,17 @@
     "pr": 1377,
     "title": "Reviews: the model runs read-only; a separate job publishes its verdict",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1377",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
+    "stage": "blocked",
+    "waits": "Needs you",
     "auto": false,
     "opened": "2027-01-02T08:29:16Z",
-    "since": "2027-01-02T08:29:20Z",
+    "since": "2027-01-02T08:31:07Z",
     "runner_wait_since": null,
     "blocks": []
    }
   ]
  },
- "generated": "2027-01-02T08:29:52+00:00",
+ "generated": "2027-01-02T08:30:38+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -52,8 +52,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 844,
-   "elapsed_seconds": 844,
+   "active_seconds": 890,
+   "elapsed_seconds": 890,
    "started": "2027-01-02T08:15:48+00:00",
    "finished": null,
    "run_started": "2027-01-02T08:15:52Z",
