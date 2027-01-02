@@ -393,7 +393,7 @@ fn dense_sparse_and_uniform_tiles_match_at_opacity_boundaries() {
         let mut seen = Observations::default();
         doc.set_layer_properties(0, true, 1).unwrap();
         seen.check(&doc);
-        // Transparent over rounded zero alpha clears otherwise invisible RGB.
+        // A transparent background must leave the accumulated pixel unchanged.
         doc.add_layer("clear").unwrap();
         seen.check(&doc);
         for opacity in [0, 128, 254, 255] {
@@ -430,4 +430,29 @@ fn committed_selection_transforms_match_the_sampler_across_tiles() {
         doc.end_pixel_drag().unwrap();
         seen.check(&doc);
     }
+}
+
+#[test]
+fn three_partial_layers_match_on_background_and_clipped_tiles() {
+    let (width, height) = (TILE_SIZE + 3, TILE_SIZE + 5);
+    let bottom = PixelStore::new(width, height, Color::rgba(185, 42, 91, 203));
+    let mut doc = Document::from_pixels(width, height, 96., bottom).unwrap();
+    doc.set_layer_properties(0, true, 219).unwrap();
+    let mut middle = PixelStore::new(width, height, Color::rgba(21, 156, 67, 97));
+    middle.set(0, 0, Color::rgba(42, 10, 97, 83)).unwrap();
+    doc.import_layer(&middle, "middle").unwrap();
+    doc.set_layer_properties(1, true, 128).unwrap();
+    let mut top = PixelStore::new(width, height, Color::rgba(33, 71, 229, 109));
+    top.set(width - 1, height - 1, Color::rgba(90, 56, 120, 170))
+        .unwrap();
+    doc.import_layer(&top, "top").unwrap();
+    doc.set_layer_properties(2, true, 67).unwrap();
+
+    Observations::default().check(&doc);
+    let flattened = doc.flattened_pixels(None).unwrap();
+    assert_eq!(
+        flattened.background(),
+        doc.sampler(false).pixel(TILE_SIZE, 0)
+    );
+    assert_eq!(flattened.to_vec(), doc.composite(false));
 }

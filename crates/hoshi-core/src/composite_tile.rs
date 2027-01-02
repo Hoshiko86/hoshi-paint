@@ -1,5 +1,6 @@
 use std::ops::Range;
 
+use crate::composite::Accumulator;
 use crate::{Color, Document, Error, Resampling, TILE_SIZE};
 
 /// An opaque key. Equal signatures imply identical committed tile pixels.
@@ -103,8 +104,11 @@ impl Document {
         }
 
         let sampler = self.sampler(live);
-        out.fill(Color::TRANSPARENT);
-        let mut rounded_alpha = false;
+        let mut tile_pixels = Vec::new();
+        tile_pixels
+            .try_reserve_exact(size)
+            .map_err(|_| Error::MemoryLimit)?;
+        tile_pixels.resize(size, Accumulator::default());
         for (index, layer) in sampler.layers().iter().enumerate() {
             if !layer.visible() {
                 continue;
@@ -117,20 +121,24 @@ impl Document {
                     .flat_map(|row| x.clone().map(move |col| (col, row)));
                 let source = coordinates
                     .map(|(col, row)| sampler.layer_pixel(index, pixels.get(col, row), col, row));
-                blend_layer(out, source, opacity);
+                blend_layer(&mut tile_pixels, source, opacity);
             } else if let Some(tile) = pixels.tile_at(tx, ty) {
-                blend_layer(out, tile.colors().iter().copied(), opacity);
+                blend_layer(&mut tile_pixels, tile.colors().iter().copied(), opacity);
             } else {
                 let bg = pixels.background();
                 match (bg.a, opacity) {
-                    (0, _) if !rounded_alpha => {}
-                    (255, 255) => out.fill(bg),
-                    _ => blend_layer(out, std::iter::repeat(bg), opacity),
+                    (0, _) | (_, 0) => {}
+                    (255, 255) => {
+                        let mut opaque = Accumulator::default();
+                        opaque.push(bg, opacity);
+                        tile_pixels.fill(opaque);
+                    }
+                    _ => blend_layer(&mut tile_pixels, std::iter::repeat(bg), opacity),
                 }
             }
-            // A nonzero source can round to zero alpha with nonzero RGB.
-            // The next transparent source must still canonicalize those pixels.
-            rounded_alpha = (1..128).contains(&opacity);
+        }
+        for (dst, pixel) in out.iter_mut().zip(tile_pixels) {
+            *dst = pixel.to_color();
         }
         Ok(())
     }
@@ -149,15 +157,8 @@ impl Document {
 }
 
 // Source and destination traverse tightly packed rows, including clipped edges.
-fn blend_layer(out: &mut [Color], source: impl Iterator<Item = Color>, opacity: u8) {
-    // Flat fills often repeat both inputs. Reuse only exact matches, including alpha.
-    let mut previous = (Color::TRANSPARENT, Color::TRANSPARENT);
-    let mut result = Color::TRANSPARENT;
+fn blend_layer(out: &mut [Accumulator], source: impl Iterator<Item = Color>, opacity: u8) {
     for (dst, src) in out.iter_mut().zip(source) {
-        if previous != (src, *dst) {
-            previous = (src, *dst);
-            result = src.over(*dst, opacity);
-        }
-        *dst = result;
+        dst.push(src, opacity);
     }
 }

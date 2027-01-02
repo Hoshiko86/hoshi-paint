@@ -1,4 +1,5 @@
 use crate::active_edit::ActiveEdit;
+use crate::composite::Accumulator;
 use crate::floating::Floating;
 use crate::mask::MaskStore;
 use crate::rendering::RasterShape;
@@ -137,7 +138,7 @@ impl Document {
                 }
             }
         }
-        let mut background = Color::TRANSPARENT;
+        let mut background = Accumulator::default();
         let mut tiles = std::collections::HashSet::new();
         for (index, layer) in sampler.state.layers.iter().enumerate() {
             if !layer.visible {
@@ -155,13 +156,14 @@ impl Document {
                     pixels = &effect.rendered;
                 }
             }
-            background = pixels.background().over(background, layer.opacity);
+            background.push(pixels.background(), layer.opacity);
             tiles.extend(pixels.tile_positions());
         }
         let gradient_clip = sampler
             .gradient
             .and_then(|active| active.preview_clip.as_ref());
-        if background.a == 255 && (sampler.gradient.is_none() || gradient_clip.is_some()) {
+        if background.to_color().a == 255 && (sampler.gradient.is_none() || gradient_clip.is_some())
+        {
             // A clipped gradient can lower implicit background alpha only inside its mask.
             if let Some(mask) = gradient_clip {
                 tiles.extend(mask.stored_tiles().map(|(position, _)| position));
@@ -200,7 +202,7 @@ impl Document {
         false
     }
     pub fn flattened_pixels(&self, matte: Option<Color>) -> Result<PixelStore, Error> {
-        let mut background = Color::TRANSPARENT;
+        let mut background = Accumulator::default();
         let mut tiles = std::collections::HashSet::new();
         for (index, layer) in self.state.layers.iter().enumerate() {
             if layer.visible {
@@ -212,10 +214,11 @@ impl Document {
                     .map(|floating| floating.finished_layer(&layer.pixels, self.pixel_resampling))
                     .transpose()?;
                 let pixels = finished.as_ref().unwrap_or(&layer.pixels);
-                background = pixels.background().over(background, layer.opacity);
+                background.push(pixels.background(), layer.opacity);
                 tiles.extend(pixels.tile_positions());
             }
         }
+        let mut background = background.to_color();
         if let Some(matte) = matte {
             background = background.over(matte, 255)
         }
@@ -268,15 +271,15 @@ impl<'a> CompositeSampler<'a> {
         if x >= self.state.width || y >= self.state.height {
             return Color::TRANSPARENT;
         }
-        let mut output = Color::TRANSPARENT;
+        let mut output = Accumulator::default();
         for (index, layer) in self.state.layers.iter().enumerate() {
             if !layer.visible {
                 continue;
             }
             let color = self.layer_pixel(index, layer.pixels.get(x, y), x, y);
-            output = color.over(output, layer.opacity);
+            output.push(color, layer.opacity);
         }
-        output
+        output.to_color()
     }
 
     /// Uses the prepared state, including a finished floating layer during effects.
