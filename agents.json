@@ -15,13 +15,13 @@
     "waits": "Needs you",
     "auto": false,
     "opened": "2027-01-02T07:42:11Z",
-    "since": "2027-01-02T07:43:44Z",
+    "since": "2027-01-02T07:44:20Z",
     "runner_wait_since": null,
     "blocks": []
    }
   ]
  },
- "generated": "2027-01-02T07:43:30+00:00",
+ "generated": "2027-01-02T07:44:07+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 0,
