@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-02T11:32:56+00:00",
+ "generated": "2027-01-02T11:43:55+00:00",
  "timezone": "America/Chicago",
  "jobs": [
   {
@@ -10,14 +10,14 @@
    "what": "Recomputes every number on the health dashboard and the History page.",
    "schedule": "Hourly at :40",
    "next": [
-    "2027-01-02T11:40+00:00",
     "2027-01-02T12:40+00:00",
     "2027-01-02T13:40+00:00",
     "2027-01-02T14:40+00:00",
     "2027-01-02T15:40+00:00",
     "2027-01-02T16:40+00:00",
     "2027-01-02T17:40+00:00",
-    "2027-01-02T18:40+00:00"
+    "2027-01-02T18:40+00:00",
+    "2027-01-02T19:40+00:00"
    ],
    "last": {
     "at": "2027-01-02T11:05:41Z",
@@ -65,11 +65,11 @@
     "2027-01-02T13:30+00:00"
    ],
    "last": {
-    "at": "2027-01-02T11:30:42Z",
+    "at": "2027-01-02T11:43:40Z",
     "status": "completed",
     "conclusion": "cancelled",
     "event": "workflow_run",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/53291211270"
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/53292584036"
    }
   },
   {
@@ -90,11 +90,11 @@
     "2027-01-02T13:30+00:00"
    ],
    "last": {
-    "at": "2027-01-02T11:30:25Z",
+    "at": "2027-01-02T11:43:14Z",
     "status": "completed",
     "conclusion": "success",
-    "event": "issues",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/53291176079"
+    "event": "workflow_run",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/53292538900"
    }
   },
   {
@@ -187,14 +187,14 @@
    "what": "Restarts the Codex queue if it stalls and re-runs CI that never got a Mac.",
    "schedule": "Hourly at :39",
    "next": [
-    "2027-01-02T11:39+00:00",
     "2027-01-02T12:39+00:00",
     "2027-01-02T13:39+00:00",
     "2027-01-02T14:39+00:00",
     "2027-01-02T15:39+00:00",
     "2027-01-02T16:39+00:00",
     "2027-01-02T17:39+00:00",
-    "2027-01-02T18:39+00:00"
+    "2027-01-02T18:39+00:00",
+    "2027-01-02T19:39+00:00"
    ],
    "last": null
   }

@@ -1,11 +1,11 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
    {
     "pr": 1385,
@@ -16,6 +16,18 @@
     "auto": false,
     "opened": "2027-01-02T10:10:36Z",
     "since": "2027-01-02T10:12:03Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
+   {
+    "pr": 1389,
+    "title": "[REF-19] Paint.NET driver: set effect values through the row header and number box Paint.NET 5.2 really uses",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1389",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2027-01-02T11:43:03Z",
+    "since": "2027-01-02T11:43:06Z",
     "runner_wait_since": null,
     "blocks": []
    },
@@ -45,10 +57,10 @@
    }
   ]
  },
- "generated": "2027-01-02T11:32:18+00:00",
+ "generated": "2027-01-02T11:43:14+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 2,
  "rows": [
   {
    "issue": 1378,
@@ -65,11 +77,32 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 3086,
-   "elapsed_seconds": 9704,
+   "elapsed_seconds": 10360,
    "started": "2027-01-02T08:50:34+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1380"
+  },
+  {
+   "issue": 1388,
+   "title": "[REF-19] Paint.NET driver: set effect values through the row header and number box Paint.NET 5.2 really uses",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1388",
+   "pr": 1389,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1389",
+   "phase": "merging",
+   "label": "Merging",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 11,
+   "elapsed_seconds": 11,
+   "started": "2027-01-02T11:43:03+00:00",
+   "finished": null,
+   "run_started": "2027-01-02T11:43:05Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/53292522841"
   },
   {
    "issue": 1369,
