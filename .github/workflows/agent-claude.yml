@@ -159,14 +159,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ steps.pr.outputs.number }}
           SHA: ${{ steps.sha.outputs.sha }}
+          BASE: ${{ steps.sha.outputs.base }}
         run: |
           # The files of the reviewed commit against the PR's base, not the live
           # PR list (a later push could hide a sensitive change), as the
           # auditor's gate does. Unreadable, or at the compare API's 300-file
           # cap, means Opus: the safe side.
           files="crates/hoshi-core/src/history.rs"
-          if base=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .base.sha) &&
-             compare=$(gh api "repos/$GITHUB_REPOSITORY/compare/$base...$SHA") &&
+          # The base pinned with the reviewed commit, so this is the reviewer's comparison.
+          if compare=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE...$SHA") &&
              [ "$(printf '%s' "$compare" | jq '.files | length')" -lt 300 ]; then
             files=$(printf '%s' "$compare" | jq -r '.files[] | .filename, (.previous_filename // empty)')
           fi
@@ -421,9 +422,12 @@ jobs:
       issues: write
       id-token: write
     steps:
+      # Main, explicitly: on pull_request_review_comment events the default is
+      # the PR's merge ref, whose instructions and settings the PR controls.
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: main
           fetch-depth: 1
 
       - name: Architect
