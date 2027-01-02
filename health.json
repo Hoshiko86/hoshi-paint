@@ -1,7 +1,7 @@
 {
- "generated": "2027-01-02T11:06:16+00:00",
+ "generated": "2027-01-02T12:06:15+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "420b405",
+ "sha": "61614ca",
  "metrics": {
   "coverage": {
    "crates": [
@@ -63,10 +63,10 @@
     {
      "kind": "Tooling",
      "what": "xtask and scripts/ tests",
-     "count": 294
+     "count": 295
     }
    ],
-   "total": 1966,
+   "total": 1967,
    "ci": {
     "executed": 1728,
     "failures": 0,
@@ -517,12 +517,12 @@
    "done_percent": 43.6,
    "as_of": "2026-12-30",
    "doc_changed": "2026-12-30T23:42:10Z",
-   "merged_since": 20,
+   "merged_since": 21,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 475,
+    "issues": 476,
     "with_questions": 60,
     "percent_clean": 87.4,
     "questions": 73,
@@ -591,7 +591,7 @@
     ]
    },
    "cycle": {
-    "closed": 335,
+    "closed": 336,
     "median_hours": 0.79,
     "p85_hours": 3.96,
     "in_progress": [
@@ -609,16 +609,6 @@
      }
     ],
     "recent": [
-     {
-      "number": 1282,
-      "title": "[SHAPES-4] A / Shift+A cycle the shapes; kind changes stick during a drag",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1282",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-29T07:07:49+00:00",
-      "closed": "2026-12-29T07:46:53+00:00",
-      "cycle_hours": 0.65
-     },
      {
       "number": 1276,
       "title": "GRAD-2: Gradient live edit in core (begin, adjust, commit, cancel)",
@@ -908,6 +898,16 @@
       "started": "2027-01-02T10:27:06+00:00",
       "closed": "2027-01-02T10:42:52+00:00",
       "cycle_hours": 0.26
+     },
+     {
+      "number": 1388,
+      "title": "[REF-19] Paint.NET driver: set effect values through the row header and number box Paint.NET 5.2 really uses",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1388",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2027-01-02T11:30:37+00:00",
+      "closed": "2027-01-02T11:45:11+00:00",
+      "cycle_hours": 0.24
      }
     ]
    },
@@ -975,9 +975,9 @@
     "last": "success"
    },
    "together": {
-    "merges": 291,
+    "merges": 292,
     "unseen": 118,
-    "percent": 40.5,
+    "percent": 40.4,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -1029,7 +1029,7 @@
     "last_break": "2026-12-21T21:19:05Z",
     "window_days": 30
    },
-   "red_first_try": 216,
+   "red_first_try": 215,
    "minutes": [
     {
      "job": "Linux",
@@ -1071,15 +1071,15 @@
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 302,
-    "ready_first": 286,
+    "reviewed": 303,
+    "ready_first": 287,
     "percent": 94.7
    },
    "stuck": {
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.24,
-    "merged": 295
+    "merged": 296
    },
    "ok": true
   },
@@ -9569,9 +9569,9 @@
   },
   "defects": {
    "window_days": 90,
-   "bugs": 30,
+   "bugs": 31,
    "merged_prs": 496,
-   "per_10_prs": 0.6,
+   "per_10_prs": 0.62,
    "open": [],
    "ok": true
   },
@@ -9586,14 +9586,14 @@
       "title": "A deadlock can stop a D-Bus service from answering calls"
      },
      {
-      "id": "RUSTSEC-2026-0740",
-      "crate": "zbus",
-      "title": "One message can cut a program off from D-Bus or use up its memory"
-     },
-     {
       "id": "RUSTSEC-2026-0724",
       "crate": "zbus",
       "title": "A message with an unknown header field can cut a program off from D-Bus"
+     },
+     {
+      "id": "RUSTSEC-2026-0740",
+      "crate": "zbus",
+      "title": "One message can cut a program off from D-Bus or use up its memory"
      },
      {
       "id": "RUSTSEC-2026-0741",
@@ -9912,29 +9912,29 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 335,
+   "issues_closed": 336,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 534.66,
+     "usd": 535.59,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 260.29
+       "usd": 260.67
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 189.74
+       "usd": 190.08
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 83.16
+       "usd": 83.37
       },
       {
        "item": "gpt-6.3-astra, input",
-       "usd": 0.83
+       "usd": 0.84
       },
       {
        "item": "gpt-6.2-sol, cache writes",
@@ -9961,7 +9961,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 601
+     "runs": 602
     },
     "anthropic": {
      "billing": "subscription",
@@ -9989,7 +9989,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 636,
+     "runs": 637,
      "price_since": "2026-12-21",
      "price_age_days": 12,
      "price_stale": false
@@ -10005,9 +10005,9 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 379,
-     "tokens": 15823849,
-     "usd": 340.99
+     "runs": 380,
+     "tokens": 15867544,
+     "usd": 341.92
     },
     {
      "provider": "openai",
@@ -10045,7 +10045,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 525,
+     "runs": 526,
      "tokens": null,
      "usd": null
     },
@@ -10197,14 +10197,14 @@
     },
     {
      "date": "2027-01-02",
-     "usd": 10.65
+     "usd": 11.58
     }
    ],
    "complete": true,
-   "usd_30d": 619.54,
-   "usd_7d": 190.39,
+   "usd_30d": 620.47,
+   "usd_7d": 191.32,
    "usd_per_issue": 1.85,
-   "openai_tokens": 24811496,
+   "openai_tokens": 24855191,
    "ok": true
   },
   "throughput": {
@@ -10311,13 +10311,13 @@
     },
     {
      "week": "2026-12-28",
-     "codex": 42,
+     "codex": 43,
      "claude": 16,
      "owner": 0,
-     "issues_closed": 42,
+     "issues_closed": 43,
      "questions": 5,
-     "merged": 58,
-     "median_cycle_hours": 0.95,
+     "merged": 59,
+     "median_cycle_hours": 0.91,
      "partial": true
     }
    ],
@@ -10576,7 +10576,7 @@
     },
     {
      "date": "2027-01-02",
-     "merged": 6
+     "merged": 7
     }
    ],
    "best_weeks": [
@@ -10590,11 +10590,11 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 691,
-    "codex": 461,
+    "merged": 692,
+    "codex": 462,
     "claude": 209,
     "owner": 21,
-    "issues_closed": 471,
+    "issues_closed": 472,
     "per_active_day": 17.7,
     "active_days": 39,
     "days": 64
