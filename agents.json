@@ -1,12 +1,24 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
+   {
+    "pr": 1380,
+    "title": "BLEND-3: Layer blend mode property with undo (ADR 0004 slice 5a)",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1380",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2027-01-02T08:50:34Z",
+    "since": "2027-01-02T08:50:37Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
    {
     "pr": 1377,
     "title": "Reviews: the model runs read-only; a separate job publishes its verdict",
@@ -21,11 +33,32 @@
    }
   ]
  },
- "generated": "2027-01-02T08:44:10+00:00",
+ "generated": "2027-01-02T08:50:56+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 0,
+ "active": 1,
  "rows": [
+  {
+   "issue": 1378,
+   "title": "BLEND-3: Layer blend mode property with undo (ADR 0004 slice 5a)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1378",
+   "pr": 1380,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1380",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 22,
+   "elapsed_seconds": 22,
+   "started": "2027-01-02T08:50:34+00:00",
+   "finished": null,
+   "run_started": "2027-01-02T08:50:36Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/53274548905"
+  },
   {
    "issue": 1369,
    "title": "BLEND-2: FP32 cross-layer compositing, rounded once (ADR 0004 slice 2)",
