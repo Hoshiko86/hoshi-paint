@@ -11,12 +11,12 @@
     "pr": 1370,
     "title": "Paint.NET references: add an effects set",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1370",
-    "stage": "ci",
-    "waits": "CI running: core (macos-latest), core (ubuntu-latest), core (windows-latest) and 2 more",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
     "auto": false,
     "opened": "2027-01-02T07:45:22Z",
-    "since": "2027-01-02T07:45:45Z",
-    "runner_wait_since": "2027-01-02T07:46:49Z",
+    "since": "2027-01-02T07:47:24Z",
+    "runner_wait_since": null,
     "blocks": []
    },
    {
@@ -33,7 +33,7 @@
    }
   ]
  },
- "generated": "2027-01-02T07:46:26+00:00",
+ "generated": "2027-01-02T07:47:04+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 0,
