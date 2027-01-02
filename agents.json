@@ -8,6 +8,18 @@
   "codex_running": 0,
   "merge_line": [
    {
+    "pr": 1385,
+    "title": "docs: blend modes no longer wait on the 3-layer references",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1385",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": false,
+    "opened": "2027-01-02T10:10:36Z",
+    "since": "2027-01-02T10:10:39Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
+   {
     "pr": 1377,
     "title": "Reviews: the model runs read-only; a separate job publishes its verdict",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1377",
@@ -27,13 +39,13 @@
     "waits": "Needs you",
     "auto": true,
     "opened": "2027-01-02T08:50:34Z",
-    "since": "2027-01-02T10:01:01Z",
+    "since": "2027-01-02T10:10:11Z",
     "runner_wait_since": null,
     "blocks": []
    }
   ]
  },
- "generated": "2027-01-02T10:01:29+00:00",
+ "generated": "2027-01-02T10:10:21+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -52,8 +64,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 3040,
-   "elapsed_seconds": 4255,
+   "active_seconds": 3047,
+   "elapsed_seconds": 4787,
    "started": "2027-01-02T08:50:34+00:00",
    "finished": null,
    "run_started": null,
