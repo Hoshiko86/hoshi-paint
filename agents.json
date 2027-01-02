@@ -1,11 +1,11 @@
 {
  "pipeline": {
-  "slots_used": 4,
+  "slots_used": 2,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 2,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 1370,
@@ -16,6 +16,18 @@
     "auto": false,
     "opened": "2027-01-02T07:45:22Z",
     "since": "2027-01-02T07:47:24Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
+   {
+    "pr": 1375,
+    "title": "BLEND-2: FP32 cross-layer compositing, rounded once (ADR 0004 slice 2)",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1375",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2027-01-02T08:06:48Z",
+    "since": "2027-01-02T08:06:52Z",
     "runner_wait_since": null,
     "blocks": []
    },
@@ -33,9 +45,31 @@
    }
   ]
  },
- "generated": "2027-01-02T08:03:20+00:00",
+ "generated": "2027-01-02T08:07:00+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 0,
- "rows": []
+ "active": 1,
+ "rows": [
+  {
+   "issue": 1369,
+   "title": "BLEND-2: FP32 cross-layer compositing, rounded once (ADR 0004 slice 2)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1369",
+   "pr": 1375,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1375",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 12,
+   "elapsed_seconds": 12,
+   "started": "2027-01-02T08:06:48+00:00",
+   "finished": null,
+   "run_started": "2027-01-02T08:06:51Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/53270086329"
+  }
+ ]
 }
