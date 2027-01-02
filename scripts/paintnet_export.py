@@ -664,14 +664,20 @@ class PaintNet:
 
     def effect_close_prompt(self, previous):
         deadline = time.monotonic() + TIMEOUT
+        waiting_for_exit = False
         while self.app.is_process_running():
             try:
-                if self.dialog_snapshot() - previous:
+                if not waiting_for_exit and self.dialog_snapshot() - previous:
                     return True
             except Exception:
-                if self.app.is_process_running():
+                if not self.app.is_process_running():
+                    return False
+                import win32gui
+
+                if win32gui.IsWindow(self.main_handle):
                     raise
-                return False
+                self.write("main window closed; waiting for exit")
+                waiting_for_exit = True
             if time.monotonic() >= deadline:
                 raise TimeoutError("waiting for Paint.NET exit or discard prompt")
             time.sleep(0.2)

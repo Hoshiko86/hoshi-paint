@@ -546,6 +546,41 @@ class DriverTests(unittest.TestCase):
         confirm.assert_not_called()
         app.wait_for_process_exit.assert_called_once()
 
+    def test_effect_close_waits_for_exit_after_window_closes(self):
+        gui = Mock()
+        gui.IsWindow.return_value = False
+        self.ui.app.is_process_running.side_effect = [True, True, True, False]
+        with patch.dict("sys.modules", {"win32gui": gui}), \
+                patch.object(self.ui, "dialog_snapshot", side_effect=RuntimeError) as snapshot, \
+                patch.object(driver.time, "sleep") as sleep:
+            self.assertIs(self.ui.effect_close_prompt(set()), False)
+        gui.IsWindow.assert_called_once_with(self.ui.main_handle)
+        snapshot.assert_called_once()
+        self.assertEqual(sleep.call_args_list, [call(0.2), call(0.2)])
+        self.assertEqual(self.log.getvalue().splitlines(), ["main window closed; waiting for exit"])
+
+    def test_effect_close_propagates_snapshot_error_with_live_window(self):
+        gui = Mock()
+        gui.IsWindow.return_value = True
+        self.ui.app.is_process_running.return_value = True
+        error = RuntimeError("snapshot failed")
+        with patch.dict("sys.modules", {"win32gui": gui}), \
+                patch.object(self.ui, "dialog_snapshot", side_effect=error), \
+                self.assertRaises(RuntimeError) as raised:
+            self.ui.effect_close_prompt(set())
+        self.assertIs(raised.exception, error)
+
+    def test_effect_close_times_out_if_process_outlives_window(self):
+        gui = Mock()
+        gui.IsWindow.return_value = False
+        self.ui.app.is_process_running.return_value = True
+        with patch.dict("sys.modules", {"win32gui": gui}), \
+                patch.object(self.ui, "dialog_snapshot", side_effect=RuntimeError), \
+                patch.object(driver.time, "monotonic", side_effect=[0, 0, driver.TIMEOUT]), \
+                patch.object(driver.time, "sleep"), \
+                self.assertRaisesRegex(TimeoutError, "waiting for Paint.NET exit or discard prompt"):
+            self.ui.effect_close_prompt(set())
+
     def test_effect_source_reopens_only_on_change(self):
         with patch.object(self.ui, "open") as opened, patch.object(self.ui, "close") as closed:
             for name in ("edge.png", "edge.png", "ramp.png", "ramp.png"):
