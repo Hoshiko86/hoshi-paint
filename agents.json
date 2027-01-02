@@ -1,21 +1,21 @@
 {
  "pipeline": {
-  "slots_used": 1,
+  "slots_used": 3,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 0,
+  "codex_running": 1,
   "merge_line": [
    {
     "pr": 1370,
     "title": "Paint.NET references: add an effects set",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1370",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
+    "stage": "ci",
+    "waits": "CI running: Analyze (python), core (macos-latest), core (ubuntu-latest) and 3 more",
     "auto": false,
     "opened": "2027-01-02T07:45:22Z",
-    "since": "2027-01-02T07:45:26Z",
+    "since": "2027-01-02T07:45:28Z",
     "runner_wait_since": null,
     "blocks": []
    },
@@ -27,13 +27,13 @@
     "waits": "Needs you",
     "auto": false,
     "opened": "2027-01-02T07:42:11Z",
-    "since": "2027-01-02T07:44:29Z",
+    "since": "2027-01-02T07:45:54Z",
     "runner_wait_since": null,
     "blocks": []
    }
   ]
  },
- "generated": "2027-01-02T07:45:15+00:00",
+ "generated": "2027-01-02T07:45:49+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 0,
