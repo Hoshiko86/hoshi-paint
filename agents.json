@@ -1,11 +1,11 @@
 {
  "pipeline": {
-  "slots_used": 2,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
    {
     "pr": 1385,
@@ -16,6 +16,18 @@
     "auto": false,
     "opened": "2027-01-02T10:10:36Z",
     "since": "2027-01-02T10:12:03Z",
+    "runner_wait_since": null,
+    "blocks": []
+   },
+   {
+    "pr": 1387,
+    "title": "[REF-18] Paint.NET driver: find effect dialog controls, and dump them fully when not found",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1387",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": true,
+    "opened": "2027-01-02T10:41:05Z",
+    "since": "2027-01-02T10:41:09Z",
     "runner_wait_since": null,
     "blocks": []
    },
@@ -45,10 +57,10 @@
    }
   ]
  },
- "generated": "2027-01-02T10:28:34+00:00",
+ "generated": "2027-01-02T10:41:15+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 2,
  "rows": [
   {
    "issue": 1378,
@@ -65,11 +77,32 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 3086,
-   "elapsed_seconds": 5880,
+   "elapsed_seconds": 6641,
    "started": "2027-01-02T08:50:34+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1380"
+  },
+  {
+   "issue": 1386,
+   "title": "[REF-18] Paint.NET driver: find effect dialog controls, and dump them fully when not found",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1386",
+   "pr": 1387,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1387",
+   "phase": "review",
+   "label": "Claude is reviewing",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 10,
+   "elapsed_seconds": 10,
+   "started": "2027-01-02T10:41:05+00:00",
+   "finished": null,
+   "run_started": "2027-01-02T10:41:08Z",
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/53286025784"
   },
   {
    "issue": 1369,
