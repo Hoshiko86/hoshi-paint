@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-01T23:06:10+00:00",
+ "generated": "2027-01-02T00:06:04+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "eb1db47",
  "metrics": {
@@ -9464,7 +9464,7 @@
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 524.19,
+     "usd": 524.01,
      "connected": true,
      "line_items": [
       {
@@ -9485,15 +9485,15 @@
       },
       {
        "item": "gpt-6.2-sol, cache writes",
-       "usd": 0.5
+       "usd": 0.38
       },
       {
        "item": "gpt-6.2-sol, cached input",
-       "usd": 0.23
+       "usd": 0.19
       },
       {
        "item": "gpt-6.2-sol, output",
-       "usd": 0.1
+       "usd": 0.08
       },
       {
        "item": "gpt-6.2-sol, input",
@@ -9531,14 +9531,14 @@
      "usage": {
       "usd": 63.36,
       "as_of": "2026-12-21",
-      "age_days": 11,
+      "age_days": 12,
       "stale": true
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
      "runs": 624,
      "price_since": "2026-12-21",
-     "price_age_days": 11,
+     "price_age_days": 12,
      "price_stale": false
     },
     "google": {
@@ -9554,7 +9554,7 @@
      "label": "Codex: implement an issue",
      "runs": 374,
      "tokens": 15582604,
-     "usd": 339.33
+     "usd": 339.21
     },
     {
      "provider": "openai",
@@ -9562,7 +9562,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 81,
      "tokens": 2282260,
-     "usd": 49.7
+     "usd": 49.68
     },
     {
      "provider": "google",
@@ -9578,7 +9578,7 @@
      "label": "Auditor: independent audit (OpenAI)",
      "runs": 132,
      "tokens": 6206720,
-     "usd": 135.16
+     "usd": 135.11
     },
     {
      "provider": "google",
@@ -9622,10 +9622,6 @@
     }
    ],
    "daily": [
-    {
-     "date": "2026-12-02",
-     "usd": 0.18
-    },
     {
      "date": "2026-12-03",
      "usd": 0
@@ -9745,11 +9741,15 @@
     {
      "date": "2027-01-01",
      "usd": 0
+    },
+    {
+     "date": "2027-01-02",
+     "usd": 0
     }
    ],
    "complete": true,
-   "usd_30d": 609.07,
-   "usd_7d": 235.96,
+   "usd_30d": 608.89,
+   "usd_7d": 179.74,
    "usd_per_issue": 1.84,
    "openai_tokens": 24071584,
    "ok": true
@@ -10120,6 +10120,10 @@
     {
      "date": "2027-01-01",
      "merged": 0
+    },
+    {
+     "date": "2027-01-02",
+     "merged": 0
     }
    ],
    "best_weeks": [
@@ -10140,7 +10144,7 @@
     "issues_closed": 467,
     "per_active_day": 18.0,
     "active_days": 38,
-    "days": 63
+    "days": 64
    },
    "ok": true
   }
