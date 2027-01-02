@@ -21,6 +21,8 @@ def fake_window(title, handle=None, kind="Window", visible=True, enabled=True):
     window.is_visible.return_value = visible
     window.is_enabled.return_value = enabled
     window.descendants.return_value = []
+    window.children.return_value = []
+    window.iface_range_value = None
     return window
 
 
@@ -187,6 +189,16 @@ class DriverTests(unittest.TestCase):
             "001 start open", "001 done open (1.50s)",
             "002 start wait", "002 failed wait (2.00s)",
         ])
+
+    def test_diagnostics_only_expands_effect_form(self):
+        main, effect, other = [fake_window("Sharpen", handle) for handle in (1, 2, 3)]
+        effect.element_info.automation_id = "EffectConfigForm"
+        self.ui.app.windows.return_value = [main, effect, other]
+        self.ui.app.window.side_effect = [main, effect, other]
+        self.ui.diagnostics()
+        main.print_control_identifiers.assert_called_once_with(depth=3)
+        effect.print_control_identifiers.assert_called_once_with(depth=None)
+        other.print_control_identifiers.assert_called_once_with(depth=3)
 
     def test_diagnostics_continue_after_tree_error(self):
         windows = []
@@ -606,6 +618,91 @@ class DriverTests(unittest.TestCase):
         for item in items:
             self.assertIn(item.window_text(), self.log.getvalue())
 
+    def test_effect_controls_choose_nearest_sibling_even_after_box(self):
+        dialog = fake_window("Sharpen")
+        panel = fake_window("", kind="Pane")
+        box = fake_window("", kind="Edit")
+        dialog.children.return_value = [panel, fake_window("Outside", kind="Text")]
+        panel.children.return_value = [
+            fake_window("Far", kind="Text"), fake_window("", kind="Button"),
+            box, fake_window(" Amount ", kind="Text"),
+        ]
+        self.assertEqual(driver.effect_controls(dialog), [("Amount", box, None)])
+
+    def test_effect_controls_require_label_and_candidate_in_same_parent(self):
+        dialog = fake_window("Sharpen")
+        panel = fake_window("", kind="Pane")
+        dialog.children.return_value = [fake_window("Amount", kind="Text"), panel]
+        with self.assertRaisesRegex(LookupError, "no labelled numeric controls"):
+            driver.effect_controls(dialog)
+        panel.children.return_value = [fake_window("", kind="Spinner")]
+        with self.assertRaisesRegex(LookupError, "no labelled numeric controls"):
+            driver.effect_controls(dialog)
+
+    def test_range_only_effect_controls_set_and_verify_value(self):
+        for kind in ("Slider", "Custom"):
+            with self.subTest(kind=kind):
+                dialog = fake_window("Sharpen")
+                slider = fake_window("", kind=kind)
+                bounds = Mock(CurrentMinimum=0, CurrentMaximum=10, CurrentValue=1)
+                slider.iface_range_value = bounds
+                dialog.children.return_value = [slider, fake_window("Amount", kind="Text")]
+                job = driver.effect_jobs()[1]
+                with self.assertRaisesRegex(RuntimeError, "expected 10"):
+                    driver.configure_effect(dialog, job, StringIO())
+                bounds.SetValue.side_effect = lambda value: setattr(bounds, "CurrentValue", value)
+                driver.configure_effect(dialog, job, StringIO())
+                self.assertEqual(bounds.SetValue.call_args_list, [call(10), call(10)])
+                slider.type_keys.assert_not_called()
+
+    def test_dump_effect_dialog_logs_both_trees_and_tabs_until_focus_repeats(self):
+        dialog = fake_window("Sharpen", 10)
+        parent = dialog
+        for kind in ("Pane", "Pane", "Pane", "Slider"):
+            child = fake_window("", kind=kind)
+            parent.children.return_value = [child]
+            parent = child
+        child.element_info.automation_id = "amount"
+        child.element_info.element.CurrentIsKeyboardFocusable = True
+        child.iface_range_value = Mock()
+        del child.iface_value
+        child.iface_toggle = None
+        gui = Mock()
+        gui.EnumChildWindows.side_effect = lambda hwnd, visit, arg: visit(11, arg)
+        gui.GetClassName.return_value = "TrackBar"
+        gui.GetWindowText.return_value = "Amount"
+        gui.GetDlgCtrlID.return_value = 42
+        gui.GetFocus.return_value = 0
+        keyboard, defines = Mock(), Mock()
+        automation = defines.IUIA.return_value.iuia
+        first = Mock(CurrentControlType=50015, CurrentName="Amount", CurrentAutomationId="amount")
+        automation.GetFocusedElement.side_effect = [first, Mock(), first]
+        automation.CompareElements.side_effect = lambda a, b: a is b
+        modules = {"win32gui": gui, "pywinauto.keyboard": keyboard,
+                   "pywinauto.uia_defines": defines}
+        with patch.dict("sys.modules", modules), \
+                patch.object(driver, "_foreground_focus", return_value=11):
+            driver.dump_effect_dialog(dialog, self.ui.write)
+        self.assertEqual(self.log.getvalue(), self.stdout.getvalue())
+        for fragment in ("Effect dialog: UIA", "depth=4 control_type=Slider", "auto_id='amount'",
+                         "is_keyboard_focusable=True", "patterns=['RangeValue', 'Invoke']",
+                         "Effect dialog: Win32", "handle=11 class='TrackBar' text='Amount' id=42",
+                         "Effect dialog: Tab order", "tab=1 control_type=50015 name='Amount'",
+                         "tab=3 GetGUIThreadInfo handle=11 class='TrackBar'"):
+            self.assertIn(fragment, self.log.getvalue())
+        dialog.set_focus.assert_called_once_with()
+        self.assertEqual(keyboard.send_keys.call_args_list, [call("{TAB}")] * 3)
+        dialog.type_keys.assert_not_called()
+
+        automation.GetFocusedElement.side_effect = None
+        automation.CompareElements.side_effect = None
+        automation.CompareElements.return_value = False
+        keyboard.reset_mock()
+        with patch.dict("sys.modules", modules), \
+                patch.object(driver, "_foreground_focus", return_value=11):
+            driver.dump_effect_dialog(dialog, self.ui.write)
+        self.assertEqual(keyboard.send_keys.call_args_list, [call("{TAB}")] * 20)
+
     def test_effect_limits_and_numeric_setting_read_back_after_tab(self):
         for setting, value in (("min", -5), ("max", 10), (1.25, 1.25)):
             with self.subTest(setting=setting):
@@ -614,9 +711,11 @@ class DriverTests(unittest.TestCase):
                 temp.iface_range_value = Mock(CurrentMinimum=-10, CurrentMaximum=10, CurrentValue=2)
                 tint = fake_window("", kind="Edit")
                 tint.iface_range_value = Mock(CurrentMinimum=-5, CurrentMaximum=10, CurrentValue=0)
-                dialog.descendants.return_value = [
+                slider = fake_window("", kind="Slider")
+                slider.iface_range_value = tint.iface_range_value
+                dialog.children.return_value = [
                     fake_window("Temperature:", kind="Text"), temp,
-                    fake_window("tINT (%)", kind="Text"), fake_window("", kind="Slider"), tint,
+                    fake_window("tINT (%)", kind="Text"), slider, tint,
                 ]
                 job = driver.effect_jobs()[-1]._replace(settings={"Tint": setting})
                 report = StringIO()
@@ -639,14 +738,16 @@ class DriverTests(unittest.TestCase):
         amount.iface_range_value = Mock(CurrentMinimum=0, CurrentMaximum=10, CurrentValue=1)
         dialog.print_control_identifiers.side_effect = lambda: print("dialog tree")
         for label, error in (("Radius", LookupError), ("Amount", RuntimeError)):
-            dialog.descendants.return_value = [fake_window(label, kind="Text"), amount]
+            dialog.children.return_value = [fake_window(label, kind="Text"), amount]
             with patch.object(self.ui, "click_menu") as click, \
+                    patch.dict("sys.modules", {"win32gui": None}), \
                     patch.object(self.ui, "wait_dialog", return_value=dialog), \
                     self.assertRaises(error):
                 self.ui.apply_effect(driver.effect_jobs()[1], StringIO())
             self.assertEqual(click.call_args_list, [call("Effects"), call("Photo"), call("Sharpen")])
         dialog.child_window.assert_not_called()
         self.assertEqual(self.log.getvalue().count("dialog tree"), 2)
+        self.assertEqual(self.stdout.getvalue().count("Effect dialog: UIA"), 2)
 
     def test_save_as_uses_same_file_dialog_lookup(self):
         for available in ("host", "title", None):

@@ -251,27 +251,61 @@ def menu_name(name):
     return re.sub(r"\.\.\.|[…/\s]", "", name).casefold()
 
 
+def _pattern(control, name):
+    try:
+        return getattr(control, "iface_" + name)
+    except Exception:
+        # UIA raises when the provider doesn't expose this pattern.
+        return None
+
+
+def _effect_candidates(parent):
+    children = parent.children()
+    labels = {}
+    for index, child in enumerate(children):
+        if child.element_info.control_type == "Text":
+            label = child.window_text().strip()
+            if label:
+                labels[index] = label
+    for index, child in enumerate(children):
+        if labels:
+            bounds = _pattern(child, "range_value")
+            kind = child.element_info.control_type
+            if bounds is not None or kind in ("Spinner", "Edit", "Slider"):
+                # On a tie, prefer the preceding label.
+                nearest = min(labels, key=lambda pos: abs(pos - index))
+                yield labels[nearest], child, bounds
+        yield from _effect_candidates(child)
+
+
 def effect_controls(dialog):
-    """Pair each text label with the following numeric box, skipping sliders."""
-    controls = []
-    label = None
-    for child in dialog.descendants():
-        kind = child.element_info.control_type
-        if kind == "Text":
-            label = child.window_text().strip() or label
-        elif label and kind in ("Spinner", "Edit"):
-            controls.append((label, child, child.iface_range_value))
-            label = None
+    """Prefer a numeric box over a slider for the same label."""
+    controls = {}
+    for label, child, bounds in _effect_candidates(dialog):
+        key = label.casefold()
+        editable = child.element_info.control_type in ("Spinner", "Edit")
+        rank = (bounds is not None, editable)
+        if key not in controls or rank > controls[key][0]:
+            controls[key] = rank, (label, child, bounds)
     if not controls:
         raise LookupError("no labelled numeric controls")
-    return controls
+    return [control for _, control in controls.values()]
+
+
+def _effect_value(box, bounds):
+    if bounds is not None:
+        return bounds.CurrentValue
+    value = _pattern(box, "value")
+    return value.CurrentValue if value is not None else box.window_text()
 
 
 def configure_effect(dialog, job, table):
     controls = effect_controls(dialog)
-    for label, _, bounds in controls:
-        print(f"| `{job.filename}` | {label} | {bounds.CurrentValue} | "
-              f"{bounds.CurrentMinimum} | {bounds.CurrentMaximum} |", file=table)
+    for label, box, bounds in controls:
+        minimum = bounds.CurrentMinimum if bounds is not None else "?"
+        maximum = bounds.CurrentMaximum if bounds is not None else "?"
+        print(f"| `{job.filename}` | {label} | {_effect_value(box, bounds)} | "
+              f"{minimum} | {maximum} |", file=table)
     table.flush()
 
     for key, setting in job.settings.items():
@@ -280,19 +314,130 @@ def configure_effect(dialog, job, table):
                 break
         else:
             raise LookupError(f"missing numeric control for {key!r}")
+        if bounds is None and setting in ("min", "max"):
+            raise LookupError(f"missing numeric limits for {key!r}")
         if setting == "min":
             value = bounds.CurrentMinimum
         elif setting == "max":
             value = bounds.CurrentMaximum
         else:
             value = setting
-        box.click_input()
-        box.type_keys("^a")
-        box.type_keys(str(int(value)) if int(value) == value else str(value))
-        box.type_keys("{TAB}")
-        actual = bounds.CurrentValue
-        if actual != value:
+        if box.element_info.control_type in ("Spinner", "Edit"):
+            box.click_input()
+            box.type_keys("^a")
+            box.type_keys(str(int(value)) if int(value) == value else str(value))
+            box.type_keys("{TAB}")
+        elif bounds is not None:
+            bounds.SetValue(value)
+        else:
+            raise LookupError(f"missing RangeValue for {key!r}")
+        actual = _effect_value(box, bounds)
+        if float(actual) != value:
             raise RuntimeError(f"{key} is {actual}, expected {value}")
+
+
+def _dump_uia(parent, write, depth=1):
+    patterns = {"RangeValue": "range_value", "Value": "value",
+                "Toggle": "toggle", "Invoke": "invoke"}
+    for child in parent.children():
+        try:
+            info = child.element_info
+            supported = [name for name, attr in patterns.items()
+                         if _pattern(child, attr) is not None]
+            try:
+                focusable = info.element.CurrentIsKeyboardFocusable
+            except Exception:
+                focusable = None
+            write(f"depth={depth} control_type={info.control_type} name={info.name!r} "
+                  f"auto_id={info.automation_id!r} class_name={info.class_name!r} "
+                  f"rectangle={child.rectangle()} is_enabled={child.is_enabled()} "
+                  f"is_keyboard_focusable={focusable} patterns={supported}")
+        except Exception as error:
+            write(f"depth={depth} UIA properties unavailable: {error}")
+        try:
+            _dump_uia(child, write, depth + 1)
+        except Exception as error:
+            write(f"UIA children unavailable: {error}")
+
+
+def _dump_win32(dialog, write):
+    import win32gui
+
+    def describe(handle, _):
+        try:
+            write(f"handle={handle} class={win32gui.GetClassName(handle)!r} "
+                  f"text={win32gui.GetWindowText(handle)!r} "
+                  f"id={win32gui.GetDlgCtrlID(handle)} rect={win32gui.GetWindowRect(handle)} "
+                  f"visible={win32gui.IsWindowVisible(handle)} "
+                  f"enabled={win32gui.IsWindowEnabled(handle)}")
+        except Exception as error:
+            write(f"handle={handle} Win32 properties unavailable: {error}")
+        return True
+
+    win32gui.EnumChildWindows(dialog.handle, describe, None)
+
+
+def _foreground_focus():
+    # GetFocus only sees the caller's input queue. Query the foreground thread too.
+    import ctypes
+    from ctypes import wintypes
+
+    class GuiThreadInfo(ctypes.Structure):
+        _fields_ = [("cbSize", wintypes.DWORD), ("flags", wintypes.DWORD),
+                    ("hwndActive", wintypes.HWND), ("hwndFocus", wintypes.HWND),
+                    ("hwndCapture", wintypes.HWND), ("hwndMenuOwner", wintypes.HWND),
+                    ("hwndMoveSize", wintypes.HWND), ("hwndCaret", wintypes.HWND),
+                    ("rcCaret", wintypes.RECT)]
+
+    info = GuiThreadInfo()
+    info.cbSize = ctypes.sizeof(info)
+    if not ctypes.windll.user32.GetGUIThreadInfo(0, ctypes.byref(info)):
+        raise ctypes.WinError()
+    return info.hwndFocus
+
+
+def _dump_tab_order(dialog, write):
+    import win32gui
+    from pywinauto.keyboard import send_keys
+    from pywinauto.uia_defines import IUIA
+
+    automation = IUIA().iuia
+    dialog.set_focus()
+    first = None
+    for step in range(1, 21):
+        send_keys("{TAB}")
+        try:
+            element = automation.GetFocusedElement()
+            rect = element.CurrentBoundingRectangle
+            write(f"tab={step} control_type={element.CurrentControlType} "
+                  f"name={element.CurrentName!r} auto_id={element.CurrentAutomationId!r} "
+                  f"rectangle={(rect.left, rect.top, rect.right, rect.bottom)}")
+        except Exception as error:
+            write(f"tab={step} UIA focus unavailable: {error}")
+            element = None
+        for source, query in (("GetFocus", win32gui.GetFocus),
+                              ("GetGUIThreadInfo", _foreground_focus)):
+            try:
+                handle = query()
+                name = win32gui.GetClassName(handle) if handle else None
+                write(f"tab={step} {source} handle={handle} class={name!r}")
+            except Exception as error:
+                write(f"tab={step} {source} unavailable: {error}")
+        if first is None:
+            first = element
+        elif element is not None and automation.CompareElements(first, element):
+            break
+
+
+def dump_effect_dialog(dialog, write):
+    """Keep the other diagnostic views available if one provider fails."""
+    for section, dump in (("UIA", _dump_uia), ("Win32", _dump_win32),
+                          ("Tab order", _dump_tab_order)):
+        write(f"Effect dialog: {section}")
+        try:
+            dump(dialog, write)
+        except Exception:
+            write(traceback.format_exc())
 
 
 class PaintNet:
@@ -342,17 +487,18 @@ class PaintNet:
                            f"class={window.class_name()!r} type={window.element_info.control_type!r} "
                            f"visible={visible}")
                 if visible or window.handle == self.main_handle:
-                    trees.append(window.handle)
+                    depth = None if window.element_info.automation_id == "EffectConfigForm" else 3
+                    trees.append((window.handle, depth))
             except Exception:
                 self.write(traceback.format_exc())
-        for handle in trees:
+        for handle, depth in trees:
             self.write(f"UI tree for handle={handle}")
             # Give pywinauto a stdout with a real encoding, including on Windows.
             with TextIOWrapper(BytesIO(), encoding="utf-8") as tree:
                 try:
                     with redirect_stdout(tree):
                         spec = self.app.window(handle=handle, visible_only=False)
-                        spec.print_control_identifiers(depth=3)
+                        spec.print_control_identifiers(depth=depth)
                 except Exception:
                     traceback.print_exc(file=tree)
                 tree.seek(0)
@@ -714,7 +860,11 @@ class PaintNet:
             dialog.wait("ready", timeout=TIMEOUT)
             title = dialog.window_text()
             try:
-                configure_effect(dialog, job, table)
+                try:
+                    configure_effect(dialog, job, table)
+                except Exception:
+                    dump_effect_dialog(dialog, self.write)
+                    raise
                 dialog.child_window(title="OK", control_type="Button").click_input()
             except Exception:
                 try:
