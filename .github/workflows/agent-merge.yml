@@ -166,8 +166,39 @@ jobs:
                 return core.info(`#${number}: reviewed ${process.env.READY_SHA} but head is ${sha}; not marking ready.`);
               }
               if (await auditOpen()) return core.info(`#${number}: accepted audit findings not fixed yet; not marking ready.`);
-              await github.rest.repos.createCommitStatus({ owner, repo, sha, state: 'success',
+              // Only the newest review counts. Its publish job left a pending
+              // `agent-review` naming this run (the caller's run id, shared by
+              // called workflows); any later review replaced it. A late, older
+              // Ready therefore finds another status and stops (keep in step with
+              // the publish jobs in agent-claude.yml and agent-round.yml).
+              const MINE = `Claude: ready, run ${context.runId}`;
+              const reviews = async () => (await github.rest.repos.listCommitStatusesForRef({ owner, repo, ref: sha, per_page: 100 }))
+                .data.filter(s => s.context === 'agent-review');
+              let latest;
+              for (let i = 0; i < 4; i++) {
+                latest = (await reviews())[0];
+                if (latest && latest.state === 'pending' && latest.description === MINE) break;
+                latest = undefined;
+                await new Promise(r => setTimeout(r, 5000));
+              }
+              if (!latest) return core.info(`#${number}: a newer review replaced this run's verdict; not marking ready.`);
+              const { data: ours } = await github.rest.repos.createCommitStatus({ owner, repo, sha, state: 'success',
                 context: 'agent-review', description: 'Claude: ready to merge' });
+              // A newer verdict written between the check and this write would be
+              // hidden under it: put it back as a failure and flag the owner.
+              let after = [];
+              for (let i = 0; i < 4; i++) {
+                after = await reviews();
+                if (after.some(s => s.id === ours.id)) break;
+                await new Promise(r => setTimeout(r, 5000));
+              }
+              const at = after.findIndex(s => s.id === ours.id);
+              if (at !== 0 || !after[1] || after[1].id !== latest.id) {
+                await github.rest.repos.createCommitStatus({ owner, repo, sha, state: 'failure',
+                  context: 'agent-review', description: 'Claude: superseded by a newer review' });
+                await github.rest.issues.addLabels({ owner, repo, issue_number: number, labels: ['needs-owner'] });
+                return core.info(`#${number}: a newer review landed while marking ready; withdrawn.`);
+              }
               await github.rest.issues.addLabels({ owner, repo, issue_number: number, labels: [LABEL] });
               try {
                 await github.rest.issues.removeLabel({ owner, repo, issue_number: number, name: 'needs-owner' });
