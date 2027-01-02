@@ -124,9 +124,12 @@ jobs:
 
       # Only main is checked out (trusted CLAUDE.md and settings). The PR is
       # read through the GitHub API at a pinned commit and never checked out.
+      # `ref` is explicit: on pull_request events the default is the PR's merge
+      # commit, whose CLAUDE.md, AGENTS.md or .claude/ settings could steer the review.
       - name: Checkout main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: main
           fetch-depth: 1
 
       - name: Reviewed commit
@@ -136,10 +139,14 @@ jobs:
           PR: ${{ steps.pr.outputs.number }}
         # Its own command, so a failed read fails the step: the fix rounds need
         # this commit to refuse a PR that moved since the review.
+        # Head and base come from one read, so the reviewer judges a fixed
+        # base...head comparison, never the live diff.
         run: |
-          sha=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .head.sha)
-          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Unreadable head commit for PR $PR"; exit 1; }
+          pair=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.head.sha + " " + .base.sha')
+          read -r sha base <<< "$pair"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ && "$base" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Unreadable head or base commit for PR $PR"; exit 1; }
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "base=$base" >> "$GITHUB_OUTPUT"
 
       # Owner, 2026-12-25: reviews of PRs that touch saving, history or memory
       # (the user's work) run on Opus; everything else keeps the action's
@@ -186,13 +193,16 @@ jobs:
             REVIEWED COMMIT: ${{ steps.sha.outputs.sha }}
             The working directory is main. Read the PR's version of a file with
             `gh api repos/${{ github.repository }}/contents/PATH?ref=${{ steps.sha.outputs.sha }} -H "Accept: application/vnd.github.raw"`.
-            Judge that commit only.
+            Judge that commit only. Its diff against the PR's base is fixed; get it with
+            `gh api repos/${{ github.repository }}/compare/${{ steps.sha.outputs.base }}...${{ steps.sha.outputs.sha }} -H "Accept: application/vnd.github.diff"`
+            (the file list: the same call without the Accept header, `--jq '.files[].filename'`).
+            Never use `gh pr diff`: it shows the live PR, which may have moved.
 
             1. Read CLAUDE.md (especially "PR review checklist" and "Nits are fixed in the PR")
                and AGENTS.md. Then read the issue this PR closes (`Closes #N` in the PR body):
                `gh issue view N`. That issue's Files, Do not touch, Tests and Stop condition
                sections are binding.
-            2. Review `gh pr diff` against the issue and the checklist. Check that only the
+            2. Review that fixed diff against the issue and the checklist. Check that only the
                issue's files changed, dependency direction, no new unwrap/expect/panic outside
                tests, no new user-facing text outside both catalogs, no color literals outside
                theme.slint, atomicity and one history entry per edit, and tests unchanged or
@@ -224,7 +234,7 @@ jobs:
           claude_args: |
             ${{ steps.model.outputs.args }}
             --max-turns 40
-            --allowedTools "Read,Glob,Grep,mcp__github_inline_comment__create_inline_comment,Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh issue view:*),Bash(gh pr checks:*),Bash(gh run view:*),Bash(gh api:*)"
+            --allowedTools "Read,Glob,Grep,mcp__github_inline_comment__create_inline_comment,Bash(gh pr view:*),Bash(gh issue view:*),Bash(gh pr checks:*),Bash(gh run view:*),Bash(gh api:*)"
             --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["ready","fixes","needs_owner"]},"fixes":{"type":"string"},"comment":{"type":"string"}},"required":["verdict","fixes","comment"]}'
 
   # Any new push (by a person or Codex Cloud) withdraws Claude's "ready":

@@ -88,10 +88,12 @@ jobs:
       fixes: ${{ fromJSON(steps.recheck.outputs.structured_output || '{}').fixes }}
     steps:
       # Only main is checked out (trusted); the fix commit is read through the
-      # GitHub API at its exact SHA and never checked out.
+      # GitHub API at its exact SHA and never checked out. `ref` is explicit:
+      # a caller's pull_request event would otherwise check out the PR's merge commit.
       - name: Checkout main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: main
           fetch-depth: 1
 
       # Owner, 2026-12-25: reviews of PRs that touch saving, history or memory
@@ -167,7 +169,7 @@ jobs:
           claude_args: |
             ${{ steps.model.outputs.args }}
             --max-turns 25
-            --allowedTools "Read,Glob,Grep,Bash(gh api:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr checks:*),Bash(gh run view:*)"
+            --allowedTools "Read,Glob,Grep,Bash(gh api:*),Bash(gh pr view:*),Bash(gh pr checks:*),Bash(gh run view:*)"
             --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["ready","fixes","needs_owner"]},"fixes":{"type":"string"},"comment":{"type":"string"}},"required":["verdict","fixes","comment"]}'
 
       # The re-check returns its comment instead of posting it: a `gh pr comment`
