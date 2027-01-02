@@ -8,18 +8,6 @@
   "codex_running": 0,
   "merge_line": [
    {
-    "pr": 1380,
-    "title": "BLEND-3: Layer blend mode property with undo (ADR 0004 slice 5a)",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1380",
-    "stage": "review",
-    "waits": "Waiting for Claude's review",
-    "auto": true,
-    "opened": "2027-01-02T08:50:34Z",
-    "since": "2027-01-02T09:15:16Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
     "pr": 1377,
     "title": "Reviews: the model runs read-only; a separate job publishes its verdict",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1377",
@@ -30,10 +18,22 @@
     "since": "2027-01-02T08:37:19Z",
     "runner_wait_since": null,
     "blocks": []
+   },
+   {
+    "pr": 1380,
+    "title": "BLEND-3: Layer blend mode property with undo (ADR 0004 slice 5a)",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1380",
+    "stage": "blocked",
+    "waits": "Needs you",
+    "auto": true,
+    "opened": "2027-01-02T08:50:34Z",
+    "since": "2027-01-02T09:16:26Z",
+    "runner_wait_since": null,
+    "blocks": []
    }
   ]
  },
- "generated": "2027-01-02T09:15:23+00:00",
+ "generated": "2027-01-02T09:16:01+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 1,
@@ -52,8 +52,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 1489,
-   "elapsed_seconds": 1489,
+   "active_seconds": 1527,
+   "elapsed_seconds": 1527,
    "started": "2027-01-02T08:50:34+00:00",
    "finished": null,
    "run_started": "2027-01-02T09:15:15Z",
