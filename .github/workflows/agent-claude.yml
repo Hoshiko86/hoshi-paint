@@ -351,7 +351,7 @@ jobs:
     needs: [review, publish]
     # always(): review depends on recheck-gate, which is usually skipped, and a
     # skipped ancestor would otherwise skip this job (GitHub's default success()).
-    if: always() && needs.review.result == 'success' && needs.review.outputs.verdict == 'ready'
+    if: always() && needs.review.result == 'success' && needs.publish.result == 'success' && needs.review.outputs.verdict == 'ready'
     permissions:
       contents: write
       pull-requests: write
@@ -373,7 +373,7 @@ jobs:
   # re-check of a fix never passes over changes nobody reviewed.
   round1:
     needs: [review, publish]
-    if: always() && needs.review.result == 'success' && needs.review.outputs.verdict == 'fixes' && needs.review.outputs.fixes != ''
+    if: always() && needs.review.result == 'success' && needs.publish.result == 'success' && needs.review.outputs.verdict == 'fixes' && needs.review.outputs.fixes != ''
     permissions:
       contents: write
       pull-requests: write
