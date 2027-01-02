@@ -523,6 +523,96 @@ class DriverTests(unittest.TestCase):
                 yes.click_input.assert_not_called()
                 self.assertIn(f"Confirm Save As: {[text]!r}", self.log.getvalue())
 
+    def test_single_layer_save_skips_flatten_and_undo(self):
+        with patch.dict("sys.modules", {"pywinauto.timings": Mock()}), \
+                patch.object(self.ui, "wait_file_dialog"), \
+                patch.object(self.ui, "file_dialog"), \
+                patch.object(self.ui, "wait_dialog") as config, \
+                patch.object(self.ui, "wait_closed"), \
+                patch.object(self.ui, "click"), \
+                patch.object(self.ui, "confirm") as confirm, tempfile.TemporaryDirectory() as folder:
+            self.ui.save(Path(folder) / "output.png", flatten=False)
+        config.assert_called_once_with(driver.SAVE_OPTIONS_TITLE)
+        config.return_value.child_window.return_value.click_input.assert_called_once()
+        confirm.assert_not_called()
+        self.assertEqual(self.ui.main.type_keys.call_args_list, [call("^+s")])
+
+    def test_clean_identity_document_exits_without_discard_prompt(self):
+        app = self.ui.app
+        app.is_process_running.return_value = False
+        self.ui.sources = ("edge.png",)
+        with patch.object(self.ui, "confirm") as confirm:
+            self.ui.close()
+        confirm.assert_not_called()
+        app.wait_for_process_exit.assert_called_once()
+
+    def test_effect_source_reopens_only_on_change(self):
+        with patch.object(self.ui, "open") as opened, patch.object(self.ui, "close") as closed:
+            for name in ("edge.png", "edge.png", "ramp.png", "ramp.png"):
+                self.ui.open_source(FIXTURES.parent / "effects" / name)
+        self.assertEqual([Path(c.args[0].source).name for c in opened.call_args_list],
+                         ["edge.png", "ramp.png"])
+        self.assertEqual(closed.call_count, 2)
+
+    def test_effect_menu_matches_whole_normalized_name_and_logs_missing_items(self):
+        popup = fake_window("Adjustments")
+        self.ui.app.windows.return_value = [popup]
+        items = [fake_window(name, kind="MenuItem") for name in
+                 ("Exposure...", "Highlights/Shadows Extra", "HIGHlights Shadows…")]
+        popup.descendants.return_value = items
+        with patch.object(driver, "TIMEOUT", 0):
+            self.ui.click_menu("Highlights / Shadows")
+            self.ui.click_menu("exposure")
+            with self.assertRaises(LookupError):
+                self.ui.click_menu("Tint")
+        items[0].click_input.assert_called_once()
+        items[1].click_input.assert_not_called()
+        items[2].click_input.assert_called_once()
+        for item in items:
+            self.assertIn(item.window_text(), self.log.getvalue())
+
+    def test_effect_limits_and_numeric_setting_read_back_after_tab(self):
+        for setting, value in (("min", -5), ("max", 10), (1.25, 1.25)):
+            with self.subTest(setting=setting):
+                dialog = fake_window("Temperature / Tint")
+                temp = fake_window("", kind="Spinner")
+                temp.iface_range_value = Mock(CurrentMinimum=-10, CurrentMaximum=10, CurrentValue=2)
+                tint = fake_window("", kind="Edit")
+                tint.iface_range_value = Mock(CurrentMinimum=-5, CurrentMaximum=10, CurrentValue=0)
+                dialog.descendants.return_value = [
+                    fake_window("Temperature:", kind="Text"), temp,
+                    fake_window("tINT (%)", kind="Text"), fake_window("", kind="Slider"), tint,
+                ]
+                job = driver.effect_jobs()[-1]._replace(settings={"Tint": setting})
+                report = StringIO()
+
+                def on_key(key):
+                    if key == "{TAB}":
+                        self.assertIn("| tINT (%) | 0 | -5 | 10 |", report.getvalue())
+                        tint.iface_range_value.CurrentValue = value
+
+                tint.type_keys.side_effect = on_key
+                driver.configure_effect(dialog, job, report)
+                self.assertIn("| Temperature: | 2 | -10 | 10 |", report.getvalue())
+                temp.type_keys.assert_not_called()
+                self.assertEqual(tint.type_keys.call_args_list,
+                                 [call("^a"), call(str(value)), call("{TAB}")])
+
+    def test_effect_lookup_and_read_back_fail_before_ok(self):
+        dialog = fake_window("Sharpen")
+        amount = fake_window("", kind="Spinner")
+        amount.iface_range_value = Mock(CurrentMinimum=0, CurrentMaximum=10, CurrentValue=1)
+        dialog.print_control_identifiers.side_effect = lambda: print("dialog tree")
+        for label, error in (("Radius", LookupError), ("Amount", RuntimeError)):
+            dialog.descendants.return_value = [fake_window(label, kind="Text"), amount]
+            with patch.object(self.ui, "click_menu") as click, \
+                    patch.object(self.ui, "wait_dialog", return_value=dialog), \
+                    self.assertRaises(error):
+                self.ui.apply_effect(driver.effect_jobs()[1], StringIO())
+            self.assertEqual(click.call_args_list, [call("Effects"), call("Photo"), call("Sharpen")])
+        dialog.child_window.assert_not_called()
+        self.assertEqual(self.log.getvalue().count("dialog tree"), 2)
+
     def test_save_as_uses_same_file_dialog_lookup(self):
         for available in ("host", "title", None):
             with self.subTest(available=available):
@@ -618,6 +708,72 @@ class DriverTests(unittest.TestCase):
 
 
 class ExportTests(unittest.TestCase):
+    def cli(self, out, *options):
+        argv = ["paintnet_export.py", "--pdn", "pdn", "--fixtures", str(FIXTURES),
+                "--out", str(out), *options]
+        with patch("sys.argv", argv):
+            return driver.main()
+
+    def test_blend_cli_runs_original_jobs(self):
+        for options in ([], ["--set", "blend"]):
+            with tempfile.TemporaryDirectory() as folder, patch.object(driver, "PaintNet") as ui, \
+                    patch.object(driver, "check_png", return_value=(0, 0)):
+                self.assertEqual(self.cli(folder, *options), 0)
+                self.assertEqual([c.args[0] for c in ui.return_value.export.call_args_list],
+                                 driver.jobs())
+                ui.return_value.apply_effect.assert_not_called()
+
+    def test_effects_requires_fixture_folder(self):
+        with patch("sys.stderr", new_callable=StringIO) as log, self.assertRaises(SystemExit) as error:
+            self.cli("unused", "--set", "effects")
+        self.assertEqual(error.exception.code, 2)
+        self.assertIn("--effect-fixtures", log.getvalue())
+
+    def test_effects_stop_on_blend_failure(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(driver, "PaintNet") as ui, \
+                patch.object(driver, "check_png", return_value=(1, 1)):
+            self.assertEqual(self.cli(folder, "--set", "effects", "--effect-fixtures", "fx"), 1)
+            self.assertEqual(ui.return_value.export.call_count, 18)
+            ui.return_value.open_source.assert_not_called()
+            ui.return_value.apply_effect.assert_not_called()
+
+    def test_effects_identity_and_export_order(self):
+        fixtures = FIXTURES.parent / "effects"
+        for pixel in ((1, 2, 3, 128), (1, 2, 3, 0), (1, 2, 4, 128)):
+            with self.subTest(pixel=pixel), tempfile.TemporaryDirectory() as folder, \
+                    patch.object(driver, "PaintNet") as ui, \
+                    patch.object(driver, "check_png", return_value=(0, 0)), \
+                    patch.object(driver, "png_pair") as pair:
+                original, saved = Mock(), Mock()
+                original.getdata.return_value = [(255, 0, 255, 0), (1, 2, 3, 128)]
+                saved.getdata.return_value = [(0, 0, 0, 0), pixel]
+                pair.return_value = original, saved
+                result = self.cli(folder, "--set", "effects", "--effect-fixtures", str(fixtures))
+                paint = ui.return_value
+                self.assertEqual(paint.export.call_count, 18)
+                if pixel != (1, 2, 3, 128):
+                    self.assertEqual(result, 1)
+                    paint.apply_effect.assert_not_called()
+                    continue
+                self.assertEqual(result, 0)
+                self.assertEqual(pair.call_count, 2)
+                self.assertIn("1 alpha-0 pixels", str(paint.step.call_args_list))
+                jobs = driver.effect_jobs()
+                readme = (fixtures / "paintnet/README.md").read_text(encoding="utf-8")
+                self.assertEqual(len(jobs), 11)
+                self.assertEqual([job.filename for job in jobs],
+                                 re.findall(r"`(fx-[a-z-]+\.png)`", readme))
+                fx = Path(folder).resolve() / "fx"
+                headings = re.findall(r"^## (.*)$", (fx / "effects.md").read_text(), re.M)
+                self.assertEqual(headings, ["Sharpen", "Highlights / Shadows",
+                                            "Exposure", "Temperature / Tint"])
+                expected = []
+                for job in jobs:
+                    expected.extend([call.save(fx / job.filename, flatten=False), call.undo_effect()])
+                self.assertEqual([c for c in paint.method_calls if c[0] in ("save", "undo_effect")][2:],
+                                 expected)
+                self.assertEqual([c.args[0] for c in paint.apply_effect.call_args_list], jobs)
+
     def test_jobs_match_documented_files(self):
         readme = (FIXTURES / "paintnet/README.md").read_text(encoding="utf-8")
         guide = (ROOT / "docs/BLEND_REFERENCE.md").read_text(encoding="utf-8")
