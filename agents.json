@@ -8,18 +8,6 @@
   "codex_running": 0,
   "merge_line": [
    {
-    "pr": 1387,
-    "title": "[REF-18] Paint.NET driver: find effect dialog controls, and dump them fully when not found",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1387",
-    "stage": "ci",
-    "waits": "CI running: merge-after-review / merge",
-    "auto": true,
-    "opened": "2027-01-02T10:41:05Z",
-    "since": "2027-01-02T10:42:28Z",
-    "runner_wait_since": "2027-01-02T10:42:28Z",
-    "blocks": []
-   },
-   {
     "pr": 1385,
     "title": "docs: blend modes no longer wait on the 3-layer references",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1385",
@@ -57,10 +45,10 @@
    }
   ]
  },
- "generated": "2027-01-02T10:42:00+00:00",
+ "generated": "2027-01-02T10:43:05+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 2,
+ "active": 1,
  "rows": [
   {
    "issue": 1378,
@@ -77,32 +65,11 @@
    "fix_rounds": 0,
    "audit": null,
    "active_seconds": 3086,
-   "elapsed_seconds": 6686,
+   "elapsed_seconds": 6751,
    "started": "2027-01-02T08:50:34+00:00",
    "finished": null,
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1380"
-  },
-  {
-   "issue": 1386,
-   "title": "[REF-18] Paint.NET driver: find effect dialog controls, and dump them fully when not found",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1386",
-   "pr": 1387,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1387",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 55,
-   "elapsed_seconds": 55,
-   "started": "2027-01-02T10:41:05+00:00",
-   "finished": null,
-   "run_started": "2027-01-02T10:41:08Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/53286025784"
   },
   {
    "issue": 1369,
@@ -166,6 +133,27 @@
    "finished": "2027-01-02T09:38:22+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1383"
+  },
+  {
+   "issue": 1386,
+   "title": "[REF-18] Paint.NET driver: find effect dialog controls, and dump them fully when not found",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1386",
+   "pr": 1387,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1387",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 103,
+   "elapsed_seconds": 103,
+   "started": "2027-01-02T10:41:05+00:00",
+   "finished": "2027-01-02T10:42:48+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1387"
   }
  ]
 }
