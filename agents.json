@@ -8,18 +8,6 @@
   "codex_running": 0,
   "merge_line": [
    {
-    "pr": 1375,
-    "title": "BLEND-2: FP32 cross-layer compositing, rounded once (ADR 0004 slice 2)",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1375",
-    "stage": "ci",
-    "waits": "CI running: merge-after-review / gate",
-    "auto": true,
-    "opened": "2027-01-02T08:06:48Z",
-    "since": "2027-01-02T08:07:38Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
     "pr": 1376,
     "title": "[REF-16] Paint.NET driver: export Sharpen, Highlights / Shadows, Exposure and Temperature / Tint references",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1376",
@@ -57,32 +45,11 @@
    }
   ]
  },
- "generated": "2027-01-02T08:22:14+00:00",
+ "generated": "2027-01-02T08:22:53+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 2,
+ "active": 1,
  "rows": [
-  {
-   "issue": 1369,
-   "title": "BLEND-2: FP32 cross-layer compositing, rounded once (ADR 0004 slice 2)",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1369",
-   "pr": 1375,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1375",
-   "phase": "merging",
-   "label": "Merging",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 926,
-   "elapsed_seconds": 926,
-   "started": "2027-01-02T08:06:48+00:00",
-   "finished": null,
-   "run_started": "2027-01-02T08:06:51Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/53270086329"
-  },
   {
    "issue": 1368,
    "title": "[REF-16] Paint.NET driver: export Sharpen, Highlights / Shadows, Exposure and Temperature / Tint references",
@@ -97,12 +64,33 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 386,
-   "elapsed_seconds": 386,
+   "active_seconds": 425,
+   "elapsed_seconds": 425,
    "started": "2027-01-02T08:15:48+00:00",
    "finished": null,
    "run_started": "2027-01-02T08:15:52Z",
    "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/53271009335"
+  },
+  {
+   "issue": 1369,
+   "title": "BLEND-2: FP32 cross-layer compositing, rounded once (ADR 0004 slice 2)",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1369",
+   "pr": 1375,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1375",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 959,
+   "elapsed_seconds": 959,
+   "started": "2027-01-02T08:06:48+00:00",
+   "finished": "2027-01-02T08:22:47+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1375"
   }
  ]
 }
