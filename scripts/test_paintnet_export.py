@@ -26,6 +26,33 @@ def fake_window(title, handle=None, kind="Window", visible=True, enabled=True):
     return window
 
 
+def effect_node(auto_id, *children, kind="Pane", name=""):
+    node = fake_window(name, kind=kind)
+    node.element_info.automation_id = auto_id
+    node.element_info.name = name
+    node.children.return_value = list(children)
+    for child in children:
+        child.parent.return_value = node
+
+    def descendants(control_type=None):
+        items = [item for child in children for item in [child, *child.descendants()]]
+        return [item for item in items
+                if not control_type or item.element_info.control_type == control_type]
+
+    node.descendants.side_effect = descendants
+    return node
+
+
+def effect_row(label, top, default):
+    header = effect_node("header", name=label)
+    header.rectangle.return_value.top = top
+    edit = effect_node("", kind="Edit", name=default)
+    edit.iface_value.CurrentValue = default
+    box = effect_node("numericUpDown", edit, effect_node(""))
+    reset = effect_node("resetButton", kind="Button")
+    return effect_node("", header, effect_node("slider"), box, reset), edit, reset
+
+
 class DriverTests(unittest.TestCase):
     def setUp(self):
         self.log = StringIO()
@@ -618,42 +645,39 @@ class DriverTests(unittest.TestCase):
         for item in items:
             self.assertIn(item.window_text(), self.log.getvalue())
 
-    def test_effect_controls_choose_nearest_sibling_even_after_box(self):
-        dialog = fake_window("Sharpen")
-        panel = fake_window("", kind="Pane")
-        box = fake_window("", kind="Edit")
-        dialog.children.return_value = [panel, fake_window("Outside", kind="Text")]
-        panel.children.return_value = [
-            fake_window("Far", kind="Text"), fake_window("", kind="Button"),
-            box, fake_window(" Amount ", kind="Text"),
-        ]
-        self.assertEqual(driver.effect_controls(dialog), [("Amount", box, None)])
+    def test_effect_controls_follow_headers_in_display_order(self):
+        amount, first, reset = effect_row(" Amount ", 10, "2")
+        threshold, second, other = effect_row("Threshold", 50, "0.00")
+        panel = effect_node("configUIControl", threshold, amount)
+        dialog = effect_node("configUIPanel", panel)
+        self.assertEqual(driver.effect_controls(dialog),
+                         [("Amount", first, reset), ("Threshold", second, other)])
 
-    def test_effect_controls_require_label_and_candidate_in_same_parent(self):
-        dialog = fake_window("Sharpen")
-        panel = fake_window("", kind="Pane")
-        dialog.children.return_value = [fake_window("Amount", kind="Text"), panel]
-        with self.assertRaisesRegex(LookupError, "no labelled numeric controls"):
-            driver.effect_controls(dialog)
-        panel.children.return_value = [fake_window("", kind="Spinner")]
-        with self.assertRaisesRegex(LookupError, "no labelled numeric controls"):
-            driver.effect_controls(dialog)
+    def test_effect_controls_require_edit_in_same_rows_number_box(self):
+        header = effect_node("header", name="Mode")
+        row = effect_node("", header, effect_node("dropdown", effect_node("", kind="Edit")))
+        panel = effect_node("", row, effect_node("header", name="  "),
+                            effect_node("numericUpDown", effect_node("", kind="Edit")))
+        self.assertEqual(driver.effect_controls(panel, self.ui.write), [])
+        self.assertEqual(self.log.getvalue().splitlines(), ["skipped non-numeric control Mode"])
 
-    def test_range_only_effect_controls_set_and_verify_value(self):
-        for kind in ("Slider", "Custom"):
-            with self.subTest(kind=kind):
-                dialog = fake_window("Sharpen")
-                slider = fake_window("", kind=kind)
-                bounds = Mock(CurrentMinimum=0, CurrentMaximum=10, CurrentValue=1)
-                slider.iface_range_value = bounds
-                dialog.children.return_value = [slider, fake_window("Amount", kind="Text")]
-                job = driver.effect_jobs()[1]
-                with self.assertRaisesRegex(RuntimeError, "expected 10"):
-                    driver.configure_effect(dialog, job, StringIO())
-                bounds.SetValue.side_effect = lambda value: setattr(bounds, "CurrentValue", value)
-                driver.configure_effect(dialog, job, StringIO())
-                self.assertEqual(bounds.SetValue.call_args_list, [call(10), call(10)])
-                slider.type_keys.assert_not_called()
+    def test_effect_value_uses_value_pattern_then_window_text(self):
+        edit = fake_window("1,5", kind="Edit")
+        for text, expected in (("0.00", 0), ("1,5", 1.5), ("1,000.5", 1000.5),
+                               ("1,000", 1000), ("-1.000,5", -1000.5)):
+            with self.subTest(text=text):
+                edit.iface_value.CurrentValue = text
+                self.assertEqual(driver._effect_value(edit), expected)
+        del edit.iface_value
+        self.assertEqual(driver._effect_value(edit), 1.5)
+
+    def test_effect_unknown_key_lists_labels(self):
+        amount, edit, _ = effect_row("Amount", 0, "2")
+        threshold, _, _ = effect_row("Threshold", 1, "0.00")
+        job = driver.effect_jobs()[1]._replace(settings={"Radius": "max"})
+        with self.assertRaisesRegex(LookupError, "Radius.*Amount.*Threshold"):
+            driver.configure_effect(effect_node("", amount, threshold), job, StringIO())
+        edit.click_input.assert_not_called()
 
     def test_dump_effect_dialog_logs_both_trees_and_tabs_until_focus_repeats(self):
         dialog = fake_window("Sharpen", 10)
@@ -704,48 +728,46 @@ class DriverTests(unittest.TestCase):
         self.assertEqual(keyboard.send_keys.call_args_list, [call("{TAB}")] * 20)
 
     def test_effect_limits_and_numeric_setting_read_back_after_tab(self):
-        for setting, value in (("min", -5), ("max", 10), (1.25, 1.25)):
+        cases = (("min", "-999999999", -5), ("max", "999999999", 10),
+                 (1.25, "1.25", 1.25), (1.25, "1.25", 1.2500005))
+        for setting, typed, value in cases:
             with self.subTest(setting=setting):
-                dialog = fake_window("Temperature / Tint")
-                temp = fake_window("", kind="Spinner")
-                temp.iface_range_value = Mock(CurrentMinimum=-10, CurrentMaximum=10, CurrentValue=2)
-                tint = fake_window("", kind="Edit")
-                tint.iface_range_value = Mock(CurrentMinimum=-5, CurrentMaximum=10, CurrentValue=0)
-                slider = fake_window("", kind="Slider")
-                slider.iface_range_value = tint.iface_range_value
-                dialog.children.return_value = [
-                    fake_window("Temperature:", kind="Text"), temp,
-                    fake_window("tINT (%)", kind="Text"), slider, tint,
-                ]
+                first, tint, _ = effect_row("tINT (%)", 0, "0.00")
+                second, temp, _ = effect_row("Temperature:", 1, "2")
+                dialog = effect_node("configUIControl", first, second)
                 job = driver.effect_jobs()[-1]._replace(settings={"Tint": setting})
                 report = StringIO()
 
                 def on_key(key):
                     if key == "{TAB}":
-                        self.assertIn("| tINT (%) | 0 | -5 | 10 |", report.getvalue())
-                        tint.iface_range_value.CurrentValue = value
+                        tint.iface_value.CurrentValue = str(value)
+                        temp.iface_value.CurrentValue = "3"
 
                 tint.type_keys.side_effect = on_key
-                driver.configure_effect(dialog, job, report)
-                self.assertIn("| Temperature: | 2 | -10 | 10 |", report.getvalue())
+                driver.configure_effect(dialog, job, report, self.ui.write)
+                self.assertEqual(report.getvalue().splitlines(), [
+                    f"| `{job.filename}` | tINT (%) | 0 | {value} |",
+                    f"| `{job.filename}` | Temperature: | 2 |  |",
+                ])
+                self.assertIn(f"tINT (%): default 0, set {setting} -> {value}", self.log.getvalue())
                 temp.type_keys.assert_not_called()
+                tint.click_input.assert_called_once_with()
                 self.assertEqual(tint.type_keys.call_args_list,
-                                 [call("^a"), call(str(value)), call("{TAB}")])
+                                 [call("^a"), call(typed), call("{TAB}")])
 
     def test_effect_lookup_and_read_back_fail_before_ok(self):
-        dialog = fake_window("Sharpen")
-        amount = fake_window("", kind="Spinner")
-        amount.iface_range_value = Mock(CurrentMinimum=0, CurrentMaximum=10, CurrentValue=1)
-        dialog.print_control_identifiers.side_effect = lambda: print("dialog tree")
+        job = driver.effect_jobs()[1]._replace(settings={"Amount": 2})
         for label, error in (("Radius", LookupError), ("Amount", RuntimeError)):
-            dialog.children.return_value = [fake_window(label, kind="Text"), amount]
+            row, _, _ = effect_row(label, 0, "1")
+            dialog = effect_node("EffectConfigForm", row, kind="Window", name="Sharpen")
+            dialog.print_control_identifiers.side_effect = lambda: print("dialog tree")
             with patch.object(self.ui, "click_menu") as click, \
                     patch.dict("sys.modules", {"win32gui": None}), \
                     patch.object(self.ui, "wait_dialog", return_value=dialog), \
                     self.assertRaises(error):
-                self.ui.apply_effect(driver.effect_jobs()[1], StringIO())
+                self.ui.apply_effect(job, StringIO())
             self.assertEqual(click.call_args_list, [call("Effects"), call("Photo"), call("Sharpen")])
-        dialog.child_window.assert_not_called()
+            dialog.child_window.assert_not_called()
         self.assertEqual(self.log.getvalue().count("dialog tree"), 2)
         self.assertEqual(self.stdout.getvalue().count("Effect dialog: UIA"), 2)
 
@@ -900,7 +922,10 @@ class ExportTests(unittest.TestCase):
                 self.assertEqual([job.filename for job in jobs],
                                  re.findall(r"`(fx-[a-z-]+\.png)`", readme))
                 fx = Path(folder).resolve() / "fx"
-                headings = re.findall(r"^## (.*)$", (fx / "effects.md").read_text(), re.M)
+                report = (fx / "effects.md").read_text()
+                headings = re.findall(r"^## (.*)$", report, re.M)
+                self.assertEqual(report.count("| File | Control | Default | Applied |"),
+                                 len(headings))
                 self.assertEqual(headings, ["Sharpen", "Highlights / Shadows",
                                             "Exposure", "Temperature / Tint"])
                 expected = []
