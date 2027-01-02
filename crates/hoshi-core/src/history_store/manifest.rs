@@ -389,6 +389,56 @@ fn scan_tile_ids(
 mod tests {
     use super::*;
 
+    impl crate::history_store::ScratchFile for std::io::Cursor<Box<[u8]>> {
+        fn truncate(&mut self, _len: u64) -> std::io::Result<()> {
+            Ok(())
+        }
+
+        fn sync(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn failed_layer_properties_checkpoint_preserves_floating_pixels_and_redo() {
+        use std::io::{Read, Seek};
+
+        let mut doc = Document::new(2, 1).unwrap();
+        doc.move_pixels(0., 0., true).unwrap();
+        let start = doc.history_storage_bytes();
+        assert!(doc.finish_pixels().unwrap());
+        let finish_bytes = doc.history_storage_bytes() - start;
+        let finished = doc.snapshot();
+        assert!(doc.undo().unwrap());
+        assert!(doc.has_floating());
+        let before = doc.snapshot();
+        let steps = doc.history_steps();
+
+        // Leave room for exactly the same finish record, then fail the property write.
+        let store = doc.history.store_mut().unwrap();
+        let mut pack = Vec::new();
+        store.file.rewind().unwrap();
+        store.file.read_to_end(&mut pack).unwrap();
+        pack.resize((store.bytes() + finish_bytes) as usize, 0);
+        store.file = Box::new(std::io::Cursor::new(pack.into_boxed_slice()));
+        // Prevent branch compaction from replacing the fixed-size pack.
+        store.directory = Some(tempfile::tempdir().unwrap().path().join("missing"));
+
+        let properties = LayerProperties {
+            blend_mode: BlendMode::Multiply,
+            ..doc.layers()[0].properties()
+        };
+        assert_eq!(
+            doc.apply_layer_properties(0, properties),
+            Err(Error::HistoryIo)
+        );
+        assert!(doc.has_floating());
+        assert!(before.same_storage_as(&doc));
+        assert_eq!(doc.history_steps(), steps);
+        assert!(doc.redo().unwrap());
+        assert_eq!(doc.snapshot(), finished);
+    }
+
     #[test]
     fn unknown_layer_blend_codes_corrupt_the_manifest() {
         let doc = Document::new(1, 1).unwrap();

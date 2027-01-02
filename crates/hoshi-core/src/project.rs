@@ -37,6 +37,7 @@ impl DocumentSnapshot {
                 a.name == b.name
                     && a.visible == b.visible
                     && a.opacity == b.opacity
+                    && a.blend_mode == b.blend_mode
                     && Arc::ptr_eq(&a.pixels, &b.pixels)
             })
     }
@@ -430,6 +431,7 @@ mod tests {
         check(|s| s.layers[0].name.push('x'));
         check(|s| s.layers[0].visible = false);
         check(|s| s.layers[0].opacity = 254);
+        check(|s| s.layers[0].blend_mode = BlendMode::Multiply);
         check(|s| {
             Arc::make_mut(&mut s.layers[0].pixels)
                 .set(1, 2, Color::rgba(1, 2, 3, 4))

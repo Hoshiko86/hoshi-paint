@@ -213,17 +213,27 @@ impl Document {
         properties: LayerProperties,
     ) -> Result<(), Error> {
         self.editable(layer)?;
-        self.finish_pixels()?;
-        let before = self.state.clone();
-        let target = self
-            .state
-            .layers
-            .get_mut(layer)
-            .ok_or(Error::InvalidLayer)?;
+        let finished = self.stage_finished_pixels()?;
+        let mut updated = finished.as_ref().unwrap_or(&self.state).clone();
+        let target = updated.layers.get_mut(layer).ok_or(Error::InvalidLayer)?;
+        if target.properties() == properties {
+            if finished.is_some() {
+                self.history
+                    .checkpoint(&self.state, &updated, HistoryLabel::FinishPixels)?;
+                self.state = updated;
+            }
+            return Ok(());
+        }
         target.visible = properties.visible;
         target.opacity = properties.opacity;
         target.blend_mode = properties.blend_mode;
-        self.checkpoint(before, HistoryLabel::LayerProperties)?;
+        self.history.checkpoint_with_finished_pixels(
+            &self.state,
+            finished.as_ref(),
+            &updated,
+            HistoryLabel::LayerProperties,
+        )?;
+        self.state = updated;
         Ok(())
     }
 
