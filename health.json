@@ -1,7 +1,7 @@
 {
- "generated": "2027-01-02T08:32:44+00:00",
+ "generated": "2027-01-02T10:05:53+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "9c8b312",
+ "sha": "19a1807",
  "metrics": {
   "coverage": {
    "crates": [
@@ -9,32 +9,32 @@
      "package": "hoshi-core",
      "path": "crates/hoshi-core/",
      "floor": 96,
-     "lines": 14315,
-     "covered": 14012,
-     "percent": 97.88
+     "lines": 14418,
+     "covered": 14115,
+     "percent": 97.9
     },
     {
      "package": "hoshi-controller",
      "path": "crates/hoshi-controller/",
      "floor": 97,
-     "lines": 5438,
-     "covered": 5336,
-     "percent": 98.12
+     "lines": 5430,
+     "covered": 5331,
+     "percent": 98.18
     },
     {
      "package": "hoshi-desktop",
      "path": "apps/desktop/",
      "floor": 82,
-     "lines": 13341,
-     "covered": 12137,
-     "percent": 90.98
+     "lines": 13425,
+     "covered": 12224,
+     "percent": 91.05
     }
    ],
-   "percent": 95.14,
+   "percent": 95.18,
    "source": {
-    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52864134682",
-    "sha": "8d450f9",
-    "date": "2026-12-30T23:42:14Z"
+    "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/53272395273",
+    "sha": "9c8b312",
+    "date": "2027-01-02T08:29:22Z"
    },
    "ok": true
   },
@@ -63,18 +63,18 @@
     {
      "kind": "Tooling",
      "what": "xtask and scripts/ tests",
-     "count": 276
+     "count": 289
     }
    ],
-   "total": 1948,
+   "total": 1961,
    "ci": {
-    "executed": 1691,
+    "executed": 1728,
     "failures": 0,
-    "seconds": 47.7,
+    "seconds": 40.0,
     "source": {
-     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/52864134682",
-     "sha": "8d450f9",
-     "date": "2026-12-30T23:42:14Z"
+     "run": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/53272395273",
+     "sha": "9c8b312",
+     "date": "2027-01-02T08:29:22Z"
     }
    },
    "ok": true
@@ -517,12 +517,12 @@
    "done_percent": 43.6,
    "as_of": "2026-12-30",
    "doc_changed": "2026-12-30T23:42:10Z",
-   "merged_since": 18,
+   "merged_since": 19,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 472,
+    "issues": 474,
     "with_questions": 60,
     "percent_clean": 87.3,
     "questions": 73,
@@ -591,44 +591,24 @@
     ]
    },
    "cycle": {
-    "closed": 332,
+    "closed": 334,
     "median_hours": 0.8,
     "p85_hours": 3.96,
     "in_progress": [
+     {
+      "number": 1384,
+      "title": "BLEND-4: Compositing and Merge Down honor the layer blend mode (ADR 0004 slice 5b)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1384",
+      "started": "2027-01-02T08:50:34+00:00"
+     },
      {
       "number": 1378,
       "title": "BLEND-3: Layer blend mode property with undo (ADR 0004 slice 5a)",
       "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1378",
       "started": "2027-01-02T08:30:17+00:00"
-     },
-     {
-      "number": 1368,
-      "title": "[REF-16] Paint.NET driver: export Sharpen, Highlights / Shadows, Exposure and Temperature / Tint references",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1368",
-      "started": "2027-01-02T07:45:22+00:00"
      }
     ],
     "recent": [
-     {
-      "number": 1252,
-      "title": "[GRAD-1] Gradient math in core: types, repeat, modes, smooth write",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1252",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-29T02:24:43+00:00",
-      "closed": "2026-12-29T05:13:06+00:00",
-      "cycle_hours": 2.81
-     },
-     {
-      "number": 1239,
-      "title": "[SHAPES-3] Arrow, Notched Arrow, Pentagon Arrow and Chevron Arrow shapes",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1239",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-28T06:28:11+00:00",
-      "closed": "2026-12-29T07:05:15+00:00",
-      "cycle_hours": 24.62
-     },
      {
       "number": 1248,
       "title": "[OPEN-2] Open files in the background with Cancel",
@@ -908,6 +888,26 @@
       "started": "2027-01-02T07:45:25+00:00",
       "closed": "2027-01-02T08:22:51+00:00",
       "cycle_hours": 0.62
+     },
+     {
+      "number": 1368,
+      "title": "[REF-16] Paint.NET driver: export Sharpen, Highlights / Shadows, Exposure and Temperature / Tint references",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1368",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2027-01-02T07:45:22+00:00",
+      "closed": "2027-01-02T08:39:50+00:00",
+      "cycle_hours": 0.91
+     },
+     {
+      "number": 1382,
+      "title": "[REF-17] Paint.NET driver: wait out Paint.NET exit when a clean document closes without a prompt",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1382",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2027-01-02T09:23:31+00:00",
+      "closed": "2027-01-02T09:38:27+00:00",
+      "cycle_hours": 0.25
      }
     ]
    },
@@ -921,13 +921,13 @@
     "count": 2,
     "percent": 0.2,
     "runner": {
-     "count": 106,
-     "percent": 10.6,
+     "count": 107,
+     "percent": 10.7,
      "by_platform": [
       {
        "platform": "macOS",
-       "count": 106,
-       "delay_minutes": 4037.3
+       "count": 107,
+       "delay_minutes": 4056.8
       }
      ]
     },
@@ -935,8 +935,8 @@
      "count": 1,
      "percent": 0.1
     },
-    "infra_reruns": 107,
-    "reruns": 137,
+    "infra_reruns": 108,
+    "reruns": 138,
     "recent": [
      {
       "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/51187613418",
@@ -965,19 +965,19 @@
     ]
    },
    "main": {
-    "runs": 92,
-    "green": 58,
+    "runs": 94,
+    "green": 60,
     "red": 3,
     "red_no_runner": 7,
     "cancelled": 24,
-    "percent": 95.1,
-    "percent_with_no_runner": 85.3,
+    "percent": 95.2,
+    "percent_with_no_runner": 85.7,
     "last": "success"
    },
    "together": {
-    "merges": 289,
+    "merges": 290,
     "unseen": 118,
-    "percent": 40.8,
+    "percent": 40.7,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -1029,42 +1029,42 @@
     "last_break": "2026-12-21T21:19:05Z",
     "window_days": 30
    },
-   "red_first_try": 220,
+   "red_first_try": 216,
    "minutes": [
     {
      "job": "Linux",
      "median": 6.8,
-     "runs": 10
+     "runs": 12
     },
     {
      "job": "Windows",
      "median": 13.15,
-     "runs": 10
+     "runs": 12
     },
     {
      "job": "ci-ok",
      "median": 0.07,
-     "runs": 10
+     "runs": 12
     },
     {
      "job": "coverage",
      "median": 9.37,
-     "runs": 10
+     "runs": 12
     },
     {
      "job": "macOS",
-     "median": 9.83,
-     "runs": 10
+     "median": 10.67,
+     "runs": 12
     },
     {
      "job": "plan",
-     "median": 0.27,
-     "runs": 10
+     "median": 0.26,
+     "runs": 12
     },
     {
      "job": "project-sync-tests",
      "median": 0.1,
-     "runs": 10
+     "runs": 12
     }
    ],
    "ok": true
@@ -1079,13 +1079,33 @@
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.24,
-    "merged": 295
+    "merged": 294
    },
    "ok": true
   },
   "auditor": {
    "window_days": 90,
    "audits": [
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1385#issuecomment-8304481129",
+     "result": "evaluated",
+     "commit": "a4dd87664e16599e1ffe2a7be5428521a702bd9c",
+     "tokens": 42269,
+     "date": "2027-01-02T10:11:45Z",
+     "number": 1385,
+     "title": "docs: blend modes no longer wait on the 3-layer references",
+     "findings": 1
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1380#issuecomment-8303122144",
+     "result": "evaluated",
+     "commit": "d19fca925ea48e40621f8a06cababdd7d5c3bee1",
+     "tokens": 71777,
+     "date": "2027-01-02T08:51:43Z",
+     "number": 1380,
+     "title": "BLEND-3: Layer blend mode property with undo (ADR 0004 slice 5a)",
+     "findings": 4
+    },
     {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1377#issuecomment-8302875821",
      "result": "evaluated",
@@ -2457,24 +2477,24 @@
      "findings": 6
     }
    ],
-   "evaluated": 137,
+   "evaluated": 139,
    "not_evaluated": 0,
    "severity": {
-    "high": 79,
-    "medium": 249,
-    "low": 114
+    "high": 80,
+    "medium": 251,
+    "low": 116
    },
    "novelty": {
-    "new_valid": 415,
+    "new_valid": 418,
     "new_invalid": 6,
-    "already_known": 21,
+    "already_known": 23,
     "unclear": 0
    },
    "dispositions": {
-    "accepted": 252,
+    "accepted": 256,
     "resolved": 2,
     "declined": 15,
-    "deferred": 173
+    "deferred": 174
    },
    "deferred_unfiled": 0,
    "owner_held": 0,
@@ -4138,9 +4158,81 @@
     {
      "id": "F5",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1377#issuecomment-8302875821"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1380#issuecomment-8303122144"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1380#issuecomment-8303122144"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1385#issuecomment-8304481129"
     }
    ],
    "findings": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1385#issuecomment-8304481129",
+     "number": 1385,
+     "title": "docs: blend modes no longer wait on the 3-layer references",
+     "date": "2027-01-02T10:11:45Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "CLAUDE.md's Canvas performance entry still lists the FP32 span as next, though the Blend modes entry in this PR says it shipped in #1369, so someone could redo it."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1380#issuecomment-8303122144",
+     "number": 1380,
+     "title": "BLEND-3: Layer blend mode property with undo (ADR 0004 slice 5a)",
+     "date": "2027-01-02T08:51:43Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "apply_layer_properties calls finish_pixels() as its own checkpoint, so a later checkpoint failure leaves floating pixels committed and redo discarded."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1380#issuecomment-8303122144",
+     "number": 1380,
+     "title": "BLEND-3: Layer blend mode property with undo (ADR 0004 slice 5a)",
+     "date": "2027-01-02T08:51:43Z",
+     "severity": "medium",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "same_storage_as ignores blend_mode, so a mode-only edit looks unchanged to the desktop dirty-state cache."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1380#issuecomment-8303122144",
+     "number": 1380,
+     "title": "BLEND-3: Layer blend mode property with undo (ADR 0004 slice 5a)",
+     "date": "2027-01-02T08:51:43Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1381,
+     "owner": false,
+     "summary": "Core accepts non-Normal modes but saving writes no BLND chunk and reopening restores Normal."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1380#issuecomment-8303122144",
+     "number": 1380,
+     "title": "BLEND-3: Layer blend mode property with undo (ADR 0004 slice 5a)",
+     "date": "2027-01-02T08:51:43Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "LayerSignature omits blend mode, so a mode-only edit leaves the tile signature unchanged once rendering becomes mode-aware."
+    },
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1377#issuecomment-8302875821",
@@ -9449,8 +9541,15 @@
    "ok": true
   },
   "owner": {
-   "count": 2,
+   "count": 3,
    "items": [
+    {
+     "number": 1380,
+     "title": "BLEND-3: Layer blend mode property with undo (ADR 0004 slice 5a)",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1380",
+     "kind": "PR",
+     "since": "2027-01-02T08:50:34Z"
+    },
     {
      "number": 1377,
      "title": "Reviews: the model runs read-only; a separate job publishes its verdict",
@@ -9470,9 +9569,9 @@
   },
   "defects": {
    "window_days": 90,
-   "bugs": 28,
+   "bugs": 29,
    "merged_prs": 496,
-   "per_10_prs": 0.56,
+   "per_10_prs": 0.58,
    "open": [],
    "ok": true
   },
@@ -9547,12 +9646,12 @@
    "watchers": 0,
    "outside_issues_prs": 0,
    "configured": true,
-   "views_14d": 426,
+   "views_14d": 408,
    "visitors_14d": 189,
-   "clones_14d": 31439,
-   "cloners_14d": 2217,
-   "views_30d": 452,
-   "days_archived": 29,
+   "clones_14d": 30923,
+   "cloners_14d": 2266,
+   "views_30d": 455,
+   "days_archived": 30,
    "daily": [
     {
      "date": "2026-12-03",
@@ -9756,6 +9855,13 @@
      "views_unique": 8,
      "clones": 1210,
      "clones_unique": 215
+    },
+    {
+     "date": "2027-01-01",
+     "views": 3,
+     "views_unique": 3,
+     "clones": 605,
+     "clones_unique": 192
     }
    ],
    "referrers": [
@@ -9773,18 +9879,8 @@
    "paths": [
     {
      "path": "/Hoshiko86/hoshi-paint/pulls",
-     "count": 91,
+     "count": 88,
      "uniques": 1
-    },
-    {
-     "path": "/Hoshiko86/hoshi-paint/actions",
-     "count": 14,
-     "uniques": 1
-    },
-    {
-     "path": "/Hoshiko86/hoshi-paint",
-     "count": 9,
-     "uniques": 2
     },
     {
      "path": "/Hoshiko86/hoshi-paint/issues",
@@ -9792,8 +9888,18 @@
      "uniques": 1
     },
     {
+     "path": "/Hoshiko86/hoshi-paint",
+     "count": 7,
+     "uniques": 1
+    },
+    {
      "path": "/Hoshiko86/hoshi-paint/actions/workflows/privacy-rewrite.yml",
      "count": 7,
+     "uniques": 1
+    },
+    {
+     "path": "/Hoshiko86/hoshi-paint/actions",
+     "count": 5,
      "uniques": 1
     },
     {
@@ -9806,25 +9912,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 332,
+   "issues_closed": 334,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 529.88,
+     "usd": 533.76,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 257.81
+       "usd": 259.93
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 188.21
+       "usd": 189.5
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 82.4
+       "usd": 82.88
       },
       {
        "item": "gpt-6.3-astra, input",
@@ -9855,7 +9961,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 594
+     "runs": 600
     },
     "anthropic": {
      "billing": "subscription",
@@ -9883,7 +9989,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 630,
+     "runs": 635,
      "price_since": "2026-12-21",
      "price_age_days": 12,
      "price_stale": false
@@ -9899,17 +10005,17 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 376,
-     "tokens": 15706937,
-     "usd": 339.73
+     "runs": 378,
+     "tokens": 15780513,
+     "usd": 340.07
     },
     {
      "provider": "openai",
      "role": "fix",
      "label": "Codex: fix a PR after review",
-     "runs": 81,
-     "tokens": 2282260,
-     "usd": 49.36
+     "runs": 83,
+     "tokens": 2364506,
+     "usd": 50.96
     },
     {
      "provider": "google",
@@ -9923,9 +10029,9 @@
      "provider": "openai",
      "role": "audit",
      "label": "Auditor: independent audit (OpenAI)",
-     "runs": 137,
-     "tokens": 6509095,
-     "usd": 140.79
+     "runs": 139,
+     "tokens": 6623141,
+     "usd": 142.73
     },
     {
      "provider": "google",
@@ -9939,7 +10045,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 520,
+     "runs": 524,
      "tokens": null,
      "usd": null
     },
@@ -9947,7 +10053,7 @@
      "provider": "anthropic",
      "role": "recheck",
      "label": "Claude: re-check after fixes",
-     "runs": 53,
+     "runs": 54,
      "tokens": null,
      "usd": null
     },
@@ -10091,14 +10197,14 @@
     },
     {
      "date": "2027-01-02",
-     "usd": 5.87
+     "usd": 9.75
     }
    ],
    "complete": true,
-   "usd_30d": 614.76,
-   "usd_7d": 185.61,
+   "usd_30d": 618.64,
+   "usd_7d": 189.49,
    "usd_per_issue": 1.85,
-   "openai_tokens": 24498292,
+   "openai_tokens": 24768160,
    "ok": true
   },
   "throughput": {
@@ -10205,13 +10311,13 @@
     },
     {
      "week": "2026-12-28",
-     "codex": 40,
+     "codex": 41,
      "claude": 16,
      "owner": 0,
-     "issues_closed": 39,
+     "issues_closed": 41,
      "questions": 5,
-     "merged": 56,
-     "median_cycle_hours": 1.03,
+     "merged": 57,
+     "median_cycle_hours": 0.98,
      "partial": true
     }
    ],
@@ -10470,7 +10576,7 @@
     },
     {
      "date": "2027-01-02",
-     "merged": 4
+     "merged": 5
     }
    ],
    "best_weeks": [
@@ -10484,11 +10590,11 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 689,
-    "codex": 459,
+    "merged": 690,
+    "codex": 460,
     "claude": 209,
     "owner": 21,
-    "issues_closed": 468,
+    "issues_closed": 470,
     "per_active_day": 17.7,
     "active_days": 39,
     "days": 64
