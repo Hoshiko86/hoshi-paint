@@ -155,8 +155,8 @@ def run_effects(driver, fixtures, out):
             driver.open_source(fixtures / job.source)
             if job.item != previous_item:
                 print(f"\n## {job.item}\n", file=table)
-                print("| File | Label | Value | Minimum | Maximum |", file=table)
-                print("| --- | --- | ---: | ---: | ---: |", file=table)
+                print("| File | Control | Default | Applied |", file=table)
+                print("| --- | --- | ---: | ---: |", file=table)
                 previous_item = job.item
             driver.apply_effect(job, table)
             driver.save(folder / job.filename, flatten=False)
@@ -259,81 +259,74 @@ def _pattern(control, name):
         return None
 
 
-def _effect_candidates(parent):
-    children = parent.children()
-    labels = {}
-    for index, child in enumerate(children):
-        if child.element_info.control_type == "Text":
-            label = child.window_text().strip()
-            if label:
-                labels[index] = label
-    for index, child in enumerate(children):
-        if labels:
-            bounds = _pattern(child, "range_value")
-            kind = child.element_info.control_type
-            if bounds is not None or kind in ("Spinner", "Edit", "Slider"):
-                # On a tie, prefer the preceding label.
-                nearest = min(labels, key=lambda pos: abs(pos - index))
-                yield labels[nearest], child, bounds
-        yield from _effect_candidates(child)
+def _effect_headers(dialog):
+    headers = [item for item in dialog.descendants()
+               if item.element_info.automation_id == "header" and item.element_info.name.strip()]
+    return sorted(headers, key=lambda item: item.rectangle().top)
 
 
-def effect_controls(dialog):
-    """Prefer a numeric box over a slider for the same label."""
-    controls = {}
-    for label, child, bounds in _effect_candidates(dialog):
-        key = label.casefold()
-        editable = child.element_info.control_type in ("Spinner", "Edit")
-        rank = (bounds is not None, editable)
-        if key not in controls or rank > controls[key][0]:
-            controls[key] = rank, (label, child, bounds)
-    if not controls:
-        raise LookupError("no labelled numeric controls")
-    return [control for _, control in controls.values()]
+def effect_controls(dialog, write=print):
+    """Return each numeric row's label, Edit and reset button in display order."""
+    controls = []
+    for header in _effect_headers(dialog):
+        label = header.element_info.name.strip()
+        children = {child.element_info.automation_id: child for child in header.parent().children()}
+        box = children.get("numericUpDown")
+        edits = box.descendants(control_type="Edit") if box is not None else []
+        if not edits:
+            write(f"skipped non-numeric control {label}")
+            continue
+        controls.append((label, edits[0], children.get("resetButton")))
+    return controls
 
 
-def _effect_value(box, bounds):
-    if bounds is not None:
-        return bounds.CurrentValue
-    value = _pattern(box, "value")
-    return value.CurrentValue if value is not None else box.window_text()
+def _effect_value(edit):
+    try:
+        text = edit.iface_value.CurrentValue
+    except Exception:
+        # Some UIA providers expose only the Win32 text.
+        text = edit.window_text()
+    text = "".join(text.split())
+    # English grouping wins for ambiguous values such as "1,000".
+    if re.fullmatch(r"[+-]?[1-9][0-9]{0,2}(,[0-9]{3})+", text):
+        text = text.replace(",", "")
+    elif "," in text:
+        # With both separators, the last one is the decimal mark.
+        if text.rfind(",") > text.rfind("."):
+            text = text.replace(".", "").replace(",", ".")
+        else:
+            text = text.replace(",", "")
+    return float(text)
 
 
-def configure_effect(dialog, job, table):
-    controls = effect_controls(dialog)
-    for label, box, bounds in controls:
-        minimum = bounds.CurrentMinimum if bounds is not None else "?"
-        maximum = bounds.CurrentMaximum if bounds is not None else "?"
-        print(f"| `{job.filename}` | {label} | {_effect_value(box, bounds)} | "
-              f"{minimum} | {maximum} |", file=table)
-    table.flush()
-
+def configure_effect(dialog, job, table, write=print):
+    controls = effect_controls(dialog, write)
+    defaults = [str(_effect_value(edit)).removesuffix(".0") for _, edit, _ in controls]
+    applied = {}
+    # WinForms clamps out-of-range input when the Edit loses focus.
+    limits = {"min": "-999999999", "max": "999999999"}
     for key, setting in job.settings.items():
-        for label, box, bounds in controls:
+        for index, (label, edit, _) in enumerate(controls):
             if label.casefold().startswith(key.casefold()):
                 break
         else:
-            raise LookupError(f"missing numeric control for {key!r}")
-        if bounds is None and setting in ("min", "max"):
-            raise LookupError(f"missing numeric limits for {key!r}")
-        if setting == "min":
-            value = bounds.CurrentMinimum
-        elif setting == "max":
-            value = bounds.CurrentMaximum
-        else:
-            value = setting
-        if box.element_info.control_type in ("Spinner", "Edit"):
-            box.click_input()
-            box.type_keys("^a")
-            box.type_keys(str(int(value)) if int(value) == value else str(value))
-            box.type_keys("{TAB}")
-        elif bounds is not None:
-            bounds.SetValue(value)
-        else:
-            raise LookupError(f"missing RangeValue for {key!r}")
-        actual = _effect_value(box, bounds)
-        if float(actual) != value:
-            raise RuntimeError(f"{key} is {actual}, expected {value}")
+            labels = [header.element_info.name.strip() for header in _effect_headers(dialog)]
+            raise LookupError(f"missing numeric control for {key!r}, saw {labels!r}")
+
+        edit.click_input()
+        edit.type_keys("^a")
+        edit.type_keys(limits.get(setting, str(setting).removesuffix(".0")))
+        edit.type_keys("{TAB}")
+        actual = _effect_value(edit)
+        applied[index] = str(actual).removesuffix(".0")
+        write(f"{label}: default {defaults[index]}, set {setting} -> {applied[index]}")
+        if setting not in limits and abs(actual - setting) > 1e-6:
+            raise RuntimeError(f"{key} is {actual}, expected {setting}")
+
+    for index, (label, _, _) in enumerate(controls):
+        print(f"| `{job.filename}` | {label} | {defaults[index]} | "
+              f"{applied.get(index, '')} |", file=table)
+    table.flush()
 
 
 def _dump_uia(parent, write, depth=1):
@@ -861,7 +854,7 @@ class PaintNet:
             title = dialog.window_text()
             try:
                 try:
-                    configure_effect(dialog, job, table)
+                    configure_effect(dialog, job, table, self.write)
                 except Exception:
                     dump_effect_dialog(dialog, self.write)
                     raise
