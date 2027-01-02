@@ -1,4 +1,7 @@
-use hoshi_core::{Anchor, Color, Document, Error, Shape, ShapeKind, ShapeStyle, memory_usage};
+use hoshi_core::{
+    Anchor, BlendMode, Color, Document, Error, LayerProperties, Shape, ShapeKind, ShapeStyle,
+    memory_usage,
+};
 
 fn rectangle(color: Color) -> Shape {
     Shape {
@@ -247,4 +250,40 @@ fn disk_history_retains_deep_timelines_without_pinning_old_pixel_tiles() {
             .count(),
         0
     );
+}
+
+#[test]
+fn disk_history_restores_each_layers_blend_mode() {
+    let scratch = tempfile::tempdir().unwrap();
+    let mut doc = Document::new(1, 1).unwrap();
+    doc.set_history_directory(scratch.path()).unwrap();
+    doc.add_layer("Ink").unwrap();
+    for (index, blend_mode) in [(0, BlendMode::Multiply), (1, BlendMode::Screen)] {
+        doc.apply_layer_properties(
+            index,
+            LayerProperties {
+                blend_mode,
+                ..doc.layers()[index].properties()
+            },
+        )
+        .unwrap();
+    }
+    for index in 0..64 {
+        doc.rename_layer(1, format!("Ink {index}")).unwrap();
+    }
+    assert!(doc.history_storage_bytes() > 0);
+    for _ in 0..64 {
+        assert!(doc.undo().unwrap());
+    }
+    assert_eq!(doc.layers()[0].blend_mode(), BlendMode::Multiply);
+    assert_eq!(doc.layers()[1].blend_mode(), BlendMode::Screen);
+    assert!(doc.undo().unwrap());
+    assert_eq!(doc.layers()[0].blend_mode(), BlendMode::Multiply);
+    assert_eq!(doc.layers()[1].blend_mode(), BlendMode::Normal);
+    assert!(doc.undo().unwrap());
+    assert_eq!(doc.layers()[0].blend_mode(), BlendMode::Normal);
+    assert!(doc.redo().unwrap());
+    assert!(doc.redo().unwrap());
+    assert_eq!(doc.layers()[0].blend_mode(), BlendMode::Multiply);
+    assert_eq!(doc.layers()[1].blend_mode(), BlendMode::Screen);
 }

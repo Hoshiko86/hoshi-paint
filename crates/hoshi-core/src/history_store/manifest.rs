@@ -1,7 +1,10 @@
 //! State manifest encoding, validation and decoding for the undo pack.
 mod codec;
 
-use crate::{Color, Document, Error, Layer, MAX_LAYERS, PixelStore, State, TILE_SIZE};
+use crate::{
+    BlendMode, Color, Document, Error, Layer, LayerProperties, MAX_LAYERS, PixelStore, State,
+    TILE_SIZE,
+};
 use crate::{floating::Floating, geometry::Affine, pixels::Tile, selection::Selection};
 pub(super) use codec::{Bytes, Cursor};
 use std::{collections::HashSet, sync::Arc};
@@ -17,7 +20,7 @@ pub(super) fn manifest(state: &State) -> Result<Bytes, Error> {
     let mut size = 34 + profile.len();
     for layer in &state.layers {
         size = size
-            .checked_add(14)
+            .checked_add(15)
             .and_then(|n| n.checked_add(layer.name.len()))
             .and_then(|n| n.checked_add(layer.pixels.tile_positions().count().checked_mul(16)?))
             .ok_or(Error::MemoryLimit)?;
@@ -48,8 +51,11 @@ pub(super) fn manifest(state: &State) -> Result<Bytes, Error> {
     for layer in &state.layers {
         raw.number(u32::try_from(layer.name.len()).map_err(|_| Error::MemoryLimit)?);
         raw.data.extend_from_slice(layer.name.as_bytes());
-        raw.data
-            .extend_from_slice(&[u8::from(layer.visible), layer.opacity]);
+        raw.data.extend_from_slice(&[
+            u8::from(layer.visible),
+            layer.opacity,
+            layer.blend_mode.code(),
+        ]);
         raw.color(layer.pixels.background());
         raw.number(
             u32::try_from(layer.pixels.tile_positions().count()).map_err(|_| Error::MemoryLimit)?,
@@ -141,17 +147,20 @@ fn layer_header(
     c: &mut Cursor<'_>,
     width: u32,
     height: u32,
-) -> Result<(String, bool, u8, Color, u32), Error> {
+) -> Result<(String, LayerProperties, Color, u32), Error> {
     let length = usize::try_from(c.number()?).map_err(|_| Error::HistoryCorrupt)?;
     let name = std::str::from_utf8(c.take(length)?).map_err(|_| Error::HistoryCorrupt)?;
     if !crate::project::valid_layer_name(name) {
         return Err(Error::HistoryCorrupt);
     }
-    let props = c.take(2)?;
-    if props[0] > 1 {
+    let &[visible @ 0..=1, opacity, code] = c.take(3)? else {
         return Err(Error::HistoryCorrupt);
-    }
-    let (visible, opacity) = (props[0] == 1, props[1]);
+    };
+    let properties = LayerProperties {
+        visible: visible == 1,
+        opacity,
+        blend_mode: BlendMode::from_code(code).ok_or(Error::HistoryCorrupt)?,
+    };
     let background = c.color()?;
     let count = c.number()?;
     if u64::from(count)
@@ -159,7 +168,7 @@ fn layer_header(
     {
         return Err(Error::HistoryCorrupt);
     }
-    Ok((name.to_owned(), visible, opacity, background, count))
+    Ok((name.to_owned(), properties, background, count))
 }
 fn selection_count(c: &mut Cursor<'_>) -> Result<usize, Error> {
     match c.take(1)? {
@@ -298,7 +307,7 @@ pub(super) fn parse_manifest(
         .try_reserve_exact(count)
         .map_err(|_| Error::MemoryLimit)?;
     for _ in 0..count {
-        let (name, visible, opacity, background, count) = layer_header(&mut c, width, height)?;
+        let (name, properties, background, count) = layer_header(&mut c, width, height)?;
         let mut pixels = PixelStore::new(width, height, background);
         for _ in 0..count {
             let (x, y, id) = (c.number()?, c.number()?, c.id()?);
@@ -306,8 +315,9 @@ pub(super) fn parse_manifest(
         }
         layers.push(Layer {
             name,
-            visible,
-            opacity,
+            visible: properties.visible,
+            opacity: properties.opacity,
+            blend_mode: properties.blend_mode,
             pixels: Arc::new(pixels),
         });
     }
@@ -331,7 +341,7 @@ pub(super) fn manifest_ids(raw: &[u8]) -> Result<Vec<u64>, Error> {
     c.profile()?;
     let mut ids = Vec::new();
     for _ in 0..count {
-        let (_, _, _, _, count) = layer_header(&mut c, width, height)?;
+        let (_, _, _, count) = layer_header(&mut c, width, height)?;
         scan_tile_ids(&mut c, (width, height), count, &mut ids)?;
     }
     for _ in 0..selection_count(&mut c)? {
@@ -378,6 +388,75 @@ fn scan_tile_ids(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    impl crate::history_store::ScratchFile for std::io::Cursor<Box<[u8]>> {
+        fn truncate(&mut self, _len: u64) -> std::io::Result<()> {
+            Ok(())
+        }
+
+        fn sync(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn failed_layer_properties_checkpoint_preserves_floating_pixels_and_redo() {
+        use std::io::{Read, Seek};
+
+        let mut doc = Document::new(2, 1).unwrap();
+        doc.move_pixels(0., 0., true).unwrap();
+        let start = doc.history_storage_bytes();
+        assert!(doc.finish_pixels().unwrap());
+        let finish_bytes = doc.history_storage_bytes() - start;
+        let finished = doc.snapshot();
+        assert!(doc.undo().unwrap());
+        assert!(doc.has_floating());
+        let before = doc.snapshot();
+        let steps = doc.history_steps();
+
+        // Leave room for exactly the same finish record, then fail the property write.
+        let store = doc.history.store_mut().unwrap();
+        let mut pack = Vec::new();
+        store.file.rewind().unwrap();
+        store.file.read_to_end(&mut pack).unwrap();
+        pack.resize((store.bytes() + finish_bytes) as usize, 0);
+        store.file = Box::new(std::io::Cursor::new(pack.into_boxed_slice()));
+        // Prevent branch compaction from replacing the fixed-size pack.
+        store.directory = Some(tempfile::tempdir().unwrap().path().join("missing"));
+
+        let properties = LayerProperties {
+            blend_mode: BlendMode::Multiply,
+            ..doc.layers()[0].properties()
+        };
+        assert_eq!(
+            doc.apply_layer_properties(0, properties),
+            Err(Error::HistoryIo)
+        );
+        assert!(doc.has_floating());
+        assert!(before.same_storage_as(&doc));
+        assert_eq!(doc.history_steps(), steps);
+        assert!(doc.redo().unwrap());
+        assert_eq!(doc.snapshot(), finished);
+    }
+
+    #[test]
+    fn unknown_layer_blend_codes_corrupt_the_manifest() {
+        let doc = Document::new(1, 1).unwrap();
+        let mut raw = manifest(&doc.state).unwrap();
+        let (mut cursor, ..) = preamble(&raw.data).unwrap();
+        cursor.profile().unwrap();
+        let name_len = usize::try_from(cursor.number().unwrap()).unwrap();
+        let blend_offset = cursor.position + name_len + 2;
+        assert_eq!(raw.data[blend_offset], BlendMode::Normal.code());
+        for code in [14, 255] {
+            raw.data[blend_offset] = code;
+            assert_eq!(manifest_ids(&raw.data), Err(Error::HistoryCorrupt));
+            assert_eq!(
+                parse_manifest(&raw.data, |_| panic!()),
+                Err(Error::HistoryCorrupt)
+            );
+        }
+    }
 
     #[test]
     fn undo_reserves_selection_before_rebuilding_contours() {
