@@ -1,4 +1,4 @@
-"""Drive English Paint.NET 5.2 on Windows and verify its blend exports."""
+"""Drive English Paint.NET 5.2 on Windows and verify its blend and effect exports."""
 
 import argparse
 from contextlib import contextmanager, redirect_stdout
@@ -48,6 +48,33 @@ def jobs():
     return exports
 
 
+class EffectJob(NamedTuple):
+    filename: str
+    source: str
+    menu: tuple[str, ...]
+    item: str
+    settings: dict[str, float | str]
+
+
+def effect_jobs():
+    photo = ("Effects", "Photo")
+    adjust = ("Adjustments",)
+    tone = "Highlights / Shadows"
+    exports = [
+        EffectJob("fx-sharpen-default.png", "edge.png", photo, "Sharpen", {}),
+        EffectJob("fx-sharpen-max.png", "edge.png", photo, "Sharpen", {"Amount": "max"}),
+        EffectJob("fx-highlights-shadows-default.png", "ramp.png", adjust, tone, {}),
+        EffectJob("fx-highlights-max.png", "ramp.png", adjust, tone, {"Highlights": "max"}),
+        EffectJob("fx-shadows-max.png", "ramp.png", adjust, tone, {"Shadows": "max"}),
+    ]
+    for label in ("Exposure", "Temperature", "Tint"):
+        item = "Exposure" if label == "Exposure" else "Temperature / Tint"
+        for limit in ("min", "max"):
+            name = f"fx-{label.lower()}-{limit}.png"
+            exports.append(EffectJob(name, "ramp.png", adjust, item, {label: limit}))
+    return exports
+
+
 def compare_rgba(expected, actual):
     """Return the number of different pixels and the largest absolute channel delta."""
     if len(expected) != len(actual) or len(expected) % 4:
@@ -69,14 +96,21 @@ def report(rows):
     return "\n".join(lines) + "\n"
 
 
-def check_png(reference, exported):
-    from PIL import Image, ImageChops
+def png_pair(reference, exported):
+    from PIL import Image
 
     with Image.open(reference) as original, Image.open(exported) as saved:
         expected = original.convert("RGBA")
         actual = saved.convert("RGBA")
     if expected.size != actual.size:
         raise ValueError(f"{exported}: expected {expected.size}, got {actual.size}")
+    return expected, actual
+
+
+def check_png(reference, exported):
+    from PIL import ImageChops
+
+    expected, actual = png_pair(reference, exported)
     result = compare_rgba(expected.tobytes(), actual.tobytes())
     if result[0]:
         # Show alpha-only changes and differences in RGB under transparent pixels.
@@ -86,7 +120,51 @@ def check_png(reference, exported):
     return result
 
 
-def run(driver, fixtures, out):
+def identity_counts(expected, actual):
+    """Count visible differences (including changed alpha) and hidden RGB changes."""
+    visible = hidden = 0
+    for left, right in zip(expected, actual, strict=True):
+        if left != right:
+            if left[3] or right[3]:
+                visible += 1
+            else:
+                hidden += 1
+    return visible, hidden
+
+
+def run_effects(driver, fixtures, out):
+    exports = effect_jobs()
+    for source in dict.fromkeys(job.source for job in exports):
+        original = fixtures / source
+        path = out / "selfcheck" / source
+        driver.open_source(original)
+        driver.save(path, flatten=False)
+        expected, actual = png_pair(original, path)
+        visible, hidden = identity_counts(expected.getdata(), actual.getdata())
+        driver.step(f"identity {source}: {visible} visible mismatches, "
+                    f"{hidden} alpha-0 pixels with changed RGB")
+        if visible:
+            return 1
+
+    folder = out / "fx"
+    folder.mkdir(exist_ok=True)
+    with (folder / "effects.md").open("w", encoding="utf-8") as table:
+        print("# Paint.NET effect controls", file=table)
+        previous_item = None
+        for job in exports:
+            driver.open_source(fixtures / job.source)
+            if job.item != previous_item:
+                print(f"\n## {job.item}\n", file=table)
+                print("| File | Label | Value | Minimum | Maximum |", file=table)
+                print("| --- | --- | ---: | ---: | ---: |", file=table)
+                previous_item = job.item
+            driver.apply_effect(job, table)
+            driver.save(folder / job.filename, flatten=False)
+            driver.undo_effect()
+    return 0
+
+
+def run(driver, fixtures, out, effect_fixtures=None):
     checks = out / "selfcheck"
     checks.mkdir(exist_ok=True)
     exports = jobs()
@@ -102,6 +180,8 @@ def run(driver, fixtures, out):
         driver.step("self-check failed")
         return 1
     driver.step("self-check passed")
+    if effect_fixtures is not None:
+        return run_effects(driver, effect_fixtures, out)
     for job in exports:
         if len(job.layers) == 3:
             driver.export(job, out / job.filename)
@@ -165,6 +245,54 @@ def choose_blend_mode(dialog, mode, write=print):
         if selected == mode:
             return
     raise RuntimeError(f"expected blend mode {mode!r}, saw {seen!r}")
+
+
+def menu_name(name):
+    return re.sub(r"\.\.\.|[…/\s]", "", name).casefold()
+
+
+def effect_controls(dialog):
+    """Pair each text label with the following numeric box, skipping sliders."""
+    controls = []
+    label = None
+    for child in dialog.descendants():
+        kind = child.element_info.control_type
+        if kind == "Text":
+            label = child.window_text().strip() or label
+        elif label and kind in ("Spinner", "Edit"):
+            controls.append((label, child, child.iface_range_value))
+            label = None
+    if not controls:
+        raise LookupError("no labelled numeric controls")
+    return controls
+
+
+def configure_effect(dialog, job, table):
+    controls = effect_controls(dialog)
+    for label, _, bounds in controls:
+        print(f"| `{job.filename}` | {label} | {bounds.CurrentValue} | "
+              f"{bounds.CurrentMinimum} | {bounds.CurrentMaximum} |", file=table)
+    table.flush()
+
+    for key, setting in job.settings.items():
+        for label, box, bounds in controls:
+            if label.casefold().startswith(key.casefold()):
+                break
+        else:
+            raise LookupError(f"missing numeric control for {key!r}")
+        if setting == "min":
+            value = bounds.CurrentMinimum
+        elif setting == "max":
+            value = bounds.CurrentMaximum
+        else:
+            value = setting
+        box.click_input()
+        box.type_keys("^a")
+        box.type_keys(str(int(value)) if int(value) == value else str(value))
+        box.type_keys("{TAB}")
+        actual = bounds.CurrentValue
+        if actual != value:
+            raise RuntimeError(f"{key} is {actual}, expected {value}")
 
 
 class PaintNet:
@@ -238,7 +366,8 @@ class PaintNet:
         with self.action(f"open {bottom.source}"):
             self.app.start(command, timeout=TIMEOUT)
         with self.action("wait for main window"):
-            main = self.app.window(title_re=r"(?i).*bottom\.png.*paint\.net.*")
+            name = re.escape(Path(bottom.source).name)
+            main = self.app.window(title_re=rf"(?i).*{name}.*paint\.net.*")
             main.wait("ready", timeout=TIMEOUT)
             # Save As changes the title.
             self.main_handle = main.handle
@@ -526,7 +655,75 @@ class PaintNet:
             dialog.child_window(title="OK", control_type="Button").click_input()
             self.wait_closed(title)
 
-    def save(self, path):
+    def open_source(self, path):
+        source = str(path.resolve())
+        if self.sources != (source,):
+            self.close()
+            self.open(Layer(source))
+            self.sources = (source,)
+
+    def effect_close_prompt(self, previous):
+        deadline = time.monotonic() + TIMEOUT
+        while self.app.is_process_running():
+            try:
+                if self.dialog_snapshot() - previous:
+                    return True
+            except Exception:
+                if self.app.is_process_running():
+                    raise
+                return False
+            if time.monotonic() >= deadline:
+                raise TimeoutError("waiting for Paint.NET exit or discard prompt")
+            time.sleep(0.2)
+        return False
+
+    def click_menu(self, name):
+        target = menu_name(name)
+        deadline = time.monotonic() + TIMEOUT
+        with self.action(f"click menu item {name}"):
+            while True:
+                names = []
+                for window in self.app.windows():
+                    for item in window.descendants(control_type="MenuItem"):
+                        if not item.is_visible():
+                            continue
+                        text = item.window_text()
+                        names.append(text)
+                        if menu_name(text) == target and item.is_enabled():
+                            item.click_input()
+                            return
+                if time.monotonic() >= deadline:
+                    self.write(f"available menu items: {names!r}")
+                    raise LookupError(f"missing menu item {name!r}")
+                time.sleep(0.2)
+
+    def apply_effect(self, job, table):
+        self.main.wait("ready", timeout=TIMEOUT)
+        self.main.set_focus()
+        previous = self.dialog_snapshot()
+        for name in (*job.menu, job.item):
+            self.click_menu(name)
+        dialog = self.wait_dialog(".*", previous=previous, description=job.item)
+        with self.action(f"configure {job.filename}"):
+            dialog.wait("ready", timeout=TIMEOUT)
+            title = dialog.window_text()
+            try:
+                configure_effect(dialog, job, table)
+                dialog.child_window(title="OK", control_type="Button").click_input()
+            except Exception:
+                try:
+                    with redirect_stdout(self.log):
+                        dialog.print_control_identifiers()
+                except Exception:
+                    self.write(traceback.format_exc())
+                raise
+            self.wait_closed(title)
+
+    def undo_effect(self):
+        with self.action("Ctrl+Z to undo effect"):
+            self.main.type_keys("^z")
+
+    def save(self, path, flatten=True):
         from pywinauto.timings import wait_until
 
         try:
@@ -557,12 +754,14 @@ class PaintNet:
             title = config.window_text()
             ok.click_input()
             self.wait_closed(title)
-        self.confirm("Flatten", previous)
-        with self.action("wait for flattened PNG"):
+        if flatten:
+            self.confirm("Flatten", previous)
+        with self.action("wait for flattened PNG" if flatten else "wait for PNG"):
             wait_until(TIMEOUT, 0.2, lambda: path.is_file() and path.name in self.main.window_text())
             self.main.wait("ready", timeout=TIMEOUT)
-        with self.action("Ctrl+Z to undo flatten"):
-            self.main.type_keys("^z")
+        if flatten:
+            with self.action("Ctrl+Z to undo flatten"):
+                self.main.type_keys("^z")
 
     def export(self, job, path):
         sources = tuple(layer.source for layer in job.layers)
@@ -587,7 +786,9 @@ class PaintNet:
         previous = self.dialog_snapshot()
         with self.action("close Paint.NET without saving"):
             self.main.type_keys("%{F4}")
-        self.confirm(r"Don['’]t Save|Discard", previous)
+        # A single-layer identity Save As leaves a clean document and exits directly.
+        if len(self.sources) != 1 or self.effect_close_prompt(previous):
+            self.confirm(r"Don['’]t Save|Discard", previous)
         with self.action("wait for Paint.NET exit"):
             self.app.wait_for_process_exit(timeout=TIMEOUT)
         self.app = None
@@ -602,14 +803,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("pdn", "fixtures", "out"):
         parser.add_argument("--" + name, required=True, type=Path)
+    parser.add_argument("--set", choices=("blend", "effects"), default="blend")
+    parser.add_argument("--effect-fixtures", type=Path)
     args = parser.parse_args()
+    effects = None
+    if args.set == "effects":
+        if args.effect_fixtures is None:
+            parser.error("--set effects requires --effect-fixtures")
+        effects = args.effect_fixtures.resolve()
     out = args.out.resolve()
     fixtures = args.fixtures.resolve()
     out.mkdir(parents=True, exist_ok=True)
     with (out / "log.txt").open("w", encoding="utf-8") as log:
         driver = PaintNet(args.pdn, fixtures, log)
         try:
-            result = run(driver, fixtures, out)
+            result = run(driver, fixtures, out, effects)
             driver.close()
             return result
         except Exception:
