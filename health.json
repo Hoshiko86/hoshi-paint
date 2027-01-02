@@ -1,7 +1,7 @@
 {
- "generated": "2027-01-02T10:05:53+00:00",
+ "generated": "2027-01-02T11:06:16+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "sha": "19a1807",
+ "sha": "420b405",
  "metrics": {
   "coverage": {
    "crates": [
@@ -63,10 +63,10 @@
     {
      "kind": "Tooling",
      "what": "xtask and scripts/ tests",
-     "count": 289
+     "count": 294
     }
    ],
-   "total": 1961,
+   "total": 1966,
    "ci": {
     "executed": 1728,
     "failures": 0,
@@ -517,14 +517,14 @@
    "done_percent": 43.6,
    "as_of": "2026-12-30",
    "doc_changed": "2026-12-30T23:42:10Z",
-   "merged_since": 19,
+   "merged_since": 20,
    "ok": true
   },
   "issues": {
    "quality": {
-    "issues": 474,
+    "issues": 475,
     "with_questions": 60,
-    "percent_clean": 87.3,
+    "percent_clean": 87.4,
     "questions": 73,
     "owner_pings": 26,
     "worst": [
@@ -591,8 +591,8 @@
     ]
    },
    "cycle": {
-    "closed": 334,
-    "median_hours": 0.8,
+    "closed": 335,
+    "median_hours": 0.79,
     "p85_hours": 3.96,
     "in_progress": [
      {
@@ -609,16 +609,6 @@
      }
     ],
     "recent": [
-     {
-      "number": 1248,
-      "title": "[OPEN-2] Open files in the background with Cancel",
-      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1248",
-      "questions": 0,
-      "owner_pings": 0,
-      "started": "2026-12-29T02:24:39+00:00",
-      "closed": "2026-12-29T07:05:31+00:00",
-      "cycle_hours": 4.68
-     },
      {
       "number": 1282,
       "title": "[SHAPES-4] A / Shift+A cycle the shapes; kind changes stick during a drag",
@@ -908,6 +898,16 @@
       "started": "2027-01-02T09:23:31+00:00",
       "closed": "2027-01-02T09:38:27+00:00",
       "cycle_hours": 0.25
+     },
+     {
+      "number": 1386,
+      "title": "[REF-18] Paint.NET driver: find effect dialog controls, and dump them fully when not found",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1386",
+      "questions": 0,
+      "owner_pings": 0,
+      "started": "2027-01-02T10:27:06+00:00",
+      "closed": "2027-01-02T10:42:52+00:00",
+      "cycle_hours": 0.26
      }
     ]
    },
@@ -927,7 +927,7 @@
       {
        "platform": "macOS",
        "count": 107,
-       "delay_minutes": 4056.8
+       "delay_minutes": 4058.7
       }
      ]
     },
@@ -975,9 +975,9 @@
     "last": "success"
    },
    "together": {
-    "merges": 290,
+    "merges": 291,
     "unseen": 118,
-    "percent": 40.7,
+    "percent": 40.5,
     "unknown": 0,
     "breaks": 2,
     "recent": [
@@ -1072,14 +1072,14 @@
   "reviews": {
    "first_pass": {
     "reviewed": 302,
-    "ready_first": 285,
-    "percent": 94.4
+    "ready_first": 286,
+    "percent": 94.7
    },
    "stuck": {
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.24,
-    "merged": 294
+    "merged": 295
    },
    "ok": true
   },
@@ -9569,9 +9569,9 @@
   },
   "defects": {
    "window_days": 90,
-   "bugs": 29,
+   "bugs": 30,
    "merged_prs": 496,
-   "per_10_prs": 0.58,
+   "per_10_prs": 0.6,
    "open": [],
    "ok": true
   },
@@ -9586,14 +9586,14 @@
       "title": "A deadlock can stop a D-Bus service from answering calls"
      },
      {
-      "id": "RUSTSEC-2026-0724",
-      "crate": "zbus",
-      "title": "A message with an unknown header field can cut a program off from D-Bus"
-     },
-     {
       "id": "RUSTSEC-2026-0740",
       "crate": "zbus",
       "title": "One message can cut a program off from D-Bus or use up its memory"
+     },
+     {
+      "id": "RUSTSEC-2026-0724",
+      "crate": "zbus",
+      "title": "A message with an unknown header field can cut a program off from D-Bus"
      },
      {
       "id": "RUSTSEC-2026-0741",
@@ -9912,25 +9912,25 @@
   },
   "spend": {
    "window_days": 30,
-   "issues_closed": 334,
+   "issues_closed": 335,
    "configured": true,
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 533.76,
+     "usd": 534.66,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 259.93
+       "usd": 260.29
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 189.5
+       "usd": 189.74
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 82.88
+       "usd": 83.16
       },
       {
        "item": "gpt-6.3-astra, input",
@@ -9961,7 +9961,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 600
+     "runs": 601
     },
     "anthropic": {
      "billing": "subscription",
@@ -9989,7 +9989,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 635,
+     "runs": 636,
      "price_since": "2026-12-21",
      "price_age_days": 12,
      "price_stale": false
@@ -10005,9 +10005,9 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 378,
-     "tokens": 15780513,
-     "usd": 340.07
+     "runs": 379,
+     "tokens": 15823849,
+     "usd": 340.99
     },
     {
      "provider": "openai",
@@ -10015,7 +10015,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 83,
      "tokens": 2364506,
-     "usd": 50.96
+     "usd": 50.95
     },
     {
      "provider": "google",
@@ -10031,7 +10031,7 @@
      "label": "Auditor: independent audit (OpenAI)",
      "runs": 139,
      "tokens": 6623141,
-     "usd": 142.73
+     "usd": 142.72
     },
     {
      "provider": "google",
@@ -10045,7 +10045,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 524,
+     "runs": 525,
      "tokens": null,
      "usd": null
     },
@@ -10197,14 +10197,14 @@
     },
     {
      "date": "2027-01-02",
-     "usd": 9.75
+     "usd": 10.65
     }
    ],
    "complete": true,
-   "usd_30d": 618.64,
-   "usd_7d": 189.49,
+   "usd_30d": 619.54,
+   "usd_7d": 190.39,
    "usd_per_issue": 1.85,
-   "openai_tokens": 24768160,
+   "openai_tokens": 24811496,
    "ok": true
   },
   "throughput": {
@@ -10311,13 +10311,13 @@
     },
     {
      "week": "2026-12-28",
-     "codex": 41,
+     "codex": 42,
      "claude": 16,
      "owner": 0,
-     "issues_closed": 41,
+     "issues_closed": 42,
      "questions": 5,
-     "merged": 57,
-     "median_cycle_hours": 0.98,
+     "merged": 58,
+     "median_cycle_hours": 0.95,
      "partial": true
     }
    ],
@@ -10576,7 +10576,7 @@
     },
     {
      "date": "2027-01-02",
-     "merged": 5
+     "merged": 6
     }
    ],
    "best_weeks": [
@@ -10590,11 +10590,11 @@
     "2026-12-07"
    ],
    "totals": {
-    "merged": 690,
-    "codex": 460,
+    "merged": 691,
+    "codex": 461,
     "claude": 209,
     "owner": 21,
-    "issues_closed": 470,
+    "issues_closed": 471,
     "per_active_day": 17.7,
     "active_days": 39,
     "days": 64

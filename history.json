@@ -924,19 +924,19 @@
  {
   "date": "2027-01-02",
   "coverage": 95.18,
-  "tests": 1961,
+  "tests": 1966,
   "mutation_score": 89.7,
   "parity": 55.1,
-  "issues_clean": 87.3,
-  "cycle_median_hours": 0.8,
+  "issues_clean": 87.4,
+  "cycle_median_hours": 0.79,
   "flaky_percent": 0.2,
   "runner_wait_percent": 10.7,
   "main_green": 95.2,
-  "first_pass": 94.4,
+  "first_pass": 94.7,
   "owner_inbox": 3,
-  "spend_7d": 189.49,
+  "spend_7d": 190.39,
   "visitors_14d": 189,
-  "merged_week": 57,
+  "merged_week": 58,
   "stars": 0
  }
 ]
