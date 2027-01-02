@@ -21,31 +21,9 @@
    }
   ]
  },
- "generated": "2027-01-01T22:05:50+00:00",
+ "generated": "2027-01-02T00:05:51+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 0,
- "rows": [
-  {
-   "issue": 1363,
-   "title": "SELFIX-2: Selection drags reserve memory before transforming",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1363",
-   "pr": 1364,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1364",
-   "phase": "merged",
-   "label": "Merged",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 858,
-   "elapsed_seconds": 858,
-   "started": "2026-12-31T22:01:01+00:00",
-   "finished": "2026-12-31T22:15:19+00:00",
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1364"
-  }
- ]
+ "rows": []
 }
