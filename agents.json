@@ -6,9 +6,22 @@
   "held": [],
   "main_red": false,
   "codex_running": 0,
-  "merge_line": []
+  "merge_line": [
+   {
+    "pr": 1365,
+    "title": "Reviews: judge a fixed diff and read trusted instructions only",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1365",
+    "stage": "review",
+    "waits": "Waiting for Claude's review",
+    "auto": false,
+    "opened": "2027-01-02T07:42:11Z",
+    "since": "2027-01-02T07:42:15Z",
+    "runner_wait_since": null,
+    "blocks": []
+   }
+  ]
  },
- "generated": "2027-01-02T07:41:17+00:00",
+ "generated": "2027-01-02T07:41:56+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 0,
