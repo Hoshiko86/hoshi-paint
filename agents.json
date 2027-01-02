@@ -1,21 +1,21 @@
 {
  "pipeline": {
-  "slots_used": 1,
+  "slots_used": 0,
   "slots": 4,
   "up_next": [],
   "held": [],
   "main_red": false,
-  "codex_running": 1,
+  "codex_running": 0,
   "merge_line": [
    {
     "pr": 1383,
     "title": "[REF-17] Paint.NET driver: wait out Paint.NET exit when a clean document closes without a prompt",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1383",
     "stage": "ci",
-    "waits": "CI running: merge-after-review / gate",
+    "waits": "CI running: merge-after-review / merge",
     "auto": true,
     "opened": "2027-01-02T09:35:55Z",
-    "since": "2027-01-02T09:36:48Z",
+    "since": "2027-01-02T09:37:56Z",
     "runner_wait_since": null,
     "blocks": []
    },
@@ -45,9 +45,9 @@
    }
   ]
  },
- "generated": "2027-01-02T09:36:43+00:00",
+ "generated": "2027-01-02T09:37:35+00:00",
  "repo": "Hoshiko86/hoshi-paint",
- "agents_working": 0,
+ "agents_working": 1,
  "active": 2,
  "rows": [
   {
@@ -56,20 +56,20 @@
    "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1378",
    "pr": 1380,
    "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1380",
-   "phase": "starting",
-   "label": "Starting Codex",
-   "agent": false,
+   "phase": "fixing",
+   "label": "Codex is fixing review findings",
+   "agent": true,
    "questions": 0,
    "answers": 0,
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 2359,
-   "elapsed_seconds": 2769,
+   "active_seconds": 2403,
+   "elapsed_seconds": 2821,
    "started": "2027-01-02T08:50:34+00:00",
    "finished": null,
    "run_started": "2027-01-02T09:36:51Z",
-   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/53279351280"
+   "link": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/53279352035"
   },
   {
    "issue": 1382,
@@ -85,8 +85,8 @@
    "attempts": 0,
    "fix_rounds": 0,
    "audit": null,
-   "active_seconds": 48,
-   "elapsed_seconds": 48,
+   "active_seconds": 100,
+   "elapsed_seconds": 100,
    "started": "2027-01-02T09:35:55+00:00",
    "finished": null,
    "run_started": "2027-01-02T09:35:58Z",
