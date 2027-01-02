@@ -135,7 +135,7 @@ Status lives in GitHub issues (`codex-task` label); this list is the plan.
   and commit → job runner → controller API → dialog → Adjustments menu.
 - **Canvas performance (ADR 0013):** done: baseline (#407), tile signatures +
   `composite_tile` (#434), controller `CompositeCache` (#479), desktop on
-  the cache + memory cap (#488). Next: FP32 span → GPU Slint renderer ADR
+  the cache + memory cap (#488), FP32 span (#1369). Next: GPU Slint renderer ADR
   (femtovg/skia) → wgpu evaluation. #12 needs the owner's reference hardware.
 - **Release (ADR 0014):** done: license gate (#430), TRADEMARKS + DCO (#427),
   tag-driven unsigned release workflow (slice 2, #440). Next: macOS signing →
