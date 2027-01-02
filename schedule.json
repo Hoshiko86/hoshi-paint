@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-02T08:29:31+00:00",
+ "generated": "2027-01-02T08:30:25+00:00",
  "timezone": "America/Chicago",
  "jobs": [
   {
@@ -55,21 +55,21 @@
    "what": "Refreshes the live Codex view. Also runs whenever an agent or CI run starts or ends.",
    "schedule": "Every 15 minutes",
    "next": [
-    "2027-01-02T08:30+00:00",
     "2027-01-02T08:45+00:00",
     "2027-01-02T09:00+00:00",
     "2027-01-02T09:15+00:00",
     "2027-01-02T09:30+00:00",
     "2027-01-02T09:45+00:00",
     "2027-01-02T10:00+00:00",
-    "2027-01-02T10:15+00:00"
+    "2027-01-02T10:15+00:00",
+    "2027-01-02T10:30+00:00"
    ],
    "last": {
-    "at": "2027-01-02T08:29:20Z",
+    "at": "2027-01-02T08:30:22Z",
     "status": "completed",
     "conclusion": "cancelled",
     "event": "workflow_run",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/53272393388"
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/53272498418"
    }
   },
   {
@@ -80,21 +80,21 @@
    "what": "Starts the next queued Codex task when a slot is free. Also runs after every merge and Codex run.",
    "schedule": "Every 15 minutes",
    "next": [
-    "2027-01-02T08:30+00:00",
     "2027-01-02T08:45+00:00",
     "2027-01-02T09:00+00:00",
     "2027-01-02T09:15+00:00",
     "2027-01-02T09:30+00:00",
     "2027-01-02T09:45+00:00",
     "2027-01-02T10:00+00:00",
-    "2027-01-02T10:15+00:00"
+    "2027-01-02T10:15+00:00",
+    "2027-01-02T10:30+00:00"
    ],
    "last": {
-    "at": "2027-01-02T08:22:50Z",
+    "at": "2027-01-02T08:29:49Z",
     "status": "completed",
     "conclusion": "success",
-    "event": "workflow_dispatch",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/53271729924"
+    "event": "issues",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/53272436301"
    }
   },
   {
@@ -124,14 +124,14 @@
    "what": "Times the most used tools in a release build and adds the night to the dashboard's Speed card. Advisory, not a merge gate.",
    "schedule": "Daily at 2:30 AM",
    "next": [
-    "2027-01-02T08:30+00:00",
     "2027-01-03T08:30+00:00",
     "2027-01-04T08:30+00:00",
     "2027-01-05T08:30+00:00",
     "2027-01-06T08:30+00:00",
     "2027-01-07T08:30+00:00",
     "2027-01-08T08:30+00:00",
-    "2027-01-09T08:30+00:00"
+    "2027-01-09T08:30+00:00",
+    "2027-01-10T08:30+00:00"
    ],
    "last": {
     "at": "2027-01-01T16:50:20Z",
