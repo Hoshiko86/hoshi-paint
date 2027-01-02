@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-02T07:45:03+00:00",
+ "generated": "2027-01-02T07:45:37+00:00",
  "timezone": "America/Chicago",
  "jobs": [
   {
@@ -65,11 +65,11 @@
     "2027-01-02T09:45+00:00"
    ],
    "last": {
-    "at": "2027-01-02T07:44:55Z",
+    "at": "2027-01-02T07:45:31Z",
     "status": "completed",
     "conclusion": "cancelled",
     "event": "workflow_run",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/53267900604"
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/53267966815"
    }
   },
   {
@@ -90,11 +90,11 @@
     "2027-01-02T09:45+00:00"
    ],
    "last": {
-    "at": "2027-01-02T07:41:15Z",
+    "at": "2027-01-02T07:45:13Z",
     "status": "completed",
     "conclusion": "success",
-    "event": "workflow_run",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/53267540186"
+    "event": "issues",
+    "url": "https://github.com/Hoshiko86/hoshi-paint/actions/runs/53267934206"
    }
   },
   {
