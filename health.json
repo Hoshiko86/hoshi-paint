@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-02T07:06:05+00:00",
+ "generated": "2027-01-02T08:05:52+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "sha": "eb1db47",
  "metrics": {
@@ -522,9 +522,9 @@
   },
   "issues": {
    "quality": {
-    "issues": 469,
+    "issues": 471,
     "with_questions": 60,
-    "percent_clean": 87.2,
+    "percent_clean": 87.3,
     "questions": 73,
     "owner_pings": 26,
     "worst": [
@@ -594,7 +594,20 @@
     "closed": 331,
     "median_hours": 0.8,
     "p85_hours": 3.96,
-    "in_progress": [],
+    "in_progress": [
+     {
+      "number": 1369,
+      "title": "BLEND-2: FP32 cross-layer compositing, rounded once (ADR 0004 slice 2)",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1369",
+      "started": "2027-01-02T07:45:25+00:00"
+     },
+     {
+      "number": 1368,
+      "title": "[REF-16] Paint.NET driver: export Sharpen, Highlights / Shadows, Exposure and Temperature / Tint references",
+      "url": "https://github.com/Hoshiko86/hoshi-paint/issues/1368",
+      "started": "2027-01-02T07:45:22+00:00"
+     }
+    ],
     "recent": [
      {
       "number": 1237,
@@ -1016,7 +1029,7 @@
     "last_break": "2026-12-21T21:19:05Z",
     "window_days": 30
    },
-   "red_first_try": 223,
+   "red_first_try": 224,
    "minutes": [
     {
      "job": "Linux",
@@ -1058,21 +1071,51 @@
   },
   "reviews": {
    "first_pass": {
-    "reviewed": 301,
-    "ready_first": 284,
+    "reviewed": 302,
+    "ready_first": 285,
     "percent": 94.4
    },
    "stuck": {
     "open": [],
     "count": 0,
     "median_ready_to_merge_hours": 0.24,
-    "merged": 294
+    "merged": 293
    },
    "ok": true
   },
   "auditor": {
    "window_days": 90,
    "audits": [
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1370#issuecomment-8302062029",
+     "result": "evaluated",
+     "commit": "37de6dc973fdce5a0e2c4e496525f9304fc23e61",
+     "tokens": 46506,
+     "date": "2027-01-02T07:46:19Z",
+     "number": 1370,
+     "title": "Paint.NET references: add an effects set",
+     "findings": 2
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1365#issuecomment-8302055027",
+     "result": "evaluated",
+     "commit": "a88d7d8c100a0cc995f6a93ca0bd87b9e862cc7a",
+     "tokens": 77429,
+     "date": "2027-01-02T07:45:54Z",
+     "number": 1365,
+     "title": "Reviews: judge a fixed diff and read trusted instructions only",
+     "findings": 4
+    },
+    {
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1365#issuecomment-8302020415",
+     "result": "evaluated",
+     "commit": "7146d5f96feca9bc4804f47c0e0c74f9887af3cc",
+     "tokens": 54905,
+     "date": "2027-01-02T07:43:43Z",
+     "number": 1365,
+     "title": "Reviews: judge a fixed diff and read trusted instructions only",
+     "findings": 4
+    },
     {
      "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1338#issuecomment-8238894137",
      "result": "evaluated",
@@ -2394,24 +2437,24 @@
      "findings": 6
     }
    ],
-   "evaluated": 132,
+   "evaluated": 135,
    "not_evaluated": 0,
    "severity": {
-    "high": 70,
-    "medium": 243,
-    "low": 111
+    "high": 74,
+    "medium": 246,
+    "low": 114
    },
    "novelty": {
-    "new_valid": 398,
+    "new_valid": 407,
     "new_invalid": 6,
-    "already_known": 20,
+    "already_known": 21,
     "unclear": 0
    },
    "dispositions": {
-    "accepted": 241,
+    "accepted": 245,
     "resolved": 2,
     "declined": 15,
-    "deferred": 166
+    "deferred": 172
    },
    "deferred_unfiled": 0,
    "owner_held": 0,
@@ -4007,9 +4050,165 @@
     {
      "id": "F3",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1338#issuecomment-8238894137"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1365#issuecomment-8302020415"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1365#issuecomment-8302020415"
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1365#issuecomment-8302020415"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1365#issuecomment-8302055027"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1365#issuecomment-8302055027"
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1365#issuecomment-8302055027"
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1365#issuecomment-8302055027"
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1370#issuecomment-8302062029"
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1370#issuecomment-8302062029"
     }
    ],
    "findings": [
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1370#issuecomment-8302062029",
+     "number": 1370,
+     "title": "Paint.NET references: add an effects set",
+     "date": "2027-01-02T07:46:19Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1374,
+     "owner": false,
+     "summary": "The effects publish step only counts eleven fx-*.png files, so a renamed or extra PNG can stand in for a missing reference, and obsolete fixtures from earlier runs are never removed."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1370#issuecomment-8302062029",
+     "number": 1370,
+     "title": "Paint.NET references: add an effects set",
+     "date": "2027-01-02T07:46:19Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "The commit message and PR title say Paint.NET 5.2 even when the dispatch `version` input names another release, so the recorded provenance can be wrong."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1365#issuecomment-8302055027",
+     "number": 1365,
+     "title": "Reviews: judge a fixed diff and read trusted instructions only",
+     "date": "2027-01-02T07:45:54Z",
+     "severity": "high",
+     "disposition": "deferred",
+     "issue": 1371,
+     "owner": false,
+     "summary": "The reviewer jobs allow unrestricted `Bash(gh api:*)` with a write-capable token, so injected instructions in reviewed content could POST a commit status and make the PR look ready to auto-merge."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1365#issuecomment-8302055027",
+     "number": 1365,
+     "title": "Reviews: judge a fixed diff and read trusted instructions only",
+     "date": "2027-01-02T07:45:54Z",
+     "severity": "high",
+     "disposition": "deferred",
+     "issue": 1372,
+     "owner": false,
+     "summary": "The review compares against the base SHA at review time. A PR retargeted to main keeps its head SHA, so the old verdict still passes agent-merge and the merged diff is one that was never reviewed."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1365#issuecomment-8302055027",
+     "number": 1365,
+     "title": "Reviews: judge a fixed diff and read trusted instructions only",
+     "date": "2027-01-02T07:45:54Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1373,
+     "owner": false,
+     "summary": "The architect job has no `prompt` input, so the action's tag mode checks out the PR head after our checkout of main. Unreviewed PR files then sit in a workspace that can write docs and push claude/* branches."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1365#issuecomment-8302055027",
+     "number": 1365,
+     "title": "Reviews: judge a fixed diff and read trusted instructions only",
+     "date": "2027-01-02T07:45:54Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "`gh pr checks` follows the live head. A push during the review lets the reviewer blame the pinned comparison for another commit's CI failure."
+    },
+    {
+     "id": "F1",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1365#issuecomment-8302020415",
+     "number": 1365,
+     "title": "Reviews: judge a fixed diff and read trusted instructions only",
+     "date": "2027-01-02T07:43:43Z",
+     "severity": "high",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "The architect job's checkout has no `ref`, so on pull_request_review_comment it checks out the PR merge ref and loads PR-controlled CLAUDE.md/AGENTS.md/.claude settings into a job with contents: write."
+    },
+    {
+     "id": "F2",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1365#issuecomment-8302020415",
+     "number": 1365,
+     "title": "Reviews: judge a fixed diff and read trusted instructions only",
+     "date": "2027-01-02T07:43:43Z",
+     "severity": "high",
+     "disposition": "deferred",
+     "issue": 1366,
+     "owner": false,
+     "summary": "The verdict is bound to the head SHA only, so retargeting a stacked PR to main keeps the same head but widens the diff, and auto-merge accepts a verdict that covered a smaller diff."
+    },
+    {
+     "id": "F3",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1365#issuecomment-8302020415",
+     "number": 1365,
+     "title": "Reviews: judge a fixed diff and read trusted instructions only",
+     "date": "2027-01-02T07:43:43Z",
+     "severity": "medium",
+     "disposition": "deferred",
+     "issue": 1367,
+     "owner": false,
+     "summary": "Unrestricted `Bash(gh api:*)` lets the review agents read the live diff and make authenticated writes under the job's issue, PR and status permissions."
+    },
+    {
+     "id": "F4",
+     "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1365#issuecomment-8302020415",
+     "number": 1365,
+     "title": "Reviews: judge a fixed diff and read trusted instructions only",
+     "date": "2027-01-02T07:43:43Z",
+     "severity": "low",
+     "disposition": "accepted",
+     "issue": null,
+     "owner": false,
+     "summary": "Model selection re-reads the live base SHA, so a base change between the reads can make the sensitive-path check examine a different comparison from the one the reviewer saw."
+    },
     {
      "id": "F1",
      "audit": "https://github.com/Hoshiko86/hoshi-paint/pull/1338#issuecomment-8238894137",
@@ -9105,11 +9304,11 @@
    "count": 2,
    "items": [
     {
-     "number": 1330,
-     "title": "Merge gate: accepted audit findings stay open from the audit's own record",
-     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1330",
+     "number": 1365,
+     "title": "Reviews: judge a fixed diff and read trusted instructions only",
+     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1365",
      "kind": "PR",
-     "since": "2026-12-30T21:21:39Z"
+     "since": "2027-01-02T07:42:11Z"
     },
     {
      "number": 12,
@@ -9124,7 +9323,7 @@
   "defects": {
    "window_days": 90,
    "bugs": 28,
-   "merged_prs": 497,
+   "merged_prs": 496,
    "per_10_prs": 0.56,
    "open": [],
    "ok": true
@@ -9464,20 +9663,20 @@
    "providers": {
     "openai": {
      "billing": "metered",
-     "usd": 524.01,
+     "usd": 527.38,
      "connected": true,
      "line_items": [
       {
        "item": "gpt-6.3-astra, cache writes",
-       "usd": 254.8
+       "usd": 256.21
       },
       {
        "item": "gpt-6.3-astra, cached input",
-       "usd": 186.35
+       "usd": 187.65
       },
       {
        "item": "gpt-6.3-astra, output",
-       "usd": 81.42
+       "usd": 82.07
       },
       {
        "item": "gpt-6.3-astra, input",
@@ -9508,7 +9707,7 @@
        "usd": 0.0
       }
      ],
-     "runs": 587
+     "runs": 592
     },
     "anthropic": {
      "billing": "subscription",
@@ -9536,7 +9735,7 @@
      },
      "credits_basis": "used this month",
      "credits_usd": 63.36,
-     "runs": 624,
+     "runs": 628,
      "price_since": "2026-12-21",
      "price_age_days": 12,
      "price_stale": false
@@ -9552,9 +9751,9 @@
      "provider": "openai",
      "role": "implement",
      "label": "Codex: implement an issue",
-     "runs": 374,
-     "tokens": 15582604,
-     "usd": 339.21
+     "runs": 376,
+     "tokens": 15706937,
+     "usd": 339.84
     },
     {
      "provider": "openai",
@@ -9562,7 +9761,7 @@
      "label": "Codex: fix a PR after review",
      "runs": 81,
      "tokens": 2282260,
-     "usd": 49.68
+     "usd": 49.38
     },
     {
      "provider": "google",
@@ -9576,9 +9775,9 @@
      "provider": "openai",
      "role": "audit",
      "label": "Auditor: independent audit (OpenAI)",
-     "runs": 132,
-     "tokens": 6206720,
-     "usd": 135.11
+     "runs": 135,
+     "tokens": 6385560,
+     "usd": 138.16
     },
     {
      "provider": "google",
@@ -9592,7 +9791,7 @@
      "provider": "anthropic",
      "role": "review",
      "label": "Claude: first PR review",
-     "runs": 514,
+     "runs": 518,
      "tokens": null,
      "usd": null
     },
@@ -9744,14 +9943,14 @@
     },
     {
      "date": "2027-01-02",
-     "usd": 0
+     "usd": 3.37
     }
    ],
    "complete": true,
-   "usd_30d": 608.89,
-   "usd_7d": 179.74,
-   "usd_per_issue": 1.84,
-   "openai_tokens": 24071584,
+   "usd_30d": 612.26,
+   "usd_7d": 183.11,
+   "usd_per_issue": 1.85,
+   "openai_tokens": 24374757,
    "ok": true
   },
   "throughput": {
