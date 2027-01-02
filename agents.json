@@ -6,22 +6,9 @@
   "held": [],
   "main_red": false,
   "codex_running": 0,
-  "merge_line": [
-   {
-    "pr": 1330,
-    "title": "Merge gate: accepted audit findings stay open from the audit's own record",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1330",
-    "stage": "draft",
-    "waits": "Draft",
-    "auto": false,
-    "opened": "2026-12-30T21:21:39Z",
-    "since": "2026-12-30T21:24:04Z",
-    "runner_wait_since": null,
-    "blocks": []
-   }
-  ]
+  "merge_line": []
  },
- "generated": "2027-01-02T06:29:45+00:00",
+ "generated": "2027-01-02T07:41:17+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
  "active": 0,
