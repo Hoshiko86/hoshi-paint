@@ -8,18 +8,6 @@
   "codex_running": 1,
   "merge_line": [
    {
-    "pr": 1376,
-    "title": "[REF-16] Paint.NET driver: export Sharpen, Highlights / Shadows, Exposure and Temperature / Tint references",
-    "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1376",
-    "stage": "merging",
-    "waits": "Ready: merges automatically",
-    "auto": true,
-    "opened": "2027-01-02T08:15:48Z",
-    "since": "2027-01-02T08:17:05Z",
-    "runner_wait_since": null,
-    "blocks": []
-   },
-   {
     "pr": 1377,
     "title": "Reviews: the model runs read-only; a separate job publishes its verdict",
     "url": "https://github.com/Hoshiko86/hoshi-paint/pull/1377",
@@ -33,32 +21,11 @@
    }
   ]
  },
- "generated": "2027-01-02T08:38:39+00:00",
+ "generated": "2027-01-02T08:43:29+00:00",
  "repo": "Hoshiko86/hoshi-paint",
  "agents_working": 0,
- "active": 1,
+ "active": 0,
  "rows": [
-  {
-   "issue": 1368,
-   "title": "[REF-16] Paint.NET driver: export Sharpen, Highlights / Shadows, Exposure and Temperature / Tint references",
-   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1368",
-   "pr": 1376,
-   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1376",
-   "phase": "review",
-   "label": "PR open, waiting for review",
-   "agent": false,
-   "questions": 0,
-   "answers": 0,
-   "attempts": 0,
-   "fix_rounds": 0,
-   "audit": null,
-   "active_seconds": 1170,
-   "elapsed_seconds": 1371,
-   "started": "2027-01-02T08:15:48+00:00",
-   "finished": null,
-   "run_started": null,
-   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1376"
-  },
   {
    "issue": 1369,
    "title": "BLEND-2: FP32 cross-layer compositing, rounded once (ADR 0004 slice 2)",
@@ -79,6 +46,27 @@
    "finished": "2027-01-02T08:22:47+00:00",
    "run_started": null,
    "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1375"
+  },
+  {
+   "issue": 1368,
+   "title": "[REF-16] Paint.NET driver: export Sharpen, Highlights / Shadows, Exposure and Temperature / Tint references",
+   "issue_url": "https://github.com/Hoshiko86/hoshi-paint/issues/1368",
+   "pr": 1376,
+   "pr_url": "https://github.com/Hoshiko86/hoshi-paint/pull/1376",
+   "phase": "merged",
+   "label": "Merged",
+   "agent": false,
+   "questions": 0,
+   "answers": 0,
+   "attempts": 0,
+   "fix_rounds": 0,
+   "audit": null,
+   "active_seconds": 1170,
+   "elapsed_seconds": 1438,
+   "started": "2027-01-02T08:15:48+00:00",
+   "finished": "2027-01-02T08:39:46+00:00",
+   "run_started": null,
+   "link": "https://github.com/Hoshiko86/hoshi-paint/pull/1376"
   }
  ]
 }
