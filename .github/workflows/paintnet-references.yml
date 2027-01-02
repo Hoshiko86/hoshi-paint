@@ -31,11 +31,14 @@ jobs:
   export:
     runs-on: windows-latest
     timeout-minutes: 30
+    outputs:
+      release: ${{ steps.install.outputs.release }}
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Download and install Paint.NET
+        id: install
         shell: pwsh
         env:
           VERSION: ${{ inputs.version }}
@@ -59,6 +62,7 @@ jobs:
           $exe = Get-ChildItem "$env:ProgramFiles\Paint.NET" -Filter paintdotnet.exe -Recurse | Select-Object -First 1
           if (-not $exe) { throw 'paintdotnet.exe not found after install' }
           "PDN_EXE=$($exe.FullName)" >> $env:GITHUB_ENV
+          "release=$($release.tag_name -replace '^v','')" >> $env:GITHUB_OUTPUT
       - name: UI driver and image tools (pinned)
         run: python -m pip install pywinauto==0.6.9 pillow==11.3.0
       - name: ffmpeg for the screen recording
@@ -108,6 +112,7 @@ jobs:
           BRANCH: paintnet-references/${{ github.run_id }}
           GH_TOKEN: ${{ github.token }}
           SET: ${{ inputs.set }}
+          RELEASE: ${{ needs.export.outputs.release }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -115,18 +120,29 @@ jobs:
           git switch -c "$BRANCH"
           if [ "$SET" = effects ]; then
             dest=crates/hoshi-core/tests/fixtures/effects/paintnet
-            ls exports/fx/fx-*.png exports/fx/effects.md
-            test "$(ls exports/fx/fx-*.png | wc -l)" -eq 11
+            # Must match the job table in scripts/paintnet_export.py (#1368).
+            expected="fx-exposure-max.png fx-exposure-min.png fx-highlights-max.png
+              fx-highlights-shadows-default.png fx-shadows-max.png fx-sharpen-default.png
+              fx-sharpen-max.png fx-temperature-max.png fx-temperature-min.png
+              fx-tint-max.png fx-tint-min.png"
+            want=$(printf '%s\n' $expected | sort)
+            got=$(cd exports/fx && ls fx-*.png | sort)
+            if [ "$want" != "$got" ]; then
+              echo "::error::effect exports differ from the expected list"; diff <(echo "$want") <(echo "$got") || true; exit 1
+            fi
+            test -s exports/fx/effects.md
             mkdir -p "$dest"
+            # Drop references from earlier runs so the fixtures match this run exactly.
+            rm -f "$dest"/fx-*.png "$dest/effects.md"
             cp exports/fx/fx-*.png exports/fx/effects.md "$dest/"
-            git add "$dest"/fx-*.png "$dest/effects.md"
-            message="Add Paint.NET 5.2 effect references (run $GITHUB_RUN_ID)"
+            git add -A "$dest"
+            message="Add Paint.NET $RELEASE effect references (run $GITHUB_RUN_ID)"
           else
             ls exports/pdn3-*.png
             test "$(ls exports/pdn3-*.png | wc -l)" -eq 6
             cp exports/pdn3-*.png crates/hoshi-core/tests/fixtures/blend/paintnet/
             git add crates/hoshi-core/tests/fixtures/blend/paintnet/pdn3-*.png
-            message="Add Paint.NET 5.2 three-layer blend references (run $GITHUB_RUN_ID)"
+            message="Add Paint.NET $RELEASE three-layer blend references (run $GITHUB_RUN_ID)"
           fi
           if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           git commit -q -m "$message"
@@ -139,6 +155,7 @@ jobs:
         env:
           BRANCH: ${{ steps.branch.outputs.branch }}
           SET: ${{ inputs.set }}
+          RELEASE: ${{ needs.export.outputs.release }}
         with:
           script: |
             const { owner, repo } = context.repo;
@@ -146,8 +163,8 @@ jobs:
             const compare = `${context.serverUrl}/${owner}/${repo}/compare/main...${process.env.BRANCH}`;
             const effects = process.env.SET === 'effects';
             const title = effects
-              ? 'Add Paint.NET 5.2 effect references'
-              : 'Add Paint.NET 5.2 three-layer blend references';
+              ? `Add Paint.NET ${process.env.RELEASE} effect references`
+              : `Add Paint.NET ${process.env.RELEASE} three-layer blend references`;
             const what = effects
               ? 'The eleven `fx-*.png` effect references and the dialog controls report `effects.md` (inputs and jobs in `crates/hoshi-core/tests/fixtures/effects/paintnet/README.md`),'
               : 'The six `pdn3-*.png` references from `docs/BLEND_REFERENCE.md` ("Three-layer references"),';
