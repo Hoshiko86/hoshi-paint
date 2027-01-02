@@ -108,11 +108,13 @@ pub fn blend_pixel(mode: BlendMode, backdrop: Color, source: Color, opacity: u8)
     )
 }
 
-fn unit(value: u8) -> f32 {
+/// Converts a byte to the unit interval.
+pub(crate) fn unit(value: u8) -> f32 {
     f32::from(value) / 255.0
 }
 
-fn quantize(value: f32) -> u8 {
+/// Rounds a normalized value half up and clamps it to a byte.
+pub(crate) fn quantize(value: f32) -> u8 {
     saturating_u8(f64::from((value * 255.0 + 0.5).floor().clamp(0.0, 255.0)))
 }
 

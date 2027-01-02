@@ -35,6 +35,7 @@ mod flood;
 mod paste;
 pub use color::Color;
 pub use flood::{Error as FloodError, FloodMode, Tolerance, ToleranceAlpha};
+mod composite;
 mod composite_tile;
 pub use composite_tile::TileSignature;
 pub mod geometry;
