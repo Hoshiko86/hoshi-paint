@@ -100,10 +100,10 @@ Status lives in GitHub issues (`codex-task` label); this list is the plan.
   no cap, Layers menu (#400), Merge Down and Top/Bottom (#450, #477), drag
   reordering (#512). Next: blend modes.
 - **Blend modes (ADR 0004):** done: `BlendMode` + formulas, exact against the
-  owner's Paint.NET references (#351); FP32 half-up rounding (#348). Waiting
-  on the owner's 3-layer exports (`middle.png`, #378) → FP32 span inside
-  ADR 0013's `composite_tile` → layer property → `.hoshi` V3 → Layer
-  Properties dropdown.
+  owner's Paint.NET references (#351); FP32 half-up rounding (#348); the
+  owner's 3-layer references (#378, PR 734); FP32 compositing rounded once
+  (#1369). Next: layer blend property (#1378) → compositing and Merge Down
+  use it (#1384) → `.hoshi` `BLND` chunk → Layer Properties dropdown.
 - **Brush engine (ADR 0010):** done: hardness, spacing, fill styles,
   controller settings + smoothing (#366), tool options bar controls (#377).
   Later: pressure (ADR 0005), brush types and a brush palette (Hoshi extra).
@@ -135,7 +135,7 @@ Status lives in GitHub issues (`codex-task` label); this list is the plan.
   and commit → job runner → controller API → dialog → Adjustments menu.
 - **Canvas performance (ADR 0013):** done: baseline (#407), tile signatures +
   `composite_tile` (#434), controller `CompositeCache` (#479), desktop on
-  the cache + memory cap (#488). Next: FP32 span → GPU Slint renderer ADR
+  the cache + memory cap (#488), FP32 span (#1369). Next: GPU Slint renderer ADR
   (femtovg/skia) → wgpu evaluation. #12 needs the owner's reference hardware.
 - **Release (ADR 0014):** done: license gate (#430), TRADEMARKS + DCO (#427),
   tag-driven unsigned release workflow (slice 2, #440). Next: macOS signing →

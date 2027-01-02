@@ -3,8 +3,9 @@
 - Status: Accepted (owner, 2026-11-12, #49); slice 1 shipped (`BlendMode` and
   formulas, exact against Paint.NET references, #351) with FP32 half-up
   rounding (#348); slices 2–4 run through ADR 0013 (`composite_tile` #434,
-  composite cache #479, #488); slices 5–8 wait on the owner's 3-layer
-  references (#378); amended (owner, 2026-12-26): §2a linear-light option
+  composite cache #479, #488); the owner's 3-layer references landed
+  (#378, PR 734); slice 2's FP32 compositing shipped (#1369); slices 5–8 in
+  progress (#1378, #1384); amended (owner, 2026-12-26): §2a linear-light option
   specified, §5 file fields move to ADR 0020 chunks
 - Date: 2026-11-12
 - Related: `hoshi-core::Color::over`, `CompositeSampler`, FILE_FORMAT.md,
